@@ -1,9 +1,23 @@
 import { faker } from "@faker-js/faker";
-import type { CrateSetMarker } from "@prisma/client";
+import { ormTimestamp } from "src/lib/db";
+import type { Models } from "src/prisma/contract.d";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttributes";
 import type { KeysMatch } from "src/types/KeysMatch";
 import { nullish } from "src/utils/factory.helpers";
+
+export type CrateSetMarker = Pick<
+  Models.public_CrateSetMarkers,
+  | "userId"
+  | "crateId"
+  | "id"
+  | "label"
+  | "sortOrder"
+  | "parentId"
+  | "accentKey"
+  | "createdAt"
+  | "updatedAt"
+>;
 
 type CrateSetMarkerFactoryOptions = {
   userId?: number;
@@ -22,15 +36,15 @@ class CrateSetMarkerFactory extends BaseFactory<
     const crateId = options?.crateId ?? faker.string.uuid();
 
     const instance: CrateSetMarker = {
-      user_id: userId,
-      crate_id: crateId,
+      userId,
+      crateId,
       id: faker.string.uuid(),
       label: faker.word.noun(),
-      sort_order: faker.number.int({ min: 1000, max: 10_000 }),
-      parent_id: nullish([faker.string.uuid()]),
-      accent_key: nullish([faker.color.human()]),
-      created_at: faker.date.past(),
-      updated_at: faker.date.recent(),
+      sortOrder: faker.number.int({ min: 1000, max: 10_000 }),
+      parentId: nullish([faker.string.uuid()]) ?? null,
+      accentKey: nullish([faker.color.human()]) ?? null,
+      createdAt: ormTimestamp(faker.date.past()),
+      updatedAt: ormTimestamp(faker.date.recent()),
     };
 
     const factoryBuilt = mergeFactoryAttributes(instance, attributes);

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "src/lib/db";
+import { orm } from "src/lib/db";
 import { definedProps } from "src/utils/definedProps";
 import {
   contactEmailsMatch,
@@ -21,10 +21,9 @@ export type ResolvedBugReportReporterContact = {
 export const resolveBugReportReporterContact = async (
   input: ResolveBugReportReporterContactInput,
 ): Promise<ResolvedBugReportReporterContact> => {
-  const row = await prisma.user.findUnique({
-    where: { discogs_user_id: input.discogsUserId },
-    select: { email: true },
-  });
+  const row = await orm.Users.where({ discogsUserId: input.discogsUserId })
+    .select("email")
+    .first();
 
   const storedEmail = normalizeContactEmail(row?.email);
   const submittedEmail = normalizeContactEmail(input.submittedEmail);

@@ -19,7 +19,7 @@ const customJestConfig: Config.InitialOptions = {
     "<rootDir>/e2e/",
   ],
   transformIgnorePatterns: [
-    "<rootDir>/node_modules/(?!\\.pnpm/)(?!jest-dom|@svgr|@faker-js/faker|jotai|@tanstack/react-table|@tanstack/table-core|@tanstack/charts|d3-shape|msw|@msw|@mswjs|rettime|until-async|outvariant|is-node-process|strict-event-emitter|@open-draft|cookie|headers-polyfill|tough-cookie|react-email)",
+    "<rootDir>/node_modules/(?!\\.pnpm/)(?!jest-dom|@svgr|@faker-js/faker|jotai|@tanstack/react-table|@tanstack/table-core|@tanstack/charts|d3-shape|msw|@msw|@mswjs|rettime|until-async|outvariant|is-node-process|strict-event-emitter|@open-draft|cookie|headers-polyfill|tough-cookie|react-email|@prisma/orm-postgres)",
   ],
   verbose: false,
   workerIdleMemoryLimit: "512MB",
@@ -33,6 +33,12 @@ export default async () => {
   const moduleNameMapper = {
     "\\.svg$": "<rootDir>/.jest/__mocks__/svg.js",
     "\\.(css|less|scss|sass)$": "identity-obj-proxy",
+    "^@prisma/orm-postgres/orm-client$":
+      "<rootDir>/.jest/__mocks__/prismaOrmClient.js",
+    "^@prisma/orm-postgres/runtime$":
+      "<rootDir>/.jest/__mocks__/prismaOrmPostgresRuntime.js",
+    "^@prisma/orm-postgres/static$":
+      "<rootDir>/.jest/__mocks__/prismaOrmPostgresStatic.js",
     ...jestConfig.moduleNameMapper,
     "^src/(.*)$": "<rootDir>/src/$1",
     "^test-utils$": "<rootDir>/src/tests/utils/test-utils.tsx",

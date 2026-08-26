@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "src/lib/db";
+import { orm } from "src/lib/db";
 import { persistPlaylistReleaseSnapshots } from "src/lib/playlist-release-snapshot.server";
 import {
   toPublicPlaylistReleaseSnapshot,
@@ -40,16 +40,12 @@ export const ensurePlaylistReleaseSnapshotOnTrackAdd = async ({
   let release = resolveReleaseForPlaylistSnapshot(releaseFromRequest);
 
   if (!(release && playlistReleaseHasDisplayArt(release))) {
-    const crateRow = await prisma.crateRelease.findFirst({
-      where: {
-        user_id: userId,
-        instance_id: instanceId,
-      },
-      orderBy: { added_at: "desc" },
-      select: { release_data: true },
-    });
+    const crateRow = await orm.CrateReleases.where({ userId, instanceId })
+      .select("releaseData")
+      .orderBy((row) => row.addedAt.desc())
+      .first();
     const fromCrate = crateRow
-      ? toValidatedPublicPlaylistRelease(crateRow.release_data)
+      ? toValidatedPublicPlaylistRelease(crateRow.releaseData)
       : undefined;
 
     if (fromCrate && playlistReleaseHasDisplayArt(fromCrate)) {

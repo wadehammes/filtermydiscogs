@@ -1,12 +1,11 @@
 import type { NextRequest } from "next/server";
-import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
 import {
   clearDiscogsSessionCookie,
   clearReconnectUsernameCookie,
   getVerifiedUserFromRequest,
 } from "src/lib/auth-request";
 import { enforceAuthRouteIpRateLimit } from "src/lib/auth-route-guards";
-import { prisma } from "src/lib/db";
+import { orm } from "src/lib/db";
 import { privateRouteJson } from "src/lib/private-route-response";
 import { rethrowNextInternalError } from "src/lib/rethrowNextInternalError";
 
@@ -40,16 +39,12 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    await prisma.user.delete({
-      where: { discogs_user_id: verified.user.userId },
-    });
+    await orm.Users.where({
+      discogsUserId: verified.user.userId,
+    }).delete();
   } catch (error) {
     rethrowNextInternalError(error);
-    logSanitizedApiRouteFailure(
-      "/api/auth/clear-data",
-      error,
-      "Error clearing crate data for user:",
-    );
+    console.error("Error clearing crate data for user:", error);
     return privateRouteJson(
       { error: "Failed to clear stored data" },
       { status: 500 },

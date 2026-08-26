@@ -1,4 +1,4 @@
-import { prisma } from "src/lib/db";
+import { db, queryRawRows, sqlTimestamp } from "src/lib/db";
 import type {
   AdminStatsGrowthDataPoint,
   AdminStatsTopUser,
@@ -44,7 +44,8 @@ export const fetchAdminUserTrackStats = async ({
     topTracksByPlays,
     topTracksByListens,
   ] = await Promise.all([
-    prisma.$queryRaw<UserTrackOverviewRow[]>`
+    queryRawRows<UserTrackOverviewRow>(
+      db.raw.sql`
       SELECT
         COUNT(*)::int AS total_track_rows,
         COUNT(DISTINCT user_id)::int AS users_with_tracks,
@@ -56,27 +57,49 @@ export const fetchAdminUserTrackStats = async ({
         COUNT(DISTINCT user_id) FILTER (
           WHERE youtube_id IS NOT NULL AND btrim(youtube_id) <> ''
         )::int AS users_with_overrides,
-        COUNT(*) FILTER (WHERE first_played_at >= ${sevenDaysAgo})::int AS new_rows_7d,
-        COUNT(*) FILTER (WHERE first_played_at >= ${thirtyDaysAgo})::int AS new_rows_30d,
+        COUNT(*) FILTER (WHERE first_played_at >= ${sqlTimestamp(sevenDaysAgo)}::timestamptz)::int AS new_rows_7d,
+        COUNT(*) FILTER (WHERE first_played_at >= ${sqlTimestamp(thirtyDaysAgo)}::timestamptz)::int AS new_rows_30d,
         COUNT(DISTINCT user_id) FILTER (
-          WHERE last_played_at >= ${sevenDaysAgo}
-            OR last_listened_at >= ${sevenDaysAgo}
+          WHERE last_played_at >= ${sqlTimestamp(sevenDaysAgo)}::timestamptz
+            OR last_listened_at >= ${sqlTimestamp(sevenDaysAgo)}::timestamptz
         )::int AS active_users_7d,
         COUNT(DISTINCT user_id) FILTER (
-          WHERE last_played_at >= ${thirtyDaysAgo}
-            OR last_listened_at >= ${thirtyDaysAgo}
+          WHERE last_played_at >= ${sqlTimestamp(thirtyDaysAgo)}::timestamptz
+            OR last_listened_at >= ${sqlTimestamp(thirtyDaysAgo)}::timestamptz
         )::int AS active_users_30d
       FROM user_tracks
-    `,
-    prisma.$queryRaw<AdminStatsGrowthDataPoint[]>`
+    `
+        .returnsRow({
+          total_track_rows: "pg/int4@1",
+          users_with_tracks: "pg/int4@1",
+          total_plays: "pg/int4@1",
+          total_listens: "pg/int4@1",
+          tracks_with_overrides: "pg/int4@1",
+          users_with_overrides: "pg/int4@1",
+          new_rows_7d: "pg/int4@1",
+          new_rows_30d: "pg/int4@1",
+          active_users_7d: "pg/int4@1",
+          active_users_30d: "pg/int4@1",
+        })
+        .build(),
+    ),
+    queryRawRows<AdminStatsGrowthDataPoint>(
+      db.raw.sql`
       SELECT
         to_char(date_trunc('month', first_played_at), 'YYYY-MM') AS month,
         COUNT(*)::int AS count
       FROM user_tracks
       GROUP BY 1
       ORDER BY 1
-    `,
-    prisma.$queryRaw<AdminStatsTopUser[]>`
+    `
+        .returnsRow({
+          month: "pg/text@1",
+          count: "pg/int4@1",
+        })
+        .build(),
+    ),
+    queryRawRows<AdminStatsTopUser>(
+      db.raw.sql`
       SELECT
         ut.user_id,
         u.username,
@@ -87,8 +110,16 @@ export const fetchAdminUserTrackStats = async ({
       HAVING SUM(ut.play_count) > 0
       ORDER BY count DESC, u.username ASC
       LIMIT 10
-    `,
-    prisma.$queryRaw<AdminStatsTopUser[]>`
+    `
+        .returnsRow({
+          user_id: "pg/int4@1",
+          username: "pg/text@1",
+          count: "pg/int4@1",
+        })
+        .build(),
+    ),
+    queryRawRows<AdminStatsTopUser>(
+      db.raw.sql`
       SELECT
         ut.user_id,
         u.username,
@@ -99,8 +130,16 @@ export const fetchAdminUserTrackStats = async ({
       HAVING SUM(ut.listen_count) > 0
       ORDER BY count DESC, u.username ASC
       LIMIT 10
-    `,
-    prisma.$queryRaw<AdminStatsTopUserTrack[]>`
+    `
+        .returnsRow({
+          user_id: "pg/int4@1",
+          username: "pg/text@1",
+          count: "pg/int4@1",
+        })
+        .build(),
+    ),
+    queryRawRows<AdminStatsTopUserTrack>(
+      db.raw.sql`
       SELECT
         ut.user_id,
         u.username,
@@ -114,8 +153,20 @@ export const fetchAdminUserTrackStats = async ({
       WHERE ut.play_count > 0
       ORDER BY ut.play_count DESC, ut.last_played_at DESC NULLS LAST
       LIMIT 10
-    `,
-    prisma.$queryRaw<AdminStatsTopUserTrack[]>`
+    `
+        .returnsRow({
+          user_id: "pg/int4@1",
+          username: "pg/text@1",
+          track_key: "pg/text@1",
+          track_title: "pg/text@1",
+          artist: "pg/text@1",
+          release_title: "pg/text@1",
+          count: "pg/int4@1",
+        })
+        .build(),
+    ),
+    queryRawRows<AdminStatsTopUserTrack>(
+      db.raw.sql`
       SELECT
         ut.user_id,
         u.username,
@@ -129,7 +180,18 @@ export const fetchAdminUserTrackStats = async ({
       WHERE ut.listen_count > 0
       ORDER BY ut.listen_count DESC, ut.last_listened_at DESC NULLS LAST
       LIMIT 10
-    `,
+    `
+        .returnsRow({
+          user_id: "pg/int4@1",
+          username: "pg/text@1",
+          track_key: "pg/text@1",
+          track_title: "pg/text@1",
+          artist: "pg/text@1",
+          release_title: "pg/text@1",
+          count: "pg/int4@1",
+        })
+        .build(),
+    ),
   ]);
 
   const overviewRow = overviewRows[0];

@@ -1,23 +1,25 @@
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import {
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    user: {
-      findUnique: jest.fn(),
-    },
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 type DbModule = typeof import("src/lib/db");
 
-let mockFindUnique: jest.MockedFunction<
-  DbModule["prisma"]["user"]["findUnique"]
->;
+let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
 let resolveBugReportReporterContact: typeof import("src/lib/resolveBugReportReporterContact.server").resolveBugReportReporterContact;
 
 beforeAll(async () => {
   const db = await import("src/lib/db");
-  mockFindUnique = jest.mocked(db.prisma.user.findUnique);
+  mockUsersFirst = jest.mocked(db.orm.Users.first);
   ({ resolveBugReportReporterContact } = await import(
     "src/lib/resolveBugReportReporterContact.server"
   ));
@@ -29,9 +31,9 @@ describe("resolveBugReportReporterContact", () => {
   });
 
   it("uses the stored account email when the submitted email matches", async () => {
-    mockFindUnique.mockResolvedValue({
+    mockUsersFirst.mockResolvedValue({
       email: "wax@example.com",
-    } as never);
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await expect(
       resolveBugReportReporterContact({
@@ -46,9 +48,9 @@ describe("resolveBugReportReporterContact", () => {
   });
 
   it("drops receipt and reply email when the submitted address does not match the account", async () => {
-    mockFindUnique.mockResolvedValue({
+    mockUsersFirst.mockResolvedValue({
       email: "wax@example.com",
-    } as never);
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await expect(
       resolveBugReportReporterContact({

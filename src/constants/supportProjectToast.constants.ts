@@ -1,3 +1,5 @@
+export const SUPPORT_PROJECT_TOAST_LOGIN_THRESHOLD = 2;
+
 export const SUPPORT_PROJECT_TOAST_ID = "support-project";
 
 export const SUPPORT_PROJECT_TOAST_SESSION_KEY =

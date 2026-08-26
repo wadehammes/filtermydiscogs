@@ -1,7 +1,7 @@
 import { DISCOGS_THROTTLE_CALLERS } from "src/constants/discogsThrottleCaller.constants";
 import { backfillDiscogsReleaseIdsForPlaylistTracks } from "src/lib/backfill-user-track-discogs-release-id.server";
 import { backfillPlaylistTrackDiscogsReleaseIds } from "src/lib/backfill-user-track-discogs-release-id-search.server";
-import { prisma } from "src/lib/db";
+import { orm } from "src/lib/db";
 import { mapPlaylistEngagementCounts } from "src/lib/playlist-engagement.server";
 import {
   loadPlaylistReleaseSnapshots,
@@ -39,31 +39,25 @@ const loadOwnerReleaseSnapshots = async (
     return [];
   }
 
-  const rows = await prisma.crateRelease.findMany({
-    where: {
-      user_id: userId,
-      instance_id: { in: instanceIds },
-    },
-    orderBy: { added_at: "desc" },
-    select: {
-      instance_id: true,
-      release_data: true,
-    },
-  });
+  const rows = await orm.CrateReleases.where({ userId })
+    .where((release) => release.instanceId.in(instanceIds))
+    .select("instanceId", "releaseData", "addedAt")
+    .orderBy((release) => release.addedAt.desc())
+    .all();
 
   const byInstance = new Map<string, DiscogsRelease>();
 
   for (const row of rows) {
-    if (byInstance.has(row.instance_id)) {
+    if (byInstance.has(row.instanceId)) {
       continue;
     }
 
-    const snapshot = toValidatedPublicPlaylistRelease(row.release_data);
+    const snapshot = toValidatedPublicPlaylistRelease(row.releaseData);
     if (!snapshot) {
       continue;
     }
 
-    byInstance.set(row.instance_id, snapshot);
+    byInstance.set(row.instanceId, snapshot);
   }
 
   return instanceIds
@@ -89,30 +83,23 @@ export const loadPublicPlaylist = async (
     return null;
   }
 
-  const trackRows = await prisma.playlistTrack.findMany({
-    where: {
-      user_id: playlist.user_id,
-      playlist_id: playlist.id,
-    },
-    orderBy: { sort_order: "asc" },
-    select: {
-      sort_order: true,
-      track_key: true,
-      up_count: true,
-      down_count: true,
-      user_track: {
-        select: {
-          track_title: true,
-          track_position: true,
-          instance_id: true,
-          artist: true,
-          release_title: true,
-          youtube_id: true,
-          discogs_release_id: true,
-        },
-      },
-    },
-  });
+  const trackRows = await orm.PlaylistTracks.where({
+    userId: playlist.user_id,
+    playlistId: playlist.id,
+  })
+    .include("userTrack", (userTrack) =>
+      userTrack.select(
+        "trackTitle",
+        "trackPosition",
+        "instanceId",
+        "artist",
+        "releaseTitle",
+        "youtubeId",
+        "discogsReleaseId",
+      ),
+    )
+    .orderBy((track) => track.sortOrder.asc())
+    .all();
 
   let tracks: PlaylistTrackRow[] = trackRows.map(mapPlaylistTrackRow);
   const instanceIds = [...new Set(tracks.map((track) => track.instance_id))];

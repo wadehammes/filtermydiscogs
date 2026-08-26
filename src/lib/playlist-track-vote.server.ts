@@ -1,8 +1,9 @@
+import { and } from "@prisma/orm-postgres/orm-client";
 import {
   PLAYLIST_TRACK_VOTE_DOWN,
   PLAYLIST_TRACK_VOTE_UP,
 } from "src/constants/playlistTrackVote.constants";
-import { prisma } from "src/lib/db";
+import { db, orm, ormTimestamp } from "src/lib/db";
 import { isPublicPlaylistOwnerViewer } from "src/lib/playlist-public-viewer.server";
 import { findPublicPlaylistById } from "src/lib/public-playlist-query.server";
 import type {
@@ -20,11 +21,11 @@ export type PlaylistTrackVoteCountsRow = {
 };
 
 export const mapPlaylistTrackVoteCounts = (row: {
-  up_count: number;
-  down_count: number;
+  upCount: number;
+  downCount: number;
 }): PlaylistTrackVoteCountsRow => ({
-  upCount: row.up_count,
-  downCount: row.down_count,
+  upCount: row.upCount,
+  downCount: row.downCount,
 });
 
 export const attachViewerVotesToPlaylistTracks = async (
@@ -60,24 +61,24 @@ const listViewerVotesForPlaylist = async (
     return new Map();
   }
 
-  const rows = await prisma.playlistTrackVote.findMany({
-    where: {
-      user_id: ownerUserId,
-      playlist_id: playlistId,
-      voter_key: { in: voterKeys },
-      track_key: { in: trackKeys },
-    },
-    select: { track_key: true, vote: true, voter_key: true },
-  });
+  const rows = await orm.PlaylistTrackVotes.where({
+    userId: ownerUserId,
+    playlistId,
+  })
+    .where((vote) =>
+      and(vote.voterKey.in(voterKeys), vote.trackKey.in(trackKeys)),
+    )
+    .select("trackKey", "vote", "voterKey")
+    .all();
 
   const votes = new Map<string, PlaylistTrackVoteDirection>();
 
   for (const row of rows) {
     const vote = row.vote as PlaylistTrackVoteDirection;
-    const existing = votes.get(row.track_key);
+    const existing = votes.get(row.trackKey);
 
-    if (!existing || row.voter_key.startsWith("user:")) {
-      votes.set(row.track_key, vote);
+    if (!existing || row.voterKey.startsWith("user:")) {
+      votes.set(row.trackKey, vote);
     }
   }
 
@@ -99,81 +100,87 @@ export const mergeAnonymousPlaylistVoterVotes = async (
   const anonKey = `anon:${trimmedAnon}`;
   const userKey = `user:${viewerUserId}`;
 
-  await prisma.$transaction(async (tx) => {
-    const anonVotes = await tx.playlistTrackVote.findMany({
-      where: {
-        user_id: ownerUserId,
-        playlist_id: playlistId,
-        voter_key: anonKey,
-      },
-      select: { track_key: true, vote: true },
-    });
+  await db.transaction(async (tx) => {
+    const txOrm = tx.orm.public;
+
+    const anonVotes = await txOrm.PlaylistTrackVotes.where({
+      userId: ownerUserId,
+      playlistId,
+      voterKey: anonKey,
+    })
+      .select("trackKey", "vote")
+      .all();
 
     if (anonVotes.length === 0) {
       return;
     }
 
-    const userVotes = await tx.playlistTrackVote.findMany({
-      where: {
-        user_id: ownerUserId,
-        playlist_id: playlistId,
-        voter_key: userKey,
-        track_key: { in: anonVotes.map((vote) => vote.track_key) },
-      },
-      select: { track_key: true },
-    });
-    const userVoteTracks = new Set(userVotes.map((vote) => vote.track_key));
+    const userVotes = await txOrm.PlaylistTrackVotes.where({
+      userId: ownerUserId,
+      playlistId,
+      voterKey: userKey,
+    })
+      .where((vote) =>
+        vote.trackKey.in(anonVotes.map((anonVote) => anonVote.trackKey)),
+      )
+      .select("trackKey")
+      .all();
+    const userVoteTracks = new Set(userVotes.map((vote) => vote.trackKey));
 
     await anonVotes.reduce(async (previous, anonVote) => {
       await previous;
 
-      if (!userVoteTracks.has(anonVote.track_key)) {
-        await tx.playlistTrackVote.update({
-          where: {
-            user_id_playlist_id_track_key_voter_key: {
-              user_id: ownerUserId,
-              playlist_id: playlistId,
-              track_key: anonVote.track_key,
-              voter_key: anonKey,
-            },
-          },
-          data: { voter_key: userKey },
+      if (!userVoteTracks.has(anonVote.trackKey)) {
+        await txOrm.PlaylistTrackVotes.where({
+          userId: ownerUserId,
+          playlistId,
+          trackKey: anonVote.trackKey,
+          voterKey: anonKey,
+        }).update({
+          voterKey: userKey,
         });
         return;
       }
 
-      await tx.playlistTrackVote.delete({
-        where: {
-          user_id_playlist_id_track_key_voter_key: {
-            user_id: ownerUserId,
-            playlist_id: playlistId,
-            track_key: anonVote.track_key,
-            voter_key: anonKey,
-          },
-        },
-      });
+      await txOrm.PlaylistTrackVotes.where({
+        userId: ownerUserId,
+        playlistId,
+        trackKey: anonVote.trackKey,
+        voterKey: anonKey,
+      }).deleteAndCount();
 
-      const countDelta: {
-        up_count?: { decrement: number };
-        down_count?: { decrement: number };
-      } = {};
+      const trackRow = await txOrm.PlaylistTracks.where({
+        userId: ownerUserId,
+        playlistId,
+        trackKey: anonVote.trackKey,
+      })
+        .select("upCount", "downCount")
+        .first();
 
-      if (anonVote.vote === PLAYLIST_TRACK_VOTE_UP) {
-        countDelta.up_count = { decrement: 1 };
-      } else if (anonVote.vote === PLAYLIST_TRACK_VOTE_DOWN) {
-        countDelta.down_count = { decrement: 1 };
+      if (!trackRow) {
+        return;
       }
 
-      if (Object.keys(countDelta).length > 0) {
-        await tx.playlistTrack.update({
-          where: {
-            user_id_playlist_id_track_key: {
-              user_id: ownerUserId,
-              playlist_id: playlistId,
-              track_key: anonVote.track_key,
-            },
-          },
-          data: countDelta,
+      const nextUpCount =
+        anonVote.vote === PLAYLIST_TRACK_VOTE_UP
+          ? Math.max(0, trackRow.upCount - 1)
+          : trackRow.upCount;
+      const nextDownCount =
+        anonVote.vote === PLAYLIST_TRACK_VOTE_DOWN
+          ? Math.max(0, trackRow.downCount - 1)
+          : trackRow.downCount;
+
+      if (
+        nextUpCount !== trackRow.upCount ||
+        nextDownCount !== trackRow.downCount
+      ) {
+        await txOrm.PlaylistTracks.where({
+          userId: ownerUserId,
+          playlistId,
+          trackKey: anonVote.trackKey,
+        }).update({
+          upCount: nextUpCount,
+          downCount: nextDownCount,
         });
       }
     }, Promise.resolve());
@@ -205,16 +212,13 @@ export const recordPublicPlaylistTrackVote = async (
     return null;
   }
 
-  const trackRow = await prisma.playlistTrack.findUnique({
-    where: {
-      user_id_playlist_id_track_key: {
-        user_id: playlist.user_id,
-        playlist_id: playlist.id,
-        track_key: input.trackKey,
-      },
-    },
-    select: { up_count: true, down_count: true },
-  });
+  const trackRow = await orm.PlaylistTracks.where({
+    userId: playlist.user_id,
+    playlistId: playlist.id,
+    trackKey: input.trackKey,
+  })
+    .select("upCount", "downCount")
+    .first();
 
   if (!trackRow) {
     return null;
@@ -237,33 +241,29 @@ export const recordPublicPlaylistTrackVote = async (
     );
   }
 
-  const updated = await prisma.$transaction(async (tx) => {
-    const trackRowInTx = await tx.playlistTrack.findUnique({
-      where: {
-        user_id_playlist_id_track_key: {
-          user_id: playlist.user_id,
-          playlist_id: playlist.id,
-          track_key: input.trackKey,
-        },
-      },
-      select: { up_count: true, down_count: true },
-    });
+  const updated = await db.transaction(async (tx) => {
+    const txOrm = tx.orm.public;
+
+    const trackRowInTx = await txOrm.PlaylistTracks.where({
+      userId: playlist.user_id,
+      playlistId: playlist.id,
+      trackKey: input.trackKey,
+    })
+      .select("upCount", "downCount")
+      .first();
 
     if (!trackRowInTx) {
       return null;
     }
 
-    const existing = await tx.playlistTrackVote.findUnique({
-      where: {
-        user_id_playlist_id_track_key_voter_key: {
-          user_id: playlist.user_id,
-          playlist_id: playlist.id,
-          track_key: input.trackKey,
-          voter_key: input.voterKey,
-        },
-      },
-      select: { vote: true },
-    });
+    const existing = await txOrm.PlaylistTrackVotes.where({
+      userId: playlist.user_id,
+      playlistId: playlist.id,
+      trackKey: input.trackKey,
+      voterKey: input.voterKey,
+    })
+      .select("vote")
+      .first();
 
     const previousVote = (existing?.vote ??
       null) as PlaylistTrackVoteDirection | null;
@@ -278,68 +278,58 @@ export const recordPublicPlaylistTrackVote = async (
         { ...countsBefore, viewerVote: previousVote },
         input.requestedVote,
       );
-    const countDelta: {
-      up_count?: { increment: number };
-      down_count?: { increment: number };
-    } = {};
-
-    if (upIncrement !== 0) {
-      countDelta.up_count = { increment: upIncrement };
-    }
-
-    if (downIncrement !== 0) {
-      countDelta.down_count = { increment: downIncrement };
-    }
 
     if (nextVote === null && existing) {
-      await tx.playlistTrackVote.delete({
-        where: {
-          user_id_playlist_id_track_key_voter_key: {
-            user_id: playlist.user_id,
-            playlist_id: playlist.id,
-            track_key: input.trackKey,
-            voter_key: input.voterKey,
-          },
-        },
-      });
+      await txOrm.PlaylistTrackVotes.where({
+        userId: playlist.user_id,
+        playlistId: playlist.id,
+        trackKey: input.trackKey,
+        voterKey: input.voterKey,
+      }).deleteAndCount();
     } else if (nextVote !== null) {
-      await tx.playlistTrackVote.upsert({
-        where: {
-          user_id_playlist_id_track_key_voter_key: {
-            user_id: playlist.user_id,
-            playlist_id: playlist.id,
-            track_key: input.trackKey,
-            voter_key: input.voterKey,
-          },
-        },
+      const voteNow = ormTimestamp(new Date());
+      await txOrm.PlaylistTrackVotes.upsert({
         create: {
-          user_id: playlist.user_id,
-          playlist_id: playlist.id,
-          track_key: input.trackKey,
-          voter_key: input.voterKey,
+          userId: playlist.user_id,
+          playlistId: playlist.id,
+          trackKey: input.trackKey,
+          voterKey: input.voterKey,
           vote: nextVote,
+          updatedAt: voteNow,
         },
-        update: { vote: nextVote },
+        update: { vote: nextVote, updatedAt: voteNow },
+        conflictOn: {
+          userId: playlist.user_id,
+          playlistId: playlist.id,
+          trackKey: input.trackKey,
+          voterKey: input.voterKey,
+        },
       });
     }
 
-    const updatedTrack =
-      Object.keys(countDelta).length > 0
-        ? await tx.playlistTrack.update({
-            where: {
-              user_id_playlist_id_track_key: {
-                user_id: playlist.user_id,
-                playlist_id: playlist.id,
-                track_key: input.trackKey,
-              },
-            },
-            data: countDelta,
-            select: { up_count: true, down_count: true },
-          })
-        : trackRowInTx;
+    let updatedCounts = trackRowInTx;
+
+    if (upIncrement !== 0 || downIncrement !== 0) {
+      const nextUpCount = trackRowInTx.upCount + upIncrement;
+      const nextDownCount = trackRowInTx.downCount + downIncrement;
+
+      await txOrm.PlaylistTracks.where({
+        userId: playlist.user_id,
+        playlistId: playlist.id,
+        trackKey: input.trackKey,
+      }).update({
+        upCount: nextUpCount,
+        downCount: nextDownCount,
+      });
+
+      updatedCounts = {
+        upCount: nextUpCount,
+        downCount: nextDownCount,
+      };
+    }
 
     return {
-      counts: updatedTrack,
+      counts: updatedCounts,
       viewerVote: nextVote,
     };
   });

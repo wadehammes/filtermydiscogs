@@ -1,17 +1,14 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    user: { findUnique: jest.fn() },
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 type DbModule = typeof import("src/lib/db");
 
 let resolvePublicShareUsername: typeof import("src/lib/public-share-username.server")["resolvePublicShareUsername"];
-let mockUserFindUnique: jest.MockedFunction<
-  DbModule["prisma"]["user"]["findUnique"]
->;
+let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
 
 const OWNER_ID = 42;
 
@@ -23,32 +20,31 @@ describe("resolvePublicShareUsername", () => {
       import("src/lib/db"),
     ]);
     resolvePublicShareUsername = module.resolvePublicShareUsername;
-    mockUserFindUnique = jest.mocked(db.prisma.user.findUnique);
+    mockUsersFirst = jest.mocked(db.orm.Users.first);
   });
 
   it("returns trimmed stored username when set on the share row", async () => {
     await expect(
       resolvePublicShareUsername(OWNER_ID, "  crate-digger  "),
     ).resolves.toBe("crate-digger");
-    expect(mockUserFindUnique).not.toHaveBeenCalled();
+    expect(mockUsersFirst).not.toHaveBeenCalled();
   });
 
   it("when stored username is empty, loads the owner user row", async () => {
-    mockUserFindUnique.mockResolvedValue({
+    mockUsersFirst.mockResolvedValue({
       username: "playlist-owner",
-    } as Awaited<ReturnType<DbModule["prisma"]["user"]["findUnique"]>>);
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await expect(resolvePublicShareUsername(OWNER_ID, null)).resolves.toBe(
       "playlist-owner",
     );
-    expect(mockUserFindUnique).toHaveBeenCalledWith({
-      where: { discogs_user_id: OWNER_ID },
-      select: { username: true },
+    expect(dbMock.orm.Users.where).toHaveBeenCalledWith({
+      discogsUserId: OWNER_ID,
     });
   });
 
   it("returns null when neither stored nor owner username is available", async () => {
-    mockUserFindUnique.mockResolvedValue(null);
+    mockUsersFirst.mockResolvedValue(null);
 
     await expect(resolvePublicShareUsername(OWNER_ID, "")).resolves.toBeNull();
   });

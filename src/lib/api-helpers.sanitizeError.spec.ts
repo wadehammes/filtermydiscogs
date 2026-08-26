@@ -1,6 +1,10 @@
-import { describe, expect, it } from "@jest/globals";
-import { Prisma } from "@prisma/client";
+import { describe, expect, it, jest } from "@jest/globals";
 import { sanitizeError } from "src/lib/api-helpers";
+import { PrismaClientKnownRequestError } from "src/tests/helpers/prismaKnownRequestError";
+
+jest.mock("src/lib/public-crate.server", () => ({
+  getPublicCrateMetadataForPage: jest.fn(),
+}));
 
 const dbConnection503 = {
   message: "Database connection error. Please try again in a moment",
@@ -10,7 +14,7 @@ const dbConnection503 = {
 
 describe("sanitizeError database connection classification", () => {
   it("when Prisma reports P1001, returns unified 503 DB_CONNECTION_ERROR", () => {
-    const error = new Prisma.PrismaClientKnownRequestError(
+    const error = new PrismaClientKnownRequestError(
       "Can't reach database server",
       { code: "P1001", clientVersion: "7.10.1" },
     );

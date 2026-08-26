@@ -1,17 +1,19 @@
-import { prisma } from "src/lib/db";
+import { orm, ormTimestamp } from "src/lib/db";
 import { isPublicPlaylistOwnerViewer } from "src/lib/playlist-public-viewer.server";
 import { findPublicPlaylistById } from "src/lib/public-playlist-query.server";
 import type { PublicPlaylistShareStats } from "src/types/playlist.types";
 
 export const mapPlaylistEngagementCounts = (row: {
-  public_view_count: number;
-  public_play_count: number;
+  public_view_count?: number;
+  public_play_count?: number;
+  publicViewCount?: number;
+  publicPlayCount?: number;
 }): PublicPlaylistShareStats => ({
-  publicViewCount: row.public_view_count,
-  publicPlayCount: row.public_play_count,
+  publicViewCount: row.publicViewCount ?? row.public_view_count ?? 0,
+  publicPlayCount: row.publicPlayCount ?? row.public_play_count ?? 0,
 });
 
-type PublicEngagementField = "public_view_count" | "public_play_count";
+type PublicEngagementField = "publicViewCount" | "publicPlayCount";
 
 const recordPublicPlaylistEngagement = async (
   playlistId: string,
@@ -28,20 +30,28 @@ const recordPublicPlaylistEngagement = async (
     return mapPlaylistEngagementCounts(playlist);
   }
 
-  const updated = await prisma.playlist.update({
-    where: {
-      user_id_id: { user_id: playlist.user_id, id: playlist.id },
-    },
-    data: {
-      [field]: { increment: 1 },
-    },
-    select: {
-      public_view_count: true,
-      public_play_count: true,
-    },
+  const nextViewCount =
+    field === "publicViewCount"
+      ? playlist.public_view_count + 1
+      : playlist.public_view_count;
+  const nextPlayCount =
+    field === "publicPlayCount"
+      ? playlist.public_play_count + 1
+      : playlist.public_play_count;
+
+  await orm.Playlists.where({
+    userId: playlist.user_id,
+    id: playlist.id,
+  }).update({
+    publicViewCount: nextViewCount,
+    publicPlayCount: nextPlayCount,
+    updatedAt: ormTimestamp(new Date()),
   });
 
-  return mapPlaylistEngagementCounts(updated);
+  return mapPlaylistEngagementCounts({
+    publicViewCount: nextViewCount,
+    publicPlayCount: nextPlayCount,
+  });
 };
 
 export const getPublicPlaylistShareStats = async (
@@ -60,10 +70,10 @@ export const recordPublicPlaylistView = (
   playlistId: string,
   viewerUserId?: number | null,
 ): Promise<PublicPlaylistShareStats | null> =>
-  recordPublicPlaylistEngagement(playlistId, "public_view_count", viewerUserId);
+  recordPublicPlaylistEngagement(playlistId, "publicViewCount", viewerUserId);
 
 export const recordPublicPlaylistPlay = (
   playlistId: string,
   viewerUserId?: number | null,
 ): Promise<PublicPlaylistShareStats | null> =>
-  recordPublicPlaylistEngagement(playlistId, "public_play_count", viewerUserId);
+  recordPublicPlaylistEngagement(playlistId, "publicPlayCount", viewerUserId);

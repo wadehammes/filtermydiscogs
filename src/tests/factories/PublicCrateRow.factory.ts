@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { ormTimestamp } from "src/lib/db";
 import type { PublicCrateRow } from "src/lib/public-crate-query.server";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttributes";
@@ -19,7 +20,7 @@ class PublicCrateRowFactory extends BaseFactory<
     const updated = faker.date.between({ from: created, to: new Date() });
 
     const base: PublicCrateRow = {
-      user_id: faker.number.int({ min: 1, max: 9999 }),
+      userId: faker.number.int({ min: 1, max: 9999 }),
       id: faker.string.uuid(),
       name: faker.helpers.arrayElement([
         "Public crate",
@@ -27,10 +28,10 @@ class PublicCrateRowFactory extends BaseFactory<
         faker.word.noun(),
       ]),
       username: nullish([faker.internet.username()]),
-      is_default: false,
+      isDefault: false,
       private: false,
-      created_at: created,
-      updated_at: updated,
+      createdAt: ormTimestamp(created),
+      updatedAt: ormTimestamp(updated),
     };
 
     const _allKeysMustBeInTheInstance: KeysMatch<PublicCrateRow, typeof base> =

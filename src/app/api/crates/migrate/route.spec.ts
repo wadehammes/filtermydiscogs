@@ -8,24 +8,13 @@ import {
 } from "@jest/globals";
 import { NextRequest, NextResponse } from "next/server";
 import { crateFactory } from "src/tests/factories/Crate.factory";
-import { crateReleaseFactory } from "src/tests/factories/CrateRelease.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
-import { runPrismaTransactionWith } from "src/tests/mocks/runPrismaTransactionWith";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-const mockTransaction = jest.fn();
+const dbMock = createDbModuleMock();
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    crate: {
-      findFirst: jest.fn(),
-    },
-    crateRelease: {
-      findMany: jest.fn(),
-    },
-    $transaction: (...args: unknown[]) => mockTransaction(...args),
-  },
-}));
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/crate-layout.server", () => ({
   getPrependCrateLayoutSortOrderForCrate: jest.fn(async () => 1000),
@@ -35,19 +24,16 @@ jest.mock("src/lib/api-helpers");
 
 type RouteModule = typeof import("src/app/api/crates/migrate/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
-type DbModule = typeof import("src/lib/db");
 type LayoutModule = typeof import("src/lib/crate-layout.server");
 
-let POST: RouteModule["POST"];
+let Post: RouteModule["POST"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
-let mockFindFirst: jest.MockedFunction<
-  DbModule["prisma"]["crate"]["findFirst"]
->;
-let mockReleaseFindMany: jest.MockedFunction<
-  DbModule["prisma"]["crateRelease"]["findMany"]
->;
+let mockCratesFirst: typeof dbMock.orm.Crates.first;
+let mockCrateReleasesAll: typeof dbMock.orm.CrateReleases.all;
+let mockCrateReleasesCreate: typeof dbMock.orm.CrateReleases.create;
+let mockTransaction: typeof dbMock.db.transaction;
 let mockGetPrependSortOrder: jest.MockedFunction<
   LayoutModule["getPrependCrateLayoutSortOrderForCrate"]
 >;
@@ -76,19 +62,20 @@ const createPostRequest = (body: unknown) =>
   });
 
 beforeAll(async () => {
-  const [routeModule, apiHelpers, db, layout] = await Promise.all([
+  const [routeModule, apiHelpers, layout] = await Promise.all([
     import("src/app/api/crates/migrate/route"),
     import("src/lib/api-helpers"),
-    import("src/lib/db"),
     import("src/lib/crate-layout.server"),
   ]);
 
-  POST = routeModule.POST;
+  Post = routeModule.POST;
   mockGetVerifiedUser = jest.mocked(
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
-  mockFindFirst = jest.mocked(db.prisma.crate.findFirst);
-  mockReleaseFindMany = jest.mocked(db.prisma.crateRelease.findMany);
+  mockCratesFirst = dbMock.orm.Crates.first;
+  mockCrateReleasesAll = dbMock.orm.CrateReleases.all;
+  mockCrateReleasesCreate = dbMock.orm.CrateReleases.create;
+  mockTransaction = dbMock.db.transaction;
   mockGetPrependSortOrder = jest.mocked(
     layout.getPrependCrateLayoutSortOrderForCrate,
   );
@@ -102,14 +89,13 @@ describe("POST /api/crates/migrate", () => {
       return new NextResponse(JSON.stringify(body), init);
     });
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
-    mockFindFirst.mockResolvedValue(defaultCrate);
-    mockReleaseFindMany.mockResolvedValue([]);
+    mockCratesFirst.mockResolvedValue({ id: defaultCrate.id });
+    mockCrateReleasesAll.mockResolvedValue([]);
     mockGetPrependSortOrder.mockResolvedValue(1000);
-    runPrismaTransactionWith(mockTransaction, {
-      crateRelease: {
-        create: jest.fn(async () => ({})),
-      },
-    });
+    mockCrateReleasesCreate.mockResolvedValue({});
+    mockTransaction.mockImplementation(async (callback) =>
+      callback({ orm: { public: dbMock.orm } }),
+    );
   });
 
   it("returns auth error when user is not verified", async () => {
@@ -117,20 +103,20 @@ describe("POST /api/crates/migrate", () => {
       error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
     });
 
-    const response = await POST(
+    const response = await Post(
       createPostRequest({
         releases: [releaseFactory.withDisplayDefaults()],
       }),
     );
 
     expect(response.status).toBe(401);
-    expect(mockFindFirst).not.toHaveBeenCalled();
+    expect(mockCratesFirst).not.toHaveBeenCalled();
   });
 
   it("imports legacy releases into the default crate", async () => {
     const release = releaseFactory.withDisplayDefaults();
 
-    const response = await POST(
+    const response = await Post(
       createPostRequest({
         releases: [release],
       }),
@@ -143,13 +129,18 @@ describe("POST /api/crates/migrate", () => {
       importedCount: 1,
       skippedCount: 0,
     });
-    expect(mockFindFirst).toHaveBeenCalledWith(
+    expect(dbMock.orm.Crates.where).toHaveBeenCalledWith({
+      userId: USER_ID,
+      isDefault: true,
+    });
+    expect(mockTransaction).toHaveBeenCalledTimes(1);
+    expect(mockCrateReleasesCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { user_id: USER_ID },
-        orderBy: [{ is_default: "desc" }, { name: "asc" }],
+        userId: USER_ID,
+        crateId: CRATE_ID,
+        instanceId: release.instance_id,
       }),
     );
-    expect(mockTransaction).toHaveBeenCalledTimes(1);
     expect(mockAudit).toHaveBeenCalledWith(
       USER_ID,
       "CrateRelease",
@@ -165,14 +156,13 @@ describe("POST /api/crates/migrate", () => {
   it("skips releases already present in the default crate", async () => {
     const release = releaseFactory.withDisplayDefaults();
 
-    mockReleaseFindMany.mockResolvedValue([
-      crateReleaseFactory.forInstance(release.instance_id, {
-        crate_id: CRATE_ID,
-        user_id: USER_ID,
-      }),
+    mockCrateReleasesAll.mockResolvedValue([
+      {
+        instanceId: release.instance_id,
+      },
     ]);
 
-    const response = await POST(
+    const response = await Post(
       createPostRequest({
         releases: [release],
       }),

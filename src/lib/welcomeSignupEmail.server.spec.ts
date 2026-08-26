@@ -1,4 +1,10 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { ormTimestamp } from "src/lib/db";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
+
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 const mockGetResendClient = jest.fn();
 const mockGetResendFromEmail = jest.fn<() => string | null>();
@@ -53,30 +59,27 @@ jest.mock("src/lib/sentry/reportTaggedAppError.server", () => ({
   reportTaggedAppError: mockReportTaggedAppError,
 }));
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    user: {
-      findUnique: jest.fn(),
-      updateMany: jest.fn(),
-      update: jest.fn(),
-    },
-  },
-}));
-
 type DbModule = typeof import("src/lib/db");
 
-let mockFindUnique: jest.MockedFunction<
-  DbModule["prisma"]["user"]["findUnique"]
+let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
+let mockUsersUpdateAndCount: jest.MockedFunction<
+  DbModule["orm"]["Users"]["updateAndCount"]
 >;
-let mockUpdateMany: jest.MockedFunction<
-  DbModule["prisma"]["user"]["updateMany"]
->;
-let mockUpdate: jest.MockedFunction<DbModule["prisma"]["user"]["update"]>;
+let mockUsersUpdate: jest.MockedFunction<DbModule["orm"]["Users"]["update"]>;
 
 let sendWelcomeSignupEmailIfEligible: typeof import("src/lib/welcomeSignupEmail.server").sendWelcomeSignupEmailIfEligible;
 
 const discogsUserId = 42;
 const resendClientStub = { emails: { send: jest.fn() } };
+
+const eligibleFirstRow = () =>
+  ({
+    email: "dig@example.com",
+    emailVerifiedAt: ormTimestamp(new Date("2026-11-22T18:00:00.000Z")),
+    username: "crate-digger",
+    welcomeEmailSent: false,
+    createdAt: ormTimestamp(new Date("2026-11-22T18:00:00.000Z")),
+  }) as Awaited<ReturnType<typeof mockUsersFirst>>;
 
 beforeEach(async () => {
   jest.resetModules();
@@ -84,13 +87,13 @@ beforeEach(async () => {
   mockGetResendFromEmail.mockReset();
   mockSendResendEmail.mockReset();
 
-  const db = (await import("src/lib/db")) as DbModule;
-  mockFindUnique = jest.mocked(db.prisma.user.findUnique);
-  mockUpdateMany = jest.mocked(db.prisma.user.updateMany);
-  mockUpdate = jest.mocked(db.prisma.user.update);
-  mockFindUnique.mockReset();
-  mockUpdateMany.mockReset();
-  mockUpdate.mockReset();
+  const db = await import("src/lib/db");
+  mockUsersFirst = jest.mocked(db.orm.Users.first);
+  mockUsersUpdateAndCount = jest.mocked(db.orm.Users.updateAndCount);
+  mockUsersUpdate = jest.mocked(db.orm.Users.update);
+  mockUsersFirst.mockReset();
+  mockUsersUpdateAndCount.mockReset();
+  mockUsersUpdate.mockReset();
 
   mockGetResendClient.mockReturnValue(resendClientStub);
   mockGetResendFromEmail.mockReturnValue(
@@ -104,19 +107,10 @@ beforeEach(async () => {
     html: "<p>welcome</p>",
     text: "welcome",
   }));
-  mockFindUnique.mockResolvedValue({
-    email: "dig@example.com",
-    email_verified_at: new Date("2026-11-22T18:00:00.000Z"),
-    username: "crate-digger",
-    welcome_email_sent: false,
-    login_count: 1,
-    created_at: new Date("2026-11-22T18:00:00.000Z"),
-  } as unknown as Awaited<
-    ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-  >);
-  mockUpdateMany.mockResolvedValue({ count: 1 });
-  mockUpdate.mockResolvedValue(
-    {} as Awaited<ReturnType<DbModule["prisma"]["user"]["update"]>>,
+  mockUsersFirst.mockResolvedValue(eligibleFirstRow());
+  mockUsersUpdateAndCount.mockResolvedValue(1);
+  mockUsersUpdate.mockResolvedValue(
+    null as Awaited<ReturnType<typeof mockUsersUpdate>>,
   );
 
   const module = await import("src/lib/welcomeSignupEmail.server");
@@ -127,18 +121,9 @@ describe("sendWelcomeSignupEmailIfEligible", () => {
   it("claims the send slot, delivers mail, and leaves welcome_email_sent set", async () => {
     await sendWelcomeSignupEmailIfEligible(discogsUserId);
 
-    expect(mockUpdateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          discogs_user_id: discogsUserId,
-          welcome_email_sent: false,
-          email: { not: null },
-        }),
-        data: {
-          welcome_email_sent: true,
-        },
-      }),
-    );
+    expect(mockUsersUpdateAndCount).toHaveBeenCalledWith({
+      welcomeEmailSent: true,
+    });
     expect(mockSendResendEmail).toHaveBeenCalledWith(
       resendClientStub,
       expect.objectContaining({
@@ -147,60 +132,43 @@ describe("sendWelcomeSignupEmailIfEligible", () => {
         subject: expect.stringContaining("Welcome"),
       }),
     );
-    expect(mockUpdate).not.toHaveBeenCalled();
+    expect(mockUsersUpdate).not.toHaveBeenCalled();
   });
 
   it("does not send when welcome_email_sent is already true", async () => {
-    mockFindUnique.mockResolvedValue({
-      email: "dig@example.com",
-      username: "crate-digger",
-      email_verified_at: new Date("2026-11-22T18:00:00.000Z"),
-      welcome_email_sent: true,
-      login_count: 1,
-      created_at: new Date("2026-11-22T18:00:00.000Z"),
-    } as unknown as Awaited<
-      ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-    >);
+    mockUsersFirst.mockResolvedValue({
+      ...eligibleFirstRow(),
+      welcomeEmailSent: true,
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await sendWelcomeSignupEmailIfEligible(discogsUserId);
 
-    expect(mockUpdateMany).not.toHaveBeenCalled();
+    expect(mockUsersUpdateAndCount).not.toHaveBeenCalled();
     expect(mockSendResendEmail).not.toHaveBeenCalled();
   });
 
   it("does not send when there is no email address", async () => {
-    mockFindUnique.mockResolvedValue({
+    mockUsersFirst.mockResolvedValue({
+      ...eligibleFirstRow(),
       email: null,
-      username: "crate-digger",
-      email_verified_at: null,
-      welcome_email_sent: false,
-      login_count: 1,
-      created_at: new Date("2026-11-22T18:00:00.000Z"),
-    } as unknown as Awaited<
-      ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-    >);
+      emailVerifiedAt: null,
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await sendWelcomeSignupEmailIfEligible(discogsUserId);
 
-    expect(mockUpdateMany).not.toHaveBeenCalled();
+    expect(mockUsersUpdateAndCount).not.toHaveBeenCalled();
     expect(mockSendResendEmail).not.toHaveBeenCalled();
   });
 
   it("does not send when the email address is not verified", async () => {
-    mockFindUnique.mockResolvedValue({
-      email: "dig@example.com",
-      email_verified_at: null,
-      username: "crate-digger",
-      welcome_email_sent: false,
-      login_count: 1,
-      created_at: new Date("2026-11-22T18:00:00.000Z"),
-    } as unknown as Awaited<
-      ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-    >);
+    mockUsersFirst.mockResolvedValue({
+      ...eligibleFirstRow(),
+      emailVerifiedAt: null,
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await sendWelcomeSignupEmailIfEligible(discogsUserId);
 
-    expect(mockUpdateMany).not.toHaveBeenCalled();
+    expect(mockUsersUpdateAndCount).not.toHaveBeenCalled();
     expect(mockSendResendEmail).not.toHaveBeenCalled();
   });
 
@@ -209,48 +177,33 @@ describe("sendWelcomeSignupEmailIfEligible", () => {
 
     await sendWelcomeSignupEmailIfEligible(discogsUserId);
 
-    expect(mockUpdateMany).not.toHaveBeenCalled();
+    expect(mockUsersUpdateAndCount).not.toHaveBeenCalled();
     expect(mockSendResendEmail).not.toHaveBeenCalled();
     expect(mockReportResendNotConfiguredOnce).toHaveBeenCalled();
   });
 
   it("sends for a returning account when welcome was never sent", async () => {
-    mockFindUnique.mockResolvedValue({
-      email: "dig@example.com",
-      username: "crate-digger",
-      email_verified_at: new Date("2026-11-22T18:00:00.000Z"),
-      welcome_email_sent: false,
-      created_at: new Date("2026-11-22T18:00:00.000Z"),
-    } as unknown as Awaited<
-      ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-    >);
-
     await sendWelcomeSignupEmailIfEligible(discogsUserId);
 
-    expect(mockUpdateMany).toHaveBeenCalled();
+    expect(mockUsersUpdateAndCount).toHaveBeenCalled();
     expect(mockSendResendEmail).toHaveBeenCalled();
   });
 
   it("does not send for accounts created before the rollout cutoff", async () => {
-    mockFindUnique.mockResolvedValue({
-      email: "dig@example.com",
-      email_verified_at: new Date("2020-01-01T00:00:00.000Z"),
-      username: "crate-digger",
-      welcome_email_sent: false,
-      login_count: 1,
-      created_at: new Date("2020-01-01T00:00:00.000Z"),
-    } as unknown as Awaited<
-      ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-    >);
+    mockUsersFirst.mockResolvedValue({
+      ...eligibleFirstRow(),
+      createdAt: ormTimestamp(new Date("2020-01-01T00:00:00.000Z")),
+      emailVerifiedAt: ormTimestamp(new Date("2020-01-01T00:00:00.000Z")),
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await sendWelcomeSignupEmailIfEligible(discogsUserId);
 
-    expect(mockUpdateMany).not.toHaveBeenCalled();
+    expect(mockUsersUpdateAndCount).not.toHaveBeenCalled();
     expect(mockSendResendEmail).not.toHaveBeenCalled();
   });
 
   it("does not send when another login already claimed the slot", async () => {
-    mockUpdateMany.mockResolvedValue({ count: 0 });
+    mockUsersUpdateAndCount.mockResolvedValue(0);
 
     await sendWelcomeSignupEmailIfEligible(discogsUserId);
 
@@ -264,9 +217,6 @@ describe("sendWelcomeSignupEmailIfEligible", () => {
       sendWelcomeSignupEmailIfEligible(discogsUserId),
     ).rejects.toThrow("Resend down");
 
-    expect(mockUpdate).toHaveBeenCalledWith({
-      where: { discogs_user_id: discogsUserId },
-      data: { welcome_email_sent: false },
-    });
+    expect(mockUsersUpdate).toHaveBeenCalledWith({ welcomeEmailSent: false });
   });
 });

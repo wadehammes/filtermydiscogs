@@ -1,4 +1,4 @@
-import { prisma } from "src/lib/db";
+import { orm } from "src/lib/db";
 
 export const resolvePublicShareUsername = async (
   ownerUserId: number,
@@ -10,10 +10,9 @@ export const resolvePublicShareUsername = async (
     return trimmedStored;
   }
 
-  const owner = await prisma.user.findUnique({
-    where: { discogs_user_id: ownerUserId },
-    select: { username: true },
-  });
+  const owner = await orm.Users.where({ discogsUserId: ownerUserId })
+    .select("username")
+    .first();
 
   const trimmedOwner = owner?.username?.trim() ?? "";
 

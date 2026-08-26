@@ -7,7 +7,7 @@ import {
   hasActiveDiscogsSession,
 } from "src/lib/auth-request";
 import { isValidCrateId } from "src/lib/crate-id";
-import { prisma } from "src/lib/db";
+import { orm, ormTimestamp } from "src/lib/db";
 import {
   getIpRateLimitResponse,
   PUBLIC_CRATE_RATE_LIMIT_CONFIG,
@@ -84,16 +84,12 @@ export async function GET(
     const isOwner = verifiedOwnerUsername != null;
 
     if (!playlistRow.username && isOwner && verifiedOwnerUsername) {
-      await prisma.playlist.update({
-        where: {
-          user_id_id: {
-            user_id: playlistRow.user_id,
-            id: playlistRow.id,
-          },
-        },
-        data: {
-          username: verifiedOwnerUsername,
-        },
+      await orm.Playlists.where({
+        userId: playlistRow.user_id,
+        id: playlistRow.id,
+      }).update({
+        username: verifiedOwnerUsername,
+        updatedAt: ormTimestamp(new Date()),
       });
     }
 

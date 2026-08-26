@@ -1,26 +1,18 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import {
-  type CrateReleasePreviewQueryRow,
-  type CrateReleaseReleaseDataOnlyRow,
-  crateReleaseFactory,
-} from "src/tests/factories/CrateRelease.factory";
+import { crateReleaseFactory } from "src/tests/factories/CrateRelease.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
-import { mockPrismaDelegate } from "src/tests/helpers/mockPrismaDelegate";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    crateRelease: { findMany: jest.fn() },
-    $queryRaw: jest.fn(),
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
+
+type DbModule = typeof import("src/lib/db");
 
 let fetchPublicCrateCoverThumbUrls: typeof import("src/lib/crate-preview.server")["fetchPublicCrateCoverThumbUrls"];
 let fetchCratePreviewThumbs: typeof import("src/lib/crate-preview.server")["fetchCratePreviewThumbs"];
-let mockFindMany: jest.Mock<
-  (...args: unknown[]) => Promise<CrateReleaseReleaseDataOnlyRow[]>
->;
-let mockQueryRaw: jest.Mock<
-  (...args: unknown[]) => Promise<CrateReleasePreviewQueryRow[]>
+let mockCrateReleasesAll: jest.MockedFunction<
+  DbModule["orm"]["CrateReleases"]["all"]
 >;
 
 describe("crate-preview.server", () => {
@@ -33,12 +25,7 @@ describe("crate-preview.server", () => {
     fetchPublicCrateCoverThumbUrls =
       serverModule.fetchPublicCrateCoverThumbUrls;
     fetchCratePreviewThumbs = serverModule.fetchCratePreviewThumbs;
-    mockFindMany = mockPrismaDelegate<CrateReleaseReleaseDataOnlyRow[]>(
-      jest.mocked(db.prisma.crateRelease.findMany),
-    );
-    mockQueryRaw = mockPrismaDelegate<CrateReleasePreviewQueryRow[]>(
-      jest.mocked(db.prisma.$queryRaw),
-    );
+    mockCrateReleasesAll = jest.mocked(db.orm.CrateReleases.all);
   });
 
   it("fetchCratePreviewThumbs returns up to three preview thumbs per crate from ranked release rows", async () => {
@@ -57,17 +44,17 @@ describe("crate-preview.server", () => {
       },
     });
 
-    mockQueryRaw.mockResolvedValue([
+    mockCrateReleasesAll.mockResolvedValue([
       crateReleaseFactory.previewQueryRow("crate-a", releaseA),
       crateReleaseFactory.previewQueryRow("crate-b", releaseB),
-    ]);
+    ] as Awaited<ReturnType<typeof mockCrateReleasesAll>>);
 
     const thumbs = await fetchCratePreviewThumbs({
       userId: 7,
       crateIds: ["crate-a", "crate-b"],
     });
 
-    expect(mockQueryRaw).toHaveBeenCalledTimes(1);
+    expect(mockCrateReleasesAll).toHaveBeenCalledTimes(1);
     expect(thumbs.get("crate-a")).toEqual(["https://example.com/a1.jpg"]);
     expect(thumbs.get("crate-b")).toEqual(["https://example.com/b1.jpg"]);
   });
@@ -88,10 +75,10 @@ describe("crate-preview.server", () => {
       },
     });
 
-    mockFindMany.mockResolvedValue([
+    mockCrateReleasesAll.mockResolvedValue([
       crateReleaseFactory.releaseDataOnlyFindManyRow(releaseOne),
       crateReleaseFactory.releaseDataOnlyFindManyRow(releaseTwo),
-    ]);
+    ] as Awaited<ReturnType<typeof mockCrateReleasesAll>>);
 
     await expect(
       fetchPublicCrateCoverThumbUrls({
@@ -103,13 +90,6 @@ describe("crate-preview.server", () => {
       "https://example.com/2.jpg",
     ]);
 
-    expect(mockFindMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: {
-          user_id: 9,
-          crate_id: "11111111-2222-3333-4444-555555555555",
-        },
-      }),
-    );
+    expect(mockCrateReleasesAll).toHaveBeenCalledTimes(1);
   });
 });

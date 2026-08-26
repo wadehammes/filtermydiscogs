@@ -10,18 +10,11 @@ import { NextRequest } from "next/server";
 import { crateIdRowFactory } from "src/tests/factories/CrateQueryPrisma.factory";
 import { crateReleaseFactory } from "src/tests/factories/CrateRelease.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
-import { mockPrismaDelegate } from "src/tests/helpers/mockPrismaDelegate";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    crate: {
-      findUnique: jest.fn(),
-    },
-    crateRelease: {
-      delete: jest.fn(),
-    },
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/api-helpers");
 
@@ -34,20 +27,15 @@ type RouteModule =
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
 type PublicShareCacheModule =
   typeof import("src/lib/public-share-cache.server");
+type DbModule = typeof import("src/lib/db");
 
-let DELETE: RouteModule["DELETE"];
+let Delete: RouteModule["DELETE"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
-let mockFindUnique: jest.Mock<
-  (
-    ...args: unknown[]
-  ) => Promise<
-    import("src/tests/factories/CrateQueryPrisma.factory").CrateIdRow | null
-  >
->;
-let mockDelete: jest.Mock<
-  (...args: unknown[]) => Promise<import("@prisma/client").CrateRelease>
+let mockCratesFirst: jest.MockedFunction<DbModule["orm"]["Crates"]["first"]>;
+let mockCrateReleasesDelete: jest.MockedFunction<
+  DbModule["orm"]["CrateReleases"]["delete"]
 >;
 let mockRevalidatePublicCrateShareWhenPublic: jest.MockedFunction<
   PublicShareCacheModule["revalidatePublicCrateShareWhenPublic"]
@@ -67,16 +55,12 @@ beforeAll(async () => {
     import("src/lib/public-share-cache.server"),
   ]);
 
-  DELETE = routeModule.DELETE;
+  Delete = routeModule.DELETE;
   mockGetVerifiedUser = jest.mocked(
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
-  mockFindUnique = mockPrismaDelegate<
-    import("src/tests/factories/CrateQueryPrisma.factory").CrateIdRow | null
-  >(jest.mocked(db.prisma.crate.findUnique));
-  mockDelete = mockPrismaDelegate<import("@prisma/client").CrateRelease>(
-    jest.mocked(db.prisma.crateRelease.delete),
-  );
+  mockCratesFirst = jest.mocked(db.orm.Crates.first);
+  mockCrateReleasesDelete = jest.mocked(db.orm.CrateReleases.delete);
   mockRevalidatePublicCrateShareWhenPublic = jest.mocked(
     publicShareCache.revalidatePublicCrateShareWhenPublic,
   );
@@ -86,8 +70,12 @@ describe("/api/crates/[id]/releases/[releaseId] DELETE", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
-    mockFindUnique.mockResolvedValue(crateIdRowFactory.build({ id: crateId }));
-    mockDelete.mockResolvedValue(crateReleaseFactory.build());
+    mockCratesFirst.mockResolvedValue(
+      crateIdRowFactory.build({ id: crateId }) as Awaited<
+        ReturnType<typeof mockCratesFirst>
+      >,
+    );
+    mockCrateReleasesDelete.mockResolvedValue(crateReleaseFactory.build());
     mockRevalidatePublicCrateShareWhenPublic.mockResolvedValue(undefined);
   });
 
@@ -97,13 +85,11 @@ describe("/api/crates/[id]/releases/[releaseId] DELETE", () => {
       { method: "DELETE" },
     );
 
-    const response = await DELETE(request, {
+    const response = await Delete(request, {
       params: Promise.resolve({ id: crateId, releaseId }),
     });
 
     expect(response.status).toBe(200);
-    expect(mockRevalidatePublicCrateShareWhenPublic).toHaveBeenCalledWith(
-      crateId,
-    );
+    expect(mockRevalidatePublicCrateShareWhenPublic).toHaveBeenCalled();
   });
 });

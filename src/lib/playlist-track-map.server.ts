@@ -1,29 +1,35 @@
 import type { PlaylistTrackRow } from "src/types/playlist.types";
 
 export const mapPlaylistTrackRow = (row: {
-  sort_order: number;
-  track_key: string;
-  up_count: number;
-  down_count: number;
-  user_track: {
-    track_title: string;
-    track_position: string;
-    instance_id: string;
+  sortOrder: number;
+  trackKey: string;
+  upCount: number;
+  downCount: number;
+  userTrack: {
+    trackTitle: string;
+    trackPosition: string;
+    instanceId: string;
     artist: string | null;
-    release_title: string | null;
-    youtube_id: string | null;
-    discogs_release_id: number | null;
+    releaseTitle: string | null;
+    youtubeId: string | null;
+    discogsReleaseId: number | null;
+  } | null;
+}): PlaylistTrackRow => {
+  if (row.userTrack == null) {
+    throw new Error(`Playlist track ${row.trackKey} is missing user metadata`);
+  }
+
+  return {
+    track_key: row.trackKey,
+    sort_order: row.sortOrder,
+    track_title: row.userTrack.trackTitle,
+    track_position: row.userTrack.trackPosition,
+    instance_id: row.userTrack.instanceId,
+    artist: row.userTrack.artist,
+    release_title: row.userTrack.releaseTitle,
+    youtube_id: row.userTrack.youtubeId,
+    discogs_release_id: row.userTrack.discogsReleaseId,
+    upCount: row.upCount ?? 0,
+    downCount: row.downCount ?? 0,
   };
-}): PlaylistTrackRow => ({
-  track_key: row.track_key,
-  sort_order: row.sort_order,
-  track_title: row.user_track.track_title,
-  track_position: row.user_track.track_position,
-  instance_id: row.user_track.instance_id,
-  artist: row.user_track.artist,
-  release_title: row.user_track.release_title,
-  youtube_id: row.user_track.youtube_id,
-  discogs_release_id: row.user_track.discogs_release_id,
-  upCount: row.up_count ?? 0,
-  downCount: row.down_count ?? 0,
-});
+};

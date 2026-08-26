@@ -1,50 +1,58 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    $queryRaw: jest.fn(),
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 type DbModule = typeof import("src/lib/db");
 
-let mockQueryRaw: jest.MockedFunction<DbModule["prisma"]["$queryRaw"]>;
-
-let fetchAdminAccountContactStats: typeof import("src/lib/admin-stats.server").fetchAdminAccountContactStats;
+let mockQueryRawRows: jest.MockedFunction<DbModule["queryRawRows"]>;
+let fetchAdminAccountPreferencesStats: typeof import("src/lib/admin-stats.server")["fetchAdminAccountPreferencesStats"];
 
 beforeEach(async () => {
-  jest.resetModules();
-  const db = (await import("src/lib/db")) as DbModule;
-  mockQueryRaw = jest.mocked(db.prisma.$queryRaw);
-  ({ fetchAdminAccountContactStats } = await import(
+  jest.clearAllMocks();
+  const db = await import("src/lib/db");
+  mockQueryRawRows = jest.mocked(db.queryRawRows);
+  ({ fetchAdminAccountPreferencesStats } = await import(
     "src/lib/admin-stats.server"
   ));
 });
 
-describe("fetchAdminAccountContactStats", () => {
-  it("when users have saved emails, returns contact aggregates", async () => {
-    mockQueryRaw.mockResolvedValueOnce([
-      {
-        users_with_email: 12,
-        marketing_opt_in: 4,
-        welcome_email_sent: 10,
+describe("fetchAdminAccountPreferencesStats", () => {
+  it("when query rows return counts, maps persist filters and theme breakdown", async () => {
+    mockQueryRawRows
+      .mockResolvedValueOnce([{ count: 8 }])
+      .mockResolvedValueOnce([
+        { status: "enabled", count: 3 },
+        { status: "disabled", count: 2 },
+      ])
+      .mockResolvedValueOnce([{ count: 5 }])
+      .mockResolvedValueOnce([{ count: 6 }])
+      .mockResolvedValueOnce([{ key: "dark", count: 5 }])
+      .mockResolvedValueOnce([{ key: "card", count: 6 }])
+      .mockResolvedValueOnce([{ key: "crates", count: 10 }])
+      .mockResolvedValueOnce([
+        { users_with_saved_views: 4, total_saved_views: 9 },
+      ])
+      .mockResolvedValueOnce([{ key: "1", count: 3 }]);
+
+    await expect(fetchAdminAccountPreferencesStats()).resolves.toEqual({
+      persistFiltersEnabled: 8,
+      analyticsConsent: expect.objectContaining({
+        enabled: 3,
+        disabled: 2,
+      }),
+      autoPlayOnQueueAddEnabled: 5,
+      extendQueueWithSimilarReleasesEnabled: 6,
+      themes: [{ key: "dark", count: 5 }],
+      defaultViews: [{ key: "card", count: 6 }],
+      defaultSidePanels: [{ key: "crates", count: 10 }],
+      savedViews: {
+        usersWithSavedViews: 4,
+        totalSavedViews: 9,
+        countBreakdown: expect.any(Array),
       },
-    ]);
-
-    await expect(fetchAdminAccountContactStats()).resolves.toEqual({
-      usersWithEmail: 12,
-      marketingOptInEnabled: 4,
-      welcomeEmailSent: 10,
-    });
-  });
-
-  it("when no users match, returns zero counts", async () => {
-    mockQueryRaw.mockResolvedValueOnce([]);
-
-    await expect(fetchAdminAccountContactStats()).resolves.toEqual({
-      usersWithEmail: 0,
-      marketingOptInEnabled: 0,
-      welcomeEmailSent: 0,
     });
   });
 });

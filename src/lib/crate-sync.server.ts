@@ -1,13 +1,13 @@
 import "server-only";
 
-import { prisma } from "src/lib/db";
+import { countRows, orm } from "src/lib/db";
 
 export const resolveOrphanedInstanceIds = (
-  instanceGroups: Array<{ instance_id: string }>,
+  instanceGroups: Array<{ instanceId: string }>,
   collectionInstanceIdSet: Set<string>,
 ): string[] =>
   instanceGroups
-    .map((group) => String(group.instance_id))
+    .map((group) => String(group.instanceId))
     .filter((instanceId) => !collectionInstanceIdSet.has(instanceId));
 
 export const computeCrateSyncDeletionPercentage = ({
@@ -23,9 +23,7 @@ export const fetchCrateSyncOrphanState = async (
   userId: number,
   collectionInstanceIdSet: Set<string>,
 ) => {
-  const totalRowCount = await prisma.crateRelease.count({
-    where: { user_id: userId },
-  });
+  const totalRowCount = await countRows(orm.CrateReleases.where({ userId }));
 
   if (totalRowCount === 0) {
     return {
@@ -35,10 +33,14 @@ export const fetchCrateSyncOrphanState = async (
     };
   }
 
-  const instanceGroups = await prisma.crateRelease.groupBy({
-    by: ["instance_id"],
-    where: { user_id: userId },
-  });
+  const instanceRows = await orm.CrateReleases.where({ userId })
+    .select("instanceId")
+    .all();
+  const instanceGroups = [
+    ...new Map(
+      instanceRows.map((row) => [row.instanceId, row] as const),
+    ).values(),
+  ];
 
   const orphanedInstanceIds = resolveOrphanedInstanceIds(
     instanceGroups,
@@ -53,12 +55,11 @@ export const fetchCrateSyncOrphanState = async (
     };
   }
 
-  const orphanedRowCount = await prisma.crateRelease.count({
-    where: {
-      user_id: userId,
-      instance_id: { in: orphanedInstanceIds },
-    },
-  });
+  const orphanedRowCount = await countRows(
+    orm.CrateReleases.where({ userId }).where((release) =>
+      release.instanceId.in(orphanedInstanceIds),
+    ),
+  );
 
   return {
     totalRowCount,
@@ -85,15 +86,10 @@ export const deleteCrateReleasesByInstanceIds = async (
       batchIndex * batchSize,
       (batchIndex + 1) * batchSize,
     );
-    const result = await prisma.crateRelease.deleteMany({
-      where: {
-        user_id: userId,
-        instance_id: {
-          in: batch,
-        },
-      },
-    });
-    totalDeleted += result.count;
+    const deleted = await orm.CrateReleases.where({ userId })
+      .where((release) => release.instanceId.in(batch))
+      .deleteAndCount();
+    totalDeleted += deleted;
   }, Promise.resolve());
 
   return totalDeleted;

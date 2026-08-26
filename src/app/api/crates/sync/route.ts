@@ -13,6 +13,9 @@ import { privateRouteJson } from "src/lib/private-route-response";
 import { crateSyncBodySchema } from "src/lib/validation/crate.schemas";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
 
+const MIN_COLLECTION_SIZE = 10;
+const MAX_DELETION_PERCENTAGE = 50;
+
 export async function POST(request: NextRequest) {
   try {
     const verified = await getVerifiedUserFromRequestWithRateLimit(
@@ -32,7 +35,6 @@ export async function POST(request: NextRequest) {
 
     const { collectionInstanceIds, force } = parsedBody.data;
 
-    const MIN_COLLECTION_SIZE = 10;
     if (collectionInstanceIds.length < MIN_COLLECTION_SIZE) {
       console.warn(
         `Sync blocked: Collection too small (${collectionInstanceIds.length} < ${MIN_COLLECTION_SIZE}). This may indicate incomplete data.`,
@@ -67,7 +69,6 @@ export async function POST(request: NextRequest) {
       orphanedRowCount,
     });
     const deletionPercentageLabel = Number(deletionPercentage.toFixed(1));
-    const MAX_DELETION_PERCENTAGE = 50;
 
     if (deletionPercentage > MAX_DELETION_PERCENTAGE && !force) {
       console.error(

@@ -141,8 +141,8 @@ Full variable list: [`docs/handbook/platform.md`](./docs/handbook/platform.md).
 2. Install and apply schema:
 
 ```bash
-pnpm install          # or: mise bootstrap
-pnpm db:generate
+pnpm install          # or: mise bootstrap (runs contract:emit via postinstall)
+pnpm contract:emit    # regenerate src/prisma/contract.{json,d.ts} from contract.prisma
 pnpm db:migrate       # local migrate; or pnpm db:push for prototype
 ```
 
@@ -152,7 +152,7 @@ Helpers: `pnpm db:pull:dev` / `db:pull:staging` / `db:pull:prod` pull env from V
 
 ```bash
 mise bootstrap   # recommended
-# or: pnpm install && pnpm db:generate
+# or: pnpm install && pnpm contract:emit
 
 pnpm dev
 ```
@@ -192,7 +192,7 @@ The app will be available at `http://localhost:6767`.
 - **UI**: CSS Modules, Base UI (dialogs, menus, selects, toasts), TanStack Table / Charts / Virtual, youtube-video-element (landing demo)
 - **State**: Jotai (filters, view) + React Context (auth, collection meta, crates, theme, playback)
 - **Playlists env override**: **`PLAYLISTS_FEATURE_OVERRIDE=0`** for a local/CI kill switch ([platform.md → Playlists env override](./docs/handbook/platform.md#playlists-env-override))
-- **Data**: TanStack Query, Prisma 7 + PostgreSQL, Discogs OAuth 1.0a API; optional **Vercel AI Gateway** + AI SDK for collection command interpret (`cmdk` palette UI)
+- **Data**: TanStack Query, **Prisma 8 contract** ([`src/prisma/contract.prisma`](./src/prisma/contract.prisma)) + **`@prisma/orm-postgres`** runtime ([`src/lib/db.ts`](./src/lib/db.ts)), PostgreSQL, Discogs OAuth 1.0a API; optional **Vercel AI Gateway** + AI SDK for collection command interpret (`cmdk` palette UI)
 - **Email (optional)**: React Email + Resend for a one-time welcome on first signup and address-verification mail when you change email in Settings (`pnpm email:dev`, `pnpm email:send:test`)
 - **Forms**: React Hook Form + Zod 4
 - **Tooling**: pnpm 12, mise (Node 26 — [`.tool-versions`](./.tool-versions)), Biome, Stylelint, Jest (`jest-fixed-jsdom`) + Testing Library, **MSW 3** (Jest API specs + Playwright E2E via `@msw/playwright`), Playwright, Knip; optional **Fallow** (`pnpm fallow:*`, [AGENTS.md](./AGENTS.md))
@@ -249,7 +249,7 @@ pnpm build && pnpm start
 pnpm analyze          # bundle analyzer (ANALYZE=true, webpack build — e.g. after Sentry bundleSizeOptimizations changes)
 pnpm scaffold         # new component scaffold
 
-pnpm db:generate      # Prisma Client
+pnpm contract:emit    # emit contract types (also runs before build/tsc)
 pnpm db:migrate       # migrate dev
 pnpm db:push          # push schema (prototype)
 pnpm db:studio        # Prisma Studio

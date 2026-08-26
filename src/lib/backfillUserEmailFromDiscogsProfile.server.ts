@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "src/lib/db";
+import { orm, ormTimestamp } from "src/lib/db";
 import type { DiscogsProfileEmailCredentials } from "src/lib/discogs-profile-email.server";
 import { fetchDiscogsProfileEmailForLogin } from "src/lib/discogs-profile-email.server";
 
@@ -9,10 +9,7 @@ export const backfillUserEmailFromDiscogsProfileIfEmpty = async (
   credentials: DiscogsProfileEmailCredentials,
   routeLabel: string,
 ): Promise<void> => {
-  const user = await prisma.user.findUnique({
-    where: { discogs_user_id: discogsUserId },
-    select: { email: true },
-  });
+  const user = await orm.Users.where({ discogsUserId }).select("email").first();
 
   if ((user?.email?.trim() ?? "") !== "") {
     return;
@@ -24,14 +21,14 @@ export const backfillUserEmailFromDiscogsProfileIfEmpty = async (
     return;
   }
 
-  await prisma.user.update({
-    where: { discogs_user_id: discogsUserId },
-    data: {
-      email,
-      email_verified_at: new Date(),
-      email_pending: null,
-      email_verification_token_hash: null,
-      email_verification_expires_at: null,
-    },
+  const now = ormTimestamp(new Date());
+
+  await orm.Users.where({ discogsUserId }).update({
+    email,
+    emailVerifiedAt: now,
+    emailPending: null,
+    emailVerificationTokenHash: null,
+    emailVerificationExpiresAt: null,
+    updatedAt: now,
   });
 };

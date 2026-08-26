@@ -7,17 +7,14 @@ import {
   jest,
 } from "@jest/globals";
 import { NextRequest, NextResponse } from "next/server";
+import { ormTimestamp } from "src/lib/db";
 import { prismaUserFactory } from "src/tests/factories/User.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    user: {
-      findUnique: jest.fn(),
-      upsert: jest.fn(),
-    },
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/api-helpers");
 jest.mock("src/lib/welcomeSignupEmail.server", () => ({
@@ -31,15 +28,13 @@ type RouteModule = typeof import("src/app/api/user/contact/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
 type DbModule = typeof import("src/lib/db");
 
-let GET: RouteModule["GET"];
-let PATCH: RouteModule["PATCH"];
+let Get: RouteModule["GET"];
+let Patch: RouteModule["PATCH"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
-let mockFindUnique: jest.MockedFunction<
-  DbModule["prisma"]["user"]["findUnique"]
->;
-let mockUpsert: jest.MockedFunction<DbModule["prisma"]["user"]["upsert"]>;
+let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
+let mockUsersUpsert: jest.MockedFunction<DbModule["orm"]["Users"]["upsert"]>;
 let mockSendWelcomeSignupEmailIfEligible: jest.MockedFunction<
   typeof import("src/lib/welcomeSignupEmail.server")["sendWelcomeSignupEmailIfEligible"]
 >;
@@ -56,28 +51,32 @@ const verifiedUser = verifiedDiscogsUserFactory.asVerifiedResult({
 });
 
 const verifiedContactRow = () =>
-  prismaUserFactory.build({
-    discogs_user_id: USER_ID,
+  ({
     email: "dig@example.com",
-    email_verified_at: new Date("2026-01-01T00:00:00.000Z"),
-    email_pending: null,
-    marketing_emails_opt_in: true,
+    emailVerifiedAt: ormTimestamp(new Date("2026-01-01T00:00:00.000Z")),
+    emailPending: null,
+    marketingEmailsOptIn: true,
+  }) as Awaited<ReturnType<typeof mockUsersFirst>>;
+
+const fullUpsertRow = (
+  overrides: Partial<ReturnType<typeof prismaUserFactory.build>>,
+) =>
+  prismaUserFactory.build({
+    discogsUserId: USER_ID,
+    ...overrides,
   });
 
 beforeAll(async () => {
-  const [routeModule, apiHelpers, db] = await Promise.all([
+  const [routeModule, apiHelpers] = await Promise.all([
     import("src/app/api/user/contact/route"),
     import("src/lib/api-helpers"),
-    import("src/lib/db"),
   ]);
 
-  GET = routeModule.GET;
-  PATCH = routeModule.PATCH;
+  Get = routeModule.GET;
+  Patch = routeModule.PATCH;
   mockGetVerifiedUser = jest.mocked(
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
-  mockFindUnique = jest.mocked(db.prisma.user.findUnique);
-  mockUpsert = jest.mocked(db.prisma.user.upsert);
   const welcomeEmail = await import("src/lib/welcomeSignupEmail.server");
   mockSendWelcomeSignupEmailIfEligible = jest.mocked(
     welcomeEmail.sendWelcomeSignupEmailIfEligible,
@@ -90,6 +89,12 @@ beforeAll(async () => {
   );
 });
 
+beforeEach(async () => {
+  const db = await import("src/lib/db");
+  mockUsersFirst = jest.mocked(db.orm.Users.first);
+  mockUsersUpsert = jest.mocked(db.orm.Users.upsert);
+});
+
 describe("/api/user/contact", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -99,16 +104,40 @@ describe("/api/user/contact", () => {
       return new NextResponse(JSON.stringify(body), init);
     });
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
-    mockFindUnique.mockResolvedValue(verifiedContactRow());
-    mockUpsert.mockResolvedValue(verifiedContactRow());
+    mockUsersFirst.mockResolvedValue(verifiedContactRow());
+    mockUsersUpsert.mockResolvedValue(fullUpsertRow({}));
+  });
+
+  it("returns 401 when the session is not verified", async () => {
+    mockGetVerifiedUser.mockResolvedValue({
+      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    });
+
+    const getResponse = await Get(
+      new NextRequest("http://localhost/api/user/contact"),
+    );
+    const patchResponse = await Patch(
+      new NextRequest("http://localhost/api/user/contact", {
+        method: "PATCH",
+        body: JSON.stringify({ email: "dig@example.com" }),
+      }),
+    );
+
+    expect(getResponse.status).toBe(401);
+    expect(patchResponse.status).toBe(401);
+    expect(mockUsersFirst).not.toHaveBeenCalled();
+    expect(mockUsersUpsert).not.toHaveBeenCalled();
   });
 
   it("GET returns stored contact without writing", async () => {
-    const response = await GET(
+    const response = await Get(
       new NextRequest("http://localhost/api/user/contact"),
     );
 
     expect(response.status).toBe(200);
+    expect(dbMock.orm.Users.where).toHaveBeenCalledWith({
+      discogsUserId: USER_ID,
+    });
     await expect(response.json()).resolves.toEqual({
       email: "dig@example.com",
       pendingEmail: null,
@@ -118,16 +147,14 @@ describe("/api/user/contact", () => {
   });
 
   it("PATCH rejects marketing opt-in without a verified email", async () => {
-    mockFindUnique.mockResolvedValue(
-      prismaUserFactory.build({
-        discogs_user_id: USER_ID,
-        email: "dig@example.com",
-        email_verified_at: null,
-        marketing_emails_opt_in: false,
-      }),
-    );
+    mockUsersFirst.mockResolvedValue({
+      email: "dig@example.com",
+      emailVerifiedAt: null,
+      emailPending: null,
+      marketingEmailsOptIn: false,
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
-    const response = await PATCH(
+    const response = await Patch(
       new NextRequest("http://localhost/api/user/contact", {
         method: "PATCH",
         body: JSON.stringify({ marketingEmailsOptIn: true }),
@@ -138,22 +165,21 @@ describe("/api/user/contact", () => {
     await expect(response.json()).resolves.toEqual({
       error: "Verify your email before opting in to marketing emails",
     });
-    expect(mockUpsert).not.toHaveBeenCalled();
+    expect(mockUsersUpsert).not.toHaveBeenCalled();
   });
 
   it("PATCH starts verification when the email address changes", async () => {
-    mockFindUnique.mockResolvedValue(verifiedContactRow());
-    mockUpsert.mockResolvedValue(
-      prismaUserFactory.build({
-        discogs_user_id: USER_ID,
+    mockUsersFirst.mockResolvedValue(verifiedContactRow());
+    mockUsersUpsert.mockResolvedValue(
+      fullUpsertRow({
         email: "dig@example.com",
-        email_verified_at: null,
-        email_pending: "new@example.com",
-        marketing_emails_opt_in: false,
+        emailVerifiedAt: null,
+        emailPending: "new@example.com",
+        marketingEmailsOptIn: false,
       }),
     );
 
-    const response = await PATCH(
+    const response = await Patch(
       new NextRequest("http://localhost/api/user/contact", {
         method: "PATCH",
         body: JSON.stringify({
@@ -164,13 +190,13 @@ describe("/api/user/contact", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(mockUpsert).toHaveBeenCalledWith(
+    expect(mockUsersUpsert).toHaveBeenCalledWith(
       expect.objectContaining({
         update: expect.objectContaining({
-          email_pending: "new@example.com",
-          email_verified_at: null,
-          marketing_emails_opt_in: false,
-          email_verification_token_hash: expect.any(String),
+          emailPending: "new@example.com",
+          emailVerifiedAt: null,
+          marketingEmailsOptIn: false,
+          emailVerificationTokenHash: expect.any(String),
         }),
       }),
     );
@@ -189,26 +215,21 @@ describe("/api/user/contact", () => {
   });
 
   it("PATCH resends verification when resendEmailVerification is true", async () => {
-    mockFindUnique.mockResolvedValue(
-      prismaUserFactory.build({
-        discogs_user_id: USER_ID,
-        email: "dig@example.com",
-        email_verified_at: null,
-        email_pending: "new@example.com",
-        marketing_emails_opt_in: false,
-      }),
-    );
-    mockUpsert.mockResolvedValue(
-      prismaUserFactory.build({
-        discogs_user_id: USER_ID,
-        email: "dig@example.com",
-        email_verified_at: null,
-        email_pending: "new@example.com",
-        marketing_emails_opt_in: false,
+    mockUsersFirst.mockResolvedValue({
+      email: "dig@example.com",
+      emailVerifiedAt: null,
+      emailPending: "new@example.com",
+      marketingEmailsOptIn: false,
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
+    mockUsersUpsert.mockResolvedValue(
+      fullUpsertRow({
+        emailVerifiedAt: null,
+        emailPending: "new@example.com",
+        marketingEmailsOptIn: false,
       }),
     );
 
-    const response = await PATCH(
+    const response = await Patch(
       new NextRequest("http://localhost/api/user/contact", {
         method: "PATCH",
         body: JSON.stringify({ resendEmailVerification: true }),
@@ -216,11 +237,11 @@ describe("/api/user/contact", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(mockUpsert).toHaveBeenCalledWith(
+    expect(mockUsersUpsert).toHaveBeenCalledWith(
       expect.objectContaining({
         update: expect.objectContaining({
-          email_pending: "new@example.com",
-          email_verification_token_hash: expect.any(String),
+          emailPending: "new@example.com",
+          emailVerificationTokenHash: expect.any(String),
         }),
       }),
     );
@@ -232,17 +253,14 @@ describe("/api/user/contact", () => {
   });
 
   it("PATCH does not promote pending email when resubmitting the same address", async () => {
-    mockFindUnique.mockResolvedValue(
-      prismaUserFactory.build({
-        discogs_user_id: USER_ID,
-        email: "dig@example.com",
-        email_verified_at: null,
-        email_pending: "new@example.com",
-        marketing_emails_opt_in: false,
-      }),
-    );
+    mockUsersFirst.mockResolvedValue({
+      email: "dig@example.com",
+      emailVerifiedAt: null,
+      emailPending: "new@example.com",
+      marketingEmailsOptIn: false,
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
-    const response = await PATCH(
+    const response = await Patch(
       new NextRequest("http://localhost/api/user/contact", {
         method: "PATCH",
         body: JSON.stringify({ email: "new@example.com" }),
@@ -250,7 +268,7 @@ describe("/api/user/contact", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(mockUpsert).not.toHaveBeenCalled();
+    expect(mockUsersUpsert).not.toHaveBeenCalled();
     expect(mockSendUserEmailVerification).not.toHaveBeenCalled();
     expect(mockSendWelcomeSignupEmailIfEligible).not.toHaveBeenCalled();
     await expect(response.json()).resolves.toEqual({
@@ -262,24 +280,21 @@ describe("/api/user/contact", () => {
   });
 
   it("PATCH saves marketing opt-in when the email is already verified", async () => {
-    mockFindUnique.mockResolvedValue(
-      prismaUserFactory.build({
-        discogs_user_id: USER_ID,
+    mockUsersFirst.mockResolvedValue({
+      email: "dig@example.com",
+      emailVerifiedAt: ormTimestamp(new Date()),
+      emailPending: null,
+      marketingEmailsOptIn: false,
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
+    mockUsersUpsert.mockResolvedValue(
+      fullUpsertRow({
         email: "dig@example.com",
-        email_verified_at: new Date(),
-        marketing_emails_opt_in: false,
-      }),
-    );
-    mockUpsert.mockResolvedValue(
-      prismaUserFactory.build({
-        discogs_user_id: USER_ID,
-        email: "dig@example.com",
-        email_verified_at: new Date(),
-        marketing_emails_opt_in: true,
+        emailVerifiedAt: ormTimestamp(new Date()),
+        marketingEmailsOptIn: true,
       }),
     );
 
-    const response = await PATCH(
+    const response = await Patch(
       new NextRequest("http://localhost/api/user/contact", {
         method: "PATCH",
         body: JSON.stringify({ marketingEmailsOptIn: true }),

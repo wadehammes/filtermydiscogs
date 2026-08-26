@@ -1,12 +1,10 @@
 import { faker } from "@faker-js/faker";
-import type { Prisma } from "@prisma/client";
+import type { Models } from "src/prisma/contract.d";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttributes";
 import type { KeysMatch } from "src/types/KeysMatch";
 
-export type CrateIdRow = Prisma.CrateGetPayload<{
-  select: { id: true };
-}>;
+export type CrateIdRow = Pick<Models.public_Crates, "id">;
 
 type CrateQueryPrismaFactoryOptions = Record<string, never>;
 

@@ -1,12 +1,11 @@
 import "server-only";
 
-import { prisma } from "src/lib/db";
+import { db, orm, ormTimestamp, toOrmJson } from "src/lib/db";
 import {
   toValidatedPublicPlaylistRelease,
   validateReleaseDataForStorage,
 } from "src/lib/release-data-validation";
 import type { DiscogsRelease } from "src/types";
-import { toPrismaInputJsonValue } from "src/utils/toPrismaJsonValue";
 
 export const loadPlaylistReleaseSnapshots = async ({
   userId,
@@ -23,25 +22,21 @@ export const loadPlaylistReleaseSnapshots = async ({
     return snapshotsByInstanceId;
   }
 
-  const rows = await prisma.playlistReleaseSnapshot.findMany({
-    where: {
-      user_id: userId,
-      playlist_id: playlistId,
-      instance_id: { in: instanceIds },
-    },
-    select: {
-      instance_id: true,
-      release_data: true,
-    },
-  });
+  const rows = await orm.PlaylistReleaseSnapshots.where({
+    userId,
+    playlistId,
+  })
+    .where((row) => row.instanceId.in(instanceIds))
+    .select("instanceId", "releaseData")
+    .all();
 
   for (const row of rows) {
-    const snapshot = toValidatedPublicPlaylistRelease(row.release_data);
+    const snapshot = toValidatedPublicPlaylistRelease(row.releaseData);
     if (!snapshot) {
       continue;
     }
 
-    snapshotsByInstanceId.set(row.instance_id, snapshot);
+    snapshotsByInstanceId.set(row.instanceId, snapshot);
   }
 
   return snapshotsByInstanceId;
@@ -69,39 +64,43 @@ export const persistPlaylistReleaseSnapshots = async ({
     return;
   }
 
-  const upserts = [...uniqueByInstance.entries()].flatMap(
+  const entries = [...uniqueByInstance.entries()].flatMap(
     ([instanceId, release]) => {
       const validated = validateReleaseDataForStorage(release);
       if (!("release" in validated)) {
         return [];
       }
 
-      return [
-        prisma.playlistReleaseSnapshot.upsert({
-          where: {
-            user_id_playlist_id_instance_id: {
-              user_id: userId,
-              playlist_id: playlistId,
-              instance_id: instanceId,
-            },
-          },
-          create: {
-            user_id: userId,
-            playlist_id: playlistId,
-            instance_id: instanceId,
-            release_data: toPrismaInputJsonValue(validated.release),
-          },
-          update: {
-            release_data: toPrismaInputJsonValue(validated.release),
-          },
-        }),
-      ];
+      return [{ instanceId, release: validated.release }];
     },
   );
 
-  if (upserts.length === 0) {
+  if (entries.length === 0) {
     return;
   }
 
-  await prisma.$transaction(upserts);
+  const now = ormTimestamp(new Date());
+
+  await db.transaction(async (tx) => {
+    const txOrm = tx.orm.public;
+
+    await Promise.all(
+      entries.map(({ instanceId, release }) =>
+        txOrm.PlaylistReleaseSnapshots.upsert({
+          create: {
+            userId,
+            playlistId,
+            instanceId,
+            releaseData: toOrmJson(release),
+            updatedAt: now,
+          },
+          update: {
+            releaseData: toOrmJson(release),
+            updatedAt: now,
+          },
+          conflictOn: { userId, playlistId, instanceId },
+        }),
+      ),
+    );
+  });
 };

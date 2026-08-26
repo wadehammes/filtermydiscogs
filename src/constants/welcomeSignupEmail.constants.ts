@@ -1,23 +1,31 @@
+import { ormTimestamp } from "src/lib/db";
+
 export const WELCOME_EMAIL_NEW_ACCOUNT_MIN_CREATED_AT = new Date(
   "2026-11-22T17:00:00.000Z",
 );
 
-export const welcomeSignupEmailEligibilityWhere = {
-  welcome_email_sent: false,
-  created_at: { gte: WELCOME_EMAIL_NEW_ACCOUNT_MIN_CREATED_AT },
-} as const;
+export const welcomeSignupEmailMinCreatedAtOrm = ormTimestamp(
+  WELCOME_EMAIL_NEW_ACCOUNT_MIN_CREATED_AT,
+);
 
 export const hasTrimmedUserEmail = (
   email: string | null | undefined,
 ): boolean => (email?.trim() ?? "") !== "";
 
-export const isWelcomeSignupEmailEligibleAccount = (user: {
-  created_at: Date;
-  welcome_email_sent: boolean;
+export type WelcomeSignupEmailEligibilityAccount = {
+  createdAt: Date | string;
+  welcomeEmailSent: boolean;
   email: string | null;
-  email_verified_at: Date | null;
-}): boolean => {
-  if (user.welcome_email_sent) {
+  emailVerifiedAt: Date | string | null;
+};
+
+const toCreatedAtDate = (value: Date | string): Date =>
+  typeof value === "string" ? new Date(value) : value;
+
+export const isWelcomeSignupEmailEligibleAccount = (
+  user: WelcomeSignupEmailEligibilityAccount,
+): boolean => {
+  if (user.welcomeEmailSent) {
     return false;
   }
 
@@ -25,16 +33,11 @@ export const isWelcomeSignupEmailEligibleAccount = (user: {
     return false;
   }
 
-  if (user.email_verified_at == null) {
+  if (user.emailVerifiedAt == null) {
     return false;
   }
 
-  return user.created_at >= WELCOME_EMAIL_NEW_ACCOUNT_MIN_CREATED_AT;
+  return (
+    toCreatedAtDate(user.createdAt) >= WELCOME_EMAIL_NEW_ACCOUNT_MIN_CREATED_AT
+  );
 };
-
-export const buildWelcomeSignupEmailClaimWhere = (discogsUserId: number) => ({
-  discogs_user_id: discogsUserId,
-  ...welcomeSignupEmailEligibilityWhere,
-  email: { not: null },
-  email_verified_at: { not: null },
-});

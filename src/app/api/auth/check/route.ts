@@ -12,10 +12,10 @@ import {
 import { enforceAuthRouteIpRateLimit } from "src/lib/auth-route-guards";
 import { privateRouteJson } from "src/lib/private-route-response";
 import {
-  readSupportProjectToastEligible,
-  touchUserLastSeen,
+  readSupportProjectToastEligibleBestEffort,
+  touchUserLastSeenBestEffort,
 } from "src/lib/user.server";
-import { resolveDiscogsAvatarUrl } from "src/lib/user-profile.server";
+import { resolveDiscogsAvatarUrlBestEffort } from "src/lib/user-profile.server";
 
 type AuthCheckPayload = {
   isAuthenticated: boolean;
@@ -75,7 +75,9 @@ export async function GET(request: NextRequest) {
       if (isDiscogsVerificationUnavailable(verified.error)) {
         const displayIdentity = getDisplayIdentityFromCookies(request);
         const showSupportProjectToast = displayIdentity
-          ? await readSupportProjectToastEligible(displayIdentity.userId)
+          ? await readSupportProjectToastEligibleBestEffort(
+              displayIdentity.userId,
+            )
           : false;
 
         return authCheckResponse(
@@ -110,10 +112,10 @@ export async function GET(request: NextRequest) {
     }
 
     const [showSupportProjectToast, avatarUrl] = await Promise.all([
-      readSupportProjectToastEligible(verified.user.userId),
-      resolveDiscogsAvatarUrl(request, verified.user),
+      readSupportProjectToastEligibleBestEffort(verified.user.userId),
+      resolveDiscogsAvatarUrlBestEffort(request, verified.user),
     ]);
-    void touchUserLastSeen(verified.user.userId);
+    touchUserLastSeenBestEffort(verified.user.userId);
 
     return authCheckResponse({
       isAuthenticated: true,

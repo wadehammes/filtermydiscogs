@@ -1,9 +1,9 @@
 import { describe, expect, it } from "@jest/globals";
-import { Prisma } from "@prisma/client";
 import { sanitizePrismaKnownRequestError } from "src/lib/prismaKnownRequestError.server";
+import { PrismaClientKnownRequestError } from "src/tests/helpers/prismaKnownRequestError";
 
 const buildKnownRequestError = (code: string, message = "Prisma error") =>
-  new Prisma.PrismaClientKnownRequestError(message, {
+  new PrismaClientKnownRequestError(message, {
     code,
     clientVersion: "7.10.1",
   });

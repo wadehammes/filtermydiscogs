@@ -10,6 +10,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { publicPlaylistInfoFactory } from "src/tests/factories/PublicPlaylistInfo.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
 import { publicPlaylistRowFactory } from "src/tests/factories/PublicPlaylistRow.factory";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
+
+const dbMock = createDbModuleMock();
 
 jest.mock("src/lib/ip-rate-limit", () => ({
   getIpRateLimitResponse: jest.fn(() => null),
@@ -36,11 +39,7 @@ jest.mock("src/lib/playlist-track-vote.server", () => ({
   ),
 }));
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    playlist: { update: jest.fn() },
-  },
-}));
+jest.mock("src/lib/db", () => dbMock);
 
 type RouteModule = typeof import("src/app/api/playlists/public/[id]/route");
 type QueryModule = typeof import("src/lib/public-playlist-query.server");
@@ -49,7 +48,7 @@ type AuthModule = typeof import("src/lib/auth-request");
 
 const PUBLIC_PLAYLIST_ID = "11111111-2222-3333-4444-555555555555";
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockFindPublicPlaylistById: jest.MockedFunction<
   QueryModule["findPublicPlaylistById"]
 >;
@@ -71,7 +70,7 @@ beforeAll(async () => {
     import("src/lib/auth-request"),
   ]);
 
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   mockFindPublicPlaylistById = jest.mocked(queryModule.findPublicPlaylistById);
   mockLoadPublicPlaylist = jest.mocked(loadModule.loadPublicPlaylist);
   mockGetOptionalVerifiedUser = jest.mocked(
@@ -92,7 +91,7 @@ describe("GET /api/playlists/public/[id]", () => {
   });
 
   it("returns 400 for an invalid playlist id", async () => {
-    const response = await GET(new NextRequest("http://localhost/api"), {
+    const response = await Get(new NextRequest("http://localhost/api"), {
       params: Promise.resolve({ id: "not-a-uuid" }),
     });
 
@@ -102,7 +101,7 @@ describe("GET /api/playlists/public/[id]", () => {
   it("returns 404 when the playlist is private or missing", async () => {
     mockFindPublicPlaylistById.mockResolvedValue(null);
 
-    const response = await GET(new NextRequest("http://localhost/api"), {
+    const response = await Get(new NextRequest("http://localhost/api"), {
       params: Promise.resolve({ id: PUBLIC_PLAYLIST_ID }),
     });
 
@@ -127,7 +126,7 @@ describe("GET /api/playlists/public/[id]", () => {
     });
     mockLoadPublicPlaylist.mockResolvedValue(payload);
 
-    const response = await GET(new NextRequest("http://localhost/api"), {
+    const response = await Get(new NextRequest("http://localhost/api"), {
       params: Promise.resolve({ id: PUBLIC_PLAYLIST_ID }),
     });
 
@@ -172,7 +171,7 @@ describe("GET /api/playlists/public/[id]", () => {
       voteModule.attachViewerVotesToPlaylistTracks,
     );
 
-    const response = await GET(new NextRequest("http://localhost/api"), {
+    const response = await Get(new NextRequest("http://localhost/api"), {
       params: Promise.resolve({ id: PUBLIC_PLAYLIST_ID }),
     });
 
@@ -195,7 +194,7 @@ describe("GET /api/playlists/public/[id]", () => {
       publicPlaylistResponseFactory.build(),
     );
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest(
         `http://localhost/api/playlists/public/${PUBLIC_PLAYLIST_ID}?discogsHydration=full`,
       ),
@@ -210,7 +209,7 @@ describe("GET /api/playlists/public/[id]", () => {
   });
 
   it("returns 400 for an invalid discogsHydration query value", async () => {
-    const response = await GET(
+    const response = await Get(
       new NextRequest(
         `http://localhost/api/playlists/public/${PUBLIC_PLAYLIST_ID}?discogsHydration=invalid`,
       ),

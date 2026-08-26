@@ -1,14 +1,10 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    userTrack: { update: jest.fn() },
-    $transaction: jest.fn((operations: Promise<unknown>[]) =>
-      Promise.all(operations),
-    ),
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/discogs-consumer-search.server", () => ({
   searchDiscogsDatabase: jest.fn(),
@@ -42,6 +38,7 @@ describe("backfillDiscogsReleaseIdsFromDiscogsSearch", () => {
       backfillModule.backfillDiscogsReleaseIdsFromDiscogsSearch;
     mockSearchDiscogsDatabase = jest.mocked(searchModule.searchDiscogsDatabase);
     mockSearchDiscogsDatabase.mockResolvedValue(null);
+    dbMock.orm.UserTracks.update.mockResolvedValue(null);
   });
 
   it("stores discogs_release_id from a Discogs search when metadata has artist and release title", async () => {
@@ -77,5 +74,7 @@ describe("backfillDiscogsReleaseIdsFromDiscogsSearch", () => {
       per_page: "5",
     });
     expect(patched[0]?.discogs_release_id).toBe(987654);
+    expect(dbMock.db.transaction).toHaveBeenCalled();
+    expect(dbMock.orm.UserTracks.update).toHaveBeenCalled();
   });
 });

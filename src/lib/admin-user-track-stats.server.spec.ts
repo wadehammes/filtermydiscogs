@@ -1,16 +1,15 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fetchAdminUserTrackStatsResultFactory } from "src/tests/factories/FetchAdminUserTrackStatsResult.factory";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    $queryRaw: jest.fn(),
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 type DbModule = typeof import("src/lib/db");
 
 let fetchAdminUserTrackStats: typeof import("src/lib/admin-user-track-stats.server")["fetchAdminUserTrackStats"];
-let mockQueryRaw: jest.MockedFunction<DbModule["prisma"]["$queryRaw"]>;
+let mockQueryRawRows: jest.MockedFunction<DbModule["queryRawRows"]>;
 
 const sevenDaysAgo = new Date("2026-10-12T00:00:00.000Z");
 const thirtyDaysAgo = new Date("2026-09-19T00:00:00.000Z");
@@ -24,7 +23,7 @@ beforeEach(async () => {
   ]);
 
   fetchAdminUserTrackStats = module.fetchAdminUserTrackStats;
-  mockQueryRaw = jest.mocked(db.prisma.$queryRaw);
+  mockQueryRawRows = jest.mocked(db.queryRawRows);
 });
 
 describe("fetchAdminUserTrackStats", () => {
@@ -33,13 +32,13 @@ describe("fetchAdminUserTrackStats", () => {
       fetchAdminUserTrackStatsResultFactory.mappingFixture();
 
     for (const response of queryRawResponses) {
-      mockQueryRaw.mockResolvedValueOnce(response);
+      mockQueryRawRows.mockResolvedValueOnce(response);
     }
 
     await expect(
       fetchAdminUserTrackStats({ sevenDaysAgo, thirtyDaysAgo }),
     ).resolves.toEqual(result);
 
-    expect(mockQueryRaw).toHaveBeenCalledTimes(6);
+    expect(mockQueryRawRows).toHaveBeenCalledTimes(6);
   });
 });

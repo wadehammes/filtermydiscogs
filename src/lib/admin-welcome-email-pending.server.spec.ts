@@ -1,14 +1,11 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { WELCOME_EMAIL_NEW_ACCOUNT_MIN_CREATED_AT } from "src/constants/welcomeSignupEmail.constants";
+import { ormTimestamp } from "src/lib/db";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    user: {
-      findMany: jest.fn(),
-      findUnique: jest.fn(),
-    },
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/welcomeSignupEmail.server", () => ({
   sendWelcomeSignupEmailIfEligible: jest.fn(),
@@ -16,10 +13,8 @@ jest.mock("src/lib/welcomeSignupEmail.server", () => ({
 
 type DbModule = typeof import("src/lib/db");
 
-let mockFindMany: jest.MockedFunction<DbModule["prisma"]["user"]["findMany"]>;
-let mockFindUnique: jest.MockedFunction<
-  DbModule["prisma"]["user"]["findUnique"]
->;
+let mockUsersAll: jest.MockedFunction<DbModule["orm"]["Users"]["all"]>;
+let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
 let mockSendWelcome: jest.MockedFunction<
   typeof import("src/lib/welcomeSignupEmail.server")["sendWelcomeSignupEmailIfEligible"]
 >;
@@ -29,24 +24,24 @@ let sendAdminWelcomeEmailForUser: typeof import("src/lib/admin-welcome-email-pen
 let AdminWelcomeEmailSendFailedError: typeof import("src/lib/admin-welcome-email-pending.server").AdminWelcomeEmailSendFailedError;
 
 const eligibleUser = {
-  discogs_user_id: 42,
+  discogsUserId: 42,
   username: "crate-digger",
   email: "dig@example.com",
-  email_verified_at: new Date("2026-11-23T12:00:00.000Z"),
-  welcome_email_sent: false,
-  created_at: new Date("2026-11-23T12:00:00.000Z"),
-  login_count: 1,
+  emailVerifiedAt: ormTimestamp(new Date("2026-11-23T12:00:00.000Z")),
+  welcomeEmailSent: false,
+  createdAt: ormTimestamp(new Date("2026-11-23T12:00:00.000Z")),
+  loginCount: 1,
 };
 
 beforeEach(async () => {
   jest.resetModules();
-  const db = (await import("src/lib/db")) as DbModule;
-  mockFindMany = jest.mocked(db.prisma.user.findMany);
-  mockFindUnique = jest.mocked(db.prisma.user.findUnique);
+  const db = await import("src/lib/db");
+  mockUsersAll = jest.mocked(db.orm.Users.all);
+  mockUsersFirst = jest.mocked(db.orm.Users.first);
   const welcome = await import("src/lib/welcomeSignupEmail.server");
   mockSendWelcome = jest.mocked(welcome.sendWelcomeSignupEmailIfEligible);
-  mockFindMany.mockReset();
-  mockFindUnique.mockReset();
+  mockUsersAll.mockReset();
+  mockUsersFirst.mockReset();
   mockSendWelcome.mockReset();
   mockSendWelcome.mockResolvedValue(undefined);
 
@@ -58,29 +53,27 @@ beforeEach(async () => {
 
 describe("listAdminWelcomeEmailPendingUsers", () => {
   it("returns eligible users with trimmed email and ISO createdAt", async () => {
-    mockFindMany.mockResolvedValue([
+    mockUsersAll.mockResolvedValue([
       eligibleUser,
       {
         ...eligibleUser,
-        discogs_user_id: 9,
+        discogsUserId: 9,
         email: "  ",
         username: "no-mail",
       },
       {
         ...eligibleUser,
-        discogs_user_id: 8,
-        welcome_email_sent: true,
+        discogsUserId: 8,
+        welcomeEmailSent: true,
       },
       {
         ...eligibleUser,
-        discogs_user_id: 7,
-        created_at: new Date(
-          WELCOME_EMAIL_NEW_ACCOUNT_MIN_CREATED_AT.getTime() - 1,
+        discogsUserId: 7,
+        createdAt: ormTimestamp(
+          new Date(WELCOME_EMAIL_NEW_ACCOUNT_MIN_CREATED_AT.getTime() - 1),
         ),
       },
-    ] as unknown as Awaited<
-      ReturnType<DbModule["prisma"]["user"]["findMany"]>
-    >);
+    ] as Awaited<ReturnType<typeof mockUsersAll>>);
 
     const users = await listAdminWelcomeEmailPendingUsers();
 
@@ -98,20 +91,16 @@ describe("listAdminWelcomeEmailPendingUsers", () => {
 
 describe("sendAdminWelcomeEmailForUser", () => {
   it("sends when the account becomes marked welcome_email_sent", async () => {
-    mockFindUnique
+    mockUsersFirst
       .mockResolvedValueOnce({
         email: eligibleUser.email,
-        email_verified_at: eligibleUser.email_verified_at,
-        welcome_email_sent: false,
-        created_at: eligibleUser.created_at,
-      } as unknown as Awaited<
-        ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-      >)
+        emailVerifiedAt: eligibleUser.emailVerifiedAt,
+        welcomeEmailSent: false,
+        createdAt: eligibleUser.createdAt,
+      } as Awaited<ReturnType<typeof mockUsersFirst>>)
       .mockResolvedValueOnce({
-        welcome_email_sent: true,
-      } as unknown as Awaited<
-        ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-      >);
+        welcomeEmailSent: true,
+      } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await sendAdminWelcomeEmailForUser(42);
 
@@ -119,14 +108,12 @@ describe("sendAdminWelcomeEmailForUser", () => {
   });
 
   it("rejects ineligible accounts before calling Resend", async () => {
-    mockFindUnique.mockResolvedValue({
+    mockUsersFirst.mockResolvedValue({
       email: eligibleUser.email,
-      email_verified_at: eligibleUser.email_verified_at,
-      welcome_email_sent: true,
-      created_at: eligibleUser.created_at,
-    } as unknown as Awaited<
-      ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-    >);
+      emailVerifiedAt: eligibleUser.emailVerifiedAt,
+      welcomeEmailSent: true,
+      createdAt: eligibleUser.createdAt,
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await expect(sendAdminWelcomeEmailForUser(42)).rejects.toBeInstanceOf(
       AdminWelcomeEmailSendFailedError,
@@ -135,14 +122,12 @@ describe("sendAdminWelcomeEmailForUser", () => {
   });
 
   it("maps Resend delivery errors to AdminWelcomeEmailSendFailedError", async () => {
-    mockFindUnique.mockResolvedValueOnce({
+    mockUsersFirst.mockResolvedValueOnce({
       email: eligibleUser.email,
-      email_verified_at: eligibleUser.email_verified_at,
-      welcome_email_sent: false,
-      created_at: eligibleUser.created_at,
-    } as unknown as Awaited<
-      ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-    >);
+      emailVerifiedAt: eligibleUser.emailVerifiedAt,
+      welcomeEmailSent: false,
+      createdAt: eligibleUser.createdAt,
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
     mockSendWelcome.mockRejectedValue(
       new Error(
         "The filtermydisco.gs domain is not verified. Please, add and verify your domain on https://resend.com/domains",
@@ -156,20 +141,16 @@ describe("sendAdminWelcomeEmailForUser", () => {
   });
 
   it("rejects when welcome_email_sent stays false after send", async () => {
-    mockFindUnique
+    mockUsersFirst
       .mockResolvedValueOnce({
         email: eligibleUser.email,
-        email_verified_at: eligibleUser.email_verified_at,
-        welcome_email_sent: false,
-        created_at: eligibleUser.created_at,
-      } as unknown as Awaited<
-        ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-      >)
+        emailVerifiedAt: eligibleUser.emailVerifiedAt,
+        welcomeEmailSent: false,
+        createdAt: eligibleUser.createdAt,
+      } as Awaited<ReturnType<typeof mockUsersFirst>>)
       .mockResolvedValueOnce({
-        welcome_email_sent: false,
-      } as unknown as Awaited<
-        ReturnType<DbModule["prisma"]["user"]["findUnique"]>
-      >);
+        welcomeEmailSent: false,
+      } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await expect(sendAdminWelcomeEmailForUser(42)).rejects.toBeInstanceOf(
       AdminWelcomeEmailSendFailedError,

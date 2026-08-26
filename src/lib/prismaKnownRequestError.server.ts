@@ -1,6 +1,5 @@
 import "server-only";
 
-import { Prisma } from "@prisma/client";
 import {
   databaseConnectionErrorSanitized,
   isDatabaseConnectionErrorMessage,
@@ -13,10 +12,20 @@ export type SanitizedApiError = {
   status: number;
 };
 
+export type PrismaClientKnownRequestErrorLike = {
+  name: "PrismaClientKnownRequestError";
+  code: string;
+  message: string;
+};
+
 export const isPrismaClientKnownRequestError = (
   error: unknown,
-): error is Prisma.PrismaClientKnownRequestError =>
-  error instanceof Prisma.PrismaClientKnownRequestError;
+): error is PrismaClientKnownRequestErrorLike =>
+  typeof error === "object" &&
+  error !== null &&
+  (error as { name?: string }).name === "PrismaClientKnownRequestError" &&
+  typeof (error as { code?: unknown }).code === "string" &&
+  typeof (error as { message?: unknown }).message === "string";
 
 export const sanitizePrismaKnownRequestError = (
   error: unknown,

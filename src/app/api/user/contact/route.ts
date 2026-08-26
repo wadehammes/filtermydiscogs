@@ -5,7 +5,7 @@ import {
   getVerifiedUserFromRequestWithRateLimit,
 } from "src/lib/api-helpers";
 import { runContactRouteSideEffect } from "src/lib/contactRouteSideEffects.server";
-import { prisma } from "src/lib/db";
+import { orm, ormTimestamp, toOrmJson } from "src/lib/db";
 import { privateRouteJson } from "src/lib/private-route-response";
 import { sendUserEmailVerification } from "src/lib/sendUserEmailVerification.server";
 import {
@@ -18,10 +18,7 @@ import {
   shouldStartEmailVerification,
 } from "src/lib/user-contact.server";
 import { buildEmailVerificationChallenge } from "src/lib/user-email-verification.server";
-import {
-  USER_CONTACT_SELECT,
-  upsertUserContactRow,
-} from "src/lib/userContactPersistence.server";
+import { upsertUserContactRow } from "src/lib/userContactPersistence.server";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
 import { userContactPatchSchema } from "src/lib/validation/userContact.schemas";
 import { sendWelcomeSignupEmailIfEligible } from "src/lib/welcomeSignupEmail.server";
@@ -53,12 +50,27 @@ export async function GET(request: NextRequest) {
       return verified.error;
     }
 
-    const user = await prisma.user.findUnique({
-      where: { discogs_user_id: verified.user.userId },
-      select: USER_CONTACT_SELECT,
-    });
+    const user = await orm.Users.where({
+      discogsUserId: verified.user.userId,
+    })
+      .select(
+        "email",
+        "emailVerifiedAt",
+        "emailPending",
+        "marketingEmailsOptIn",
+      )
+      .first();
 
-    const contact = user ? readUserContactFromRow(user) : defaultUserContact();
+    const contact = user
+      ? readUserContactFromRow({
+          email: user.email,
+          email_verified_at: user.emailVerifiedAt
+            ? new Date(user.emailVerifiedAt)
+            : null,
+          email_pending: user.emailPending,
+          marketing_emails_opt_in: user.marketingEmailsOptIn,
+        })
+      : defaultUserContact();
 
     return privateRouteJson(contact);
   } catch (error) {
@@ -83,13 +95,26 @@ export async function PATCH(request: NextRequest) {
       return privateRouteJson({ error: parsedBody.error }, { status: 400 });
     }
 
-    const existing = await prisma.user.findUnique({
-      where: { discogs_user_id: verified.user.userId },
-      select: USER_CONTACT_SELECT,
-    });
+    const existing = await orm.Users.where({
+      discogsUserId: verified.user.userId,
+    })
+      .select(
+        "email",
+        "emailVerifiedAt",
+        "emailPending",
+        "marketingEmailsOptIn",
+      )
+      .first();
 
     const current = existing
-      ? readUserContactFromRow(existing)
+      ? readUserContactFromRow({
+          email: existing.email,
+          email_verified_at: existing.emailVerifiedAt
+            ? new Date(existing.emailVerifiedAt)
+            : null,
+          email_pending: existing.emailPending,
+          marketing_emails_opt_in: existing.marketingEmailsOptIn,
+        })
       : defaultUserContact();
     const patch = parsedBody.data as UserContactPatch;
     const identity = {
@@ -183,24 +208,45 @@ export async function PATCH(request: NextRequest) {
       contactEmailsMatch(current.pendingEmail, normalizedPatchEmail) &&
       existing
     ) {
-      return privateRouteJson(readUserContactFromRow(existing));
+      return privateRouteJson(
+        readUserContactFromRow({
+          email: existing.email,
+          email_verified_at: existing.emailVerifiedAt
+            ? new Date(existing.emailVerifiedAt)
+            : null,
+          email_pending: existing.emailPending,
+          marketing_emails_opt_in: existing.marketingEmailsOptIn,
+        }),
+      );
     }
 
-    const updated = await prisma.user.upsert({
-      where: { discogs_user_id: verified.user.userId },
+    const now = ormTimestamp(new Date());
+    const row = await orm.Users.upsert({
       create: {
-        discogs_user_id: verified.user.userId,
-        username: verified.user.username,
+        discogsUserId: identity.discogsUserId,
+        username: identity.username,
+        preferences: toOrmJson({}),
         email: merged.contact.email,
-        marketing_emails_opt_in: merged.contact.marketingEmailsOptIn,
+        marketingEmailsOptIn: merged.contact.marketingEmailsOptIn,
+        updatedAt: now,
       },
       update: {
-        username: verified.user.username,
+        username: identity.username,
         email: merged.contact.email,
-        marketing_emails_opt_in: merged.contact.marketingEmailsOptIn,
+        marketingEmailsOptIn: merged.contact.marketingEmailsOptIn,
+        updatedAt: now,
       },
-      select: USER_CONTACT_SELECT,
+      conflictOn: { discogsUserId: identity.discogsUserId },
     });
+
+    const updated = {
+      email: row.email,
+      email_verified_at: row.emailVerifiedAt
+        ? new Date(row.emailVerifiedAt)
+        : null,
+      email_pending: row.emailPending,
+      marketing_emails_opt_in: row.marketingEmailsOptIn,
+    };
 
     enqueueWelcomeEmailAfterSave(verified.user.userId);
 

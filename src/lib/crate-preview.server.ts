@@ -1,43 +1,10 @@
-import { Prisma } from "@prisma/client";
 import {
   CRATE_HUB_PREVIEW_ROW_LIMIT,
   groupPreviewThumbsByCrateId,
   listCrateCoverThumbUrlsInOrder,
 } from "src/lib/crate-preview";
-import { prisma } from "src/lib/db";
+import { orm } from "src/lib/db";
 import { PLAYLIST_HERO_MOSAIC_MAX_TILES } from "src/utils/playlistMosaic";
-
-type CrateReleasePreviewRow = {
-  crate_id: string;
-  release_data: unknown;
-};
-
-const listCratePreviewReleaseRows = async ({
-  userId,
-  crateIds,
-  rowLimitPerCrate,
-}: {
-  userId: number;
-  crateIds: string[];
-  rowLimitPerCrate: number;
-}): Promise<CrateReleasePreviewRow[]> =>
-  prisma.$queryRaw<CrateReleasePreviewRow[]>`
-    SELECT crate_id, release_data
-    FROM (
-      SELECT
-        crate_id,
-        release_data,
-        ROW_NUMBER() OVER (
-          PARTITION BY crate_id
-          ORDER BY sort_order ASC, added_at ASC
-        ) AS row_num
-      FROM crate_releases
-      WHERE user_id = ${userId}
-        AND crate_id IN (${Prisma.join(crateIds)})
-    ) ranked
-    WHERE row_num <= ${rowLimitPerCrate}
-    ORDER BY crate_id ASC, row_num ASC
-  `;
 
 export const fetchCratePreviewThumbs = async ({
   userId,
@@ -50,13 +17,21 @@ export const fetchCratePreviewThumbs = async ({
     return new Map();
   }
 
-  const rows = await listCratePreviewReleaseRows({
-    userId,
-    crateIds,
-    rowLimitPerCrate: CRATE_HUB_PREVIEW_ROW_LIMIT,
-  });
+  const rows = await orm.CrateReleases.where({ userId })
+    .where((release) => release.crateId.in(crateIds))
+    .orderBy((release) => release.crateId.asc())
+    .orderBy((release) => release.sortOrder.asc())
+    .orderBy((release) => release.addedAt.asc())
+    .limit(crateIds.length * CRATE_HUB_PREVIEW_ROW_LIMIT)
+    .select("crateId", "releaseData")
+    .all();
 
-  return groupPreviewThumbsByCrateId(rows);
+  return groupPreviewThumbsByCrateId(
+    rows.map((row) => ({
+      crate_id: row.crateId,
+      release_data: row.releaseData,
+    })),
+  );
 };
 
 export const fetchPublicCrateCoverThumbUrls = async ({
@@ -68,17 +43,16 @@ export const fetchPublicCrateCoverThumbUrls = async ({
   crateId: string;
   maxThumbs?: number;
 }): Promise<string[]> => {
-  const rows = await prisma.crateRelease.findMany({
-    where: {
-      user_id: userId,
-      crate_id: crateId,
-    },
-    orderBy: [{ sort_order: "asc" }, { added_at: "asc" }],
-    take: Math.max(maxThumbs * 4, maxThumbs),
-    select: {
-      release_data: true,
-    },
-  });
+  const take = Math.max(maxThumbs * 4, maxThumbs);
+  const rows = await orm.CrateReleases.where({ userId, crateId })
+    .orderBy((release) => release.sortOrder.asc())
+    .orderBy((release) => release.addedAt.asc())
+    .limit(take)
+    .select("releaseData")
+    .all();
 
-  return listCrateCoverThumbUrlsInOrder(rows, maxThumbs);
+  return listCrateCoverThumbUrlsInOrder(
+    rows.map((row) => ({ release_data: row.releaseData })),
+    maxThumbs,
+  );
 };

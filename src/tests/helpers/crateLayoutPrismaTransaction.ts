@@ -1,5 +1,5 @@
 import type { jest } from "@jest/globals";
-import type { Prisma } from "@prisma/client";
+import type { DbTransaction } from "src/lib/db";
 
 type JestMockFn = jest.Mock<(...args: unknown[]) => unknown>;
 
@@ -17,15 +17,15 @@ export type CrateLayoutApplyUpdateTx = {
   };
 };
 
-export const asPrismaTransactionClient = (
+export const asDbTransactionClient = (
   tx: CrateLayoutMarkerReferenceClearTx | CrateLayoutApplyUpdateTx,
-): Prisma.TransactionClient => tx as unknown as Prisma.TransactionClient;
+): DbTransaction => tx as unknown as DbTransaction;
 
 export const crateLayoutMarkerReferenceClearTx = (
   releaseUpdateMany: JestMockFn,
   markerUpdateMany: JestMockFn,
-): Prisma.TransactionClient =>
-  asPrismaTransactionClient({
+): DbTransaction =>
+  asDbTransactionClient({
     crateRelease: { updateMany: releaseUpdateMany },
     crateSetMarker: { updateMany: markerUpdateMany },
   });
@@ -36,8 +36,8 @@ export const crateLayoutApplyUpdateTx = (
   markerUpdateMany: JestMockFn,
   markerDeleteMany: JestMockFn,
   markerUpsert: JestMockFn,
-): Prisma.TransactionClient =>
-  asPrismaTransactionClient({
+): DbTransaction =>
+  asDbTransactionClient({
     crateRelease: { update: releaseUpdate, updateMany: releaseUpdateMany },
     crateSetMarker: {
       updateMany: markerUpdateMany,

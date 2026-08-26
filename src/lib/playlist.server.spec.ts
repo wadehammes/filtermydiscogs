@@ -1,23 +1,14 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { Prisma } from "@prisma/client";
+import { ormTimestamp } from "src/lib/db";
 import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
 import { playlistListRowFactory } from "src/tests/factories/PlaylistListRow.factory";
 import {
-  type PlaylistDetailFindUniqueRow,
-  type PlaylistEngagementSelectRow,
-  type PlaylistIdRow,
-  type PlaylistListFindManyRow,
-  type PlaylistListFindManyWithTrackKeyRow,
-  type PlaylistTrackKeyOnlyRow,
-  type PlaylistTrackMaxSortOrderAggregate,
   playlistDetailFindUniqueRowFactory,
-  playlistEngagementSelectRowFactory,
   playlistIdRowFactory,
   playlistTrackKeyOnlyRowFactory,
   playlistTrackMaxSortOrderAggregateFactory,
 } from "src/tests/factories/PlaylistQueryPrisma.factory";
 import { playlistSummaryFactory } from "src/tests/factories/PlaylistSummary.factory";
-import type { PlaylistTrackCreateResultRow } from "src/tests/factories/PlaylistTrackPrisma.factory";
 import {
   playlistDetailTrackJoinRowFromDomain,
   playlistTrackCreateResultRowFactory,
@@ -25,28 +16,12 @@ import {
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { trackMetadataBodyFactory } from "src/tests/factories/TrackMetadataBody.factory";
-import { mockPrismaDelegate } from "src/tests/helpers/mockPrismaDelegate";
+import { PrismaClientKnownRequestError } from "src/tests/helpers/prismaKnownRequestError";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    playlist: {
-      findMany: jest.fn(),
-      create: jest.fn(),
-      findUnique: jest.fn(),
-      update: jest.fn(),
-      delete: jest.fn(),
-    },
-    playlistTrack: {
-      aggregate: jest.fn(),
-      create: jest.fn(),
-      findUnique: jest.fn(),
-      findMany: jest.fn(),
-      delete: jest.fn(),
-      update: jest.fn(),
-    },
-    $transaction: jest.fn(),
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/user-track.server", () => ({
   ensureUserTrackMetadata: jest.fn(),
@@ -56,27 +31,32 @@ jest.mock("src/lib/ensure-playlist-release-snapshot-on-add.server", () => ({
   ensurePlaylistReleaseSnapshotOnTrackAdd: jest.fn(),
 }));
 
+type DbModule = typeof import("src/lib/db");
+
 let listPlaylistsForUser: typeof import("src/lib/playlist.server")["listPlaylistsForUser"];
 let getPlaylistDetail: typeof import("src/lib/playlist.server")["getPlaylistDetail"];
 let addTrackToPlaylist: typeof import("src/lib/playlist.server")["addTrackToPlaylist"];
 let reorderPlaylistTracks: typeof import("src/lib/playlist.server")["reorderPlaylistTracks"];
-let mockPlaylistFindUnique: jest.Mock<
-  (
-    ...args: unknown[]
-  ) => Promise<PlaylistIdRow | PlaylistDetailFindUniqueRow | null>
+let mockPlaylistsFirst: jest.MockedFunction<
+  DbModule["orm"]["Playlists"]["first"]
 >;
-let mockPlaylistUpdate: jest.Mock<
-  (...args: unknown[]) => Promise<PlaylistEngagementSelectRow>
+let mockPlaylistsAll: jest.MockedFunction<DbModule["orm"]["Playlists"]["all"]>;
+let mockPlaylistsUpdate: jest.MockedFunction<
+  DbModule["orm"]["Playlists"]["update"]
 >;
-let mockAggregate: jest.Mock<
-  (...args: unknown[]) => Promise<PlaylistTrackMaxSortOrderAggregate>
+let mockPlaylistTracksFirst: jest.MockedFunction<
+  DbModule["orm"]["PlaylistTracks"]["first"]
 >;
-let mockPlaylistTrackFindUnique: jest.Mock<
-  (...args: unknown[]) => Promise<null>
+let mockPlaylistTracksAll: jest.MockedFunction<
+  DbModule["orm"]["PlaylistTracks"]["all"]
 >;
-let mockPlaylistTrackCreate: jest.Mock<
-  (...args: unknown[]) => Promise<PlaylistTrackCreateResultRow>
+let mockPlaylistTracksCreate: jest.MockedFunction<
+  DbModule["orm"]["PlaylistTracks"]["create"]
 >;
+let mockPlaylistTracksAggregate: jest.MockedFunction<
+  DbModule["orm"]["PlaylistTracks"]["aggregate"]
+>;
+let mockTransaction: jest.MockedFunction<DbModule["db"]["transaction"]>;
 let mockEnsureUserTrackMetadata: jest.MockedFunction<
   typeof import("src/lib/user-track.server")["ensureUserTrackMetadata"]
 >;
@@ -90,35 +70,32 @@ const PLAYLIST_ID = "playlist-uuid";
 beforeEach(async () => {
   jest.clearAllMocks();
 
-  const [playlistModule, db, userTrackModule] = await Promise.all([
+  const [playlistModule, userTrackModule] = await Promise.all([
     import("src/lib/playlist.server"),
-    import("src/lib/db"),
     import("src/lib/user-track.server"),
   ]);
+
+  const db = await import("src/lib/db");
 
   listPlaylistsForUser = playlistModule.listPlaylistsForUser;
   getPlaylistDetail = playlistModule.getPlaylistDetail;
   addTrackToPlaylist = playlistModule.addTrackToPlaylist;
   reorderPlaylistTracks = playlistModule.reorderPlaylistTracks;
-  mockPlaylistFindUnique = mockPrismaDelegate<
-    PlaylistIdRow | PlaylistDetailFindUniqueRow | null
-  >(jest.mocked(db.prisma.playlist.findUnique));
-  mockPlaylistUpdate = mockPrismaDelegate<PlaylistEngagementSelectRow>(
-    jest.mocked(db.prisma.playlist.update),
+
+  mockPlaylistsFirst = jest.mocked(db.orm.Playlists.first);
+  mockPlaylistsAll = jest.mocked(db.orm.Playlists.all);
+  mockPlaylistsUpdate = jest.mocked(db.orm.Playlists.update);
+  mockPlaylistTracksFirst = jest.mocked(db.orm.PlaylistTracks.first);
+  mockPlaylistTracksAll = jest.mocked(db.orm.PlaylistTracks.all);
+  mockPlaylistTracksCreate = jest.mocked(db.orm.PlaylistTracks.create);
+  mockPlaylistTracksAggregate = jest.mocked(db.orm.PlaylistTracks.aggregate);
+  mockTransaction = jest.mocked(db.db.transaction);
+
+  mockPlaylistTracksFirst.mockResolvedValue(null);
+  mockPlaylistsUpdate.mockResolvedValue(
+    null as Awaited<ReturnType<typeof mockPlaylistsUpdate>>,
   );
-  mockAggregate = mockPrismaDelegate<PlaylistTrackMaxSortOrderAggregate>(
-    jest.mocked(db.prisma.playlistTrack.aggregate),
-  );
-  mockPlaylistTrackFindUnique = mockPrismaDelegate<null>(
-    jest.mocked(db.prisma.playlistTrack.findUnique),
-  );
-  mockPlaylistTrackFindUnique.mockResolvedValue(null);
-  mockPlaylistTrackCreate = mockPrismaDelegate<PlaylistTrackCreateResultRow>(
-    jest.mocked(db.prisma.playlistTrack.create),
-  );
-  mockPlaylistUpdate.mockResolvedValue(
-    playlistEngagementSelectRowFactory.build(),
-  );
+
   mockEnsureUserTrackMetadata = jest.mocked(
     userTrackModule.ensureUserTrackMetadata,
   );
@@ -134,15 +111,15 @@ beforeEach(async () => {
 describe("addTrackToPlaylist", () => {
   it("upserts UserTrack metadata then appends a playlist track with next sort_order", async () => {
     const metadata = trackMetadataBodyFactory.opening();
-    mockPlaylistFindUnique.mockResolvedValue(
-      playlistIdRowFactory.build({ id: PLAYLIST_ID }),
+    mockPlaylistsFirst.mockResolvedValue(
+      playlistIdRowFactory.build({ id: PLAYLIST_ID }) as Awaited<
+        ReturnType<typeof mockPlaylistsFirst>
+      >,
     );
-    mockAggregate.mockResolvedValue(
-      playlistTrackMaxSortOrderAggregateFactory.build({
-        _max: { sort_order: 10 },
-      }),
+    mockPlaylistTracksAggregate.mockResolvedValue(
+      playlistTrackMaxSortOrderAggregateFactory.build({ maxSortOrder: 10 }),
     );
-    mockPlaylistTrackCreate.mockResolvedValue(
+    mockPlaylistTracksCreate.mockResolvedValue(
       playlistTrackCreateResultRowFactory.fromTrackMetadata(
         USER_ID,
         PLAYLIST_ID,
@@ -154,13 +131,11 @@ describe("addTrackToPlaylist", () => {
     const result = await addTrackToPlaylist(USER_ID, PLAYLIST_ID, metadata);
 
     expect(mockEnsureUserTrackMetadata).toHaveBeenCalledWith(USER_ID, metadata);
-    expect(mockPlaylistTrackCreate).toHaveBeenCalledWith({
-      data: {
-        user_id: USER_ID,
-        playlist_id: PLAYLIST_ID,
-        track_key: metadata.track_key,
-        sort_order: 11,
-      },
+    expect(mockPlaylistTracksCreate).toHaveBeenCalledWith({
+      userId: USER_ID,
+      playlistId: PLAYLIST_ID,
+      trackKey: metadata.track_key,
+      sortOrder: 11,
     });
     expect(result).toEqual({ created: true, sort_order: 11 });
     expect(mockEnsurePlaylistReleaseSnapshotOnTrackAdd).toHaveBeenCalledWith({
@@ -181,15 +156,15 @@ describe("addTrackToPlaylist", () => {
         cover_image: "https://i.discogs.com/cover.jpg",
       },
     });
-    mockPlaylistFindUnique.mockResolvedValue(
-      playlistIdRowFactory.build({ id: PLAYLIST_ID }),
+    mockPlaylistsFirst.mockResolvedValue(
+      playlistIdRowFactory.build({ id: PLAYLIST_ID }) as Awaited<
+        ReturnType<typeof mockPlaylistsFirst>
+      >,
     );
-    mockAggregate.mockResolvedValue(
-      playlistTrackMaxSortOrderAggregateFactory.build({
-        _max: { sort_order: 0 },
-      }),
+    mockPlaylistTracksAggregate.mockResolvedValue(
+      playlistTrackMaxSortOrderAggregateFactory.build({ maxSortOrder: 0 }),
     );
-    mockPlaylistTrackCreate.mockResolvedValue(
+    mockPlaylistTracksCreate.mockResolvedValue(
       playlistTrackCreateResultRowFactory.fromTrackMetadata(
         USER_ID,
         PLAYLIST_ID,
@@ -213,16 +188,16 @@ describe("addTrackToPlaylist", () => {
 
   it("returns duplicate when create hits a unique constraint", async () => {
     const metadata = trackMetadataBodyFactory.opening();
-    mockPlaylistFindUnique.mockResolvedValue(
-      playlistIdRowFactory.build({ id: PLAYLIST_ID }),
+    mockPlaylistsFirst.mockResolvedValue(
+      playlistIdRowFactory.build({ id: PLAYLIST_ID }) as Awaited<
+        ReturnType<typeof mockPlaylistsFirst>
+      >,
     );
-    mockAggregate.mockResolvedValue(
-      playlistTrackMaxSortOrderAggregateFactory.build({
-        _max: { sort_order: 0 },
-      }),
+    mockPlaylistTracksAggregate.mockResolvedValue(
+      playlistTrackMaxSortOrderAggregateFactory.build({ maxSortOrder: 0 }),
     );
-    mockPlaylistTrackCreate.mockRejectedValue(
-      new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+    mockPlaylistTracksCreate.mockRejectedValue(
+      new PrismaClientKnownRequestError("Unique constraint failed", {
         code: "P2002",
         clientVersion: "test",
       }),
@@ -236,13 +211,15 @@ describe("addTrackToPlaylist", () => {
 
 describe("listPlaylistsForUser", () => {
   it("returns summaries with track counts", async () => {
-    const { prisma } = await import("src/lib/db");
     const listRow = playlistListRowFactory.forListTest({
       id: PLAYLIST_ID,
     });
-    mockPrismaDelegate<PlaylistListFindManyRow[]>(
-      jest.mocked(prisma.playlist.findMany),
-    ).mockResolvedValue([listRow]);
+    mockPlaylistsAll.mockResolvedValue([
+      {
+        ...listRow,
+        playlistTracks: listRow.playlistTracks,
+      },
+    ] as unknown as Awaited<ReturnType<typeof mockPlaylistsAll>>);
 
     const rows = await listPlaylistsForUser(USER_ID);
 
@@ -251,25 +228,27 @@ describe("listPlaylistsForUser", () => {
         id: listRow.id,
         name: listRow.name,
         private: listRow.private,
-        publicViewCount: listRow.public_view_count,
-        publicPlayCount: listRow.public_play_count,
-        trackCount: listRow._count.tracks,
-        created_at: listRow.created_at.toISOString(),
-        updated_at: listRow.updated_at.toISOString(),
+        publicViewCount: listRow.publicViewCount,
+        publicPlayCount: listRow.publicPlayCount,
+        trackCount: listRow.playlistTracks,
+        created_at: listRow.createdAt,
+        updated_at: listRow.updatedAt,
       }),
     ]);
   });
 
   it("returns containsTrack when listing with a trackKey", async () => {
-    const { prisma } = await import("src/lib/db");
     const trackKey = "instance-1:A1";
-    const listRow = playlistListRowFactory.withTrackKeyProbe({
-      id: PLAYLIST_ID,
-      tracks: [playlistTrackKeyOnlyRowFactory.build({ track_key: trackKey })],
-    });
-    mockPrismaDelegate<PlaylistListFindManyWithTrackKeyRow[]>(
-      jest.mocked(prisma.playlist.findMany),
-    ).mockResolvedValue([listRow]);
+    const listRow = playlistListRowFactory.forListTest({ id: PLAYLIST_ID });
+    mockPlaylistsAll.mockResolvedValue([
+      {
+        ...listRow,
+        playlistTracks: listRow.playlistTracks,
+      },
+    ] as unknown as Awaited<ReturnType<typeof mockPlaylistsAll>>);
+    mockPlaylistTracksAll.mockResolvedValue([
+      { playlistId: PLAYLIST_ID },
+    ] as Awaited<ReturnType<typeof mockPlaylistTracksAll>>);
 
     const rows = await listPlaylistsForUser(USER_ID, { trackKey });
 
@@ -278,43 +257,38 @@ describe("listPlaylistsForUser", () => {
         id: listRow.id,
         name: listRow.name,
         private: listRow.private,
-        publicViewCount: listRow.public_view_count,
-        publicPlayCount: listRow.public_play_count,
-        trackCount: listRow._count.tracks,
-        created_at: listRow.created_at.toISOString(),
-        updated_at: listRow.updated_at.toISOString(),
+        publicViewCount: listRow.publicViewCount,
+        publicPlayCount: listRow.publicPlayCount,
+        trackCount: listRow.playlistTracks,
+        created_at: listRow.createdAt,
+        updated_at: listRow.updatedAt,
         containsTrack: true,
       }),
     ]);
-    expect(jest.mocked(prisma.playlist.findMany)).toHaveBeenCalledWith(
-      expect.objectContaining({
-        select: expect.objectContaining({
-          tracks: {
-            where: { track_key: trackKey },
-            take: 1,
-            select: { track_key: true },
-          },
-        }),
-      }),
-    );
+    expect(dbMock.orm.PlaylistTracks.where).toHaveBeenCalledWith({
+      userId: USER_ID,
+      trackKey,
+    });
   });
 });
 
 describe("getPlaylistDetail", () => {
   it("maps playlist tracks from joined UserTrack rows", async () => {
     const trackRow = playlistTrackRowFactory.opening();
-    mockPlaylistFindUnique.mockResolvedValue(
+    mockPlaylistsFirst.mockResolvedValue(
       playlistDetailFindUniqueRowFactory.build({
         id: PLAYLIST_ID,
         name: "Sunday",
         private: false,
-        public_view_count: 0,
-        public_play_count: 0,
-        created_at: new Date("2026-10-01T00:00:00.000Z"),
-        updated_at: new Date("2026-10-02T00:00:00.000Z"),
-        tracks: [playlistDetailTrackJoinRowFromDomain(trackRow)],
-      }),
+        publicViewCount: 0,
+        publicPlayCount: 0,
+        createdAt: ormTimestamp(new Date("2026-10-01T00:00:00.000Z")),
+        updatedAt: ormTimestamp(new Date("2026-10-02T00:00:00.000Z")),
+      }) as unknown as Awaited<ReturnType<typeof mockPlaylistsFirst>>,
     );
+    mockPlaylistTracksAll.mockResolvedValue([
+      playlistDetailTrackJoinRowFromDomain(trackRow),
+    ] as unknown as Awaited<ReturnType<typeof mockPlaylistTracksAll>>);
 
     const detail = await getPlaylistDetail(USER_ID, PLAYLIST_ID);
 
@@ -331,16 +305,15 @@ describe("getPlaylistDetail", () => {
 
 describe("reorderPlaylistTracks", () => {
   it("rejects duplicate track keys in the request body", async () => {
-    const { prisma } = await import("src/lib/db");
-    mockPlaylistFindUnique.mockResolvedValue(
-      playlistIdRowFactory.build({ id: PLAYLIST_ID }),
+    mockPlaylistsFirst.mockResolvedValue(
+      playlistIdRowFactory.build({ id: PLAYLIST_ID }) as Awaited<
+        ReturnType<typeof mockPlaylistsFirst>
+      >,
     );
-    mockPrismaDelegate<PlaylistTrackKeyOnlyRow[]>(
-      jest.mocked(prisma.playlistTrack.findMany),
-    ).mockResolvedValue([
-      playlistTrackKeyOnlyRowFactory.build({ track_key: "9001:A1" }),
-      playlistTrackKeyOnlyRowFactory.build({ track_key: "9001:A2" }),
-    ]);
+    mockPlaylistTracksAll.mockResolvedValue([
+      playlistTrackKeyOnlyRowFactory.build({ trackKey: "9001:A1" }),
+      playlistTrackKeyOnlyRowFactory.build({ trackKey: "9001:A2" }),
+    ] as Awaited<ReturnType<typeof mockPlaylistTracksAll>>);
 
     const reordered = await reorderPlaylistTracks(USER_ID, PLAYLIST_ID, [
       "9001:A1",
@@ -348,6 +321,6 @@ describe("reorderPlaylistTracks", () => {
     ]);
 
     expect(reordered).toBe(false);
-    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(mockTransaction).not.toHaveBeenCalled();
   });
 });

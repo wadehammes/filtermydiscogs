@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import type { Prisma } from "@prisma/client";
 import {
   CRATE_LAYOUT_SORT_STEP,
   CRATE_TEMP_MARKER_PREFIX,
@@ -9,6 +8,7 @@ import {
   resolveCrateLayoutSectionIds,
   validateCrateLayoutSectionStructure,
 } from "src/lib/crate-section-layout";
+import { type DbTransaction, ormTimestamp } from "src/lib/db";
 import type {
   CrateLayoutItem,
   CrateLayoutPutItem,
@@ -30,25 +30,6 @@ export type ParsedCrateLayoutUpdate = {
   }>;
   markerIdsToKeep: string[];
 };
-
-type ClearCrateLayoutMarkerReferencesBeforeDeleteParams = {
-  tx: Prisma.TransactionClient;
-  userId: number;
-  crateId: string;
-  markerIdsToKeep: string[];
-};
-
-type ApplyCrateLayoutUpdateParams = {
-  tx: Prisma.TransactionClient;
-  userId: number;
-  crateId: string;
-  update: ParsedCrateLayoutUpdate;
-};
-
-const nullableFkFilterForRemovedMarkers = (
-  markerIdsToKeep: string[],
-): { notIn: string[] } | { not: null } =>
-  markerIdsToKeep.length > 0 ? { notIn: markerIdsToKeep } : { not: null };
 
 const layoutReleaseStub = (
   instanceId: string,
@@ -179,102 +160,64 @@ export const buildCrateLayoutUpdate = ({
   };
 };
 
-export const clearCrateLayoutMarkerReferencesBeforeDelete = async ({
-  tx,
-  userId,
-  crateId,
-  markerIdsToKeep,
-}: ClearCrateLayoutMarkerReferencesBeforeDeleteParams) => {
-  const removedMarkerFkFilter =
-    nullableFkFilterForRemovedMarkers(markerIdsToKeep);
-
-  await tx.crateRelease.updateMany({
-    where: {
-      user_id: userId,
-      crate_id: crateId,
-      section_id: removedMarkerFkFilter,
-    },
-    data: { section_id: null },
-  });
-
-  await tx.crateSetMarker.updateMany({
-    where: {
-      user_id: userId,
-      crate_id: crateId,
-      parent_id: removedMarkerFkFilter,
-    },
-    data: { parent_id: null },
-  });
-};
-
 export const applyCrateLayoutUpdate = async ({
   tx,
   userId,
   crateId,
   update,
-}: ApplyCrateLayoutUpdateParams) => {
+}: {
+  tx: DbTransaction;
+  userId: number;
+  crateId: string;
+  update: ParsedCrateLayoutUpdate;
+}) => {
+  const txOrm = tx.orm.public;
+
   await Promise.all(
     update.releaseOrders.map((releaseOrder) =>
-      tx.crateRelease.update({
-        where: {
-          user_id_crate_id_instance_id: {
-            user_id: userId,
-            crate_id: crateId,
-            instance_id: releaseOrder.instance_id,
-          },
-        },
-        data: {
-          sort_order: releaseOrder.sort_order,
-          section_id: releaseOrder.section_id,
-        },
+      txOrm.CrateReleases.where({
+        userId,
+        crateId,
+        instanceId: releaseOrder.instance_id,
+      }).update({
+        sortOrder: releaseOrder.sort_order,
+        sectionId: releaseOrder.section_id,
       }),
     ),
   );
 
-  await clearCrateLayoutMarkerReferencesBeforeDelete({
-    tx,
-    userId,
-    crateId,
-    markerIdsToKeep: update.markerIdsToKeep,
-  });
-
-  await tx.crateSetMarker.deleteMany({
-    where: {
-      user_id: userId,
-      crate_id: crateId,
-      ...(update.markerIdsToKeep.length > 0
-        ? { id: { notIn: update.markerIdsToKeep } }
-        : {}),
-    },
-  });
+  let markerDeleteQuery = txOrm.CrateSetMarkers.where({ userId, crateId });
+  if (update.markerIdsToKeep.length > 0) {
+    markerDeleteQuery = markerDeleteQuery.where((m) =>
+      m.id.notIn(update.markerIdsToKeep),
+    );
+  }
+  await markerDeleteQuery.deleteAndCount();
 
   await Promise.all(
-    update.markersToUpsert.map((marker) =>
-      tx.crateSetMarker.upsert({
-        where: {
-          user_id_crate_id_id: {
-            user_id: userId,
-            crate_id: crateId,
-            id: marker.id,
-          },
-        },
+    update.markersToUpsert.map((marker) => {
+      const now = ormTimestamp(new Date());
+      return txOrm.CrateSetMarkers.upsert({
         create: {
-          user_id: userId,
-          crate_id: crateId,
+          userId,
+          crateId,
           id: marker.id,
           label: marker.label,
-          sort_order: marker.sort_order,
-          parent_id: marker.parent_id,
-          accent_key: marker.accent_key,
+          sortOrder: marker.sort_order,
+          parentId: marker.parent_id,
+          accentKey: marker.accent_key,
+          updatedAt: now,
         },
         update: {
           label: marker.label,
-          sort_order: marker.sort_order,
-          parent_id: marker.parent_id,
-          accent_key: marker.accent_key,
+          sortOrder: marker.sort_order,
+          parentId: marker.parent_id,
+          accentKey: marker.accent_key,
+          updatedAt: now,
         },
-      }),
-    ),
+        conflictOn: { userId, crateId, id: marker.id },
+      });
+    }),
   );
 };
 
@@ -285,22 +228,22 @@ export const getPrependCrateLayoutSortOrderForCrate = async ({
 }: {
   userId: number;
   crateId: string;
-  tx: Prisma.TransactionClient;
+  tx: DbTransaction;
 }): Promise<number> => {
+  const txOrm = tx.orm.public;
+
   const [releaseAgg, markerAgg] = await Promise.all([
-    tx.crateRelease.aggregate({
-      where: { user_id: userId, crate_id: crateId },
-      _min: { sort_order: true },
-    }),
-    tx.crateSetMarker.aggregate({
-      where: { user_id: userId, crate_id: crateId },
-      _min: { sort_order: true },
-    }),
+    txOrm.CrateReleases.where({ userId, crateId }).aggregate((agg) => ({
+      minSortOrder: agg.min("sortOrder"),
+    })),
+    txOrm.CrateSetMarkers.where({ userId, crateId }).aggregate((agg) => ({
+      minSortOrder: agg.min("sortOrder"),
+    })),
   ]);
 
   const existingSortOrders = [
-    releaseAgg._min.sort_order,
-    markerAgg._min.sort_order,
+    releaseAgg.minSortOrder,
+    markerAgg.minSortOrder,
   ].filter((sortOrder): sortOrder is number => sortOrder != null);
 
   return getPrependCrateLayoutSortOrder(existingSortOrders);

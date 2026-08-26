@@ -6,10 +6,10 @@ import {
 
 describe("isWelcomeSignupEmailEligibleAccount", () => {
   const baseUser = {
-    welcome_email_sent: false,
+    welcomeEmailSent: false,
     email: "dig@example.com",
-    email_verified_at: new Date("2026-11-22T18:00:00.000Z"),
-    created_at: new Date("2026-11-22T18:00:00.000Z"),
+    emailVerifiedAt: new Date("2026-11-22T18:00:00.000Z"),
+    createdAt: new Date("2026-11-22T18:00:00.000Z"),
   };
 
   it("is eligible when welcome was never sent and created_at is post-cutoff", () => {
@@ -20,7 +20,7 @@ describe("isWelcomeSignupEmailEligibleAccount", () => {
     expect(
       isWelcomeSignupEmailEligibleAccount({
         ...baseUser,
-        email_verified_at: null,
+        emailVerifiedAt: null,
       }),
     ).toBe(false);
   });
@@ -29,7 +29,7 @@ describe("isWelcomeSignupEmailEligibleAccount", () => {
     expect(
       isWelcomeSignupEmailEligibleAccount({
         ...baseUser,
-        created_at: new Date(
+        createdAt: new Date(
           WELCOME_EMAIL_NEW_ACCOUNT_MIN_CREATED_AT.getTime() - 1,
         ),
       }),

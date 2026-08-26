@@ -11,7 +11,7 @@ export type PrismaInteractiveTransactionCallback = (
 ) => Promise<unknown>;
 
 export const mockPrismaInteractiveTransaction = (
-  mocked: jest.MockedFunction<typeof import("src/lib/db").prisma.$transaction>,
+  mocked: jest.MockedFunction<typeof import("src/lib/db").db["transaction"]>,
 ): jest.Mock<
   (callback: PrismaInteractiveTransactionCallback) => Promise<unknown>
 > =>

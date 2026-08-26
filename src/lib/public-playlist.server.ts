@@ -6,7 +6,7 @@ import {
 } from "src/constants/publicPlaylist.constants";
 import { isValidCrateId } from "src/lib/crate-id";
 import { readRuntimeDatabaseUrlFromEnv } from "src/lib/databaseUrlEnv";
-import { prisma } from "src/lib/db";
+import { orm } from "src/lib/db";
 import { loadPublicPlaylist } from "src/lib/public-playlist-load.server";
 import { findPublicPlaylistSummaryById } from "src/lib/public-playlist-query.server";
 import { publicPlaylistCacheTag } from "src/lib/public-share-cache.server";
@@ -33,18 +33,11 @@ export const mergePublicPlaylistStaticParamIds = (
 const listRecentPublicPlaylistIds = async (
   limit: number,
 ): Promise<string[]> => {
-  const rows = await prisma.playlist.findMany({
-    where: {
-      private: false,
-    },
-    select: {
-      id: true,
-    },
-    orderBy: {
-      updated_at: "desc",
-    },
-    take: limit,
-  });
+  const rows = await orm.Playlists.where({ private: false })
+    .select("id")
+    .orderBy((playlist) => playlist.updatedAt.desc())
+    .limit(limit)
+    .all();
   return rows.map((row) => row.id);
 };
 export const getPublicPlaylistIdsForStaticGeneration = async (
