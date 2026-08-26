@@ -216,6 +216,32 @@ describe("GET /api/auth/check", () => {
     });
   });
 
+  it("keeps cookie-based identity when auth check throws unexpectedly", async () => {
+    mockGetVerifiedUserFromRequest.mockRejectedValue(
+      new Error("Failed to connect to upstream database"),
+    );
+    mockGetDisplayIdentityFromCookies.mockReturnValue(
+      verifiedDiscogsUserFactory.build({
+        userId: 42,
+        username: "crate-digger",
+      }),
+    );
+
+    const response = await Get(createRequest());
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      isAuthenticated: true,
+      username: "crate-digger",
+      userId: "42",
+      avatarUrl: null,
+      rateLimited: false,
+      discogsUnavailable: false,
+      reconnectUsername: null,
+      showSupportProjectToast: false,
+    });
+  });
+
   it("returns unauthenticated when verification fails", async () => {
     mockGetVerifiedUserFromRequest.mockResolvedValue({
       error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),

@@ -539,10 +539,14 @@ export const useCrateProvider = (): {
 
   const updateCrate = useCallback(
     async (crateId: string, updates: Partial<CrateUpdatePayload>) => {
-      await updateCrateMutation.mutateAsync({
-        crateId,
-        updates,
-      });
+      try {
+        await updateCrateMutation.mutateAsync({
+          crateId,
+          updates,
+        });
+      } catch {
+        return;
+      }
 
       if ("private" in updates && typeof updates.private === "boolean") {
         trackCrateVisibilityChanged(crateId, !updates.private);

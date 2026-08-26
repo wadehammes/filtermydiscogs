@@ -126,6 +126,15 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     logSanitizedApiRouteFailure("/api/auth/check", error, "Auth check error:");
+    const displayIdentity = getDisplayIdentityFromCookies(request);
+    if (displayIdentity) {
+      return authCheckResponse({
+        isAuthenticated: true,
+        username: displayIdentity.username,
+        userId: String(displayIdentity.userId),
+      });
+    }
+
     return authCheckResponse({ isAuthenticated: false });
   }
 }
