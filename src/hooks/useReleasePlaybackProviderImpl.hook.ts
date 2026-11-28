@@ -1245,6 +1245,7 @@ export const useReleasePlaybackProviderImpl = (): {
       embedUnavailableSkipHandlerRef.current.resetDedupe();
       embedStartWatchdogRef.current.disarm();
       clearEmbedWatchdogSyncProbeTimeoutRef.current();
+      embedWatchdogVideoIdRef.current = null;
       dispatchEmbedSessionRef.current({ type: "embed/confirm/reset" });
       markEmbedTrackSwitchGraceRef.current();
       setPlaybackEmbedRemountNonce((previous) => previous + 1);
@@ -1329,22 +1330,9 @@ export const useReleasePlaybackProviderImpl = (): {
           armEmbedStartWatchdog();
         }
       } else {
-        if (!embedPlaybackConfirmedRef.current) {
-          dockEmbed.resetEmbedProgress();
-          lastInfoDeliveryCurrentTimeRef.current = undefined;
-        }
-
         syncEmbedPlaybackState();
-
-        if (embedPlaybackConfirmedRef.current) {
-          confirmEmbedPlaybackIfAudible();
-          notifyPlaybackVideoPresentationReady();
-        } else if (
-          !(isPausedRef.current || deferWatchdogForPendingOverrideStats) &&
-          trimmedResolvedVideoId
-        ) {
-          armEmbedStartWatchdog();
-        }
+        confirmEmbedPlaybackIfAudible();
+        notifyPlaybackVideoPresentationReady();
       }
 
       if (!(isNewUploadLoad || isFirstUploadLoad)) {
