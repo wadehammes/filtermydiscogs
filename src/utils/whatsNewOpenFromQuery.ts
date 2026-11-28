@@ -1,9 +1,15 @@
 import {
-  WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY,
   WHATS_NEW_OPEN_QUERY_PARAM,
   WHATS_NEW_OPEN_QUERY_VALUE,
 } from "src/constants/whatsNew.constants";
+import { navigateForDeploymentUpdate } from "src/utils/deployRefreshRecovery";
 import { replacePathHash } from "src/utils/hashNavigation";
+import {
+  clearWhatsNewOpenAfterReloadIntent,
+  hasWhatsNewOpenAfterReloadIntent,
+} from "src/utils/whatsNewDeployIntent";
+
+export { markWhatsNewOpenAfterReload } from "src/utils/whatsNewDeployIntent";
 
 export const buildUrlWithWhatsNewOpenQuery = (href: string): string => {
   const url = new URL(href);
@@ -13,46 +19,8 @@ export const buildUrlWithWhatsNewOpenQuery = (href: string): string => {
   return url.toString();
 };
 
-type DocumentWithActiveViewTransition = Document & {
-  activeViewTransition?: Pick<ViewTransition, "skipTransition">;
-};
-
-export const skipActiveDocumentViewTransition = (): void => {
-  const doc = document as DocumentWithActiveViewTransition;
-
-  doc.activeViewTransition?.skipTransition();
-};
-
-export const markWhatsNewOpenAfterReload = (): void => {
-  try {
-    sessionStorage.setItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY, "1");
-  } catch {}
-};
-
-export const hasWhatsNewOpenAfterReloadIntent = (): boolean => {
-  try {
-    return (
-      sessionStorage.getItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY) === "1"
-    );
-  } catch {
-    return false;
-  }
-};
-
-export const clearWhatsNewOpenAfterReloadIntent = (): void => {
-  try {
-    sessionStorage.removeItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY);
-  } catch {}
-};
-
-export const reloadPageForDeploymentUpdate = (): void => {
-  skipActiveDocumentViewTransition();
-  markWhatsNewOpenAfterReload();
-  window.location.reload();
-};
-
 export const navigateToSamePageWithWhatsNewQuery = (): void => {
-  reloadPageForDeploymentUpdate();
+  navigateForDeploymentUpdate();
 };
 
 const stripWhatsNewOpenQueryParam = (): void => {

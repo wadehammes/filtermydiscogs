@@ -8,6 +8,7 @@ import { E2E_SMOKE_SPEC_FILES } from "./e2e/smokeSpecs.constants";
 import { RESPONSIVE_VIEWPORT_PRESETS } from "./src/constants/layoutMediaQueries";
 import { DISCOGS_OAUTH_TEST_ENV } from "./src/tests/discogsOAuthTestEnv";
 import { E2E_FEATURE_FLAG_ENV } from "./src/tests/e2eFeatureFlagEnv";
+import { E2E_CLIENT_MOUNTED_BUILD_VERSION } from "./src/tests/msw/e2eBuildVersion.constants";
 
 const port = 6767;
 const baseURL = `http://localhost:${port}`;
@@ -46,6 +47,8 @@ const e2eWebServerEnv = {
   ...process.env,
   ...E2E_FEATURE_FLAG_ENV,
   NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED: "1",
+  NEXT_PUBLIC_E2E_DEPLOYMENT_UPDATE_POLLING: "1",
+  NEXT_PUBLIC_APP_BUILD_VERSION: E2E_CLIENT_MOUNTED_BUILD_VERSION,
   __NEXT_DISABLE_DEV_OVERLAY_UX: "1",
   NODE_OPTIONS: "",
   DISCOGS_CONSUMER_KEY:

@@ -17,7 +17,6 @@ import {
   handleWhatsNewOpenFromQuery,
   markWhatsNewOpenAfterReload,
   navigateToSamePageWithWhatsNewQuery,
-  skipActiveDocumentViewTransition,
 } from "src/utils/whatsNewOpenFromQuery";
 
 describe("buildUrlWithWhatsNewOpenQuery", () => {
@@ -32,35 +31,15 @@ describe("buildUrlWithWhatsNewOpenQuery", () => {
   });
 });
 
-describe("skipActiveDocumentViewTransition", () => {
-  it("calls skipTransition on an active document view transition", () => {
-    const skipTransition = jest.fn();
-
-    Object.defineProperty(document, "activeViewTransition", {
-      configurable: true,
-      value: { skipTransition },
-    });
-
-    skipActiveDocumentViewTransition();
-
-    expect(skipTransition).toHaveBeenCalledTimes(1);
-
-    Object.defineProperty(document, "activeViewTransition", {
-      configurable: true,
-      value: undefined,
-    });
-  });
-});
-
 describe("navigateToSamePageWithWhatsNewQuery", () => {
   beforeEach(() => {
     sessionStorage.removeItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY);
   });
 
-  it("marks whats-new intent and reloads the page", () => {
+  it("marks whats-new intent and navigates with a deploy refresh cache bust", () => {
     setWindowLocation("http://localhost/collection");
-    const reloadSpy = jest
-      .spyOn(window.location, "reload")
+    const replaceSpy = jest
+      .spyOn(window.location, "replace")
       .mockImplementation(() => {});
 
     navigateToSamePageWithWhatsNewQuery();
@@ -68,9 +47,11 @@ describe("navigateToSamePageWithWhatsNewQuery", () => {
     expect(
       sessionStorage.getItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY),
     ).toBe("1");
-    expect(reloadSpy).toHaveBeenCalledTimes(1);
+    expect(replaceSpy).toHaveBeenCalledWith(
+      expect.stringMatching(/fmd_dr=\d+/),
+    );
 
-    reloadSpy.mockRestore();
+    replaceSpy.mockRestore();
   });
 });
 

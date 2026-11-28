@@ -1,5 +1,17 @@
+import {
+  acknowledgeDeployRefreshViewTransitionRecovery,
+  shouldSkipDomViewTransitionForDeployRecovery,
+} from "src/utils/deployRefreshRecovery";
+
 export const runDomViewTransition = (update: () => void): void => {
   if (typeof document === "undefined") {
+    update();
+
+    return;
+  }
+
+  if (shouldSkipDomViewTransitionForDeployRecovery()) {
+    acknowledgeDeployRefreshViewTransitionRecovery();
     update();
 
     return;

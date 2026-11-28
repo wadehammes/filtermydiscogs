@@ -1,8 +1,10 @@
 import type { RequestHandler } from "msw";
 import type { AuthStatus } from "src/services/auth.service";
 import { authStatusFactory } from "src/tests/factories/AuthStatus.factory";
+import { E2E_CLIENT_MOUNTED_BUILD_VERSION } from "src/tests/msw/e2eBuildVersion.constants";
 import { buildE2eCollectionReleases } from "src/tests/msw/e2eCollectionData";
 import { createDefaultAuthHandlers } from "src/tests/msw/handlers/auth";
+import { createDefaultBuildVersionApiHandlers } from "src/tests/msw/handlers/buildVersion";
 import { createDefaultCollectionApiHandlers } from "src/tests/msw/handlers/collection";
 import { createDefaultCrateApiHandlers } from "src/tests/msw/handlers/crates";
 import { createDefaultDashboardApiHandlers } from "src/tests/msw/handlers/dashboard";
@@ -20,6 +22,9 @@ export function createAuthenticatedE2eHandlers(options?: {
 
   return [
     ...createDefaultAuthHandlers({ authStatus }),
+    ...createDefaultBuildVersionApiHandlers({
+      version: E2E_CLIENT_MOUNTED_BUILD_VERSION,
+    }),
     ...createDefaultCrateApiHandlers({ releases }),
     ...createDefaultCollectionApiHandlers({ releases }),
     ...createDefaultDashboardApiHandlers({ releases }),

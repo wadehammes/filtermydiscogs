@@ -165,6 +165,7 @@ const nextConfig: NextConfig = {
       process.env.DISCOGS_CALLBACK_URL ||
       "http://localhost:6767/api/auth/callback",
     NEXT_PUBLIC_APP_BUILD_VERSION:
+      process.env.NEXT_PUBLIC_APP_BUILD_VERSION ??
       process.env.VERCEL_GIT_COMMIT_SHA ??
       process.env.VERCEL_DEPLOYMENT_ID ??
       "development",

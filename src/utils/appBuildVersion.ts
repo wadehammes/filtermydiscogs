@@ -9,9 +9,19 @@ export const getAppBuildVersion = (): string =>
 export const getClientAppBuildVersion = (): string =>
   process.env.NEXT_PUBLIC_APP_BUILD_VERSION ?? DEVELOPMENT_BUILD_VERSION;
 
-export const shouldCheckForDeploymentUpdates = (): boolean =>
-  process.env.NEXT_PUBLIC_VERCEL_ENV === "production" &&
-  getClientAppBuildVersion() !== DEVELOPMENT_BUILD_VERSION;
+export const shouldCheckForDeploymentUpdates = (): boolean => {
+  const clientVersion = getClientAppBuildVersion();
+
+  if (clientVersion === DEVELOPMENT_BUILD_VERSION) {
+    return false;
+  }
+
+  if (process.env.NEXT_PUBLIC_E2E_DEPLOYMENT_UPDATE_POLLING === "1") {
+    return true;
+  }
+
+  return process.env.NEXT_PUBLIC_VERCEL_ENV === "production";
+};
 
 export const isNewerBuildAvailable = (
   mountedVersion: string,
