@@ -14,4 +14,13 @@ describe("PlaybackDockBar", () => {
 
     expect(screen.getByTestId(po.testId)).toBeInTheDocument();
   });
+
+  it("when inFlow, marks the dock for in-scroll layout", () => {
+    po.renderPlaybackDockBar({ inFlow: true });
+
+    expect(screen.getByTestId(po.testId)).toHaveAttribute(
+      "data-playback-dock-in-flow",
+      "true",
+    );
+  });
 });

@@ -49,8 +49,13 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
     highlights: [
       {
         id: "mobile-dock-in-scroll",
+        badge: "fixed",
+        text: "Mobile collection: the playback bar lives in the release scroll column (sticky at the bottom of that list) instead of a fixed overlay on the whole screen. Use the header control to hide it.",
+      },
+      {
+        id: "landing-public-polish",
         badge: "improved",
-        text: "Mobile collection and workspace pages: the playback dock scrolls with your releases instead of sitting in a fixed overlay at the bottom of the screen.",
+        text: "Landing and public share: mobile layout polish and clearer collection wording on small screens.",
       },
     ],
   },

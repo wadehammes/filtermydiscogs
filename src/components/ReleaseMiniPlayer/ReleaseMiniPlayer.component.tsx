@@ -30,11 +30,13 @@ import { ReleaseMiniPlayerTransportControls } from "./ReleaseMiniPlayerTransport
 import { useReleaseMiniPlayerVideoPanelState } from "./useReleaseMiniPlayerVideoPanelState.hook";
 
 interface ReleaseMiniPlayerProps {
+  inFlow?: boolean;
   onReleaseClick?: (instanceId: string) => void;
   submenuOpenOnHover?: boolean;
 }
 
 export const ReleaseMiniPlayer = ({
+  inFlow = false,
   onReleaseClick,
   submenuOpenOnHover,
 }: ReleaseMiniPlayerProps) => {
@@ -179,7 +181,11 @@ export const ReleaseMiniPlayer = ({
   );
 
   return (
-    <div className={styles.miniPlayerRoot}>
+    <div
+      className={classNames(styles.miniPlayerRoot, {
+        [styles.miniPlayerRootInFlow]: inFlow,
+      })}
+    >
       <OverlayStack
         escapeStackingContext
         popoverZIndex="calc(var(--z-9-playback-dock) + 1)"
