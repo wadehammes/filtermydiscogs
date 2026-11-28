@@ -4,9 +4,11 @@ import {
   COLLECTION_CACHE_DB_NAME,
   SIMILAR_PAGE_INDEX_SESSION_KEY,
 } from "src/constants/storageKeys";
+import { WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY } from "src/constants/whatsNew.constants";
 
 const PRESERVED_E2E_SESSION_STORAGE_KEYS = [
   SIMILAR_PAGE_INDEX_SESSION_KEY,
+  WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY,
 ] as const;
 
 export async function installClearClientStorage(context: BrowserContext) {

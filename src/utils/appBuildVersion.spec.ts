@@ -31,6 +31,36 @@ describe("getAppBuildVersion", () => {
 });
 
 describe("shouldCheckForDeploymentUpdates", () => {
+  it("returns true in E2E when deployment polling is enabled", () => {
+    const previousPolling =
+      process.env.NEXT_PUBLIC_E2E_DEPLOYMENT_UPDATE_POLLING;
+    const previousVersion = process.env.NEXT_PUBLIC_APP_BUILD_VERSION;
+    const previousEnv = process.env.NEXT_PUBLIC_VERCEL_ENV;
+
+    process.env.NEXT_PUBLIC_E2E_DEPLOYMENT_UPDATE_POLLING = "1";
+    process.env.NEXT_PUBLIC_APP_BUILD_VERSION = "e2e-client-build-a";
+    process.env.NEXT_PUBLIC_VERCEL_ENV = "preview";
+    expect(shouldCheckForDeploymentUpdates()).toBe(true);
+
+    if (previousPolling === undefined) {
+      delete process.env.NEXT_PUBLIC_E2E_DEPLOYMENT_UPDATE_POLLING;
+    } else {
+      process.env.NEXT_PUBLIC_E2E_DEPLOYMENT_UPDATE_POLLING = previousPolling;
+    }
+
+    if (previousVersion === undefined) {
+      delete process.env.NEXT_PUBLIC_APP_BUILD_VERSION;
+    } else {
+      process.env.NEXT_PUBLIC_APP_BUILD_VERSION = previousVersion;
+    }
+
+    if (previousEnv === undefined) {
+      delete process.env.NEXT_PUBLIC_VERCEL_ENV;
+    } else {
+      process.env.NEXT_PUBLIC_VERCEL_ENV = previousEnv;
+    }
+  });
+
   it("returns true only on production with a real build version", () => {
     const previousEnv = process.env.NEXT_PUBLIC_VERCEL_ENV;
     const previousVersion = process.env.NEXT_PUBLIC_APP_BUILD_VERSION;

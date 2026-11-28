@@ -14,4 +14,5 @@ export const E2E_SMOKE_SPEC_FILES = [
   "authenticated-playback-dock-controls.spec.ts",
   "authenticated-dashboard.spec.ts",
   "authenticated-settings.spec.ts",
+  "authenticated-deployment-update.spec.ts",
 ] as const;
