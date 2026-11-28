@@ -14,7 +14,6 @@ import {
 } from "react";
 import { browser } from "react-dom";
 import { THEME_STORAGE_KEY } from "src/constants/storageKeys";
-import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import type {
   PaletteTheme,
   StoredTheme,
@@ -26,6 +25,7 @@ import {
   resolvePaletteTheme,
 } from "src/utils/themeAppearance";
 import { syncThemePreferenceCookie } from "src/utils/themePreferenceCookie";
+import { useMediaQuery } from "usehooks-ts";
 
 interface ThemeContextType {
   theme: StoredTheme;
@@ -60,6 +60,19 @@ const readClientPrefersDark = (): boolean => {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 };
 
+const prefersReducedMotion = (): boolean => {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
+
+const canRunDocumentViewTransition = (): boolean =>
+  typeof document !== "undefined" &&
+  typeof document.startViewTransition === "function" &&
+  !prefersReducedMotion();
+
 const applyThemeToDocument = (paletteTheme: PaletteTheme) => {
   if (typeof document === "undefined") {
     return;
@@ -75,7 +88,7 @@ const applyThemeToDocument = (paletteTheme: PaletteTheme) => {
   const applyPaletteTheme = () => {
     rootElement.setAttribute("data-theme", paletteTheme);
 
-    if (currentTheme) {
+    if (currentTheme && !canRunDocumentViewTransition()) {
       rootElement.classList.add("theme-transitioning");
       requestAnimationFrame(() => {
         rootElement.classList.remove("theme-transitioning");
@@ -84,17 +97,6 @@ const applyThemeToDocument = (paletteTheme: PaletteTheme) => {
   };
 
   runDomViewTransition(applyPaletteTheme);
-};
-
-const documentMatchesThemeInit = (domTheme: PaletteTheme | null): boolean => {
-  if (!domTheme) {
-    return false;
-  }
-
-  const stored = readStoredThemePreference(THEME_STORAGE_KEY) ?? "system";
-  const initPalette = resolvePaletteTheme(stored, readClientPrefersDark());
-
-  return domTheme === initPalette;
 };
 
 const getInitialPaletteThemeFromDOM = (): PaletteTheme | null => {
@@ -135,10 +137,12 @@ const themeProviderFallbackValue: ThemeContextType = {
 
 function ThemeProviderInner({ children }: ThemeProviderProps) {
   use(browser());
-  const prefersDark = useMediaQuery("(prefers-color-scheme: dark)", false);
+  const prefersDark = useMediaQuery("(prefers-color-scheme: dark)", {
+    defaultValue: false,
+  });
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
-  const skipNextResolvedThemeLayoutApplyRef = useRef(false);
+  const themeInitTrustRef = useRef(true);
 
   const [theme, setThemeState] = useState<StoredTheme>(() =>
     getInitialThemePreference(),
@@ -159,30 +163,30 @@ function ThemeProviderInner({ children }: ThemeProviderProps) {
       syncThemePreferenceCookie(newTheme);
     } catch {}
 
-    applyThemeToDocument(
-      resolvePaletteTheme(newTheme, readClientPrefersDark()),
-    );
-    skipNextResolvedThemeLayoutApplyRef.current = true;
+    themeInitTrustRef.current = false;
     setThemeState(newTheme);
   }, []);
 
   useLayoutEffect(() => {
-    if (skipNextResolvedThemeLayoutApplyRef.current) {
-      skipNextResolvedThemeLayoutApplyRef.current = false;
-      return;
-    }
-
     if (document.documentElement.getAttribute("data-theme") === resolvedTheme) {
       return;
     }
 
-    const domTheme = getInitialPaletteThemeFromDOM();
-    if (
-      domTheme &&
-      domTheme !== resolvedTheme &&
-      documentMatchesThemeInit(domTheme)
-    ) {
-      return;
+    if (themeInitTrustRef.current) {
+      const domTheme = getInitialPaletteThemeFromDOM();
+      if (domTheme && domTheme !== resolvedTheme) {
+        const stored = readStoredThemePreference(THEME_STORAGE_KEY) ?? "system";
+        const initPalette = resolvePaletteTheme(
+          stored,
+          readClientPrefersDark(),
+        );
+        if (domTheme === initPalette) {
+          themeInitTrustRef.current = false;
+          return;
+        }
+      }
+
+      themeInitTrustRef.current = false;
     }
 
     applyThemeToDocument(resolvedTheme);
