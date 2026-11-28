@@ -1,4 +1,5 @@
 import {
+  WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY,
   WHATS_NEW_OPEN_QUERY_PARAM,
   WHATS_NEW_OPEN_QUERY_VALUE,
 } from "src/constants/whatsNew.constants";
@@ -12,8 +13,46 @@ export const buildUrlWithWhatsNewOpenQuery = (href: string): string => {
   return url.toString();
 };
 
+type DocumentWithActiveViewTransition = Document & {
+  activeViewTransition?: Pick<ViewTransition, "skipTransition">;
+};
+
+export const skipActiveDocumentViewTransition = (): void => {
+  const doc = document as DocumentWithActiveViewTransition;
+
+  doc.activeViewTransition?.skipTransition();
+};
+
+export const markWhatsNewOpenAfterReload = (): void => {
+  try {
+    sessionStorage.setItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY, "1");
+  } catch {}
+};
+
+export const hasWhatsNewOpenAfterReloadIntent = (): boolean => {
+  try {
+    return (
+      sessionStorage.getItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY) === "1"
+    );
+  } catch {
+    return false;
+  }
+};
+
+export const clearWhatsNewOpenAfterReloadIntent = (): void => {
+  try {
+    sessionStorage.removeItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY);
+  } catch {}
+};
+
+export const reloadPageForDeploymentUpdate = (): void => {
+  skipActiveDocumentViewTransition();
+  markWhatsNewOpenAfterReload();
+  window.location.reload();
+};
+
 export const navigateToSamePageWithWhatsNewQuery = (): void => {
-  window.location.replace(buildUrlWithWhatsNewOpenQuery(window.location.href));
+  reloadPageForDeploymentUpdate();
 };
 
 const stripWhatsNewOpenQueryParam = (): void => {
@@ -31,6 +70,29 @@ const stripWhatsNewOpenQueryParam = (): void => {
     hash: window.location.hash,
     search: query ? `?${query}` : "",
   });
+};
+
+const resolveWhatsNewOpenIntent = (): "query" | "reload" | null => {
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get(WHATS_NEW_OPEN_QUERY_PARAM) === WHATS_NEW_OPEN_QUERY_VALUE) {
+    return "query";
+  }
+
+  if (hasWhatsNewOpenAfterReloadIntent()) {
+    return "reload";
+  }
+
+  return null;
+};
+
+const clearWhatsNewOpenIntent = (intent: "query" | "reload"): void => {
+  if (intent === "query") {
+    stripWhatsNewOpenQueryParam();
+    return;
+  }
+
+  clearWhatsNewOpenAfterReloadIntent();
 };
 
 export const handleWhatsNewOpenFromQuery = (
@@ -53,9 +115,9 @@ export const handleWhatsNewOpenFromQuery = (
     return;
   }
 
-  const params = new URLSearchParams(window.location.search);
+  const intent = resolveWhatsNewOpenIntent();
 
-  if (params.get(WHATS_NEW_OPEN_QUERY_PARAM) !== WHATS_NEW_OPEN_QUERY_VALUE) {
+  if (intent === null) {
     return;
   }
 
@@ -68,7 +130,7 @@ export const handleWhatsNewOpenFromQuery = (
   }
 
   handledRef.current = true;
-  stripWhatsNewOpenQueryParam();
+  clearWhatsNewOpenIntent(intent);
 
   if (!(isAuthenticated && userId && hasUnseenWhatsNew)) {
     return;

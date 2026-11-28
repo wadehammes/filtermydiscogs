@@ -29,6 +29,9 @@ export const WHATS_NEW_OPEN_QUERY_PARAM = "whatsnew";
 
 export const WHATS_NEW_OPEN_QUERY_VALUE = "1";
 
+export const WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY =
+  "fmd:whats-new-open-after-reload";
+
 export const WHATS_NEW_OTHER_IMPROVEMENTS =
   "Other bug fixes and performance improvements";
 
