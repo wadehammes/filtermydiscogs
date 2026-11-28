@@ -259,7 +259,6 @@
 
   &:has(.pillsContainer) {
     overflow: hidden;
-    padding-inline-end: calc(var(--space-4) + var(--space-2));
 
     & > * {
       flex: 1 1 0;

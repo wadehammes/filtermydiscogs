@@ -28,6 +28,7 @@ export const HorizontalScrollRow = ({
   "data-testid": dataTestId,
 }: HorizontalScrollRowProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [canScroll, setCanScroll] = useState(false);
   const [atEnd, setAtEnd] = useState(true);
 
@@ -56,6 +57,11 @@ export const HorizontalScrollRow = ({
     const resizeObserver = new ResizeObserver(updateEndShadow);
     resizeObserver.observe(element);
 
+    const content = contentRef.current;
+    if (content) {
+      resizeObserver.observe(content);
+    }
+
     const handleWheel = (event: WheelEvent) => {
       const wheelAction = resolveHorizontalScrollWheel({
         clientWidth: element.clientWidth,
@@ -82,18 +88,28 @@ export const HorizontalScrollRow = ({
     };
   }, [updateEndShadow]);
 
+  useLayoutEffect(() => {
+    updateEndShadow();
+  }, [children, updateEndShadow]);
+
   return (
-    <div className={styles.wrapper} data-testid={dataTestId}>
+    <div
+      className={classNames(styles.wrapper, {
+        [styles.wrapperFadeEnd]: canScroll && !supportsScrollTimeline && !atEnd,
+        [styles.wrapperScrollOverflow]: canScroll && supportsScrollTimeline,
+      })}
+      data-testid={dataTestId}
+    >
       <div
         ref={scrollRef}
         className={classNames(styles.scroll, className, {
-          [styles.scrollOverflow]: canScroll && supportsScrollTimeline,
-          [styles.scrollFadeEnd]:
-            canScroll && !supportsScrollTimeline && !atEnd,
+          [styles.scrollTimeline]: canScroll && supportsScrollTimeline,
         })}
         onScroll={updateEndShadow}
       >
-        {children}
+        <div ref={contentRef} className={styles.contentTrack}>
+          {children}
+        </div>
       </div>
     </div>
   );
