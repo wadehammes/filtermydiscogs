@@ -30,6 +30,7 @@ import {
   parseAuthUrlParams,
 } from "src/services/auth.service";
 import { clearPersistedReleasePlayback } from "src/utils/releasePlaybackStorage";
+import { clearThemePreferenceCookie } from "src/utils/themePreferenceCookie";
 import { toast } from "src/utils/toast";
 
 export type LoginOptions = {
@@ -347,6 +348,7 @@ export const AuthProvider = ({
         preserveTokens,
       });
       clearSessionAuthCookies();
+      clearThemePreferenceCookie();
       clearPersistedReleasePlayback();
       dispatch({ type: AuthActionTypes.Logout, payload: undefined });
       queryClient.setQueryData(AuthQueryKeys.all(), {

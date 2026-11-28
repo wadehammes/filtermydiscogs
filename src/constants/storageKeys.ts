@@ -2,6 +2,7 @@ export const SELECTED_RELEASES_STORAGE_KEY =
   "filtermydiscogs_selected_releases";
 export const USERNAME_STORAGE_KEY = "fmd_username";
 export const THEME_STORAGE_KEY = "filtermydiscogs_theme";
+export const THEME_PREFERENCE_COOKIE_NAME = "filtermydiscogs_theme_pref";
 export const VIEW_STATE_STORAGE_KEY = "filtermydiscogs_view_state";
 export const VIEW_STATE_COOKIE_NAME = "filtermydiscogs_view";
 export const FILTERS_STORAGE_KEY = "filtermydiscogs_filters";

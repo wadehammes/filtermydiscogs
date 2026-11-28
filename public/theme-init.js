@@ -29,12 +29,26 @@
     const prefersDark = window.matchMedia(
       "(prefers-color-scheme: dark)",
     ).matches;
-    const hasSession = document.cookie
+    const hasDiscogsUsername = document.cookie.split(";").some((cookie) => {
+      const trimmed = cookie.trim();
+      return (
+        trimmed.startsWith("discogs_username=") &&
+        trimmed.length > "discogs_username=".length
+      );
+    });
+    const hasPersistedThemePreference =
+      hasDiscogsUsername ||
+      document.cookie
+        .split(";")
+        .some((cookie) =>
+          cookie.trim().startsWith("filtermydiscogs_theme_pref="),
+        );
+    const hasViewStateCookie = document.cookie
       .split(";")
-      .some((cookie) => cookie.trim().startsWith("discogs_session=1"));
+      .some((cookie) => cookie.trim().startsWith("filtermydiscogs_view="));
     let resolvedTheme;
 
-    if (!hasSession) {
+    if (!hasPersistedThemePreference) {
       resolvedTheme = prefersDark ? systemDarkPalette : "light";
     } else if (stored && paletteThemes.has(stored)) {
       resolvedTheme = stored;
@@ -46,7 +60,7 @@
 
     document.documentElement.setAttribute("data-theme", resolvedTheme);
 
-    if (hasSession) {
+    if (hasPersistedThemePreference || hasViewStateCookie) {
       const viewStorageKey = "filtermydiscogs_view_state";
       const viewRaw = localStorage.getItem(viewStorageKey);
       if (viewRaw) {

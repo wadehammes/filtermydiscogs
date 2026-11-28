@@ -70,8 +70,10 @@ export default function RootLayout({
       className={classNames(dmSans.variable, jetbrainsMono.variable)}
       suppressHydrationWarning
     >
-      <body suppressHydrationWarning>
+      <head>
         <ThemeInitScript />
+      </head>
+      <body suppressHydrationWarning>
         <div className="appRoot">
           <Providers>{children}</Providers>
         </div>

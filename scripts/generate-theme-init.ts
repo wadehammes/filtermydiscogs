@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { collectionViewCookieAttributeSuffix } from "../src/constants/collectionViewCookie.constants.ts";
 import {
+  THEME_PREFERENCE_COOKIE_NAME,
   VIEW_STATE_COOKIE_NAME,
   VIEW_STATE_STORAGE_KEY,
 } from "../src/constants/storageKeys.ts";
@@ -25,12 +26,30 @@ ${paletteThemesLiteral}
     const prefersDark = window.matchMedia(
       "(prefers-color-scheme: dark)",
     ).matches;
-    const hasSession = document.cookie
+    const hasDiscogsUsername = document.cookie
       .split(";")
-      .some((cookie) => cookie.trim().startsWith("discogs_session=1"));
+      .some((cookie) => {
+        const trimmed = cookie.trim();
+        return (
+          trimmed.startsWith("discogs_username=") &&
+          trimmed.length > "discogs_username=".length
+        );
+      });
+    const hasPersistedThemePreference =
+      hasDiscogsUsername ||
+      document.cookie
+        .split(";")
+        .some((cookie) =>
+          cookie.trim().startsWith("${THEME_PREFERENCE_COOKIE_NAME}="),
+        );
+    const hasViewStateCookie = document.cookie
+      .split(";")
+      .some((cookie) =>
+        cookie.trim().startsWith("${VIEW_STATE_COOKIE_NAME}="),
+      );
     let resolvedTheme;
 
-    if (!hasSession) {
+    if (!hasPersistedThemePreference) {
       resolvedTheme = prefersDark ? systemDarkPalette : "light";
     } else if (stored && paletteThemes.has(stored)) {
       resolvedTheme = stored;
@@ -42,7 +61,7 @@ ${paletteThemesLiteral}
 
     document.documentElement.setAttribute("data-theme", resolvedTheme);
 
-    if (hasSession) {
+    if (hasPersistedThemePreference || hasViewStateCookie) {
       const viewStorageKey = "${VIEW_STATE_STORAGE_KEY}";
       const viewRaw = localStorage.getItem(viewStorageKey);
       if (viewRaw) {
