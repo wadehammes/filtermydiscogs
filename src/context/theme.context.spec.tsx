@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { usePathname } from "next/navigation";
-import { act, renderHook, TestProviders, waitFor } from "test-utils";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
+import { act, renderHook, TestProviders, waitFor } from "test-utils";
 import { useTheme } from "./theme.context";
 
 jest.mock("src/hooks/useMediaQuery.hook", () => ({
