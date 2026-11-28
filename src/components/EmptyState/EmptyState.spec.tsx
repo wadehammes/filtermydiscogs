@@ -20,11 +20,13 @@ describe("EmptyState", () => {
   it("renders page variant title styling", () => {
     po.renderEmptyState({
       variant: "page",
-      title: "Nothing on the shelf yet",
+      title: "Nothing in your collection yet",
       description: "Add records to your Discogs collection.",
     });
 
-    expect(screen.getByText("Nothing on the shelf yet")).toBeInTheDocument();
+    expect(
+      screen.getByText("Nothing in your collection yet"),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Add records to your Discogs collection."),
     ).toBeInTheDocument();

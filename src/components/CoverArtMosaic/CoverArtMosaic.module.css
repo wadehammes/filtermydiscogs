@@ -13,6 +13,20 @@
   width: 100%;
 }
 
+.rootBannerStrip {
+  @media (width < 768px) {
+    & .gridFill {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: 1fr;
+    }
+
+    & .cell {
+      aspect-ratio: unset;
+      height: 100%;
+    }
+  }
+}
+
 .grid {
   display: grid;
   gap: 0;

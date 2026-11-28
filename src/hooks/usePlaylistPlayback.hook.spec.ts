@@ -266,7 +266,7 @@ describe("usePlaylistPlayback", () => {
         track_position: "A1",
         instance_id: "8888",
         sort_order: 2,
-        track_title: "Off shelf",
+        track_title: "Off collection",
         youtube_id: null,
       }),
     ];

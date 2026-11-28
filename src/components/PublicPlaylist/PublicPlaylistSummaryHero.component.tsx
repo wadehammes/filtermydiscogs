@@ -95,6 +95,7 @@ export const PublicPlaylistSummaryHero = ({
           ) : coverThumbUrls.length > 0 ? (
             <CoverArtMosaic
               thumbUrls={coverThumbUrls}
+              layout="bannerStrip"
               aria-label={coverLabel}
             />
           ) : (

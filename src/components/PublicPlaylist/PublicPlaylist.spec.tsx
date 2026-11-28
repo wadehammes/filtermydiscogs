@@ -51,7 +51,7 @@ describe("PublicPlaylistClient", () => {
       playlist: publicPlaylistInfoFactory.forDemoPage({
         id: po.playlistId,
         name: "Weekend rotation",
-        publicDescription: "Sunday morning picks from my shelf.",
+        publicDescription: "Sunday morning picks from my collection.",
       }),
     });
 
@@ -68,7 +68,7 @@ describe("PublicPlaylistClient", () => {
     expect(screen.getByText(/2 tracks/)).toBeInTheDocument();
     expect(mockPrivatePlaylistApi).not.toHaveBeenCalled();
     expect(
-      screen.getByText("Sunday morning picks from my shelf."),
+      screen.getByText("Sunday morning picks from my collection."),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Learn more" })).toHaveAttribute(
       "href",

@@ -30,7 +30,7 @@ Handbook source of truth for current behavior: [patterns.md → Dashboard analyt
 
 ### Freshness
 
-- Align with Discogs outage / rate-limit patterns; no false “empty shelf” when APIs are transient.
+- Align with Discogs outage / rate-limit patterns; no false “empty collection” when APIs are transient.
 
 ### Tests
 

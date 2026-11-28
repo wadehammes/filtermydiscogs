@@ -58,7 +58,7 @@ describe("DashboardClient", () => {
 
     expect(screen.queryByTestId("fmdEmptyState")).not.toBeInTheDocument();
     expect(
-      screen.queryByText("Nothing on the shelf yet"),
+      screen.queryByText("Nothing in your collection yet"),
     ).not.toBeInTheDocument();
   });
 
@@ -120,7 +120,9 @@ describe("DashboardClient", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("fmdEmptyState")).toBeInTheDocument();
-      expect(screen.getByText("Nothing on the shelf yet")).toBeInTheDocument();
+      expect(
+        screen.getByText("Nothing in your collection yet"),
+      ).toBeInTheDocument();
     });
 
     expect(

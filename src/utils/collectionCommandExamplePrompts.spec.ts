@@ -10,6 +10,7 @@ import {
   buildCollectionCommandExamplePrompts,
   sampleDistinctFacetStyles,
 } from "src/utils/collectionCommandExamplePrompts";
+import { buildCollectionCommandViewNameFromFilters } from "src/utils/collectionCommandViewName";
 
 const emptyFacets = (): FacetOptions => ({
   availableStyles: [],
@@ -41,7 +42,36 @@ describe("buildCollectionCommandExamplePrompts", () => {
       true,
     );
     expect(prompts.some((prompt) => /Create a crate/i.test(prompt))).toBe(true);
+    expect(prompts.every((prompt) => !/\bshelf\b/i.test(prompt))).toBe(true);
     expect(new Set(prompts).size).toBe(3);
+  });
+
+  it("names save and crate prompts from the filter-derived view name or This collection", () => {
+    const filters = persistedFiltersFactory.withDefaults({
+      selectedStyles: ["Techno"],
+      selectedFormats: ["Vinyl"],
+      selectedYears: [1992, 1994],
+    });
+    const viewName =
+      buildCollectionCommandViewNameFromFilters({ filters }) ??
+      "This collection";
+
+    const prompts = buildCollectionCommandExamplePrompts({
+      filters,
+      facetOptions: {
+        availableStyles: ["Techno", "House"],
+        availableYears: [1992, 1994, 1993],
+        availableFormats: ["Vinyl", "CD"],
+      },
+    });
+
+    expect(prompts).toContain(
+      `Save a view named "${viewName}" from what's showing`,
+    );
+    expect(prompts).toContain(
+      `Create a crate named "${viewName}" from what's showing`,
+    );
+    expect(prompts.every((prompt) => !/\bshelf\b/i.test(prompt))).toBe(true);
   });
 
   it("suggests distinct facet-based prompts when no filters are applied", () => {

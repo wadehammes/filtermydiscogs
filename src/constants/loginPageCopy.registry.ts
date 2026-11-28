@@ -13,7 +13,7 @@ export const LOGIN_PAGE_UI_COPY = {
   bottomCtaHeading: "Connect your collection",
   featuresSectionHeading: "Features",
   featuresSectionLede:
-    "Search your shelf, play from a queue, share crates and playlists.",
+    "Search your collection, play from a queue, share crates and playlists.",
   publicShareTeaserLead: "Listen to a ",
   publicShareTeaserPlaylistLinkLabel: "shared playlist",
   publicShareTeaserJoiner: " or browse a ",

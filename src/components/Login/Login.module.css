@@ -50,6 +50,7 @@
 
 .heroMedia {
   min-width: 0;
+  padding-bottom: var(--space-3);
   width: 100%;
 
   @media (width >= 1024px) {
@@ -96,6 +97,11 @@
   line-height: 1.45;
   margin: 0;
   max-width: min(100%, 34rem);
+  text-wrap: balance;
+
+  @media (width >= 1024px) {
+    text-wrap: wrap;
+  }
 }
 
 .publicSampleLink {

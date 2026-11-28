@@ -247,12 +247,12 @@ describe("POST /api/crates", () => {
   });
 
   it("creates a crate and returns 201", async () => {
-    const created = createCrateResponseFactory.named("New Shelf", {
+    const created = createCrateResponseFactory.named("New Collection", {
       user_id: USER_ID,
     }).crate;
     mockCreate.mockResolvedValue(created);
 
-    const response = await POST(createPostRequest({ name: "New Shelf" }));
+    const response = await POST(createPostRequest({ name: "New Collection" }));
 
     expect(response.status).toBe(201);
     await expect(response.json()).resolves.toEqual({
@@ -267,7 +267,7 @@ describe("POST /api/crates", () => {
       "Crate",
       "create",
       expect.any(String),
-      { name: "New Shelf" },
+      { name: "New Collection" },
     );
   });
 
@@ -298,7 +298,7 @@ describe("POST /api/crates", () => {
   it("returns auth error when user is not verified", async () => {
     mockGetVerifiedUser.mockResolvedValue({ error: createUnauthorizedError() });
 
-    const response = await POST(createPostRequest({ name: "New Shelf" }));
+    const response = await POST(createPostRequest({ name: "New Collection" }));
 
     expect(response.status).toBe(401);
   });

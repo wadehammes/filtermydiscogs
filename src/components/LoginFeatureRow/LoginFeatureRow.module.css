@@ -35,5 +35,10 @@
 }
 
 .featureVisual {
+  padding-bottom: var(--space-4);
   width: 100%;
+
+  @media (width >= 768px) {
+    padding-bottom: var(--space-5);
+  }
 }

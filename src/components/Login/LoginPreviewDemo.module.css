@@ -2,10 +2,25 @@
   align-items: center;
   display: flex;
   flex-direction: column;
+  filter: drop-shadow(
+      0 1px 2px
+        light-dark(
+          color-mix(in srgb, var(--foreground) 8%, transparent),
+          transparent
+        )
+    )
+    drop-shadow(
+      0 4px 12px
+        light-dark(
+          color-mix(in srgb, var(--foreground) 10%, transparent),
+          transparent
+        )
+    );
   width: min(100%, 72rem);
 }
 
 .frame {
+  box-shadow: none;
   composes: card from "../../styles/modules/dashboard-card.module.css";
   overflow: hidden;
   width: 100%;

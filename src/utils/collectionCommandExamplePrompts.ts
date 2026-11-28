@@ -327,8 +327,8 @@ const assignDistinctIdleStyleSlots = (
   };
 };
 
-const exampleShelfName = (filters: PersistedFiltersJson): string =>
-  buildCollectionCommandViewNameFromFilters({ filters }) ?? "This shelf";
+const exampleCollectionName = (filters: PersistedFiltersJson): string =>
+  buildCollectionCommandViewNameFromFilters({ filters }) ?? "This collection";
 
 const pickExampleYear = (
   years: readonly number[],
@@ -414,7 +414,7 @@ const buildSaveViewPrompt = (
   filters: PersistedFiltersJson,
   _descriptor: string,
 ): string | null => {
-  const name = exampleShelfName(filters);
+  const name = exampleCollectionName(filters);
   return `Save a view named "${name}" from what's showing`;
 };
 
@@ -422,7 +422,7 @@ const buildCratePrompt = (
   filters: PersistedFiltersJson,
   _descriptor: string,
 ): string | null => {
-  const name = exampleShelfName(filters);
+  const name = exampleCollectionName(filters);
   return `Create a crate named "${name}" from what's showing`;
 };
 

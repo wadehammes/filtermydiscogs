@@ -40,7 +40,7 @@ export const CollectionMilestones = ({
         {!hideHeading && <h2>Collection Milestones</h2>}
         <EmptyState
           variant="inline"
-          title="Milestones appear here as the shelf grows."
+          title="Milestones appear here as the collection grows."
           className={styles.emptyState}
         />
       </div>

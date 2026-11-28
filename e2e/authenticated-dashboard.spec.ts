@@ -93,7 +93,7 @@ test.describe("authenticated dashboard (MSW)", () => {
   });
 });
 
-test.describe("authenticated dashboard duplicate shelf (MSW)", () => {
+test.describe("authenticated dashboard duplicate collection (MSW)", () => {
   test.use({
     authenticatedE2eHandlerOptions: {
       releases: buildE2eCollectionReleasesWithExactDuplicate(),

@@ -78,7 +78,7 @@ describe("buildDashboardStory", () => {
       username: "waxhead",
     });
 
-    expect(story.heroEyebrow).toBe("Your shelf");
+    expect(story.heroEyebrow).toBe("Your collection");
     expect(story.heroTitle).toBe("waxhead's collection");
     expect(story.heroCount).toBe("120");
     expect(story.heroTagline).toContain("Mostly vinyl");
