@@ -1,6 +1,6 @@
 export const MARKETING_FILTER_BULLET = {
   label: "Search and filter your collection",
-  text: "Require-all and exclude on genres, formats, and years; dropdowns follow your grid. Search and save views.",
+  text: "Filter by genre, style, format, and year. Search, save views, or try Collection Ask.",
 } as const;
 
 export const MARKETING_COLLECTION_INSIGHTS_BULLET = {
@@ -10,12 +10,12 @@ export const MARKETING_COLLECTION_INSIGHTS_BULLET = {
 
 export const MARKETING_PLAYLIST_BULLET = {
   label: "Build and share playlists",
-  text: "Save cross-release track lists, reorder and play in-app, and share a link listeners can play without signing in.",
+  text: "Build playlists from tracks across your collection, reorder and play in-app, and share a link listeners can open without signing in.",
 } as const;
 
 export const MARKETING_CRATE_ORGANIZE_BULLET_GENERIC = {
   label: "Organize and share crates",
-  text: "Stage picks from Releases, reorder with drag, add sections and set notes, track gig packing, and share a public crate link.",
+  text: "Stage picks from your collection, reorder with drag, add sections and set notes, track gig packing, and share a public crate link.",
 } as const;
 
 export const MARKETING_CRATE_ORGANIZE_BULLET = {

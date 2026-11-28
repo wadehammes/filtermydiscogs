@@ -10,6 +10,7 @@ type LoginConnectButtonProps = {
   isLoading?: boolean;
   onClick: () => void;
   reconnectUsername?: string | null;
+  size?: "sm" | "md" | "lg";
 };
 
 export const LoginConnectButton = ({
@@ -18,6 +19,7 @@ export const LoginConnectButton = ({
   isLoading = false,
   onClick,
   reconnectUsername = null,
+  size = "lg",
 }: LoginConnectButtonProps) => {
   const accessibleName = reconnectUsername
     ? `Connect with ${reconnectUsername}`
@@ -26,12 +28,16 @@ export const LoginConnectButton = ({
   return (
     <Button
       variant="primary"
-      size="lg"
+      size={size}
       onClick={onClick}
       disabled={disabled}
       isLoading={isLoading}
       loadingText="Connecting..."
-      className={classNames(styles.button, className)}
+      className={classNames(
+        styles.button,
+        size === "sm" && styles.compact,
+        className,
+      )}
       aria-label={accessibleName}
     >
       <span className={styles.label} aria-hidden={Boolean(reconnectUsername)}>

@@ -48,7 +48,7 @@ export const PUBLIC_SHARE_PAGE_ROBOTS = {
 
 export const PAGE_DESCRIPTIONS = {
   releases:
-    "Search, filter, and sort your Discogs collection. Open releases for tracklists, in-app playback, and per-track play stats, and add tracks to playlists or albums to crates as you browse.",
+    "Search, filter, and sort your Discogs collection. Open releases for tracklists, in-app playback, and playlists or crates as you browse.",
   dashboard:
     "Explore collection insights: milestones, style evolution, growth trends, on-repeat tracks, and more.",
   mosaic:
@@ -60,7 +60,7 @@ export const PAGE_DESCRIPTIONS = {
   playlists:
     "Manage cross-release playlists: reorder tracks, play in-app, and share a public link when ready.",
   settings: `Manage theme, sync preferences, and stored data for your ${SITE_NAME} account.`,
-  about: `About ${SITE_NAME}: collection insights and on-repeat tracks, search and filters, playlists and crates (drag reorder, sections, set notes, gig packing), in-app playback with per-track stats, mosaics, and how we handle your data. Includes ${COLLECTION_FORMATS_PHRASE}.`,
+  about: `About ${SITE_NAME}: search and filter your Discogs collection, playlists and crates, in-app playback, collection stats, mosaics, and how we handle your data. Includes ${COLLECTION_FORMATS_PHRASE}.`,
   legal: `Terms of Service and Privacy Policy for ${SITE_NAME}.`,
   admin: "Admin statistics and analytics dashboard.",
   crateFallback: `A shared crate on ${SITE_NAME}.`,

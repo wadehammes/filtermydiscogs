@@ -4,9 +4,11 @@ import classNames from "classnames";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BottomDrawer } from "src/components/BottomDrawer/BottomDrawer.component";
+import { LoginConnectButton } from "src/components/LoginConnectButton/LoginConnectButton.component";
 import { MobilePlaybackHeaderControl } from "src/components/MobilePlaybackHeaderControl/MobilePlaybackHeaderControl.component";
 import { TABLET_UP_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { SITE_NAME, SITE_WORDMARK } from "src/constants/siteMetadata";
+import { useAuth } from "src/context/auth.context";
 import { useIsMiniPlayerVisible } from "src/context/releasePlayback.context";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import FMDIcon from "src/styles/icons/fmd-icon.svg";
@@ -100,10 +102,23 @@ export const PublicPageHeader = ({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isDesktopNav = useMediaQuery(PUBLIC_DESKTOP_NAV_MEDIA_QUERY, false);
   const isMiniPlayerVisible = useIsMiniPlayerVisible();
+  const {
+    login,
+    state: { isLoading, reconnectUsername },
+  } = useAuth();
 
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
   }, []);
+
+  const connect = useCallback(() => {
+    login();
+  }, [login]);
+
+  const connectFromMenu = useCallback(() => {
+    closeMenu();
+    login();
+  }, [closeMenu, login]);
 
   useEffect(() => {
     if (isDesktopNav) {
@@ -131,14 +146,14 @@ export const PublicPageHeader = ({
               variant={variant}
               linkClassName={styles.navLink}
             />
-            <a
-              href="/api/auth/discogs"
-              className={classNames(styles.navLink, {
-                [styles.navLinkGradient]: isGradient,
-              })}
-            >
-              Log in
-            </a>
+            <LoginConnectButton
+              size="sm"
+              onClick={connect}
+              disabled={isLoading}
+              isLoading={isLoading}
+              reconnectUsername={reconnectUsername}
+              className={styles.desktopConnect}
+            />
           </div>
           <div className={styles.navActions}>
             <a
@@ -196,15 +211,16 @@ export const PublicPageHeader = ({
               menuItemClassName={styles.menuItem}
               onNavigate={closeMenu}
             />
-            <a
-              href="/api/auth/discogs"
-              className={classNames(styles.menuItem, styles.menuItemLogin, {
-                [styles.navLinkGradient]: isGradient,
-              })}
-              onClick={closeMenu}
-            >
-              Log in
-            </a>
+            <div className={styles.menuConnect}>
+              <LoginConnectButton
+                size="sm"
+                onClick={connectFromMenu}
+                disabled={isLoading}
+                isLoading={isLoading}
+                reconnectUsername={reconnectUsername}
+                className={styles.menuConnectButton}
+              />
+            </div>
           </nav>
           <div className={styles.menuFooter}>
             <a

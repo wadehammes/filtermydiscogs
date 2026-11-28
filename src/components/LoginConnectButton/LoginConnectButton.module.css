@@ -2,6 +2,11 @@
   min-width: min(100%, 20rem);
 }
 
+.compact {
+  min-width: 0;
+  padding-inline: var(--space-4);
+}
+
 .label {
   align-items: center;
   display: inline-flex;

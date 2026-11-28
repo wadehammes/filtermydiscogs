@@ -9,6 +9,7 @@ import {
   ReleasePlaybackProvider,
   useHasReleasePlaybackProvider,
 } from "src/context/releasePlayback.context";
+import styles from "./PlaybackProvidersShell.module.css";
 
 interface PlaybackProvidersShellProps {
   children: ReactNode;
@@ -18,7 +19,9 @@ export const PlaybackProvidersShell = ({
   children,
 }: PlaybackProvidersShellProps) => (
   <ReleasePlaybackProvider>
-    {children}
+    <div className={styles.shellRoot} data-testid="fmdPlaybackProvidersShell">
+      {children}
+    </div>
     <GlobalPlaybackDock />
     <PlaybackSkipHelpDialogHost />
     <PlaybackSkipReportDialogHost />

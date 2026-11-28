@@ -9,14 +9,13 @@ describe("PublicAuthHeader", () => {
     po = new PublicAuthHeaderPageObject();
   });
 
-  it("renders the public marketing header with Log in when signed out", () => {
+  it("renders the public marketing header with Discogs connect when signed out", () => {
     po.renderPublicAuthHeader();
 
     expect(screen.getByTestId(po.publicPageHeaderTestId)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute(
-      "href",
-      "/api/auth/discogs",
-    );
+    expect(
+      screen.getByRole("button", { name: "Connect with Discogs" }),
+    ).toBeInTheDocument();
   });
 
   it("renders the authenticated app header on public share pages when signed in", () => {
@@ -26,7 +25,7 @@ describe("PublicAuthHeader", () => {
       screen.queryByTestId(po.publicPageHeaderTestId),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Log in" }),
+      screen.queryByRole("button", { name: "Connect with Discogs" }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "testuser" }),

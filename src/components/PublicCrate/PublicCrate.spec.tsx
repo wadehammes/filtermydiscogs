@@ -18,20 +18,6 @@ import { render, screen, waitFor } from "test-utils";
 
 jest.mock("src/api/urls");
 
-jest.mock("next/dynamic", () => ({
-  __esModule: true,
-  default: () =>
-    function AuthenticatedProvidersDynamic({
-      children,
-    }: {
-      children: React.ReactNode;
-    }) {
-      return (
-        <div data-testid="fmdAuthenticatedProvidersDynamic">{children}</div>
-      );
-    },
-}));
-
 jest.mock("src/components/ReleaseCardGrid/ReleaseCardGrid.component", () => ({
   ReleaseCardGrid: () => <div data-testid="fmdReleaseCardGridMock" />,
 }));
@@ -135,8 +121,9 @@ describe("PublicCrateClient", () => {
 
     expect(mockApi.publicCrate).toHaveBeenCalledTimes(1);
     expect(
-      screen.queryByTestId("fmdAuthenticatedProvidersDynamic"),
-    ).not.toBeInTheDocument();
+      screen.getByTestId("fmdPublicSharePlaybackShell"),
+    ).toBeInTheDocument();
+    expect(screen.getAllByTestId("fmdPlaybackProvidersShell")).toHaveLength(1);
   });
 
   it("keeps loaded crate visible after auth check clears user-scoped queries", async () => {

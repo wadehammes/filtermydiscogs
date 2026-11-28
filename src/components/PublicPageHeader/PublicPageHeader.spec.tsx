@@ -27,7 +27,7 @@ describe("PublicPageHeader", () => {
       "page",
     );
     expect(
-      within(drawer).getByRole("link", { name: "Log in" }),
-    ).toHaveAttribute("href", "/api/auth/discogs");
+      within(drawer).getByRole("button", { name: "Connect with Discogs" }),
+    ).toBeInTheDocument();
   });
 });

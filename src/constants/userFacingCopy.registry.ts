@@ -1,4 +1,11 @@
-import { ABOUT_DONATION_BODY } from "src/constants/about.constants";
+import {
+  ABOUT_DONATION_BODY,
+  ABOUT_LEGAL_TILE_BODY,
+  ABOUT_PAGE_BODY,
+  ABOUT_WHY_HEADING,
+  ABOUT_WHY_PARAGRAPHS,
+  ABOUT_WHY_SIGNOFF,
+} from "src/constants/about.constants";
 import { DEFAULT_COLLECTION_COMMAND_SHORTCUT } from "src/constants/collectionCommand.constants";
 import {
   COOKIE_CONSENT_DESCRIPTION,
@@ -149,6 +156,31 @@ export const getUserFacingCopyEntries = (
         source: "whatsNew.constants.ts",
       })),
     ),
+    {
+      id: "about.pageBody",
+      text: ABOUT_PAGE_BODY,
+      source: "about.constants.ts",
+    },
+    {
+      id: "about.whyHeading",
+      text: ABOUT_WHY_HEADING,
+      source: "about.constants.ts",
+    },
+    ...ABOUT_WHY_PARAGRAPHS.map((paragraph, index) => ({
+      id: `about.whyBody.${index}`,
+      text: paragraph,
+      source: "about.constants.ts",
+    })),
+    {
+      id: "about.whySignoff",
+      text: ABOUT_WHY_SIGNOFF,
+      source: "about.constants.ts",
+    },
+    {
+      id: "about.legalTileBody",
+      text: ABOUT_LEGAL_TILE_BODY,
+      source: "about.constants.ts",
+    },
     {
       id: "about.donationBody",
       text: ABOUT_DONATION_BODY,

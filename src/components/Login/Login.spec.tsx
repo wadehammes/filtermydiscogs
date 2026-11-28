@@ -25,7 +25,7 @@ import {
   SITE_TAGLINE,
 } from "src/constants/siteMetadata";
 import { testUnauthenticatedAuthState } from "src/tests/utils/testAuthStates";
-import { screen, waitFor } from "test-utils";
+import { screen, waitFor, within } from "test-utils";
 
 let po: LoginPageObject;
 
@@ -46,8 +46,13 @@ describe("Login", () => {
     });
 
     expect(screen.getByTestId(po.testId)).toHaveAttribute("aria-busy", "true");
+    const header = screen.getByTestId("fmdPublicPageHeader");
     expect(
-      screen.getAllByRole("button", { name: "Connect with Discogs" }),
+      within(header).getByRole("button", { name: "Connect with Discogs" }),
+    ).toBeInTheDocument();
+    const landing = screen.getByTestId(po.testId);
+    expect(
+      within(landing).getAllByRole("button", { name: "Connect with Discogs" }),
     ).toHaveLength(2);
   });
 
@@ -58,8 +63,13 @@ describe("Login", () => {
 
   it("renders the connect call to action", () => {
     po.renderLogin();
+    const header = screen.getByTestId("fmdPublicPageHeader");
     expect(
-      screen.getAllByRole("button", { name: "Connect with Discogs" }),
+      within(header).getByRole("button", { name: "Connect with Discogs" }),
+    ).toBeInTheDocument();
+    const landing = screen.getByTestId(po.testId);
+    expect(
+      within(landing).getAllByRole("button", { name: "Connect with Discogs" }),
     ).toHaveLength(2);
   });
 

@@ -2,6 +2,7 @@ import classNames from "classnames";
 import { Suspense } from "react";
 import pageStyles from "src/components/Page/Page.module.css";
 import {
+  ABOUT_DATA_DELETION_ITEMS,
   ABOUT_GITHUB_LINKS,
   ABOUT_SUPPORT_EMAIL,
 } from "src/constants/about.constants";
@@ -295,6 +296,7 @@ export const LegalPageContent = () => {
         </section>
 
         <section
+          id="data-management"
           className={classNames(styles.dataManagementPanel)}
           data-prose-section
         >
@@ -304,32 +306,9 @@ export const LegalPageContent = () => {
             {CLEAR_ALL_DATA_ACTION_LABEL}&quot; removes the following:
           </p>
           <ul>
-            <li>Auth tokens and session cookies</li>
-            <li>
-              All crates, playlists, and their release or track membership
-              (permanently deleted from Postgres)
-            </li>
-            <li>
-              In-app playback stats: per-track play and listen counts from
-              in-app playback (deleted with your account row)
-            </li>
-            <li>
-              Saved account preferences on the server: theme, square-corners
-              preference, default view (grid or table), analytics cookie choice,
-              named saved views from the Views menu on Collection, filter/sort
-              selections when &quot;Remember filter selections&quot; is enabled
-              in Settings, and playback settings (auto-play on queue add and
-              extend queue with similar releases), collection command palette
-              enable and shortcut, and any saved or pending email contact,
-              marketing opt-in choice, and in-progress email verification state
-            </li>
-            <li>
-              Local data on this browser: theme, view mode, filters, analytics
-              cookie choice (you will be asked about analytics cookies again),
-              in-progress playback, remembered collection size, recent
-              collection command prompts, cached collection pages in IndexedDB,
-              and similar UI state
-            </li>
+            {ABOUT_DATA_DELETION_ITEMS.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
             <li>
               In-memory caches for the current session, including your loaded
               collection
