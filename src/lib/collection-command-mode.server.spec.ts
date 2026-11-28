@@ -1,0 +1,57 @@
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import type { collectionCommandModeGenerationSchema } from "src/lib/validation/collectionCommandMode.schemas";
+import type { z } from "zod";
+
+type GenerateTextResult = {
+  output: z.infer<typeof collectionCommandModeGenerationSchema>;
+};
+
+const mockGenerateText =
+  jest.fn<(options?: unknown) => Promise<GenerateTextResult>>();
+
+jest.mock("@ai-sdk/gateway", () => ({
+  gateway: (modelId: string) => modelId,
+}));
+
+jest.mock("ai", () => ({
+  generateText: (options: unknown) => mockGenerateText(options),
+  Output: {
+    object: (config: unknown) => config,
+  },
+}));
+
+import { collectionCommandModeGenerationFactory } from "src/tests/factories/CollectionCommandModeGeneration.factory";
+
+describe("resolveCollectionCommandInterpretMode", () => {
+  let resolveCollectionCommandInterpretMode: typeof import("src/lib/collection-command-mode.server").resolveCollectionCommandInterpretMode;
+
+  beforeEach(async () => {
+    jest.resetModules();
+    mockGenerateText.mockReset();
+    ({ resolveCollectionCommandInterpretMode } = await import(
+      "src/lib/collection-command-mode.server"
+    ));
+  });
+
+  it("when heuristics match browse intent, does not call the gateway", async () => {
+    const mode = await resolveCollectionCommandInterpretMode(
+      "Show me techno from 2018",
+    );
+
+    expect(mode).toBe("filter");
+    expect(mockGenerateText).not.toHaveBeenCalled();
+  });
+
+  it("when heuristics are ambiguous, uses gateway classification", async () => {
+    mockGenerateText.mockResolvedValue({
+      output: collectionCommandModeGenerationFactory.asSetList(),
+    });
+
+    const mode = await resolveCollectionCommandInterpretMode(
+      "Soul and disco records that feel like summer",
+    );
+
+    expect(mode).toBe("setList");
+    expect(mockGenerateText).toHaveBeenCalledTimes(1);
+  });
+});

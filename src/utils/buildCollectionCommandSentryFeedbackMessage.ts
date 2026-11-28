@@ -7,6 +7,10 @@ export type CollectionCommandSentryFeedbackContext = {
     matchCount: number;
     facts: CollectionCommandPreviewFact[];
   };
+  setListPreview?: {
+    pickCount: number;
+    setTitle: string;
+  };
 };
 
 export type BuildCollectionCommandSentryFeedbackMessageInput = {
@@ -36,6 +40,13 @@ export const buildCollectionCommandSentryFeedbackMessage = ({
     for (const fact of context.preview.facts) {
       lines.push(`${fact.label}: ${fact.value}`);
     }
+  }
+
+  if (context.setListPreview) {
+    lines.push(
+      "",
+      `Set: ${context.setListPreview.setTitle} (${context.setListPreview.pickCount} picks)`,
+    );
   }
 
   lines.push("", `Issue: ${categoryLabel}`);

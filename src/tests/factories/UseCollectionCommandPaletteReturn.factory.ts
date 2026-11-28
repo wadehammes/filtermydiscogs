@@ -32,6 +32,8 @@ const createUseCollectionCommandPaletteReturn = (
       isPending: false,
     } as UseCollectionCommandPaletteReturn["interpretMutation"],
     preview: null,
+    previewSetList: null,
+    previewSetListDisplay: null,
     previewIntent: null,
     previewFilters: null,
     runInterpret: jest.fn(),
@@ -42,7 +44,11 @@ const createUseCollectionCommandPaletteReturn = (
     createCrateFromPreview: jest.fn(),
     canCreateCrateFromPreview: false,
     preferCreateCrateAction: false,
+    createSetCrateFromPreview: jest.fn(),
+    canCreateSetCrateFromPreview: false,
+    preferSetListPreviewAction: false,
     isCreatingCrateFromPreview: false,
+    crateFromPreviewProgress: null,
     ...attributes,
   }) as UseCollectionCommandPaletteReturn;
 

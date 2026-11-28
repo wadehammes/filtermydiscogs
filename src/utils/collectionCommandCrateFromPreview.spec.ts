@@ -45,4 +45,28 @@ describe("addCollectionCommandReleasesToCrate", () => {
 
     expect(addedCount).toBe(1);
   });
+
+  it("when onReleaseProcessed is set, reports after each release", async () => {
+    const addReleaseToCrate = jest
+      .fn<
+        (
+          crateId: string,
+          release: DiscogsRelease,
+        ) => Promise<{ success: boolean }>
+      >()
+      .mockResolvedValue({ success: true });
+    const onReleaseProcessed = jest.fn();
+    const releases = releaseFactory.buildList(3);
+
+    await addCollectionCommandReleasesToCrate({
+      crateId: "crate-1",
+      releases,
+      addReleaseToCrate,
+      onReleaseProcessed,
+    });
+
+    expect(onReleaseProcessed).toHaveBeenNthCalledWith(1, 1, 3);
+    expect(onReleaseProcessed).toHaveBeenNthCalledWith(2, 2, 3);
+    expect(onReleaseProcessed).toHaveBeenNthCalledWith(3, 3, 3);
+  });
 });

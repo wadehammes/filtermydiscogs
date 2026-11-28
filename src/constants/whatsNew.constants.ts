@@ -48,6 +48,16 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
     version: "v2026.11.28",
     highlights: [
       {
+        id: "collection-command-set-list",
+        badge: "new",
+        text: `Ask (${WHATS_NEW_SHORTCUT_PLACEHOLDER}): describe a DJ-style set, review the ordered preview, and create a set crate in one step.`,
+      },
+      {
+        id: "collection-command-set-crate-loading",
+        badge: "improved",
+        text: "Ask: creating a set crate shows progress while each release is added.",
+      },
+      {
         id: "mobile-dock-in-scroll",
         badge: "fixed",
         text: "Mobile collection: the playback bar lives in the release scroll column (sticky at the bottom of that list) instead of a fixed overlay on the whole screen. Use the header control to hide it.",
@@ -70,7 +80,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
       {
         id: "collection-command-palette",
         badge: "new",
-        text: `Collection Ask (${WHATS_NEW_SHORTCUT_PLACEHOLDER}, filters bar, or mobile header): describe filters, then apply them, save a view, or create a crate.`,
+        text: `Ask (${WHATS_NEW_SHORTCUT_PLACEHOLDER}, filters bar, or mobile header): describe filters, then apply them, save a view, or create a crate.`,
       },
       {
         id: "facet-excludes",

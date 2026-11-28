@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import { CollectionCommandPalettePageObject } from "src/components/CollectionCommandPalette/CollectionCommandPalette.po";
 import { COLLECTION_COMMAND_PROMPT_MAX_LENGTH } from "src/constants/collectionCommand.constants";
+import { COLLECTION_COMMAND_CREATE_SET_CRATE_LABEL } from "src/constants/collectionCommandSetList.constants";
 import { useCollectionCommandPaletteReturnFactory } from "src/tests/factories/UseCollectionCommandPaletteReturn.factory";
 import { screen } from "test-utils";
 
@@ -166,6 +167,38 @@ describe("CollectionCommandPalette", () => {
     );
 
     expect(closePalette).toHaveBeenCalledTimes(1);
+  });
+
+  it("when set crate generation is in progress, shows spinner copy and add progress", () => {
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.open({
+        previewSetListDisplay: {
+          setTitle: "Club disco",
+          arcSummary: "Warm to peak",
+          pickCount: 8,
+          rows: [],
+          confidenceNotes: "",
+        },
+        canCreateSetCrateFromPreview: true,
+        preferSetListPreviewAction: true,
+        isCreatingCrateFromPreview: true,
+        crateFromPreviewProgress: {
+          phase: "adding",
+          processed: 2,
+          total: 8,
+        },
+      }),
+    ).renderCollectionCommandPalette();
+
+    expect(
+      screen.getByRole("option", { name: "Adding releases… (2/8)" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(COLLECTION_COMMAND_CREATE_SET_CRATE_LABEL),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByTestId("fmdCollectionCommandCrateProgress"),
+    ).toHaveTextContent("Adding releases… (2/8)");
   });
 
   it("lists Create crate first when the hook prefers crate creation", () => {

@@ -1,6 +1,7 @@
 import {
   COLLECTION_COMMAND_EXAMPLE_PROMPT_MAX_LENGTH,
   COLLECTION_COMMAND_EXAMPLE_PROMPTS_FALLBACK,
+  COLLECTION_COMMAND_EXAMPLE_SET_LIST_STYLE_FALLBACK,
 } from "src/constants/collectionCommand.constants";
 import type { DiscogsRelease } from "src/types";
 import type {
@@ -8,11 +9,12 @@ import type {
   PersistedFiltersJson,
 } from "src/types/filters.types";
 import { listCollectionCommandMatchedReleases } from "src/utils/collectionCommandPreview";
+import { filterElectronicCollectionTags } from "src/utils/collectionCommandSetListCatalogVocabulary";
 import { buildCollectionCommandViewNameFromFilters } from "src/utils/collectionCommandViewName";
 import { defaultPersistedFilters } from "src/utils/filtersStorage";
 import { getAppliedFilterCount } from "src/utils/getAppliedFilterCount";
 
-const EXAMPLE_PROMPT_COUNT = 3;
+const EXAMPLE_PROMPT_COUNT = 4;
 
 const baseProbeFilters = (): PersistedFiltersJson => ({
   ...defaultPersistedFilters,
@@ -497,6 +499,65 @@ const buildIdleSaveViewPrompt = (
   return null;
 };
 
+const collectReleaseStyleAndGenreTags = (
+  releases: readonly DiscogsRelease[] | undefined,
+): string[] => {
+  if (!releases || releases.length === 0) {
+    return [];
+  }
+
+  const tags: string[] = [];
+  for (const release of releases) {
+    const info = release.basic_information;
+    if (!info) {
+      continue;
+    }
+
+    tags.push(...(info.styles ?? []), ...(info.genres ?? []));
+  }
+
+  return tags;
+};
+
+const buildIdleSetListPrompt = (
+  facetOptions: FacetOptions,
+  releases: readonly DiscogsRelease[] | undefined,
+  shuffleSeed: number,
+): string | null => {
+  const electronicTags = filterElectronicCollectionTags([
+    ...facetOptions.availableStyles,
+    ...collectReleaseStyleAndGenreTags(releases),
+  ]);
+
+  const pickedStyles = sampleDistinctFacetStyles(
+    electronicTags,
+    Math.min(2, electronicTags.length),
+    shuffleSeed + 11,
+  );
+
+  let stylePhrase =
+    formatTagList(pickedStyles, 2) ??
+    COLLECTION_COMMAND_EXAMPLE_SET_LIST_STYLE_FALLBACK;
+
+  const prefix = "I'm DJing a club, I want ";
+  const suffix = ", dark and groovy";
+  let prompt = `${prefix}${stylePhrase}${suffix}`;
+
+  if (prompt.length > COLLECTION_COMMAND_EXAMPLE_PROMPT_MAX_LENGTH) {
+    const singleStyle =
+      formatTagList(pickedStyles.slice(0, 1), 1) ??
+      COLLECTION_COMMAND_EXAMPLE_SET_LIST_STYLE_FALLBACK;
+    stylePhrase = singleStyle;
+    prompt = `${prefix}${stylePhrase}${suffix}`;
+  }
+
+  if (prompt.length > COLLECTION_COMMAND_EXAMPLE_PROMPT_MAX_LENGTH) {
+    return null;
+  }
+
+  return prompt;
+};
+
 const buildIdleCratePrompt = (
   facetOptions: FacetOptions,
   styles: IdleExampleStyleSlots,
@@ -548,14 +609,17 @@ export const buildCollectionCommandExamplePrompts = ({
       prompts,
       buildExplorePrompt(facetOptions, idleStyles, shuffleSeed),
     );
+    pushUnique(
+      prompts,
+      buildIdleSetListPrompt(facetOptions, releases, shuffleSeed),
+    );
     pushUnique(prompts, buildIdleSaveViewPrompt(idleStyles));
     pushUnique(
       prompts,
       buildIdleCratePrompt(facetOptions, idleStyles, shuffleSeed),
     );
+    appendFallbackPrompts(prompts);
   }
-
-  appendFallbackPrompts(prompts);
 
   return prompts.slice(0, EXAMPLE_PROMPT_COUNT);
 };

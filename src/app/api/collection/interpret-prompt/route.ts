@@ -3,7 +3,7 @@ import {
   createErrorResponse,
   getVerifiedUserFromRequestWithRateLimit,
 } from "src/lib/api-helpers";
-import { interpretCollectionCommandPrompt } from "src/lib/collection-command-interpret.server";
+import { interpretCollectionCommand } from "src/lib/collection-command-interpret.server";
 import { privateRouteJson } from "src/lib/private-route-response";
 import { collectionCommandPromptBodySchema } from "src/lib/validation/collectionCommand.schemas";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
@@ -26,9 +26,15 @@ export async function POST(request: NextRequest) {
       return privateRouteJson({ error: parsedBody.error }, { status: 400 });
     }
 
-    const result = await interpretCollectionCommandPrompt(
-      parsedBody.data.prompt,
-    );
+    const result = await interpretCollectionCommand({
+      prompt: parsedBody.data.prompt,
+      ...(parsedBody.data.candidates
+        ? { candidates: parsedBody.data.candidates }
+        : {}),
+      ...(parsedBody.data.collectionStyleTags
+        ? { collectionStyleTags: parsedBody.data.collectionStyleTags }
+        : {}),
+    });
 
     if ("error" in result) {
       if (result.error === "not_configured") {
@@ -38,13 +44,24 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      if (result.error === "set_list_requires_catalog") {
+        return privateRouteJson(
+          { error: "Set recommendations need your collection loaded" },
+          { status: 400 },
+        );
+      }
+
       return privateRouteJson(
         { error: "Could not interpret that command" },
         { status: 502 },
       );
     }
 
-    return privateRouteJson({ intent: result.intent });
+    if (result.mode === "setList") {
+      return privateRouteJson({ mode: "setList", setList: result.setList });
+    }
+
+    return privateRouteJson({ mode: "filter", intent: result.intent });
   } catch (error) {
     return createErrorResponse(error, {
       route: "/api/collection/interpret-prompt",

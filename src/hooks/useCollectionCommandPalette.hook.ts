@@ -23,10 +23,14 @@ import {
 } from "src/hooks/useFilterAtoms.hook";
 import { useFilterViews } from "src/hooks/useFilterViews.hook";
 import type { CollectionCommandIntent } from "src/lib/validation/collectionCommand.schemas";
+import type { CollectionCommandSetListRecommendation } from "src/lib/validation/collectionCommandSetList.schemas";
+import type { DiscogsRelease } from "src/types";
 import type { PersistedFiltersJson } from "src/types/filters.types";
 import { addCollectionCommandReleasesToCrate } from "src/utils/collectionCommandCrateFromPreview";
+import type { CollectionCommandCrateFromPreviewProgress } from "src/utils/collectionCommandCrateFromPreviewProgress";
 import { buildCollectionCommandExamplePrompts } from "src/utils/collectionCommandExamplePrompts";
 import { sanitizeCollectionCommandIntent } from "src/utils/collectionCommandIntent";
+import { buildCollectionCommandInterpretRequest } from "src/utils/collectionCommandInterpretRequest";
 import { registerCollectionCommandPaletteOpen } from "src/utils/collectionCommandPaletteBridge";
 import {
   promptMentionsCollectionCrate,
@@ -42,6 +46,11 @@ import {
   readCollectionCommandPromptHistory,
   recordCollectionCommandPromptHistory,
 } from "src/utils/collectionCommandPromptHistory";
+import { resolveCollectionCommandSetListCatalogSource } from "src/utils/collectionCommandSetListCatalogSource";
+import {
+  buildCollectionCommandSetListPreviewRows,
+  resolveCollectionCommandSetListReleases,
+} from "src/utils/collectionCommandSetListReleases";
 import {
   buildCollectionCommandCrateName,
   buildCollectionCommandViewName,
@@ -55,6 +64,7 @@ import {
   eventMatchesShortcut,
   isTypingTarget,
 } from "src/utils/keyboardShortcut";
+import { resolveCollectionCommandSetListCrateName } from "src/utils/resolveCollectionCommandSetListCrateName";
 import { toast } from "src/utils/toast";
 
 export const useCollectionCommandPalette = () => {
@@ -76,6 +86,10 @@ export const useCollectionCommandPalette = () => {
     commandPaletteFacetOptionsFromCollection ?? facetOptions;
   const commandPaletteFacetOptionsRef = useRef(commandPaletteFacetOptions);
   commandPaletteFacetOptionsRef.current = commandPaletteFacetOptions;
+  const allReleasesRef = useRef(allReleases);
+  allReleasesRef.current = allReleases;
+  const facetOptionsRef = useRef(facetOptions);
+  facetOptionsRef.current = facetOptions;
   const sessionFilters = useAtomValue(sessionFiltersAtom);
   const filtersDispatch = useFiltersDispatch();
   const { saveViewFromFilters, canAddView } = useFilterViews();
@@ -100,8 +114,15 @@ export const useCollectionCommandPalette = () => {
   const [previewSourcePrompt, setPreviewSourcePrompt] = useState<string | null>(
     null,
   );
-  const [isCreatingCrateFromPreview, setIsCreatingCrateFromPreview] =
-    useState(false);
+  const [previewSetList, setPreviewSetList] =
+    useState<CollectionCommandSetListRecommendation | null>(null);
+  const [setListCatalogReleases, setSetListCatalogReleases] = useState<
+    readonly DiscogsRelease[]
+  >([]);
+  const setListCatalogReleasesRef = useRef<readonly DiscogsRelease[]>([]);
+  const [crateFromPreviewProgress, setCrateFromPreviewProgress] =
+    useState<CollectionCommandCrateFromPreviewProgress | null>(null);
+  const isCreatingCrateFromPreview = crateFromPreviewProgress !== null;
   const [promptHistoryRevision, setPromptHistoryRevision] = useState(0);
   const [exampleShuffleSeed, setExampleShuffleSeed] = useState(0);
   const promptHistory = useMemo(() => {
@@ -125,18 +146,52 @@ export const useCollectionCommandPalette = () => {
   );
 
   const interpretMutation = useMutation({
-    mutationFn: (prompt: string) => api.interpretCollectionCommand(prompt),
+    mutationFn: async (prompt: string) => {
+      const { releases, commandPaletteFacetOptions } =
+        await resolveCollectionCommandSetListCatalogSource({
+          username: authState.username,
+          inMemoryReleases: allReleasesRef.current,
+          winnowedFacetOptions: facetOptionsRef.current,
+        });
+
+      setListCatalogReleasesRef.current = releases;
+
+      return api.interpretCollectionCommand(
+        buildCollectionCommandInterpretRequest({
+          prompt,
+          allReleases: releases,
+          commandPaletteFacetOptions,
+          facetOptions: facetOptionsRef.current,
+        }),
+      );
+    },
     onSuccess: (response, prompt) => {
+      if (response.mode === "setList") {
+        setPreviewSetList(response.setList);
+        setSetListCatalogReleases(setListCatalogReleasesRef.current);
+        setPreviewFilters(null);
+        setPreviewIntent(null);
+        setPreviewSourcePrompt(prompt);
+        return;
+      }
+
       const sanitized = sanitizeCollectionCommandIntent(
         response.intent,
         commandPaletteFacetOptionsRef.current,
       );
+      setPreviewSetList(null);
+      setSetListCatalogReleases([]);
       setPreviewIntent(response.intent);
       setPreviewFilters(sanitized.filters);
       setPreviewSourcePrompt(prompt);
     },
     onError: () => {
-      toast.error("Couldn't build a filter from that.");
+      setPreviewSetList(null);
+      setSetListCatalogReleases([]);
+      setPreviewFilters(null);
+      setPreviewIntent(null);
+      setPreviewSourcePrompt(null);
+      toast.error("Couldn't run that command.");
     },
   });
 
@@ -156,10 +211,33 @@ export const useCollectionCommandPalette = () => {
     };
   }, [allReleases, previewFilters]);
 
+  const setListReleaseSource =
+    setListCatalogReleases.length > 0 ? setListCatalogReleases : allReleases;
+
+  const previewSetListDisplay = useMemo(() => {
+    if (!previewSetList) {
+      return null;
+    }
+
+    return {
+      setTitle: previewSetList.setTitle,
+      arcSummary: previewSetList.arcSummary,
+      pickCount: previewSetList.picks.length,
+      rows: buildCollectionCommandSetListPreviewRows({
+        setList: previewSetList,
+        releases: setListReleaseSource,
+      }),
+      confidenceNotes: previewSetList.confidenceNotes,
+    };
+  }, [previewSetList, setListReleaseSource]);
+
   const clearPreview = useCallback(() => {
     setPreviewFilters(null);
     setPreviewIntent(null);
+    setPreviewSetList(null);
+    setSetListCatalogReleases([]);
     setPreviewSourcePrompt(null);
+    setCrateFromPreviewProgress(null);
     interpretMutation.reset();
   }, [interpretMutation]);
 
@@ -271,21 +349,166 @@ export const useCollectionCommandPalette = () => {
   const canSaveFromPreview = Boolean(previewFilters) && canAddView;
 
   const canCreateCrateFromPreview =
-    Boolean(previewFilters) &&
-    (preview?.matchCount ?? 0) > 0 &&
-    !isCreatingCrateFromPreview;
+    Boolean(previewFilters) && (preview?.matchCount ?? 0) > 0;
 
   const preferCreateCrateAction =
     canCreateCrateFromPreview && promptMentionsCollectionCrate(query);
 
-  const createCrateFromPreview = useCallback(async () => {
-    if (!previewFilters || isCreatingCrateFromPreview) {
+  const setListMatchedReleases = useMemo(() => {
+    if (!previewSetList) {
+      return [];
+    }
+
+    return resolveCollectionCommandSetListReleases({
+      setList: previewSetList,
+      releases: setListReleaseSource,
+    });
+  }, [previewSetList, setListReleaseSource]);
+
+  const setListPickCount = previewSetList?.picks.length ?? 0;
+  const canCreateSetCrateFromPreview =
+    setListPickCount > 0 && setListMatchedReleases.length === setListPickCount;
+
+  const preferSetListPreviewAction =
+    canCreateSetCrateFromPreview && !isCreatingCrateFromPreview;
+
+  const runCollectionCommandCrateFromPreview = useCallback(
+    async ({
+      crateName,
+      releases,
+    }: {
+      crateName: string;
+      releases: readonly DiscogsRelease[];
+    }): Promise<{ addedCount: number; crateId: string } | null> => {
+      const createCrate = crateActions?.createCrate;
+      if (!createCrate) {
+        toast.error("Crates aren't available right now.");
+        return null;
+      }
+
+      if (releases.length === 0) {
+        toast.error("No matching releases to add.");
+        return null;
+      }
+
+      setCrateFromPreviewProgress({ phase: "creating" });
+
+      try {
+        const crateId = await createCrate(crateName);
+        if (!crateId) {
+          toast.error("Couldn't create the crate.");
+          return null;
+        }
+
+        setCrateFromPreviewProgress({
+          phase: "adding",
+          processed: 0,
+          total: releases.length,
+        });
+
+        const addedCount = await addCollectionCommandReleasesToCrate({
+          crateId,
+          releases,
+          addReleaseToCrate: api.addReleaseToCrate,
+          onReleaseProcessed: (processed, total) => {
+            setCrateFromPreviewProgress({ phase: "adding", processed, total });
+          },
+        });
+
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: CrateQueryKeys.byUserAndId(authState.userId, crateId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: CratesQueryKeys.byUserId(authState.userId),
+          }),
+        ]);
+
+        return { addedCount, crateId };
+      } catch {
+        toast.error("Couldn't create a crate from that.");
+        return null;
+      } finally {
+        setCrateFromPreviewProgress(null);
+      }
+    },
+    [authState.userId, crateActions, queryClient],
+  );
+
+  const createSetCrateFromPreview = useCallback(async () => {
+    if (!previewSetList || isCreatingCrateFromPreview) {
       return;
     }
 
-    const createCrate = crateActions?.createCrate;
-    if (!createCrate) {
-      toast.error("Crates aren't available right now.");
+    const catalogReleases =
+      setListCatalogReleases.length > 0
+        ? setListCatalogReleases
+        : (
+            await resolveCollectionCommandSetListCatalogSource({
+              username: authState.username,
+              inMemoryReleases: allReleases,
+              winnowedFacetOptions: facetOptions,
+            })
+          ).releases;
+
+    const matchedReleases = resolveCollectionCommandSetListReleases({
+      setList: previewSetList,
+      releases: catalogReleases,
+    });
+
+    const pickCount = previewSetList.picks.length;
+    if (matchedReleases.length === 0) {
+      toast.error(
+        "None of the set picks are in your collection. Try syncing, then run the command again.",
+      );
+      return;
+    }
+
+    if (matchedReleases.length < pickCount) {
+      toast.error(
+        `Only ${matchedReleases.length} of ${pickCount} set picks are in your collection. Sync or load more releases, then try again.`,
+      );
+      return;
+    }
+
+    const crateName = resolveCollectionCommandSetListCrateName(previewSetList);
+
+    const result = await runCollectionCommandCrateFromPreview({
+      crateName,
+      releases: matchedReleases,
+    });
+
+    if (!result) {
+      return;
+    }
+
+    const { addedCount } = result;
+
+    recordPromptIfNeeded();
+
+    crateActions?.openDrawer();
+
+    toast.success(
+      addedCount === matchedReleases.length
+        ? `Crate “${crateName}” created with ${addedCount} releases`
+        : `Crate “${crateName}” created with ${addedCount} of ${matchedReleases.length} releases`,
+    );
+    closePalette();
+  }, [
+    allReleases,
+    authState.username,
+    closePalette,
+    crateActions,
+    facetOptions,
+    isCreatingCrateFromPreview,
+    previewSetList,
+    recordPromptIfNeeded,
+    runCollectionCommandCrateFromPreview,
+    setListCatalogReleases,
+  ]);
+
+  const createCrateFromPreview = useCallback(async () => {
+    if (!previewFilters || isCreatingCrateFromPreview) {
       return;
     }
 
@@ -293,11 +516,6 @@ export const useCollectionCommandPalette = () => {
       releases: allReleases,
       filters: previewFilters,
     });
-
-    if (matchedReleases.length === 0) {
-      toast.error("No matching releases to add.");
-      return;
-    }
 
     const suggestedViewName = previewIntent?.suggestedViewName?.trim();
     const crateName = buildCollectionCommandCrateName({
@@ -307,53 +525,37 @@ export const useCollectionCommandPalette = () => {
       ...(previewIntent ? { intent: previewIntent } : {}),
     });
 
-    setIsCreatingCrateFromPreview(true);
+    const result = await runCollectionCommandCrateFromPreview({
+      crateName,
+      releases: matchedReleases,
+    });
 
-    try {
-      const crateId = await createCrate(crateName);
-      if (!crateId) {
-        return;
-      }
-
-      const addedCount = await addCollectionCommandReleasesToCrate({
-        crateId,
-        releases: matchedReleases,
-        addReleaseToCrate: api.addReleaseToCrate,
-      });
-
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: CrateQueryKeys.byUserAndId(authState.userId, crateId),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: CratesQueryKeys.byUserId(authState.userId),
-        }),
-      ]);
-
-      recordPromptIfNeeded();
-
-      toast.success(
-        addedCount === matchedReleases.length
-          ? `Crate “${crateName}” created with ${addedCount} releases`
-          : `Crate “${crateName}” created with ${addedCount} of ${matchedReleases.length} releases`,
-      );
-      closePalette();
-    } catch {
-      toast.error("Couldn't create a crate from that.");
-    } finally {
-      setIsCreatingCrateFromPreview(false);
+    if (!result) {
+      return;
     }
+
+    const { addedCount } = result;
+
+    recordPromptIfNeeded();
+
+    crateActions?.openDrawer();
+
+    toast.success(
+      addedCount === matchedReleases.length
+        ? `Crate “${crateName}” created with ${addedCount} releases`
+        : `Crate “${crateName}” created with ${addedCount} of ${matchedReleases.length} releases`,
+    );
+    closePalette();
   }, [
     allReleases,
-    authState.userId,
     closePalette,
     crateActions,
     isCreatingCrateFromPreview,
     previewFilters,
     previewIntent,
     query,
-    queryClient,
     recordPromptIfNeeded,
+    runCollectionCommandCrateFromPreview,
   ]);
 
   useEffect(() => {
@@ -361,17 +563,23 @@ export const useCollectionCommandPalette = () => {
       !shouldClearCollectionCommandPreview({
         query,
         previewSourcePrompt,
-        hasPreview: Boolean(previewFilters),
+        hasPreview: Boolean(previewFilters) || Boolean(previewSetList),
       })
     ) {
       return;
     }
 
     clearPreview();
-  }, [clearPreview, previewFilters, previewSourcePrompt, query]);
+  }, [
+    clearPreview,
+    previewFilters,
+    previewSetList,
+    previewSourcePrompt,
+    query,
+  ]);
 
   useEffect(() => {
-    if (!previewIntent) {
+    if (!previewIntent || previewSetList) {
       return;
     }
 
@@ -387,7 +595,7 @@ export const useCollectionCommandPalette = () => {
 
       return sanitized.filters;
     });
-  }, [commandPaletteFacetOptions, previewIntent]);
+  }, [commandPaletteFacetOptions, previewIntent, previewSetList]);
 
   useEffect(
     () => registerCollectionCommandPaletteOpen(openPalette),
@@ -440,6 +648,8 @@ export const useCollectionCommandPalette = () => {
     examplePrompts,
     interpretMutation,
     preview,
+    previewSetList,
+    previewSetListDisplay,
     previewIntent,
     previewFilters,
     runInterpret,
@@ -450,6 +660,10 @@ export const useCollectionCommandPalette = () => {
     createCrateFromPreview,
     canCreateCrateFromPreview,
     preferCreateCrateAction,
+    createSetCrateFromPreview,
+    canCreateSetCrateFromPreview,
+    preferSetListPreviewAction,
     isCreatingCrateFromPreview,
+    crateFromPreviewProgress,
   };
 };

@@ -7,7 +7,7 @@ import {
 describe("buildCollectionCommandOpenTooltip", () => {
   it("includes the shortcut abbreviation in the tooltip copy", () => {
     expect(buildCollectionCommandOpenTooltip("mod+shift+k")).toMatch(
-      /plain English \(.+SFT.+K\)/,
+      /Ask about your collection \(.+SFT.+K\)/,
     );
   });
 

@@ -4,15 +4,40 @@ import {
   parseSuccessResponse,
 } from "src/api/endpoints/http";
 import type { CollectionCommandIntent } from "src/lib/validation/collectionCommand.schemas";
+import type {
+  CollectionCommandSetListCandidate,
+  CollectionCommandSetListRecommendation,
+} from "src/lib/validation/collectionCommandSetList.schemas";
+import { definedProps } from "src/utils/definedProps";
 
-export const interpretCollectionCommand = async (
-  prompt: string,
-): Promise<{ intent: CollectionCommandIntent }> => {
+export type InterpretCollectionCommandResponse =
+  | { mode: "filter"; intent: CollectionCommandIntent }
+  | { mode: "setList"; setList: CollectionCommandSetListRecommendation };
+
+export const interpretCollectionCommand = async ({
+  prompt,
+  candidates,
+  collectionStyleTags,
+}: {
+  prompt: string;
+  candidates?: readonly CollectionCommandSetListCandidate[];
+  collectionStyleTags?: readonly string[];
+}): Promise<InterpretCollectionCommandResponse> => {
   const response = await fetch("/api/collection/interpret-prompt", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ prompt }),
+    body: JSON.stringify(
+      definedProps({
+        prompt,
+        candidates:
+          candidates && candidates.length > 0 ? [...candidates] : undefined,
+        collectionStyleTags:
+          collectionStyleTags && collectionStyleTags.length > 0
+            ? [...collectionStyleTags]
+            : undefined,
+      }),
+    ),
   });
 
   if (!response.ok) {

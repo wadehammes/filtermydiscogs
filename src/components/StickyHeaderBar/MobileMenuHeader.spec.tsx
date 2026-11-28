@@ -17,13 +17,13 @@ describe("MobileMenuHeader", () => {
     po.renderMobileMenuHeader({
       onCollectionCommandClick,
       collectionCommandAriaLabel:
-        "Open collection command. Ask your collection in plain English (⌘⇧K)",
+        "Open collection command. Ask about your collection (⌘⇧K)",
     });
 
     const askButton = screen.getByTestId(po.collectionCommandTestId);
     expect(askButton).toHaveAttribute(
       "aria-label",
-      "Open collection command. Ask your collection in plain English (⌘⇧K)",
+      "Open collection command. Ask about your collection (⌘⇧K)",
     );
 
     await user.click(askButton);

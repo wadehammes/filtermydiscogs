@@ -1,4 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
+import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
 import { buildCollectionCommandSentryFeedbackMessage } from "src/utils/buildCollectionCommandSentryFeedbackMessage";
 
 describe("buildCollectionCommandSentryFeedbackMessage", () => {
@@ -52,6 +53,35 @@ describe("buildCollectionCommandSentryFeedbackMessage", () => {
         "",
         "Details:",
         "Expected zero matches",
+      ].join("\n"),
+    );
+  });
+
+  it("includes set list preview summary when setListPreview is present", () => {
+    const setList = collectionCommandSetListRecommendationFactory.build({
+      setTitle: "Basement night",
+    });
+
+    expect(
+      buildCollectionCommandSentryFeedbackMessage({
+        context: {
+          prompt: "90 min DJ set for a basement bar",
+          setListPreview: {
+            pickCount: setList.picks.length,
+            setTitle: setList.setTitle,
+          },
+        },
+        categoryLabel: "Wrong set order",
+      }),
+    ).toBe(
+      [
+        "Collection command issue",
+        "",
+        "Prompt: 90 min DJ set for a basement bar",
+        "",
+        "Set: Basement night (8 picks)",
+        "",
+        "Issue: Wrong set order",
       ].join("\n"),
     );
   });

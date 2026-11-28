@@ -18,16 +18,21 @@ export const COLLECTION_COMMAND_CLEAR_RECENT_LABEL = "Clear recent";
 
 export const COLLECTION_COMMAND_START_OVER_LABEL = "Start over";
 
+export const COLLECTION_COMMAND_CREATE_CRATE_PROGRESS_CREATING =
+  "Creating crate…";
+
 export const COLLECTION_COMMAND_INPUT_PLACEHOLDER =
   "Ask about your collection…";
 
-export const COLLECTION_COMMAND_OPEN_TOOLTIP_LEDE =
-  "Ask your collection in plain English";
+export const COLLECTION_COMMAND_OPEN_TOOLTIP_LEDE = "Ask about your collection";
 
 export const COLLECTION_COMMAND_EXAMPLE_PROMPT_MAX_LENGTH = 72;
+
+export const COLLECTION_COMMAND_EXAMPLE_SET_LIST_STYLE_FALLBACK =
+  "minimal and dub techno";
 
 export const COLLECTION_COMMAND_EXAMPLE_PROMPTS_FALLBACK = [
   "Show me House AND Disco releases from the 2010s",
   'Save a view named "Sunday spins"',
-  "Create a crate from ambient vinyl",
+  `I'm DJing a club, I want ${COLLECTION_COMMAND_EXAMPLE_SET_LIST_STYLE_FALLBACK}, dark and groovy`,
 ] as const;

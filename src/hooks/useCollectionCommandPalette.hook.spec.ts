@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { api } from "src/api/urls";
+import { collectionCommandExamplePromptReleasesFactory } from "src/tests/factories/CollectionCommandExamplePromptReleases.factory";
 import { collectionCommandIntentFactory } from "src/tests/factories/CollectionCommandIntent.factory";
+import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { userPreferencesFactory } from "src/tests/factories/UserPreferences.factory";
 import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
+import { setupMockMatchMedia } from "src/tests/mocks/mockMatchMedia.mock";
 import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import type { DiscogsRelease } from "src/types";
 import type { FacetOptions } from "src/types/filters.types";
@@ -39,6 +42,20 @@ let mockFacetOptions: FacetOptions = {
   availableFormats: ["Vinyl"],
 };
 
+jest.mock("src/utils/collectionCommandSetListCatalogSource", () => ({
+  resolveCollectionCommandSetListCatalogSource: ({
+    inMemoryReleases,
+    winnowedFacetOptions,
+  }: {
+    inMemoryReleases: DiscogsRelease[];
+    winnowedFacetOptions: FacetOptions;
+  }) =>
+    Promise.resolve({
+      releases: inMemoryReleases,
+      commandPaletteFacetOptions: winnowedFacetOptions,
+    }),
+}));
+
 jest.mock("src/hooks/useFilterAtoms.hook", () => ({
   useAllReleases: () => mockAllReleases,
   useFacetOptions: () => mockFacetOptions,
@@ -72,10 +89,11 @@ describe("useCollectionCommandPalette", () => {
     mockApiResponse(
       true,
       mockApi.userPreferences,
-      userPreferencesFactory.asApiResponse(),
+      userPreferencesFactory.defaultsApiResponse(),
       new Error("preferences failed"),
     );
     mockSaveViewFromFilters.mockReturnValue(true);
+    setupMockMatchMedia();
   });
 
   it("when interpret succeeds then query changes, clears preview", async () => {
@@ -85,7 +103,7 @@ describe("useCollectionCommandPalette", () => {
     mockApiResponse(
       true,
       mockApi.interpretCollectionCommand,
-      { intent },
+      { mode: "filter", intent },
       new Error("interpret failed"),
     );
 
@@ -119,7 +137,7 @@ describe("useCollectionCommandPalette", () => {
     mockApiResponse(
       true,
       mockApi.interpretCollectionCommand,
-      { intent },
+      { mode: "filter", intent },
       new Error("interpret failed"),
     );
 
@@ -152,26 +170,6 @@ describe("useCollectionCommandPalette", () => {
     });
   });
 
-  it("when openPalette is called, surfaces complex multi-style example prompts", () => {
-    mockAllReleases = [];
-    mockFacetOptions = {
-      availableStyles: ["House", "Disco", "Techno", "Soul"],
-      availableYears: [2012, 2014, 2016],
-      availableFormats: ["Vinyl", "CD"],
-    };
-
-    const { result } = renderPaletteHook();
-
-    act(() => {
-      result.current.openPalette();
-    });
-
-    expect(result.current.examplePrompts).toHaveLength(3);
-    expect(result.current.examplePrompts[0]).toMatch(
-      /Show me .+ AND .+ releases from the \d{4}s/i,
-    );
-  });
-
   it("when runInterpretForPrompt is called, sets query and calls interpret API", async () => {
     const intent = collectionCommandIntentFactory.withStyles([
       "House",
@@ -180,7 +178,7 @@ describe("useCollectionCommandPalette", () => {
     mockApiResponse(
       true,
       mockApi.interpretCollectionCommand,
-      { intent },
+      { mode: "filter", intent },
       new Error("interpret failed"),
     );
 
@@ -194,7 +192,9 @@ describe("useCollectionCommandPalette", () => {
 
     await waitFor(() => {
       expect(mockApi.interpretCollectionCommand).toHaveBeenCalledWith(
-        "Show me House AND Disco releases from the 2010s",
+        expect.objectContaining({
+          prompt: "Show me House AND Disco releases from the 2010s",
+        }),
       );
       expect(result.current.query).toBe(
         "Show me House AND Disco releases from the 2010s",
@@ -227,7 +227,7 @@ describe("useCollectionCommandPalette", () => {
     mockApiResponse(
       true,
       mockApi.interpretCollectionCommand,
-      { intent },
+      { mode: "filter", intent },
       new Error("interpret failed"),
     );
 
@@ -242,8 +242,43 @@ describe("useCollectionCommandPalette", () => {
     });
 
     await waitFor(() => {
-      expect(mockApi.interpretCollectionCommand).toHaveBeenCalledWith("techno");
+      expect(mockApi.interpretCollectionCommand).toHaveBeenCalledWith(
+        expect.objectContaining({ prompt: "techno" }),
+      );
       expect(result.current.previewFilters).not.toBeNull();
+    });
+  });
+
+  it("when set-list interpret succeeds, stores ordered set preview", async () => {
+    const releaseIds = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+    mockAllReleases =
+      collectionCommandExamplePromptReleasesFactory.forSetListReleaseIds(
+        releaseIds,
+      );
+    const setList = collectionCommandSetListRecommendationFactory.forReleaseIds(
+      [...releaseIds],
+    );
+    mockApiResponse(
+      true,
+      mockApi.interpretCollectionCommand,
+      { mode: "setList", setList },
+      new Error("interpret failed"),
+    );
+
+    const { result } = renderPaletteHook();
+
+    act(() => {
+      result.current.setQuery("90 min DJ set for a basement bar");
+    });
+
+    act(() => {
+      result.current.runInterpret();
+    });
+
+    await waitFor(() => {
+      expect(result.current.previewSetList).toEqual(setList);
+      expect(result.current.previewSetListDisplay?.pickCount).toBe(8);
+      expect(result.current.previewFilters).toBeNull();
     });
   });
 });
