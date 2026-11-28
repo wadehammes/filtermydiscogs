@@ -33,7 +33,7 @@ export const PlaybackDockBar = ({ inFlow = false }: PlaybackDockBarProps) => {
       {...(isMiniPlayerVisible ? { "data-global-playback-dock": true } : {})}
       {...(inFlow ? { "data-playback-dock-in-flow": true } : {})}
     >
-      <ReleaseMiniPlayer onReleaseClick={onReleaseClick} />
+      <ReleaseMiniPlayer inFlow={inFlow} onReleaseClick={onReleaseClick} />
     </div>
   );
 };

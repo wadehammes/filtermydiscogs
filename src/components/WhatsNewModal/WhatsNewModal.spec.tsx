@@ -30,11 +30,11 @@ describe("WhatsNewModal", () => {
     expect(latestReleaseSection).not.toBeNull();
     expect(
       within(latestReleaseSection as HTMLElement).getByText(
-        whatsNewModalTestCopy.latestImprovedBulletText,
+        whatsNewModalTestCopy.latestFixedBulletText,
       ),
     ).toBeInTheDocument();
     expect(
-      within(latestReleaseSection as HTMLElement).getByText("Improved"),
+      within(latestReleaseSection as HTMLElement).getByText("Fixed"),
     ).toBeInTheDocument();
 
     expect(
@@ -47,6 +47,15 @@ describe("WhatsNewModal", () => {
         /Other bug fixes and performance improvements/i,
       ),
     ).toHaveLength(buildWhatsNewModalTestReleases().length);
+  });
+
+  it("when a bullet uses the removed badge, renders a styled Removed label", () => {
+    po.renderWhatsNewModal();
+
+    const dialog = screen.getByRole("dialog");
+    const removedBadge = within(dialog).getByText("Removed");
+
+    expect(removedBadge.className).toMatch(/badgeRemoved/);
   });
 
   it("closes when the toolbar close control is activated", async () => {

@@ -6,7 +6,8 @@
   right: 0;
   z-index: var(--z-9-playback-dock);
 
-  :global([data-playback-dock-in-flow]) & {
+  :global([data-playback-dock-in-flow]) &,
+  &.miniPlayerRootInFlow {
     bottom: auto;
     left: auto;
     position: static;

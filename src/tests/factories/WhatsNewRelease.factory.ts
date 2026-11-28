@@ -75,8 +75,8 @@ export const whatsNewReleaseFactory = new WhatsNewReleaseFactory();
 export const whatsNewModalTestCopy = {
   latestVersion: "v2026.11.28",
   priorVersion: "v2026.11.27",
-  latestImprovedBulletText:
-    "Mobile collection and workspace pages: the playback dock scrolls with your releases instead of sitting in a fixed overlay at the bottom of the screen.",
+  latestFixedBulletText:
+    "Mobile collection: the playback bar lives in the release scroll column (sticky at the bottom of that list) instead of a fixed overlay on the whole screen. Use the header control to hide it.",
   priorHighlightText: "Prior release highlight for modal tests.",
 } as const;
 
@@ -87,8 +87,8 @@ export const buildWhatsNewModalTestReleases =
       highlights: [
         whatsNewBulletFactory.build({
           id: "mobile-dock-in-scroll",
-          badge: "improved",
-          text: whatsNewModalTestCopy.latestImprovedBulletText,
+          badge: "fixed",
+          text: whatsNewModalTestCopy.latestFixedBulletText,
         }),
       ],
     }),
@@ -99,6 +99,11 @@ export const buildWhatsNewModalTestReleases =
           id: "prior-release",
           badge: "new",
           text: whatsNewModalTestCopy.priorHighlightText,
+        }),
+        whatsNewBulletFactory.build({
+          id: "collection-radio-removed",
+          badge: "removed",
+          text: "Collection radio is off for now.",
         }),
       ],
     }),
