@@ -6,6 +6,7 @@ const VIEW_TRANSITION_INTERRUPTION_MESSAGES = [
   "View transition was skipped because document visibility state is hidden.",
   "Skipping view transition because document visibility state has become hidden.",
   "Skipping view transition because viewport size changed.",
+  "Skipped ViewTransition due to another transition starting",
   "Old view transition aborted",
 ] as const;
 

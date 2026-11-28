@@ -158,9 +158,6 @@ function ThemeProviderInner({ children }: ThemeProviderProps) {
       syncThemePreferenceCookie(newTheme);
     } catch {}
 
-    applyThemeToDocument(
-      resolvePaletteTheme(newTheme, readClientPrefersDark()),
-    );
     setThemeState(newTheme);
   }, []);
 
