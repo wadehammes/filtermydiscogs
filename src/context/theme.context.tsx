@@ -23,8 +23,8 @@ import {
   isStoredTheme,
   resolvePaletteTheme,
 } from "src/utils/themeAppearance";
+import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { syncThemePreferenceCookie } from "src/utils/themePreferenceCookie";
-import { useMediaQuery } from "usehooks-ts";
 
 interface ThemeContextType {
   theme: StoredTheme;
@@ -51,6 +51,14 @@ const readStoredThemePreference = (storageKey: string): StoredTheme | null => {
   return null;
 };
 
+const readClientPrefersDark = (): boolean => {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+};
+
 const applyThemeToDocument = (paletteTheme: PaletteTheme) => {
   if (typeof document === "undefined") {
     return;
@@ -63,14 +71,28 @@ const applyThemeToDocument = (paletteTheme: PaletteTheme) => {
     return;
   }
 
+  if (currentTheme) {
+    rootElement.classList.add("theme-transitioning");
+  }
+
   rootElement.setAttribute("data-theme", paletteTheme);
 
   if (currentTheme) {
-    rootElement.classList.add("theme-transitioning");
     requestAnimationFrame(() => {
       rootElement.classList.remove("theme-transitioning");
     });
   }
+};
+
+const documentMatchesThemeInit = (domTheme: PaletteTheme | null): boolean => {
+  if (!domTheme) {
+    return false;
+  }
+
+  const stored = readStoredThemePreference(THEME_STORAGE_KEY) ?? "system";
+  const initPalette = resolvePaletteTheme(stored, readClientPrefersDark());
+
+  return domTheme === initPalette;
 };
 
 const getInitialPaletteThemeFromDOM = (): PaletteTheme | null => {
@@ -111,9 +133,7 @@ const themeProviderFallbackValue: ThemeContextType = {
 
 function ThemeProviderInner({ children }: ThemeProviderProps) {
   use(browser());
-  const prefersDark = useMediaQuery("(prefers-color-scheme: dark)", {
-    defaultValue: false,
-  });
+  const prefersDark = useMediaQuery("(prefers-color-scheme: dark)", false);
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
 
@@ -136,13 +156,19 @@ function ThemeProviderInner({ children }: ThemeProviderProps) {
       syncThemePreferenceCookie(newTheme);
     } catch {}
 
+    applyThemeToDocument(
+      resolvePaletteTheme(newTheme, readClientPrefersDark()),
+    );
     setThemeState(newTheme);
   }, []);
 
   useLayoutEffect(() => {
+    if (document.documentElement.getAttribute("data-theme") === resolvedTheme) {
+      return;
+    }
+
     const domTheme = getInitialPaletteThemeFromDOM();
-    if (domTheme && domTheme !== resolvedTheme) {
-      applyThemeToDocument(resolvedTheme);
+    if (domTheme && domTheme !== resolvedTheme && documentMatchesThemeInit(domTheme)) {
       return;
     }
 

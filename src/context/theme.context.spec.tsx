@@ -1,8 +1,12 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { usePathname } from "next/navigation";
 import { act, renderHook, TestProviders, waitFor } from "test-utils";
-import { useMediaQuery } from "usehooks-ts";
+import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { useTheme } from "./theme.context";
+
+jest.mock("src/hooks/useMediaQuery.hook", () => ({
+  useMediaQuery: jest.fn(),
+}));
 
 const mockUseMediaQuery = jest.mocked(useMediaQuery);
 const mockUsePathname = jest.mocked(usePathname);
@@ -224,6 +228,24 @@ describe("ThemeProvider", () => {
         "midnight",
       );
     });
+  });
+
+  it("keeps theme-init palette when resolved theme has not caught up to OS system", async () => {
+    localStorage.setItem("filtermydiscogs_theme", "system");
+    document.documentElement.setAttribute("data-theme", "dark");
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-color-scheme: dark)",
+      media: query,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+    }));
+    mockUseMediaQuery.mockReturnValue(false);
+
+    renderHook(() => useTheme(), {
+      wrapper: TestProviders,
+    });
+
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
 
   it("prioritizes localStorage over a stale DOM theme", async () => {
