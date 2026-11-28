@@ -138,6 +138,7 @@ function ThemeProviderInner({ children }: ThemeProviderProps) {
   const prefersDark = useMediaQuery("(prefers-color-scheme: dark)", false);
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
+  const skipNextResolvedThemeLayoutApplyRef = useRef(false);
 
   const [theme, setThemeState] = useState<StoredTheme>(() =>
     getInitialThemePreference(),
@@ -158,10 +159,19 @@ function ThemeProviderInner({ children }: ThemeProviderProps) {
       syncThemePreferenceCookie(newTheme);
     } catch {}
 
+    applyThemeToDocument(
+      resolvePaletteTheme(newTheme, readClientPrefersDark()),
+    );
+    skipNextResolvedThemeLayoutApplyRef.current = true;
     setThemeState(newTheme);
   }, []);
 
   useLayoutEffect(() => {
+    if (skipNextResolvedThemeLayoutApplyRef.current) {
+      skipNextResolvedThemeLayoutApplyRef.current = false;
+      return;
+    }
+
     if (document.documentElement.getAttribute("data-theme") === resolvedTheme) {
       return;
     }
