@@ -5,16 +5,26 @@
   aspect-ratio: 1;
   background: var(--muted);
   border: 2px solid var(--border);
-  border-radius: var(--radius-circle);
-  composes: theme-surface-elevated from global;
+  border-radius: 50%;
+  filter: drop-shadow(
+      0 1px 2px
+        light-dark(
+          color-mix(in srgb, var(--foreground) 8%, transparent),
+          transparent
+        )
+    )
+    drop-shadow(
+      0 4px 12px
+        light-dark(
+          color-mix(in srgb, var(--foreground) 10%, transparent),
+          transparent
+        )
+    );
   margin: 0 auto;
   max-width: min(100%, 27.5rem);
   overflow: hidden;
-  width: 100%;
-}
-
-.visual {
   position: relative;
+  width: 100%;
 }
 
 .image {

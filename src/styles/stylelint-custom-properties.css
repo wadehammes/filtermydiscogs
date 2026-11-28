@@ -18,6 +18,7 @@
   --release-modal-available-height: 100dvh;
   --release-modal-viewport-inset-bottom: 0px;
   --release-modal-viewport-inset-top: 0px;
+  --public-shared-view-banner-sticky-top: 0px;
   --toast-index: 0;
   --toast-offset-y: 0;
   --toast-frontmost-height: auto;

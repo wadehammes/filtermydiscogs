@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-export const E2E_NEW_CRATE_NAME = "E2E Shelf Crate";
+export const E2E_NEW_CRATE_NAME = "E2E Collection Crate";
 
 export const submitCreateCrateDialog = async (
   page: Page,

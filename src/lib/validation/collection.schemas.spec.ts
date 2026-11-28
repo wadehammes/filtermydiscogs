@@ -40,13 +40,13 @@ describe("updateCollectionNoteBodySchema", () => {
       updateCollectionNoteBodySchema.parse({
         username: "crate-digger",
         releaseId: 249504,
-        value: "Shelf A",
+        value: "Collection A",
       }),
     ).toEqual({
       username: "crate-digger",
       releaseId: 249504,
       folderId: 0,
-      value: "Shelf A",
+      value: "Collection A",
     });
   });
 

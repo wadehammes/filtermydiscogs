@@ -10,14 +10,18 @@ import {
 import { playlistMosaicGridLayout } from "src/utils/playlistMosaic";
 import styles from "./CoverArtMosaic.module.css";
 
+export type CoverArtMosaicLayout = "auto" | "bannerStrip";
+
 export interface CoverArtMosaicProps {
   thumbUrls?: string[];
+  layout?: CoverArtMosaicLayout;
   className?: string;
   "aria-label"?: string;
 }
 
 export const CoverArtMosaic = ({
   thumbUrls = [],
+  layout = "auto",
   className,
   "aria-label": ariaLabel = "Cover art mosaic",
 }: CoverArtMosaicProps) => {
@@ -41,7 +45,12 @@ export const CoverArtMosaic = ({
 
   return (
     <div
-      className={classNames(styles.root, styles.rootFill, className)}
+      className={classNames(
+        styles.root,
+        styles.rootFill,
+        layout === "bannerStrip" && styles.rootBannerStrip,
+        className,
+      )}
       role="img"
       aria-label={ariaLabel}
       data-testid="fmdCoverArtMosaic"

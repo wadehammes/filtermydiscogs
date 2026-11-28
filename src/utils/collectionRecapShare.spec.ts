@@ -27,9 +27,11 @@ describe("buildCollectionRecapShareText", () => {
       },
     });
 
-    expect(text).toContain("waxhead");
-    expect(text).toContain("10 records");
+    expect(text).toContain("waxhead's collection — rolling 12 months");
+    expect(text).toContain("10 records added (120 total in the collection)");
     expect(text).toContain("Electronic");
+    expect(text).toContain("New in the collection: Aphex Twin (3)");
+    expect(text).not.toMatch(/\bshelf\b/i);
     expect(text.split("\n").at(-1)).toBeTruthy();
   });
 });

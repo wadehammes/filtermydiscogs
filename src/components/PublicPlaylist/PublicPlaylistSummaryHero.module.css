@@ -41,20 +41,20 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-md);
   box-sizing: border-box;
-  display: grid;
+  display: block;
   flex-shrink: 0;
-  height: 6rem;
   overflow: hidden;
-  place-items: center;
   width: 100%;
 
-  & > * {
-    aspect-ratio: 1;
-    box-sizing: border-box;
-    height: min(6rem, 100%);
-    max-height: 100%;
-    max-width: 100%;
-    width: min(6rem, 100%);
+  @media (width < 768px) {
+    aspect-ratio: 4 / 1;
+    width: 100%;
+
+    & > * {
+      box-sizing: border-box;
+      height: 100%;
+      width: 100%;
+    }
   }
 
   @media (width >= 768px) {
@@ -62,7 +62,6 @@
     aspect-ratio: 1;
     display: block;
     height: auto;
-    place-items: initial;
     width: min(100%, 16rem);
 
     & > * {

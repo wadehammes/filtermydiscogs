@@ -207,7 +207,7 @@ export const buildDashboardStory = ({
   });
   const heroFallback =
     stats.totalReleases === 0
-      ? "Add records to your shelf and this page will fill in."
+      ? "Add records to your collection and this page will fill in."
       : null;
 
   const today = new Date();
@@ -226,7 +226,7 @@ export const buildDashboardStory = ({
   oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
   const addedPastYear = releasesAddedSince(releases, oneYearAgo);
   const busiestMonth = findBusiestMonth(growth);
-  let growthLede = "The full timeline of records added to your shelf.";
+  let growthLede = "The full timeline of records added to your collection.";
 
   if (addedPastYear > 0) {
     growthLede = `${formatCount(addedPastYear)} records added in the last year.`;
@@ -240,20 +240,20 @@ export const buildDashboardStory = ({
   const topStyle = styleDistribution[0];
   const soundLede = topStyle
     ? `${topStyle.label} leads with ${formatCount(topStyle.count)} records.`
-    : "Styles, formats, and decades across your shelf.";
+    : "Styles, formats, and decades across your collection.";
 
   const topArtist = artistDistribution[0];
   const namesLede = topArtist
     ? `${topArtist.label} appears ${formatCount(topArtist.count)} ${topArtist.count === 1 ? "time" : "times"}.`
-    : "The artists and labels that repeat across your shelf.";
+    : "The artists and labels that repeat across your collection.";
 
   const markersLede =
     years !== null && years > 0
-      ? "First add, round numbers, and the years the shelf moved fastest."
-      : "First records and round numbers will appear here as the shelf grows.";
+      ? "First add, round numbers, and the years the collection moved fastest."
+      : "First records and round numbers will appear here as the collection grows.";
 
   return {
-    heroEyebrow: "Your shelf",
+    heroEyebrow: "Your collection",
     heroTitle,
     heroCount,
     heroTagline,
@@ -292,7 +292,7 @@ export const buildDashboardStory = ({
         lede: "Records that show up in more than one crate.",
       },
       upkeep: {
-        title: "Shelf check",
+        title: "Collection check",
         lede: "Duplicates, near-matches, and records still waiting for a rating.",
       },
       playback: {

@@ -53,6 +53,10 @@
   }
 }
 
+.onceAllowOverflow {
+  contain: layout style;
+}
+
 .onceRevealed {
   opacity: 1;
   pointer-events: auto;

@@ -44,8 +44,8 @@ export const buildCollectionRecapShareText = ({
   username,
 }: BuildCollectionRecapShareTextInput): string => {
   const lines: string[] = [
-    `${username}'s shelf — ${periodEyebrow.toLowerCase()}`,
-    `${formatCount(summary.recentPeriodAdds)} records added (${formatCount(totalReleases)} total on the shelf)`,
+    `${username}'s collection — ${periodEyebrow.toLowerCase()}`,
+    `${formatCount(summary.recentPeriodAdds)} records added (${formatCount(totalReleases)} total in the collection)`,
   ];
 
   const changeLabel = formatWeeklyRecapChangePercent(summary.addsChangePercent);
@@ -67,7 +67,7 @@ export const buildCollectionRecapShareText = ({
           : entry.label,
       )
       .join(", ");
-    lines.push(`New on the shelf: ${artistLine}`);
+    lines.push(`New in the collection: ${artistLine}`);
   }
 
   const siteHost = new URL(getSiteUrl()).host;

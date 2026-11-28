@@ -57,8 +57,8 @@ function DashboardClientContent() {
     isFetchingNextPage,
   });
   const allReleases = useAllReleases();
-  const shelfHydrated = allReleases.length > 0;
-  const awaitingCollectionContext = fetchingCollection && !shelfHydrated;
+  const collectionHydrated = allReleases.length > 0;
+  const awaitingCollectionContext = fetchingCollection && !collectionHydrated;
   const showLoading =
     isCheckingAuth || needsCollectionLoad || awaitingCollectionContext;
   const { selectedRelease, handleReleaseClick, handleCloseModal } =
@@ -110,7 +110,7 @@ function DashboardClientContent() {
   const dashboardContentReady =
     !showLoading && analytics !== null && story !== null;
   const mountBelowFold = usePaintDeferredMount(dashboardContentReady, {
-    immediate: shelfHydrated,
+    immediate: collectionHydrated,
     retainMountedWhenNotReady: true,
   });
   const openCollectionDrilldown = useDashboardCollectionDrilldown();
@@ -147,7 +147,7 @@ function DashboardClientContent() {
                 !analytics && (
                   <EmptyState
                     variant="page"
-                    title="Nothing on the shelf yet"
+                    title="Nothing in your collection yet"
                     description="Add records to your Discogs collection to see them here."
                   />
                 )}
