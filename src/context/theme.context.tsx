@@ -14,16 +14,17 @@ import {
 } from "react";
 import { browser } from "react-dom";
 import { THEME_STORAGE_KEY } from "src/constants/storageKeys";
+import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import type {
   PaletteTheme,
   StoredTheme,
 } from "src/types/userPreferences.types";
+import { runDomViewTransition } from "src/utils/runDomViewTransition";
 import {
   isPaletteTheme,
   isStoredTheme,
   resolvePaletteTheme,
 } from "src/utils/themeAppearance";
-import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { syncThemePreferenceCookie } from "src/utils/themePreferenceCookie";
 
 interface ThemeContextType {
@@ -71,17 +72,18 @@ const applyThemeToDocument = (paletteTheme: PaletteTheme) => {
     return;
   }
 
-  if (currentTheme) {
-    rootElement.classList.add("theme-transitioning");
-  }
+  const applyPaletteTheme = () => {
+    rootElement.setAttribute("data-theme", paletteTheme);
 
-  rootElement.setAttribute("data-theme", paletteTheme);
+    if (currentTheme) {
+      rootElement.classList.add("theme-transitioning");
+      requestAnimationFrame(() => {
+        rootElement.classList.remove("theme-transitioning");
+      });
+    }
+  };
 
-  if (currentTheme) {
-    requestAnimationFrame(() => {
-      rootElement.classList.remove("theme-transitioning");
-    });
-  }
+  runDomViewTransition(applyPaletteTheme);
 };
 
 const documentMatchesThemeInit = (domTheme: PaletteTheme | null): boolean => {
@@ -168,7 +170,11 @@ function ThemeProviderInner({ children }: ThemeProviderProps) {
     }
 
     const domTheme = getInitialPaletteThemeFromDOM();
-    if (domTheme && domTheme !== resolvedTheme && documentMatchesThemeInit(domTheme)) {
+    if (
+      domTheme &&
+      domTheme !== resolvedTheme &&
+      documentMatchesThemeInit(domTheme)
+    ) {
       return;
     }
 
