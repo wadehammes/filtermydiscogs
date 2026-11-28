@@ -123,6 +123,18 @@
   gap: var(--nav-link-gap-lg);
 }
 
+.desktopConnect {
+  flex-shrink: 0;
+}
+
+.menuConnect {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+}
+
+.menuConnectButton {
+  inline-size: 100%;
+}
+
 .navLink {
   color: var(--muted-foreground);
   font-family: var(--nav-link-font-family);
@@ -242,11 +254,6 @@
 
 .menuItemActive {
   background: color-mix(in srgb, var(--primary) 15%, var(--background));
-  color: var(--link);
-  font-weight: var(--font-semibold);
-}
-
-.menuItemLogin {
   color: var(--link);
   font-weight: var(--font-semibold);
 }

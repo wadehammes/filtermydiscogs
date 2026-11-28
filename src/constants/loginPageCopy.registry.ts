@@ -6,14 +6,14 @@ export const LOGIN_PAGE_SITE_COPY = {
   description:
     "Discogs catalogs your physical media. FilterMyDisco.gs is a free companion app to search and filter it, queue tracks for in-app playback, build playlists and crates, and more.",
   previewAltSuffix:
-    "app preview with advanced collection filters, release cards, in-app playback, playlists, crates, collection insights, and on-repeat stats",
+    "app preview with collection filters, release cards, in-app playback, playlists, crates, collection insights, and on-repeat stats",
 } as const;
 
 export const LOGIN_PAGE_UI_COPY = {
   bottomCtaHeading: "Connect your collection",
   featuresSectionHeading: "Features",
   featuresSectionLede:
-    "Filter releases, play through the queue, and share crates or playlists.",
+    "Search your shelf, play from a queue, share crates and playlists.",
   publicShareTeaserLead: "Listen to a ",
   publicShareTeaserPlaylistLinkLabel: "shared playlist",
   publicShareTeaserJoiner: " or browse a ",

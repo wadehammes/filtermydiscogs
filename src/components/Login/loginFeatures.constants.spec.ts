@@ -10,4 +10,11 @@ describe("LOGIN_FEATURES", () => {
     expect(playlists?.imageBase).toBe("playlist");
     expect(playlists?.themeIndependent).toBeUndefined();
   });
+
+  it("uses the light and dark ask screenshots", () => {
+    const ask = LOGIN_FEATURES.find((feature) => feature.eyebrow === "Ask");
+
+    expect(ask?.imageBase).toBe("ask");
+    expect(ask?.imageAlt).toBeDefined();
+  });
 });

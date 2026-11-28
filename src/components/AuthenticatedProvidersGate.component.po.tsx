@@ -30,7 +30,7 @@ export type AuthenticatedProvidersGateRenderProps = {
 };
 
 export class AuthenticatedProvidersGatePageObject extends BasePageObject {
-  readonly authenticatedDynamicTestId = "fmdAuthenticatedProvidersDynamic";
+  readonly playbackShellTestId = "fmdPlaybackProvidersShell";
   readonly childProbeTestId = "fmdAuthenticatedProvidersGateChild";
 
   constructor(props: BasePageObjectProps = {}) {

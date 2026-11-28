@@ -12,16 +12,24 @@ export const LOGIN_FEATURES: LoginFeature[] = [
     eyebrow: "Filter",
     title: "Search and filter your collection",
     description:
-      "Combine filters on genres, styles, formats, and years to narrow your collection. Search, saved views, random shuffle, in-app preview, queues, playlists, and notes synced with Discogs.",
+      "Filter by genre, style, format, and year, or leave categories out. Search, saved views, random shuffle, in-app preview, queues, playlists, and notes synced with Discogs.",
     imageBase: "releases",
     imageAlt:
-      "Releases page with search, flexible filters, random view, tracklist, in-app player, and release cards",
+      "Collection page with search, filters, saved views, tracklist, in-app player, and release cards",
+  },
+  {
+    eyebrow: "Ask",
+    title: "Collection Ask",
+    description:
+      "Describe what you are trying to discover in your collection with natural language prompts, then apply filters, save a view, or start a crate.",
+    imageBase: "ask",
+    imageAlt: "Collection Ask with a natural language prompt",
   },
   {
     eyebrow: "Insights",
     title: "Collection insights dashboard",
     description:
-      "Milestones, style evolution, and growth charts, plus on-this-day adds and a weekly recap. See which releases land in the most crates, and which tracks you play and listen to most.",
+      "Milestones, style evolution, and growth charts, plus on-this-day adds and a weekly recap. See which releases show up in the most crates and which tracks you play most.",
     imageBase: "dashboard",
     imageAlt:
       "Collection insights dashboard with stats, charts, on-repeat leaders, and milestones",
@@ -30,7 +38,7 @@ export const LOGIN_FEATURES: LoginFeature[] = [
     eyebrow: "Playlists",
     title: "Build and share playlists",
     description:
-      "Save cross-release track lists from your collection. Reorder tracks, play through the in-app queue, and share a public link. Listeners can hit play without signing in.",
+      "Pull tracks from across your collection into a playlist. Reorder, play through the in-app queue, and share a public link. Listeners can hit play without signing in.",
     imageBase: "playlist",
     imageAlt:
       "Public playlist page with a cover collage, Play All, and a numbered track list",
@@ -39,7 +47,7 @@ export const LOGIN_FEATURES: LoginFeature[] = [
     eyebrow: "Crates",
     title: "Organize and share crates",
     description:
-      "Build crates for DJ gigs, themed lists, or favorites. Stage albums from Releases as you browse, then reorder, add sections, set notes, and check off gig packing. Share a public crate link when you want someone else to browse your picks.",
+      "Build crates for gigs, themed lists, or favorites. Stage albums while you browse, then reorder, add sections, set notes, and check off gig packing. Share a public link when you want someone else to browse your picks.",
     imageBase: "crates",
     imageAlt:
       "Crate page with drag reorder, section groups, set notes, and gig packing checklist",
@@ -48,7 +56,7 @@ export const LOGIN_FEATURES: LoginFeature[] = [
     eyebrow: "Mosaics",
     title: "Cover-art mosaics",
     description:
-      "Turn your collection, a crate, or playlist into a cover grid for social or print. Pick a size and export JPEG or PNG. A fast snapshot of what you are spinning.",
+      "Turn your collection, a crate, or playlist into a cover grid for social or print. Pick a size and export JPEG or PNG.",
     imageBase: "mosaic",
     imageAlt:
       "Cover-art mosaic grid generated from a collection of release artwork",

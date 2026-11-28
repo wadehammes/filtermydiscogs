@@ -25,8 +25,8 @@
 ## Features
 
 - **Discogs OAuth**: Sign in with your Discogs account
-- **Flexible filters**: Require-all and exclude on genres, styles, formats, and years; dropdowns follow the visible grid. Saved views; resume filters after load
-- **Collection command**: Natural-language filter commands on Collection (default **⌘⇧K**); preview match count, then apply or save a view
+- **Flexible filters**: Combine genre, style, format, and year filters, or leave categories out. Saved views pick up where you left off
+- **Collection Ask**: On Collection, describe what you want (default **⌘⇧K**), then apply filters, save a view, or start a crate
 - **Search & browse**: Search title, artist, label, or notes; full collection sync with IndexedDB cache for faster return visits
 - **Sorting & views**: Primary sort (label, artist, title, date added, year, rating, …) plus optional **Then by** tie-breaker; card, list (table on desktop), or random view
 - **Release details**: In-app modal with tracklist, similar releases, personal rating, and Discogs-synced collection notes
@@ -122,7 +122,7 @@ STRIPE_API_KEY=sk_test_your_stripe_secret_key_here
 # Playlists (optional — force on/off locally without the Vercel adapter)
 # PLAYLISTS_FEATURE_OVERRIDE=1
 
-# Collection command palette (optional — natural-language filter interpret)
+# Collection Ask (optional — natural-language filter interpret)
 # AI_GATEWAY_API_KEY=your_vercel_ai_gateway_key
 # COLLECTION_COMMAND_AI_MODEL=openai/gpt-4o-mini
 
@@ -157,7 +157,7 @@ The app will be available at `http://localhost:6767`.
 ## Usage
 
 1. Click **Connect with Discogs** on the home page and authorize the app
-2. Browse **Collection** — narrow by genre, format, and year (filter lists update as the grid shrinks); search, sort, or try random view; use the **collection command** palette (**⌘⇧K**) to describe filters in plain language; open release details; preview tracks; queue or playlist from track menus; **Add all to…** from the tracklist toolbar; set per-track YouTube links when needed
+2. Browse **Collection** — filter, search, sort, or try random view; use **Collection Ask** when you want to describe a subset; open release details; preview tracks; queue or playlist from track menus; **Add all to…** from the tracklist toolbar; set per-track YouTube links when needed
 3. On **Collection**, use the side panel — **Crates** or **Playlists** — stage albums into crates or add tracks to playlists while you browse
 4. Open **Crates** for the full crate hub and owner workspace (reorder, sections, packing, public share); manage, play, and share playlists from the playlists panel on Collection
 5. Check **Dashboard** for collection insights; **Mosaic** to browse cover grids (click a tile for release details) or download an export
@@ -165,21 +165,21 @@ The app will be available at `http://localhost:6767`.
 
 ## Pages
 
-| Path             | Purpose                                                                      |
-| ---------------- | ---------------------------------------------------------------------------- |
-| `/`              | Public landing / login                                                       |
-| `/collection`    | Browse, filter, sort collection; crates/playlists side panel                 |
-| `/crates`        | Crate hub (your crates)                                                      |
-| `/crates/[id]`   | Owner crate workspace                                                        |
-| `/crate/[id]`    | Public shared crate (no login)                                               |
-| `/playlist/[id]` | Public shared playlist (no login)                                            |
-| `/release/[id]`  | Public release listen by Discogs release id (no login)                       |
-| `/dashboard`     | Collection analytics                                                         |
-| `/mosaic`        | Cover-art mosaic grid (click tiles for release details; export download)     |
-| `/settings`      | Theme, sync, account email (verify), donate, privacy cookies, delete account |
-| `/about`         | About, optional donations (Stripe), delete account                           |
-| `/legal`         | Terms of Service and Privacy Policy                                          |
-| `/admin`         | Admin stats (requires `ADMIN_USER_ID`)                                       |
+| Path             | Purpose                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `/`              | Public landing / login                                                             |
+| `/collection`    | Browse, filter, sort collection; crates/playlists side panel                       |
+| `/crates`        | Crate hub (your crates)                                                            |
+| `/crates/[id]`   | Owner crate workspace                                                              |
+| `/crate/[id]`    | Public shared crate (no login)                                                     |
+| `/playlist/[id]` | Public shared playlist (no login)                                                  |
+| `/release/[id]`  | Public release listen by Discogs release id (no login)                             |
+| `/dashboard`     | Collection analytics                                                               |
+| `/mosaic`        | Cover-art mosaic grid (click tiles for release details; export download)           |
+| `/settings`      | Theme, sync, account email (verify), donate, privacy cookies, delete account       |
+| `/about`         | About (why + companion overview), donations (Stripe), contact, GitHub, legal links |
+| `/legal`         | Terms of Service and Privacy Policy                                                |
+| `/admin`         | Admin stats (requires `ADMIN_USER_ID`)                                             |
 
 ## Tech Stack
 
