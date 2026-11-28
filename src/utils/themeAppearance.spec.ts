@@ -109,68 +109,72 @@ describe("themeAppearance", () => {
     {
       stored: null,
       prefersDark: false,
-      hasSession: false,
+      hasPersistedThemePreference: false,
       expected: "light",
     },
     {
       stored: null,
       prefersDark: true,
-      hasSession: false,
+      hasPersistedThemePreference: false,
       expected: SYSTEM_DARK_PALETTE,
     },
     {
       stored: "system",
       prefersDark: true,
-      hasSession: true,
+      hasPersistedThemePreference: true,
       expected: SYSTEM_DARK_PALETTE,
     },
     {
       stored: "system",
       prefersDark: false,
-      hasSession: true,
+      hasPersistedThemePreference: true,
       expected: "light",
     },
     {
       stored: "dark",
       prefersDark: true,
-      hasSession: true,
+      hasPersistedThemePreference: true,
       expected: "dark",
     },
     {
       stored: "sepia",
       prefersDark: true,
-      hasSession: true,
+      hasPersistedThemePreference: true,
       expected: "sepia",
     },
     {
       stored: "sunset",
       prefersDark: false,
-      hasSession: true,
+      hasPersistedThemePreference: true,
       expected: "sunset",
     },
     {
       stored: "aurora",
       prefersDark: true,
-      hasSession: true,
+      hasPersistedThemePreference: true,
       expected: "aurora",
     },
     {
       stored: "not-a-theme",
       prefersDark: false,
-      hasSession: true,
+      hasPersistedThemePreference: true,
       expected: "light",
     },
     {
       stored: "not-a-theme",
       prefersDark: true,
-      hasSession: true,
+      hasPersistedThemePreference: true,
       expected: SYSTEM_DARK_PALETTE,
     },
   ] as const)(
-    "resolveThemeInitAttribute stored=$stored prefersDark=$prefersDark hasSession=$hasSession",
-    ({ stored, prefersDark, hasSession, expected }) => {
+    "resolveThemeInitAttribute stored=$stored prefersDark=$prefersDark hasPersistedThemePreference=$hasPersistedThemePreference",
+    ({ stored, prefersDark, hasPersistedThemePreference, expected }) => {
       expect(
-        resolveThemeInitAttribute({ stored, prefersDark, hasSession }),
+        resolveThemeInitAttribute({
+          stored,
+          prefersDark,
+          hasPersistedThemePreference,
+        }),
       ).toBe(expected);
     },
   );

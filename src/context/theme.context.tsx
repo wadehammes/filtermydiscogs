@@ -23,6 +23,7 @@ import {
   isStoredTheme,
   resolvePaletteTheme,
 } from "src/utils/themeAppearance";
+import { syncThemePreferenceCookie } from "src/utils/themePreferenceCookie";
 import { useMediaQuery } from "usehooks-ts";
 
 interface ThemeContextType {
@@ -132,6 +133,7 @@ function ThemeProviderInner({ children }: ThemeProviderProps) {
 
     try {
       localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+      syncThemePreferenceCookie(newTheme);
     } catch {}
 
     setThemeState(newTheme);

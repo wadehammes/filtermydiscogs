@@ -1,10 +1,6 @@
 import { THEME_STORAGE_KEY } from "src/constants/storageKeys";
 import { resolveThemeInitAttribute } from "src/utils/themeAppearance";
-
-const hasDiscogsSession = (): boolean =>
-  document.cookie
-    .split(";")
-    .some((cookie) => cookie.trim().startsWith("discogs_session=1"));
+import { shouldHonorStoredThemePreference } from "src/utils/themePreferenceCookie";
 
 export const applyThemeFromStorage = (): void => {
   if (typeof window === "undefined" || typeof document === "undefined") {
@@ -19,7 +15,7 @@ export const applyThemeFromStorage = (): void => {
     const resolvedTheme = resolveThemeInitAttribute({
       stored,
       prefersDark,
-      hasSession: hasDiscogsSession(),
+      hasPersistedThemePreference: shouldHonorStoredThemePreference(),
     });
 
     document.documentElement.setAttribute("data-theme", resolvedTheme);

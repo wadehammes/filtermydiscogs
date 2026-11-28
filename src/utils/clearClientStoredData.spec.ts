@@ -23,6 +23,10 @@ import {
 } from "src/utils/lastPlayedPlaylistStorage";
 import { PLAYBACK_VIDEO_INTRO_STORAGE_KEY } from "src/utils/playbackVideoIntroStorage";
 import { RELEASE_PLAYBACK_STORAGE_KEY } from "src/utils/releasePlaybackStorage";
+import {
+  hasPersistedThemePreferenceCookie,
+  syncThemePreferenceCookie,
+} from "src/utils/themePreferenceCookie";
 import { clearClientStoredData } from "./clearClientStoredData";
 
 jest.mock(
@@ -44,6 +48,16 @@ describe("clearClientStoredData", () => {
   beforeEach(() => {
     localStorage.clear();
     jest.clearAllMocks();
+  });
+
+  it("clears the theme preference cookie", () => {
+    syncThemePreferenceCookie("dark");
+
+    expect(hasPersistedThemePreferenceCookie()).toBe(true);
+
+    clearClientStoredData();
+
+    expect(hasPersistedThemePreferenceCookie()).toBe(false);
   });
 
   it("removes all client preference keys from localStorage", () => {

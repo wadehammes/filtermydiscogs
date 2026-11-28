@@ -21,6 +21,7 @@ import { clearAllLastPlayedPlaylistIds } from "src/utils/lastPlayedPlaylistStora
 import { clearPlaybackDockVolume } from "src/utils/playbackDockVolumeStorage";
 import { clearPlaybackVideoIntroSeen } from "src/utils/playbackVideoIntroStorage";
 import { clearPersistedReleasePlayback } from "src/utils/releasePlaybackStorage";
+import { clearThemePreferenceCookie } from "src/utils/themePreferenceCookie";
 
 export const clearClientStoredData = (): void => {
   if (typeof window === "undefined") {
@@ -30,6 +31,7 @@ export const clearClientStoredData = (): void => {
   localStorage.removeItem(SELECTED_RELEASES_STORAGE_KEY);
   localStorage.removeItem(USERNAME_STORAGE_KEY);
   localStorage.removeItem(THEME_STORAGE_KEY);
+  clearThemePreferenceCookie();
   localStorage.removeItem(VIEW_STATE_STORAGE_KEY);
   localStorage.removeItem(RELEASES_TABLE_LAYOUT_STORAGE_KEY);
   localStorage.removeItem(PLAYBACK_DOCK_BAR_COLLAPSED_STORAGE_KEY);

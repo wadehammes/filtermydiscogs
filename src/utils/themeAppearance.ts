@@ -102,13 +102,13 @@ export const resolvePaletteTheme = (
 export const resolveThemeInitAttribute = ({
   stored,
   prefersDark,
-  hasSession,
+  hasPersistedThemePreference,
 }: {
   stored: string | null;
   prefersDark: boolean;
-  hasSession: boolean;
+  hasPersistedThemePreference: boolean;
 }): PaletteTheme => {
-  if (!hasSession) {
+  if (!hasPersistedThemePreference) {
     return prefersDark ? SYSTEM_DARK_PALETTE : "light";
   }
 
