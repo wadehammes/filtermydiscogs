@@ -6,10 +6,6 @@
 }
 
 .scroll {
-  align-items: center;
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--space-1);
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -20,10 +16,24 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+.contentTrack {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  min-width: 100%;
+  width: max-content;
 
   & > * {
     flex-shrink: 0;
   }
+}
+
+.scrollTimeline {
+  scroll-timeline-axis: inline;
+  scroll-timeline-name: --horizontal-scroll-row;
 }
 
 @keyframes scrollFadeEnd {
@@ -42,7 +52,7 @@
   }
 }
 
-.scrollFadeEnd {
+.wrapperFadeEnd {
   mask-image: linear-gradient(
     to right,
     #000 0%,
@@ -52,12 +62,8 @@
 }
 
 @supports (animation-timeline: scroll()) {
-  .scrollFadeEnd {
-    mask-image: none;
-  }
-
-  .scrollOverflow {
+  .wrapperScrollOverflow {
     animation: scrollFadeEnd linear both;
-    animation-timeline: scroll(self inline);
+    animation-timeline: --horizontal-scroll-row;
   }
 }
