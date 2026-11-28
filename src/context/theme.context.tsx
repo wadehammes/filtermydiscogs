@@ -18,6 +18,7 @@ import type {
   PaletteTheme,
   StoredTheme,
 } from "src/types/userPreferences.types";
+import { runDomViewTransition } from "src/utils/runDomViewTransition";
 import {
   isPaletteTheme,
   isStoredTheme,
@@ -51,6 +52,27 @@ const readStoredThemePreference = (storageKey: string): StoredTheme | null => {
   return null;
 };
 
+const readClientPrefersDark = (): boolean => {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+};
+
+const prefersReducedMotion = (): boolean => {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
+
+const canRunDocumentViewTransition = (): boolean =>
+  typeof document !== "undefined" &&
+  typeof document.startViewTransition === "function" &&
+  !prefersReducedMotion();
+
 const applyThemeToDocument = (paletteTheme: PaletteTheme) => {
   if (typeof document === "undefined") {
     return;
@@ -63,14 +85,18 @@ const applyThemeToDocument = (paletteTheme: PaletteTheme) => {
     return;
   }
 
-  rootElement.setAttribute("data-theme", paletteTheme);
+  const applyPaletteTheme = () => {
+    rootElement.setAttribute("data-theme", paletteTheme);
 
-  if (currentTheme) {
-    rootElement.classList.add("theme-transitioning");
-    requestAnimationFrame(() => {
-      rootElement.classList.remove("theme-transitioning");
-    });
-  }
+    if (currentTheme && !canRunDocumentViewTransition()) {
+      rootElement.classList.add("theme-transitioning");
+      requestAnimationFrame(() => {
+        rootElement.classList.remove("theme-transitioning");
+      });
+    }
+  };
+
+  runDomViewTransition(applyPaletteTheme);
 };
 
 const getInitialPaletteThemeFromDOM = (): PaletteTheme | null => {
@@ -116,6 +142,7 @@ function ThemeProviderInner({ children }: ThemeProviderProps) {
   });
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
+  const themeInitTrustRef = useRef(true);
 
   const [theme, setThemeState] = useState<StoredTheme>(() =>
     getInitialThemePreference(),
@@ -136,14 +163,30 @@ function ThemeProviderInner({ children }: ThemeProviderProps) {
       syncThemePreferenceCookie(newTheme);
     } catch {}
 
+    themeInitTrustRef.current = false;
     setThemeState(newTheme);
   }, []);
 
   useLayoutEffect(() => {
-    const domTheme = getInitialPaletteThemeFromDOM();
-    if (domTheme && domTheme !== resolvedTheme) {
-      applyThemeToDocument(resolvedTheme);
+    if (document.documentElement.getAttribute("data-theme") === resolvedTheme) {
       return;
+    }
+
+    if (themeInitTrustRef.current) {
+      const domTheme = getInitialPaletteThemeFromDOM();
+      if (domTheme && domTheme !== resolvedTheme) {
+        const stored = readStoredThemePreference(THEME_STORAGE_KEY) ?? "system";
+        const initPalette = resolvePaletteTheme(
+          stored,
+          readClientPrefersDark(),
+        );
+        if (domTheme === initPalette) {
+          themeInitTrustRef.current = false;
+          return;
+        }
+      }
+
+      themeInitTrustRef.current = false;
     }
 
     applyThemeToDocument(resolvedTheme);
