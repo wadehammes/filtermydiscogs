@@ -168,12 +168,7 @@ describe("themeAppearance", () => {
     },
   ] as const)(
     "resolveThemeInitAttribute stored=$stored prefersDark=$prefersDark hasPersistedThemePreference=$hasPersistedThemePreference",
-    ({
-      stored,
-      prefersDark,
-      hasPersistedThemePreference,
-      expected,
-    }) => {
+    ({ stored, prefersDark, hasPersistedThemePreference, expected }) => {
       expect(
         resolveThemeInitAttribute({
           stored,

@@ -1,5 +1,5 @@
-import { themePreferenceCookieAttributeSuffix } from "src/constants/themePreferenceCookie.constants";
 import { THEME_PREFERENCE_COOKIE_NAME } from "src/constants/storageKeys";
+import { themePreferenceCookieAttributeSuffix } from "src/constants/themePreferenceCookie.constants";
 import type { StoredTheme } from "src/types/userPreferences.types";
 import { assignBrowserDocumentCookie } from "src/utils/browserDocumentCookie";
 import { isStoredTheme } from "src/utils/themeAppearance";
@@ -46,8 +46,9 @@ export const hasPersistedThemePreferenceCookie = (): boolean => {
     return false;
   }
 
-  return parseThemePreferenceCookie(parseCookieValue(document.cookie)) !==
-    undefined;
+  return (
+    parseThemePreferenceCookie(parseCookieValue(document.cookie)) !== undefined
+  );
 };
 
 const DISCOGS_USERNAME_COOKIE = "discogs_username";
@@ -62,8 +63,7 @@ const hasActiveDiscogsUsernameCookie = (): boolean => {
     .split(";")
     .map((segment) => segment.trim())
     .some(
-      (segment) =>
-        segment.startsWith(prefix) && segment.length > prefix.length,
+      (segment) => segment.startsWith(prefix) && segment.length > prefix.length,
     );
 };
 
