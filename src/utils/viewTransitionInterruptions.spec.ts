@@ -14,6 +14,15 @@ describe("isViewTransitionInterruptionError", () => {
     expect(isViewTransitionInterruptionError(error)).toBe(true);
   });
 
+  it("matches parallel theme transition AbortError messages", () => {
+    const error = new DOMException(
+      "Skipped ViewTransition due to another transition starting",
+      "AbortError",
+    );
+
+    expect(isViewTransitionInterruptionError(error)).toBe(true);
+  });
+
   it("matches wrapped interruption errors via cause", () => {
     const error = new Error("A ViewTransition could not start.", {
       cause: new DOMException(
