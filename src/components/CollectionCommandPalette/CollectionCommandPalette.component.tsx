@@ -11,14 +11,17 @@ import {
 } from "react";
 import Button from "src/components/Button/Button.component";
 import { CollectionCommandPreviewBlock } from "src/components/CollectionCommandPalette/CollectionCommandPreviewBlock.component";
+import { CollectionCommandSetListPreviewBlock } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewBlock.component";
 import inlineMenuStyles from "src/components/InlinePopoverMenu/InlinePopoverMenu.module.css";
 import {
   COLLECTION_COMMAND_CLEAR_RECENT_LABEL,
+  COLLECTION_COMMAND_CREATE_CRATE_PROGRESS_CREATING,
   COLLECTION_COMMAND_INPUT_PLACEHOLDER,
   COLLECTION_COMMAND_PROMPT_MAX_LENGTH,
   COLLECTION_COMMAND_REPORT_ISSUE_LABEL,
   COLLECTION_COMMAND_START_OVER_LABEL,
 } from "src/constants/collectionCommand.constants";
+import { COLLECTION_COMMAND_CREATE_SET_CRATE_LABEL } from "src/constants/collectionCommandSetList.constants";
 import { useCollectionCommandPalette } from "src/hooks/useCollectionCommandPalette.hook";
 import { openCollectionCommandSentryFeedback } from "src/lib/sentry/openCollectionCommandSentryFeedback.client";
 import { ClockThinIcon } from "src/styles/icons/ClockThinIcon.component";
@@ -27,6 +30,7 @@ import { ReturnThinIcon } from "src/styles/icons/ReturnThinIcon.component";
 import { SparklesThinIcon } from "src/styles/icons/SparklesThinIcon.component";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import textActionStyles from "src/styles/modules/text-action.module.css";
+import { resolveCollectionCommandCrateFromPreviewLoadingText } from "src/utils/collectionCommandCrateFromPreviewProgress";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CollectionCommandPalette.module.css";
 
@@ -49,7 +53,12 @@ export const CollectionCommandPalette = () => {
     createCrateFromPreview,
     canCreateCrateFromPreview,
     isCreatingCrateFromPreview,
+    crateFromPreviewProgress,
     preferCreateCrateAction,
+    previewSetListDisplay,
+    createSetCrateFromPreview,
+    canCreateSetCrateFromPreview,
+    preferSetListPreviewAction,
     examplePrompts,
     startOver,
   } = useCollectionCommandPalette();
@@ -68,7 +77,10 @@ export const CollectionCommandPalette = () => {
         </span>
       </Button>
       <CollectionCommandPanel
-        className={styles.panel}
+        className={classNames(
+          styles.panel,
+          previewSetListDisplay ? styles.panelSetList : undefined,
+        )}
         query={query}
         setQuery={setQuery}
         promptHistory={promptHistory}
@@ -84,7 +96,12 @@ export const CollectionCommandPalette = () => {
         createCrateFromPreview={createCrateFromPreview}
         canCreateCrateFromPreview={canCreateCrateFromPreview}
         isCreatingCrateFromPreview={isCreatingCrateFromPreview}
+        crateFromPreviewProgress={crateFromPreviewProgress}
         preferCreateCrateAction={preferCreateCrateAction}
+        previewSetListDisplay={previewSetListDisplay}
+        createSetCrateFromPreview={createSetCrateFromPreview}
+        canCreateSetCrateFromPreview={canCreateSetCrateFromPreview}
+        preferSetListPreviewAction={preferSetListPreviewAction}
         examplePrompts={examplePrompts}
         closePalette={closePalette}
         startOver={startOver}
@@ -118,7 +135,16 @@ type CollectionCommandPanelProps = {
   createCrateFromPreview: () => void;
   canCreateCrateFromPreview: boolean;
   isCreatingCrateFromPreview: boolean;
+  crateFromPreviewProgress: ReturnType<
+    typeof useCollectionCommandPalette
+  >["crateFromPreviewProgress"];
   preferCreateCrateAction: boolean;
+  previewSetListDisplay: ReturnType<
+    typeof useCollectionCommandPalette
+  >["previewSetListDisplay"];
+  createSetCrateFromPreview: () => void;
+  canCreateSetCrateFromPreview: boolean;
+  preferSetListPreviewAction: boolean;
   examplePrompts: string[];
   closePalette: () => void;
   startOver: () => void;
@@ -141,7 +167,12 @@ const CollectionCommandPanel = ({
   createCrateFromPreview,
   canCreateCrateFromPreview,
   isCreatingCrateFromPreview,
+  crateFromPreviewProgress,
   preferCreateCrateAction,
+  previewSetListDisplay,
+  createSetCrateFromPreview,
+  canCreateSetCrateFromPreview,
+  preferSetListPreviewAction,
   examplePrompts,
   closePalette,
   startOver,
@@ -150,11 +181,19 @@ const CollectionCommandPanel = ({
   const primaryPreviewActionRef = useRef<HTMLButtonElement>(null);
   const [highlightedValue, setHighlightedValue] = useState("");
   const queryIsEmpty = query.trim().length === 0;
-  const hasCommandPreview = preview !== null;
+  const hasSetListPreview = previewSetListDisplay !== null;
+  const hasCommandPreview = preview !== null || hasSetListPreview;
   const canStartOver =
     !queryIsEmpty || hasCommandPreview || interpretMutation.isError;
   const canClearRecent =
     promptHistory.length > 0 && queryIsEmpty && !hasCommandPreview;
+
+  const crateFromPreviewLoadingText =
+    crateFromPreviewProgress !== null
+      ? resolveCollectionCommandCrateFromPreviewLoadingText(
+          crateFromPreviewProgress,
+        )
+      : null;
 
   const handleStartOver = useCallback(() => {
     startOver();
@@ -178,13 +217,27 @@ const CollectionCommandPanel = ({
         preview: preview
           ? { matchCount: preview.matchCount, facts: preview.facts }
           : undefined,
+        setListPreview: previewSetListDisplay
+          ? {
+              pickCount: previewSetListDisplay.pickCount,
+              setTitle: previewSetListDisplay.setTitle,
+            }
+          : undefined,
       }),
     });
-  }, [closePalette, interpretErrorMessage, preview, query]);
+  }, [
+    closePalette,
+    interpretErrorMessage,
+    preview,
+    previewSetListDisplay,
+    query,
+  ]);
 
-  const primaryPreviewCommandValue = preferCreateCrateAction
-    ? "create-crate"
-    : "apply-filters";
+  const primaryPreviewCommandValue = preferSetListPreviewAction
+    ? "create-set-crate"
+    : preferCreateCrateAction
+      ? "create-crate"
+      : "apply-filters";
 
   const focusPrimaryPreviewAction = useCallback(() => {
     const primaryButton =
@@ -212,6 +265,28 @@ const CollectionCommandPanel = ({
       return undefined;
     }
 
+    if (hasSetListPreview) {
+      setHighlightedValue("");
+
+      let cancelled = false;
+      const frame = requestAnimationFrame(() => {
+        if (cancelled) {
+          return;
+        }
+
+        document
+          .querySelector<HTMLElement>(
+            '[data-testid="fmdCollectionCommandList"]',
+          )
+          ?.scrollTo({ top: 0 });
+      });
+
+      return () => {
+        cancelled = true;
+        cancelAnimationFrame(frame);
+      };
+    }
+
     setHighlightedValue(primaryPreviewCommandValue);
 
     let cancelled = false;
@@ -230,6 +305,7 @@ const CollectionCommandPanel = ({
   }, [
     focusPrimaryPreviewAction,
     hasCommandPreview,
+    hasSetListPreview,
     primaryPreviewCommandValue,
   ]);
 
@@ -255,17 +331,21 @@ const CollectionCommandPanel = ({
 
       event.preventDefault();
 
-      if (interpretMutation.isPending) {
+      if (interpretMutation.isPending || isCreatingCrateFromPreview) {
         return;
       }
 
-      if (preview) {
+      if (hasCommandPreview) {
         if (highlightedValue === "save-filter-view") {
           saveFilterViewFromPreview();
+        } else if (highlightedValue === "create-set-crate") {
+          createSetCrateFromPreview();
         } else if (highlightedValue === "create-crate") {
           createCrateFromPreview();
         } else if (highlightedValue === "apply-filters") {
           applyPreviewFilters();
+        } else if (preferSetListPreviewAction) {
+          createSetCrateFromPreview();
         } else if (preferCreateCrateAction) {
           createCrateFromPreview();
         } else {
@@ -284,8 +364,11 @@ const CollectionCommandPanel = ({
       createCrateFromPreview,
       highlightedValue,
       interpretMutation.isPending,
+      isCreatingCrateFromPreview,
+      createSetCrateFromPreview,
+      hasCommandPreview,
       preferCreateCrateAction,
-      preview,
+      preferSetListPreviewAction,
       query,
       runInterpret,
       saveFilterViewFromPreview,
@@ -293,7 +376,12 @@ const CollectionCommandPanel = ({
   );
 
   const applyFiltersAction = ({ primary }: { primary: boolean }) => (
-    <Command.Item asChild value="apply-filters" onSelect={applyPreviewFilters}>
+    <Command.Item
+      asChild
+      value="apply-filters"
+      onSelect={applyPreviewFilters}
+      disabled={isCreatingCrateFromPreview}
+    >
       <Button
         ref={primary ? primaryPreviewActionRef : undefined}
         variant={primary ? "primary" : "ghost"}
@@ -304,6 +392,7 @@ const CollectionCommandPanel = ({
             : styles.commandActionSecondary,
         )}
         data-testid={primary ? "fmdCollectionCommandApplyFilters" : undefined}
+        disabled={isCreatingCrateFromPreview}
       >
         <span className={styles.actionLabel}>Apply filters</span>
         {primary ? (
@@ -321,6 +410,7 @@ const CollectionCommandPanel = ({
         asChild
         value="create-crate"
         onSelect={createCrateFromPreview}
+        disabled={isCreatingCrateFromPreview}
       >
         <Button
           ref={primary ? primaryPreviewActionRef : undefined}
@@ -332,17 +422,76 @@ const CollectionCommandPanel = ({
               : styles.commandActionSecondary,
           )}
           disabled={isCreatingCrateFromPreview}
+          isLoading={isCreatingCrateFromPreview}
+          loadingText={
+            crateFromPreviewLoadingText ??
+            COLLECTION_COMMAND_CREATE_CRATE_PROGRESS_CREATING
+          }
         >
-          <span className={styles.actionLabel}>
-            {isCreatingCrateFromPreview ? "Creating crate…" : "Create crate"}
-          </span>
-          {primary ? (
-            <span className={styles.actionShortcut} aria-hidden>
-              <ReturnThinIcon />
-            </span>
-          ) : null}
+          {isCreatingCrateFromPreview ? null : (
+            <>
+              <span className={styles.actionLabel}>Create crate</span>
+              {primary ? (
+                <span className={styles.actionShortcut} aria-hidden>
+                  <ReturnThinIcon />
+                </span>
+              ) : null}
+            </>
+          )}
         </Button>
       </Command.Item>
+    ) : null;
+
+  const createSetCrateAction = ({ primary }: { primary: boolean }) =>
+    canCreateSetCrateFromPreview ? (
+      <Command.Item
+        asChild
+        value="create-set-crate"
+        onSelect={createSetCrateFromPreview}
+        disabled={isCreatingCrateFromPreview}
+      >
+        <Button
+          ref={primary ? primaryPreviewActionRef : undefined}
+          variant={primary ? "primary" : "ghost"}
+          size={primary ? "sm" : "md"}
+          className={classNames(
+            primary
+              ? styles.commandActionPrimaryCta
+              : styles.commandActionSecondary,
+          )}
+          disabled={isCreatingCrateFromPreview}
+          isLoading={isCreatingCrateFromPreview}
+          loadingText={
+            crateFromPreviewLoadingText ??
+            COLLECTION_COMMAND_CREATE_CRATE_PROGRESS_CREATING
+          }
+        >
+          {isCreatingCrateFromPreview ? null : (
+            <>
+              <span className={styles.actionLabel}>
+                {COLLECTION_COMMAND_CREATE_SET_CRATE_LABEL}
+              </span>
+              {primary ? (
+                <span className={styles.actionShortcut} aria-hidden>
+                  <ReturnThinIcon />
+                </span>
+              ) : null}
+            </>
+          )}
+        </Button>
+      </Command.Item>
+    ) : null;
+
+  const cratePreviewProgressStatus =
+    crateFromPreviewProgress?.phase === "adding" ? (
+      <p
+        className={styles.previewCrateProgress}
+        role="status"
+        aria-live="polite"
+        data-testid="fmdCollectionCommandCrateProgress"
+      >
+        {crateFromPreviewLoadingText}
+      </p>
     ) : null;
 
   return (
@@ -352,6 +501,7 @@ const CollectionCommandPanel = ({
       onKeyDown={(event) => event.stopPropagation()}
       role="dialog"
       aria-label="Collection command"
+      aria-busy={isCreatingCrateFromPreview}
       data-testid="fmdCollectionCommandPalette"
     >
       <Command
@@ -377,10 +527,14 @@ const CollectionCommandPanel = ({
             value={query}
             onValueChange={setQuery}
             onKeyDown={handleCommandInputKeyDown}
+            disabled={interpretMutation.isPending || isCreatingCrateFromPreview}
           />
         </div>
         <Command.List
-          className={styles.commandList}
+          className={classNames(
+            styles.commandList,
+            hasCommandPreview ? styles.commandListWithPreview : undefined,
+          )}
           data-testid="fmdCollectionCommandList"
         >
           {queryIsEmpty && promptHistory.length === 0 ? (
@@ -451,7 +605,7 @@ const CollectionCommandPanel = ({
             </section>
           ) : null}
 
-          {query.trim().length > 0 && !preview ? (
+          {query.trim().length > 0 && !hasCommandPreview ? (
             <div className={styles.actionStack}>
               <Command.Item
                 asChild
@@ -483,14 +637,49 @@ const CollectionCommandPanel = ({
             </div>
           ) : null}
 
+          {hasSetListPreview && previewSetListDisplay ? (
+            <CollectionCommandSetListPreviewBlock
+              pickCount={previewSetListDisplay.pickCount}
+              setTitle={previewSetListDisplay.setTitle}
+              arcSummary={previewSetListDisplay.arcSummary}
+              rows={previewSetListDisplay.rows}
+              confidenceNotes={previewSetListDisplay.confidenceNotes}
+            />
+          ) : null}
+
           {preview ? (
-            <>
-              <CollectionCommandPreviewBlock
-                matchCount={preview.matchCount}
-                facts={preview.facts}
-                confidenceNotes={previewIntent?.confidenceNotes}
-              />
-              <div className={styles.previewActionStack}>
+            <CollectionCommandPreviewBlock
+              matchCount={preview.matchCount}
+              facts={preview.facts}
+              confidenceNotes={previewIntent?.confidenceNotes}
+            />
+          ) : null}
+        </Command.List>
+
+        {hasSetListPreview || preview ? (
+          <div
+            className={styles.commandPreviewDock}
+            data-testid="fmdCollectionCommandPreviewDock"
+          >
+            {hasSetListPreview ? (
+              <div
+                className={classNames(
+                  styles.previewActionStack,
+                  styles.previewActionStackDocked,
+                )}
+              >
+                {cratePreviewProgressStatus}
+                {createSetCrateAction({ primary: true })}
+              </div>
+            ) : null}
+            {preview ? (
+              <div
+                className={classNames(
+                  styles.previewActionStack,
+                  styles.previewActionStackDocked,
+                )}
+              >
+                {cratePreviewProgressStatus}
                 {preferCreateCrateAction ? (
                   <>
                     {createCrateAction({ primary: true })}
@@ -533,9 +722,9 @@ const CollectionCommandPanel = ({
                   </Command.Item>
                 ) : null}
               </div>
-            </>
-          ) : null}
-        </Command.List>
+            ) : null}
+          </div>
+        ) : null}
         <footer
           className={styles.panelFooter}
           data-testid="fmdCollectionCommandPanelFooter"

@@ -6,16 +6,42 @@ import {
   DEFAULT_COLLECTION_COMMAND_AI_MODEL,
 } from "src/constants/collectionCommand.constants";
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
+import { resolveCollectionCommandInterpretMode } from "src/lib/collection-command-mode.server";
+import { recommendCollectionCommandSetList } from "src/lib/collection-command-set-list.server";
 import {
   type CollectionCommandIntent,
   collectionCommandIntentGenerationSchema,
   parseCollectionCommandIntentFromLlm,
 } from "src/lib/validation/collectionCommand.schemas";
+import type {
+  CollectionCommandSetListCandidate,
+  CollectionCommandSetListRecommendation,
+} from "src/lib/validation/collectionCommandSetList.schemas";
 import { applyCollectionCommandPromptRules } from "src/utils/collectionCommandPromptRules";
+import { resolveCollectionCommandSetListPickBounds } from "src/utils/collectionCommandSetListPickBounds";
+
+export type InterpretCollectionCommandFilterSuccess = {
+  mode: "filter";
+  intent: CollectionCommandIntent;
+};
+
+export type InterpretCollectionCommandSetListSuccess = {
+  mode: "setList";
+  setList: CollectionCommandSetListRecommendation;
+};
+
+export type InterpretCollectionCommandSuccess =
+  | InterpretCollectionCommandFilterSuccess
+  | InterpretCollectionCommandSetListSuccess;
 
 export type InterpretCollectionCommandResult =
-  | { intent: CollectionCommandIntent }
-  | { error: "not_configured" | "interpret_failed" };
+  | InterpretCollectionCommandSuccess
+  | {
+      error:
+        | "not_configured"
+        | "interpret_failed"
+        | "set_list_requires_catalog";
+    };
 
 const resolveCollectionCommandModelId = (): string | null => {
   const configured = process.env[COLLECTION_COMMAND_AI_MODEL_ENV]?.trim();
@@ -59,13 +85,12 @@ const buildSystemPrompt = (referenceDate: Date): string => {
   ].join(" ");
 };
 
-export const interpretCollectionCommandPrompt = async (
+const interpretFilterCollectionCommand = async (
   prompt: string,
-): Promise<InterpretCollectionCommandResult> => {
-  if (!hasGatewayCredentials()) {
-    return { error: "not_configured" };
-  }
-
+): Promise<
+  | InterpretCollectionCommandFilterSuccess
+  | { error: "not_configured" | "interpret_failed" }
+> => {
   const modelId = resolveCollectionCommandModelId();
   if (!modelId) {
     return { error: "not_configured" };
@@ -97,7 +122,7 @@ export const interpretCollectionCommandPrompt = async (
       referenceDate,
     );
 
-    return { intent };
+    return { mode: "filter", intent };
   } catch (error) {
     logSanitizedApiRouteFailure(
       "collection-command-interpret",
@@ -106,4 +131,41 @@ export const interpretCollectionCommandPrompt = async (
     );
     return { error: "interpret_failed" };
   }
+};
+
+export const interpretCollectionCommand = async ({
+  prompt,
+  candidates,
+  collectionStyleTags,
+}: {
+  prompt: string;
+  candidates?: readonly CollectionCommandSetListCandidate[];
+  collectionStyleTags?: readonly string[];
+}): Promise<InterpretCollectionCommandResult> => {
+  if (!hasGatewayCredentials()) {
+    return { error: "not_configured" };
+  }
+
+  const interpretMode = await resolveCollectionCommandInterpretMode(prompt);
+
+  if (interpretMode === "setList") {
+    const setListPickBounds = resolveCollectionCommandSetListPickBounds(prompt);
+    if (!candidates || candidates.length < setListPickBounds.pickMin) {
+      return { error: "set_list_requires_catalog" };
+    }
+
+    const setList = await recommendCollectionCommandSetList({
+      prompt,
+      candidates,
+      ...(collectionStyleTags?.length ? { collectionStyleTags } : {}),
+    });
+
+    if (!setList) {
+      return { error: "interpret_failed" };
+    }
+
+    return { mode: "setList", setList };
+  }
+
+  return interpretFilterCollectionCommand(prompt);
 };

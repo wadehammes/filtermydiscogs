@@ -35,6 +35,8 @@
 .panel {
   composes: backdroppanel from "../../styles/modules/modal-dialog.module.css";
   composes: enterexitscale from "../../styles/modules/portal-enter-exit.module.css";
+  display: flex;
+  flex-direction: column;
   max-height: min(70vh, 26rem);
   overflow: hidden;
   pointer-events: auto;
@@ -43,12 +45,17 @@
   z-index: 1;
 }
 
+.panelSetList {
+  max-height: min(82vh, 34rem);
+}
+
 .command {
   --command-inset: var(--space-4);
   --command-row-min-height: var(--touch-target-min);
   --command-row-pad-block: var(--space-3);
 
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-height: 0;
 
@@ -130,6 +137,29 @@
   padding: 0;
 }
 
+.commandListWithPreview {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+  padding-block-end: var(--command-inset);
+}
+
+.commandPreviewDock {
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.previewCrateProgress {
+  color: var(--muted-foreground);
+  font-family: var(--font-family-meta);
+  font-size: var(--text-meta-xs);
+  line-height: 1.4;
+  margin: 0;
+  padding-block: var(--space-2);
+  padding-inline: var(--command-inset);
+  text-align: left;
+}
+
 .recentSection {
   display: flex;
   flex-direction: column;
@@ -173,6 +203,10 @@
   margin-block-start: var(--space-3);
 }
 
+.previewActionStackDocked {
+  margin-block-start: 0;
+}
+
 .command button.commandActionSecondary {
   border-radius: 0;
   height: auto;
@@ -212,6 +246,172 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.setListPreviewSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-end: 0;
+}
+
+.setListPreviewHeadline {
+  flex-shrink: 0;
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+}
+
+.setListPreviewRows {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  list-style: none;
+  margin-block: 0;
+  margin-inline: calc(-1 * var(--command-inset));
+  padding: 0;
+  width: calc(100% + 2 * var(--command-inset));
+
+  & li:not(:last-child) {
+    border-bottom: 1px dotted var(--border);
+  }
+}
+
+.setListPreviewRow {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  line-height: 1.25;
+  padding-block: var(--space-2);
+  padding-inline: var(--command-inset);
+}
+
+.setListPreviewCover {
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  height: 3.75rem;
+  overflow: hidden;
+  width: 3.75rem;
+
+  img {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+}
+
+.setListPreviewPosition {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  font-family: var(--font-family-meta);
+  font-size: var(--text-meta-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.setListPreviewMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  justify-content: center;
+  line-height: 1.2;
+  margin-inline-start: var(--space-3);
+  min-width: 0;
+}
+
+.setListPreviewTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.setListPreviewMeta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.setListPreviewRolePill {
+  border: 1px solid var(--border);
+  cursor: default;
+  flex-shrink: 0;
+  font-family: var(--font-family-meta);
+  font-size: var(--text-xxxs);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding-block: 0.0625rem;
+  padding-inline: 0.3rem;
+  text-transform: uppercase;
+}
+
+.setListPreviewRationale {
+  flex: 1;
+  font-family: var(--font-family-meta);
+  font-size: var(--text-meta-xs);
+  line-height: 1.35;
+  min-width: 0;
+  white-space: normal;
+}
+
+.setListRoleOpener {
+  background: color-mix(in srgb, var(--muted) 28%, var(--background));
+  border-color: color-mix(in srgb, var(--link) 32%, var(--border));
+  color: var(--link-hover);
+}
+
+.setListRoleBuild {
+  background: color-mix(
+    in srgb,
+    var(--pill-style-border) 17%,
+    var(--background)
+  );
+  border-color: var(--pill-style-border);
+  color: var(--pill-style-foreground);
+}
+
+.setListRolePeak {
+  background: color-mix(in srgb, var(--warning) 34%, var(--background));
+  border-color: color-mix(in srgb, var(--destructive) 38%, var(--warning));
+  color: var(--warning-hover);
+}
+
+.setListRoleBridge {
+  background: color-mix(
+    in srgb,
+    var(--pill-format-border) 20%,
+    var(--background)
+  );
+  border-color: var(--pill-format-border);
+  color: var(--pill-format-foreground);
+}
+
+.setListRoleCloser {
+  background: color-mix(in srgb, var(--success) 11%, var(--background));
+  border-color: color-mix(in srgb, var(--link) 55%, var(--success));
+  color: var(--link-hover);
+}
+
+.setListRoleDefault {
+  background: var(--muted);
+  border-color: var(--border);
+  color: var(--muted-foreground);
+}
+
+.setListPreviewNote {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  font-size: var(--text-meta-sm);
+  line-height: 1.45;
+  margin: 0;
+  white-space: normal;
+
+  @media (width >= 768px) {
+    font-size: var(--text-sm);
+  }
 }
 
 .actionStack,

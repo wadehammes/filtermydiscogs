@@ -3,7 +3,7 @@ import {
   COLLECTION_COMMAND_EXAMPLE_PROMPT_MAX_LENGTH,
   COLLECTION_COMMAND_EXAMPLE_PROMPTS_FALLBACK,
 } from "src/constants/collectionCommand.constants";
-import { releaseFactory } from "src/tests/factories/Release.factory";
+import { collectionCommandExamplePromptReleasesFactory } from "src/tests/factories/CollectionCommandExamplePromptReleases.factory";
 import { persistedFiltersFactory } from "src/tests/factories/UserPreferences.factory";
 import type { FacetOptions } from "src/types/filters.types";
 import {
@@ -35,6 +35,9 @@ describe("buildCollectionCommandExamplePrompts", () => {
     });
 
     expect(prompts.length).toBe(3);
+    expect(prompts.some((prompt) => /I'm DJing a club/i.test(prompt))).toBe(
+      false,
+    );
     expect(prompts.some((prompt) => /House|Refine|fold in/i.test(prompt))).toBe(
       true,
     );
@@ -74,6 +77,32 @@ describe("buildCollectionCommandExamplePrompts", () => {
     expect(prompts.every((prompt) => !/\bshelf\b/i.test(prompt))).toBe(true);
   });
 
+  it("when example prompt release factory is idle, yields four distinct prompts at shuffle seed 0", () => {
+    const prompts = buildCollectionCommandExamplePrompts({
+      filters: persistedFiltersFactory.empty(),
+      facetOptions:
+        collectionCommandExamplePromptReleasesFactory.idleFacetOptions(),
+      releases: collectionCommandExamplePromptReleasesFactory.idleCollection(),
+      shuffleSeed: 0,
+    });
+
+    expect(prompts).toHaveLength(4);
+    expect(new Set(prompts).size).toBe(4);
+  });
+
+  it("when example prompt release factory is idle, yields four distinct prompts at palette shuffle seed 1", () => {
+    const prompts = buildCollectionCommandExamplePrompts({
+      filters: persistedFiltersFactory.empty(),
+      facetOptions:
+        collectionCommandExamplePromptReleasesFactory.idleFacetOptions(),
+      releases: collectionCommandExamplePromptReleasesFactory.idleCollection(),
+      shuffleSeed: 1,
+    });
+
+    expect(prompts).toHaveLength(4);
+    expect(new Set(prompts).size).toBe(4);
+  });
+
   it("suggests distinct facet-based prompts when no filters are applied", () => {
     const prompts = buildCollectionCommandExamplePrompts({
       filters: persistedFiltersFactory.empty(),
@@ -84,16 +113,36 @@ describe("buildCollectionCommandExamplePrompts", () => {
       },
     });
 
-    expect(prompts.length).toBe(3);
+    expect(prompts.length).toBe(4);
     expect(prompts[0]).toMatch(/Show me .+ AND .+ releases from the \d{4}s/i);
-    expect(prompts[1]).toMatch(/Save a view for/i);
-    expect(prompts[2]).toMatch(/Create a crate from|Crate /i);
+    expect(prompts[1]).toMatch(/I'm DJing a club/i);
+    expect(prompts[2]).toMatch(/Save a view for/i);
+    expect(prompts[3]).toMatch(/Create a crate from|Crate /i);
     for (const prompt of prompts) {
       expect(prompt.length).toBeLessThanOrEqual(
         COLLECTION_COMMAND_EXAMPLE_PROMPT_MAX_LENGTH,
       );
     }
-    expect(new Set(prompts).size).toBe(3);
+    expect(new Set(prompts).size).toBe(4);
+  });
+
+  it("when collection has electronic tags, set-list example uses them", () => {
+    const prompts = buildCollectionCommandExamplePrompts({
+      filters: persistedFiltersFactory.empty(),
+      facetOptions: {
+        availableStyles: ["Jazz", "Minimal", "Dub Techno", "Folk"],
+        availableYears: [2015, 2018],
+        availableFormats: ["Vinyl"],
+      },
+    });
+
+    const setPrompt = prompts.find((prompt) =>
+      /I'm DJing a club/i.test(prompt),
+    );
+    expect(setPrompt).toBeDefined();
+    expect(setPrompt).toMatch(/Minimal/i);
+    expect(setPrompt).toMatch(/Dub Techno/i);
+    expect(setPrompt).not.toMatch(/Jazz|Folk/i);
   });
 
   it("varies idle examples when shuffleSeed changes", () => {
@@ -118,27 +167,8 @@ describe("buildCollectionCommandExamplePrompts", () => {
   });
 
   it("uses a different style in each idle example when the collection supports it", () => {
-    const releases = [
-      releaseFactory.build({
-        basic_information: {
-          styles: ["House"],
-          formats: [{ name: "Vinyl", qty: "1" }],
-        },
-      }),
-      releaseFactory.build({
-        basic_information: {
-          styles: ["Techno"],
-          formats: [{ name: "Vinyl", qty: "1" }],
-        },
-      }),
-      releaseFactory.build({
-        basic_information: {
-          styles: ["Deep House"],
-          year: 2019,
-          formats: [{ name: "Vinyl", qty: "1" }],
-        },
-      }),
-    ];
+    const releases =
+      collectionCommandExamplePromptReleasesFactory.multiStyleProbe();
 
     const prompts = buildCollectionCommandExamplePrompts({
       filters: persistedFiltersFactory.empty(),
@@ -159,7 +189,7 @@ describe("buildCollectionCommandExamplePrompts", () => {
     expect(prompts[0]).toMatch(
       /Show me .+ AND .+ releases from the 20(10|18|19|20)s/i,
     );
-    expect(new Set(prompts).size).toBe(3);
+    expect(new Set(prompts).size).toBe(4);
   });
 
   it("foregrounds different styles across idle examples when facets allow", () => {
@@ -217,14 +247,8 @@ describe("buildCollectionCommandExamplePrompts", () => {
   });
 
   it("prefers styles that match the loaded collection when releases are provided", () => {
-    const releases = [
-      releaseFactory.build({
-        basic_information: {
-          styles: ["Techno"],
-          formats: [{ name: "Vinyl", qty: "1" }],
-        },
-      }),
-    ];
+    const releases =
+      collectionCommandExamplePromptReleasesFactory.matchingStyle("Techno");
 
     const prompts = buildCollectionCommandExamplePrompts({
       filters: persistedFiltersFactory.empty(),
@@ -246,6 +270,9 @@ describe("buildCollectionCommandExamplePrompts", () => {
       facetOptions: emptyFacets(),
     });
 
-    expect(prompts).toEqual([...COLLECTION_COMMAND_EXAMPLE_PROMPTS_FALLBACK]);
+    expect(prompts[0]).toMatch(/I'm DJing a club/i);
+    for (const fallback of COLLECTION_COMMAND_EXAMPLE_PROMPTS_FALLBACK) {
+      expect(prompts).toContain(fallback);
+    }
   });
 });

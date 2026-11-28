@@ -7,6 +7,7 @@ export const addCollectionCommandReleasesToCrate = async ({
   crateId,
   releases,
   addReleaseToCrate,
+  onReleaseProcessed,
 }: {
   crateId: string;
   releases: readonly DiscogsRelease[];
@@ -14,10 +15,17 @@ export const addCollectionCommandReleasesToCrate = async ({
     crateId: string,
     release: DiscogsRelease,
   ) => Promise<unknown>;
+  onReleaseProcessed?: (processed: number, total: number) => void;
 }): Promise<number> => {
   let addedCount = 0;
+  const total = releases.length;
 
-  for (const release of releases) {
+  for (let index = 0; index < releases.length; index += 1) {
+    const release = releases[index];
+    if (!release) {
+      continue;
+    }
+
     try {
       await addReleaseToCrate(crateId, release);
       addedCount += 1;
@@ -26,6 +34,8 @@ export const addCollectionCommandReleasesToCrate = async ({
         throw error;
       }
     }
+
+    onReleaseProcessed?.(index + 1, total);
   }
 
   return addedCount;

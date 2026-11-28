@@ -6,6 +6,10 @@ import {
   VALID_SORT_VALUES,
 } from "src/constants/sortValues";
 import {
+  collectionCommandSetListCandidatesBodySchema,
+  collectionCommandSetListStyleTagsBodySchema,
+} from "src/lib/validation/collectionCommandSetList.schemas";
+import {
   VALID_STYLE_OPERATORS,
   VALID_YEAR_OPERATORS,
 } from "src/types/filters.types";
@@ -41,6 +45,8 @@ export const collectionCommandPromptBodySchema = z.object({
     .min(1, "Prompt is required")
     .max(COLLECTION_COMMAND_PROMPT_MAX_LENGTH, "Prompt is too long")
     .transform((value) => value.trim()),
+  candidates: collectionCommandSetListCandidatesBodySchema,
+  collectionStyleTags: collectionCommandSetListStyleTagsBodySchema,
 });
 
 export const collectionCommandIntentGenerationSchema = z.object({

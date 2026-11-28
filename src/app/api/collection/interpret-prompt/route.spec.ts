@@ -7,28 +7,13 @@ import {
   jest,
 } from "@jest/globals";
 import { NextRequest, NextResponse } from "next/server";
-import { SortSecondaryValues, SortValues } from "src/constants/sortValues";
-import type { CollectionCommandIntent } from "src/lib/validation/collectionCommand.schemas";
+import { collectionCommandIntentFactory } from "src/tests/factories/CollectionCommandIntent.factory";
+import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
-
-const mockInterpretIntent: CollectionCommandIntent = {
-  searchQuery: "",
-  selectedStyles: ["Techno"],
-  excludedStyles: [],
-  selectedYears: [],
-  selectedFormats: ["Vinyl"],
-  styleOperator: "OR",
-  formatOperator: "OR",
-  yearOperator: "OR",
-  selectedSort: SortValues.DateAddedNew,
-  selectedSortSecondary: SortSecondaryValues.None,
-  yearStartInclusive: 0,
-  yearEndExclusive: 0,
-};
 
 jest.mock("src/lib/api-helpers");
 jest.mock("src/lib/collection-command-interpret.server", () => ({
-  interpretCollectionCommandPrompt: jest.fn(),
+  interpretCollectionCommand: jest.fn(),
 }));
 
 type RouteModule =
@@ -42,7 +27,7 @@ let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
 let mockInterpret: jest.MockedFunction<
-  InterpretModule["interpretCollectionCommandPrompt"]
+  InterpretModule["interpretCollectionCommand"]
 >;
 
 const verifiedUser = verifiedDiscogsUserFactory.asVerifiedResult({
@@ -63,7 +48,7 @@ beforeEach(async () => {
   const interpretModule = await import(
     "src/lib/collection-command-interpret.server"
   );
-  mockInterpret = jest.mocked(interpretModule.interpretCollectionCommandPrompt);
+  mockInterpret = jest.mocked(interpretModule.interpretCollectionCommand);
 });
 
 describe("POST /api/collection/interpret-prompt", () => {
@@ -82,10 +67,13 @@ describe("POST /api/collection/interpret-prompt", () => {
     expect(response.status).toBe(401);
   });
 
-  it("returns intent when interpret succeeds", async () => {
+  it("returns filter intent when interpret succeeds", async () => {
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
     mockInterpret.mockResolvedValue({
-      intent: mockInterpretIntent,
+      mode: "filter",
+      intent: collectionCommandIntentFactory.withStyles(["Techno"], {
+        selectedFormats: ["Vinyl"],
+      }),
     });
 
     const response = await POST(
@@ -97,8 +85,31 @@ describe("POST /api/collection/interpret-prompt", () => {
 
     expect(response.status).toBe(200);
     const body = (await response.json()) as {
+      mode: string;
       intent: { selectedStyles: string[] };
     };
+    expect(body.mode).toBe("filter");
     expect(body.intent.selectedStyles).toContain("Techno");
+  });
+
+  it("returns set list when interpret succeeds in set mode", async () => {
+    const setList = collectionCommandSetListRecommendationFactory.build();
+    mockGetVerifiedUser.mockResolvedValue(verifiedUser);
+    mockInterpret.mockResolvedValue({ mode: "setList", setList });
+
+    const response = await POST(
+      new NextRequest("http://localhost/api/collection/interpret-prompt", {
+        method: "POST",
+        body: JSON.stringify({ prompt: "90 min DJ set for a basement bar" }),
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      mode: string;
+      setList: { setTitle: string };
+    };
+    expect(body.mode).toBe("setList");
+    expect(body.setList.setTitle).toBe(setList.setTitle);
   });
 });
