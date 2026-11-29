@@ -1,7 +1,21 @@
+import { COLLECTION_COMMAND_SET_LIST_CATALOG_TAG_MAX_CHARS } from "src/constants/collectionCommandSetList.constants";
 import type { CollectionCommandSetListCandidate } from "src/lib/validation/collectionCommandSetList.schemas";
 
-const joinTags = (tags: readonly string[]): string =>
-  tags.length > 0 ? tags.join(", ") : "—";
+const joinTagsForModel = (
+  tags: readonly string[],
+  maxChars = COLLECTION_COMMAND_SET_LIST_CATALOG_TAG_MAX_CHARS,
+): string => {
+  if (tags.length === 0) {
+    return "—";
+  }
+
+  const joined = tags.join(", ");
+  if (joined.length <= maxChars) {
+    return joined;
+  }
+
+  return `${joined.slice(0, maxChars - 1)}…`;
+};
 
 const simplifyFormatForModel = (format: string): string => {
   const bracketIndex = format.indexOf(" [");
@@ -42,8 +56,8 @@ export const formatSetListCatalogForModel = (
       row.releaseId,
       credit,
       year,
-      joinTags(row.genres),
-      joinTags(row.styles),
+      joinTagsForModel(row.genres),
+      joinTagsForModel(row.styles),
       joinFormatsForModel(row.formats),
       primaryLabelForModel(row.labels),
       rating,

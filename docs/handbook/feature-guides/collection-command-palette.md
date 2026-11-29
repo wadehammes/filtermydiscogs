@@ -72,6 +72,7 @@ Optional **retry** suffix appends when the first structured output fails pick-co
 | Role placement (open on 1, close only last, one peak, etc.) | Yes | No |
 | Copy tone (terse rationale, no marketing hedge words) | Yes | Accent block adds **rationale** constraints when accents exist |
 | **DJ / electronic only** | No — defer to Style rules | Yes when **`requireElectronic`** |
+| **Listening / non-DJ mood-first** | No | Yes when **`requireElectronic`** is false |
 | **Dominant vs accent** tags, ramp vs pivot next to accents | No | Yes when constraints extracted from brief |
 | **Pick min/max** | Yes (schema + count) | Pick count block repeats bounds for emphasis |
 
@@ -112,7 +113,7 @@ POST **`candidates`** carry full row shape from [`mapDiscogsReleaseToSetListCata
 | Field on wire | In `Collection:` line | Omitted or trimmed | Why |
 | ------------- | --------------------- | ------------------- | --- |
 | **`releaseId`**, artist, title, year | Yes | — | Identity + era |
-| genres, styles | Yes | — | Brief/tag matching |
+| genres, styles | Yes | Each column capped at **`COLLECTION_COMMAND_SET_LIST_CATALOG_TAG_MAX_CHARS`** (72) with ellipsis | Brief/tag matching without runaway tokens |
 | formats | Yes | First **two** formats; strip **` [descriptions]`** bracket detail | Format rarely drives DJ sets; saves tokens |
 | labels | Yes | **Primary label name** only (no catno) | Curation signal without catalog numbers |
 | **`rating`** | Yes | — | Weak signal but cheap |
@@ -133,7 +134,9 @@ Order matters; all run without a second gateway call unless pick count fails.
 
 ### Token budget (rough)
 
-Largest cost is **`Collection:`** — up to **300** lines. Column trimming targets **~30–40%** fewer characters per row vs full format/label/date. Further levers if cost spikes: lower **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX`** (quality risk), per-row caps on genre/style string length, or ops-side gateway budget / model env ([platform.md](../platform.md)).
+Largest cost is **`Collection:`** — up to **300** lines. Column trimming (format/label/date omission + genre/style char cap) reduces per-row size. Further levers if cost spikes: lower **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX`** (quality risk), tighter **`COLLECTION_COMMAND_SET_LIST_CATALOG_TAG_MAX_CHARS`**, or ops-side gateway budget / model env ([platform.md](../platform.md)).
+
+**Local debug:** set **`COLLECTION_COMMAND_SET_LIST_DEBUG=1`** or run **`next dev`** — [`logCollectionCommandSetListGatewayContext`](../../src/lib/logCollectionCommandSetListGatewayContext.server.ts) logs catalog row/char counts and **`styleRuleCharCount`** (JSON line, no secrets).
 
 ### Tests and regression surfaces
 
@@ -142,10 +145,11 @@ Largest cost is **`Collection:`** — up to **300** lines. Column trimming targe
 | Catalog formatting | [`formatSetListCatalogForModel.spec.ts`](../../src/utils/formatSetListCatalogForModel.spec.ts) |
 | Style constraints / prompt fragments | [`collectionCommandSetListRecommendation.spec.ts`](../../src/utils/collectionCommandSetListRecommendation.spec.ts) |
 | Filter prompt rules (no gateway) | [`collectionCommandPromptScenarioMatrix.ts`](../../src/utils/collectionCommandPromptScenarioMatrix.ts) + [collection-command-prompt-scenarios.md](collection-command-prompt-scenarios.md) |
+| Set-list parse + Style rules (no gateway) | [`collectionCommandSetListPromptScenarioMatrix.ts`](../../src/utils/collectionCommandSetListPromptScenarioMatrix.ts) + [collection-command-set-list-prompt-scenarios.md](collection-command-set-list-prompt-scenarios.md) |
 | Set-list model id resolution | [`collection-command-model-id.server.spec.ts`](../../src/lib/collection-command-model-id.server.spec.ts) |
 | Interpret route | [`interpret-prompt/route.spec.ts`](../../src/app/api/collection/interpret-prompt/route.spec.ts) |
 
-**Gap (accepted for v1):** No offline scenario matrix for set-list briefs (unlike filter). Pick reports + Sentry triage drive prompt tweaks; add matrix-style tests when assertions can be deterministic without flaking on model prose.
+**Filter system prompt (token trim):** Year bound details lean on **`applyCollectionCommandPromptRules`**; the filter system prompt keeps schema hints + **`referenceDate`** and defers relative year rewrites to post-parse rules ([collection-command-prompt-scenarios.md](collection-command-prompt-scenarios.md)).
 
 ### Changing prompts (checklist for agents)
 
