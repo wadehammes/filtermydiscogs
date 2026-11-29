@@ -8,6 +8,7 @@ import {
 } from "src/constants/about.constants";
 import {
   COLLECTION_COMMAND_FEEDBACK_SENTRY_DELIVERY_FAILED_MESSAGE,
+  COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE,
   DEFAULT_COLLECTION_COMMAND_SHORTCUT,
 } from "src/constants/collectionCommand.constants";
 import {
@@ -254,6 +255,11 @@ export const getUserFacingCopyEntries = (
       text: COLLECTION_COMMAND_FEEDBACK_SENTRY_DELIVERY_FAILED_MESSAGE(
         "example-id",
       ),
+      source: "collectionCommand.constants.ts",
+    },
+    {
+      id: "collectionCommand.setListPickReportTrainingNote",
+      text: COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE,
       source: "collectionCommand.constants.ts",
     },
     {

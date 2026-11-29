@@ -4,6 +4,7 @@ import {
   CollectionCommandSetListPickReportDialogPageObject,
   mockSubmitCollectionCommandSetListPickReport,
 } from "src/components/CollectionCommandSetListPickReportDialog/CollectionCommandSetListPickReportDialog.po";
+import { COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE } from "src/constants/collectionCommand.constants";
 import { screen, waitFor } from "test-utils";
 
 let po: CollectionCommandSetListPickReportDialogPageObject;
@@ -20,6 +21,10 @@ describe("CollectionCommandSetListPickReportDialog", () => {
     const onClose = jest.fn();
 
     po.renderCollectionCommandSetListPickReportDialog({ onClose });
+
+    expect(
+      screen.getByText(COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE),
+    ).toBeInTheDocument();
 
     await user.click(
       screen.getByRole("radio", { name: "Wrong role for this slot" }),

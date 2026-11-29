@@ -21,7 +21,7 @@ export const LOGIN_FEATURES: LoginFeature[] = [
     eyebrow: "Ask",
     title: "Collection Ask",
     description:
-      "Describe what you are trying to discover in your collection with natural language prompts, then apply filters, save a view, or start a crate.",
+      "Describe what you want in natural language: filters, a saved view, a crate, or a DJ-style set list from your collection.",
     imageBase: "ask",
     imageAlt: "Collection Ask with a natural language prompt",
   },

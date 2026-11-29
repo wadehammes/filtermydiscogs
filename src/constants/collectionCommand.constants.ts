@@ -14,6 +14,9 @@ export const COLLECTION_COMMAND_REPORT_ISSUE_LABEL = "Report command issue";
 
 export const COLLECTION_COMMAND_REPORT_PICK_LABEL = "Report pick";
 
+export const COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE =
+  "Saved with your prompt, this set, and the model's rationale. I use reports to tune Ask for briefs like yours.";
+
 export const COLLECTION_COMMAND_FEEDBACK_SENTRY_DELIVERY_FAILED_MESSAGE = (
   feedbackId: string,
 ): string =>
@@ -24,10 +27,10 @@ export const COLLECTION_COMMAND_CHIP_LABEL = "Ask";
 export const COLLECTION_COMMAND_BETA_CHIP_LABEL = "Beta";
 
 export const COLLECTION_COMMAND_BETA_CHIP_TOOLTIP =
-  "Collection Ask is in beta. We're still training the model to get smarter about your collection. If a result looks off, use Report command issue in the footer.";
+  "Collection Ask is in beta. Reports train Ask on your collection. Wrong filters: Report command issue in the footer. Wrong set-list pick: Report pick on that row.";
 
 export const COLLECTION_COMMAND_BETA_CHIP_ARIA_LABEL =
-  "Beta. Collection Ask is still improving. Report inaccuracies with Report command issue.";
+  "Beta. Collection Ask is still improving. Report command issue or Report pick on a set-list row.";
 
 export const COLLECTION_COMMAND_CLEAR_RECENT_LABEL = "Clear recent";
 

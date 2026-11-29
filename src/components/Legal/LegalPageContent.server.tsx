@@ -182,12 +182,16 @@ export const LegalPageContent = () => {
               from your session along with any screenshot you attach.
             </li>
             <li>
-              <strong>Collection command:</strong> When you use the command
-              palette on Collection, the text you submit is sent through my
-              server to an AI provider (Vercel AI Gateway) to suggest filter and
-              sort settings. I do not store that prompt text in Postgres. A
-              short list of recent prompts may be kept in localStorage on this
-              device until you delete your account or clear stored data.
+              <strong>Collection Ask:</strong> On Collection, prompts you run
+              are sent through my server to an AI provider (Vercel AI Gateway)
+              to suggest filters, saved views, crates, or set lists. I do not
+              store those prompts in Postgres for normal use. A short list of
+              recent prompts may be kept in localStorage on this device until
+              you delete your account or clear stored data. If you use Report
+              command issue or Report pick on a set list, I store the prompt,
+              the model output snapshot, your category, and any note in Postgres
+              (removed when you delete your account) and may send a summary to
+              Sentry so I can fix bugs and improve Ask.
             </li>
           </ul>
           <h3>What I Do With It</h3>

@@ -4,6 +4,13 @@
   gap: var(--space-4);
 }
 
+.trainingNote {
+  color: var(--muted-foreground);
+  font-size: var(--text-meta-sm);
+  line-height: 1.4;
+  margin: 0;
+}
+
 .pickReportHeader {
   gap: var(--space-4);
 }
