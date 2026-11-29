@@ -26,7 +26,10 @@ import { useUserContactQuery } from "src/hooks/queries/useUserContactQuery";
 import { captureSentryFeedbackScreenshot } from "src/lib/sentry/captureSentryFeedbackScreenshot.client";
 import { isSentryFeedbackScreenshotSupported } from "src/lib/sentry/isSentryFeedbackScreenshotSupported.client";
 import { readSentryFeedbackScreenshotFile } from "src/lib/sentry/readSentryFeedbackScreenshotFile.client";
+import { submitCollectionCommandUserReport } from "src/lib/sentry/submitCollectionCommandUserReport.client";
 import { submitSentryUserFeedback } from "src/lib/sentry/submitSentryUserFeedback.client";
+import type { CollectionCommandUserReportCategory } from "src/lib/validation/collectionCommandUserReport.schemas";
+import type { CollectionCommandFeedbackBody } from "src/lib/validation/collectionCommandFeedback.schemas";
 import {
   COLLECTION_COMMAND_USER_REPORT_DETAILS_MAX_LENGTH,
   type CollectionCommandSentryFeedbackFormInput,
@@ -40,14 +43,8 @@ import {
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
-import {
-  buildCollectionCommandSentryFeedbackMessage,
-  type CollectionCommandSentryFeedbackContext,
-} from "src/utils/buildCollectionCommandSentryFeedbackMessage";
-import {
-  COLLECTION_COMMAND_USER_REPORT_CATEGORY_LABELS,
-  COLLECTION_COMMAND_USER_REPORT_CATEGORY_OPTIONS,
-} from "src/utils/collectionCommandUserReportLabels";
+import type { CollectionCommandSentryFeedbackContext } from "src/utils/buildCollectionCommandSentryFeedbackMessage";
+import { COLLECTION_COMMAND_USER_REPORT_CATEGORY_OPTIONS } from "src/utils/collectionCommandUserReportLabels";
 import { definedProps } from "src/utils/definedProps";
 import {
   registerSentryUserFeedbackDialogOpen,
@@ -154,6 +151,7 @@ export type SentryUserFeedbackDialogProps = {
   defaultEmail?: string;
   defaultMessage?: string;
   collectionCommandContext?: CollectionCommandSentryFeedbackContext;
+  collectionCommandDefaultCategory?: CollectionCommandUserReportCategory;
   feedbackSourceTag?: string;
   onClose: () => void;
   onSubmitFeedback?: (
@@ -170,6 +168,7 @@ export const SentryUserFeedbackDialog = ({
   defaultEmail = "",
   defaultMessage = "",
   collectionCommandContext,
+  collectionCommandDefaultCategory,
   feedbackSourceTag,
   onClose,
   onSubmitFeedback,
@@ -283,7 +282,7 @@ export const SentryUserFeedbackDialog = ({
         email: defaultEmail,
       });
       resetCollectionCommand({
-        category: undefined,
+        category: collectionCommandDefaultCategory,
         details: "",
         name: defaultName,
         email: defaultEmail,
@@ -294,6 +293,7 @@ export const SentryUserFeedbackDialog = ({
     clearScreenshot,
     defaultMessage,
     defaultEmail,
+    collectionCommandDefaultCategory,
     defaultName,
     open,
     reset,
@@ -382,23 +382,30 @@ export const SentryUserFeedbackDialog = ({
 
               try {
                 const parsed = parseCollectionCommandSentryFeedbackForm(values);
-                const message = buildCollectionCommandSentryFeedbackMessage({
-                  context: collectionCommandContext,
-                  categoryLabel:
-                    COLLECTION_COMMAND_USER_REPORT_CATEGORY_LABELS[
-                      parsed.category
-                    ],
-                  ...definedProps({ details: parsed.details }),
-                });
 
-                const delivered = await submitFeedback(
-                  {
-                    message,
-                    name: parsed.name,
-                    email: parsed.email,
-                  },
-                  screenshotAttachment,
-                );
+                const feedbackBody: CollectionCommandFeedbackBody = {
+                  category: parsed.category,
+                  prompt: collectionCommandContext.prompt.trim(),
+                  mode: collectionCommandContext.feedbackMode,
+                  outputSnapshot: collectionCommandContext.outputSnapshot,
+                  ...definedProps({
+                    details: parsed.details,
+                    interpretError: collectionCommandContext.interpretError,
+                    reportedPick: collectionCommandContext.reportedPick,
+                  }),
+                };
+
+                const delivered = await submitCollectionCommandUserReport({
+                  category: parsed.category,
+                  ...definedProps({ details: parsed.details }),
+                  name: parsed.name,
+                  email: parsed.email,
+                  context: collectionCommandContext,
+                  feedbackBody,
+                  ...definedProps({
+                    screenshot: screenshotAttachment,
+                  }),
+                });
 
                 if (delivered) {
                   onClose();
@@ -447,6 +454,20 @@ export const SentryUserFeedbackDialog = ({
                 Matches: {collectionCommandContext.preview.matchCount}
                 {collectionCommandContext.preview.facts.length > 0
                   ? ` · ${collectionCommandContext.preview.facts.map((fact) => `${fact.label}: ${fact.value}`).join(" · ")}`
+                  : ""}
+              </p>
+            ) : null}
+            {collectionCommandContext.setListPreview ? (
+              <p className={styles.commandMeta} role="status">
+                Set: {collectionCommandContext.setListPreview.setTitle} (
+                {collectionCommandContext.setListPreview.pickCount} picks)
+              </p>
+            ) : null}
+            {collectionCommandContext.reportedPick ? (
+              <p className={styles.commandMeta} role="status">
+                Reported pick: #{collectionCommandContext.reportedPick.position}{" "}
+                {collectionCommandContext.reportedPick.title
+                  ? `· ${collectionCommandContext.reportedPick.title}`
                   : ""}
               </p>
             ) : null}
@@ -630,6 +651,8 @@ export const SentryUserFeedbackDialogHost = () => {
       }}
       {...definedProps({
         collectionCommandContext: dialogRequest.collectionCommandContext,
+        collectionCommandDefaultCategory:
+          dialogRequest.collectionCommandDefaultCategory,
         defaultMessage: dialogRequest.defaultMessage,
         feedbackSourceTag: dialogRequest.feedbackSourceTag,
       })}

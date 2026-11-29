@@ -30,7 +30,9 @@ import { QuestionThinIcon } from "src/styles/icons/QuestionThinIcon.component";
 import { ReturnThinIcon } from "src/styles/icons/ReturnThinIcon.component";
 import { SparklesThinIcon } from "src/styles/icons/SparklesThinIcon.component";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
+import { buildCollectionCommandFeedbackContext } from "src/utils/buildCollectionCommandFeedbackContext";
 import { resolveCollectionCommandCrateFromPreviewLoadingText } from "src/utils/collectionCommandCrateFromPreviewProgress";
+import type { CollectionCommandSetListPreviewRow } from "src/utils/collectionCommandSetListReleases";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CollectionCommandPalette.module.css";
 
@@ -55,6 +57,7 @@ export const CollectionCommandPalette = () => {
     isCreatingCrateFromPreview,
     crateFromPreviewProgress,
     preferCreateCrateAction,
+    previewSetList,
     previewSetListDisplay,
     createSetCrateFromPreview,
     canCreateSetCrateFromPreview,
@@ -98,6 +101,7 @@ export const CollectionCommandPalette = () => {
         isCreatingCrateFromPreview={isCreatingCrateFromPreview}
         crateFromPreviewProgress={crateFromPreviewProgress}
         preferCreateCrateAction={preferCreateCrateAction}
+        previewSetList={previewSetList}
         previewSetListDisplay={previewSetListDisplay}
         createSetCrateFromPreview={createSetCrateFromPreview}
         canCreateSetCrateFromPreview={canCreateSetCrateFromPreview}
@@ -139,6 +143,9 @@ type CollectionCommandPanelProps = {
     typeof useCollectionCommandPalette
   >["crateFromPreviewProgress"];
   preferCreateCrateAction: boolean;
+  previewSetList: ReturnType<
+    typeof useCollectionCommandPalette
+  >["previewSetList"];
   previewSetListDisplay: ReturnType<
     typeof useCollectionCommandPalette
   >["previewSetListDisplay"];
@@ -169,6 +176,7 @@ const CollectionCommandPanel = ({
   isCreatingCrateFromPreview,
   crateFromPreviewProgress,
   preferCreateCrateAction,
+  previewSetList,
   previewSetListDisplay,
   createSetCrateFromPreview,
   canCreateSetCrateFromPreview,
@@ -220,30 +228,42 @@ const CollectionCommandPanel = ({
         : "Interpret failed"
       : undefined;
 
+  const openCommandFeedback = useCallback(
+    (reportedPickRow?: CollectionCommandSetListPreviewRow) => {
+      closePalette();
+      openCollectionCommandSentryFeedback(
+        buildCollectionCommandFeedbackContext({
+          prompt: query,
+          ...definedProps({
+            interpretError: interpretErrorMessage,
+          }),
+          preview,
+          previewSetList,
+          previewIntent,
+          ...definedProps({ reportedPickRow }),
+        }),
+      );
+    },
+    [
+      closePalette,
+      interpretErrorMessage,
+      preview,
+      previewIntent,
+      previewSetList,
+      query,
+    ],
+  );
+
   const handleReportCommandIssue = useCallback(() => {
-    closePalette();
-    openCollectionCommandSentryFeedback({
-      prompt: query,
-      ...definedProps({
-        interpretError: interpretErrorMessage,
-        preview: preview
-          ? { matchCount: preview.matchCount, facts: preview.facts }
-          : undefined,
-        setListPreview: previewSetListDisplay
-          ? {
-              pickCount: previewSetListDisplay.pickCount,
-              setTitle: previewSetListDisplay.setTitle,
-            }
-          : undefined,
-      }),
-    });
-  }, [
-    closePalette,
-    interpretErrorMessage,
-    preview,
-    previewSetListDisplay,
-    query,
-  ]);
+    openCommandFeedback();
+  }, [openCommandFeedback]);
+
+  const handleReportSetListPick = useCallback(
+    (row: CollectionCommandSetListPreviewRow) => {
+      openCommandFeedback(row);
+    },
+    [openCommandFeedback],
+  );
 
   const primaryPreviewCommandValue = preferSetListPreviewAction
     ? "create-set-crate"
@@ -678,6 +698,7 @@ const CollectionCommandPanel = ({
               arcSummary={previewSetListDisplay.arcSummary}
               rows={previewSetListDisplay.rows}
               confidenceNotes={previewSetListDisplay.confidenceNotes}
+              onReportPick={handleReportSetListPick}
             />
           ) : null}
 

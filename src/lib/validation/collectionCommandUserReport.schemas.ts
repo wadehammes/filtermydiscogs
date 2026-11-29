@@ -5,6 +5,7 @@ import { z } from "zod";
 export const COLLECTION_COMMAND_USER_REPORT_CATEGORY_VALUES = [
   "interpret_failed",
   "preview_wrong",
+  "set_list_pick_wrong",
   "action_failed",
   "other",
 ] as const;

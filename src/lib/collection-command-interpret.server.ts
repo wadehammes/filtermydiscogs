@@ -1,10 +1,7 @@
 import { gateway } from "@ai-sdk/gateway";
 import { generateText, Output } from "ai";
-import {
-  COLLECTION_COMMAND_AI_MODEL_ENV,
-  COLLECTION_COMMAND_GATEWAY_KEY_ENV,
-  DEFAULT_COLLECTION_COMMAND_AI_MODEL,
-} from "src/constants/collectionCommand.constants";
+import { COLLECTION_COMMAND_GATEWAY_KEY_ENV } from "src/constants/collectionCommand.constants";
+import { resolveCollectionCommandModelId } from "src/lib/collection-command-model-id.server";
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
 import { resolveCollectionCommandInterpretMode } from "src/lib/collection-command-mode.server";
 import { recommendCollectionCommandSetList } from "src/lib/collection-command-set-list.server";
@@ -42,15 +39,6 @@ export type InterpretCollectionCommandResult =
         | "interpret_failed"
         | "set_list_requires_catalog";
     };
-
-const resolveCollectionCommandModelId = (): string | null => {
-  const configured = process.env[COLLECTION_COMMAND_AI_MODEL_ENV]?.trim();
-  if (configured) {
-    return configured;
-  }
-
-  return DEFAULT_COLLECTION_COMMAND_AI_MODEL;
-};
 
 const hasGatewayCredentials = (): boolean =>
   Boolean(process.env[COLLECTION_COMMAND_GATEWAY_KEY_ENV]?.trim()) ||

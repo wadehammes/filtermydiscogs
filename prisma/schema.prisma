@@ -32,12 +32,36 @@ model User {
   created_at              DateTime @default(now())
   updated_at              DateTime @updatedAt
 
-  crates      Crate[]
-  user_tracks UserTrack[]
-  playlists   Playlist[]
+  crates                      Crate[]
+  user_tracks                 UserTrack[]
+  playlists                   Playlist[]
+  collection_command_feedback CollectionCommandFeedback[]
 
   @@index([email_verification_token_hash])
   @@map("users")
+}
+
+model CollectionCommandFeedback {
+  id                      String   @id @default(uuid())
+  user_id                 Int
+  mode                    String
+  category                String
+  prompt                  String
+  model_id                String
+  output_snapshot_version Int      @default(1)
+  /// [CollectionCommandFeedbackOutputSnapshot]
+  output_snapshot         Json
+  release_id              Int?
+  pick_position           Int?
+  pick_role               String?
+  pick_rationale          String?
+  details                 String?
+  created_at              DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [discogs_user_id], onDelete: Cascade)
+
+  @@index([user_id, created_at])
+  @@map("collection_command_feedback")
 }
 
 model Playlist {

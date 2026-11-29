@@ -38,12 +38,16 @@ describe("openCollectionCommandSentryFeedback", () => {
 
     openCollectionCommandSentryFeedback({
       prompt: "techno this year",
+      feedbackMode: "filter",
+      outputSnapshot: { version: 1, matchCount: 5, facts: preview.facts },
       preview,
     });
 
     expect(mockOpenSentryUserFeedbackDialog).toHaveBeenCalledWith({
       collectionCommandContext: {
         prompt: "techno this year",
+        feedbackMode: "filter",
+        outputSnapshot: { version: 1, matchCount: 5, facts: preview.facts },
         preview,
       },
       feedbackSourceTag: "collection_command",

@@ -5,15 +5,21 @@ import {
   COLLECTION_COMMAND_BETA_CHIP_ARIA_LABEL,
   COLLECTION_COMMAND_BETA_CHIP_LABEL,
   COLLECTION_COMMAND_PROMPT_MAX_LENGTH,
+  COLLECTION_COMMAND_REPORT_PICK_LABEL,
 } from "src/constants/collectionCommand.constants";
 import { COLLECTION_COMMAND_CREATE_SET_CRATE_LABEL } from "src/constants/collectionCommandSetList.constants";
+import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
+import { releaseFactory } from "src/tests/factories/Release.factory";
 import { useCollectionCommandPaletteReturnFactory } from "src/tests/factories/UseCollectionCommandPaletteReturn.factory";
+import { buildCollectionCommandSetListPreviewRows } from "src/utils/collectionCommandSetListReleases";
 import { screen } from "test-utils";
 
 let po: CollectionCommandPalettePageObject;
 
 describe("CollectionCommandPalette", () => {
   beforeEach(() => {
+    jest.clearAllMocks();
+    HTMLElement.prototype.scrollTo = jest.fn();
     po = new CollectionCommandPalettePageObject().withHookReturn(
       useCollectionCommandPaletteReturnFactory.open(),
     );
@@ -184,6 +190,42 @@ describe("CollectionCommandPalette", () => {
     );
 
     expect(closePalette).toHaveBeenCalledTimes(1);
+  });
+
+  it("when set-list preview is open, renders report pick on each row", () => {
+    const release = releaseFactory.build({
+      id: 42,
+      basic_information: {
+        id: 42,
+        title: "Peak Hour",
+      },
+    });
+    const setList = collectionCommandSetListRecommendationFactory.forReleaseIds(
+      [42],
+    );
+    const rows = buildCollectionCommandSetListPreviewRows({
+      setList,
+      releases: [release],
+    });
+
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.open({
+        previewSetListDisplay: {
+          setTitle: setList.setTitle,
+          arcSummary: setList.arcSummary,
+          pickCount: setList.picks.length,
+          rows,
+          confidenceNotes: setList.confidenceNotes ?? "",
+        },
+        preferSetListPreviewAction: true,
+      }),
+    ).renderCollectionCommandPalette();
+
+    expect(
+      screen.getByRole("button", {
+        name: COLLECTION_COMMAND_REPORT_PICK_LABEL,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("when set crate generation is in progress, shows spinner copy and add progress", () => {

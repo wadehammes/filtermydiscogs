@@ -2,6 +2,7 @@ import classNames from "classnames";
 import { CollectionCommandSetListPreviewCover } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewCover.component";
 import { CollectionCommandSetListRolePill } from "src/components/CollectionCommandPalette/CollectionCommandSetListRolePill.component";
 import crateItemStyles from "src/components/CrateDrawerReleaseItem/CrateDrawerReleaseItem.module.css";
+import { COLLECTION_COMMAND_REPORT_PICK_LABEL } from "src/constants/collectionCommand.constants";
 import type { CollectionCommandSetListPreviewRow } from "src/utils/collectionCommandSetListReleases";
 import styles from "./CollectionCommandPalette.module.css";
 
@@ -11,6 +12,7 @@ type CollectionCommandSetListPreviewBlockProps = {
   arcSummary: string;
   rows: readonly CollectionCommandSetListPreviewRow[];
   confidenceNotes?: string | undefined;
+  onReportPick: (row: CollectionCommandSetListPreviewRow) => void;
 };
 
 export const CollectionCommandSetListPreviewBlock = ({
@@ -19,6 +21,7 @@ export const CollectionCommandSetListPreviewBlock = ({
   arcSummary,
   rows,
   confidenceNotes,
+  onReportPick,
 }: CollectionCommandSetListPreviewBlockProps) => (
   <div
     className={classNames(styles.previewSection, styles.setListPreviewSection)}
@@ -77,6 +80,15 @@ export const CollectionCommandSetListPreviewBlock = ({
               >
                 {row.rationale}
               </span>
+              <button
+                type="button"
+                className={styles.setListPreviewReportPick}
+                onClick={() => {
+                  onReportPick(row);
+                }}
+              >
+                {COLLECTION_COMMAND_REPORT_PICK_LABEL}
+              </button>
             </span>
           </span>
         </li>

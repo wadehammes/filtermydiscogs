@@ -7,6 +7,7 @@ export const COLLECTION_COMMAND_USER_REPORT_CATEGORY_LABELS: Record<
 > = {
   interpret_failed: "Interpret failed or gave wrong filters",
   preview_wrong: "Preview count or facts look wrong",
+  set_list_pick_wrong: "A pick, role, or placement in the set looks wrong",
   action_failed: "Apply, save view, or create crate failed",
   other: "Something else",
 };

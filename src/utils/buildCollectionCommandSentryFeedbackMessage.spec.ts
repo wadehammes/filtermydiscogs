@@ -6,7 +6,11 @@ describe("buildCollectionCommandSentryFeedbackMessage", () => {
   it("includes the trimmed prompt and selected issue when no details are provided", () => {
     expect(
       buildCollectionCommandSentryFeedbackMessage({
-        context: { prompt: "  jazz on vinyl  " },
+        context: {
+          prompt: "  jazz on vinyl  ",
+          feedbackMode: "filter",
+          outputSnapshot: { version: 1, matchCount: 0, facts: [] },
+        },
         categoryLabel: "Something else",
       }),
     ).toBe(
@@ -25,6 +29,8 @@ describe("buildCollectionCommandSentryFeedbackMessage", () => {
       buildCollectionCommandSentryFeedbackMessage({
         context: {
           prompt: "deep house",
+          feedbackMode: "filter",
+          outputSnapshot: { version: 1, matchCount: 3, facts: [] },
           interpretError: "Gateway timeout",
           preview: {
             matchCount: 3,
@@ -66,6 +72,8 @@ describe("buildCollectionCommandSentryFeedbackMessage", () => {
       buildCollectionCommandSentryFeedbackMessage({
         context: {
           prompt: "90 min DJ set for a basement bar",
+          feedbackMode: "setList",
+          outputSnapshot: { version: 1, setList },
           setListPreview: {
             pickCount: setList.picks.length,
             setTitle: setList.setTitle,

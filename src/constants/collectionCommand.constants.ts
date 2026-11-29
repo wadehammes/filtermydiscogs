@@ -12,6 +12,8 @@ export const DEFAULT_COLLECTION_COMMAND_AI_MODEL = "openai/gpt-4o-mini";
 
 export const COLLECTION_COMMAND_REPORT_ISSUE_LABEL = "Report command issue";
 
+export const COLLECTION_COMMAND_REPORT_PICK_LABEL = "Report pick";
+
 export const COLLECTION_COMMAND_CHIP_LABEL = "Ask";
 
 export const COLLECTION_COMMAND_BETA_CHIP_LABEL = "Beta";

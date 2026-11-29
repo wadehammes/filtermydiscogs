@@ -402,6 +402,29 @@
   white-space: normal;
 }
 
+.setListPreviewReportPick {
+  background: transparent;
+  border: none;
+  color: var(--link);
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: var(--font-family-meta);
+  font-size: var(--text-meta-xs);
+  line-height: 1.3;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+
+  &:hover {
+    color: var(--link-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
 .setListRoleOpener {
   background: color-mix(in srgb, var(--link) 14%, var(--background));
   border-color: color-mix(in srgb, var(--link) 55%, var(--border));
