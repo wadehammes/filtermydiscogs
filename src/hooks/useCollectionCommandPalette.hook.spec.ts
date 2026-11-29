@@ -222,6 +222,32 @@ describe("useCollectionCommandPalette", () => {
     expect(filters.selectedStyles).toEqual(["Deep House"]);
   });
 
+  it("when runInterpret is a filter heuristic prompt, calls interpret with prompt only", async () => {
+    const intent = collectionCommandIntentFactory.withStyles(["Techno"]);
+    mockApiResponse(
+      true,
+      mockApi.interpretCollectionCommand,
+      { mode: "filter", intent },
+      new Error("interpret failed"),
+    );
+
+    const { result } = renderPaletteHook();
+
+    act(() => {
+      result.current.setQuery("Show me techno from 2018");
+    });
+
+    act(() => {
+      result.current.runInterpret();
+    });
+
+    await waitFor(() => {
+      expect(mockApi.interpretCollectionCommand).toHaveBeenCalledWith({
+        prompt: "Show me techno from 2018",
+      });
+    });
+  });
+
   it("when runInterpret succeeds, calls the interpret API with a trimmed prompt", async () => {
     const intent = collectionCommandIntentFactory.withStyles(["Techno"]);
     mockApiResponse(
