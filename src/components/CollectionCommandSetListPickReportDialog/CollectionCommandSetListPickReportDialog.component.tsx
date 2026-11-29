@@ -11,7 +11,10 @@ import { CollectionCommandSetListPreviewPickRow } from "src/components/Collectio
 import { FormDialog } from "src/components/FormDialog/FormDialog.component";
 import formDialogPanelStyles from "src/components/FormDialog/FormDialog.module.css";
 import { FormDialogRadioCategoryFieldset } from "src/components/FormDialog/FormDialogRadioCategoryFieldset.component";
-import { COLLECTION_COMMAND_REPORT_PICK_LABEL } from "src/constants/collectionCommand.constants";
+import {
+  COLLECTION_COMMAND_REPORT_PICK_LABEL,
+  COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE,
+} from "src/constants/collectionCommand.constants";
 import { useFeedbackDialogContactDefaults } from "src/hooks/useFeedbackDialogContactDefaults.hook";
 import { submitCollectionCommandSetListPickReport } from "src/lib/sentry/submitCollectionCommandSetListPickReport.client";
 import {
@@ -164,6 +167,9 @@ export const CollectionCommandSetListPickReportPanelOverlay = ({
                 }
               })}
             >
+              <p className={styles.trainingNote}>
+                {COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE}
+              </p>
               <FormDialogRadioCategoryFieldset
                 categoryGroupId={categoryGroupId}
                 errorClassName={styles.fieldError}

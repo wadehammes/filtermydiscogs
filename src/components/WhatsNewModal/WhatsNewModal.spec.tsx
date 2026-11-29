@@ -30,11 +30,11 @@ describe("WhatsNewModal", () => {
     expect(latestReleaseSection).not.toBeNull();
     expect(
       within(latestReleaseSection as HTMLElement).getByText(
-        whatsNewModalTestCopy.latestFixedBulletText,
+        whatsNewModalTestCopy.latestHighlightText,
       ),
     ).toBeInTheDocument();
     expect(
-      within(latestReleaseSection as HTMLElement).getByText("Fixed"),
+      within(latestReleaseSection as HTMLElement).getByText("New"),
     ).toBeInTheDocument();
 
     expect(

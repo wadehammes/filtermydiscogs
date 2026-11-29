@@ -45,6 +45,16 @@ export const resolveWhatsNewBulletText = (
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "v2026.11.29",
+    highlights: [
+      {
+        id: "collection-command-pick-report",
+        badge: "new",
+        text: "Ask set lists: Report pick on each row when role, fit, or brief is wrong. Reports train Ask on your collection. Notes optional.",
+      },
+    ],
+  },
+  {
     version: "v2026.11.28",
     highlights: [
       {

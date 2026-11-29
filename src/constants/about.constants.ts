@@ -30,6 +30,6 @@ export const ABOUT_DATA_DELETION_ITEMS = [
   "All auth tokens and session cookies",
   "Every crate, playlist, and their release or track membership (permanent Postgres delete)",
   "In-app playback stats (per-track play and listen counts on our server)",
-  "Saved account preferences, saved views, filter memory, playback settings, and email contact (including marketing opt-in, any unconfirmed address, and in-progress email verification)",
+  "Saved account preferences, saved views, filter memory, playback settings, Collection Ask reports you submit, and email contact (including marketing opt-in, any unconfirmed address, and in-progress email verification)",
   "Local preferences, recent Collection Ask prompts, playback queue, and IndexedDB collection cache",
 ] as const;

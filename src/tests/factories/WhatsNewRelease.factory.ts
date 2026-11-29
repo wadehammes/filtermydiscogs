@@ -73,11 +73,12 @@ export const whatsNewBulletFactory = new WhatsNewBulletFactory();
 export const whatsNewReleaseFactory = new WhatsNewReleaseFactory();
 
 export const whatsNewModalTestCopy = {
-  latestVersion: "v2026.11.28",
-  priorVersion: "v2026.11.27",
-  latestFixedBulletText:
+  latestVersion: "v2026.11.29",
+  priorVersion: "v2026.11.28",
+  latestHighlightText:
+    "Ask set lists: Report pick on each row when role, fit, or brief is wrong. Reports train Ask on your collection. Notes optional.",
+  priorHighlightText:
     "Mobile collection: the playback bar lives in the release scroll column (sticky at the bottom of that list) instead of a fixed overlay on the whole screen. Use the header control to hide it.",
-  priorHighlightText: "Prior release highlight for modal tests.",
 } as const;
 
 export const buildWhatsNewModalTestReleases =
@@ -86,9 +87,9 @@ export const buildWhatsNewModalTestReleases =
       version: whatsNewModalTestCopy.latestVersion,
       highlights: [
         whatsNewBulletFactory.build({
-          id: "mobile-dock-in-scroll",
-          badge: "fixed",
-          text: whatsNewModalTestCopy.latestFixedBulletText,
+          id: "collection-command-pick-report",
+          badge: "new",
+          text: whatsNewModalTestCopy.latestHighlightText,
         }),
       ],
     }),
