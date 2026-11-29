@@ -4,10 +4,22 @@
   gap: var(--space-4);
 }
 
+.pickReportHeader {
+  gap: var(--space-4);
+}
+
 .pickRow {
-  margin-inline: calc(-1 * var(--space-2));
-  padding-inline: 0;
-  width: calc(100% + 2 * var(--space-2));
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  line-height: 1.25;
+  padding-block-start: var(--space-1);
+  width: 100%;
+}
+
+.pickRowCover {
+  height: 4.5rem;
+  width: 4.5rem;
 }
 
 .pickRowMeta {

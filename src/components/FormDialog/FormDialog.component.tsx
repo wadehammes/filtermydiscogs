@@ -84,24 +84,26 @@ const FormDialogRoot = ({
     >
       <div className={classNames(styles.content, contentClassName)}>
         <header className={classNames(styles.header, headerClassName)}>
-          {headerAddon ? (
-            <div className={styles.titleRow}>
+          <div className={styles.titleBar}>
+            {headerAddon ? (
+              <div className={styles.titleRow}>
+                <Dialog.Title
+                  id={titleId}
+                  className={classNames(styles.title, titleClassName)}
+                >
+                  {title}
+                </Dialog.Title>
+                {headerAddon}
+              </div>
+            ) : (
               <Dialog.Title
                 id={titleId}
                 className={classNames(styles.title, titleClassName)}
               >
                 {title}
               </Dialog.Title>
-              {headerAddon}
-            </div>
-          ) : (
-            <Dialog.Title
-              id={titleId}
-              className={classNames(styles.title, titleClassName)}
-            >
-              {title}
-            </Dialog.Title>
-          )}
+            )}
+          </div>
           {description ? (
             <Dialog.Description
               id={descriptionId}

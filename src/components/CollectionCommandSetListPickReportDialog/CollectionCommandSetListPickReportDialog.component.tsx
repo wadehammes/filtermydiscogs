@@ -7,7 +7,6 @@ import { useCallback, useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { collectionCommandSetListPickReportRequestAtom } from "src/atoms/collectionCommandSetListPickReportUi.atoms";
 import Button from "src/components/Button/Button.component";
-import commandPaletteStyles from "src/components/CollectionCommandPalette/CollectionCommandPalette.module.css";
 import { CollectionCommandSetListPreviewPickRow } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewPickRow.component";
 import { FormDialog } from "src/components/FormDialog/FormDialog.component";
 import formDialogPanelStyles from "src/components/FormDialog/FormDialog.module.css";
@@ -116,20 +115,23 @@ export const CollectionCommandSetListPickReportPanelOverlay = ({
         role="dialog"
       >
         <div className={formDialogPanelStyles.content}>
-          <header className={formDialogPanelStyles.header}>
-            <h2 className={formDialogPanelStyles.title} id={titleId}>
-              {COLLECTION_COMMAND_REPORT_PICK_LABEL}
-            </h2>
-            <div
-              className={classNames(
-                styles.pickRow,
-                commandPaletteStyles.setListPreviewRow,
-              )}
-              id={descriptionId}
-            >
+          <header
+            className={classNames(
+              formDialogPanelStyles.header,
+              styles.pickReportHeader,
+            )}
+          >
+            <div className={formDialogPanelStyles.titleBar}>
+              <h2 className={formDialogPanelStyles.title} id={titleId}>
+                {COLLECTION_COMMAND_REPORT_PICK_LABEL}
+              </h2>
+            </div>
+            <div className={styles.pickRow} id={descriptionId}>
               <CollectionCommandSetListPreviewPickRow
+                coverClassName={styles.pickRowCover}
                 metaClassName={styles.pickRowMeta}
                 rationaleClassName={styles.pickRowRationale}
+                roleAboveTitles
                 row={request.row}
               />
             </div>
