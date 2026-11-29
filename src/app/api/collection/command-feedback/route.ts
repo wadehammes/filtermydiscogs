@@ -5,7 +5,10 @@ import {
 } from "src/lib/api-helpers";
 import { createCollectionCommandFeedback } from "src/lib/createCollectionCommandFeedback.server";
 import { privateRouteJson } from "src/lib/private-route-response";
-import { collectionCommandFeedbackBodySchema } from "src/lib/validation/collectionCommandFeedback.schemas";
+import {
+  collectionCommandFeedbackBodySchema,
+  parseCollectionCommandFeedbackOutputSnapshot,
+} from "src/lib/validation/collectionCommandFeedback.schemas";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
 
 export const POST = async (request: NextRequest) => {
@@ -27,9 +30,14 @@ export const POST = async (request: NextRequest) => {
       return privateRouteJson({ error: parsedBody.error }, { status: 400 });
     }
 
+    const outputSnapshot = parseCollectionCommandFeedbackOutputSnapshot(
+      parsedBody.data,
+    );
+
     const row = await createCollectionCommandFeedback({
       discogsUserId: verified.user.userId,
       body: parsedBody.data,
+      outputSnapshot,
     });
 
     return privateRouteJson({ id: row.id });

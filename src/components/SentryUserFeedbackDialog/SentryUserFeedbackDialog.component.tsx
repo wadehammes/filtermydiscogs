@@ -2,15 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Attachment } from "@sentry/core";
-import classNames from "classnames";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import Button from "src/components/Button/Button.component";
-import {
-  FormDialog,
-  formDialogStyles,
-} from "src/components/FormDialog/FormDialog.component";
+import { FormDialog } from "src/components/FormDialog/FormDialog.component";
+import { FormDialogRadioCategoryFieldset } from "src/components/FormDialog/FormDialogRadioCategoryFieldset.component";
 import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
 import {
   SENTRY_USER_FEEDBACK_ADD_SCREENSHOT_LABEL,
@@ -21,8 +18,7 @@ import {
   SENTRY_USER_FEEDBACK_UPLOAD_IMAGE_HINT,
   SENTRY_USER_FEEDBACK_UPLOAD_IMAGE_LABEL,
 } from "src/constants/sentryUserFeedbackForm.constants";
-import { useAuth } from "src/context/auth.context";
-import { useUserContactQuery } from "src/hooks/queries/useUserContactQuery";
+import { useFeedbackDialogContactDefaults } from "src/hooks/useFeedbackDialogContactDefaults.hook";
 import { captureSentryFeedbackScreenshot } from "src/lib/sentry/captureSentryFeedbackScreenshot.client";
 import { isSentryFeedbackScreenshotSupported } from "src/lib/sentry/isSentryFeedbackScreenshotSupported.client";
 import { readSentryFeedbackScreenshotFile } from "src/lib/sentry/readSentryFeedbackScreenshotFile.client";
@@ -44,6 +40,7 @@ import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
 import type { CollectionCommandSentryFeedbackContext } from "src/utils/buildCollectionCommandSentryFeedbackMessage";
+import { collectionCommandFeedbackSetListFromOutputSnapshot } from "src/utils/collectionCommandFeedbackSetListFromOutputSnapshot";
 import { COLLECTION_COMMAND_USER_REPORT_CATEGORY_OPTIONS } from "src/utils/collectionCommandUserReportLabels";
 import { definedProps } from "src/utils/definedProps";
 import {
@@ -176,6 +173,11 @@ export const SentryUserFeedbackDialog = ({
   screenshotCaptureSupported = isSentryFeedbackScreenshotSupported(),
 }: SentryUserFeedbackDialogProps) => {
   const isCollectionCommand = collectionCommandContext !== undefined;
+  const commandFeedbackSetList = collectionCommandContext
+    ? collectionCommandFeedbackSetListFromOutputSnapshot(
+        collectionCommandContext.outputSnapshot,
+      )
+    : null;
   const categoryGroupId = useId();
   const commandPromptId = useId();
   const messageFieldId = useId();
@@ -390,8 +392,6 @@ export const SentryUserFeedbackDialog = ({
                   outputSnapshot: collectionCommandContext.outputSnapshot,
                   ...definedProps({
                     details: parsed.details,
-                    interpretError: collectionCommandContext.interpretError,
-                    reportedPick: collectionCommandContext.reportedPick,
                   }),
                 };
 
@@ -457,61 +457,24 @@ export const SentryUserFeedbackDialog = ({
                   : ""}
               </p>
             ) : null}
-            {collectionCommandContext.setListPreview ? (
+            {commandFeedbackSetList ? (
               <p className={styles.commandMeta} role="status">
-                Set: {collectionCommandContext.setListPreview.setTitle} (
-                {collectionCommandContext.setListPreview.pickCount} picks)
+                Set: {commandFeedbackSetList.setTitle} (
+                {commandFeedbackSetList.picks.length} picks)
               </p>
             ) : null}
-            {collectionCommandContext.reportedPick ? (
-              <p className={styles.commandMeta} role="status">
-                Reported pick: #{collectionCommandContext.reportedPick.position}{" "}
-                {collectionCommandContext.reportedPick.title
-                  ? `· ${collectionCommandContext.reportedPick.title}`
-                  : ""}
-              </p>
-            ) : null}
-            <fieldset className={styles.categoryFieldset} id={categoryGroupId}>
-              <legend
-                className={classNames(
-                  formDialogStyles.label,
-                  styles.categoryLegend,
-                )}
-              >
-                What went wrong?
-              </legend>
-              <ul className={styles.categoryList}>
-                {COLLECTION_COMMAND_USER_REPORT_CATEGORY_OPTIONS.map(
-                  (option) => {
-                    const inputId = `${categoryGroupId}-${option.value}`;
-
-                    return (
-                      <li key={option.value}>
-                        <label
-                          className={formDialogStyles.checkboxLabel}
-                          htmlFor={inputId}
-                        >
-                          <input
-                            {...registerCollectionCommand("category")}
-                            className={formDialogStyles.checkbox}
-                            data-1p-ignore
-                            id={inputId}
-                            type="radio"
-                            value={option.value}
-                          />
-                          <span>{option.label}</span>
-                        </label>
-                      </li>
-                    );
-                  },
-                )}
-              </ul>
-              {collectionCommandFormState.errors.category?.message ? (
-                <p className={styles.fieldError} role="alert">
-                  {collectionCommandFormState.errors.category.message}
-                </p>
-              ) : null}
-            </fieldset>
+            <FormDialogRadioCategoryFieldset
+              categoryGroupId={categoryGroupId}
+              errorClassName={styles.fieldError}
+              errorMessage={collectionCommandFormState.errors.category?.message}
+              fieldName="category"
+              fieldsetClassName={styles.categoryFieldset}
+              legend="What went wrong?"
+              legendClassName={styles.categoryLegend}
+              listClassName={styles.categoryList}
+              options={COLLECTION_COMMAND_USER_REPORT_CATEGORY_OPTIONS}
+              register={registerCollectionCommand}
+            />
             <FormDialog.Field
               label="Details (optional)"
               htmlFor={detailsFieldId}
@@ -617,33 +580,27 @@ export const SentryUserFeedbackDialog = ({
 };
 
 export const SentryUserFeedbackDialogHost = () => {
-  const {
-    state: { username, userId },
-  } = useAuth();
-  const { data: userContact } = useUserContactQuery({
-    userId,
-    enabled: userId != null,
-  });
-  const accountEmail = userContact?.email?.trim() ?? "";
+  const { defaultEmail, defaultName } = useFeedbackDialogContactDefaults();
   const [open, setOpen] = useState(false);
-  const [defaultName, setDefaultName] = useState("");
-  const [defaultEmail, setDefaultEmail] = useState("");
+  const [snapshotContact, setSnapshotContact] = useState({
+    defaultEmail: "",
+    defaultName: "",
+  });
   const [dialogRequest, setDialogRequest] =
     useState<SentryUserFeedbackDialogOpenRequest>({});
 
   useEffect(() => {
     return registerSentryUserFeedbackDialogOpen((request) => {
       setDialogRequest(request);
-      setDefaultName(username ?? "");
-      setDefaultEmail(accountEmail);
+      setSnapshotContact({ defaultEmail, defaultName });
       setOpen(true);
     });
-  }, [accountEmail, username]);
+  }, [defaultEmail, defaultName]);
 
   return (
     <SentryUserFeedbackDialog
-      defaultEmail={defaultEmail}
-      defaultName={defaultName}
+      defaultEmail={snapshotContact.defaultEmail}
+      defaultName={snapshotContact.defaultName}
       open={open}
       onClose={() => {
         setOpen(false);

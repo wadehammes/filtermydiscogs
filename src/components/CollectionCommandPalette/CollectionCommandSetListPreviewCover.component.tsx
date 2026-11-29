@@ -33,7 +33,7 @@ export const CollectionCommandSetListPreviewCover = ({
           src={coverImageUrl}
           width={60}
           height={60}
-          quality={100}
+          quality={75}
           alt={coverImageAlt}
           loading="lazy"
           sizes="60px"
@@ -60,7 +60,7 @@ export const CollectionCommandSetListPreviewCover = ({
         src={coverImageUrl}
         width={60}
         height={60}
-        quality={100}
+        quality={75}
         alt=""
         aria-hidden
         loading="lazy"

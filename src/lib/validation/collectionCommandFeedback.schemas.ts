@@ -1,8 +1,18 @@
 import { COLLECTION_COMMAND_PROMPT_MAX_LENGTH } from "src/constants/collectionCommand.constants";
 import { collectionCommandIntentSchema } from "src/lib/validation/collectionCommand.schemas";
 import { collectionCommandSetListRecommendationSchema } from "src/lib/validation/collectionCommandSetList.schemas";
+import { COLLECTION_COMMAND_SET_LIST_PICK_REPORT_CATEGORY_VALUES } from "src/lib/validation/collectionCommandSetListPickReport.schemas";
 import { COLLECTION_COMMAND_USER_REPORT_CATEGORY_VALUES } from "src/lib/validation/collectionCommandUserReport.schemas";
 import { z } from "zod";
+
+export const COLLECTION_COMMAND_FEEDBACK_CATEGORY_VALUES = [
+  ...COLLECTION_COMMAND_USER_REPORT_CATEGORY_VALUES,
+  ...COLLECTION_COMMAND_SET_LIST_PICK_REPORT_CATEGORY_VALUES,
+] as const;
+
+const COLLECTION_COMMAND_SET_LIST_PICK_REPORT_CATEGORY_SET = new Set<string>(
+  COLLECTION_COMMAND_SET_LIST_PICK_REPORT_CATEGORY_VALUES,
+);
 
 export const COLLECTION_COMMAND_FEEDBACK_OUTPUT_SNAPSHOT_VERSION = 1;
 
@@ -46,13 +56,12 @@ export const collectionCommandFeedbackReportedPickSchema = z.object({
 
 export const collectionCommandFeedbackBodySchema = z
   .object({
-    category: z.enum(COLLECTION_COMMAND_USER_REPORT_CATEGORY_VALUES),
+    category: z.enum(COLLECTION_COMMAND_FEEDBACK_CATEGORY_VALUES),
     prompt: z.string().trim().min(1).max(COLLECTION_COMMAND_PROMPT_MAX_LENGTH),
     mode: z.enum(["filter", "setList"]),
     outputSnapshot: z.unknown(),
     details: z.string().max(500).optional(),
     reportedPick: collectionCommandFeedbackReportedPickSchema.optional(),
-    interpretError: z.string().max(500).optional(),
   })
   .superRefine((body, context) => {
     const snapshotSchema =
@@ -70,17 +79,34 @@ export const collectionCommandFeedbackBodySchema = z
       return;
     }
 
-    if (body.mode === "setList" && body.reportedPick) {
-      const setListSnapshot =
-        collectionCommandFeedbackSetListSnapshotSchema.safeParse(
-          body.outputSnapshot,
-        );
-      if (!setListSnapshot.success) {
-        return;
-      }
+    const isPickCategory =
+      COLLECTION_COMMAND_SET_LIST_PICK_REPORT_CATEGORY_SET.has(body.category);
 
+    if (isPickCategory && !body.reportedPick) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Pick reports require reportedPick",
+        path: ["reportedPick"],
+      });
+    }
+
+    if (!isPickCategory && body.reportedPick) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Command reports cannot include reportedPick",
+        path: ["reportedPick"],
+      });
+    }
+
+    if (
+      body.mode === "setList" &&
+      body.reportedPick &&
+      parsedSnapshot.success
+    ) {
       const reportedPick = body.reportedPick;
-      const pickMatches = setListSnapshot.data.setList.picks.some(
+      const setListSnapshot =
+        parsedSnapshot.data as CollectionCommandFeedbackSetListSnapshot;
+      const pickMatches = setListSnapshot.setList.picks.some(
         (pick) =>
           pick.releaseId === reportedPick.releaseId &&
           pick.position === reportedPick.position,
@@ -98,3 +124,17 @@ export const collectionCommandFeedbackBodySchema = z
 export type CollectionCommandFeedbackBody = z.infer<
   typeof collectionCommandFeedbackBodySchema
 >;
+
+export const parseCollectionCommandFeedbackOutputSnapshot = (
+  body: Pick<CollectionCommandFeedbackBody, "mode" | "outputSnapshot">,
+): CollectionCommandFeedbackOutputSnapshot => {
+  if (body.mode === "filter") {
+    return collectionCommandFeedbackFilterSnapshotSchema.parse(
+      body.outputSnapshot,
+    );
+  }
+
+  return collectionCommandFeedbackSetListSnapshotSchema.parse(
+    body.outputSnapshot,
+  );
+};

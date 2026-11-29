@@ -2,6 +2,7 @@
 
 import classNames from "classnames";
 import { Command } from "cmdk";
+import { useAtomValue, useSetAtom } from "jotai";
 import {
   type KeyboardEvent,
   useCallback,
@@ -9,10 +10,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { collectionCommandSetListPickReportRequestAtom } from "src/atoms/collectionCommandSetListPickReportUi.atoms";
 import Button from "src/components/Button/Button.component";
 import { CollectionCommandBetaChip } from "src/components/CollectionCommandPalette/CollectionCommandBetaChip.component";
 import { CollectionCommandPreviewBlock } from "src/components/CollectionCommandPalette/CollectionCommandPreviewBlock.component";
 import { CollectionCommandSetListPreviewBlock } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewBlock.component";
+import { CollectionCommandSetListPickReportPanelHost } from "src/components/CollectionCommandSetListPickReportDialog/CollectionCommandSetListPickReportDialog.component";
 import inlineMenuStyles from "src/components/InlinePopoverMenu/InlinePopoverMenu.module.css";
 import {
   COLLECTION_COMMAND_CLEAR_RECENT_LABEL,
@@ -32,12 +35,20 @@ import { SparklesThinIcon } from "src/styles/icons/SparklesThinIcon.component";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import { buildCollectionCommandFeedbackContext } from "src/utils/buildCollectionCommandFeedbackContext";
 import { resolveCollectionCommandCrateFromPreviewLoadingText } from "src/utils/collectionCommandCrateFromPreviewProgress";
+import { openCollectionCommandSetListPickReportDialog } from "src/utils/collectionCommandSetListPickReportDialogBridge";
 import type { CollectionCommandSetListPreviewRow } from "src/utils/collectionCommandSetListReleases";
 import { definedProps } from "src/utils/definedProps";
 import { resolveCollectionCommandReportPrompt } from "src/utils/resolveCollectionCommandReportPrompt";
 import styles from "./CollectionCommandPalette.module.css";
 
 export const CollectionCommandPalette = () => {
+  const pickReportRequest = useAtomValue(
+    collectionCommandSetListPickReportRequestAtom,
+  );
+  const setPickReportRequest = useSetAtom(
+    collectionCommandSetListPickReportRequestAtom,
+  );
+
   const {
     open,
     query,
@@ -68,6 +79,12 @@ export const CollectionCommandPalette = () => {
     startOver,
   } = useCollectionCommandPalette();
 
+  useEffect(() => {
+    if (!open) {
+      setPickReportRequest(null);
+    }
+  }, [open, setPickReportRequest]);
+
   return open ? (
     <div className={styles.dialog}>
       <Button
@@ -75,7 +92,13 @@ export const CollectionCommandPalette = () => {
         variant="ghost"
         className={styles.backdrop}
         aria-label="Dismiss collection command"
-        onPress={closePalette}
+        onPress={() => {
+          if (pickReportRequest !== null) {
+            return;
+          }
+
+          closePalette();
+        }}
       >
         <span className={accessibilityStyles.visuallyHidden}>
           Dismiss collection command
@@ -235,35 +258,31 @@ const CollectionCommandPanel = ({
         : "Interpret failed"
       : undefined;
 
-  const openCommandFeedback = useCallback(
-    (reportedPickRow?: CollectionCommandSetListPreviewRow) => {
-      closePalette();
-      openCollectionCommandSentryFeedback(
-        buildCollectionCommandFeedbackContext({
-          prompt: resolveCollectionCommandReportPrompt({
-            query,
-            previewSourcePrompt,
-          }),
-          ...definedProps({
-            interpretError: interpretErrorMessage,
-          }),
-          preview,
-          previewSetList,
-          previewIntent,
-          ...definedProps({ reportedPickRow }),
+  const openCommandFeedback = useCallback(() => {
+    closePalette();
+    openCollectionCommandSentryFeedback(
+      buildCollectionCommandFeedbackContext({
+        prompt: resolveCollectionCommandReportPrompt({
+          query,
+          previewSourcePrompt,
         }),
-      );
-    },
-    [
-      closePalette,
-      interpretErrorMessage,
-      preview,
-      previewIntent,
-      previewSetList,
-      previewSourcePrompt,
-      query,
-    ],
-  );
+        ...definedProps({
+          interpretError: interpretErrorMessage,
+        }),
+        preview,
+        previewSetList,
+        previewIntent,
+      }),
+    );
+  }, [
+    closePalette,
+    interpretErrorMessage,
+    preview,
+    previewIntent,
+    previewSetList,
+    previewSourcePrompt,
+    query,
+  ]);
 
   const handleReportCommandIssue = useCallback(() => {
     openCommandFeedback();
@@ -271,9 +290,20 @@ const CollectionCommandPanel = ({
 
   const handleReportSetListPick = useCallback(
     (row: CollectionCommandSetListPreviewRow) => {
-      openCommandFeedback(row);
+      if (!previewSetList) {
+        return;
+      }
+
+      openCollectionCommandSetListPickReportDialog({
+        prompt: resolveCollectionCommandReportPrompt({
+          query,
+          previewSourcePrompt,
+        }),
+        previewSetList,
+        row,
+      });
     },
-    [openCommandFeedback],
+    [previewSetList, previewSourcePrompt, query],
   );
 
   const primaryPreviewCommandValue = preferSetListPreviewAction
@@ -831,6 +861,7 @@ const CollectionCommandPanel = ({
           </button>
         </footer>
       </Command>
+      <CollectionCommandSetListPickReportPanelHost />
     </div>
   );
 };

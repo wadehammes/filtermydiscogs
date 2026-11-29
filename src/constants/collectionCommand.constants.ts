@@ -14,6 +14,11 @@ export const COLLECTION_COMMAND_REPORT_ISSUE_LABEL = "Report command issue";
 
 export const COLLECTION_COMMAND_REPORT_PICK_LABEL = "Report pick";
 
+export const COLLECTION_COMMAND_FEEDBACK_SENTRY_DELIVERY_FAILED_MESSAGE = (
+  feedbackId: string,
+): string =>
+  `Your report was saved (id ${feedbackId}), but we could not deliver it to error tracking. Try again or contact support if it keeps happening.`;
+
 export const COLLECTION_COMMAND_CHIP_LABEL = "Ask";
 
 export const COLLECTION_COMMAND_BETA_CHIP_LABEL = "Beta";

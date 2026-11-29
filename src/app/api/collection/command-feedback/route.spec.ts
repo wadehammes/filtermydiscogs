@@ -123,7 +123,7 @@ describe("POST /api/collection/command-feedback", () => {
       new NextRequest("http://localhost/api/collection/command-feedback", {
         method: "POST",
         body: JSON.stringify({
-          category: "set_list_pick_wrong",
+          category: "pick_wrong_role",
           prompt: "90 min house set",
           mode: "setList",
           outputSnapshot: { version: 1, setList },

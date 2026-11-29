@@ -6,7 +6,10 @@ import {
   ABOUT_WHY_PARAGRAPHS,
   ABOUT_WHY_SIGNOFF,
 } from "src/constants/about.constants";
-import { DEFAULT_COLLECTION_COMMAND_SHORTCUT } from "src/constants/collectionCommand.constants";
+import {
+  COLLECTION_COMMAND_FEEDBACK_SENTRY_DELIVERY_FAILED_MESSAGE,
+  DEFAULT_COLLECTION_COMMAND_SHORTCUT,
+} from "src/constants/collectionCommand.constants";
 import {
   COOKIE_CONSENT_DESCRIPTION,
   COOKIE_CONSENT_TITLE,
@@ -247,6 +250,13 @@ export const getUserFacingCopyEntries = (
       source: "sentryUserFeedbackForm.constants.ts",
     },
     {
+      id: "collectionCommand.feedbackSentryDeliveryFailedToast",
+      text: COLLECTION_COMMAND_FEEDBACK_SENTRY_DELIVERY_FAILED_MESSAGE(
+        "example-id",
+      ),
+      source: "collectionCommand.constants.ts",
+    },
+    {
       id: "sentry.feedbackDialogDescription",
       text: SENTRY_USER_FEEDBACK_DIALOG_DESCRIPTION,
       source: "sentryUserFeedbackForm.constants.ts",
@@ -314,6 +324,7 @@ export const USER_FACING_COPY_SOURCE_FILES = [
   "src/constants/dashboardCopy.constants.ts",
   "src/constants/cookieConsentCopy.constants.ts",
   "src/constants/sentryUserFeedbackForm.constants.ts",
+  "src/constants/collectionCommand.constants.ts",
   "src/constants/publicReleaseListen.constants.ts",
   "src/constants/playlistPlaybackCopy.constants.ts",
   "src/constants/releaseSimilarSidebar.constants.ts",

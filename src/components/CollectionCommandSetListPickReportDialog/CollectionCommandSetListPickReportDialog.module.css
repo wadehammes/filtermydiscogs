@@ -1,0 +1,95 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pickRow {
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: 0;
+  width: calc(100% + 2 * var(--space-2));
+}
+
+.pickRowMeta {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pickRowRationale {
+  flex: none;
+  width: 100%;
+}
+
+.categoryFieldset {
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+.categoryLegend {
+  margin-bottom: var(--space-2);
+  width: 100%;
+}
+
+.categoryList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fieldError {
+  color: var(--destructive);
+  font-size: var(--text-meta-sm);
+  margin: 0;
+}
+
+.pickReportOverlay {
+  align-items: flex-start;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  overflow: auto;
+  padding: var(--space-4);
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+.pickReportBackdrop {
+  background: color-mix(in srgb, var(--background) 55%, transparent);
+  border-color: transparent;
+  border-radius: 0;
+  color: transparent;
+  cursor: default;
+  height: 100%;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+  pointer-events: auto;
+  position: absolute;
+  width: 100%;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--background) 55%, transparent);
+    border-color: transparent;
+    color: transparent;
+  }
+}
+
+.pickReportPanel {
+  align-self: flex-start;
+  margin-block: auto;
+  max-height: 100%;
+  overflow: auto;
+  pointer-events: auto;
+  position: relative;
+  width: min(100%, 25rem);
+  z-index: 1;
+}

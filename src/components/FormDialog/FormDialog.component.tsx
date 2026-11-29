@@ -33,6 +33,7 @@ export type FormDialogProps = {
   panelWidth?: "sm" | "md";
   backdropVariant?: AppDialogProps["backdropVariant"];
   aboveBottomDrawer?: boolean;
+  aboveCollectionCommandPalette?: boolean;
 };
 
 const FormDialogRoot = ({
@@ -54,6 +55,7 @@ const FormDialogRoot = ({
   panelWidth = "sm",
   backdropVariant,
   aboveBottomDrawer = false,
+  aboveCollectionCommandPalette = false,
 }: FormDialogProps) => {
   const generatedTitleId = useId();
   const generatedDescriptionId = useId();
@@ -72,6 +74,7 @@ const FormDialogRoot = ({
         panelClassName,
       )}
       aboveBottomDrawer={aboveBottomDrawer}
+      aboveCollectionCommandPalette={aboveCollectionCommandPalette}
       {...definedProps({
         testId,
         backdropVariant,

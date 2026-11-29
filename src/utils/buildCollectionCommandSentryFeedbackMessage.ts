@@ -1,4 +1,5 @@
 import type { CollectionCommandFeedbackOutputSnapshot } from "src/lib/validation/collectionCommandFeedback.schemas";
+import { collectionCommandFeedbackSetListFromOutputSnapshot } from "src/utils/collectionCommandFeedbackSetListFromOutputSnapshot";
 import type { CollectionCommandPreviewFact } from "src/utils/collectionCommandPreview";
 
 export type CollectionCommandSentryFeedbackSetListPick = {
@@ -23,12 +24,6 @@ export type CollectionCommandSentryFeedbackContext = {
     matchCount: number;
     facts: CollectionCommandPreviewFact[];
   };
-  setListPreview?: {
-    pickCount: number;
-    setTitle: string;
-  };
-  setListPicks?: readonly CollectionCommandSentryFeedbackSetListPick[];
-  reportedPick?: CollectionCommandSentryFeedbackReportedPick;
   feedbackId?: string;
 };
 
@@ -65,32 +60,19 @@ export const buildCollectionCommandSentryFeedbackMessage = ({
     }
   }
 
-  if (context.setListPreview) {
-    lines.push(
-      "",
-      `Set: ${context.setListPreview.setTitle} (${context.setListPreview.pickCount} picks)`,
-    );
-  }
-
-  if (context.setListPicks && context.setListPicks.length > 0) {
-    lines.push("", "Set picks:");
-    for (const pick of context.setListPicks) {
-      lines.push(
-        `${pick.position}. release ${pick.releaseId} · ${pick.role} — ${pick.rationale}`,
-      );
+  const setList = collectionCommandFeedbackSetListFromOutputSnapshot(
+    context.outputSnapshot,
+  );
+  if (setList) {
+    lines.push("", `Set: ${setList.setTitle} (${setList.picks.length} picks)`);
+    if (setList.picks.length > 0) {
+      lines.push("", "Set picks:");
+      for (const pick of setList.picks) {
+        lines.push(
+          `${pick.position}. release ${pick.releaseId} · ${pick.role} — ${pick.rationale}`,
+        );
+      }
     }
-  }
-
-  if (context.reportedPick) {
-    const titlePart = context.reportedPick.title
-      ? ` (${context.reportedPick.title})`
-      : "";
-    lines.push(
-      "",
-      `Reported pick: #${context.reportedPick.position} release ${context.reportedPick.releaseId}${titlePart}`,
-      `Role: ${context.reportedPick.role}`,
-      `Rationale: ${context.reportedPick.rationale}`,
-    );
   }
 
   lines.push("", `Issue: ${categoryLabel}`);

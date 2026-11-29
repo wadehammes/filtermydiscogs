@@ -61,21 +61,17 @@ describe("submitCollectionCommandUserReport", () => {
       prompt: "house set",
       feedbackMode: "setList" as const,
       outputSnapshot: { version: 1 as const, setList },
-      setListPreview: {
-        pickCount: setList.picks.length,
-        setTitle: setList.setTitle,
-      },
     };
 
     const feedbackBody = {
-      category: "set_list_pick_wrong" as const,
+      category: "preview_wrong" as const,
       prompt: "house set",
       mode: "setList" as const,
       outputSnapshot: { version: 1 as const, setList },
     };
 
     await submitCollectionCommandUserReport({
-      category: "set_list_pick_wrong",
+      category: "preview_wrong",
       name: "Ada",
       email: "ada@example.com",
       context,

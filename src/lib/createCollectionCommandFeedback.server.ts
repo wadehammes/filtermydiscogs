@@ -6,31 +6,19 @@ import { prisma } from "src/lib/db";
 import {
   COLLECTION_COMMAND_FEEDBACK_OUTPUT_SNAPSHOT_VERSION,
   type CollectionCommandFeedbackBody,
-  collectionCommandFeedbackFilterSnapshotSchema,
-  collectionCommandFeedbackSetListSnapshotSchema,
+  type CollectionCommandFeedbackOutputSnapshot,
 } from "src/lib/validation/collectionCommandFeedback.schemas";
 import { definedProps } from "src/utils/definedProps";
-
-const parseOutputSnapshot = (body: CollectionCommandFeedbackBody) => {
-  if (body.mode === "filter") {
-    return collectionCommandFeedbackFilterSnapshotSchema.parse(
-      body.outputSnapshot,
-    );
-  }
-
-  return collectionCommandFeedbackSetListSnapshotSchema.parse(
-    body.outputSnapshot,
-  );
-};
 
 export const createCollectionCommandFeedback = async ({
   discogsUserId,
   body,
+  outputSnapshot,
 }: {
   discogsUserId: number;
   body: CollectionCommandFeedbackBody;
+  outputSnapshot: CollectionCommandFeedbackOutputSnapshot;
 }): Promise<CollectionCommandFeedback> => {
-  const outputSnapshot = parseOutputSnapshot(body);
   const trimmedDetails = body.details?.trim();
 
   return prisma.collectionCommandFeedback.create({
