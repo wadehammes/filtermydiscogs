@@ -1,10 +1,7 @@
 import { gateway } from "@ai-sdk/gateway";
 import { generateText, Output } from "ai";
-import {
-  COLLECTION_COMMAND_AI_MODEL_ENV,
-  DEFAULT_COLLECTION_COMMAND_AI_MODEL,
-} from "src/constants/collectionCommand.constants";
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
+import { resolveCollectionCommandSetListModelId } from "src/lib/collection-command-model-id.server";
 import type { CollectionCommandSetListCandidate } from "src/lib/validation/collectionCommandSetList.schemas";
 import {
   buildCollectionCommandSetListGenerationSchema,
@@ -21,15 +18,6 @@ import {
 import { buildCollectionCommandSetListStyleConstraints } from "src/utils/collectionCommandSetListStyleConstraints";
 import { formatSetListCatalogForModel } from "src/utils/formatSetListCatalogForModel";
 import { narrowCollectionCommandSetListCandidates } from "src/utils/narrowCollectionCommandSetListCandidates";
-
-const resolveCollectionCommandModelId = (): string | null => {
-  const configured = process.env[COLLECTION_COMMAND_AI_MODEL_ENV]?.trim();
-  if (configured) {
-    return configured;
-  }
-
-  return DEFAULT_COLLECTION_COMMAND_AI_MODEL;
-};
 
 const buildSetListSystemPrompt = (pickMin: number, pickMax: number): string =>
   [
@@ -63,10 +51,7 @@ export const recommendCollectionCommandSetList = async ({
   candidates: readonly CollectionCommandSetListCandidate[];
   collectionStyleTags?: readonly string[];
 }): Promise<CollectionCommandSetListRecommendation | null> => {
-  const modelId = resolveCollectionCommandModelId();
-  if (!modelId) {
-    return null;
-  }
+  const modelId = resolveCollectionCommandSetListModelId();
 
   try {
     const styleConstraints = buildCollectionCommandSetListStyleConstraints({

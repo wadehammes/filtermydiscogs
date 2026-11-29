@@ -1,7 +1,10 @@
 import "server-only";
 
 import type { CollectionCommandFeedback } from "@prisma/client";
-import { resolveCollectionCommandModelId } from "src/lib/collection-command-model-id.server";
+import {
+  resolveCollectionCommandModelId,
+  resolveCollectionCommandSetListModelId,
+} from "src/lib/collection-command-model-id.server";
 import { prisma } from "src/lib/db";
 import {
   COLLECTION_COMMAND_FEEDBACK_OUTPUT_SNAPSHOT_VERSION,
@@ -27,7 +30,10 @@ export const createCollectionCommandFeedback = async ({
       mode: body.mode,
       category: body.category,
       prompt: body.prompt.trim(),
-      model_id: resolveCollectionCommandModelId(),
+      model_id:
+        body.mode === "setList"
+          ? resolveCollectionCommandSetListModelId()
+          : resolveCollectionCommandModelId(),
       output_snapshot_version:
         COLLECTION_COMMAND_FEEDBACK_OUTPUT_SNAPSHOT_VERSION,
       output_snapshot: outputSnapshot,
