@@ -490,7 +490,7 @@ const CollectionCommandPanel = ({
         <span className={styles.actionLabel}>Apply filters</span>
         {primary ? (
           <span className={styles.actionShortcut} aria-hidden>
-            <ReturnThinIcon />
+            <ReturnThinIcon height={16} width={16} />
           </span>
         ) : null}
       </Button>
@@ -526,7 +526,7 @@ const CollectionCommandPanel = ({
               <span className={styles.actionLabel}>Create crate</span>
               {primary ? (
                 <span className={styles.actionShortcut} aria-hidden>
-                  <ReturnThinIcon />
+                  <ReturnThinIcon height={16} width={16} />
                 </span>
               ) : null}
             </>
@@ -566,7 +566,7 @@ const CollectionCommandPanel = ({
               </span>
               {primary ? (
                 <span className={styles.actionShortcut} aria-hidden>
-                  <ReturnThinIcon />
+                  <ReturnThinIcon height={16} width={16} />
                 </span>
               ) : null}
             </>
@@ -723,7 +723,7 @@ const CollectionCommandPanel = ({
                     <>
                       <span className={styles.actionLabel}>Run</span>
                       <span className={styles.actionShortcut} aria-hidden>
-                        <ReturnThinIcon />
+                        <ReturnThinIcon height={16} width={16} />
                       </span>
                     </>
                   )}

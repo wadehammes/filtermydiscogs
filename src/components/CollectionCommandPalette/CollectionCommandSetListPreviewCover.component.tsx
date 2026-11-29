@@ -6,6 +6,7 @@ import { usePlaybackReleaseClickHandler } from "src/context/playbackReleaseClick
 import styles from "./CollectionCommandPalette.module.css";
 
 type CollectionCommandSetListPreviewCoverProps = {
+  className?: string;
   instanceId?: string;
   coverImageUrl: string;
   coverImageAlt: string;
@@ -16,6 +17,7 @@ const buildCoverOpenAriaLabel = (releaseTitle: string): string =>
   `View ${releaseTitle} release details`;
 
 export const CollectionCommandSetListPreviewCover = ({
+  className,
   instanceId,
   coverImageUrl,
   coverImageAlt,
@@ -26,7 +28,7 @@ export const CollectionCommandSetListPreviewCover = ({
   if (!instanceId) {
     return (
       <div
-        className={styles.setListPreviewCover}
+        className={classNames(styles.setListPreviewCover, className)}
         data-testid="fmdSetListPreviewCover"
       >
         <Image
@@ -48,6 +50,7 @@ export const CollectionCommandSetListPreviewCover = ({
       className={classNames(
         styles.setListPreviewCover,
         styles.setListPreviewCoverButton,
+        className,
       )}
       data-testid="fmdSetListPreviewCover"
       aria-label={buildCoverOpenAriaLabel(releaseTitle)}
