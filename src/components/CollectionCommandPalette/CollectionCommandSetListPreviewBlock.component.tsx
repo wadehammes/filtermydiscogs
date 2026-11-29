@@ -1,7 +1,5 @@
 import classNames from "classnames";
-import { CollectionCommandSetListPreviewCover } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewCover.component";
-import { CollectionCommandSetListRolePill } from "src/components/CollectionCommandPalette/CollectionCommandSetListRolePill.component";
-import crateItemStyles from "src/components/CrateDrawerReleaseItem/CrateDrawerReleaseItem.module.css";
+import { CollectionCommandSetListPreviewPickRow } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewPickRow.component";
 import type { CollectionCommandSetListPreviewRow } from "src/utils/collectionCommandSetListReleases";
 import styles from "./CollectionCommandPalette.module.css";
 
@@ -11,6 +9,7 @@ type CollectionCommandSetListPreviewBlockProps = {
   arcSummary: string;
   rows: readonly CollectionCommandSetListPreviewRow[];
   confidenceNotes?: string | undefined;
+  onReportPick: (row: CollectionCommandSetListPreviewRow) => void;
 };
 
 export const CollectionCommandSetListPreviewBlock = ({
@@ -19,6 +18,7 @@ export const CollectionCommandSetListPreviewBlock = ({
   arcSummary,
   rows,
   confidenceNotes,
+  onReportPick,
 }: CollectionCommandSetListPreviewBlockProps) => (
   <div
     className={classNames(styles.previewSection, styles.setListPreviewSection)}
@@ -36,49 +36,15 @@ export const CollectionCommandSetListPreviewBlock = ({
       <p className={styles.setListPreviewNote}>{confidenceNotes}</p>
     ) : null}
     <ol className={styles.setListPreviewRows}>
-      {rows.map((row, index) => (
+      {rows.map((row) => (
         <li
           key={`${row.releaseId}-${row.position}`}
           className={styles.setListPreviewRow}
         >
-          <span className={styles.setListPreviewPosition}>{index + 1}.</span>
-          <CollectionCommandSetListPreviewCover
-            coverImageUrl={row.coverImageUrl}
-            coverImageAlt={row.coverImageAlt}
-            releaseTitle={row.title}
-            {...(row.instanceId ? { instanceId: row.instanceId } : {})}
+          <CollectionCommandSetListPreviewPickRow
+            onReportPick={onReportPick}
+            row={row}
           />
-          <span className={styles.setListPreviewMain}>
-            <span className={styles.setListPreviewTitles}>
-              <span
-                className={classNames(
-                  "typography-span",
-                  crateItemStyles.itemArtist,
-                )}
-              >
-                {row.artist}
-              </span>
-              <span
-                className={classNames(
-                  "typography-span",
-                  crateItemStyles.itemTitle,
-                )}
-              >
-                {row.title}
-              </span>
-            </span>
-            <span className={styles.setListPreviewMeta}>
-              <CollectionCommandSetListRolePill role={row.role} />
-              <span
-                className={classNames(
-                  "typography-span",
-                  styles.setListPreviewRationale,
-                )}
-              >
-                {row.rationale}
-              </span>
-            </span>
-          </span>
         </li>
       ))}
     </ol>

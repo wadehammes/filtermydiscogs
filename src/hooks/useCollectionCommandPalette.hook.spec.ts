@@ -152,6 +152,7 @@ describe("useCollectionCommandPalette", () => {
 
     await waitFor(() => {
       expect(result.current.previewFilters).not.toBeNull();
+      expect(result.current.previewSourcePrompt).toBe("techno from 2018");
     });
 
     act(() => {
@@ -160,6 +161,7 @@ describe("useCollectionCommandPalette", () => {
 
     await waitFor(() => {
       expect(result.current.previewFilters).toBeNull();
+      expect(result.current.previewSourcePrompt).toBeNull();
     });
   });
 

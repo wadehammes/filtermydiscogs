@@ -6,7 +6,11 @@ describe("buildCollectionCommandSentryFeedbackMessage", () => {
   it("includes the trimmed prompt and selected issue when no details are provided", () => {
     expect(
       buildCollectionCommandSentryFeedbackMessage({
-        context: { prompt: "  jazz on vinyl  " },
+        context: {
+          prompt: "  jazz on vinyl  ",
+          feedbackMode: "filter",
+          outputSnapshot: { version: 1, matchCount: 0, facts: [] },
+        },
         categoryLabel: "Something else",
       }),
     ).toBe(
@@ -25,6 +29,8 @@ describe("buildCollectionCommandSentryFeedbackMessage", () => {
       buildCollectionCommandSentryFeedbackMessage({
         context: {
           prompt: "deep house",
+          feedbackMode: "filter",
+          outputSnapshot: { version: 1, matchCount: 3, facts: [] },
           interpretError: "Gateway timeout",
           preview: {
             matchCount: 3,
@@ -57,32 +63,29 @@ describe("buildCollectionCommandSentryFeedbackMessage", () => {
     );
   });
 
-  it("includes set list preview summary when setListPreview is present", () => {
+  it("derives set list summary and picks from the output snapshot", () => {
     const setList = collectionCommandSetListRecommendationFactory.build({
       setTitle: "Basement night",
     });
+    const firstPick = setList.picks[0];
+    if (!firstPick) {
+      throw new Error("expected set-list pick");
+    }
 
-    expect(
-      buildCollectionCommandSentryFeedbackMessage({
-        context: {
-          prompt: "90 min DJ set for a basement bar",
-          setListPreview: {
-            pickCount: setList.picks.length,
-            setTitle: setList.setTitle,
-          },
-        },
-        categoryLabel: "Wrong set order",
-      }),
-    ).toBe(
-      [
-        "Collection command issue",
-        "",
-        "Prompt: 90 min DJ set for a basement bar",
-        "",
-        "Set: Basement night (8 picks)",
-        "",
-        "Issue: Wrong set order",
-      ].join("\n"),
+    const message = buildCollectionCommandSentryFeedbackMessage({
+      context: {
+        prompt: "90 min DJ set for a basement bar",
+        feedbackMode: "setList",
+        outputSnapshot: { version: 1, setList },
+      },
+      categoryLabel: "Wrong set order",
+    });
+
+    expect(message).toContain(
+      `Set: Basement night (${setList.picks.length} picks)`,
+    );
+    expect(message).toContain(
+      `${firstPick.position}. release ${firstPick.releaseId} · ${firstPick.role} — ${firstPick.rationale}`,
     );
   });
 });

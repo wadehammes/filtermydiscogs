@@ -9,6 +9,7 @@ import {
   updateReleaseRating,
 } from "src/api/endpoints/collection";
 import { interpretCollectionCommand } from "src/api/endpoints/collectionCommand";
+import { submitCollectionCommandFeedback } from "src/api/endpoints/collectionCommandFeedback";
 import {
   addReleaseToCrate,
   clearAllPackedInCrate,
@@ -118,6 +119,7 @@ export const api = {
   fetchTrackStats,
   fetchYoutubeOembed,
   interpretCollectionCommand,
+  submitCollectionCommandFeedback,
   saveTrackYoutubeOverride,
   updateCollectionNote,
   updateCrate,

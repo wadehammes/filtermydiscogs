@@ -9,14 +9,24 @@ import {
   type UseCollectionCommandPaletteReturn,
   useCollectionCommandPaletteReturnFactory,
 } from "src/tests/factories/UseCollectionCommandPaletteReturn.factory";
+import { openCollectionCommandSetListPickReportDialog } from "src/utils/collectionCommandSetListPickReportDialogBridge";
 import { render } from "test-utils";
 
 jest.mock("src/hooks/useCollectionCommandPalette.hook", () => ({
   useCollectionCommandPalette: jest.fn(),
 }));
 
+jest.mock("src/utils/collectionCommandSetListPickReportDialogBridge", () => ({
+  openCollectionCommandSetListPickReportDialog: jest.fn(),
+  registerCollectionCommandSetListPickReportDialogOpen: jest.fn(() => () => {}),
+}));
+
 export const mockUseCollectionCommandPalette = jest.mocked(
   useCollectionCommandPalette,
+);
+
+export const mockOpenCollectionCommandSetListPickReportDialog = jest.mocked(
+  openCollectionCommandSetListPickReportDialog,
 );
 
 export class CollectionCommandPalettePageObject extends BasePageObject {

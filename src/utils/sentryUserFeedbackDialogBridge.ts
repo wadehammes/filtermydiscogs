@@ -1,9 +1,11 @@
+import type { CollectionCommandUserReportCategory } from "src/lib/validation/collectionCommandUserReport.schemas";
 import type { CollectionCommandSentryFeedbackContext } from "src/utils/buildCollectionCommandSentryFeedbackMessage";
 
 export type SentryUserFeedbackDialogOpenRequest = {
   defaultMessage?: string;
   feedbackSourceTag?: string;
   collectionCommandContext?: CollectionCommandSentryFeedbackContext;
+  collectionCommandDefaultCategory?: CollectionCommandUserReportCategory;
 };
 
 type OpenSentryUserFeedbackDialog = (

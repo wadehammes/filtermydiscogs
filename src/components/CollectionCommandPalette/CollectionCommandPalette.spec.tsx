@@ -1,12 +1,18 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
-import { CollectionCommandPalettePageObject } from "src/components/CollectionCommandPalette/CollectionCommandPalette.po";
+import {
+  CollectionCommandPalettePageObject,
+  mockOpenCollectionCommandSetListPickReportDialog,
+} from "src/components/CollectionCommandPalette/CollectionCommandPalette.po";
 import {
   COLLECTION_COMMAND_BETA_CHIP_ARIA_LABEL,
   COLLECTION_COMMAND_BETA_CHIP_LABEL,
   COLLECTION_COMMAND_PROMPT_MAX_LENGTH,
+  COLLECTION_COMMAND_REPORT_PICK_LABEL,
 } from "src/constants/collectionCommand.constants";
 import { COLLECTION_COMMAND_CREATE_SET_CRATE_LABEL } from "src/constants/collectionCommandSetList.constants";
+import { collectionCommandSetListPreviewDisplayFactory } from "src/tests/factories/CollectionCommandSetListPreviewDisplay.factory";
+import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
 import { useCollectionCommandPaletteReturnFactory } from "src/tests/factories/UseCollectionCommandPaletteReturn.factory";
 import { screen } from "test-utils";
 
@@ -14,6 +20,8 @@ let po: CollectionCommandPalettePageObject;
 
 describe("CollectionCommandPalette", () => {
   beforeEach(() => {
+    jest.clearAllMocks();
+    HTMLElement.prototype.scrollTo = jest.fn();
     po = new CollectionCommandPalettePageObject().withHookReturn(
       useCollectionCommandPaletteReturnFactory.open(),
     );
@@ -184,6 +192,57 @@ describe("CollectionCommandPalette", () => {
     );
 
     expect(closePalette).toHaveBeenCalledTimes(1);
+  });
+
+  it("when set-list preview is open, renders report pick on each row", () => {
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.open({
+        previewSetListDisplay:
+          collectionCommandSetListPreviewDisplayFactory.build(),
+        preferSetListPreviewAction: true,
+      }),
+    ).renderCollectionCommandPalette();
+
+    expect(
+      screen.getByRole("button", {
+        name: COLLECTION_COMMAND_REPORT_PICK_LABEL,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("report pick opens the pick report dialog and keeps the palette open", async () => {
+    const closePalette = jest.fn();
+    const previewSetList =
+      collectionCommandSetListRecommendationFactory.build();
+    const user = userEvent.setup();
+
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.open({
+        closePalette,
+        previewSetList,
+        previewSetListDisplay:
+          collectionCommandSetListPreviewDisplayFactory.build(),
+        preferSetListPreviewAction: true,
+      }),
+    ).renderCollectionCommandPalette();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: COLLECTION_COMMAND_REPORT_PICK_LABEL,
+      }),
+    );
+
+    expect(closePalette).not.toHaveBeenCalled();
+    expect(
+      mockOpenCollectionCommandSetListPickReportDialog,
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({
+        previewSetList,
+        row: expect.objectContaining({
+          releaseId: expect.any(Number),
+        }),
+      }),
+    );
   });
 
   it("when set crate generation is in progress, shows spinner copy and add progress", () => {

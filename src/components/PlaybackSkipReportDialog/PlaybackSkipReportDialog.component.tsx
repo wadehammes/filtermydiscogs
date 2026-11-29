@@ -1,14 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import classNames from "classnames";
 import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import Button from "src/components/Button/Button.component";
-import {
-  FormDialog,
-  formDialogStyles,
-} from "src/components/FormDialog/FormDialog.component";
+import { FormDialog } from "src/components/FormDialog/FormDialog.component";
+import { FormDialogRadioCategoryFieldset } from "src/components/FormDialog/FormDialogRadioCategoryFieldset.component";
 import {
   PLAYBACK_SKIP_USER_REPORT_NOTE_MAX_LENGTH,
   type PlaybackSkipUserReportFormInput,
@@ -123,45 +120,18 @@ export const PlaybackSkipReportDialog = ({
           }
         })}
       >
-        <fieldset className={styles.categoryFieldset} id={categoryGroupId}>
-          <legend
-            className={classNames(
-              formDialogStyles.label,
-              styles.categoryLegend,
-            )}
-          >
-            What went wrong?
-          </legend>
-          <ul className={styles.categoryList}>
-            {PLAYBACK_SKIP_USER_REPORT_CATEGORY_OPTIONS.map((option) => {
-              const inputId = `${categoryGroupId}-${option.value}`;
-
-              return (
-                <li key={option.value}>
-                  <label
-                    className={formDialogStyles.checkboxLabel}
-                    htmlFor={inputId}
-                  >
-                    <input
-                      {...register("category")}
-                      className={formDialogStyles.checkbox}
-                      data-1p-ignore
-                      id={inputId}
-                      type="radio"
-                      value={option.value}
-                    />
-                    <span>{option.label}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-          {formState.errors.category?.message ? (
-            <p className={styles.fieldError} role="alert">
-              {formState.errors.category.message}
-            </p>
-          ) : null}
-        </fieldset>
+        <FormDialogRadioCategoryFieldset
+          categoryGroupId={categoryGroupId}
+          errorClassName={styles.fieldError}
+          errorMessage={formState.errors.category?.message}
+          fieldName="category"
+          fieldsetClassName={styles.categoryFieldset}
+          legend="What went wrong?"
+          legendClassName={styles.categoryLegend}
+          listClassName={styles.categoryList}
+          options={PLAYBACK_SKIP_USER_REPORT_CATEGORY_OPTIONS}
+          register={register}
+        />
         <FormDialog.Field label="Details (optional)" htmlFor={noteFieldId}>
           <textarea
             {...register("note")}

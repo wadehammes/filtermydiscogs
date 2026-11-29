@@ -1,16 +1,30 @@
+import type { CollectionCommandFeedbackOutputSnapshot } from "src/lib/validation/collectionCommandFeedback.schemas";
+import { collectionCommandFeedbackSetListFromOutputSnapshot } from "src/utils/collectionCommandFeedbackSetListFromOutputSnapshot";
 import type { CollectionCommandPreviewFact } from "src/utils/collectionCommandPreview";
+
+export type CollectionCommandSentryFeedbackSetListPick = {
+  position: number;
+  releaseId: number;
+  role: string;
+  rationale: string;
+};
+
+export type CollectionCommandSentryFeedbackReportedPick =
+  CollectionCommandSentryFeedbackSetListPick & {
+    artist?: string;
+    title?: string;
+  };
 
 export type CollectionCommandSentryFeedbackContext = {
   prompt: string;
+  feedbackMode: "filter" | "setList";
+  outputSnapshot: CollectionCommandFeedbackOutputSnapshot;
   interpretError?: string;
   preview?: {
     matchCount: number;
     facts: CollectionCommandPreviewFact[];
   };
-  setListPreview?: {
-    pickCount: number;
-    setTitle: string;
-  };
+  feedbackId?: string;
 };
 
 export type BuildCollectionCommandSentryFeedbackMessageInput = {
@@ -31,6 +45,10 @@ export const buildCollectionCommandSentryFeedbackMessage = ({
     lines.push(`Prompt: ${prompt}`);
   }
 
+  if (context.feedbackId) {
+    lines.push(`Feedback id: ${context.feedbackId}`);
+  }
+
   if (context.interpretError) {
     lines.push("", `Interpret error: ${context.interpretError}`);
   }
@@ -42,11 +60,19 @@ export const buildCollectionCommandSentryFeedbackMessage = ({
     }
   }
 
-  if (context.setListPreview) {
-    lines.push(
-      "",
-      `Set: ${context.setListPreview.setTitle} (${context.setListPreview.pickCount} picks)`,
-    );
+  const setList = collectionCommandFeedbackSetListFromOutputSnapshot(
+    context.outputSnapshot,
+  );
+  if (setList) {
+    lines.push("", `Set: ${setList.setTitle} (${setList.picks.length} picks)`);
+    if (setList.picks.length > 0) {
+      lines.push("", "Set picks:");
+      for (const pick of setList.picks) {
+        lines.push(
+          `${pick.position}. release ${pick.releaseId} · ${pick.role} — ${pick.rationale}`,
+        );
+      }
+    }
   }
 
   lines.push("", `Issue: ${categoryLabel}`);

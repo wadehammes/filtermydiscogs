@@ -666,6 +666,7 @@ export const useCollectionCommandPalette = () => {
     examplePrompts,
     interpretMutation,
     preview,
+    previewSourcePrompt,
     previewSetList,
     previewSetListDisplay,
     previewIntent,

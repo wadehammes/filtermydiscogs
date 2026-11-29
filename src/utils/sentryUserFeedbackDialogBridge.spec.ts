@@ -43,4 +43,19 @@ describe("sentryUserFeedbackDialogBridge", () => {
       feedbackSourceTag: "collection_command",
     });
   });
+
+  it("forwards collection command default category when provided", () => {
+    const onOpen = jest.fn();
+    unregisterOpen = registerSentryUserFeedbackDialogOpen(onOpen);
+
+    openSentryUserFeedbackDialog({
+      feedbackSourceTag: "collection_command",
+      collectionCommandDefaultCategory: "preview_wrong",
+    });
+
+    expect(onOpen).toHaveBeenCalledWith({
+      feedbackSourceTag: "collection_command",
+      collectionCommandDefaultCategory: "preview_wrong",
+    });
+  });
 });
