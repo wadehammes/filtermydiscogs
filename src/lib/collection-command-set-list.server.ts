@@ -40,6 +40,7 @@ const buildSetListSystemPrompt = (pickMin: number, pickMax: number): string =>
     "Each pick must use a releaseId from the collection listing text only.",
     `Return between ${pickMin} and ${pickMax} releases in picks (never fewer than ${pickMin}).`,
     "Order picks by position (1 = first record played). role on each pick: exactly one of open, ramp, peak, pivot, close (single word, no variants).",
+    "Role placement: position 1 must be open; only the final position may be close; never use close on middle picks (use ramp or pivot for energy shifts). Use at most one peak, never on position 1 or the final position.",
     "Honor venue, crowd, mood, and progression from the user prompt.",
     "Default: most picks share the brief's dominant sound; vary artists and era within it. When Style rules name accent tags, treat them as short detours (see those rules), not a second half of the set.",
     "Avoid claiming ramp or build roles toward a style tag unless the immediate next pick also carries that tag.",

@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import Image from "next/image";
+import { CollectionCommandSetListPreviewCover } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewCover.component";
 import { CollectionCommandSetListRolePill } from "src/components/CollectionCommandPalette/CollectionCommandSetListRolePill.component";
 import crateItemStyles from "src/components/CrateDrawerReleaseItem/CrateDrawerReleaseItem.module.css";
 import type { CollectionCommandSetListPreviewRow } from "src/utils/collectionCommandSetListReleases";
@@ -42,17 +42,12 @@ export const CollectionCommandSetListPreviewBlock = ({
           className={styles.setListPreviewRow}
         >
           <span className={styles.setListPreviewPosition}>{index + 1}.</span>
-          <div className={styles.setListPreviewCover}>
-            <Image
-              src={row.coverImageUrl}
-              width={60}
-              height={60}
-              quality={100}
-              alt={row.coverImageAlt}
-              loading="lazy"
-              sizes="60px"
-            />
-          </div>
+          <CollectionCommandSetListPreviewCover
+            coverImageUrl={row.coverImageUrl}
+            coverImageAlt={row.coverImageAlt}
+            releaseTitle={row.title}
+            {...(row.instanceId ? { instanceId: row.instanceId } : {})}
+          />
           <span className={styles.setListPreviewMain}>
             <span className={styles.setListPreviewTitles}>
               <span

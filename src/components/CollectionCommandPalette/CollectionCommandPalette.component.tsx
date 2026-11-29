@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import Button from "src/components/Button/Button.component";
+import { CollectionCommandBetaChip } from "src/components/CollectionCommandPalette/CollectionCommandBetaChip.component";
 import { CollectionCommandPreviewBlock } from "src/components/CollectionCommandPalette/CollectionCommandPreviewBlock.component";
 import { CollectionCommandSetListPreviewBlock } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewBlock.component";
 import inlineMenuStyles from "src/components/InlinePopoverMenu/InlinePopoverMenu.module.css";
@@ -561,6 +562,7 @@ const CollectionCommandPanel = ({
             onKeyDown={handleCommandInputKeyDown}
             disabled={interpretMutation.isPending || isCreatingCrateFromPreview}
           />
+          <CollectionCommandBetaChip />
         </div>
         <Command.List
           className={classNames(

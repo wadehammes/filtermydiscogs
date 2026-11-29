@@ -26,21 +26,28 @@ interface AppDialogProps {
   escapeStackingContext?: boolean;
   aboveBottomDrawer?: boolean;
   abovePlaybackDock?: boolean;
+  aboveCollectionCommandPalette?: boolean;
 }
 
 const popupClassByPlacement = ({
   aboveBottomDrawer,
+  aboveCollectionCommandPalette,
   abovePlaybackDock,
   usesShellPortal,
   backdropVariant,
 }: {
   aboveBottomDrawer: boolean;
+  aboveCollectionCommandPalette: boolean;
   abovePlaybackDock: boolean;
   usesShellPortal: boolean;
   backdropVariant: AppDialogBackdropVariant;
 }): string => {
   if (aboveBottomDrawer) {
     return styles.popupAboveDrawer;
+  }
+
+  if (aboveCollectionCommandPalette) {
+    return styles.popupAboveCollectionCommand;
   }
 
   if (abovePlaybackDock) {
@@ -87,11 +94,15 @@ export const AppDialog = ({
   escapeStackingContext = false,
   aboveBottomDrawer = false,
   abovePlaybackDock = false,
+  aboveCollectionCommandPalette = false,
 }: AppDialogProps) => {
   usePlaybackPageScrollLock(open);
   const overlayPortal = usePlaybackPageOverlayPortal();
   const usesShellPortal =
-    overlayPortal !== null && !aboveBottomDrawer && !abovePlaybackDock;
+    overlayPortal !== null &&
+    !aboveBottomDrawer &&
+    !abovePlaybackDock &&
+    !aboveCollectionCommandPalette;
   const contentRef = useRef<HTMLDivElement>(null);
 
   const handleOpenChange = useCallback(
@@ -122,9 +133,11 @@ export const AppDialog = ({
           className={
             aboveBottomDrawer
               ? portalStyles.backdropAboveDrawer
-              : abovePlaybackDock
-                ? portalStyles.backdropAbovePlaybackDock
-                : backdropClassByVariant(backdropVariant, usesShellPortal)
+              : aboveCollectionCommandPalette
+                ? portalStyles.backdropAboveCollectionCommand
+                : abovePlaybackDock
+                  ? portalStyles.backdropAbovePlaybackDock
+                  : backdropClassByVariant(backdropVariant, usesShellPortal)
           }
           {...definedProps({
             "data-testid": testId ? `${testId}-backdrop` : undefined,
@@ -135,6 +148,7 @@ export const AppDialog = ({
           className={classNames(
             popupClassByPlacement({
               aboveBottomDrawer,
+              aboveCollectionCommandPalette,
               abovePlaybackDock,
               usesShellPortal,
               backdropVariant,

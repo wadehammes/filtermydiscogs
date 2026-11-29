@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import { CollectionCommandPalettePageObject } from "src/components/CollectionCommandPalette/CollectionCommandPalette.po";
-import { COLLECTION_COMMAND_PROMPT_MAX_LENGTH } from "src/constants/collectionCommand.constants";
+import {
+  COLLECTION_COMMAND_BETA_CHIP_ARIA_LABEL,
+  COLLECTION_COMMAND_BETA_CHIP_LABEL,
+  COLLECTION_COMMAND_PROMPT_MAX_LENGTH,
+} from "src/constants/collectionCommand.constants";
 import { COLLECTION_COMMAND_CREATE_SET_CRATE_LABEL } from "src/constants/collectionCommandSetList.constants";
 import { useCollectionCommandPaletteReturnFactory } from "src/tests/factories/UseCollectionCommandPaletteReturn.factory";
 import { screen } from "test-utils";
@@ -19,6 +23,19 @@ describe("CollectionCommandPalette", () => {
     po.renderCollectionCommandPalette();
 
     expect(screen.getByTestId(po.testId)).toBeInTheDocument();
+  });
+
+  it("shows a beta chip on the command prompt row", () => {
+    po.renderCollectionCommandPalette();
+
+    expect(
+      screen.getByTestId("fmdCollectionCommandBetaChip"),
+    ).toHaveTextContent(COLLECTION_COMMAND_BETA_CHIP_LABEL);
+    expect(
+      screen.getByRole("button", {
+        name: COLLECTION_COMMAND_BETA_CHIP_ARIA_LABEL,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("runs interpret when an example prompt is chosen", async () => {
