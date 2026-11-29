@@ -3,14 +3,18 @@ import type { collectionCommandSetListGenerationSchema } from "src/lib/validatio
 import { collectionCommandSetListCandidateFactory } from "src/tests/factories/CollectionCommandSetListCandidate.factory";
 import { collectionCommandSetListGenerationFactory } from "src/tests/factories/CollectionCommandSetListGeneration.factory";
 import { collectionCommandSetListPickFactory } from "src/tests/factories/CollectionCommandSetListPick.factory";
-import { sanitizeCollectionCommandSetListRecommendation } from "src/utils/collectionCommandSetListRecommendation";
+import {
+  formatSetListStyleConstraintsForPrompt,
+  sanitizeCollectionCommandSetListRecommendation,
+} from "src/utils/collectionCommandSetListRecommendation";
+import { buildCollectionCommandSetListStyleConstraints } from "src/utils/collectionCommandSetListStyleConstraints";
 import type { z } from "zod";
 
 type RawSetListGeneration = z.infer<
   typeof collectionCommandSetListGenerationSchema
 >;
 
-describe("sanitizeCollectionCommandSetListRecommendation", () => {
+describe("collectionCommandSetListRecommendation", () => {
   it("when picks include unknown release ids, drops them and keeps valid order", () => {
     const candidates = collectionCommandSetListCandidateFactory.catalog(8);
     const generatedSetList =
@@ -171,5 +175,44 @@ describe("sanitizeCollectionCommandSetListRecommendation", () => {
 
     expect(result).not.toBeNull();
     expect(result?.picks).toHaveLength(4);
+  });
+
+  it("formatSetListStyleConstraintsForPrompt when the brief is not DJ/electronic, includes listening mood-first copy", () => {
+    const candidates = collectionCommandSetListCandidateFactory.catalog(8, {
+      styles: ["Ambient"],
+      genres: ["Electronic"],
+    });
+    const constraints = buildCollectionCommandSetListStyleConstraints({
+      prompt: "Soft ambient vinyl for a quiet dinner",
+      candidates,
+      facetStyleTags: ["Ambient", "Downtempo"],
+    });
+
+    const styleRules = formatSetListStyleConstraintsForPrompt(constraints);
+
+    expect(constraints.requireElectronic).toBe(false);
+    expect(styleRules).toContain(
+      "Listening or background set — prioritize mood and tags",
+    );
+  });
+
+  it("formatSetListStyleConstraintsForPrompt when the brief is DJ/electronic, omits listening mood-first copy", () => {
+    const candidates = collectionCommandSetListCandidateFactory.catalog(8, {
+      styles: ["Deep House"],
+      genres: ["Electronic"],
+    });
+    const constraints = buildCollectionCommandSetListStyleConstraints({
+      prompt: "DJing the club tonight — deep and groovy",
+      candidates,
+      facetStyleTags: ["Deep House", "House"],
+    });
+
+    const styleRules = formatSetListStyleConstraintsForPrompt(constraints);
+
+    expect(constraints.requireElectronic).toBe(true);
+    expect(styleRules).toContain("DJ/electronic set");
+    expect(styleRules).not.toContain(
+      "Listening or background set — prioritize mood and tags",
+    );
   });
 });

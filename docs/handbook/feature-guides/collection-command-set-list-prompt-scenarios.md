@@ -24,6 +24,10 @@ Assert **`formatSetListStyleConstraintsForPrompt`** after **`buildCollectionComm
 | `ambient-cocktail-listening` | Non-DJ brief includes **listening / mood-first** copy. |
 | `club-deep-house-electronic` | DJ brief includes **electronic-only** copy, not listening copy. |
 
+## Pairing with util specs
+
+**`formatSetListStyleConstraintsForPrompt`** listening vs DJ copy: primary paired spec is [`collectionCommandSetListRecommendation.spec.ts`](../../src/utils/collectionCommandSetListRecommendation.spec.ts) (same flat **`describe("collectionCommandSetListRecommendation")`** as sanitize tests — see [conventions.md → Where to start the failing test](../conventions.md#test-driven-development-tdd)). This matrix covers catalog-validation parse rows and Style-rules smoke rows; avoid duplicating the same string assertions in both places when extending copy.
+
 ## Related
 
 Gateway decisions and token tradeoffs: [collection-command-palette.md → Set-list AI gateway](collection-command-palette.md#set-list-ai-gateway-prompts-catalog-validation).
