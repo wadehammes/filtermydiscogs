@@ -541,7 +541,7 @@ flowchart TD
 
 **Collection Ask feedback triage (Report pick / Report command issue):**
 
-Product flow and client wiring: [feature-guides/collection-command-palette.md](feature-guides/collection-command-palette.md) (**Report pick**, **Report command issue**). Durable rows: [database.md → `CollectionCommandFeedback`](database.md#collectioncommandfeedback) via **`POST /api/collection/command-feedback`**.
+Product flow and client wiring: [feature-guides/collection-command-palette.md](feature-guides/collection-command-palette.md) (**Report pick**, **Report command issue**). Prompt/catalog decisions and **role vs `pick_wrong_fit`**: [collection-command-palette.md → Set-list AI gateway](feature-guides/collection-command-palette.md#set-list-ai-gateway-prompts-catalog-validation). Durable rows: [database.md → `CollectionCommandFeedback`](database.md#collectioncommandfeedback) via **`POST /api/collection/command-feedback`**.
 
 | Step | Action |
 | ---- | ------ |

@@ -1,11 +1,159 @@
 # Collection command palette (v1)
 
-Natural-language commands on **`/collection`** (v1: filter intent via AI Gateway; **Run** → preview, **Apply filters**, **Save view**, **Create crate**). **Set-list v1** (same palette): mode via shared **`resolveCollectionCommandHeuristicMode`** ([`collectionCommandInterpretMode.ts`](../../src/utils/collectionCommandInterpretMode.ts); server **`resolveCollectionCommandInterpretMode`** in [`collection-command-mode.server.ts`](../../src/lib/collection-command-mode.server.ts)) — **set-list heuristics first** (**`isCollectionCommandSetListPrompt`**, so browse openers like **Show me …** still route to set list when the brief describes a timed set or venue arc); then filter guard (**`isCollectionCommandFilterPrompt`**) → filter; else AI Gateway mode classify (**`collectionCommandModeGenerationSchema`**). POST **`{ prompt, candidates?, collectionStyleTags? }`** (`collectionStyleTags` = facet **`availableStyles`** for set-list curation against your real tags; wire **`candidates`** mirror important collection API fields (**`releaseId`**, **`artist`**, **`title`**, **`year`**, **`styles`**, **`genres`**, **`formats`**, **`labels`**, **`rating`**, **`dateAdded`** — **`formatSetListCatalogForModel`** turns them into one text line per release for the model; set-list **`picks`** return **`releaseId`** only and preview + crates still resolve artwork from **`allReleases`** / IndexedDB by id)) with a compact listing from **`buildCollectionCommandSetListCandidates`** (scans the **full** collection: **`resolveCollectionCommandSetListCatalogSource`** prefers **`readPersistedCollectionCache`** / IndexedDB when it has more releases than in-memory **`allReleases`**, then style-narrows and diversifies to **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX`** rows with **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX_PER_ARTIST`** per artist before POST); interpret returns **`{ mode: "setList", setList }`** (**`recommendCollectionCommandSetList`** — style rules **`buildCollectionCommandSetListStyleConstraints`** parse **primary vs accent** tags (e.g. sprinkle / maybe some → **Disco** accent, **Deep House** dominant) and **`coerceCollectionCommandSetListPickArc`** fixes incoherent **ramp** roles when the next pick does not continue the accent; pick bounds from **`resolveCollectionCommandSetListPickBounds`** (default **`COLLECTION_COMMAND_SET_LIST_PICK_MIN`** = 8; longer when duration ≈1 release / 7.5 min; exact count when the prompt asks for N records, e.g. **`parseCollectionCommandSetListExplicitPickCount`**; capped at **`COLLECTION_COMMAND_SET_LIST_PICK_MAX`**); gateway structured output uses **`buildCollectionCommandSetListGenerationSchema(pickMin)`** and one retry when the first pass is under minimum; gateway prompt copy says **collection** ( **`Collection:`** listing block — not shelf/catalog in model-facing instructions); candidate rows are releases; terse rationales refer to albums/releases (not tracks unless a named cut); picks validated with **`sanitizeCollectionCommandSetListRecommendation`** ( **`normalizeCollectionCommandSetListRolesByPosition`** after arc coercion: **open** on pick 1, **close** only on the last pick, at most one middle **peak**); interpret **502** clears stale set-list preview in the hook **`onError`**) → **`CollectionCommandSetListPreviewBlock`** ( **`buildCollectionCommandSetListPreviewRows`** cover via **`getReleaseImageUrl`**; color-coded role pills (**`open` / `ramp` / `peak` / `pivot` / `close`**, legacy words coerced in **`collectionCommandSetListRole`**) via **`CollectionCommandSetListRolePill`**; artist/title/rationale reuse **`CrateDrawerReleaseItem`** typography; set-list cover art uses **`CollectionCommandSetListPreviewCover`** → **`usePlaybackReleaseClickHandler`** (same **`handleReleaseClick`** as collection cards) so **`ReleaseModal`** stacks above the palette without closing it; scroll list **`padding-block-end`** above docked preview actions) and primary **Create set crate** enabled only when every pick resolves in the preview (**`canCreateSetCrateFromPreview`** — **`setListMatchedReleases.length === pickCount`**); **`resolveCollectionCommandSetListReleases`** against interpret **`setListCatalogReleases`** when still in session, else **`resolveCollectionCommandSetListCatalogSource`** again (same full collection as interpret, not in-memory pages alone); **`resolveCollectionCommandSetListCrateName`**; ordered **`addCollectionCommandReleasesToCrate`** — button **`isLoading`** with **`crateFromPreviewProgress`** copy **Creating crate…** then **Adding releases… (n/m)**; action stays visible while adds run). When the command text mentions a crate (**`promptMentionsCollectionCrate`**), preview **Create crate** is the primary action (↵ default) ahead of **Apply filters**. Saved views and prompt-created crates are auto-named by **`buildCollectionCommandViewName`** / **`buildCollectionCommandCrateName`** (crate names allow up to **`CRATE_NAME_MAX_LENGTH`**): explicit AI **`suggestedViewName`** when the user names a view, else a compact label from preview filters (year first, styles/formats joined with **`/`**), else the trimmed prompt (**`saveViewFromFilters`**, no save dialog; rename in **Views** or **Crates** later). **Create crate** uses **`listCollectionCommandMatchedReleases`**, **`useOptionalCrateActions` → `createCrate`**, then **`addCollectionCommandReleasesToCrate`** (**`api.addReleaseToCrate`** per match; 409 skips duplicates), crate query invalidation when the batch finishes, and **`CrateActions.openDrawer`** (switches from playlists to the new crate in the side panel). UI: **cmdk** command strip; shared **[`Button`](../../src/components/Button/Button.component.tsx)** (**`Command.Item asChild`** for **Run** and preview actions); **Examples** / past prompts use **`InlinePopoverMenu`** **`itemNeutral`** **`recentRow`** rows; after **Run**, preview primary action uses **`variant="primary"`** and secondary **Save view** / **Create crate** use ghost **`itemNeutral`** (see **Panel list layout**); shortcut from **`User.preferences`** (default **`mod+shift+k`**).
+**Gateway prompts & catalog:** [Set-list AI gateway (prompts, catalog, validation)](#set-list-ai-gateway-prompts-catalog-validation) — model split, what the gateway sees, role vs brief, token tradeoffs, and the agent checklist for prompt edits.
+
+Natural-language commands on **`/collection`** (v1: filter intent via AI Gateway; **Run** → preview, **Apply filters**, **Save view**, **Create crate**). **Set-list v1** (same palette): mode via shared **`resolveCollectionCommandHeuristicMode`** ([`collectionCommandInterpretMode.ts`](../../src/utils/collectionCommandInterpretMode.ts); server **`resolveCollectionCommandInterpretMode`** in [`collection-command-mode.server.ts`](../../src/lib/collection-command-mode.server.ts)) — **set-list heuristics first** (**`isCollectionCommandSetListPrompt`**, so browse openers like **Show me …** still route to set list when the brief describes a timed set or venue arc); then filter guard (**`isCollectionCommandFilterPrompt`**) → filter; else AI Gateway mode classify (**`collectionCommandModeGenerationSchema`**). POST **`{ prompt, candidates?, collectionStyleTags? }`** (`collectionStyleTags` = facet **`availableStyles`** for set-list curation against your real tags; wire **`candidates`** mirror important collection API fields (**`releaseId`**, **`artist`**, **`title`**, **`year`**, **`styles`**, **`genres`**, **`formats`**, **`labels`**, **`rating`**, **`dateAdded`** on the wire — **`formatSetListCatalogForModel`** turns each row into a compact pipe line for the gateway (no **`dateAdded`**; primary **format** name and label only); set-list picks validate against the same narrowed listing sent in **`Collection:`** (not hidden pool ids); set-list **`picks`** return **`releaseId`** only and preview + crates still resolve artwork from **`allReleases`** / IndexedDB by id)) with a compact listing from **`buildCollectionCommandSetListCandidates`** (scans the **full** collection: **`resolveCollectionCommandSetListCatalogSource`** prefers **`readPersistedCollectionCache`** / IndexedDB when it has more releases than in-memory **`allReleases`**, then style-narrows and diversifies to **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX`** rows with **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX_PER_ARTIST`** per artist before POST); interpret returns **`{ mode: "setList", setList }`** (**`recommendCollectionCommandSetList`** — style rules **`buildCollectionCommandSetListStyleConstraints`** parse **primary vs accent** tags (e.g. sprinkle / maybe some → **Disco** accent, **Deep House** dominant) and **`coerceCollectionCommandSetListPickArc`** fixes incoherent **ramp** roles when the next pick does not continue the accent; pick bounds from **`resolveCollectionCommandSetListPickBounds`** (default **`COLLECTION_COMMAND_SET_LIST_PICK_MIN`** = 8; longer when duration ≈1 release / 7.5 min; exact count when the prompt asks for N records, e.g. **`parseCollectionCommandSetListExplicitPickCount`**; capped at **`COLLECTION_COMMAND_SET_LIST_PICK_MAX`**); gateway structured output uses **`buildCollectionCommandSetListGenerationSchema(pickMin)`** and one retry when the first pass is under minimum; gateway prompt copy says **collection** ( **`Collection:`** listing block — not shelf/catalog in model-facing instructions); set-list system prompt stresses **role = energy arc**, not Discogs genre, and **brief fit over arc novelty**; dynamic **Style rules** own electronic-only and accent/ramp copy (not duplicated in system); candidate rows are releases; terse rationales refer to albums/releases (not tracks unless a named cut); picks validated with **`sanitizeCollectionCommandSetListRecommendation`** ( **`normalizeCollectionCommandSetListRolesByPosition`** after arc coercion: **open** on pick 1, **close** only on the last pick, at most one middle **peak**); interpret **502** clears stale set-list preview in the hook **`onError`**) → **`CollectionCommandSetListPreviewBlock`** ( **`buildCollectionCommandSetListPreviewRows`** cover via **`getReleaseImageUrl`**; color-coded role pills (**`open` / `ramp` / `peak` / `pivot` / `close`**, legacy words coerced in **`collectionCommandSetListRole`**) via **`CollectionCommandSetListRolePill`**; artist/title/rationale reuse **`CrateDrawerReleaseItem`** typography; set-list cover art uses **`CollectionCommandSetListPreviewCover`** → **`usePlaybackReleaseClickHandler`** (same **`handleReleaseClick`** as collection cards) so **`ReleaseModal`** stacks above the palette without closing it; scroll list **`padding-block-end`** above docked preview actions) and primary **Create set crate** enabled only when every pick resolves in the preview (**`canCreateSetCrateFromPreview`** — **`setListMatchedReleases.length === pickCount`**); **`resolveCollectionCommandSetListReleases`** against interpret **`setListCatalogReleases`** when still in session, else **`resolveCollectionCommandSetListCatalogSource`** again (same full collection as interpret, not in-memory pages alone); **`resolveCollectionCommandSetListCrateName`**; ordered **`addCollectionCommandReleasesToCrate`** — button **`isLoading`** with **`crateFromPreviewProgress`** copy **Creating crate…** then **Adding releases… (n/m)**; action stays visible while adds run). When the command text mentions a crate (**`promptMentionsCollectionCrate`**), preview **Create crate** is the primary action (↵ default) ahead of **Apply filters**. Saved views and prompt-created crates are auto-named by **`buildCollectionCommandViewName`** / **`buildCollectionCommandCrateName`** (crate names allow up to **`CRATE_NAME_MAX_LENGTH`**): explicit AI **`suggestedViewName`** when the user names a view, else a compact label from preview filters (year first, styles/formats joined with **`/`**), else the trimmed prompt (**`saveViewFromFilters`**, no save dialog; rename in **Views** or **Crates** later). **Create crate** uses **`listCollectionCommandMatchedReleases`**, **`useOptionalCrateActions` → `createCrate`**, then **`addCollectionCommandReleasesToCrate`** (**`api.addReleaseToCrate`** per match; 409 skips duplicates), crate query invalidation when the batch finishes, and **`CrateActions.openDrawer`** (switches from playlists to the new crate in the side panel). UI: **cmdk** command strip; shared **[`Button`](../../src/components/Button/Button.component.tsx)** (**`Command.Item asChild`** for **Run** and preview actions); **Examples** / past prompts use **`InlinePopoverMenu`** **`itemNeutral`** **`recentRow`** rows; after **Run**, preview primary action uses **`variant="primary"`** and secondary **Save view** / **Create crate** use ghost **`itemNeutral`** (see **Panel list layout**); shortcut from **`User.preferences`** (default **`mod+shift+k`**).
 
 ## Routes and env
 
 - **`POST /api/collection/interpret-prompt`** — auth required; body **`{ prompt, candidates? }`**; returns **`{ mode: "filter", intent }`** or **`{ mode: "setList", setList }`** (**`interpretCollectionCommand`**). See [platform.md → Environment variables](../platform.md#environment-variables) (`AI_GATEWAY_API_KEY`, `COLLECTION_COMMAND_AI_MODEL`, `COLLECTION_COMMAND_SET_LIST_AI_MODEL` — set-list defaults to **`openai/gpt-4.1-mini`** via [`resolveCollectionCommandSetListModelId`](../../src/lib/collection-command-model-id.server.ts)). Structured output uses **`collectionCommandIntentGenerationSchema`** (every field required for the gateway); normalized with **`parseCollectionCommandIntentFromLlm`**. The system prompt includes **today’s ISO date** and **calendar year**. After the model returns, **`applyCollectionCommandPromptRules`** ([`collectionCommandPromptRules.ts`](../../src/utils/collectionCommandPromptRules.ts)) merges deterministic parsing on top of the LLM output: **`applyPromptYearBoundsToIntent`** for **last N years** / **this year** / **last year**; explicit calendar years (**from 2018**, **in 2001**, **between 2015 and 2017**); include styles before **releases** or **from YYYY**; negation phrases (**that aren’t House**, **excluding Ambient**, **without Dub**) into **`excludedStyles`** with positive styles in **`selectedStyles`**. Scenario coverage: **[`collectionCommandPromptScenarioMatrix.ts`](../../src/utils/collectionCommandPromptScenarioMatrix.ts)** ([catalog](collection-command-prompt-scenarios.md)) + **[`collectionCommandPromptScenarios.spec.ts`](../../src/utils/collectionCommandPromptScenarios.spec.ts)** (sanitize + **`filterReleases`**). Unit extractors: **[`collectionCommandPromptRules.spec.ts`](../../src/utils/collectionCommandPromptRules.spec.ts)**. Applied filters carry **`excludedStyles`** on session state. **Apply filters** dispatches **`ApplySessionFilters`** with the full sanitized payload (includes **`excludedStyles`**); **`listCollectionCommandMatchedReleases`** / **`previewCollectionCommandFilters`** use the same field via **`filterReleases`**. Manual UI: Genre & style **`AutocompleteSelect`** (**`readOnlyPillValues`** **Not:** pills, **`onOptionExclude`** / **`AddExcludedStyle`**). **`getAppliedFilterCount`** treats excludes as an active style dimension (save-view / badge parity). Clear via **Clear all filters**, removing **Not:** chips, or a new palette apply without excludes. Other relative ranges (e.g. “before 2019”) use LLM **`yearStartInclusive`** / **`yearEndExclusive`** (0 = unset); **`sanitizeCollectionCommandIntent`** expands bounds against **`facetOptions.availableYears`**. Primary sort stays **`DateAddedNew`** unless the user asks for another order in the prompt (LLM sets **`selectedSort`** / **`selectedSortSecondary`**); sanitization does not override sort for year filters alone.
 - Client: **`api.interpretCollectionCommand`** in [`collectionCommand.ts`](../../src/api/endpoints/collectionCommand.ts). When **`shouldIncludeSetListCatalogInInterpretRequest`** is false (client **`resolveCollectionCommandHeuristicMode`** → **`filter`**), the hook POSTs **`{ prompt }`** only — no **`resolveCollectionCommandSetListCatalogSource`**, no **`buildCollectionCommandSetListCandidates`**, no large **`candidates`** body; set-list and ambiguous prompts still send the full catalog payload.
+
+## Set-list AI gateway (prompts, catalog, validation)
+
+Set-list is the **token-heavy** path on Collection Ask. This section is the source of truth for **what the model sees**, **what we validate afterward**, and **why** — including pick-report triage ([platform.md → Sentry runbook → Collection Ask feedback triage](../platform.md#sentry-runbook)). Filter interpret has its own deterministic layer; see [collection-command-prompt-scenarios.md](collection-command-prompt-scenarios.md).
+
+### Goals
+
+| Goal | How we achieve it |
+| ---- | ----------------- |
+| Curate **only releases the user owns** | Client POST **`candidates`**; gateway **`Collection:`** block lists those rows; picks are **`releaseId`** only (preview/crates resolve art from IndexedDB / **`allReleases`**). |
+| Match **brief mood and tags**, not just a dramatic arc | System prompt: **brief fit over arc novelty**; **`buildCollectionCommandSetListStyleConstraints`** + **Style rules** user block; style matching in **`sanitizeCollectionCommandSetListRecommendation`**. |
+| Correct **energy progression** without confusing genre | **`role`** = open / ramp / peak / pivot / close (**energy slot**). UI pills + **`normalizeCollectionCommandSetListRolesByPosition`** enforce placement; genre complaints → **`pick_wrong_fit`**, not **`pick_wrong_role`**. |
+| Control cost | Skip catalog POST when heuristics say **filter**; compact catalog columns; **split models** (cheap filter/classify vs stronger set-list). |
+| Safe failure | Structured output + **`parseCollectionCommandSetListFromLlm`**; one retry when pick count is under minimum; **502** clears stale preview in the hook. |
+
+### Gateway calls per interpret
+
+```mermaid
+flowchart TD
+  prompt[User prompt]
+  heur[resolveCollectionCommandHeuristicMode]
+  classify[Mode classify gateway]
+  filter[Filter interpret gateway]
+  setlist[Set-list generate gateway]
+
+  prompt --> heur
+  heur -->|setList| setlist
+  heur -->|filter| filter
+  heur -->|ambiguous| classify
+  classify -->|setList| setlist
+  classify -->|filter| filter
+```
+
+| Step | Module | Model resolver | Typical input size |
+| ---- | ------ | -------------- | ------------------ |
+| Mode classify (only when heuristics miss) | [`collection-command-mode.server.ts`](../../src/lib/collection-command-mode.server.ts) | [`resolveCollectionCommandModelId`](../../src/lib/collection-command-model-id.server.ts) | Small system + raw prompt |
+| Filter intent | [`collection-command-interpret.server.ts`](../../src/lib/collection-command-interpret.server.ts) | Same | System (year/sort rules) + raw prompt → then **`applyCollectionCommandPromptRules`** |
+| Set-list generate | [`collection-command-set-list.server.ts`](../../src/lib/collection-command-set-list.server.ts) | [`resolveCollectionCommandSetListModelId`](../../src/lib/collection-command-model-id.server.ts) | System + **user brief + pick bounds + Style rules + Collection** (up to **300** rows) |
+
+**Model split (key decision):** Filter and mode classify default to **`openai/gpt-4o-mini`** (`COLLECTION_COMMAND_AI_MODEL`). Set-list defaults to **`openai/gpt-4.1-mini`** (`COLLECTION_COMMAND_SET_LIST_AI_MODEL`), with fallback order **set-list env → shared env → default**. Set-list needs stronger instruction-following on long catalog + JSON; filter input is smaller and heavily post-processed. See [platform.md → Environment variables](../platform.md#environment-variables).
+
+### Set-list user message composition
+
+Built in **`recommendCollectionCommandSetList`**; copy uses **collection** wording (**`Collection:`** block), not “shelf” or “catalog”, so the model aligns with user-facing Ask language.
+
+| Block | Source | Purpose |
+| ----- | ------ | ------- |
+| **User brief** | Raw POST **`prompt`** | Venue, mood, duration, explicit pick count, etc. |
+| **Pick count** | [`formatCollectionCommandSetListPickBoundsForPrompt`](../../src/utils/collectionCommandSetListPickBounds.ts) | Min/max picks, duration-derived targets, exact N when parsed from prompt. |
+| **Style rules** | [`formatSetListStyleConstraintsForPrompt`](../../src/utils/collectionCommandSetListRecommendation.ts) | **Per-request** dominant/accent/electronic/exclude tags grounded in this collection’s vocabulary. |
+| **Collection** | [`formatSetListCatalogForModel`](../../src/utils/formatSetListCatalogForModel.ts) on **`catalogForModel`** | Pipe table of candidate releases the model may cite. |
+
+Optional **retry** suffix appends when the first structured output fails pick-count validation.
+
+### System prompt vs Style rules (no duplication)
+
+**Decision:** Static, always-true instructions live in **`buildSetListSystemPrompt`**; brief-specific and collection-specific rules live only in the user **Style rules** block.
+
+| Topic | System prompt | Style rules (user message) |
+| ----- | ------------- | -------------------------- |
+| **role ≠ Discogs genre**; brief fit over arc | Yes — explicit sentences | No (genre/tag fit via **`primaryStyles`**, **`includeStyles`**, electronic lists) |
+| Role placement (open on 1, close only last, one peak, etc.) | Yes | No |
+| Copy tone (terse rationale, no marketing hedge words) | Yes | Accent block adds **rationale** constraints when accents exist |
+| **DJ / electronic only** | No — defer to Style rules | Yes when **`requireElectronic`** |
+| **Dominant vs accent** tags, ramp vs pivot next to accents | No | Yes when constraints extracted from brief |
+| **Pick min/max** | Yes (schema + count) | Pick count block repeats bounds for emphasis |
+
+Rationale: electronic and accent paragraphs are **long and conditional**; duplicating them in system burned tokens and let the model overweight static text over the actual brief. System instead says: *follow Style rules when present*.
+
+### Role, brief, and pick reports
+
+| Concept | Meaning | User sees | Report category when wrong |
+| ------- | ------- | --------- | --------------------------- |
+| **`role`** on a pick | Energy position in the **set arc** | Colored pill (OPEN, RAMP, …) | **`pick_wrong_role`** when placement/arc is wrong |
+| **Genre / mood / tag fit** | Does this **release** match what they asked for? | Artist, title, Discogs tags (not always in Sentry) | **`pick_wrong_fit`** |
+| **Should not be in set at all** | Wrong pool or hard exclude | — | **`pick_should_not_include`** |
+
+**Key decision:** We tell the model that **`pivot`** / **`ramp`** describe **energy shifts**, not “this album is jazz/ambient.” That reduces misreports where users blame the pill label instead of tag mismatch. Post-LLM, **`coerceCollectionCommandSetListPickArc`** and **`normalizeCollectionCommandSetListRolesByPosition`** fix many arc issues without a second gateway call.
+
+### Candidate pool: client POST vs server catalog
+
+Two stages shrink what reaches the model while keeping enough diversity to satisfy the brief.
+
+**Client (before POST):**
+
+1. **`resolveCollectionCommandSetListCatalogSource`** — prefer persisted / IndexedDB cache when larger than in-memory **`allReleases`**.
+2. **`buildCollectionCommandSetListCandidates`** — style-aware pool selection + **`diversifyCollectionCommandSetListCandidates`**.
+3. Caps: **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX`** (**300**) rows, **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX_PER_ARTIST`** (**3**) per artist.
+
+**Server (inside `recommendCollectionCommandSetList`):**
+
+1. **`buildCollectionCommandSetListStyleConstraints`** — primary/accent/include/exclude from prompt + facet **`collectionStyleTags`**.
+2. **`narrowCollectionCommandSetListCandidates`** — apply excludes; tighten includes when enough rows remain; else fall back to post-exclude pool.
+3. **`catalogForModel`** — if narrowed count ≥ **`pickMin`**, use narrowed rows; else use full POST **`candidates`** (still client-capped at 300).
+
+**Key decision:** **`parseCollectionCommandSetListFromLlm`** validates **`releaseId`** against **`catalogForModel`**, not the full POST pool. The model must not return ids that were omitted from **`Collection:`**. Preview still resolves covers from the wider collection when ids match user inventory.
+
+### Catalog: wire fields vs model columns
+
+POST **`candidates`** carry full row shape from [`mapDiscogsReleaseToSetListCatalogRow`](../../src/utils/mapDiscogsReleaseToSetListCatalogRow.ts) (including **`dateAdded`**, full format strings, label+catno). **`formatSetListCatalogForModel`** compacts for the gateway:
+
+| Field on wire | In `Collection:` line | Omitted or trimmed | Why |
+| ------------- | --------------------- | ------------------- | --- |
+| **`releaseId`**, artist, title, year | Yes | — | Identity + era |
+| genres, styles | Yes | — | Brief/tag matching |
+| formats | Yes | First **two** formats; strip **` [descriptions]`** bracket detail | Format rarely drives DJ sets; saves tokens |
+| labels | Yes | **Primary label name** only (no catno) | Curation signal without catalog numbers |
+| **`rating`** | Yes | — | Weak signal but cheap |
+| **`dateAdded`** | **No** | Omitted | **`year`** covers era; ISO dates cost tokens per row × 300 |
+
+Unit spec: [`formatSetListCatalogForModel.spec.ts`](../../src/utils/formatSetListCatalogForModel.spec.ts).
+
+### Post-LLM deterministic stack
+
+Order matters; all run without a second gateway call unless pick count fails.
+
+1. **`parseCollectionCommandSetListFromLlm`** — schema + ids in **`catalogForModel`**.
+2. **`sanitizeCollectionCommandSetListRecommendation`** — style constraints, dupes, bounds.
+3. **`coerceCollectionCommandSetListPickArc`** — accent/ramp coherence with “next pick”.
+4. **`normalizeCollectionCommandSetListRolesByPosition`** — open/close/peak placement.
+
+**Filter path (contrast):** **`parseCollectionCommandIntentFromLlm`** → **`applyCollectionCommandPromptRules`** → **`sanitizeCollectionCommandIntent`**. We keep a detailed filter system prompt **and** deterministic rules because year/style parse bugs are high-volume; the LLM output is often rewritten. Set-list relies more on the single generate pass + sanitize because output is structural (ordered ids), not facet operators.
+
+### Token budget (rough)
+
+Largest cost is **`Collection:`** — up to **300** lines. Column trimming targets **~30–40%** fewer characters per row vs full format/label/date. Further levers if cost spikes: lower **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX`** (quality risk), per-row caps on genre/style string length, or ops-side gateway budget / model env ([platform.md](../platform.md)).
+
+### Tests and regression surfaces
+
+| Area | Spec / doc |
+| ---- | ---------- |
+| Catalog formatting | [`formatSetListCatalogForModel.spec.ts`](../../src/utils/formatSetListCatalogForModel.spec.ts) |
+| Style constraints / prompt fragments | [`collectionCommandSetListRecommendation.spec.ts`](../../src/utils/collectionCommandSetListRecommendation.spec.ts) |
+| Filter prompt rules (no gateway) | [`collectionCommandPromptScenarioMatrix.ts`](../../src/utils/collectionCommandPromptScenarioMatrix.ts) + [collection-command-prompt-scenarios.md](collection-command-prompt-scenarios.md) |
+| Set-list model id resolution | [`collection-command-model-id.server.spec.ts`](../../src/lib/collection-command-model-id.server.spec.ts) |
+| Interpret route | [`interpret-prompt/route.spec.ts`](../../src/app/api/collection/interpret-prompt/route.spec.ts) |
+
+**Gap (accepted for v1):** No offline scenario matrix for set-list briefs (unlike filter). Pick reports + Sentry triage drive prompt tweaks; add matrix-style tests when assertions can be deterministic without flaking on model prose.
+
+### Changing prompts (checklist for agents)
+
+1. Edit **`buildSetListSystemPrompt`** and/or **`formatSetListStyleConstraintsForPrompt`** — preserve the **system vs Style rules** split in the table above.
+2. If **`Collection:`** columns change, update **`formatSetListCatalogForModel`**, its spec, and the **wire vs model** table in this section.
+3. If validation pool changes, confirm **`catalogForModel`** passed into **`parseCollectionCommandSetListFromLlm`** matches the listing text.
+4. Run **`pnpm lint:all`**; set-list-related **`pnpm test:changed`**.
+5. Update [platform.md](../platform.md) env table only when model defaults or env names change.
 
 ## Client flow
 

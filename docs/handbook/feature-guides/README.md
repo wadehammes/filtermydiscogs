@@ -20,6 +20,7 @@ They complement—not replace—the reference chapters:
 | [Public sharing](public-sharing.md) | Why don’t we hydrate every release on the server for `/playlist/[id]`? |
 | [Playback](playback.md) | Where does the YouTube queue live, and why two playback shells? |
 | [Crates & playlists (Postgres)](crates-and-playlists.md) | What is an `instance_id`, and where do cover snapshots live? |
+| [Collection command palette](collection-command-palette.md) | How does Ask route filter vs set-list, and what does the gateway see? |
 | [API layer & Discogs](api-and-discogs.md) | Why `api.*`, throttling, and batch release fetch? |
 
 ## How each guide is structured

@@ -23,7 +23,9 @@ describe("formatSetListCatalogForModel", () => {
     expect(text).toContain("99 | Flamingo Pier - Sunrise | 2019");
     expect(text).toContain("Disco");
     expect(text).toContain("Ninja Tune");
-    expect(text).toContain("4 | 2023-06-01");
+    expect(text).toContain("Vinyl");
+    expect(text).not.toContain("2023-06-01");
+    expect(text).not.toContain("NINJA123");
     expect(text).not.toContain("{");
   });
 });

@@ -22,17 +22,16 @@ import { narrowCollectionCommandSetListCandidates } from "src/utils/narrowCollec
 const buildSetListSystemPrompt = (pickMin: number, pickMax: number): string =>
   [
     "You recommend an ordered DJ/listening set from the user's vinyl collection.",
-    "Each collection line is one release they own (album, EP, or single): releaseId, artist, title, year, genres, styles, formats, labels, collection rating, and date added.",
+    "Each collection line is one release they own: releaseId, artist, title, year, genres, styles, format, label, collection rating.",
     "Return picks using releaseId only; the app reuses those ids for preview and cover art.",
-    "Choose using the full collection metadata and the user brief.",
+    "Choose using the collection listing metadata and the user brief.",
     "Each pick must use a releaseId from the collection listing text only.",
     `Return between ${pickMin} and ${pickMax} releases in picks (never fewer than ${pickMin}).`,
     "Order picks by position (1 = first record played). role on each pick: exactly one of open, ramp, peak, pivot, close (single word, no variants).",
+    "role is the release's energy slot in the set arc, not its Discogs genre or style — match mood and tags from the user brief when choosing releases; use pivot/ramp for energy shifts, not to label genre.",
+    "When brief fit and arc storytelling conflict, prefer brief fit.",
     "Role placement: position 1 must be open; only the final position may be close; never use close on middle picks (use ramp or pivot for energy shifts). Use at most one peak, never on position 1 or the final position.",
-    "Honor venue, crowd, mood, and progression from the user prompt.",
-    "Default: most picks share the brief's dominant sound; vary artists and era within it. When Style rules name accent tags, treat them as short detours (see those rules), not a second half of the set.",
-    "Avoid claiming ramp or build roles toward a style tag unless the immediate next pick also carries that tag.",
-    "For DJ/electronic briefs: only electronic and dance music — never rock, folk, americana, country, punk, or metal.",
+    "Honor venue, crowd, mood, and progression from the user prompt; follow Style rules when present for dominant sound, accents, and electronic-only sets.",
     "When the collection cannot satisfy the brief, still pick the closest fit and explain gaps in confidenceNotes.",
     "Copy: plain notes — short phrases, no marketing tone, no hedging (avoid align, maintain, elevate, engaging, rich texture).",
     "rationale: one terse phrase for why this release fits its role (under 60 characters). Say album or release, not track, unless naming a specific cut on that release.",
@@ -103,7 +102,7 @@ export const recommendCollectionCommandSetList = async ({
 
       return parseCollectionCommandSetListFromLlm({
         output,
-        candidates,
+        candidates: catalogForModel,
         constraints: styleConstraints,
         pickMin: pickBounds.pickMin,
         pickMax: pickBounds.pickMax,
