@@ -77,6 +77,50 @@ describe("sanitizeCollectionCommandSetListRecommendation", () => {
       "open",
       "ramp",
       "peak",
+      "ramp",
+    ]);
+    expect(result?.picks.at(-1)?.role).toBe("ramp");
+  });
+
+  it("when close is only valid on the last pick, sanitization demotes mid-set close labels", () => {
+    const candidates = collectionCommandSetListCandidateFactory.catalog(4);
+    const generatedSetList = collectionCommandSetListGenerationFactory.build({
+      picks: [
+        collectionCommandSetListPickFactory.build({
+          releaseId: 1,
+          position: 1,
+          role: "open",
+        }),
+        collectionCommandSetListPickFactory.build({
+          releaseId: 2,
+          position: 2,
+          role: "close",
+          rationale: "Mid-set wind down",
+        }),
+        collectionCommandSetListPickFactory.build({
+          releaseId: 3,
+          position: 3,
+          role: "ramp",
+        }),
+        collectionCommandSetListPickFactory.build({
+          releaseId: 4,
+          position: 4,
+          role: "close",
+        }),
+      ],
+    });
+
+    const result = sanitizeCollectionCommandSetListRecommendation({
+      raw: generatedSetList,
+      candidates,
+      pickMin: 4,
+      pickMax: 4,
+    });
+
+    expect(result?.picks.map((pick) => pick.role)).toEqual([
+      "open",
+      "ramp",
+      "ramp",
       "close",
     ]);
   });

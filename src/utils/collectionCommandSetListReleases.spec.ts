@@ -26,5 +26,6 @@ describe("buildCollectionCommandSetListPreviewRows", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.coverImageUrl).toBe("https://example.com/cover.jpg");
     expect(rows[0]?.coverImageAlt).toBe("Peak Hour");
+    expect(rows[0]?.instanceId).toBe(release.instance_id);
   });
 });

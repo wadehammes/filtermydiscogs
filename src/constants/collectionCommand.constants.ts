@@ -14,6 +14,14 @@ export const COLLECTION_COMMAND_REPORT_ISSUE_LABEL = "Report command issue";
 
 export const COLLECTION_COMMAND_CHIP_LABEL = "Ask";
 
+export const COLLECTION_COMMAND_BETA_CHIP_LABEL = "Beta";
+
+export const COLLECTION_COMMAND_BETA_CHIP_TOOLTIP =
+  "Collection Ask is in beta. We're still training the model to get smarter about your collection. If a result looks off, use Report command issue in the footer.";
+
+export const COLLECTION_COMMAND_BETA_CHIP_ARIA_LABEL =
+  "Beta. Collection Ask is still improving. Report inaccuracies with Report command issue.";
+
 export const COLLECTION_COMMAND_CLEAR_RECENT_LABEL = "Clear recent";
 
 export const COLLECTION_COMMAND_START_OVER_LABEL = "Start over";

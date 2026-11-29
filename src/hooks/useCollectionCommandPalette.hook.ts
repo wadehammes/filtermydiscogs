@@ -1,9 +1,10 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "src/api/urls";
+import { collectionCommandPaletteOpenAtom } from "src/atoms/collectionCommandPaletteUi.atoms";
 import {
   FiltersActionTypes,
   sessionFiltersAtom,
@@ -107,6 +108,17 @@ export const useCollectionCommandPalette = () => {
   const paletteEnabled = preferences?.collectionCommandPaletteEnabled ?? true;
 
   const [open, setOpen] = useState(false);
+  const setCollectionCommandPaletteOpen = useSetAtom(
+    collectionCommandPaletteOpenAtom,
+  );
+
+  useEffect(() => {
+    setCollectionCommandPaletteOpen(open);
+
+    return () => {
+      setCollectionCommandPaletteOpen(false);
+    };
+  }, [open, setCollectionCommandPaletteOpen]);
   const [query, setQuery] = useState("");
   const [previewFilters, setPreviewFilters] =
     useState<PersistedFiltersJson | null>(null);

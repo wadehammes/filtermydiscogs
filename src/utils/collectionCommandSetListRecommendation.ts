@@ -14,6 +14,7 @@ import { coerceCollectionCommandSetListPickArc } from "src/utils/coerceCollectio
 import { coerceCollectionCommandSetListRole } from "src/utils/collectionCommandSetListRole";
 import type { CollectionCommandSetListStyleConstraints } from "src/utils/collectionCommandSetListStyleConstraints";
 import { candidateMatchesSetListStyleConstraints } from "src/utils/collectionCommandSetListStyleConstraints";
+import { normalizeCollectionCommandSetListRolesByPosition } from "src/utils/normalizeCollectionCommandSetListRolesByPosition";
 
 type RawSetListGeneration = ReturnType<
   typeof collectionCommandSetListGenerationSchema.parse
@@ -102,11 +103,13 @@ export const sanitizeCollectionCommandSetListRecommendation = ({
       rationale: pick.rationale.trim(),
     }));
 
-  const ordered = coerceCollectionCommandSetListPickArc({
+  const arcOrdered = coerceCollectionCommandSetListPickArc({
     picks: filtered,
     candidatesById,
     ...(constraints ? { constraints } : {}),
   });
+
+  const ordered = normalizeCollectionCommandSetListRolesByPosition(arcOrdered);
 
   if (ordered.length < enforcedPickMin || ordered.length > enforcedPickMax) {
     return null;

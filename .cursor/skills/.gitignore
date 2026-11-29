@@ -1,4 +1,5 @@
 # pnpm
+/ai-sdk
 /build-chart-interactions
 /compose-marks-and-views
 /configure-scales-guides-color

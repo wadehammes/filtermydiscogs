@@ -21,6 +21,7 @@ interface ScrollModalProps {
   toolbar?: ReactNode;
   escapeStackingContext?: boolean;
   abovePlaybackDock?: boolean;
+  aboveCollectionCommandPalette?: boolean;
 }
 
 export const ScrollModal = ({
@@ -38,6 +39,7 @@ export const ScrollModal = ({
   toolbar,
   escapeStackingContext = false,
   abovePlaybackDock = false,
+  aboveCollectionCommandPalette = false,
 }: ScrollModalProps) => {
   const hasAside = aside != null;
 
@@ -49,6 +51,7 @@ export const ScrollModal = ({
       backdropVariant="modal"
       escapeStackingContext={escapeStackingContext}
       abovePlaybackDock={abovePlaybackDock}
+      aboveCollectionCommandPalette={aboveCollectionCommandPalette}
       {...definedProps({
         testId,
         ariaLabelledBy,

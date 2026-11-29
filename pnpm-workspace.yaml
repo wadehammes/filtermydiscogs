@@ -53,6 +53,9 @@ permissions:
     skills: true
   "@tanstack/react-table":
     skills: true
+  ai:
+    build: true
+    skills: true
   fallow:
     skills: true
   prisma-json-types-generator:

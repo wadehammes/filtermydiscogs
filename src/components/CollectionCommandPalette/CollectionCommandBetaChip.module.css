@@ -1,0 +1,17 @@
+.betaChip {
+  composes: defaultbadge from "../../styles/modules/badge.module.css";
+  background: color-mix(
+    in srgb,
+    var(--muted-foreground) 12%,
+    var(--background)
+  );
+  border-color: color-mix(in srgb, var(--muted-foreground) 35%, var(--border));
+  color: var(--muted-foreground);
+  cursor: help;
+  flex: none;
+  font-size: var(--text-meta-xxs);
+  line-height: 1.2;
+  min-height: auto;
+  padding-block: 0.125rem;
+  padding-inline: var(--space-2);
+}

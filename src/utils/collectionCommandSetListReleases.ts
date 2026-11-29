@@ -8,6 +8,7 @@ const SET_LIST_PREVIEW_COVER_PX = 60;
 export type CollectionCommandSetListPreviewRow = {
   position: number;
   releaseId: number;
+  instanceId?: string;
   artist: string;
   title: string;
   coverImageUrl: string;
@@ -83,6 +84,9 @@ export const buildCollectionCommandSetListPreviewRows = ({
     return {
       position: index + 1,
       releaseId: pick.releaseId,
+      ...(release?.instance_id
+        ? { instanceId: String(release.instance_id) }
+        : {}),
       artist: release ? primaryArtistName(release) : "Unknown artist",
       title,
       coverImageUrl,

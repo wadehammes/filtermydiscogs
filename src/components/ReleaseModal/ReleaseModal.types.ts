@@ -5,4 +5,5 @@ export interface ReleaseModalProps {
   release: DiscogsRelease | null;
   onClose: () => void;
   onReleaseClick?: (instanceId: string) => void;
+  aboveCollectionCommandPalette?: boolean;
 }

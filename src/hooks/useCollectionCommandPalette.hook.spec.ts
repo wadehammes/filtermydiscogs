@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { useAtomValue } from "jotai";
 import { api } from "src/api/urls";
+import { collectionCommandPaletteOpenAtom } from "src/atoms/collectionCommandPaletteUi.atoms";
 import { collectionCommandExamplePromptReleasesFactory } from "src/tests/factories/CollectionCommandExamplePromptReleases.factory";
 import { collectionCommandIntentFactory } from "src/tests/factories/CollectionCommandIntent.factory";
 import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
@@ -94,6 +96,37 @@ describe("useCollectionCommandPalette", () => {
     );
     mockSaveViewFromFilters.mockReturnValue(true);
     setupMockMatchMedia();
+  });
+
+  it("when palette opens or closes, syncs collectionCommandPaletteOpenAtom", () => {
+    const { result } = renderFeatureHook(
+      () => {
+        const palette = useCollectionCommandPalette();
+        const collectionCommandPaletteOpen = useAtomValue(
+          collectionCommandPaletteOpenAtom,
+        );
+
+        return { ...palette, collectionCommandPaletteOpen };
+      },
+      {
+        authInitialState: testAuthenticatedAuthState,
+        includeCollectionSync: false,
+      },
+    );
+
+    expect(result.current.collectionCommandPaletteOpen).toBe(false);
+
+    act(() => {
+      result.current.openPalette();
+    });
+
+    expect(result.current.collectionCommandPaletteOpen).toBe(true);
+
+    act(() => {
+      result.current.closePalette();
+    });
+
+    expect(result.current.collectionCommandPaletteOpen).toBe(false);
   });
 
   it("when interpret succeeds then query changes, clears preview", async () => {

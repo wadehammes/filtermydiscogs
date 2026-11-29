@@ -18,6 +18,7 @@ export const ReleaseModal = ({
   release,
   onClose,
   onReleaseClick,
+  aboveCollectionCommandPalette = false,
 }: ReleaseModalProps) => {
   const {
     showSimilarSection,
@@ -38,6 +39,7 @@ export const ReleaseModal = ({
       onClose={onClose}
       testId="fmdReleaseModal"
       escapeStackingContext
+      aboveCollectionCommandPalette={aboveCollectionCommandPalette}
       panelClassName={showSimilarSection ? styles.modalWide : undefined}
       contentClassName={
         showAsideSimilar
