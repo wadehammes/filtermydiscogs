@@ -29,7 +29,6 @@ import { QuestionThinIcon } from "src/styles/icons/QuestionThinIcon.component";
 import { ReturnThinIcon } from "src/styles/icons/ReturnThinIcon.component";
 import { SparklesThinIcon } from "src/styles/icons/SparklesThinIcon.component";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
-import textActionStyles from "src/styles/modules/text-action.module.css";
 import { resolveCollectionCommandCrateFromPreviewLoadingText } from "src/utils/collectionCommandCrateFromPreviewProgress";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CollectionCommandPalette.module.css";
@@ -178,6 +177,18 @@ const CollectionCommandPanel = ({
   startOver,
 }: CollectionCommandPanelProps) => {
   const commandInputRef = useRef<HTMLInputElement>(null);
+
+  const releaseCommandInputFocus = useCallback(() => {
+    const input = commandInputRef.current;
+    if (!input) {
+      return;
+    }
+
+    input.blur();
+    requestAnimationFrame(() => {
+      input.blur();
+    });
+  }, []);
   const primaryPreviewActionRef = useRef<HTMLButtonElement>(null);
   const [highlightedValue, setHighlightedValue] = useState("");
   const queryIsEmpty = query.trim().length === 0;
@@ -323,6 +334,26 @@ const CollectionCommandPanel = ({
     return undefined;
   }, [hasCommandPreview, query]);
 
+  const handleApplyPreviewFilters = useCallback(() => {
+    releaseCommandInputFocus();
+    applyPreviewFilters();
+  }, [applyPreviewFilters, releaseCommandInputFocus]);
+
+  const handleCreateCrateFromPreview = useCallback(() => {
+    releaseCommandInputFocus();
+    void createCrateFromPreview();
+  }, [createCrateFromPreview, releaseCommandInputFocus]);
+
+  const handleCreateSetCrateFromPreview = useCallback(() => {
+    releaseCommandInputFocus();
+    void createSetCrateFromPreview();
+  }, [createSetCrateFromPreview, releaseCommandInputFocus]);
+
+  const handleSaveFilterViewFromPreview = useCallback(() => {
+    releaseCommandInputFocus();
+    saveFilterViewFromPreview();
+  }, [releaseCommandInputFocus, saveFilterViewFromPreview]);
+
   const handleCommandInputKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
       if (event.key !== "Enter") {
@@ -337,19 +368,19 @@ const CollectionCommandPanel = ({
 
       if (hasCommandPreview) {
         if (highlightedValue === "save-filter-view") {
-          saveFilterViewFromPreview();
+          handleSaveFilterViewFromPreview();
         } else if (highlightedValue === "create-set-crate") {
-          createSetCrateFromPreview();
+          handleCreateSetCrateFromPreview();
         } else if (highlightedValue === "create-crate") {
-          createCrateFromPreview();
+          handleCreateCrateFromPreview();
         } else if (highlightedValue === "apply-filters") {
-          applyPreviewFilters();
+          handleApplyPreviewFilters();
         } else if (preferSetListPreviewAction) {
-          createSetCrateFromPreview();
+          handleCreateSetCrateFromPreview();
         } else if (preferCreateCrateAction) {
-          createCrateFromPreview();
+          handleCreateCrateFromPreview();
         } else {
-          applyPreviewFilters();
+          handleApplyPreviewFilters();
         }
 
         return;
@@ -360,18 +391,18 @@ const CollectionCommandPanel = ({
       }
     },
     [
-      applyPreviewFilters,
-      createCrateFromPreview,
+      handleApplyPreviewFilters,
+      handleCreateCrateFromPreview,
+      handleCreateSetCrateFromPreview,
+      handleSaveFilterViewFromPreview,
       highlightedValue,
       interpretMutation.isPending,
       isCreatingCrateFromPreview,
-      createSetCrateFromPreview,
       hasCommandPreview,
       preferCreateCrateAction,
       preferSetListPreviewAction,
       query,
       runInterpret,
-      saveFilterViewFromPreview,
     ],
   );
 
@@ -379,7 +410,7 @@ const CollectionCommandPanel = ({
     <Command.Item
       asChild
       value="apply-filters"
-      onSelect={applyPreviewFilters}
+      onSelect={handleApplyPreviewFilters}
       disabled={isCreatingCrateFromPreview}
     >
       <Button
@@ -409,7 +440,7 @@ const CollectionCommandPanel = ({
       <Command.Item
         asChild
         value="create-crate"
-        onSelect={createCrateFromPreview}
+        onSelect={handleCreateCrateFromPreview}
         disabled={isCreatingCrateFromPreview}
       >
         <Button
@@ -447,7 +478,7 @@ const CollectionCommandPanel = ({
       <Command.Item
         asChild
         value="create-set-crate"
-        onSelect={createSetCrateFromPreview}
+        onSelect={handleCreateSetCrateFromPreview}
         disabled={isCreatingCrateFromPreview}
       >
         <Button
@@ -520,6 +551,7 @@ const CollectionCommandPanel = ({
           <Command.Input
             ref={commandInputRef}
             autoFocus
+            readOnly={isCreatingCrateFromPreview}
             className={styles.commandInput}
             data-testid="fmdCollectionCommandInput"
             placeholder={COLLECTION_COMMAND_INPUT_PLACEHOLDER}
@@ -692,7 +724,7 @@ const CollectionCommandPanel = ({
                       <Command.Item
                         asChild
                         value="save-filter-view"
-                        onSelect={saveFilterViewFromPreview}
+                        onSelect={handleSaveFilterViewFromPreview}
                       >
                         <Button
                           variant="ghost"
@@ -710,7 +742,7 @@ const CollectionCommandPanel = ({
                   <Command.Item
                     asChild
                     value="save-filter-view"
-                    onSelect={saveFilterViewFromPreview}
+                    onSelect={handleSaveFilterViewFromPreview}
                   >
                     <Button
                       variant="ghost"
@@ -733,10 +765,7 @@ const CollectionCommandPanel = ({
             {canStartOver ? (
               <button
                 type="button"
-                className={classNames(
-                  textActionStyles.subtlelink,
-                  styles.panelFooterAction,
-                )}
+                className={styles.panelFooterAction}
                 data-testid="fmdCollectionCommandStartOver"
                 onClick={handleStartOver}
               >
@@ -746,10 +775,7 @@ const CollectionCommandPanel = ({
             {canClearRecent ? (
               <button
                 type="button"
-                className={classNames(
-                  textActionStyles.subtlelink,
-                  styles.panelFooterAction,
-                )}
+                className={styles.panelFooterAction}
                 onClick={clearPromptHistory}
               >
                 {COLLECTION_COMMAND_CLEAR_RECENT_LABEL}
