@@ -65,6 +65,7 @@ import {
   isTypingTarget,
 } from "src/utils/keyboardShortcut";
 import { resolveCollectionCommandSetListCrateName } from "src/utils/resolveCollectionCommandSetListCrateName";
+import { shouldIncludeSetListCatalogInInterpretRequest } from "src/utils/shouldIncludeSetListCatalogInInterpretRequest";
 import { toast } from "src/utils/toast";
 
 export const useCollectionCommandPalette = () => {
@@ -147,6 +148,11 @@ export const useCollectionCommandPalette = () => {
 
   const interpretMutation = useMutation({
     mutationFn: async (prompt: string) => {
+      if (!shouldIncludeSetListCatalogInInterpretRequest(prompt)) {
+        setListCatalogReleasesRef.current = [];
+        return api.interpretCollectionCommand({ prompt });
+      }
+
       const { releases, commandPaletteFacetOptions } =
         await resolveCollectionCommandSetListCatalogSource({
           username: authState.username,
