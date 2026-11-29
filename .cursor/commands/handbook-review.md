@@ -65,6 +65,20 @@ Report Biome/Stylelint/tsc failures in the **Linters** section; do not duplicate
 
 Optional sanity (only when the diff is small): **`pnpm handbook:check`** reports handbook/spec-pair drift — mention if it would fail, without fixing.
 
+Hand the changed paths to the read-only reviewers in **`.cursor/agents/`** that match, **in parallel** (skip reviewers with no matching files):
+
+| Reviewer                      | When                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **`styling-reviewer`**        | CSS under `src/` (modules, themes, shared modules)                                                            |
+| **`testing-reviewer`**        | `*.spec.ts(x)`, `*.po.tsx`, `.jest/`, `jest.config.ts`, or new production files that need a spec pair         |
+| **`api-auth-reviewer`**       | `src/app/api/**`, OAuth/session helpers, `privateRouteJson` / `api-helpers`                                   |
+| **`playback-reviewer`**       | `releasePlayback*`, `playback*`, `trackStats*`, embed hooks/utils, mini player / dock playback                |
+| **`prisma-reviewer`**         | `prisma/**`, `db.ts`, server persistence libs, DB-touching routes                                             |
+| **`collection-ask-reviewer`** | `collection-command-*`, `collectionCommand*`, `CollectionCommand*`, `/api/collection/*` (interpret, feedback) |
+| **`e2e-smoke-reviewer`**      | `e2e/**`, `playwright.config.ts`, E2E MSW builders when the diff touches browser smoke                        |
+
+Pass each reviewer the files it covers; add its findings to your report (do not duplicate them as your own manual findings).
+
 ## 4. Check the changed lines
 
 Check each **added or changed** line against the chapters you read. Look for:
