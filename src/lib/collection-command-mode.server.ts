@@ -1,25 +1,13 @@
 import { gateway } from "@ai-sdk/gateway";
 import { generateText, Output } from "ai";
-import {
-  COLLECTION_COMMAND_AI_MODEL_ENV,
-  DEFAULT_COLLECTION_COMMAND_AI_MODEL,
-} from "src/constants/collectionCommand.constants";
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
+import { resolveCollectionCommandModelId } from "src/lib/collection-command-model-id.server";
 import {
   type CollectionCommandMode,
   collectionCommandModeGenerationSchema,
   parseCollectionCommandModeFromLlm,
 } from "src/lib/validation/collectionCommandMode.schemas";
 import { resolveCollectionCommandHeuristicMode } from "src/utils/collectionCommandInterpretMode";
-
-const resolveCollectionCommandModelId = (): string | null => {
-  const configured = process.env[COLLECTION_COMMAND_AI_MODEL_ENV]?.trim();
-  if (configured) {
-    return configured;
-  }
-
-  return DEFAULT_COLLECTION_COMMAND_AI_MODEL;
-};
 
 const buildModeClassifierSystemPrompt = (): string =>
   [
@@ -34,9 +22,6 @@ const classifyCollectionCommandModeWithGateway = async (
   prompt: string,
 ): Promise<CollectionCommandMode | null> => {
   const modelId = resolveCollectionCommandModelId();
-  if (!modelId) {
-    return null;
-  }
 
   try {
     const { output } = await generateText({
