@@ -74,3 +74,19 @@ Same patterns as rhythm-app’s frontend handbook (compact digest, thin routing,
 | One handbook chapter per topic **per task** | Re-reading the same chapter for each file in a batch edit |
 
 **`/handbook-review`:** default base is the PR’s parent branch (`gh pr view --json baseRefName`) so stacked layers compare to the branch below — not always **`staging`**.
+
+## Reviewers (read-only subagents)
+
+Read-only agents in **`.cursor/agents/`** return a verdict + one line per finding (no edits). Run before you finish; **`/handbook-review`** runs them in parallel when the diff matches.
+
+- **`styling-reviewer`**: CSS modules, `src/styles/modules/`, themes, importers of changed CSS
+- **`testing-reviewer`**: specs, POs, Jest config; spec-pair / TDD / mock placement on changed tests
+- **`api-auth-reviewer`**: `src/app/api/**`, OAuth gates, `privateRouteJson`, identity scoping
+- **`playback-reviewer`**: queue, embed, overrides, `releasePlayback.context.*` — never TDD-exempt
+- **`prisma-reviewer`**: schema, migrations, Prisma server code and DB routes
+- **`collection-ask-reviewer`**: Collection Command palette, interpret/set-list/feedback
+- **`e2e-smoke-reviewer`**: Playwright specs, smoke list, `build:e2e` / MSW alignment
+
+## Skills
+
+Kickoff-style workflows live under **`.cursor/skills/`** — load one when the task matches (**`create-component`** for new UI: reuse check → scaffold → spec → **`styling-reviewer`**). Index: [`.cursor/skills/README.md`](../../.cursor/skills/README.md).

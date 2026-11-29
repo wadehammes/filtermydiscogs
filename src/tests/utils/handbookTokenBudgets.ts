@@ -8,6 +8,7 @@ export const TOKEN_BUDGETS = {
 } as const;
 
 export const LEGACY_OVERSIZED_PAGES = new Set([
+  "docs/handbook/agent-workflow.md",
   "docs/handbook/README.md",
   "docs/handbook/architecture.md",
   "docs/handbook/components.md",

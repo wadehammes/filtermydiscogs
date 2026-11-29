@@ -76,7 +76,7 @@ To quiet hooks further: remove or narrow entries in **`hooks.json`**, or rely on
 
 ## Slash commands
 
-Hooks enforce one edit at a time; before a PR, run **`/handbook-review`** ([`../commands/handbook-review.md`](../commands/handbook-review.md)) in Agent chat. It diff-scopes the branch, routes through **`docs/handbook/llms.md`**, runs **read-only** Biome (and Stylelint when CSS changed), cross-checks **`preToolUse`** / edit-guard rules the hooks enforce, and reports **without editing code** (aligned with rhythm-app’s **`handbook-review`**). Reply **go** in a follow-up turn to apply fixes + **`pnpm lint:all`**.
+Hooks enforce one edit at a time; before a PR, run **`/handbook-review`** ([`../commands/handbook-review.md`](../commands/handbook-review.md)) in Agent chat. It diff-scopes the branch, routes through **`docs/handbook/llms.md`**, runs **read-only** Biome (and Stylelint when CSS changed), invokes **read-only reviewers** in [`.cursor/agents/`](../agents/) in parallel when the diff matches (styling, testing, api-auth, playback, prisma, collection-ask, e2e-smoke — see [`handbook-review`](../commands/handbook-review.md)), cross-checks **`preToolUse`** / edit-guard rules the hooks enforce, and reports **without editing code**. Reply **go** in a follow-up turn to apply fixes + **`pnpm lint:all`**.
 
 ```text
 /handbook-review                                    # PR base or origin/staging + uncommitted
