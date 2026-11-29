@@ -1,6 +1,57 @@
+import { SENTRY_USER_FEEDBACK_MESSAGE_MAX_LENGTH } from "src/constants/sentryUserFeedbackForm.constants";
 import type { CollectionCommandFeedbackOutputSnapshot } from "src/lib/validation/collectionCommandFeedback.schemas";
+import type { CollectionCommandSetListRecommendation } from "src/lib/validation/collectionCommandSetList.schemas";
 import { collectionCommandFeedbackSetListFromOutputSnapshot } from "src/utils/collectionCommandFeedbackSetListFromOutputSnapshot";
 import type { CollectionCommandPreviewFact } from "src/utils/collectionCommandPreview";
+
+export const SENTRY_USER_FEEDBACK_TRUNCATED_SUFFIX = "\n…[message truncated]";
+
+export const formatCollectionCommandSetListPickSentryLine = (
+  pick: CollectionCommandSentryFeedbackSetListPick,
+): string =>
+  `${pick.position}. release ${pick.releaseId} · ${pick.role} — ${pick.rationale}`;
+
+export const appendCollectionCommandSetListToSentryFeedbackLines = (
+  lines: string[],
+  setList: Pick<
+    CollectionCommandSetListRecommendation,
+    "setTitle" | "arcSummary" | "confidenceNotes" | "picks"
+  >,
+): void => {
+  lines.push(
+    "",
+    `Set: ${setList.setTitle.trim()} (${setList.picks.length} picks)`,
+  );
+
+  const arcSummary = setList.arcSummary.trim();
+  if (arcSummary.length > 0) {
+    lines.push(`Arc: ${arcSummary}`);
+  }
+
+  const confidenceNotes = setList.confidenceNotes?.trim() ?? "";
+  if (confidenceNotes.length > 0) {
+    lines.push(`Confidence: ${confidenceNotes}`);
+  }
+
+  if (setList.picks.length > 0) {
+    lines.push("", "Set picks:");
+    for (const setPick of setList.picks) {
+      lines.push(formatCollectionCommandSetListPickSentryLine(setPick));
+    }
+  }
+};
+
+export const truncateSentryUserFeedbackMessage = (message: string): string => {
+  if (message.length <= SENTRY_USER_FEEDBACK_MESSAGE_MAX_LENGTH) {
+    return message;
+  }
+
+  const maxBody =
+    SENTRY_USER_FEEDBACK_MESSAGE_MAX_LENGTH -
+    SENTRY_USER_FEEDBACK_TRUNCATED_SUFFIX.length;
+
+  return `${message.slice(0, maxBody)}${SENTRY_USER_FEEDBACK_TRUNCATED_SUFFIX}`;
+};
 
 export type CollectionCommandSentryFeedbackSetListPick = {
   position: number;
@@ -64,15 +115,7 @@ export const buildCollectionCommandSentryFeedbackMessage = ({
     context.outputSnapshot,
   );
   if (setList) {
-    lines.push("", `Set: ${setList.setTitle} (${setList.picks.length} picks)`);
-    if (setList.picks.length > 0) {
-      lines.push("", "Set picks:");
-      for (const pick of setList.picks) {
-        lines.push(
-          `${pick.position}. release ${pick.releaseId} · ${pick.role} — ${pick.rationale}`,
-        );
-      }
-    }
+    appendCollectionCommandSetListToSentryFeedbackLines(lines, setList);
   }
 
   lines.push("", `Issue: ${categoryLabel}`);
@@ -82,5 +125,5 @@ export const buildCollectionCommandSentryFeedbackMessage = ({
     lines.push("", "Details:", trimmedDetails);
   }
 
-  return lines.join("\n");
+  return truncateSentryUserFeedbackMessage(lines.join("\n"));
 };

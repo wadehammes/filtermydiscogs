@@ -87,7 +87,9 @@ describe("submitCollectionCommandSetListPickReport", () => {
     );
     expect(mockSubmitSentry).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: expect.stringContaining("Feedback id: pick-stored-id"),
+        message: expect.stringMatching(
+          /Feedback id: pick-stored-id[\s\S]*Prompt: 90 min house set[\s\S]*Set picks:/,
+        ),
       }),
       undefined,
       expect.objectContaining({
