@@ -1,4 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals";
 import {
   COLLECTION_COMMAND_AI_MODEL_ENV,
   COLLECTION_COMMAND_SET_LIST_AI_MODEL_ENV,
@@ -40,8 +47,7 @@ describe("collection-command-model-id.server", () => {
   });
 
   it("resolves set-list model from COLLECTION_COMMAND_SET_LIST_AI_MODEL when set", async () => {
-    process.env[COLLECTION_COMMAND_SET_LIST_AI_MODEL_ENV] =
-      "openai/gpt-4.1";
+    process.env[COLLECTION_COMMAND_SET_LIST_AI_MODEL_ENV] = "openai/gpt-4.1";
 
     const { resolveCollectionCommandSetListModelId } = await import(
       "src/lib/collection-command-model-id.server"
@@ -58,7 +64,9 @@ describe("collection-command-model-id.server", () => {
       "src/lib/collection-command-model-id.server"
     );
 
-    expect(resolveCollectionCommandSetListModelId()).toBe("openai/custom-model");
+    expect(resolveCollectionCommandSetListModelId()).toBe(
+      "openai/custom-model",
+    );
   });
 
   it("resolves set-list model to gpt-4.1-mini when both env vars unset", async () => {
