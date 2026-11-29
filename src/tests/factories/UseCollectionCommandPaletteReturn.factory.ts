@@ -32,6 +32,7 @@ const createUseCollectionCommandPaletteReturn = (
       isPending: false,
     } as UseCollectionCommandPaletteReturn["interpretMutation"],
     preview: null,
+    previewSourcePrompt: null,
     previewSetList: null,
     previewSetListDisplay: null,
     previewIntent: null,

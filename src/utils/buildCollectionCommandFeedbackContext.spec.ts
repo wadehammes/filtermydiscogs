@@ -13,8 +13,9 @@ describe("buildCollectionCommandFeedbackContext", () => {
         title: "Peak Hour",
       },
     });
-    const setList =
-      collectionCommandSetListRecommendationFactory.forReleaseIds([42]);
+    const setList = collectionCommandSetListRecommendationFactory.forReleaseIds(
+      [42],
+    );
     const rows = buildCollectionCommandSetListPreviewRows({
       setList,
       releases: [release],

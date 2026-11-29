@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 jest.mock("src/lib/sentry/submitCollectionCommandUserReport.client", () => ({
   submitCollectionCommandUserReport: jest.fn(async () => true),
 }));
+
 import type { Attachment } from "@sentry/core";
 import userEvent from "@testing-library/user-event";
 import dialogStyles from "src/components/AppDialog/AppDialog.module.css";

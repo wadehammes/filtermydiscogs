@@ -1,5 +1,4 @@
 import type { CollectionCommandFeedbackOutputSnapshot } from "src/lib/validation/collectionCommandFeedback.schemas";
-import type { CollectionCommandUserReportCategory } from "src/lib/validation/collectionCommandUserReport.schemas";
 import type { CollectionCommandPreviewFact } from "src/utils/collectionCommandPreview";
 
 export type CollectionCommandSentryFeedbackSetListPick = {
@@ -103,8 +102,3 @@ export const buildCollectionCommandSentryFeedbackMessage = ({
 
   return lines.join("\n");
 };
-
-export const collectionCommandSentryDefaultCategory = (
-  reportedPick: CollectionCommandSentryFeedbackReportedPick | undefined,
-): CollectionCommandUserReportCategory | undefined =>
-  reportedPick ? "set_list_pick_wrong" : undefined;

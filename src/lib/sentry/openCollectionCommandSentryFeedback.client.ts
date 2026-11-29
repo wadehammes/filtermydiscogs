@@ -2,15 +2,15 @@
 
 import { SENTRY_COLLECTION_COMMAND_FEEDBACK_SOURCE_TAG } from "src/constants/sentryUserFeedbackForm.constants";
 import type { CollectionCommandSentryFeedbackContext } from "src/utils/buildCollectionCommandSentryFeedbackMessage";
-import { collectionCommandSentryDefaultCategory } from "src/utils/buildCollectionCommandSentryFeedbackMessage";
-import { openSentryUserFeedbackDialog } from "src/utils/sentryUserFeedbackDialogBridge";
 import { definedProps } from "src/utils/definedProps";
+import { openSentryUserFeedbackDialog } from "src/utils/sentryUserFeedbackDialogBridge";
 
 export const openCollectionCommandSentryFeedback = (
   context: CollectionCommandSentryFeedbackContext,
 ): void => {
-  const defaultCategory =
-    collectionCommandSentryDefaultCategory(context.reportedPick);
+  const defaultCategory = context.reportedPick
+    ? ("set_list_pick_wrong" as const)
+    : undefined;
 
   openSentryUserFeedbackDialog({
     collectionCommandContext: context,

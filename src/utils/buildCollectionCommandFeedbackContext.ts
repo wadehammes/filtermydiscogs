@@ -1,16 +1,16 @@
 import type { CollectionCommandIntent } from "src/lib/validation/collectionCommand.schemas";
-import type { CollectionCommandSetListRecommendation } from "src/lib/validation/collectionCommandSetList.schemas";
 import {
   COLLECTION_COMMAND_FEEDBACK_OUTPUT_SNAPSHOT_VERSION,
   type CollectionCommandFeedbackOutputSnapshot,
 } from "src/lib/validation/collectionCommandFeedback.schemas";
-import type { CollectionCommandSetListPreviewRow } from "src/utils/collectionCommandSetListReleases";
-import type { CollectionCommandPreviewFact } from "src/utils/collectionCommandPreview";
-import {
-  type CollectionCommandSentryFeedbackContext,
-  type CollectionCommandSentryFeedbackReportedPick,
-} from "src/utils/buildCollectionCommandSentryFeedbackMessage";
+import type { CollectionCommandSetListRecommendation } from "src/lib/validation/collectionCommandSetList.schemas";
 import { buildCollectionCommandFeedbackOutputSnapshot } from "src/utils/buildCollectionCommandFeedbackOutputSnapshot";
+import type {
+  CollectionCommandSentryFeedbackContext,
+  CollectionCommandSentryFeedbackReportedPick,
+} from "src/utils/buildCollectionCommandSentryFeedbackMessage";
+import type { CollectionCommandPreviewFact } from "src/utils/collectionCommandPreview";
+import type { CollectionCommandSetListPreviewRow } from "src/utils/collectionCommandSetListReleases";
 import { definedProps } from "src/utils/definedProps";
 
 const emptyFilterSnapshot = (): CollectionCommandFeedbackOutputSnapshot => ({

@@ -1,9 +1,9 @@
 import { gateway } from "@ai-sdk/gateway";
 import { generateText, Output } from "ai";
 import { COLLECTION_COMMAND_GATEWAY_KEY_ENV } from "src/constants/collectionCommand.constants";
-import { resolveCollectionCommandModelId } from "src/lib/collection-command-model-id.server";
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
 import { resolveCollectionCommandInterpretMode } from "src/lib/collection-command-mode.server";
+import { resolveCollectionCommandModelId } from "src/lib/collection-command-model-id.server";
 import { recommendCollectionCommandSetList } from "src/lib/collection-command-set-list.server";
 import {
   type CollectionCommandIntent,

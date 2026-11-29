@@ -8,10 +8,8 @@ import {
   COLLECTION_COMMAND_REPORT_PICK_LABEL,
 } from "src/constants/collectionCommand.constants";
 import { COLLECTION_COMMAND_CREATE_SET_CRATE_LABEL } from "src/constants/collectionCommandSetList.constants";
-import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
-import { releaseFactory } from "src/tests/factories/Release.factory";
+import { collectionCommandSetListPreviewDisplayFactory } from "src/tests/factories/CollectionCommandSetListPreviewDisplay.factory";
 import { useCollectionCommandPaletteReturnFactory } from "src/tests/factories/UseCollectionCommandPaletteReturn.factory";
-import { buildCollectionCommandSetListPreviewRows } from "src/utils/collectionCommandSetListReleases";
 import { screen } from "test-utils";
 
 let po: CollectionCommandPalettePageObject;
@@ -193,30 +191,10 @@ describe("CollectionCommandPalette", () => {
   });
 
   it("when set-list preview is open, renders report pick on each row", () => {
-    const release = releaseFactory.build({
-      id: 42,
-      basic_information: {
-        id: 42,
-        title: "Peak Hour",
-      },
-    });
-    const setList = collectionCommandSetListRecommendationFactory.forReleaseIds(
-      [42],
-    );
-    const rows = buildCollectionCommandSetListPreviewRows({
-      setList,
-      releases: [release],
-    });
-
     po.withHookReturn(
       useCollectionCommandPaletteReturnFactory.open({
-        previewSetListDisplay: {
-          setTitle: setList.setTitle,
-          arcSummary: setList.arcSummary,
-          pickCount: setList.picks.length,
-          rows,
-          confidenceNotes: setList.confidenceNotes ?? "",
-        },
+        previewSetListDisplay:
+          collectionCommandSetListPreviewDisplayFactory.build(),
         preferSetListPreviewAction: true,
       }),
     ).renderCollectionCommandPalette();

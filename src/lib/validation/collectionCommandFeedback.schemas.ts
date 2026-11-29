@@ -1,7 +1,7 @@
 import { COLLECTION_COMMAND_PROMPT_MAX_LENGTH } from "src/constants/collectionCommand.constants";
-import { COLLECTION_COMMAND_USER_REPORT_CATEGORY_VALUES } from "src/lib/validation/collectionCommandUserReport.schemas";
 import { collectionCommandIntentSchema } from "src/lib/validation/collectionCommand.schemas";
 import { collectionCommandSetListRecommendationSchema } from "src/lib/validation/collectionCommandSetList.schemas";
+import { COLLECTION_COMMAND_USER_REPORT_CATEGORY_VALUES } from "src/lib/validation/collectionCommandUserReport.schemas";
 import { z } from "zod";
 
 export const COLLECTION_COMMAND_FEEDBACK_OUTPUT_SNAPSHOT_VERSION = 1;
@@ -67,6 +67,31 @@ export const collectionCommandFeedbackBodySchema = z
         message: "Invalid output snapshot for mode",
         path: ["outputSnapshot"],
       });
+      return;
+    }
+
+    if (body.mode === "setList" && body.reportedPick) {
+      const setListSnapshot =
+        collectionCommandFeedbackSetListSnapshotSchema.safeParse(
+          body.outputSnapshot,
+        );
+      if (!setListSnapshot.success) {
+        return;
+      }
+
+      const reportedPick = body.reportedPick;
+      const pickMatches = setListSnapshot.data.setList.picks.some(
+        (pick) =>
+          pick.releaseId === reportedPick.releaseId &&
+          pick.position === reportedPick.position,
+      );
+      if (!pickMatches) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Reported pick does not match set list output",
+          path: ["reportedPick"],
+        });
+      }
     }
   });
 

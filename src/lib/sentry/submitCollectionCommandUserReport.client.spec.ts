@@ -6,10 +6,11 @@ import {
   it,
   jest,
 } from "@jest/globals";
-import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
-import { getMockedExport } from "src/tests/mocks/getMockedExport";
+import { ApiFetchError } from "src/api/apiFetchError";
 import type { submitCollectionCommandFeedback } from "src/api/endpoints/collectionCommandFeedback";
 import type { submitSentryUserFeedback } from "src/lib/sentry/submitSentryUserFeedback.client";
+import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
+import { getMockedExport } from "src/tests/mocks/getMockedExport";
 
 jest.mock("src/api/endpoints/collectionCommandFeedback", () => ({
   submitCollectionCommandFeedback: jest.fn(),
@@ -19,7 +20,16 @@ jest.mock("src/lib/sentry/submitSentryUserFeedback.client", () => ({
   submitSentryUserFeedback: jest.fn(),
 }));
 
-const mockSubmitFeedback = getMockedExport<typeof submitCollectionCommandFeedback>(
+jest.mock("src/utils/toast", () => ({
+  toast: {
+    error: jest.fn(),
+    success: jest.fn(),
+  },
+}));
+
+const mockSubmitFeedback = getMockedExport<
+  typeof submitCollectionCommandFeedback
+>(
   "src/api/endpoints/collectionCommandFeedback",
   "submitCollectionCommandFeedback",
 );
@@ -80,5 +90,35 @@ describe("submitCollectionCommandUserReport", () => {
       undefined,
       expect.objectContaining({ feedbackSourceTag: "collection_command" }),
     );
+  });
+
+  it("when feedback API fails, shows a toast and does not send Sentry feedback", async () => {
+    mockSubmitFeedback.mockRejectedValue(
+      new ApiFetchError(429, "Too many requests"),
+    );
+
+    const setList = collectionCommandSetListRecommendationFactory.build();
+    const context = {
+      prompt: "house set",
+      feedbackMode: "setList" as const,
+      outputSnapshot: { version: 1 as const, setList },
+    };
+
+    await expect(
+      submitCollectionCommandUserReport({
+        category: "other",
+        name: "Ada",
+        email: "ada@example.com",
+        context,
+        feedbackBody: {
+          category: "other",
+          prompt: "house set",
+          mode: "setList",
+          outputSnapshot: { version: 1, setList },
+        },
+      }),
+    ).resolves.toBe(false);
+
+    expect(mockSubmitSentry).not.toHaveBeenCalled();
   });
 });

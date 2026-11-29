@@ -34,6 +34,7 @@ import { buildCollectionCommandFeedbackContext } from "src/utils/buildCollection
 import { resolveCollectionCommandCrateFromPreviewLoadingText } from "src/utils/collectionCommandCrateFromPreviewProgress";
 import type { CollectionCommandSetListPreviewRow } from "src/utils/collectionCommandSetListReleases";
 import { definedProps } from "src/utils/definedProps";
+import { resolveCollectionCommandReportPrompt } from "src/utils/resolveCollectionCommandReportPrompt";
 import styles from "./CollectionCommandPalette.module.css";
 
 export const CollectionCommandPalette = () => {
@@ -57,6 +58,7 @@ export const CollectionCommandPalette = () => {
     isCreatingCrateFromPreview,
     crateFromPreviewProgress,
     preferCreateCrateAction,
+    previewSourcePrompt,
     previewSetList,
     previewSetListDisplay,
     createSetCrateFromPreview,
@@ -101,6 +103,7 @@ export const CollectionCommandPalette = () => {
         isCreatingCrateFromPreview={isCreatingCrateFromPreview}
         crateFromPreviewProgress={crateFromPreviewProgress}
         preferCreateCrateAction={preferCreateCrateAction}
+        previewSourcePrompt={previewSourcePrompt}
         previewSetList={previewSetList}
         previewSetListDisplay={previewSetListDisplay}
         createSetCrateFromPreview={createSetCrateFromPreview}
@@ -143,6 +146,9 @@ type CollectionCommandPanelProps = {
     typeof useCollectionCommandPalette
   >["crateFromPreviewProgress"];
   preferCreateCrateAction: boolean;
+  previewSourcePrompt: ReturnType<
+    typeof useCollectionCommandPalette
+  >["previewSourcePrompt"];
   previewSetList: ReturnType<
     typeof useCollectionCommandPalette
   >["previewSetList"];
@@ -176,6 +182,7 @@ const CollectionCommandPanel = ({
   isCreatingCrateFromPreview,
   crateFromPreviewProgress,
   preferCreateCrateAction,
+  previewSourcePrompt,
   previewSetList,
   previewSetListDisplay,
   createSetCrateFromPreview,
@@ -233,7 +240,10 @@ const CollectionCommandPanel = ({
       closePalette();
       openCollectionCommandSentryFeedback(
         buildCollectionCommandFeedbackContext({
-          prompt: query,
+          prompt: resolveCollectionCommandReportPrompt({
+            query,
+            previewSourcePrompt,
+          }),
           ...definedProps({
             interpretError: interpretErrorMessage,
           }),
@@ -250,6 +260,7 @@ const CollectionCommandPanel = ({
       preview,
       previewIntent,
       previewSetList,
+      previewSourcePrompt,
       query,
     ],
   );

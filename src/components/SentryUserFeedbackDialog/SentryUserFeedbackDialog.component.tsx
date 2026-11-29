@@ -28,8 +28,8 @@ import { isSentryFeedbackScreenshotSupported } from "src/lib/sentry/isSentryFeed
 import { readSentryFeedbackScreenshotFile } from "src/lib/sentry/readSentryFeedbackScreenshotFile.client";
 import { submitCollectionCommandUserReport } from "src/lib/sentry/submitCollectionCommandUserReport.client";
 import { submitSentryUserFeedback } from "src/lib/sentry/submitSentryUserFeedback.client";
-import type { CollectionCommandUserReportCategory } from "src/lib/validation/collectionCommandUserReport.schemas";
 import type { CollectionCommandFeedbackBody } from "src/lib/validation/collectionCommandFeedback.schemas";
+import type { CollectionCommandUserReportCategory } from "src/lib/validation/collectionCommandUserReport.schemas";
 import {
   COLLECTION_COMMAND_USER_REPORT_DETAILS_MAX_LENGTH,
   type CollectionCommandSentryFeedbackFormInput,
