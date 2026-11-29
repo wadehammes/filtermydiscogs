@@ -29,11 +29,12 @@ export const submitCollectionCommandSetListPickReport = async ({
   request,
 }: SubmitCollectionCommandSetListPickReportInput): Promise<boolean> => {
   const { row, previewSetList, prompt } = request;
+  const trimmedPrompt = prompt.trim();
   const reportedPick = collectionCommandFeedbackReportedPickFromPreviewRow(row);
 
   const feedbackBody: CollectionCommandFeedbackBody = {
     category,
-    prompt: prompt.trim(),
+    prompt: trimmedPrompt,
     mode: "setList",
     outputSnapshot: {
       version: COLLECTION_COMMAND_FEEDBACK_OUTPUT_SNAPSHOT_VERSION,
@@ -54,6 +55,8 @@ export const submitCollectionCommandSetListPickReport = async ({
       SENTRY_COLLECTION_COMMAND_SET_LIST_PICK_FEEDBACK_SOURCE_TAG,
     buildMessage: (feedbackId) =>
       buildCollectionCommandPickSentryFeedbackMessage({
+        prompt: trimmedPrompt,
+        setList: previewSetList,
         pick: reportedPick,
         categoryLabel:
           COLLECTION_COMMAND_SET_LIST_PICK_REPORT_CATEGORY_LABELS[category],

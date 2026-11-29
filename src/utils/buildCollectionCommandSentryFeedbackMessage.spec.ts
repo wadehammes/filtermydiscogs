@@ -1,6 +1,11 @@
 import { describe, expect, it } from "@jest/globals";
+import { SENTRY_USER_FEEDBACK_MESSAGE_MAX_LENGTH } from "src/constants/sentryUserFeedbackForm.constants";
+import { collectionCommandSetListPickFactory } from "src/tests/factories/CollectionCommandSetListPick.factory";
 import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
-import { buildCollectionCommandSentryFeedbackMessage } from "src/utils/buildCollectionCommandSentryFeedbackMessage";
+import {
+  buildCollectionCommandSentryFeedbackMessage,
+  SENTRY_USER_FEEDBACK_TRUNCATED_SUFFIX,
+} from "src/utils/buildCollectionCommandSentryFeedbackMessage";
 
 describe("buildCollectionCommandSentryFeedbackMessage", () => {
   it("includes the trimmed prompt and selected issue when no details are provided", () => {
@@ -87,5 +92,53 @@ describe("buildCollectionCommandSentryFeedbackMessage", () => {
     expect(message).toContain(
       `${firstPick.position}. release ${firstPick.releaseId} · ${firstPick.role} — ${firstPick.rationale}`,
     );
+  });
+
+  it("includes arc summary and confidence notes when set-list metadata is present", () => {
+    const setList = collectionCommandSetListRecommendationFactory.build({
+      setTitle: "Basement night",
+      arcSummary: "Slow open into peak hour",
+      confidenceNotes: "Short on true ambient tags",
+      picks: collectionCommandSetListPickFactory.orderedForReleaseIds([42]),
+    });
+
+    const message = buildCollectionCommandSentryFeedbackMessage({
+      context: {
+        prompt: "ambient bar set",
+        feedbackMode: "setList",
+        outputSnapshot: { version: 1, setList },
+      },
+      categoryLabel: "Preview count or facts look wrong",
+    });
+
+    expect(message).toContain("Arc: Slow open into peak hour");
+    expect(message).toContain("Confidence: Short on true ambient tags");
+  });
+
+  it("truncates when the set-list body exceeds the Sentry feedback limit", () => {
+    const setList = collectionCommandSetListRecommendationFactory.build({
+      picks: [
+        collectionCommandSetListPickFactory.build({
+          releaseId: 1,
+          position: 1,
+          role: "open",
+          rationale: "x".repeat(6_000),
+        }),
+      ],
+    });
+
+    const message = buildCollectionCommandSentryFeedbackMessage({
+      context: {
+        prompt: "long set",
+        feedbackMode: "setList",
+        outputSnapshot: { version: 1, setList },
+      },
+      categoryLabel: "Something else",
+    });
+
+    expect(message.length).toBeLessThanOrEqual(
+      SENTRY_USER_FEEDBACK_MESSAGE_MAX_LENGTH,
+    );
+    expect(message.endsWith(SENTRY_USER_FEEDBACK_TRUNCATED_SUFFIX)).toBe(true);
   });
 });
