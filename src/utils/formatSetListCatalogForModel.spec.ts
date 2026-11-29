@@ -28,4 +28,25 @@ describe("formatSetListCatalogForModel", () => {
     expect(text).not.toContain("NINJA123");
     expect(text).not.toContain("{");
   });
+
+  it("when genre and style strings exceed the catalog tag cap, truncates with ellipsis", () => {
+    const longTag = "A".repeat(80);
+    const text = formatSetListCatalogForModel([
+      collectionCommandSetListCandidateFactory.build({
+        releaseId: 1,
+        artist: "Artist",
+        title: "Title",
+        styles: [longTag, "House"],
+        genres: [longTag],
+        formats: ["Vinyl"],
+        labels: ["Label"],
+        year: 2020,
+        rating: 0,
+        dateAdded: "2020-01-01",
+      }),
+    ]);
+
+    expect(text).toContain("…");
+    expect(text).not.toContain(longTag);
+  });
 });

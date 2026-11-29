@@ -189,6 +189,12 @@ export const formatSetListStyleConstraintsForPrompt = (
     );
   }
 
+  if (!constraints.requireElectronic) {
+    lines.push(
+      "Listening or background set — prioritize mood and tags from the user brief over arc novelty; keep energy shifts subtle unless they asked for a peak.",
+    );
+  }
+
   if (constraints.requireElectronic) {
     lines.push(
       "This is a DJ/electronic set — only pick releases whose styles/genres match this listener's electronic tags.",

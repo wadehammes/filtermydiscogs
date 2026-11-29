@@ -1,0 +1,29 @@
+# Collection command — set-list prompt scenarios
+
+Offline regression for set-list **parse / Style rules** without calling AI Gateway. Source: [`collectionCommandSetListPromptScenarioMatrix.ts`](../../src/utils/collectionCommandSetListPromptScenarioMatrix.ts) (run by [`collectionCommandSetListPromptScenarioMatrix.spec.ts`](../../src/utils/collectionCommandSetListPromptScenarioMatrix.spec.ts)).
+
+Filter-only scenarios live in [collection-command-prompt-scenarios.md](collection-command-prompt-scenarios.md).
+
+## Parse scenarios (`catalog-validation`)
+
+Assert **`parseCollectionCommandSetListFromLlm`** with **`candidates: catalogForModel`**:
+
+| id | Intent |
+| ---- | ------ |
+| `reject-pick-ids-outside-catalog-listing` | Model returns ids not present in the listing → **null** (no silent accept from hidden pool). |
+| `accept-picks-only-from-catalog-listing` | All ids in listing → accepted set. |
+
+Add rows when users report ids hallucinated outside **`Collection:`**.
+
+## Style prompt scenarios (`listening-brief` / `electronic-brief`)
+
+Assert **`formatSetListStyleConstraintsForPrompt`** after **`buildCollectionCommandSetListStyleConstraints`**:
+
+| id | Intent |
+| ---- | ------ |
+| `ambient-cocktail-listening` | Non-DJ brief includes **listening / mood-first** copy. |
+| `club-deep-house-electronic` | DJ brief includes **electronic-only** copy, not listening copy. |
+
+## Related
+
+Gateway decisions and token tradeoffs: [collection-command-palette.md → Set-list AI gateway](collection-command-palette.md#set-list-ai-gateway-prompts-catalog-validation).

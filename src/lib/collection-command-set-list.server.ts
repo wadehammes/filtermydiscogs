@@ -2,6 +2,7 @@ import { gateway } from "@ai-sdk/gateway";
 import { generateText, Output } from "ai";
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
 import { resolveCollectionCommandSetListModelId } from "src/lib/collection-command-model-id.server";
+import { logCollectionCommandSetListGatewayContext } from "src/lib/logCollectionCommandSetListGatewayContext.server";
 import type { CollectionCommandSetListCandidate } from "src/lib/validation/collectionCommandSetList.schemas";
 import {
   buildCollectionCommandSetListGenerationSchema,
@@ -76,6 +77,16 @@ export const recommendCollectionCommandSetList = async ({
       pickBounds.pickMin,
       pickBounds.pickMax,
     );
+    const catalogText = formatSetListCatalogForModel(catalogForModel);
+
+    logCollectionCommandSetListGatewayContext({
+      catalogRowCount: catalogForModel.length,
+      catalogCharCount: catalogText.length,
+      narrowedForListing: narrowedCandidates.length >= pickBounds.pickMin,
+      pickMin: pickBounds.pickMin,
+      pickMax: pickBounds.pickMax,
+      styleRuleCharCount: styleRules.length,
+    });
 
     const runGeneration = async (extraPrompt = "") => {
       const { output } = await generateText({
@@ -89,7 +100,7 @@ export const recommendCollectionCommandSetList = async ({
           `\nPick count:\n${pickRules}`,
           extraPrompt.length > 0 ? `\n${extraPrompt}` : "",
           styleRules.length > 0 ? `\nStyle rules:\n${styleRules}` : "",
-          `\nCollection:\n${formatSetListCatalogForModel(catalogForModel)}`,
+          `\nCollection:\n${catalogText}`,
         ].join(""),
         output: Output.object({
           schema: generationSchema,
