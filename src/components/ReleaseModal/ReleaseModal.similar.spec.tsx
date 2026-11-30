@@ -124,8 +124,9 @@ describe("ReleaseModal similar sidebar", () => {
     ).not.toBeInTheDocument();
 
     const dialog = screen.getByTestId("fmdReleaseModal");
-
-    expect(dialog.className).toMatch(/modalWide/);
+    const panel = dialog.querySelector("[data-fmd-app-dialog-panel]");
+    expect(panel).not.toBeNull();
+    expect(panel?.className).toMatch(/modalWide/);
     expect(
       dialog.querySelector('[class*="splitContent"][class*="modalMain"]'),
     ).not.toBeNull();

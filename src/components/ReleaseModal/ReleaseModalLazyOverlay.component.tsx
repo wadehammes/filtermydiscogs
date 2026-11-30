@@ -3,6 +3,8 @@
 import { useAtomValue } from "jotai";
 import { collectionCommandPaletteOpenAtom } from "src/atoms/collectionCommandPaletteUi.atoms";
 import { ReleaseModal } from "src/components/ReleaseModal/ReleaseModal.component";
+import { BELOW_DESKTOP_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
+import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import type { DiscogsRelease } from "src/types";
 import { definedProps } from "src/utils/definedProps";
 
@@ -20,6 +22,7 @@ export const ReleaseModalLazyOverlay = ({
   const collectionCommandPaletteOpen = useAtomValue(
     collectionCommandPaletteOpenAtom,
   );
+  const aboveBottomDrawer = useMediaQuery(BELOW_DESKTOP_LAYOUT_MEDIA_QUERY);
 
   if (!release) {
     return null;
@@ -31,6 +34,7 @@ export const ReleaseModalLazyOverlay = ({
       isOpen={true}
       release={release}
       onClose={onClose}
+      aboveBottomDrawer={aboveBottomDrawer}
       aboveCollectionCommandPalette={collectionCommandPaletteOpen}
       {...definedProps({ onReleaseClick })}
     />

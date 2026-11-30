@@ -24,17 +24,22 @@ export const CollectionCommandSetListPreviewBlock = ({
     className={classNames(styles.previewSection, styles.setListPreviewSection)}
     role="status"
   >
-    <p
-      className={classNames(styles.previewLine, styles.setListPreviewHeadline)}
-    >
-      <span className={styles.previewLineCount}>
-        {pickCount}-record set · {setTitle}
-      </span>
-      <span className={styles.previewLineTail}>{arcSummary}</span>
-    </p>
-    {confidenceNotes ? (
-      <p className={styles.setListPreviewNote}>{confidenceNotes}</p>
-    ) : null}
+    <div className={styles.setListPreviewIntro}>
+      <p
+        className={classNames(
+          styles.previewLine,
+          styles.setListPreviewHeadline,
+        )}
+      >
+        <span className={styles.previewLineCount}>
+          {pickCount}-record set · {setTitle}
+        </span>
+        <span className={styles.previewLineTail}>{arcSummary}</span>
+      </p>
+      {confidenceNotes ? (
+        <p className={styles.setListPreviewNote}>{confidenceNotes}</p>
+      ) : null}
+    </div>
     <ol className={styles.setListPreviewRows}>
       {rows.map((row) => (
         <li

@@ -26,6 +26,16 @@
   }
 }
 
+.modal.modalAboveWorkspaceChrome {
+  flex: 1 1 auto;
+  height: auto;
+  max-height: 100%;
+  max-width: 100%;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
 :global([data-playback-overlay-portal]) .modal {
   --scroll-modal-horizontal-inset: calc(2 * var(--space-4));
 
