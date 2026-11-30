@@ -30,7 +30,7 @@
 - **Search & browse**: Search title, artist, label, or notes; full collection sync with IndexedDB cache for faster return visits
 - **Sorting & views**: Primary sort (label, artist, title, date added, year, rating, …) plus optional **Then by** tie-breaker; card, list (table on desktop), or random view
 - **Release details**: In-app modal with tracklist, similar releases, personal rating, and Discogs-synced collection notes
-- **In-app playback**: Mini player and queue while you browse; per-track **YouTube** links when Discogs has no embed; optional similar-release queue tail in Settings; listen counts on tracklists and play/listen stats on the dashboard
+- **In-app playback**: Mini player and queue while you browse; **View on YouTube** from the track row menu when a Discogs embed or your saved link resolves; per-track **YouTube** overrides when Discogs has no embed; optional similar-release queue tail in Settings; listen counts on tracklists and play/listen stats on the dashboard
 - **Playlists**: Cross-release track lists from the Collection side panel; reorder, play, share a public link (listeners can play without signing in); **Add all to…** from tracklists; on public playlist and public release listen pages, listeners can **Report** a wrong YouTube embed (same Sentry flow as unavailable-embed skips)
 - **Public release listen**: Open **`/release/{discogsReleaseId}`** to hear a release without signing in (shareable link, like public crates and playlists)
 - **Crates**: Stage picks from Collection in the side panel; gig lists and themed sets; reorder, sections, set notes, packing checklist, public share
@@ -158,7 +158,7 @@ The app will be available at `http://localhost:6767`.
 ## Usage
 
 1. Click **Connect with Discogs** on the home page and authorize the app
-2. Browse **Collection** — filter, search, sort, or try random view; use **Collection Ask** when you want to describe a subset; open release details; preview tracks; queue or playlist from track menus; **Add all to…** from the tracklist toolbar; set per-track YouTube links when needed
+2. Browse **Collection** — filter, search, sort, or try random view; use **Collection Ask** when you want to describe a subset; open release details; preview tracks; queue or playlist from track menus; open **View on YouTube** for linked tracks; **Add all to…** from the tracklist toolbar; set per-track YouTube links when needed
 3. On **Collection**, use the side panel — **Crates** or **Playlists** — stage albums into crates or add tracks to playlists while you browse
 4. Open **Crates** for the full crate hub and owner workspace (reorder, sections, packing, public share); manage, play, and share playlists from the playlists panel on Collection
 5. Check **Dashboard** for collection insights; **Mosaic** to browse cover grids (click a tile for release details) or download an export

@@ -460,6 +460,30 @@ describe("ReleaseTracklist", () => {
     );
   });
 
+  it("shows View on YouTube when getTrackYoutubeVideoId resolves an id", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ReleaseTracklist
+        tracks={tracks}
+        releaseArtistNames={releaseArtistNames}
+        activeTrackPosition={null}
+        onTrackSelect={() => undefined}
+        onTrackQueue={() => undefined}
+        onEditTrackYoutube={() => undefined}
+        getTrackYoutubeVideoId={(position) =>
+          position === "A" ? "dQw4w9WgXcQ" : null
+        }
+      />,
+    );
+
+    await openTrackActionsMenu(user, trackALabel);
+
+    expect(
+      screen.getByRole("menuitem", { name: "View on YouTube" }),
+    ).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  });
+
   it("shows the row menu on non-playable rows when alwaysShowTrackRowMenu is set", () => {
     render(
       <ReleaseTracklist

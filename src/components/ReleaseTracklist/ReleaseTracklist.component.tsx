@@ -50,6 +50,7 @@ interface ReleaseTracklistProps {
     position: string,
   ) => AddPlaylistTrackBody | undefined;
   hasUserYoutubeOverride?: (position: string) => boolean;
+  getTrackYoutubeVideoId?: (position: string) => string | null;
   alwaysShowTrackRowMenu?: boolean;
 }
 
@@ -78,6 +79,7 @@ export const ReleaseTracklist = ({
   onEditTrackYoutube,
   getPlaylistTrackMetadata,
   hasUserYoutubeOverride,
+  getTrackYoutubeVideoId,
   alwaysShowTrackRowMenu = false,
 }: ReleaseTracklistProps) => {
   const addAllPlaylistMetadata = useMemo(() => {
@@ -101,8 +103,13 @@ export const ReleaseTracklist = ({
   const hasQueueRemove = onTrackUnqueue !== undefined;
   const hasYoutubeEdit = onEditTrackYoutube !== undefined;
   const hasPlaylistAdd = getPlaylistTrackMetadata !== undefined;
+  const hasYoutubeWatchLink = getTrackYoutubeVideoId !== undefined;
   const hasAnyRowMenuAction =
-    hasYoutubeEdit || hasQueueAdd || hasQueueRemove || hasPlaylistAdd;
+    hasYoutubeEdit ||
+    hasQueueAdd ||
+    hasQueueRemove ||
+    hasPlaylistAdd ||
+    hasYoutubeWatchLink;
   const showTrackActionsColumn =
     alwaysShowTrackRowMenu ||
     hasYoutubeEdit ||
@@ -314,6 +321,9 @@ export const ReleaseTracklist = ({
                           hasDefaultYoutubeEmbed={hasDefaultYoutubeEmbed}
                           releaseHasQueueActions={releaseHasQueueActions}
                           {...definedProps({
+                            youtubeVideoId: getTrackYoutubeVideoId
+                              ? getTrackYoutubeVideoId(track.position)
+                              : undefined,
                             onAddToQueue:
                               showQueueControl && onTrackQueue
                                 ? () => {

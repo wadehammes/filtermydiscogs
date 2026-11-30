@@ -54,6 +54,26 @@ describe("ReleaseTrackRowMenu", () => {
     expect(onRemoveFromQueue).toHaveBeenCalledTimes(1);
   });
 
+  it("shows View on YouTube linking to the resolved watch URL", async () => {
+    const user = userEvent.setup();
+
+    po.renderReleaseTrackRowMenu({
+      canAddToQueue: false,
+      youtubeVideoId: "dQw4w9WgXcQ",
+      onEditYoutube: () => undefined,
+    });
+
+    await user.click(screen.getByTestId("fmdReleaseTrackRowMenuTrigger"));
+    await waitFor(() => {
+      expect(
+        screen.getByRole("menuitem", { name: "View on YouTube" }),
+      ).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    });
+    expect(
+      screen.getByRole("menuitem", { name: "View on YouTube" }),
+    ).toHaveAttribute("target", "_blank");
+  });
+
   it("shows Add YouTube URL when there is no default embed or user link", async () => {
     const user = userEvent.setup();
 
