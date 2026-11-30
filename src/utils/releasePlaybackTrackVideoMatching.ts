@@ -801,7 +801,7 @@ const matchGenericTracksToVideosByDuration = ({
 }: {
   tracks: DiscogsTrack[];
   videos: DiscogsVideo[];
-}): Array<[DiscogsTrack, DiscogsVideo]> => {
+}): [DiscogsTrack, DiscogsVideo][] => {
   if (
     tracks.length === 0 ||
     tracks.length !== videos.length ||
@@ -814,7 +814,7 @@ const matchGenericTracksToVideosByDuration = ({
     compareTrackPositions(left.position, right.position),
   );
   const sortedVideos = sortVideosForGenericTrackMatching(videos);
-  const pairs: Array<[DiscogsTrack, DiscogsVideo]> = [];
+  const pairs: [DiscogsTrack, DiscogsVideo][] = [];
 
   for (let index = 0; index < sortedTracks.length; index += 1) {
     const track = sortedTracks[index];

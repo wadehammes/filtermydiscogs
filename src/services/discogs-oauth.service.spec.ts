@@ -131,13 +131,11 @@ describe("discogsOAuthService", () => {
       const [first, second] = await Promise.allSettled([
         discogsOAuthService.makeAuthenticatedRequest(
           releaseUrl,
-          "GET",
           "token",
           "secret",
         ),
         discogsOAuthService.makeAuthenticatedRequest(
           releaseUrl,
-          "GET",
           "token",
           "secret",
         ),

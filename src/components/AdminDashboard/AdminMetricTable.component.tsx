@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import type { ReactNode } from "react";
 import styles from "./AdminDashboardClient.module.css";
 
@@ -26,11 +27,10 @@ export const AdminMetricTable = <T,>({
       <colgroup>
         {columns.map((column) => (
           <col
-            className={
-              column.align === "metric"
-                ? styles.tableMetricCol
-                : styles.tableNameCol
-            }
+            className={classNames({
+              [styles.tableMetricCol]: column.align === "metric",
+              [styles.tableNameCol]: column.align !== "metric",
+            })}
             key={column.key}
           />
         ))}
@@ -39,11 +39,10 @@ export const AdminMetricTable = <T,>({
         <tr>
           {columns.map((column) => (
             <th
-              className={
-                column.align === "metric"
-                  ? styles.tableMetricCol
-                  : styles.tableNameCol
-              }
+              className={classNames({
+                [styles.tableMetricCol]: column.align === "metric",
+                [styles.tableNameCol]: column.align !== "metric",
+              })}
               key={column.key}
               scope="col"
             >
@@ -64,11 +63,10 @@ export const AdminMetricTable = <T,>({
             <tr key={getRowKey(row)}>
               {columns.map((column) => (
                 <td
-                  className={
-                    column.align === "metric"
-                      ? styles.tableMetricCol
-                      : styles.tableNameCol
-                  }
+                  className={classNames({
+                    [styles.tableMetricCol]: column.align === "metric",
+                    [styles.tableNameCol]: column.align !== "metric",
+                  })}
                   key={column.key}
                 >
                   {column.render

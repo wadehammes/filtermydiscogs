@@ -13,40 +13,40 @@ import { DiscogsThrottleQueueError } from "src/lib/discogsThrottleQueueError";
 
 const DEFAULT_MIN_INTERVAL_MS = 1000;
 const DEFAULT_QUEUE_WAIT_TIMEOUT_MS = 30_000;
-
 const throttleContext = new AsyncLocalStorage<true>();
-
-function parseEnvMs(
+const parseEnvMs = (
   name: string,
   fallback: number,
-  { allowZero }: { allowZero: boolean },
-): number {
+  {
+    allowZero,
+  }: {
+    allowZero: boolean;
+  },
+): number => {
   const parsed = Number.parseInt(process.env[name] || String(fallback), 10);
-
   if (!Number.isFinite(parsed)) {
     return fallback;
   }
-
   if (allowZero ? parsed < 0 : parsed <= 0) {
     return fallback;
   }
-
   return parsed;
-}
-
+};
 const fallbackIntervalMs = parseEnvMs(
   "DISCOGS_MIN_REQUEST_INTERVAL_MS",
   DEFAULT_MIN_INTERVAL_MS,
-  { allowZero: true },
+  {
+    allowZero: true,
+  },
 );
 const queueWaitTimeoutMs = parseEnvMs(
   "DISCOGS_THROTTLE_QUEUE_TIMEOUT_MS",
   DEFAULT_QUEUE_WAIT_TIMEOUT_MS,
-  { allowZero: false },
+  {
+    allowZero: false,
+  },
 );
-
 let lastRequestAt = 0;
-
 type ThrottleJob<T> = {
   priority: number;
   queuedAt: number;
@@ -57,19 +57,15 @@ type ThrottleJob<T> = {
   started: boolean;
   clearQueueTimeout: () => void;
 };
-
 const pendingJobs: ThrottleJob<unknown>[] = [];
 let pumpPromise: Promise<void> = Promise.resolve();
-
 const compareThrottleJobs = (
   left: ThrottleJob<unknown>,
   right: ThrottleJob<unknown>,
 ): number => right.priority - left.priority || left.queuedAt - right.queuedAt;
-
 const runThrottleJob = async <T>(job: ThrottleJob<T>): Promise<void> => {
   const queueWaitMs = Date.now() - job.queuedAt;
   let rateLimitWaitMs = 0;
-
   try {
     const result = await throttleContext.run(true, async () => {
       const now = Date.now();
@@ -79,22 +75,18 @@ const runThrottleJob = async <T>(job: ThrottleJob<T>): Promise<void> => {
         now,
         fallbackIntervalMs,
       });
-
       rateLimitWaitMs = waitMs;
-
       if (waitMs > 0) {
         await new Promise<void>((resolve) => {
           setTimeout(resolve, waitMs);
         });
       }
-
       try {
         return await job.work();
       } finally {
         lastRequestAt = Date.now();
       }
     });
-
     job.resolve(result);
   } catch (error) {
     job.reject(error);
@@ -109,7 +101,6 @@ const runThrottleJob = async <T>(job: ThrottleJob<T>): Promise<void> => {
     }
   }
 };
-
 const pumpThrottleQueue = async (): Promise<void> => {
   while (pendingJobs.length > 0) {
     pendingJobs.sort(compareThrottleJobs);
@@ -119,18 +110,15 @@ const pumpThrottleQueue = async (): Promise<void> => {
     await runThrottleJob(next);
   }
 };
-
 const schedulePump = (): void => {
   pumpPromise = pumpPromise.then(pumpThrottleQueue, pumpThrottleQueue);
 };
-
 export const runPacedDiscogsRequestInActiveSlot = async <T>(
   work: () => Promise<T>,
 ): Promise<T> => {
   if (!throttleContext.getStore()) {
     return runThrottledDiscogsRequest(work);
   }
-
   const now = Date.now();
   const waitMs = computeDiscogsRateLimitWaitMs({
     snapshot: getDiscogsRateLimitSnapshot(),
@@ -138,36 +126,30 @@ export const runPacedDiscogsRequestInActiveSlot = async <T>(
     now,
     fallbackIntervalMs,
   });
-
   if (waitMs > 0) {
     await new Promise<void>((resolve) => {
       setTimeout(resolve, waitMs);
     });
   }
-
   try {
     return await work();
   } finally {
     lastRequestAt = Date.now();
   }
 };
-
 export const runThrottledDiscogsRequest = <T>(
   work: () => Promise<T>,
 ): Promise<T> => {
   if (throttleContext.getStore()) {
     return work();
   }
-
   if (fallbackIntervalMs === 0 && !getDiscogsRateLimitSnapshot()) {
     return throttleContext.run(true, work);
   }
-
   const queuedAt = Date.now();
   const caller = getDiscogsThrottleCaller();
   const priorityKey = resolveDiscogsThrottlePriority(caller);
   const priority = DISCOGS_THROTTLE_PRIORITY_VALUES[priorityKey];
-
   return new Promise<T>((resolve, reject) => {
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     const job: ThrottleJob<T> = {
@@ -185,17 +167,14 @@ export const runThrottledDiscogsRequest = <T>(
         }
       },
     };
-
     timeoutId = setTimeout(() => {
       if (job.started) {
         return;
       }
-
       const index = pendingJobs.indexOf(job as ThrottleJob<unknown>);
       if (index >= 0) {
         pendingJobs.splice(index, 1);
       }
-
       recordDiscogsThrottleTelemetry({
         caller,
         queueWaitMs: Date.now() - queuedAt,
@@ -204,7 +183,6 @@ export const runThrottledDiscogsRequest = <T>(
       });
       reject(new DiscogsThrottleQueueError());
     }, queueWaitTimeoutMs);
-
     pendingJobs.push(job as ThrottleJob<unknown>);
     schedulePump();
   });

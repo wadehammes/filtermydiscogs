@@ -352,6 +352,24 @@ describe("collectionCacheSync", () => {
     expect(mockFetchDiscogsCollection).toHaveBeenCalledTimes(1);
   });
 
+  it("deduplicates concurrent prepareCollectionQueryFromCache calls", async () => {
+    const queryClient = createTestQueryClient();
+    await writePersistedCollectionCache("testuser", buildPersistedCache(1500));
+    mockFetchDiscogsCollection.mockResolvedValue(
+      collectionFactory.build({}, { totalItems: 1500 }),
+    );
+
+    const [first, second] = await Promise.all([
+      prepareCollectionQueryFromCache(queryClient, "testuser"),
+      prepareCollectionQueryFromCache(queryClient, "testuser"),
+    ]);
+
+    expect(first).toEqual(second);
+    expect(first.hydratedFromCache).toBe(true);
+    expect(mockFetchDiscogsCollection).toHaveBeenCalledTimes(1);
+    await mockFetchDiscogsCollection.mock.results[0]?.value;
+  });
+
   it("persists loaded query pages to IndexedDB", async () => {
     const page = collectionFactory.build(
       {},

@@ -1,6 +1,6 @@
 "use client";
-
 import { Menu } from "@base-ui/react/menu";
+import classNames from "classnames";
 import { use } from "react";
 import { browser } from "react-dom";
 import { IconButton } from "src/components/IconButton/IconButton.component";
@@ -133,8 +133,10 @@ export const ThemeSwitcher = ({
     );
   };
 
-  const containerClass =
-    variant === "mobile" ? styles.mobileButton : styles.desktopButton;
+  const containerClass = classNames({
+    [styles.mobileButton]: variant === "mobile",
+    [styles.desktopButton]: variant !== "mobile",
+  });
 
   return (
     <IconButton

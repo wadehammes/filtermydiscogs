@@ -292,28 +292,35 @@ const CrateLayoutInsertZone = forwardRef<
     [ref, setNodeRef],
   );
 
+  let insertHitAreaContent: ReactNode = null;
+  if (showAddButton) {
+    insertHitAreaContent = (
+      <IconButton
+        variant="plus"
+        className={styles.insertButton}
+        iconClassName={styles.insertButtonIcon}
+        disabled={disabled}
+        aria-label="Add section (splits the list here)"
+        onClick={() => onInsert(insertIndex)}
+      >
+        <PlusIcon />
+      </IconButton>
+    );
+  } else if (dropLabel) {
+    insertHitAreaContent = (
+      <span className={headInsertStyles.listHeadInsertDropLabel}>
+        {dropLabel}
+      </span>
+    );
+  }
+
   const hitArea = (
     <div
       className={classNames(styles.insertZoneHitArea, {
         [headInsertStyles.listHeadInsertHitArea]: !showAddButton,
       })}
     >
-      {showAddButton ? (
-        <IconButton
-          variant="plus"
-          className={styles.insertButton}
-          iconClassName={styles.insertButtonIcon}
-          disabled={disabled}
-          aria-label="Add section (splits the list here)"
-          onClick={() => onInsert(insertIndex)}
-        >
-          <PlusIcon />
-        </IconButton>
-      ) : dropLabel ? (
-        <span className={headInsertStyles.listHeadInsertDropLabel}>
-          {dropLabel}
-        </span>
-      ) : null}
+      {insertHitAreaContent}
     </div>
   );
 

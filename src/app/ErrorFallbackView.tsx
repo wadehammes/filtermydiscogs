@@ -1,4 +1,5 @@
 "use client";
+import classNames from "classnames";
 
 import { useEffect } from "react";
 import styles from "src/styles/modules/error-boundary.module.css";
@@ -49,9 +50,10 @@ export const ErrorFallbackView = ({
       <div className={styles.inner}>
         <div className={styles.card} role="alert">
           <TitleTag
-            className={
-              titleVariant === "page" ? styles.titlePage : styles.titleSection
-            }
+            className={classNames({
+              [styles.titlePage]: titleVariant === "page",
+              [styles.titleSection]: titleVariant !== "page",
+            })}
           >
             {title}
           </TitleTag>

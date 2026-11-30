@@ -105,10 +105,9 @@ export const CollectionCommandPalette = () => {
         </span>
       </Button>
       <CollectionCommandPanel
-        className={classNames(
-          styles.panel,
-          previewSetListDisplay ? styles.panelSetList : undefined,
-        )}
+        className={classNames(styles.panel, {
+          [styles.panelSetList]: previewSetListDisplay,
+        })}
         query={query}
         setQuery={setQuery}
         promptHistory={promptHistory}
@@ -251,12 +250,13 @@ const CollectionCommandPanel = ({
     commandInputRef.current?.focus();
   }, [startOver]);
 
-  const interpretErrorMessage =
-    interpretMutation.isError && interpretMutation.error
-      ? interpretMutation.error instanceof Error
+  let interpretErrorMessage: string | undefined;
+  if (interpretMutation.isError && interpretMutation.error) {
+    interpretErrorMessage =
+      interpretMutation.error instanceof Error
         ? interpretMutation.error.message
-        : "Interpret failed"
-      : undefined;
+        : "Interpret failed";
+  }
 
   const openCommandFeedback = useCallback(() => {
     closePalette();
@@ -306,11 +306,12 @@ const CollectionCommandPanel = ({
     [previewSetList, previewSourcePrompt, query],
   );
 
-  const primaryPreviewCommandValue = preferSetListPreviewAction
-    ? "create-set-crate"
-    : preferCreateCrateAction
-      ? "create-crate"
-      : "apply-filters";
+  let primaryPreviewCommandValue = "apply-filters";
+  if (preferSetListPreviewAction) {
+    primaryPreviewCommandValue = "create-set-crate";
+  } else if (preferCreateCrateAction) {
+    primaryPreviewCommandValue = "create-crate";
+  }
 
   const focusPrimaryPreviewAction = useCallback(() => {
     const primaryButton =
@@ -480,9 +481,10 @@ const CollectionCommandPanel = ({
         variant={primary ? "primary" : "ghost"}
         size={primary ? "sm" : "md"}
         className={classNames(
-          primary
-            ? styles.commandActionPrimaryCta
-            : styles.commandActionSecondary,
+          classNames({
+            [styles.commandActionPrimaryCta]: primary,
+            [styles.commandActionSecondary]: !primary,
+          }),
         )}
         data-testid={primary ? "fmdCollectionCommandApplyFilters" : undefined}
         disabled={isCreatingCrateFromPreview}
@@ -510,9 +512,10 @@ const CollectionCommandPanel = ({
           variant={primary ? "primary" : "ghost"}
           size={primary ? "sm" : "md"}
           className={classNames(
-            primary
-              ? styles.commandActionPrimaryCta
-              : styles.commandActionSecondary,
+            classNames({
+              [styles.commandActionPrimaryCta]: primary,
+              [styles.commandActionSecondary]: !primary,
+            }),
           )}
           disabled={isCreatingCrateFromPreview}
           isLoading={isCreatingCrateFromPreview}
@@ -548,9 +551,10 @@ const CollectionCommandPanel = ({
           variant={primary ? "primary" : "ghost"}
           size={primary ? "sm" : "md"}
           className={classNames(
-            primary
-              ? styles.commandActionPrimaryCta
-              : styles.commandActionSecondary,
+            classNames({
+              [styles.commandActionPrimaryCta]: primary,
+              [styles.commandActionSecondary]: !primary,
+            }),
           )}
           disabled={isCreatingCrateFromPreview}
           isLoading={isCreatingCrateFromPreview}
@@ -610,6 +614,7 @@ const CollectionCommandPanel = ({
             width={16}
             height={16}
           />
+
           <Command.Input
             ref={commandInputRef}
             autoFocus
@@ -623,13 +628,13 @@ const CollectionCommandPanel = ({
             onKeyDown={handleCommandInputKeyDown}
             disabled={interpretMutation.isPending || isCreatingCrateFromPreview}
           />
+
           <CollectionCommandBetaChip />
         </div>
         <Command.List
-          className={classNames(
-            styles.commandList,
-            hasCommandPreview ? styles.commandListWithPreview : undefined,
-          )}
+          className={classNames(styles.commandList, {
+            [styles.commandListWithPreview]: hasCommandPreview,
+          })}
           data-testid="fmdCollectionCommandList"
         >
           {queryIsEmpty && promptHistory.length === 0 ? (
@@ -658,6 +663,7 @@ const CollectionCommandPanel = ({
                         width={16}
                         height={16}
                       />
+
                       <span className={styles.itemTitle}>{prompt}</span>
                     </Button>
                   </li>
@@ -692,6 +698,7 @@ const CollectionCommandPanel = ({
                         width={16}
                         height={16}
                       />
+
                       <span className={styles.itemTitle}>{entry.prompt}</span>
                     </Button>
                   </li>
@@ -857,6 +864,7 @@ const CollectionCommandPanel = ({
               width={12}
               height={12}
             />
+
             <span>{COLLECTION_COMMAND_REPORT_ISSUE_LABEL}</span>
           </button>
         </footer>

@@ -34,7 +34,7 @@ describe("cssModuleClassGuard", () => {
   display: none;
 }
 `;
-    const tsx = `export const X = () => <div className={styles.used} />;`;
+    const tsx = "export const X = () => <div className={styles.used} />;";
 
     expect(findUnusedCssModuleClasses(css, tsx)).toEqual(["unused"]);
   });

@@ -196,7 +196,9 @@ export const useReleasesClient = ({
   );
 
   const getRandomRelease = useCallback((releases: DiscogsRelease[]) => {
-    if (releases.length === 0) return null;
+    if (releases.length === 0) {
+      return null;
+    }
     const randomIndex = Math.floor(Math.random() * releases.length);
     return releases[randomIndex] || null;
   }, []);

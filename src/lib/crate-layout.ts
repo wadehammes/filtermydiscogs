@@ -194,13 +194,14 @@ export const reorderCrateLayoutItems = ({
     return items;
   }
 
-  const insertIndex = insertBeforeOver
-    ? oldIndex < newIndex
-      ? newIndex - 1
-      : newIndex
-    : oldIndex <= newIndex
-      ? newIndex
-      : newIndex + 1;
+  let insertIndex: number;
+  if (insertBeforeOver) {
+    insertIndex = oldIndex < newIndex ? newIndex - 1 : newIndex;
+  } else if (oldIndex <= newIndex) {
+    insertIndex = newIndex;
+  } else {
+    insertIndex = newIndex + 1;
+  }
 
   nextItems.splice(insertIndex, 0, movedItem);
 

@@ -91,10 +91,18 @@ export const fetchDiscogsSearch = async (
       type,
     });
 
-    if (format) params.append("format", format);
-    if (year) params.append("year", year);
-    if (genre) params.append("genre", genre);
-    if (style) params.append("style", style);
+    if (format) {
+      params.append("format", format);
+    }
+    if (year) {
+      params.append("year", year);
+    }
+    if (genre) {
+      params.append("genre", genre);
+    }
+    if (style) {
+      params.append("style", style);
+    }
 
     const response = await fetch(`/api/search?${params}`, {
       method: "GET",

@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
 
     // Check content length before downloading
     const contentLength = response.headers.get("content-length");
-    if (contentLength && parseInt(contentLength, 10) > MAX_IMAGE_SIZE) {
+    if (contentLength && Number.parseInt(contentLength, 10) > MAX_IMAGE_SIZE) {
       return NextResponse.json(
         { error: "Image file too large" },
         { status: 413 },
@@ -94,8 +94,8 @@ export async function GET(request: NextRequest) {
     const formatParam = searchParams.get("f") || "jpeg";
 
     // Validate dimensions
-    const width = widthParam ? parseInt(widthParam, 10) : undefined;
-    const height = heightParam ? parseInt(heightParam, 10) : undefined;
+    const width = widthParam ? Number.parseInt(widthParam, 10) : undefined;
+    const height = heightParam ? Number.parseInt(heightParam, 10) : undefined;
 
     if (
       width &&
@@ -120,7 +120,7 @@ export async function GET(request: NextRequest) {
     // Validate quality
     const quality = Math.max(
       MIN_QUALITY,
-      Math.min(MAX_QUALITY, parseInt(qualityParam, 10)),
+      Math.min(MAX_QUALITY, Number.parseInt(qualityParam, 10)),
     );
     if (Number.isNaN(quality)) {
       return NextResponse.json(
@@ -145,8 +145,12 @@ export async function GET(request: NextRequest) {
           fit: "cover",
           position: "center",
         };
-        if (width) resizeOptions.width = width;
-        if (height) resizeOptions.height = height;
+        if (width) {
+          resizeOptions.width = width;
+        }
+        if (height) {
+          resizeOptions.height = height;
+        }
 
         sharpInstance = sharpInstance.resize(resizeOptions);
       }

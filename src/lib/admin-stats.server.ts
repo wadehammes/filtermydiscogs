@@ -13,19 +13,15 @@ import type {
 } from "src/types/dashboard.types";
 import { addUtcDays, startOfUtcDay } from "src/utils/dateHelpers";
 import { STORED_THEMES } from "src/utils/themeAppearance";
-
 export const ADMIN_STATS_CACHE_SECONDS = 60;
 export const RETURNING_USERS_SERIES_DAYS = 90;
-
 type WindowCountRow = {
   last_7d: number;
   last_30d: number;
 };
-
 type UserOverviewRow = WindowCountRow & {
   total: number;
 };
-
 type CrateOverviewRow = WindowCountRow & {
   total: number;
   public_crates: number;
@@ -34,18 +30,15 @@ type CrateOverviewRow = WindowCountRow & {
   public_last_7d: number;
   public_last_30d: number;
 };
-
 type ReleaseOverviewRow = WindowCountRow & {
   total: number;
   packed_total: number;
   packed_last_7d: number;
   packed_last_30d: number;
 };
-
 type SetMarkerOverviewRow = WindowCountRow & {
   total: number;
 };
-
 type PlaylistOverviewRow = WindowCountRow & {
   total_playlists: number;
   public_playlists: number;
@@ -53,24 +46,19 @@ type PlaylistOverviewRow = WindowCountRow & {
   public_views: number;
   public_plays: number;
 };
-
 type AccountPreferencesBreakdownRow = {
   key: string;
   count: number;
 };
-
 type AccountPreferencesAnalyticsRow = {
   status: "enabled" | "disabled" | "unset";
   count: number;
 };
-
 type AccountPreferencesSavedViewsOverviewRow = {
   users_with_saved_views: number;
   total_saved_views: number;
 };
-
 const SAVED_VIEW_COUNT_BUCKETS = ["0", "1", "2-5", "6+"] as const;
-
 const savedViewCountSql = Prisma.sql`
   CASE
     WHEN jsonb_typeof(preferences->'filterViews') = 'array'
@@ -78,32 +66,29 @@ const savedViewCountSql = Prisma.sql`
     ELSE 0
   END
 `;
-
 const normalizeSavedViewsBreakdown = (
   rows: AccountPreferencesBreakdownRow[],
 ): AccountPreferencesBreakdownRow[] => {
   const counts = new Map(rows.map((row) => [row.key, row.count]));
-
   return SAVED_VIEW_COUNT_BUCKETS.map((key) => ({
     key,
     count: counts.get(key) ?? 0,
   }));
 };
-
 type TopUserRow = AdminStatsTopUser;
-
 type GrowthRow = AdminStatsGrowthDataPoint;
-
 const roundAverage = (numerator: number, denominator: number): number => {
   if (denominator === 0) {
     return 0;
   }
-
   return Math.round((numerator / denominator) * 10) / 10;
 };
-
 const countDistinctActiveUsers = async (since: Date): Promise<number> => {
-  const rows = await prisma.$queryRaw<Array<{ count: number }>>`
+  const rows = await prisma.$queryRaw<
+    Array<{
+      count: number;
+    }>
+  >`
     SELECT COUNT(*)::int AS count
     FROM (
       SELECT user_id FROM crates WHERE updated_at >= ${since}
@@ -111,15 +96,12 @@ const countDistinctActiveUsers = async (since: Date): Promise<number> => {
       SELECT user_id FROM crate_releases WHERE added_at >= ${since}
     ) active_users
   `;
-
   return rows[0]?.count ?? 0;
 };
-
 const fetchReturningUsersTimeSeries =
   async (): Promise<AdminStatsReturningUsersTimeSeries> => {
     const end = startOfUtcDay(new Date());
     const start = addUtcDays(end, -(RETURNING_USERS_SERIES_DAYS - 1));
-
     const rows = await prisma.$queryRaw<
       Array<{
         date: string;
@@ -158,20 +140,29 @@ const fetchReturningUsersTimeSeries =
       GROUP BY days.day
       ORDER BY days.day
     `;
-
     const last7Days: AdminStatsDailyCountPoint[] = [];
     const last30Days: AdminStatsDailyCountPoint[] = [];
     const last90Days: AdminStatsDailyCountPoint[] = [];
-
     for (const row of rows) {
-      last7Days.push({ date: row.date, count: row.count_7d });
-      last30Days.push({ date: row.date, count: row.count_30d });
-      last90Days.push({ date: row.date, count: row.count_90d });
+      last7Days.push({
+        date: row.date,
+        count: row.count_7d,
+      });
+      last30Days.push({
+        date: row.date,
+        count: row.count_30d,
+      });
+      last90Days.push({
+        date: row.date,
+        count: row.count_90d,
+      });
     }
-
-    return { last7Days, last30Days, last90Days };
+    return {
+      last7Days,
+      last30Days,
+      last90Days,
+    };
   };
-
 export const fetchAdminEngagementStats = async ({
   sevenDaysAgo,
   thirtyDaysAgo,
@@ -198,41 +189,81 @@ export const fetchAdminEngagementStats = async ({
     returningUsersTimeSeries,
   ] = await Promise.all([
     prisma.user.count({
-      where: { last_seen_at: { gte: sevenDaysAgo } },
+      where: {
+        last_seen_at: {
+          gte: sevenDaysAgo,
+        },
+      },
     }),
     prisma.user.count({
-      where: { last_seen_at: { gte: thirtyDaysAgo } },
+      where: {
+        last_seen_at: {
+          gte: thirtyDaysAgo,
+        },
+      },
     }),
     countDistinctActiveUsers(sevenDaysAgo),
     countDistinctActiveUsers(thirtyDaysAgo),
     prisma.user.count({
       where: {
-        last_seen_at: { gte: sevenDaysAgo },
-        created_at: { lt: sevenDaysAgo },
+        last_seen_at: {
+          gte: sevenDaysAgo,
+        },
+        created_at: {
+          lt: sevenDaysAgo,
+        },
       },
     }),
     prisma.user.count({
       where: {
-        last_seen_at: { gte: thirtyDaysAgo },
-        created_at: { lt: thirtyDaysAgo },
+        last_seen_at: {
+          gte: thirtyDaysAgo,
+        },
+        created_at: {
+          lt: thirtyDaysAgo,
+        },
       },
     }),
     prisma.user.count({
-      where: { crates: { none: {} } },
-    }),
-    prisma.user.count({
-      where: { crates: { some: {} } },
+      where: {
+        crates: {
+          none: {},
+        },
+      },
     }),
     prisma.user.count({
       where: {
-        crates: { some: {} },
+        crates: {
+          some: {},
+        },
+      },
+    }),
+    prisma.user.count({
+      where: {
+        crates: {
+          some: {},
+        },
         NOT: {
           OR: [
-            { crates: { some: { updated_at: { gte: ninetyDaysAgo } } } },
             {
               crates: {
                 some: {
-                  releases: { some: { added_at: { gte: ninetyDaysAgo } } },
+                  updated_at: {
+                    gte: ninetyDaysAgo,
+                  },
+                },
+              },
+            },
+            {
+              crates: {
+                some: {
+                  releases: {
+                    some: {
+                      added_at: {
+                        gte: ninetyDaysAgo,
+                      },
+                    },
+                  },
                 },
               },
             },
@@ -242,7 +273,6 @@ export const fetchAdminEngagementStats = async ({
     }),
     fetchReturningUsersTimeSeries(),
   ]);
-
   return {
     seenUsers: {
       last7Days: seenUsersLast7Days,
@@ -268,7 +298,6 @@ export const fetchAdminEngagementStats = async ({
     staleAccounts,
   };
 };
-
 const buildRecentActivityPeriod = ({
   users,
   crates,
@@ -303,13 +332,11 @@ const buildRecentActivityPeriod = ({
   newUserTracks: userTracksActivity.newUserTracks,
   activePlaybackUsers: userTracksActivity.activePlaybackUsers,
 });
-
 type AccountContactOverviewRow = {
   users_with_email: number;
   marketing_opt_in: number;
   welcome_email_sent: number;
 };
-
 export const fetchAdminAccountContactStats = async (): Promise<
   AdminStats["accountContact"]
 > => {
@@ -322,16 +349,13 @@ export const fetchAdminAccountContactStats = async (): Promise<
       COUNT(*) FILTER (WHERE welcome_email_sent = true)::int AS welcome_email_sent
     FROM users
   `;
-
   const overview = rows[0];
-
   return {
     usersWithEmail: overview?.users_with_email ?? 0,
     marketingOptInEnabled: overview?.marketing_opt_in ?? 0,
     welcomeEmailSent: overview?.welcome_email_sent ?? 0,
   };
 };
-
 const mapAnalyticsConsentCounts = (
   rows: AccountPreferencesAnalyticsRow[],
 ): AdminStats["accountPreferences"]["analyticsConsent"] => {
@@ -340,21 +364,17 @@ const mapAnalyticsConsentCounts = (
     disabled: 0,
     unset: 0,
   };
-
   for (const row of rows) {
     counts[row.status] = row.count;
   }
-
   return counts;
 };
-
 export const fetchAdminAccountPreferencesStats = async (): Promise<
   AdminStats["accountPreferences"]
 > => {
   const storedThemeSqlList = Prisma.join(
     STORED_THEMES.map((theme) => Prisma.sql`${theme}`),
   );
-
   const [
     persistFiltersRows,
     analyticsRows,
@@ -366,7 +386,11 @@ export const fetchAdminAccountPreferencesStats = async (): Promise<
     savedViewsOverviewRows,
     savedViewsBreakdownRows,
   ] = await Promise.all([
-    prisma.$queryRaw<Array<{ count: number }>>`
+    prisma.$queryRaw<
+      Array<{
+        count: number;
+      }>
+    >`
         SELECT COUNT(*)::int AS count
         FROM users
         WHERE COALESCE((preferences->>'persistFilters')::boolean, true) = true
@@ -382,12 +406,20 @@ export const fetchAdminAccountPreferencesStats = async (): Promise<
         FROM users
         GROUP BY 1
       `,
-    prisma.$queryRaw<Array<{ count: number }>>`
+    prisma.$queryRaw<
+      Array<{
+        count: number;
+      }>
+    >`
         SELECT COUNT(*)::int AS count
         FROM users
         WHERE COALESCE((preferences->>'autoPlayOnQueueAdd')::boolean, true) = true
       `,
-    prisma.$queryRaw<Array<{ count: number }>>`
+    prisma.$queryRaw<
+      Array<{
+        count: number;
+      }>
+    >`
         SELECT COUNT(*)::int AS count
         FROM users
         WHERE COALESCE((preferences->>'extendQueueWithSimilarReleases')::boolean, false) = true
@@ -451,9 +483,7 @@ export const fetchAdminAccountPreferencesStats = async (): Promise<
         ORDER BY MIN(view_count)
       `,
   ]);
-
   const savedViewsOverview = savedViewsOverviewRows[0];
-
   return {
     persistFiltersEnabled: persistFiltersRows[0]?.count ?? 0,
     analyticsConsent: mapAnalyticsConsentCounts(analyticsRows),
@@ -469,13 +499,11 @@ export const fetchAdminAccountPreferencesStats = async (): Promise<
     },
   };
 };
-
 const fetchAdminStatsUncached = async (): Promise<AdminStats> => {
   const now = new Date();
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
   const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-
   const [
     usersOverview,
     cratesOverview,
@@ -607,19 +635,19 @@ const fetchAdminStatsUncached = async (): Promise<AdminStats> => {
     `,
     fetchAdminAccountContactStats(),
     fetchAdminAccountPreferencesStats(),
-    fetchAdminUserTrackStats({ sevenDaysAgo, thirtyDaysAgo }),
+    fetchAdminUserTrackStats({
+      sevenDaysAgo,
+      thirtyDaysAgo,
+    }),
   ]);
-
   const users = usersOverview[0];
   const crates = cratesOverview[0];
   const releases = releasesOverview[0];
   const setMarkers = setMarkersOverview[0];
   const playlists = playlistsOverview[0];
-
   if (!(users && crates && releases && setMarkers && playlists)) {
     throw new Error("Failed to load admin overview stats");
   }
-
   const engagement = await fetchAdminEngagementStats({
     sevenDaysAgo,
     thirtyDaysAgo,
@@ -627,7 +655,6 @@ const fetchAdminStatsUncached = async (): Promise<AdminStats> => {
     totalCrates: crates.total,
     totalReleases: releases.total,
   });
-
   return {
     overview: {
       totalUsers: users.total,
@@ -690,14 +717,14 @@ const fetchAdminStatsUncached = async (): Promise<AdminStats> => {
     },
   };
 };
-
-async function getCachedAdminStats(): Promise<AdminStats> {
+const getCachedAdminStats = async (): Promise<AdminStats> => {
   "use cache";
-  cacheLife({ revalidate: ADMIN_STATS_CACHE_SECONDS });
+
+  cacheLife({
+    revalidate: ADMIN_STATS_CACHE_SECONDS,
+  });
   cacheTag("admin-stats");
-
   return fetchAdminStatsUncached();
-}
-
+};
 export const getAdminStats = async (): Promise<AdminStats> =>
   getCachedAdminStats();

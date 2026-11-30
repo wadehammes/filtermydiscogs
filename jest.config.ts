@@ -43,7 +43,7 @@ export default async () => {
     moduleNameMapper,
     testPathIgnorePatterns: [
       ...(jestConfig.testPathIgnorePatterns ?? []),
-      "<rootDir>/scripts/.*\\.test\\.mjs$",
+      "<rootDir>/scripts/.*\\.(test|spec)\\.mjs$",
     ],
     testTimeout: 20000,
   };

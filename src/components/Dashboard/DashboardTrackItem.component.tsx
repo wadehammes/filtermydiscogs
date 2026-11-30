@@ -2,6 +2,7 @@
 
 import classNames from "classnames";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { useReleaseCardOpenHandler } from "src/hooks/useReleaseCardOpenHandler.hook";
 import textActionStyles from "src/styles/modules/text-action.module.css";
 import type { DiscogsRelease } from "src/types";
@@ -86,35 +87,35 @@ export const DashboardTrackItem = ({
 
   const displayCoverUrl = resolveTrackCoverUrl(coverUrl, track.release_thumb);
 
-  const artistMeta =
-    artists && artists.length > 0
-      ? artists.map((artist, index) => {
-          const artistUrl = getResourceUrl({
-            resourceUrl: artist.resource_url,
-            type: "artist",
-          });
-          return (
-            <span key={`${artist.id ?? artist.name}-${index}`}>
-              {artistUrl ? (
-                <a
-                  href={artistUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={textActionStyles.inheritlink}
-                  onClick={() => {}}
-                >
-                  {artist.name}
-                </a>
-              ) : (
-                artist.name
-              )}
-              {index < artists.length - 1 && ", "}
-            </span>
-          );
-        })
-      : track.artist?.trim()
-        ? track.artist.trim()
-        : null;
+  let artistMeta: ReactNode = null;
+  if (artists && artists.length > 0) {
+    artistMeta = artists.map((artist, index) => {
+      const artistUrl = getResourceUrl({
+        resourceUrl: artist.resource_url,
+        type: "artist",
+      });
+      return (
+        <span key={`${artist.id ?? artist.name}-${index}`}>
+          {artistUrl ? (
+            <a
+              href={artistUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={textActionStyles.inheritlink}
+              onClick={() => {}}
+            >
+              {artist.name}
+            </a>
+          ) : (
+            artist.name
+          )}
+          {index < artists.length - 1 && ", "}
+        </span>
+      );
+    });
+  } else if (track.artist?.trim()) {
+    artistMeta = track.artist.trim();
+  }
 
   const hasLabelOrYear = Boolean(primaryLabel) || year > 0;
   const hasFallbackAlbumMeta =

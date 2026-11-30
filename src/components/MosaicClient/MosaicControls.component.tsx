@@ -17,8 +17,7 @@ interface MosaicControlsProps {
   ) => void;
   onDownload: () => void;
 }
-
-export default function MosaicControls({
+const MosaicControls = ({
   imageFormat,
   aspectRatio,
   isGenerating,
@@ -26,7 +25,7 @@ export default function MosaicControls({
   onFormatChange,
   onAspectRatioChange,
   onDownload,
-}: MosaicControlsProps) {
+}: MosaicControlsProps) => {
   return (
     <div className={styles.controls} translate="no">
       <div className={styles.controlsLeft}>
@@ -34,8 +33,14 @@ export default function MosaicControls({
           <Select
             label="Format"
             options={[
-              { value: "jpeg", label: "JPEG (Smaller file)" },
-              { value: "png", label: "PNG (Higher quality)" },
+              {
+                value: "jpeg",
+                label: "JPEG (Smaller file)",
+              },
+              {
+                value: "png",
+                label: "PNG (Higher quality)",
+              },
             ]}
             value={imageFormat}
             onChange={(value) => onFormatChange(value as "jpeg" | "png")}
@@ -81,4 +86,5 @@ export default function MosaicControls({
       </div>
     </div>
   );
-}
+};
+export default MosaicControls;

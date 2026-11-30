@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
+import classNames from "classnames";
 import { HorizontalScrollRow } from "src/components/HorizontalScrollRow/HorizontalScrollRow.component";
 import styles from "src/components/HorizontalScrollRow/HorizontalScrollRow.module.css";
 import { HorizontalScrollRowPageObject } from "src/components/HorizontalScrollRow/HorizontalScrollRow.po";
@@ -53,9 +54,10 @@ describe("HorizontalScrollRow", () => {
       </HorizontalScrollRow>,
     );
 
-    const fadeClass = supportsScrollTimelineInTests()
-      ? styles.wrapperScrollOverflow
-      : styles.wrapperFadeEnd;
+    const fadeClass = classNames({
+      [styles.wrapperScrollOverflow]: supportsScrollTimelineInTests(),
+      [styles.wrapperFadeEnd]: !supportsScrollTimelineInTests(),
+    });
 
     expect(wrapper.className).toContain(fadeClass);
   });

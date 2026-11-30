@@ -37,25 +37,21 @@ const DEFAULT_VIEW_LABELS: Record<string, string> = {
   list: "Table",
   random: "Random",
 };
-
 const SAVED_VIEW_COUNT_LABELS: Record<string, string> = {
   "0": "None",
   "1": "1 view",
   "2-5": "2–5 views",
   "6+": "6+ views",
 };
-
 const DEFAULT_SIDE_PANEL_LABELS: Record<string, string> = {
   crates: "Crates",
   playlists: "Playlists",
 };
-
 interface AdminDashboardClientProps {
   deployment: {
     playlistsFeatureEnabled: boolean;
   };
 }
-
 const formatPercent = (
   value: number,
   total: number,
@@ -64,26 +60,21 @@ const formatPercent = (
   if (total === 0) {
     return `0% ${suffix}`;
   }
-
   return `${Math.round((value / total) * 100)}% ${suffix}`;
 };
-
 const formatAverage = (value: number): string =>
   new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 1,
     minimumFractionDigits: value % 1 === 0 ? 0 : 1,
   }).format(value);
-
 const growthChartTooltip =
   (seriesLabel: string) =>
   (value: unknown): [string, string] => {
     if (typeof value !== "number") {
       return ["", ""];
     }
-
     return [formatCommunityStatValue(value), seriesLabel];
   };
-
 const formatTopUserLabel = (row: {
   username: string;
   user_id: number;
@@ -97,29 +88,49 @@ const formatTopUserLabel = (row: {
     {row.username} <span className={styles.tableUserMeta}>({row.user_id})</span>
   </a>
 );
-
 const ADMIN_SECTION_LINKS = [
-  { href: "#people", label: "People" },
-  { href: "#library", label: "Library" },
-  { href: "#listening", label: "Listening" },
-  { href: "#playlists", label: "Playlists" },
-  { href: "#usage", label: "Usage" },
-  { href: "#welcome-email", label: "Welcome" },
-  { href: "#user-lookup", label: "Lookup" },
-  { href: "#youtube-embed-test", label: "Embed test" },
+  {
+    href: "#people",
+    label: "People",
+  },
+  {
+    href: "#library",
+    label: "Library",
+  },
+  {
+    href: "#listening",
+    label: "Listening",
+  },
+  {
+    href: "#playlists",
+    label: "Playlists",
+  },
+  {
+    href: "#usage",
+    label: "Usage",
+  },
+  {
+    href: "#welcome-email",
+    label: "Welcome",
+  },
+  {
+    href: "#user-lookup",
+    label: "Lookup",
+  },
+  {
+    href: "#youtube-embed-test",
+    label: "Embed test",
+  },
 ] as const;
-
 const ANALYTICS_CONSENT_LABELS: Record<string, string> = {
   enabled: "Enabled",
   disabled: "Disabled",
   unset: "Unset",
 };
-
 const formatTopUserTrackLabel = (row: AdminStatsTopUserTrack): ReactNode => {
   const artistRelease = [row.artist, row.release_title]
     .filter(Boolean)
     .join(" · ");
-
   return (
     <>
       <span>{row.track_title}</span>
@@ -147,7 +158,6 @@ const formatTopUserTrackLabel = (row: AdminStatsTopUserTrack): ReactNode => {
     </>
   );
 };
-
 const windowRow = (
   key: string,
   label: string,
@@ -159,7 +169,6 @@ const windowRow = (
   last7Days: recent.last7Days[field],
   last30Days: recent.last30Days[field],
 });
-
 const renderWindowCompare = (
   rows: Array<{
     key: string;
@@ -204,7 +213,6 @@ const renderWindowCompare = (
     </div>
   </article>
 );
-
 const renderTopUserLeaderboard = (
   rows: AdminStatsTopUser[],
   metricHeader: string,
@@ -228,7 +236,6 @@ const renderTopUserLeaderboard = (
     rows={rows}
   />
 );
-
 const renderTopUserTrackLeaderboard = (
   rows: AdminStatsTopUserTrack[],
   metricHeader: string,
@@ -253,17 +260,12 @@ const renderTopUserTrackLeaderboard = (
     rows={rows}
   />
 );
-
-export default function AdminDashboardClient({
-  deployment,
-}: AdminDashboardClientProps) {
+const AdminDashboardClient = ({ deployment }: AdminDashboardClientProps) => {
   const { shouldRedirectHome, isCheckingAuth } = useRedirectIfUnauthenticated();
   const { data: stats, isLoading, error } = useAdminStatsQuery();
-
   if (shouldRedirectHome || isCheckingAuth) {
     return null;
   }
-
   return (
     <Page>
       <CollectionPlaybackPageShell currentPage="admin" hideFilters>
@@ -313,21 +315,23 @@ export default function AdminDashboardClient({
                 lede="Who opened the app, who is still editing a collection, and which accounts have gone quiet."
                 title="People"
               >
-                <StatsGrid columns={{ mobile: 1, tablet: 2, desktop: 4 }}>
+                <StatsGrid
+                  columns={{
+                    mobile: 1,
+                    tablet: 2,
+                    desktop: 4,
+                  }}
+                >
                   <StatCard
                     label="Opened the app (7d)"
-                    subtext={`${formatCommunityStatValue(
-                      stats.engagement.returningUsers.last7Days,
-                    )} signed up earlier`}
+                    subtext={`${formatCommunityStatValue(stats.engagement.returningUsers.last7Days)} signed up earlier`}
                     value={formatCommunityStatValue(
                       stats.engagement.seenUsers.last7Days,
                     )}
                   />
                   <StatCard
                     label="Opened the app (30d)"
-                    subtext={`${formatCommunityStatValue(
-                      stats.engagement.returningUsers.last30Days,
-                    )} signed up earlier`}
+                    subtext={`${formatCommunityStatValue(stats.engagement.returningUsers.last30Days)} signed up earlier`}
                     value={formatCommunityStatValue(
                       stats.engagement.seenUsers.last30Days,
                     )}
@@ -352,7 +356,13 @@ export default function AdminDashboardClient({
                   timeSeries={stats.engagement.returningUsersTimeSeries}
                 />
 
-                <StatsGrid columns={{ mobile: 1, tablet: 2, desktop: 3 }}>
+                <StatsGrid
+                  columns={{
+                    mobile: 1,
+                    tablet: 2,
+                    desktop: 3,
+                  }}
+                >
                   <StatCard
                     label="Avg crates per user"
                     subtext="Among users with at least one crate"
@@ -449,7 +459,13 @@ export default function AdminDashboardClient({
                 lede="Crates and saved releases, including sharing, gig packing, notes, and set markers."
                 title="Library"
               >
-                <StatsGrid columns={{ mobile: 1, tablet: 2, desktop: 3 }}>
+                <StatsGrid
+                  columns={{
+                    mobile: 1,
+                    tablet: 2,
+                    desktop: 3,
+                  }}
+                >
                   <StatCard
                     label="Public crates"
                     subtext={formatPercent(
@@ -493,11 +509,7 @@ export default function AdminDashboardClient({
                     label="Packed albums"
                     subtext={
                       stats.overview.totalReleases > 0
-                        ? `${Math.round(
-                            (stats.overview.crateFeatures.packedReleases /
-                              stats.overview.totalReleases) *
-                              100,
-                          )}% of saved releases`
+                        ? `${Math.round((stats.overview.crateFeatures.packedReleases / stats.overview.totalReleases) * 100)}% of saved releases`
                         : "0% of saved releases"
                     }
                     value={formatCommunityStatValue(
@@ -568,7 +580,13 @@ export default function AdminDashboardClient({
                 lede="Plays, listens, and YouTube overrides stored per account and track."
                 title="Listening"
               >
-                <StatsGrid columns={{ mobile: 1, tablet: 2, desktop: 3 }}>
+                <StatsGrid
+                  columns={{
+                    mobile: 1,
+                    tablet: 2,
+                    desktop: 3,
+                  }}
+                >
                   <StatCard
                     label="Track rows"
                     subtext="Distinct user and track records"
@@ -602,9 +620,7 @@ export default function AdminDashboardClient({
                   />
                   <StatCard
                     label="YouTube overrides"
-                    subtext={`${formatCommunityStatValue(
-                      stats.userTracks.overview.usersWithOverrides,
-                    )} users`}
+                    subtext={`${formatCommunityStatValue(stats.userTracks.overview.usersWithOverrides)} users`}
                     value={formatCommunityStatValue(
                       stats.userTracks.overview.tracksWithOverrides,
                     )}
@@ -671,7 +687,13 @@ export default function AdminDashboardClient({
                 lede="Saved playlists, how many are public, and whether anyone is opening or playing them."
                 title="Playlists"
               >
-                <StatsGrid columns={{ mobile: 1, tablet: 2, desktop: 4 }}>
+                <StatsGrid
+                  columns={{
+                    mobile: 1,
+                    tablet: 2,
+                    desktop: 4,
+                  }}
+                >
                   <StatCard
                     label="Total playlists"
                     value={formatCommunityStatValue(
@@ -747,7 +769,13 @@ export default function AdminDashboardClient({
                 <div className={styles.preferenceGroups}>
                   <div className={styles.preferenceGroup}>
                     <p className={styles.panelEyebrow}>Contact email</p>
-                    <StatsGrid columns={{ mobile: 1, tablet: 2, desktop: 3 }}>
+                    <StatsGrid
+                      columns={{
+                        mobile: 1,
+                        tablet: 2,
+                        desktop: 3,
+                      }}
+                    >
                       <StatCard
                         label="Saved email address"
                         subtext={formatPercent(
@@ -761,22 +789,14 @@ export default function AdminDashboardClient({
                       />
                       <StatCard
                         label="Marketing opt-in"
-                        subtext={`${formatPercent(
-                          stats.accountContact.marketingOptInEnabled,
-                          stats.accountContact.usersWithEmail,
-                          "of users with email",
-                        )}. Requires a saved address in Settings.`}
+                        subtext={`${formatPercent(stats.accountContact.marketingOptInEnabled, stats.accountContact.usersWithEmail, "of users with email")}. Requires a saved address in Settings.`}
                         value={formatCommunityStatValue(
                           stats.accountContact.marketingOptInEnabled,
                         )}
                       />
                       <StatCard
                         label="Welcome email sent"
-                        subtext={`${formatPercent(
-                          stats.accountContact.welcomeEmailSent,
-                          stats.overview.totalUsers,
-                          "of users",
-                        )}. One-time Resend note after OAuth when eligible.`}
+                        subtext={`${formatPercent(stats.accountContact.welcomeEmailSent, stats.overview.totalUsers, "of users")}. One-time Resend note after OAuth when eligible.`}
                         value={formatCommunityStatValue(
                           stats.accountContact.welcomeEmailSent,
                         )}
@@ -784,7 +804,13 @@ export default function AdminDashboardClient({
                     </StatsGrid>
                   </div>
 
-                  <StatsGrid columns={{ mobile: 1, tablet: 2, desktop: 3 }}>
+                  <StatsGrid
+                    columns={{
+                      mobile: 1,
+                      tablet: 2,
+                      desktop: 3,
+                    }}
+                  >
                     <StatCard
                       label="Remember filter selections"
                       subtext={formatPercent(
@@ -798,23 +824,14 @@ export default function AdminDashboardClient({
                     />
                     <StatCard
                       label="Autoplay on queue add"
-                      subtext={`${formatPercent(
-                        stats.accountPreferences.autoPlayOnQueueAddEnabled,
-                        stats.overview.totalUsers,
-                        "of users",
-                      )}. Missing setting counts as on.`}
+                      subtext={`${formatPercent(stats.accountPreferences.autoPlayOnQueueAddEnabled, stats.overview.totalUsers, "of users")}. Missing setting counts as on.`}
                       value={formatCommunityStatValue(
                         stats.accountPreferences.autoPlayOnQueueAddEnabled,
                       )}
                     />
                     <StatCard
                       label="Similar releases in queue"
-                      subtext={`${formatPercent(
-                        stats.accountPreferences
-                          .extendQueueWithSimilarReleasesEnabled,
-                        stats.overview.totalUsers,
-                        "of users",
-                      )}. Missing setting counts as off.`}
+                      subtext={`${formatPercent(stats.accountPreferences.extendQueueWithSimilarReleasesEnabled, stats.overview.totalUsers, "of users")}. Missing setting counts as off.`}
                       value={formatCommunityStatValue(
                         stats.accountPreferences
                           .extendQueueWithSimilarReleasesEnabled,
@@ -824,7 +841,13 @@ export default function AdminDashboardClient({
 
                   <div className={styles.preferenceGroup}>
                     <p className={styles.panelEyebrow}>Saved filter views</p>
-                    <StatsGrid columns={{ mobile: 1, tablet: 2, desktop: 2 }}>
+                    <StatsGrid
+                      columns={{
+                        mobile: 1,
+                        tablet: 2,
+                        desktop: 2,
+                      }}
+                    >
                       <StatCard
                         label="Users with saved views"
                         subtext={formatPercent(
@@ -843,14 +866,7 @@ export default function AdminDashboardClient({
                         subtext={
                           stats.accountPreferences.savedViews
                             .usersWithSavedViews > 0
-                            ? `${formatCommunityStatValue(
-                                Math.round(
-                                  stats.accountPreferences.savedViews
-                                    .totalSavedViews /
-                                    stats.accountPreferences.savedViews
-                                      .usersWithSavedViews,
-                                ),
-                              )} avg per saving user`
+                            ? `${formatCommunityStatValue(Math.round(stats.accountPreferences.savedViews.totalSavedViews / stats.accountPreferences.savedViews.usersWithSavedViews))} avg per saving user`
                             : "Across all users"
                         }
                         value={formatCommunityStatValue(
@@ -928,4 +944,5 @@ export default function AdminDashboardClient({
       </CollectionPlaybackPageShell>
     </Page>
   );
-}
+};
+export default AdminDashboardClient;

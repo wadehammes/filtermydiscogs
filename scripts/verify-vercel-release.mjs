@@ -3,12 +3,10 @@ import { pathToFileURL } from "node:url";
 
 export function evaluateMembership(membership) {
   const raw = membership?.role;
-  const role =
-    raw == null || raw === ""
-      ? ""
-      : typeof raw === "string"
-        ? raw
-        : String(raw);
+  let role = "";
+  if (raw != null && raw !== "") {
+    role = typeof raw === "string" ? raw : String(raw);
+  }
 
   if (role === "OWNER" || role === "MEMBER") {
     return { allowed: true, role };
@@ -70,12 +68,12 @@ async function main() {
     uRaw != null && typeof uRaw === "object" && !Array.isArray(uRaw)
       ? uRaw
       : {};
-  const name =
-    typeof u.username === "string" && u.username
-      ? u.username
-      : typeof u.email === "string" && u.email
-        ? u.email
-        : "unknown";
+  let name = "unknown";
+  if (typeof u.username === "string" && u.username) {
+    name = u.username;
+  } else if (typeof u.email === "string" && u.email) {
+    name = u.email;
+  }
 
   console.log(
     `Vercel OK: ${name} — role ${role || "?"} on team ${teamSlug} (release allowed).`,

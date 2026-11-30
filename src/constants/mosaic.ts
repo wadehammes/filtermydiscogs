@@ -149,7 +149,7 @@ export const calculateOptimalGrid = (
 
   // Calculate grid dimensions that best fit the aspect ratio
   let bestCols = 1;
-  let bestScore = Infinity;
+  let bestScore = Number.POSITIVE_INFINITY;
 
   // Try different column counts to find the best fit for the aspect ratio
   for (let cols = 1; cols <= itemCount; cols++) {

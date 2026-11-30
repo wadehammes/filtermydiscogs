@@ -54,7 +54,7 @@ export const setInFlightAvatarRequest = (
   request: Promise<string | null>,
 ): void => {
   inFlightAvatarRequests.set(userId, request);
-  request.finally(() => {
+  void request.finally(() => {
     inFlightAvatarRequests.delete(userId);
   });
 };

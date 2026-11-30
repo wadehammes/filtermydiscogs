@@ -14,20 +14,18 @@ interface MosaicItemProps {
   gridColumn: number;
   gridRow: number;
 }
-
-export default function MosaicItem({
+const MosaicItem = ({
   release,
   totalReleases,
   onReleaseClick,
   gridColumn,
   gridRow,
-}: MosaicItemProps) {
+}: MosaicItemProps) => {
   const { openRelease, prefetchReleaseOpen, prefetchPointerProps, canOpen } =
     useReleaseCardOpenHandler({
       release,
       onReleaseClick,
     });
-
   const imageUrl = getReleaseImageUrl({
     thumb: release.basic_information.thumb,
     cover_image: release.basic_information.cover_image,
@@ -35,18 +33,24 @@ export default function MosaicItem({
     height: 100,
     preferCoverImage: totalReleases <= 150,
   });
-
   return (
     <button
       type="button"
       className={styles.mosaicItem}
-      style={{ gridColumn, gridRow }}
+      style={{
+        gridColumn,
+        gridRow,
+      }}
       onClick={canOpen ? openRelease : undefined}
       aria-label={`Open release details for ${release.basic_information.title}`}
       data-release-id={release.instance_id}
       {...definedProps({
         ...(prefetchPointerProps ?? {}),
-        ...(canOpen ? { onFocus: prefetchReleaseOpen } : {}),
+        ...(canOpen
+          ? {
+              onFocus: prefetchReleaseOpen,
+            }
+          : {}),
       })}
     >
       <Image
@@ -60,4 +64,5 @@ export default function MosaicItem({
       />
     </button>
   );
-}
+};
+export default MosaicItem;

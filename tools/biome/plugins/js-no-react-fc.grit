@@ -1,0 +1,6 @@
+language js
+
+`const $name: $type = $value` where {
+  $type <: r"(?s)(?:React\.)?(?:FC|FunctionComponent|VFC)(?:<.*>)?",
+  register_diagnostic(span=$type, message="Type props explicitly instead of using React.FC. See docs/handbook/conventions.md#react--jsx.")
+}

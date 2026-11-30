@@ -14,16 +14,17 @@ import XIcon from "src/styles/icons/x-thin.svg";
 import styles from "./AppToaster.module.css";
 
 type ToastViewportPosition = "bottom-right" | "bottom-center" | "top-center";
-
 const viewportClassByPosition: Record<ToastViewportPosition, string> = {
   "bottom-right": styles.viewportBottomRight,
   "bottom-center": styles.viewportBottomCenter,
   "top-center": styles.viewportTopCenter,
 };
-
-function ToastViewportList({ position }: { position: ToastViewportPosition }) {
+const ToastViewportList = ({
+  position,
+}: {
+  position: ToastViewportPosition;
+}) => {
   const { toasts } = Toast.useToastManager<FmdToastData>();
-
   return (
     <Toast.Portal>
       <Toast.Viewport className={viewportClassByPosition[position]}>
@@ -34,9 +35,7 @@ function ToastViewportList({ position }: { position: ToastViewportPosition }) {
             (toastItem.type === "success" ? (
               <CheckThinIcon className={styles.successIcon} aria-hidden />
             ) : null);
-
           const toastLiveRole = toastItem.type === "error" ? "alert" : "status";
-
           return (
             <Toast.Root
               key={toastItem.id}
@@ -83,29 +82,33 @@ function ToastViewportList({ position }: { position: ToastViewportPosition }) {
                     )}
                     {...(typeof toastItem.description === "string"
                       ? {}
-                      : { render: <div /> })}
+                      : {
+                          render: <div />,
+                        })}
                   >
                     {toastItem.description}
                   </Toast.Description>
                 ) : null}
               </Toast.Content>
-              {toastItem.data?.cancel || toastItem.data?.action ? (
+              {toastItem.data?.cancel != null ||
+              toastItem.data?.action != null ? (
                 <div className={styles.actions}>
-                  {toastItem.data.cancel ? (
+                  {toastItem.data.cancel != null ? (
                     <div className={styles.cancelSlot} data-cancel="">
                       {toastItem.data.cancel}
                     </div>
                   ) : null}
-                  {toastItem.data.action ? (
+                  {toastItem.data.action != null ? (
                     <div className={styles.actionSlot} data-button="">
                       {toastItem.data.action}
                     </div>
                   ) : null}
                 </div>
               ) : null}
-              {toastItem.data?.headerAction || toastItem.data?.showClose ? (
+              {toastItem.data?.headerAction != null ||
+              toastItem.data?.showClose ? (
                 <div className={styles.toastHeaderActions}>
-                  {toastItem.data?.headerAction ? (
+                  {toastItem.data?.headerAction != null ? (
                     <div className={styles.toastHeaderActionSlot}>
                       {toastItem.data.headerAction}
                     </div>
@@ -135,8 +138,7 @@ function ToastViewportList({ position }: { position: ToastViewportPosition }) {
       </Toast.Viewport>
     </Toast.Portal>
   );
-}
-
+};
 export const AppToaster = () => {
   return (
     <BrowserOnly>

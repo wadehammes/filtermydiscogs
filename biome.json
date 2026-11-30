@@ -1,5 +1,12 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
   "files": {
     "ignoreUnknown": true,
     "includes": [
@@ -37,22 +44,48 @@
       "lineWidth": 80
     },
     "linter": {
-      "enabled": false
+      "enabled": true
     }
   },
+  "plugins": [
+    "./tools/biome/plugins/js-test-no-mocked-query-hooks.grit",
+    "./tools/biome/plugins/js-test-page-object-no-screen-queries.grit",
+    "./tools/biome/plugins/js-test-no-direct-user-event.grit",
+    "./tools/biome/plugins/css-no-margin-top.grit",
+    "./tools/biome/plugins/css-no-toplevel-media.grit",
+    "./tools/biome/plugins/css-no-custom-media.grit"
+  ],
   "linter": {
     "enabled": true,
+    "domains": {
+      "react": "recommended",
+      "tanstackQuery": "recommended"
+    },
     "rules": {
       "preset": "recommended",
       "a11y": {
-        "noSvgWithoutTitle": "off"
+        "noSvgWithoutTitle": "off",
+        "noStaticElementInteractions": "error",
+        "useSemanticElements": "error",
+        "useFocusableInteractive": "error"
       },
       "complexity": {
         "noForEach": "off",
+        "noImportantStyles": "error",
         "useOptionalChain": "error",
         "useSimplifiedLogicExpression": "error"
       },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "noTanstackQueryRestDestructuring": "error",
+        "useTanstackQueryStableQueryClient": "error",
+        "noTanstackQueryVoidQueryFn": "error"
+      },
       "correctness": {
+        "useHookAtTopLevel": "error",
+        "noNestedComponentDefinitions": "error",
+        "noReactPropAssignments": "error",
         "useExhaustiveDependencies": "warn",
         "noUnusedVariables": "error",
         "noUnusedImports": "error",
@@ -67,9 +100,24 @@
         "noDangerouslySetInnerHtml": "warn"
       },
       "style": {
+        "noNestedTernary": "error",
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error",
+        "noUnusedTemplateLiteral": "error",
+        "noUselessElse": "error",
+        "useBlockStatements": "error",
+        "useConsistentArrayType": "error",
+        "useDefaultParameterLast": "error",
+        "useExportType": "error",
+        "useImportType": "error",
         "useLiteralEnumMembers": "off",
+        "useNumberNamespace": "error",
+        "useSingleVarDeclarator": "error",
         "useConst": "error",
         "useTemplate": "error",
+        "useReactFunctionComponents": "error",
+        "useConsistentTypeDefinitions": "off",
+        "noInlineStyles": "off",
         "noRestrictedImports": {
           "level": "error",
           "options": {
@@ -88,8 +136,11 @@
       },
       "suspicious": {
         "noArrayIndexKey": "off",
-        "noExplicitAny": "warn",
-        "noDoubleEquals": "error"
+        "noDoubleEquals": "error",
+        "noExplicitAny": "error",
+        "noFocusedTests": "error",
+        "noSkippedTests": "error",
+        "noLeakedRender": "off"
       }
     }
   },
@@ -110,6 +161,107 @@
   },
   "overrides": [
     {
+      "includes": ["src/**/*.ts", "src/**/*.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "src/context/filters.context": {
+                    "importNames": ["useFilters"],
+                    "message": "Prefer granular hooks from src/hooks/useFilterAtoms.hook.ts (e.g. useSelectedStyles, useFiltersDispatch)."
+                  },
+                  "src/context/view.context": {
+                    "importNames": ["useView"],
+                    "message": "Prefer granular hooks from src/hooks/useViewAtoms.hook.ts (e.g. useCurrentView, useViewDispatch)."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import with an absolute src/ path, never ../. See docs/handbook/conventions.md#typescript."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/**",
+        "!src/app/**",
+        "!src/tests/**",
+        "!src/middleware.ts",
+        "!src/instrumentation.ts"
+      ],
+      "plugins": ["./tools/biome/plugins/js-no-function-declarations.grit"]
+    },
+    {
+      "includes": ["src/**"],
+      "plugins": [
+        "./tools/biome/plugins/js-no-react-fc.grit",
+        "./tools/biome/plugins/js-no-conditional-class-shortcut.grit",
+        "./tools/biome/plugins/js-no-placeholder-names.grit"
+      ]
+    },
+    {
+      "includes": ["src/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "error",
+            "noReExportAll": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/types/index.ts",
+        "src/context/crate.context.tsx",
+        "src/context/releasePlayback.context.tsx",
+        "src/components/ReleaseNotes/ReleaseNotesEditor.context.tsx",
+        "src/components/ReleaseNotes/ReleaseNotesCollectionFields.context.tsx",
+        "src/tests/utils/test-utils.tsx",
+        "src/atoms/filters.atoms.ts",
+        "src/components/Dashboard/DashboardClient.po.tsx",
+        "src/context/filters.context.tsx",
+        "src/context/view.context.tsx",
+        "src/hooks/useMosaicGridIdleMount.hook.ts",
+        "src/hooks/useReleasePlaybackProvider.hook.ts",
+        "src/hooks/useTheme.hook.ts",
+        "src/lib/api-helpers.ts",
+        "src/lib/discogs-api-error.ts",
+        "src/lib/private-route-response.ts",
+        "src/lib/user-contact.server.ts",
+        "src/utils/collectionSortOptions.ts",
+        "src/utils/playbackEmbedUnavailableSkip.ts",
+        "src/utils/releasePlayback.ts",
+        "src/utils/releasePlaybackEmbedConfirm.ts",
+        "src/utils/whatsNewOpenFromQuery.ts"
+      ],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "off",
+            "noReExportAll": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/**", "!src/tests/factories/**"],
+      "plugins": ["./tools/biome/plugins/js-factory-location.grit"]
+    },
+    {
+      "includes": ["src/hooks/queries/**", "src/hooks/mutations/**"],
+      "plugins": ["./tools/biome/plugins/js-test-no-hook-layer-specs.grit"]
+    },
+    {
       "includes": ["cssprops.d.ts"],
       "linter": {
         "rules": {
@@ -121,6 +273,26 @@
     },
     {
       "includes": ["src/context/**", "**/*.spec.ts", "**/*.spec.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/instrumentation.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/tests/msw/setupMswInJest.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -150,9 +322,64 @@
       }
     },
     {
+      "includes": ["**/*.css", "**/*.module.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          },
+          "suspicious": {
+            "noDuplicateProperties": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/styles/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useConsistentTypeDefinitions": "error",
+            "noInlineStyles": "error"
+          },
+          "suspicious": {
+            "noLeakedRender": "error"
+          }
+        }
+      }
+    },
+    {
       "includes": ["docs/handbook/**/*.md"],
       "formatter": {
         "enabled": false
+      }
+    },
+    {
+      "includes": [
+        ".jest/**",
+        "scripts/**",
+        "tools/**",
+        "src/instrumentation.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["public/theme-init.js"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noCommonJs": "off"
+          },
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
       }
     },
     {

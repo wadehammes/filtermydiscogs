@@ -78,7 +78,9 @@ export const calculateStyleEvolution = (
       })
       .map(({ release }) => release);
 
-    if (periodReleases.length === 0) continue;
+    if (periodReleases.length === 0) {
+      continue;
+    }
 
     const dateRange =
       quarterStart.getFullYear() === quarterEnd.getFullYear() &&
@@ -114,14 +116,14 @@ export const calculateStyleEvolution = (
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
 
-    const periodLabel =
-      i === 0
-        ? "First Period"
-        : i === 1
-          ? "Second Period"
-          : i === 2
-            ? "Third Period"
-            : "Most Recent Period";
+    let periodLabel = "Most Recent Period";
+    if (i === 0) {
+      periodLabel = "First Period";
+    } else if (i === 1) {
+      periodLabel = "Second Period";
+    } else if (i === 2) {
+      periodLabel = "Third Period";
+    }
 
     periods.push({
       period: periodLabel,

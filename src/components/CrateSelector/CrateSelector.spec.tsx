@@ -7,6 +7,12 @@ import { screen, waitFor } from "test-utils";
 
 let po: CrateSelectorPageObject;
 
+const waitUntilCrateSelectorLoaded = async () => {
+  await waitFor(() => {
+    expect(screen.queryByText("Loading crates...")).not.toBeInTheDocument();
+  });
+};
+
 describe("CrateSelector", () => {
   beforeEach(() => {
     po = new CrateSelectorPageObject();
@@ -14,13 +20,13 @@ describe("CrateSelector", () => {
 
   it("renders component root", async () => {
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
     expect(screen.getByTestId(po.testId)).toBeInTheDocument();
   });
 
   it("renders crate selector with options", async () => {
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     expect(
       screen.getByRole("combobox", { name: /Select crate/i }),
@@ -35,7 +41,7 @@ describe("CrateSelector", () => {
 
   it("hides crate creation when allowCreate is false", async () => {
     po.renderCrateSelector({ allowCreate: false });
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     expect(
       screen.getByRole("combobox", { name: /Select crate/i }),
@@ -48,7 +54,7 @@ describe("CrateSelector", () => {
   it("displays active crate in select", async () => {
     const user = userEvent.setup();
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     expect(screen.getByText("Crate 1 (5)")).toBeInTheDocument();
 
@@ -70,7 +76,7 @@ describe("CrateSelector", () => {
   it("shows crate options with release counts", async () => {
     const user = userEvent.setup();
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const select = screen.getByRole("combobox", { name: /Select crate/i });
     await user.click(select);
@@ -125,7 +131,7 @@ describe("CrateSelector", () => {
       }),
     ]);
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const select = screen.getByRole("combobox", { name: /Select crate/i });
     await user.click(select);
@@ -151,7 +157,7 @@ describe("CrateSelector", () => {
   it("calls selectCrate when option is selected", async () => {
     const user = userEvent.setup();
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const select = screen.getByRole("combobox", { name: /Select crate/i });
     await user.click(select);
@@ -188,7 +194,7 @@ describe("CrateSelector", () => {
   it("shows create form when New Crate button is clicked", async () => {
     const user = userEvent.setup();
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -202,7 +208,7 @@ describe("CrateSelector", () => {
     const user = userEvent.setup();
     po.mockCreateCrateResponse("My New Crate");
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -224,7 +230,7 @@ describe("CrateSelector", () => {
     const user = userEvent.setup();
     po.mockCreateCrateResponse("My New Crate");
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -243,7 +249,7 @@ describe("CrateSelector", () => {
   it("cancels create form when Cancel button is clicked", async () => {
     const user = userEvent.setup();
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -262,7 +268,7 @@ describe("CrateSelector", () => {
   it("cancels create form when Escape key is pressed", async () => {
     const user = userEvent.setup();
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -282,7 +288,7 @@ describe("CrateSelector", () => {
   it("disables Create button when input is empty", async () => {
     const user = userEvent.setup();
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -294,7 +300,7 @@ describe("CrateSelector", () => {
   it("disables Create button when input only has whitespace", async () => {
     const user = userEvent.setup();
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -310,7 +316,7 @@ describe("CrateSelector", () => {
     const user = userEvent.setup();
     po.mockCreateCrateResponse("My New Crate");
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -332,7 +338,7 @@ describe("CrateSelector", () => {
     const user = userEvent.setup();
     po.mockSlowCreateCrate();
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -356,7 +362,7 @@ describe("CrateSelector", () => {
     const user = userEvent.setup();
     po.mockCreateCrateResponse("My New Crate");
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -383,7 +389,7 @@ describe("CrateSelector", () => {
     po.mockCreateCrateError();
 
     po.renderCrateSelector();
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const newCrateButton = screen.getByRole("button", { name: "New Crate" });
     await user.click(newCrateButton);
@@ -411,7 +417,7 @@ describe("CrateSelector", () => {
 
   it("applies custom className", async () => {
     const { container } = po.renderCrateSelector({ className: "custom-class" });
-    await po.waitUntilLoaded();
+    await waitUntilCrateSelectorLoaded();
 
     const crateSelector = container.querySelector('[class*="container"]');
     expect(crateSelector).toHaveClass("custom-class");

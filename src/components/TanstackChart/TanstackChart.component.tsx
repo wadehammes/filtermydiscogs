@@ -9,6 +9,7 @@ import {
 } from "@tanstack/charts/react/tooltip";
 import classNames from "classnames";
 import {
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -232,6 +233,15 @@ export const TanstackChart = ({
     renderTooltipBody,
   ]);
 
+  let chartBody: ReactNode = null;
+  if (chartMountReady && chartProps) {
+    chartBody = <RendererChart {...chartProps} />;
+  } else if (showChartPlaceholder) {
+    chartBody = (
+      <div className={scrollRevealStyles.placeholder} aria-hidden="true" />
+    );
+  }
+
   return (
     <div
       ref={mergeViewportRef}
@@ -239,16 +249,12 @@ export const TanstackChart = ({
         scrollRevealStyles.root,
         inView && scrollRevealStyles.revealed,
         styles.viewport,
-        usesFluidHeight && styles.viewportFluid,
+        classNames({ [styles.viewportFluid]: usesFluidHeight }),
       )}
       style={height !== undefined ? { height } : undefined}
       aria-busy={showChartPlaceholder ? true : undefined}
     >
-      {chartMountReady && chartProps ? (
-        <RendererChart {...chartProps} />
-      ) : showChartPlaceholder ? (
-        <div className={scrollRevealStyles.placeholder} aria-hidden="true" />
-      ) : null}
+      {chartBody}
     </div>
   );
 };

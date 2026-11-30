@@ -90,7 +90,7 @@ export const HorizontalScrollRow = ({
 
   useLayoutEffect(() => {
     updateEndShadow();
-  }, [children, updateEndShadow]);
+  });
 
   return (
     <div

@@ -42,12 +42,12 @@ export const ReleaseModal = ({
       escapeStackingContext
       aboveBottomDrawer={aboveBottomDrawer}
       aboveCollectionCommandPalette={aboveCollectionCommandPalette}
-      panelClassName={showSimilarSection ? styles.modalWide : undefined}
-      contentClassName={
-        showAsideSimilar
-          ? classNames(styles.modalScrollContent, styles.modalMain)
-          : styles.modalScrollContent
-      }
+      panelClassName={classNames({
+        [styles.modalWide]: showSimilarSection,
+      })}
+      contentClassName={classNames(styles.modalScrollContent, {
+        [styles.modalMain]: showAsideSimilar,
+      })}
       aside={
         showAsideSimilar ? (
           <ReleaseSimilarSidebar

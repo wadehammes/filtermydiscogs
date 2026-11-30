@@ -2,6 +2,7 @@
 
 import classNames from "classnames";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { PlayingIndicator } from "src/components/PlayingIndicator/PlayingIndicator.component";
 import { PublicPlaylistTrackVoteControls } from "src/components/PublicPlaylistTrackVoteControls/PublicPlaylistTrackVoteControls.component";
 import tracklistStyles from "src/components/ReleaseTracklist/ReleaseTracklist.module.css";
@@ -109,6 +110,15 @@ export const PublicPlaylistTrackItem = ({
     playbackControlLabel = isPlaybackPaused
       ? `Resume ${trackLabel}`
       : `Pause ${trackLabel}`;
+  }
+
+  let playbackControlIcon: ReactNode = <PlayIcon aria-hidden />;
+  if (isActiveInPlayback) {
+    playbackControlIcon = isPlaybackPaused ? (
+      <PauseIcon aria-hidden />
+    ) : (
+      <PlayingIndicator isPaused={false} />
+    );
   }
 
   return (
@@ -273,15 +283,7 @@ export const PublicPlaylistTrackItem = ({
                 aria-label={playbackControlLabel}
                 data-testid="fmdPublicPlaylistTrackPlaybackControl"
               >
-                {isActiveInPlayback ? (
-                  isPlaybackPaused ? (
-                    <PauseIcon aria-hidden />
-                  ) : (
-                    <PlayingIndicator isPaused={false} />
-                  )
-                ) : (
-                  <PlayIcon aria-hidden />
-                )}
+                {playbackControlIcon}
               </button>
             ) : null}
           </div>

@@ -101,7 +101,7 @@ export const setInFlightIdentityRequest = ({
   request,
 }: SetInFlightIdentityRequestParams): void => {
   inFlightIdentityRequests.set(cacheKey, request);
-  request.finally(() => {
+  void request.finally(() => {
     if (inFlightIdentityRequests.get(cacheKey) === request) {
       inFlightIdentityRequests.delete(cacheKey);
     }
@@ -112,9 +112,11 @@ export const coalesceInFlightIdentityRequest = (
   cacheKey: string,
   factory: () => Promise<CachedDiscogsIdentity>,
 ): Promise<CachedDiscogsIdentity> => {
-  const existing = inFlightIdentityRequests.get(cacheKey);
-  if (existing) {
-    return existing;
+  if (inFlightIdentityRequests.has(cacheKey)) {
+    const existing = inFlightIdentityRequests.get(cacheKey);
+    if (existing !== undefined) {
+      return existing;
+    }
   }
 
   const request = factory();

@@ -5,10 +5,9 @@ import {
   parseDiscogsRateLimitHeaders,
 } from "src/lib/discogs-rate-limit";
 
-function buildHeaders(values: Record<string, string>): Headers {
+const buildHeaders = (values: Record<string, string>): Headers => {
   return new Headers(values);
-}
-
+};
 describe("parseDiscogsRateLimitHeaders", () => {
   it("parses Discogs rate limit headers", () => {
     const snapshot = parseDiscogsRateLimitHeaders(
@@ -18,7 +17,6 @@ describe("parseDiscogsRateLimitHeaders", () => {
         "X-Discogs-Ratelimit-Remaining": "48",
       }),
     );
-
     expect(snapshot).toEqual(
       expect.objectContaining({
         limit: 60,
@@ -27,7 +25,6 @@ describe("parseDiscogsRateLimitHeaders", () => {
       }),
     );
   });
-
   it("returns null when any header is missing", () => {
     expect(
       parseDiscogsRateLimitHeaders(
@@ -39,10 +36,8 @@ describe("parseDiscogsRateLimitHeaders", () => {
     ).toBeNull();
   });
 });
-
 describe("computeDiscogsRateLimitWaitMs", () => {
   const now = 1_000_000;
-
   it("uses the fallback interval when no snapshot exists", () => {
     expect(
       computeDiscogsRateLimitWaitMs({
@@ -53,7 +48,6 @@ describe("computeDiscogsRateLimitWaitMs", () => {
       }),
     ).toBe(800);
   });
-
   it("paces faster when plenty of quota remains", () => {
     const snapshot: DiscogsRateLimitSnapshot = {
       limit: 60,
@@ -61,7 +55,6 @@ describe("computeDiscogsRateLimitWaitMs", () => {
       remaining: 55,
       recordedAt: now - 100,
     };
-
     expect(
       computeDiscogsRateLimitWaitMs({
         snapshot,
@@ -71,7 +64,6 @@ describe("computeDiscogsRateLimitWaitMs", () => {
       }),
     ).toBe(0);
   });
-
   it("uses sustainable spacing when quota is moderate", () => {
     const snapshot: DiscogsRateLimitSnapshot = {
       limit: 60,
@@ -79,7 +71,6 @@ describe("computeDiscogsRateLimitWaitMs", () => {
       remaining: 20,
       recordedAt: now - 100,
     };
-
     expect(
       computeDiscogsRateLimitWaitMs({
         snapshot,
@@ -89,7 +80,6 @@ describe("computeDiscogsRateLimitWaitMs", () => {
       }),
     ).toBe(800);
   });
-
   it("waits out the minute window when quota is exhausted", () => {
     const snapshot: DiscogsRateLimitSnapshot = {
       limit: 60,
@@ -97,7 +87,6 @@ describe("computeDiscogsRateLimitWaitMs", () => {
       remaining: 0,
       recordedAt: now - 10_000,
     };
-
     expect(
       computeDiscogsRateLimitWaitMs({
         snapshot,

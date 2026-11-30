@@ -1,0 +1,11 @@
+language js
+
+or {
+  `screen.$method($...)` where {
+    $method <: r"(?:get|query|find)(?:All)?By\w*"
+  },
+  `within($...)`
+} as $query where {
+  $filename <: r".*\.po\.tsx?",
+  register_diagnostic(span=$query, message="Page objects don't query the DOM. Put screen and within queries in the spec. See docs/handbook/conventions.md#page-object-pattern.")
+}

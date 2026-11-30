@@ -195,12 +195,12 @@ export const isCrateLayoutSectionMoveOverSortableId = ({
     return true;
   }
 
-  const lookup =
-    items && sortableIndexLookup
-      ? sortableIndexLookup
-      : items
-        ? getCrateLayoutSortableIndexLookup(items)
-        : undefined;
+  let lookup: ReturnType<typeof getCrateLayoutSortableIndexLookup> | undefined;
+  if (items && sortableIndexLookup) {
+    lookup = sortableIndexLookup;
+  } else if (items) {
+    lookup = getCrateLayoutSortableIndexLookup(items);
+  }
 
   for (const [
     markerId,

@@ -38,11 +38,11 @@ const getPoolConfig = (connectionString: string): PoolConfig => {
   const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 
   let maxConnections = isProduction
-    ? parseInt(process.env.DB_POOL_MAX || "10", 10)
-    : parseInt(process.env.DB_POOL_MAX || "5", 10);
+    ? Number.parseInt(process.env.DB_POOL_MAX || "10", 10)
+    : Number.parseInt(process.env.DB_POOL_MAX || "5", 10);
 
   let minConnections = isProduction
-    ? parseInt(process.env.DB_POOL_MIN || "2", 10)
+    ? Number.parseInt(process.env.DB_POOL_MIN || "2", 10)
     : 1;
 
   if (isBuildPhase) {
@@ -57,11 +57,11 @@ const getPoolConfig = (connectionString: string): PoolConfig => {
     connectionString,
     max: maxConnections,
     min: minConnections,
-    idleTimeoutMillis: parseInt(
+    idleTimeoutMillis: Number.parseInt(
       process.env.DB_POOL_IDLE_TIMEOUT || defaultIdleTimeoutMs,
       10,
     ),
-    connectionTimeoutMillis: parseInt(
+    connectionTimeoutMillis: Number.parseInt(
       process.env.DB_POOL_CONNECTION_TIMEOUT || "10000",
       10,
     ),
@@ -71,15 +71,18 @@ const getPoolConfig = (connectionString: string): PoolConfig => {
   };
 
   if (isPooledHost) {
-    poolConfig.maxUses = parseInt(process.env.DB_POOL_MAX_USES || "500", 10);
-    poolConfig.maxLifetimeSeconds = parseInt(
+    poolConfig.maxUses = Number.parseInt(
+      process.env.DB_POOL_MAX_USES || "500",
+      10,
+    );
+    poolConfig.maxLifetimeSeconds = Number.parseInt(
       process.env.DB_POOL_MAX_LIFETIME_SEC || "1800",
       10,
     );
   }
 
   if (!isPooledHost) {
-    poolConfig.statement_timeout = parseInt(
+    poolConfig.statement_timeout = Number.parseInt(
       process.env.DB_STATEMENT_TIMEOUT || "30000",
       10,
     );
@@ -161,12 +164,13 @@ const initializePrismaClient = (): PrismaClient => {
 
   const adapter = new PrismaPg(pool);
 
-  const prismaClientLog =
-    process.env.NODE_ENV === "development"
-      ? (["error", "warn", "query"] as const)
-      : process.env.DB_LOG_QUERIES === "true"
-        ? (["error", "warn", "query"] as const)
-        : (["error"] as const);
+  let prismaClientLog: readonly ("error" | "warn" | "query")[] = ["error"];
+  if (
+    process.env.NODE_ENV === "development" ||
+    process.env.DB_LOG_QUERIES === "true"
+  ) {
+    prismaClientLog = ["error", "warn", "query"];
+  }
 
   if (
     globalForPrisma.prisma &&

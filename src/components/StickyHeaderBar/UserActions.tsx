@@ -1,4 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
+import classNames from "classnames";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import {
@@ -54,8 +55,10 @@ export const UserActions = ({
 
   useCloseUserMenuOnBelowDesktop(closeUserMenu);
 
-  const containerClass =
-    variant === "mobile" ? styles.mobileActions : styles.userSection;
+  const containerClass = classNames({
+    [styles.mobileActions]: variant === "mobile",
+    [styles.userSection]: variant !== "mobile",
+  });
 
   return (
     <div className={containerClass}>

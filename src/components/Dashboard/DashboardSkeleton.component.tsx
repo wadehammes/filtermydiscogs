@@ -13,7 +13,7 @@ import {
   SkeletonPieChart,
 } from "./Skeleton.component";
 
-function SkeletonSection({ children }: { children: ReactNode }) {
+const SkeletonSection = ({ children }: { children: ReactNode }) => {
   return (
     <div className={skeletonLayout.section}>
       <div className={skeletonLayout.sectionHeader}>
@@ -23,8 +23,7 @@ function SkeletonSection({ children }: { children: ReactNode }) {
       {children}
     </div>
   );
-}
-
+};
 export const DashboardSkeleton = () => {
   return (
     <div className={dashboardStyles.content}>

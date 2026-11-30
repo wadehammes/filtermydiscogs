@@ -6,7 +6,6 @@ const isMissingLayoutSchemaError = (error: unknown): boolean => {
   if (!(error instanceof Error)) {
     return false;
   }
-
   const message = error.message.toLowerCase();
   return (
     message.includes("does not exist") ||
@@ -15,27 +14,22 @@ const isMissingLayoutSchemaError = (error: unknown): boolean => {
     message.includes("sort_order")
   );
 };
-
 export const hasCrateSetMarkerDelegate = (): boolean =>
   typeof prisma.crateSetMarker?.findMany === "function";
-
 const crateReleaseLayoutSelect = {
   release_data: true,
   found_at: true,
   sort_order: true,
   section_id: true,
 } satisfies Prisma.CrateReleaseSelect;
-
 const crateReleaseLegacySelect = {
   release_data: true,
   found_at: true,
 } satisfies Prisma.CrateReleaseSelect;
-
 export type CrateReleaseLayoutRow = Prisma.CrateReleaseGetPayload<{
   select: typeof crateReleaseLayoutSelect;
 }>;
-
-export async function findCrateReleasesForLayout({
+export const findCrateReleasesForLayout = async ({
   where,
   skip,
   take,
@@ -43,12 +37,19 @@ export async function findCrateReleasesForLayout({
   where: Prisma.CrateReleaseWhereInput;
   skip?: number | undefined;
   take?: number | undefined;
-}): Promise<CrateReleaseLayoutRow[]> {
+}): Promise<CrateReleaseLayoutRow[]> => {
   const pagination = {
-    ...(skip !== undefined ? { skip } : {}),
-    ...(take !== undefined ? { take } : {}),
+    ...(skip !== undefined
+      ? {
+          skip,
+        }
+      : {}),
+    ...(take !== undefined
+      ? {
+          take,
+        }
+      : {}),
   };
-
   try {
     return await prisma.crateRelease.findMany({
       where,
@@ -62,7 +63,6 @@ export async function findCrateReleasesForLayout({
     if (!isMissingLayoutSchemaError(error)) {
       throw error;
     }
-
     const legacyRows = await prisma.crateRelease.findMany({
       where,
       ...pagination,
@@ -71,7 +71,6 @@ export async function findCrateReleasesForLayout({
         added_at: "desc",
       },
     });
-
     return legacyRows.map(
       (row, index): CrateReleaseLayoutRow => ({
         ...row,
@@ -80,8 +79,7 @@ export async function findCrateReleasesForLayout({
       }),
     );
   }
-}
-
+};
 const crateMarkerSelect = {
   id: true,
   label: true,
@@ -89,20 +87,17 @@ const crateMarkerSelect = {
   parent_id: true,
   accent_key: true,
 } satisfies Prisma.CrateSetMarkerSelect;
-
 export type CrateSetMarkerLayoutRow = Prisma.CrateSetMarkerGetPayload<{
   select: typeof crateMarkerSelect;
 }>;
-
-export async function findCrateSetMarkersForLayout({
+export const findCrateSetMarkersForLayout = async ({
   where,
 }: {
   where: Prisma.CrateSetMarkerWhereInput;
-}): Promise<CrateSetMarkerLayoutRow[]> {
+}): Promise<CrateSetMarkerLayoutRow[]> => {
   if (!hasCrateSetMarkerDelegate()) {
     return [];
   }
-
   try {
     return await prisma.crateSetMarker.findMany({
       where,
@@ -115,7 +110,6 @@ export async function findCrateSetMarkersForLayout({
     if (isMissingLayoutSchemaError(error)) {
       return [];
     }
-
     throw error;
   }
-}
+};

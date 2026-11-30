@@ -2,7 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import {
   InlinePopoverMenu,
   inlinePopoverMenuStyles,
@@ -55,25 +55,10 @@ export const ReleaseCrateMenuPanelContent = ({
   onToggleAllCrates,
   onOpenCreateDialog,
   showTopHeading = true,
-}: ReleaseCrateMenuPanelContentProps) => (
-  <>
-    {showTopHeading ? (
-      <p className={styles.menuHeading}>
-        {inActiveCrate ? "Manage crates" : "Add to crates"}
-      </p>
-    ) : null}
-    {activeCrate ? (
-      <div className={styles.menuSection}>
-        <ReleaseCrateMenuCheckboxItem
-          crateId={activeCrate.id}
-          crateName={activeCrate.name}
-          isMember={memberCrateIds.has(activeCrate.id)}
-          showCurrentLabel
-          onCheckedChange={onCheckedChange}
-        />
-      </div>
-    ) : null}
-    {otherCrates.length > 0 ? (
+}: ReleaseCrateMenuPanelContentProps) => {
+  let otherCratesPanel: ReactNode = null;
+  if (otherCrates.length > 0) {
+    otherCratesPanel = (
       <div
         className={classNames(styles.crateListScrollWrap, {
           [styles.crateListScrollFadeTop]: crateListScrollFade.top,
@@ -99,46 +84,70 @@ export const ReleaseCrateMenuPanelContent = ({
           </div>
         </div>
       </div>
-    ) : cratesCount === 0 ? (
+    );
+  } else if (cratesCount === 0) {
+    otherCratesPanel = (
       <p
         className={classNames(inlinePopoverMenuStyles.empty, styles.menuEmpty)}
       >
         No crates yet
       </p>
-    ) : null}
-    {showToggleAllAction ? (
+    );
+  }
+
+  return (
+    <>
+      {showTopHeading ? (
+        <p className={styles.menuHeading}>
+          {inActiveCrate ? "Manage crates" : "Add to crates"}
+        </p>
+      ) : null}
+      {activeCrate ? (
+        <div className={styles.menuSection}>
+          <ReleaseCrateMenuCheckboxItem
+            crateId={activeCrate.id}
+            crateName={activeCrate.name}
+            isMember={memberCrateIds.has(activeCrate.id)}
+            showCurrentLabel
+            onCheckedChange={onCheckedChange}
+          />
+        </div>
+      ) : null}
+      {otherCratesPanel}
+      {showToggleAllAction ? (
+        <InlinePopoverMenu.Footer className={styles.menuFooter}>
+          <Menu.Item
+            className={classNames(
+              inlinePopoverMenuStyles.item,
+              styles.crateMenuItem,
+            )}
+            closeOnClick={false}
+            data-testid="fmdReleaseCrateMenuToggleAll"
+            disabled={isCrateActionPending}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleAllCrates();
+            }}
+          >
+            {isInAllCrates ? "Remove from all" : "Add to all"}
+          </Menu.Item>
+        </InlinePopoverMenu.Footer>
+      ) : null}
       <InlinePopoverMenu.Footer className={styles.menuFooter}>
         <Menu.Item
           className={classNames(
             inlinePopoverMenuStyles.item,
             styles.crateMenuItem,
           )}
-          closeOnClick={false}
-          data-testid="fmdReleaseCrateMenuToggleAll"
           disabled={isCrateActionPending}
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleAllCrates();
-          }}
+          onClick={onOpenCreateDialog}
         >
-          {isInAllCrates ? "Remove from all" : "Add to all"}
+          <span className={styles.menuItemIcon} aria-hidden="true">
+            <PlusIcon />
+          </span>
+          Add to new crate
         </Menu.Item>
       </InlinePopoverMenu.Footer>
-    ) : null}
-    <InlinePopoverMenu.Footer className={styles.menuFooter}>
-      <Menu.Item
-        className={classNames(
-          inlinePopoverMenuStyles.item,
-          styles.crateMenuItem,
-        )}
-        disabled={isCrateActionPending}
-        onClick={onOpenCreateDialog}
-      >
-        <span className={styles.menuItemIcon} aria-hidden="true">
-          <PlusIcon />
-        </span>
-        Add to new crate
-      </Menu.Item>
-    </InlinePopoverMenu.Footer>
-  </>
-);
+    </>
+  );
+};

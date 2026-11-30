@@ -51,11 +51,12 @@ export const buildPlaylistMosaicThumbUrls = ({
   for (const instanceId of instanceIds) {
     const track = tracks.find((row) => String(row.instance_id) === instanceId);
     const release = releaseByInstanceId.get(instanceId);
-    const thumb = track
-      ? resolvePlaylistTrackThumbUrl(track, release)
-      : release
-        ? resolveReleaseDisplayImageUrl(release)
-        : "";
+    let thumb = "";
+    if (track) {
+      thumb = resolvePlaylistTrackThumbUrl(track, release);
+    } else if (release) {
+      thumb = resolveReleaseDisplayImageUrl(release);
+    }
 
     if (thumb && !thumb.startsWith("data:")) {
       urls.push(thumb);

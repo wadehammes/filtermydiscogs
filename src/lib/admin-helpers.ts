@@ -11,24 +11,23 @@ import { discogsOAuthService } from "src/services/discogs-oauth.service";
  * @param userId - The user ID to check
  * @returns true if the user ID matches admin, false otherwise
  */
-function isAdminUser(userId: number): boolean {
+const isAdminUser = (userId: number): boolean => {
   const adminUserId = process.env.ADMIN_USER_ID;
-
   if (!adminUserId) {
     return false;
   }
-
-  const adminUserIdNum = parseInt(adminUserId, 10);
-
+  const adminUserIdNum = Number.parseInt(adminUserId, 10);
   if (Number.isNaN(adminUserIdNum)) {
     return false;
   }
-
   return userId === adminUserIdNum;
-}
-
+};
 const readDiscogsOAuthCookies = (cookies: {
-  get: (name: string) => { value: string } | undefined;
+  get: (name: string) =>
+    | {
+        value: string;
+      }
+    | undefined;
 }) => ({
   accessToken: cookies.get("discogs_access_token")?.value,
   accessTokenSecret: cookies.get("discogs_access_token_secret")?.value,
@@ -41,41 +40,39 @@ const readDiscogsOAuthCookies = (cookies: {
  * @param accessTokenSecret - OAuth access token secret from cookies
  * @returns Promise that resolves to true if user is admin, false otherwise
  */
-export async function verifyAdminUser(
+export const verifyAdminUser = async (
   accessToken: string | undefined,
   accessTokenSecret: string | undefined,
-): Promise<boolean> {
+): Promise<boolean> => {
   if (!(accessToken && accessTokenSecret)) {
     return false;
   }
-
   try {
     const identity = await discogsOAuthService.getIdentity(
       accessToken,
       accessTokenSecret,
     );
-
     return isAdminUser(identity.id);
   } catch (error) {
     console.error("Admin verification error:", error);
     return false;
   }
-}
-
-export async function verifyAdminFromRequest(
+};
+export const verifyAdminFromRequest = async (
   request: NextRequest,
-): Promise<boolean> {
+): Promise<boolean> => {
   const { accessToken, accessTokenSecret } = readDiscogsOAuthCookies(
     request.cookies,
   );
-
   return verifyAdminUser(accessToken, accessTokenSecret);
-}
-
-export async function verifyAdminFromCookies(cookies: {
-  get: (name: string) => { value: string } | undefined;
-}): Promise<boolean> {
+};
+export const verifyAdminFromCookies = async (cookies: {
+  get: (name: string) =>
+    | {
+        value: string;
+      }
+    | undefined;
+}): Promise<boolean> => {
   const { accessToken, accessTokenSecret } = readDiscogsOAuthCookies(cookies);
-
   return verifyAdminUser(accessToken, accessTokenSecret);
-}
+};

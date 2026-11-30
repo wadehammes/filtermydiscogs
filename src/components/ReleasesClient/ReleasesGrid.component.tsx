@@ -1,4 +1,4 @@
-import { type CSSProperties, memo, useMemo } from "react";
+import { type CSSProperties, memo, type ReactNode, useMemo } from "react";
 import { MobileReleaseCard } from "src/components/ReleaseCard/MobileReleaseCard.component";
 import { ReleaseCard } from "src/components/ReleaseCard/ReleaseCard.component";
 import { ReleaseListItem } from "src/components/ReleaseListItem/ReleaseListItem.component";
@@ -39,11 +39,10 @@ const ReleasesGridComponent = ({
   const isCardView = view === "card" || isActuallyRandomMode;
   const isListView = view === "list" && !isActuallyRandomMode;
 
-  const releasesToShow = isActuallyRandomMode
-    ? randomRelease
-      ? [randomRelease]
-      : []
-    : releases;
+  let releasesToShow = releases;
+  if (isActuallyRandomMode) {
+    releasesToShow = randomRelease ? [randomRelease] : [];
+  }
 
   const gridClassName = useMemo(() => {
     if (isActuallyRandomMode) {
@@ -99,39 +98,46 @@ const ReleasesGridComponent = ({
           : Math.min(releasesToShow.length, 4);
         const imagePriority = index < aboveFoldImageLimit;
 
+        let releaseGridItem: ReactNode;
+        if (isCardView && useDesktopCard) {
+          releaseGridItem = (
+            <ReleaseCard
+              release={release}
+              inActiveCrate={inActiveCrate}
+              isRandomMode={isActuallyRandomMode}
+              onExitRandomMode={onExitRandomMode}
+              onReleaseClick={onReleaseClick}
+              priority={imagePriority}
+            />
+          );
+        } else if (isCardView) {
+          releaseGridItem = (
+            <MobileReleaseCard
+              release={release}
+              inActiveCrate={inActiveCrate}
+              isRandomMode={isActuallyRandomMode}
+              onExitRandomMode={onExitRandomMode}
+              onReleaseClick={onReleaseClick}
+              priority={imagePriority}
+            />
+          );
+        } else {
+          releaseGridItem = (
+            <ReleaseListItem
+              release={release}
+              onExitRandomMode={onExitRandomMode}
+              onReleaseClick={onReleaseClick}
+            />
+          );
+        }
+
         return (
           <div
             key={`${release.instance_id}-${gridRemountKey}`}
             id={`release-${release.instance_id}`}
             className={styles.releaseItem}
           >
-            {isCardView ? (
-              useDesktopCard ? (
-                <ReleaseCard
-                  release={release}
-                  inActiveCrate={inActiveCrate}
-                  isRandomMode={isActuallyRandomMode}
-                  onExitRandomMode={onExitRandomMode}
-                  onReleaseClick={onReleaseClick}
-                  priority={imagePriority}
-                />
-              ) : (
-                <MobileReleaseCard
-                  release={release}
-                  inActiveCrate={inActiveCrate}
-                  isRandomMode={isActuallyRandomMode}
-                  onExitRandomMode={onExitRandomMode}
-                  onReleaseClick={onReleaseClick}
-                  priority={imagePriority}
-                />
-              )
-            ) : (
-              <ReleaseListItem
-                release={release}
-                onExitRandomMode={onExitRandomMode}
-                onReleaseClick={onReleaseClick}
-              />
-            )}
+            {releaseGridItem}
           </div>
         );
       })}

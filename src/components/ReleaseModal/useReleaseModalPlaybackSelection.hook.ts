@@ -52,11 +52,12 @@ export const useReleaseModalPlaybackSelection = ({
     releasePreviewVideos,
   ]);
 
-  const activeTrackPosition = isPlayingThisReleaseInBar
-    ? playback.isReleasePreview
+  let activeTrackPosition = selectedTrackPosition;
+  if (isPlayingThisReleaseInBar) {
+    activeTrackPosition = playback.isReleasePreview
       ? null
-      : playback.activeTrackPosition
-    : selectedTrackPosition;
+      : playback.activeTrackPosition;
+  }
 
   useEffect(() => {
     if (!isOpen) {

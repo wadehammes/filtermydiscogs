@@ -1,15 +1,16 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { usePathname } from "next/navigation";
 import { act, renderHook, TestProviders, waitFor } from "test-utils";
-import { useMediaQuery } from "usehooks-ts";
+import type * as usehooksTs from "usehooks-ts";
 import { useTheme } from "./theme.context";
-
-const mockUseMediaQuery = jest.mocked(useMediaQuery);
 
 jest.mock("usehooks-ts", () => ({
   ...jest.requireActual<typeof import("usehooks-ts")>("usehooks-ts"),
   useMediaQuery: jest.fn(),
 }));
+
+const mockUseMediaQuery = jest.requireMock<typeof usehooksTs>("usehooks-ts")
+  .useMediaQuery as jest.MockedFunction<typeof usehooksTs.useMediaQuery>;
 const mockUsePathname = jest.mocked(usePathname);
 
 describe("ThemeProvider", () => {

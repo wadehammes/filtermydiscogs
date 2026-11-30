@@ -22,7 +22,6 @@ import styles from "./TopTracks.module.css";
 interface TopTracksProps {
   onReleaseClick?: (instanceId: string) => void;
 }
-
 const COLUMN_COPY = {
   played: {
     title: "Most played",
@@ -37,9 +36,7 @@ const COLUMN_COPY = {
       "One listen after 30 seconds in a row, or when the track ends (even under 30 seconds). Tracklists show listens only.",
   },
 } as const;
-
 const COVER_PX = 48;
-
 interface TopTracksColumnProps {
   sectionId: string;
   copy: (typeof COLUMN_COPY)[keyof typeof COLUMN_COPY];
@@ -51,8 +48,7 @@ interface TopTracksColumnProps {
   releaseIndex: Map<string, DiscogsRelease>;
   onReleaseClick?: (instanceId: string) => void;
 }
-
-function TopTracksColumn({
+const TopTracksColumn = ({
   sectionId,
   copy,
   tracks,
@@ -62,7 +58,7 @@ function TopTracksColumn({
   catalogTitleByTrackKey,
   releaseIndex,
   onReleaseClick,
-}: TopTracksColumnProps) {
+}: TopTracksColumnProps) => {
   return (
     <section className={styles.column} aria-labelledby={sectionId}>
       <header className={styles.columnIntro}>
@@ -103,47 +99,39 @@ function TopTracksColumn({
       </div>
     </section>
   );
-}
-
+};
 export const TopTracks = ({ onReleaseClick }: TopTracksProps) => {
-  const { data, isLoading, error } = useTopUserTracksQuery({ limit: 10 });
+  const { data, isLoading, error } = useTopUserTracksQuery({
+    limit: 10,
+  });
   const allReleases = useAllReleases();
   const mostPlayed = data?.most_played ?? [];
   const mostListened = data?.most_listened ?? [];
-
   const releaseIndex = useMemo(
     () => buildReleaseIndexFromList(allReleases ?? []),
     [allReleases],
   );
-
   const leaderboardTracks = useMemo(
     () => [...mostPlayed, ...mostListened],
     [mostPlayed, mostListened],
   );
-
   const uniqueReleaseIds = useMemo(() => {
     const ids = new Set<string>();
-
     for (const track of leaderboardTracks) {
       const release = releaseIndex.get(String(track.instance_id));
       const releaseId = release?.basic_information?.id;
-
       if (releaseId != null) {
         ids.add(String(releaseId));
       }
     }
-
     return [...ids];
   }, [leaderboardTracks, releaseIndex]);
-
   const { data: releaseDetailById } = useHydrateDiscogsReleaseDetails({
     releaseIds: uniqueReleaseIds,
     enabled: !isLoading && uniqueReleaseIds.length > 0,
   });
-
   const coverUrlByInstanceId = useMemo(() => {
     const map = new Map<string, string>();
-
     for (const release of allReleases ?? []) {
       const url = getReleaseImageUrl({
         thumb: release.basic_information.thumb,
@@ -153,15 +141,12 @@ export const TopTracks = ({ onReleaseClick }: TopTracksProps) => {
         preferCoverImage: true,
         fallbackToPlaceholder: false,
       });
-
       if (url) {
         map.set(String(release.instance_id), url);
       }
     }
-
     return map;
   }, [allReleases]);
-
   const catalogTitleByTrackKey = useMemo(() => {
     return buildCatalogTitleByTrackKey(
       leaderboardTracks,
@@ -169,11 +154,9 @@ export const TopTracks = ({ onReleaseClick }: TopTracksProps) => {
       releaseDetailById ?? EMPTY_DISCOGS_RELEASE_DETAIL_MAP,
     );
   }, [leaderboardTracks, releaseDetailById, releaseIndex]);
-
   if (isLoading) {
     return <p className={styles.status}>Loading playback stats…</p>;
   }
-
   if (error) {
     return (
       <DashboardSegmentError
@@ -181,7 +164,6 @@ export const TopTracks = ({ onReleaseClick }: TopTracksProps) => {
       />
     );
   }
-
   if (mostPlayed.length === 0 && mostListened.length === 0) {
     return (
       <EmptyState
@@ -196,7 +178,6 @@ export const TopTracks = ({ onReleaseClick }: TopTracksProps) => {
       </EmptyState>
     );
   }
-
   return (
     <div className={styles.columns}>
       <TopTracksColumn
@@ -208,7 +189,9 @@ export const TopTracks = ({ onReleaseClick }: TopTracksProps) => {
         coverUrlByInstanceId={coverUrlByInstanceId}
         catalogTitleByTrackKey={catalogTitleByTrackKey}
         releaseIndex={releaseIndex}
-        {...definedProps({ onReleaseClick })}
+        {...definedProps({
+          onReleaseClick,
+        })}
       />
       <TopTracksColumn
         sectionId="top-tracks-listened"
@@ -219,7 +202,9 @@ export const TopTracks = ({ onReleaseClick }: TopTracksProps) => {
         coverUrlByInstanceId={coverUrlByInstanceId}
         catalogTitleByTrackKey={catalogTitleByTrackKey}
         releaseIndex={releaseIndex}
-        {...definedProps({ onReleaseClick })}
+        {...definedProps({
+          onReleaseClick,
+        })}
       />
     </div>
   );

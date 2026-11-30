@@ -7,7 +7,7 @@ const MosaicClient = dynamic(() => import("./MosaicClient.component"), {
   ssr: false,
   loading: () => <AppPageLoading currentPage="mosaic" />,
 });
-
-export default function MosaicClientWrapper() {
+const MosaicClientWrapper = () => {
   return <MosaicClient />;
-}
+};
+export default MosaicClientWrapper;

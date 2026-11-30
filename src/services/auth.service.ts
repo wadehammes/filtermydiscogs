@@ -33,12 +33,16 @@ export const normalizeAuthStatus = (data: {
 });
 
 export const getUsernameFromCookies = (): string | null => {
-  if (typeof document === "undefined") return null;
+  if (typeof document === "undefined") {
+    return null;
+  }
   return Cookies.get("discogs_username") || null;
 };
 
 export const clearSessionAuthCookies = (): void => {
-  if (typeof document === "undefined") return;
+  if (typeof document === "undefined") {
+    return;
+  }
 
   Cookies.remove("discogs_username");
   Cookies.remove("oauth_token");
@@ -46,14 +50,18 @@ export const clearSessionAuthCookies = (): void => {
 };
 
 export const clearAuthCookies = (): void => {
-  if (typeof document === "undefined") return;
+  if (typeof document === "undefined") {
+    return;
+  }
 
   clearSessionAuthCookies();
   Cookies.remove("discogs_reconnect_username");
 };
 
 export const clearUrlParams = (): void => {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined") {
+    return;
+  }
 
   window.history.replaceState({}, document.title, window.location.pathname);
 };

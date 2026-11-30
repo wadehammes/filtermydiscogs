@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const limit = Math.min(
-      parseInt(searchParams.get("limit") || "10", 10) || 10,
+      Number.parseInt(searchParams.get("limit") || "10", 10) || 10,
       50,
     );
 

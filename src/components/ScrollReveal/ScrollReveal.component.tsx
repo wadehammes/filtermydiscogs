@@ -28,13 +28,10 @@ import {
 } from "src/utils/tickerNumber.helpers";
 
 const DIGIT_CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-
 const prefersReducedMotion = (): boolean =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 const ScrollRevealActiveContext = createContext<boolean | undefined>(undefined);
-
 interface ScrollRevealProps
   extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   children: ReactNode;
@@ -47,7 +44,6 @@ interface ScrollRevealProps
   "data-testid"?: string;
   ref?: Ref<HTMLElement>;
 }
-
 export const ScrollReveal = ({
   children,
   className,
@@ -66,23 +62,19 @@ export const ScrollReveal = ({
   });
   const revealed = !animateOnView || inView;
   const showPlaceholder = deferUntilRevealed && animateOnView && !revealed;
-
   const setRef = useCallback(
     (node: HTMLElement | null) => {
       inViewRef(node);
-
       if (typeof externalRef === "function") {
         externalRef(node);
         return;
       }
-
       if (externalRef) {
         externalRef.current = node;
       }
     },
     [externalRef, inViewRef],
   );
-
   return (
     <ScrollRevealActiveContext.Provider value={revealed}>
       <Component
@@ -112,7 +104,6 @@ export const ScrollReveal = ({
     </ScrollRevealActiveContext.Provider>
   );
 };
-
 interface ScrollRevealItemProps
   extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   children: ReactNode;
@@ -121,7 +112,6 @@ interface ScrollRevealItemProps
   as?: ElementType;
   style?: CSSProperties;
 }
-
 export const ScrollRevealItem = ({
   children,
   index = 0,
@@ -145,7 +135,6 @@ export const ScrollRevealItem = ({
     </Component>
   );
 };
-
 interface ScrollRevealOnceProps
   extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   children: ReactNode;
@@ -155,7 +144,6 @@ interface ScrollRevealOnceProps
   rootMargin?: string;
   threshold?: number;
 }
-
 export const ScrollRevealOnce = ({
   children,
   className,
@@ -165,8 +153,10 @@ export const ScrollRevealOnce = ({
   threshold = SCROLL_REVEAL_ONCE_THRESHOLD,
   ...rest
 }: ScrollRevealOnceProps) => {
-  const { ref, inView } = useScrollRevealInView({ rootMargin, threshold });
-
+  const { ref, inView } = useScrollRevealInView({
+    rootMargin,
+    threshold,
+  });
   return (
     <Component
       ref={ref}
@@ -182,14 +172,12 @@ export const ScrollRevealOnce = ({
     </Component>
   );
 };
-
 interface ScrollRevealBarProps {
   className?: string;
   width: string;
   delayMs?: number;
   style?: CSSProperties;
 }
-
 export const ScrollRevealBar = ({
   className,
   width,
@@ -210,7 +198,6 @@ export const ScrollRevealBar = ({
     />
   );
 };
-
 interface TickerNumberProps
   extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
   value: number;
@@ -220,7 +207,6 @@ interface TickerNumberProps
   durationMs?: number;
   digitStaggerMs?: number;
 }
-
 export const TickerNumber = ({
   value,
   from,
@@ -235,32 +221,26 @@ export const TickerNumber = ({
   const isActive = active ?? parentActive ?? true;
   const startValue = from ?? tickerStartValue(value);
   const [isAnimating, setIsAnimating] = useState(false);
-
   const segments = useMemo(
     () => buildLocaleTickerSegments(value, startValue),
     [startValue, value],
   );
-
   useEffect(() => {
     if (!isActive) {
       setIsAnimating(false);
       return;
     }
-
     if (prefersReducedMotion()) {
       setIsAnimating(true);
       return;
     }
-
     const raf = requestAnimationFrame(() => {
       setIsAnimating(true);
     });
-
     return () => {
       cancelAnimationFrame(raf);
     };
   }, [isActive]);
-
   return (
     <span aria-label={format(value)} className={className} role="img" {...rest}>
       <span
@@ -280,12 +260,11 @@ export const TickerNumber = ({
     </span>
   );
 };
-
-function renderTickerSegment(
+const renderTickerSegment = (
   segment: TickerSegment,
   index: number,
   isAnimating: boolean,
-) {
+) => {
   if (segment.kind === "static") {
     return (
       <span
@@ -296,9 +275,7 @@ function renderTickerSegment(
       </span>
     );
   }
-
   const digitOffset = isAnimating ? segment.digitValue : segment.startDigit;
-
   return (
     <span
       className={scrollRevealStyles.digitSlot}
@@ -321,4 +298,4 @@ function renderTickerSegment(
       </span>
     </span>
   );
-}
+};

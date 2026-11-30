@@ -95,7 +95,7 @@ export const CrateSetMarkerRow = ({
   const handleBlur = useCallback(
     (event: React.FocusEvent<HTMLInputElement>) => {
       isFocusedRef.current = false;
-      onBlur(event);
+      void onBlur(event);
 
       const trimmedLabel = event.target.value.trim();
 

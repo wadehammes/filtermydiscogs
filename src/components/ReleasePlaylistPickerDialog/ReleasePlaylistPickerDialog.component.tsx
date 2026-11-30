@@ -68,7 +68,11 @@ export const ReleasePlaylistPickerSubmenuPanel = ({
                     : playlistLabel
                 }
                 onClick={() => {
-                  onPickPlaylist(playlist.id, playlist.name, containsTrack);
+                  void onPickPlaylist(
+                    playlist.id,
+                    playlist.name,
+                    containsTrack,
+                  );
                 }}
               >
                 <span className={styles.membershipIndicator} aria-hidden>

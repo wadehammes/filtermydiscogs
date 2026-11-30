@@ -72,19 +72,15 @@ import {
 
 const isSettingsSectionId = (value: string): value is SettingsSectionId =>
   SETTINGS_SECTIONS.some((section) => section.id === value);
-
 const PREFERENCES_SAVED_MESSAGE = "Preferences saved";
 const PREFERENCES_SAVE_ERROR_MESSAGE = "Failed to save preferences";
-
 const showPreferencesSavedToast = () => {
   toast.success(PREFERENCES_SAVED_MESSAGE);
 };
-
 const showPreferencesSaveErrorToast = () => {
   toast.error(PREFERENCES_SAVE_ERROR_MESSAGE);
 };
-
-export default function SettingsClient() {
+const SettingsClient = () => {
   const queryClient = useQueryClient();
   const { logout, state: authState } = useAuth();
   const { shouldRedirectHome, isCheckingAuth } = useRedirectIfUnauthenticated();
@@ -105,15 +101,12 @@ export default function SettingsClient() {
   const setMobilePlaybackDockCollapsed = useSetAtom(
     playbackDockBarCollapsedAtom,
   );
-
   useEffect(() => {
     setMobilePlaybackDockCollapsed(true);
-
     return () => {
       setMobilePlaybackDockCollapsed(false);
     };
   }, [setMobilePlaybackDockCollapsed]);
-
   useEffect(() => {
     if (
       settingsSectionParam != null &&
@@ -122,21 +115,16 @@ export default function SettingsClient() {
       setActiveSection(settingsSectionParam);
     }
   }, [settingsSectionParam]);
-
   useHashScrollOnMount(SETTINGS_PLAYBACK_EXTEND_QUEUE_SIMILAR_SETTING_ID);
-
   useEffect(() => {
     if (emailVerificationParam == null) {
       handledEmailVerificationToastRef.current = null;
       return;
     }
-
     if (handledEmailVerificationToastRef.current === emailVerificationParam) {
       return;
     }
-
     handledEmailVerificationToastRef.current = emailVerificationParam;
-
     if (emailVerificationParam === "success") {
       toast.success(SETTINGS_EMAIL_VERIFIED_TOAST_MESSAGE);
       if (authState.userId != null) {
@@ -150,7 +138,6 @@ export default function SettingsClient() {
       toast.error(SETTINGS_EMAIL_VERIFICATION_INVALID_MESSAGE);
     }
   }, [authState.userId, emailVerificationParam, queryClient]);
-
   const [showCompleteLogoutDialog, setShowCompleteLogoutDialog] =
     useState(false);
   const {
@@ -174,29 +161,28 @@ export default function SettingsClient() {
     });
   const { mutate: updateUserContact, isPending: isContactSaving } =
     useUpdateUserContactMutation(authState.userId);
-
   const { persistPreferences, isPending: isPreferencesSaving } =
     usePersistUserPreferences();
   const dispatchView = useSetAtom(viewDispatchAtom);
   const store = useStore();
   const currentView = useCurrentView();
-
   if (shouldRedirectHome || isCheckingAuth) {
     return null;
   }
-
   const activeSectionMeta = SETTINGS_SECTIONS.find(
     (section) => section.id === activeSection,
   );
-
   const handleCompleteLogout = async () => {
-    await logout({ preserveTokens: false });
+    await logout({
+      preserveTokens: false,
+    });
     setShowCompleteLogoutDialog(false);
   };
-
   const handlePersistFiltersChange = (enabled: boolean) => {
     persistPreferences(
-      { persistFilters: enabled },
+      {
+        persistFilters: enabled,
+      },
       {
         onSuccess: (response) => {
           setFilterPersistenceEnabled(response.preferences.persistFilters);
@@ -211,32 +197,36 @@ export default function SettingsClient() {
       },
     );
   };
-
   const persistPlaybackBooleanPreference = (
     patch:
-      | { autoPlayOnQueueAdd: boolean }
-      | { extendQueueWithSimilarReleases: boolean },
+      | {
+          autoPlayOnQueueAdd: boolean;
+        }
+      | {
+          extendQueueWithSimilarReleases: boolean;
+        },
   ) => {
     persistPreferences(patch, {
       onSuccess: showPreferencesSavedToast,
       onError: showPreferencesSaveErrorToast,
     });
   };
-
   const handleAutoPlayOnQueueAddChange = (enabled: boolean) => {
-    persistPlaybackBooleanPreference({ autoPlayOnQueueAdd: enabled });
+    persistPlaybackBooleanPreference({
+      autoPlayOnQueueAdd: enabled,
+    });
   };
-
   const handleExtendQueueWithSimilarReleasesChange = (enabled: boolean) => {
     persistPlaybackBooleanPreference({
       extendQueueWithSimilarReleases: enabled,
     });
   };
-
   const handleSquareCornersChange = (enabled: boolean) => {
     applySquareCornersToDocument(enabled);
     persistPreferences(
-      { squareCorners: enabled },
+      {
+        squareCorners: enabled,
+      },
       {
         onSuccess: showPreferencesSavedToast,
         onError: () => {
@@ -248,28 +238,33 @@ export default function SettingsClient() {
       },
     );
   };
-
   const handleDefaultCollectionSidePanelChange = (
     panel: CollectionSidePanelPreference,
   ) => {
     persistPreferences(
-      { defaultCollectionSidePanel: panel },
+      {
+        defaultCollectionSidePanel: panel,
+      },
       {
         onSuccess: showPreferencesSavedToast,
         onError: showPreferencesSaveErrorToast,
       },
     );
   };
-
   const handleViewChange = (view: "card" | "list") => {
     dispatchView({
       type: ViewActionTypes.SetView,
       payload: view,
     });
     const { currentView, previousView } = store.get(viewStateAtom);
-    const persistedView: StoredViewState = { currentView, previousView };
+    const persistedView: StoredViewState = {
+      currentView,
+      previousView,
+    };
     persistPreferences(
-      { view: persistedView },
+      {
+        view: persistedView,
+      },
       {
         onSuccess: () => {
           showPreferencesSavedToast();
@@ -280,9 +275,7 @@ export default function SettingsClient() {
       },
     );
   };
-
   const settingsViewValue = currentView === "list" ? "list" : "card";
-
   const renderActivePanel = () => {
     switch (activeSection) {
       case "account":
@@ -297,14 +290,15 @@ export default function SettingsClient() {
             isContactSaving={isContactSaving}
             onPersistEmail={(email) => {
               updateUserContact(
-                { email: email === "" ? "" : email },
+                {
+                  email: email === "" ? "" : email,
+                },
                 {
                   onSuccess: (contact) => {
                     if (contact.pendingEmail) {
                       toast.success(SETTINGS_EMAIL_VERIFICATION_SENT_MESSAGE);
                       return;
                     }
-
                     toast.success(SETTINGS_CONTACT_SAVED_MESSAGE);
                   },
                   onError: () => {
@@ -315,7 +309,9 @@ export default function SettingsClient() {
             }}
             onResendEmailVerification={() => {
               updateUserContact(
-                { resendEmailVerification: true },
+                {
+                  resendEmailVerification: true,
+                },
                 {
                   onSuccess: () => {
                     toast.success(SETTINGS_EMAIL_VERIFICATION_SENT_MESSAGE);
@@ -328,7 +324,9 @@ export default function SettingsClient() {
             }}
             onMarketingEmailsOptInChange={(enabled) => {
               updateUserContact(
-                { marketingEmailsOptIn: enabled },
+                {
+                  marketingEmailsOptIn: enabled,
+                },
                 {
                   onSuccess: () => {
                     toast.success(SETTINGS_CONTACT_SAVED_MESSAGE);
@@ -405,7 +403,6 @@ export default function SettingsClient() {
         return null;
     }
   };
-
   const renderSettingsPanel = (
     panelKey: string,
     title: string,
@@ -430,6 +427,62 @@ export default function SettingsClient() {
     </section>
   );
 
+  let panelStack: ReactNode;
+  if (activeSection === "account") {
+    panelStack = (
+      <>
+        {renderSettingsPanel(
+          activeSection,
+          activeSectionMeta?.label ?? "Account",
+          activeSectionMeta?.description,
+          "settings-panel-title",
+          renderActivePanel(),
+        )}
+        {renderSettingsPanel(
+          `${activeSection}-logout`,
+          "Complete logout",
+          SETTINGS_COMPLETE_LOGOUT_PANEL_DESCRIPTION,
+          "settings-complete-logout-title",
+          <SettingsAccountCompleteLogoutPanel
+            authState={authState}
+            onCompleteLogout={() => setShowCompleteLogoutDialog(true)}
+          />,
+        )}
+      </>
+    );
+  } else if (activeSection === "data") {
+    panelStack = (
+      <>
+        {renderSettingsPanel(
+          activeSection,
+          activeSectionMeta?.label ?? "Privacy",
+          SETTINGS_DATA_PANEL_LEAD,
+          "settings-panel-title",
+          renderActivePanel(),
+        )}
+        {renderSettingsPanel(
+          `${activeSection}-delete-account`,
+          CLEAR_ALL_DATA_TITLE,
+          undefined,
+          "settings-delete-account-title",
+          <SettingsDeleteAccountPanel
+            isClearing={isClearing}
+            onClearData={openClearDataDialog}
+          />,
+          styles.panelDanger,
+        )}
+      </>
+    );
+  } else {
+    panelStack = renderSettingsPanel(
+      activeSection,
+      activeSectionMeta?.label ?? "Settings",
+      activeSectionMeta?.description,
+      "settings-panel-title",
+      renderActivePanel(),
+    );
+  }
+
   return (
     <>
       <Page>
@@ -448,7 +501,6 @@ export default function SettingsClient() {
                   <ul className={styles.sidebarList}>
                     {SETTINGS_SECTIONS.map((section) => {
                       const isActive = section.id === activeSection;
-
                       return (
                         <li key={section.id}>
                           <button
@@ -472,60 +524,7 @@ export default function SettingsClient() {
                   </ul>
                 </nav>
 
-                <div className={styles.panelStack}>
-                  {activeSection === "account" ? (
-                    <>
-                      {renderSettingsPanel(
-                        activeSection,
-                        activeSectionMeta?.label ?? "Account",
-                        activeSectionMeta?.description,
-                        "settings-panel-title",
-                        renderActivePanel(),
-                      )}
-                      {renderSettingsPanel(
-                        `${activeSection}-logout`,
-                        "Complete logout",
-                        SETTINGS_COMPLETE_LOGOUT_PANEL_DESCRIPTION,
-                        "settings-complete-logout-title",
-                        <SettingsAccountCompleteLogoutPanel
-                          authState={authState}
-                          onCompleteLogout={() =>
-                            setShowCompleteLogoutDialog(true)
-                          }
-                        />,
-                      )}
-                    </>
-                  ) : activeSection === "data" ? (
-                    <>
-                      {renderSettingsPanel(
-                        activeSection,
-                        activeSectionMeta?.label ?? "Privacy",
-                        SETTINGS_DATA_PANEL_LEAD,
-                        "settings-panel-title",
-                        renderActivePanel(),
-                      )}
-                      {renderSettingsPanel(
-                        `${activeSection}-delete-account`,
-                        CLEAR_ALL_DATA_TITLE,
-                        undefined,
-                        "settings-delete-account-title",
-                        <SettingsDeleteAccountPanel
-                          isClearing={isClearing}
-                          onClearData={openClearDataDialog}
-                        />,
-                        styles.panelDanger,
-                      )}
-                    </>
-                  ) : (
-                    renderSettingsPanel(
-                      activeSection,
-                      activeSectionMeta?.label ?? "Settings",
-                      activeSectionMeta?.description,
-                      "settings-panel-title",
-                      renderActivePanel(),
-                    )
-                  )}
-                </div>
+                <div className={styles.panelStack}>{panelStack}</div>
               </div>
             </div>
           </div>
@@ -570,4 +569,5 @@ export default function SettingsClient() {
       />
     </>
   );
-}
+};
+export default SettingsClient;

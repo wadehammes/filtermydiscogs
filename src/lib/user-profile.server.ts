@@ -7,39 +7,33 @@ import {
   setInFlightAvatarRequest,
 } from "src/lib/user-profile-cache";
 import { discogsOAuthService } from "src/services/discogs-oauth.service";
-
-export async function resolveDiscogsAvatarUrl(
+export const resolveDiscogsAvatarUrl = async (
   request: NextRequest,
   user: VerifiedDiscogsUser,
-): Promise<string | null> {
+): Promise<string | null> => {
   const cached = getCachedUserAvatarUrl(user.userId);
   if (cached !== undefined) {
     return cached;
   }
-
   const inFlight = getInFlightAvatarRequest(user.userId);
-  if (inFlight) {
+  if (inFlight !== undefined) {
     return inFlight;
   }
-
   const requestPromise = fetchDiscogsAvatarUrl(request, user);
   setInFlightAvatarRequest(user.userId, requestPromise);
   return requestPromise;
-}
-
-async function fetchDiscogsAvatarUrl(
+};
+const fetchDiscogsAvatarUrl = async (
   request: NextRequest,
   user: VerifiedDiscogsUser,
-): Promise<string | null> {
+): Promise<string | null> => {
   const accessToken = request.cookies.get("discogs_access_token")?.value;
   const accessTokenSecret = request.cookies.get(
     "discogs_access_token_secret",
   )?.value;
-
   if (!(accessToken && accessTokenSecret)) {
     return null;
   }
-
   try {
     const profile = await discogsOAuthService.getUserProfile(
       user.username,
@@ -53,4 +47,4 @@ async function fetchDiscogsAvatarUrl(
     console.error("Discogs user profile fetch failed:", error);
     return null;
   }
-}
+};

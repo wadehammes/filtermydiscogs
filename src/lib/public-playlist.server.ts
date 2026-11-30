@@ -13,47 +13,46 @@ import { publicPlaylistCacheTag } from "src/lib/public-share-cache.server";
 import { reportInfrastructureFailure } from "src/lib/sentry/reportInfrastructureFailure";
 import type { PublicPlaylistResponse } from "src/types/playlist.types";
 import { PLAYLIST_HERO_MOSAIC_MAX_TILES } from "src/utils/playlistMosaic";
-
 export const PUBLIC_PLAYLIST_BUILD_PRERENDER_LIMIT = 25;
-
 const publicPlaylistStaticParamFallbackIds = (): string[] => {
   const demoIds =
     isE2eMockYoutubeEmbedEnabled() ||
     process.env.NEXT_PHASE === "phase-production-build"
       ? [LOGIN_DEMO_PUBLIC_PLAYLIST_ID]
       : [];
-
   return [...demoIds, PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID];
 };
-
 export const mergePublicPlaylistStaticParamIds = (
   ids: string[],
   limit: number,
 ): string[] => {
   const fallbacks = publicPlaylistStaticParamFallbackIds();
   const merged = [...fallbacks, ...ids.filter((id) => !fallbacks.includes(id))];
-
   return merged.slice(0, Math.max(limit, fallbacks.length));
 };
-
-async function listRecentPublicPlaylistIds(limit: number): Promise<string[]> {
+const listRecentPublicPlaylistIds = async (
+  limit: number,
+): Promise<string[]> => {
   const rows = await prisma.playlist.findMany({
-    where: { private: false },
-    select: { id: true },
-    orderBy: { updated_at: "desc" },
+    where: {
+      private: false,
+    },
+    select: {
+      id: true,
+    },
+    orderBy: {
+      updated_at: "desc",
+    },
     take: limit,
   });
-
   return rows.map((row) => row.id);
-}
-
-export async function getPublicPlaylistIdsForStaticGeneration(
+};
+export const getPublicPlaylistIdsForStaticGeneration = async (
   limit = PUBLIC_PLAYLIST_BUILD_PRERENDER_LIMIT,
-): Promise<string[]> {
+): Promise<string[]> => {
   if (!readRuntimeDatabaseUrlFromEnv()) {
     return publicPlaylistStaticParamFallbackIds();
   }
-
   try {
     const ids = await listRecentPublicPlaylistIds(limit);
     return mergePublicPlaylistStaticParamIds(ids, limit);
@@ -67,30 +66,28 @@ export async function getPublicPlaylistIdsForStaticGeneration(
     });
     return publicPlaylistStaticParamFallbackIds();
   }
-}
-
-export async function getPublicPlaylistForOg(playlistId: string): Promise<{
+};
+export const getPublicPlaylistForOg = async (
+  playlistId: string,
+): Promise<{
   name: string;
   username: string | null;
   coverThumbUrls: string[];
   trackCount: number;
   updatedAt: string;
-} | null> {
+} | null> => {
   if (!isValidCrateId(playlistId)) {
     return null;
   }
-
   if (!readRuntimeDatabaseUrlFromEnv()) {
     return null;
   }
-
   const payload = await loadPublicPlaylist(playlistId, {
     discogsHydration: "snapshotsOnly",
   });
   if (!payload) {
     return null;
   }
-
   return {
     name: payload.playlist.name,
     username: payload.playlist.username,
@@ -101,9 +98,8 @@ export async function getPublicPlaylistForOg(playlistId: string): Promise<{
     trackCount: payload.tracks.length,
     updatedAt: payload.playlist.updated_at,
   };
-}
-
-export async function getPublicPlaylistMetadataForPage(
+};
+export const getPublicPlaylistMetadataForPage = async (
   playlistId: string,
 ): Promise<{
   playlist: {
@@ -112,25 +108,24 @@ export async function getPublicPlaylistMetadataForPage(
     publicDescription: string | null;
   };
   trackCount: number;
-} | null> {
+} | null> => {
   "use cache";
-  cacheLife({ revalidate: 300 });
-  cacheTag(publicPlaylistCacheTag(playlistId));
 
+  cacheLife({
+    revalidate: 300,
+  });
+  cacheTag(publicPlaylistCacheTag(playlistId));
   try {
     if (!isValidCrateId(playlistId)) {
       return null;
     }
-
     if (!readRuntimeDatabaseUrlFromEnv()) {
       return null;
     }
-
     const summary = await findPublicPlaylistSummaryById(playlistId);
     if (!summary) {
       return null;
     }
-
     return {
       playlist: {
         name: summary.name,
@@ -150,32 +145,29 @@ export async function getPublicPlaylistMetadataForPage(
     });
     return null;
   }
-}
-
-export async function getPublicPlaylistForPage(
+};
+export const getPublicPlaylistForPage = async (
   playlistId: string,
-): Promise<PublicPlaylistResponse | null> {
+): Promise<PublicPlaylistResponse | null> => {
   "use cache";
-  cacheLife({ revalidate: 300 });
-  cacheTag(publicPlaylistCacheTag(playlistId));
 
+  cacheLife({
+    revalidate: 300,
+  });
+  cacheTag(publicPlaylistCacheTag(playlistId));
   try {
     if (!isValidCrateId(playlistId)) {
       return null;
     }
-
     if (!readRuntimeDatabaseUrlFromEnv()) {
       return null;
     }
-
     const payload = await loadPublicPlaylist(playlistId, {
       discogsHydration: "snapshotsOnly",
     });
-
     if (!payload) {
       return null;
     }
-
     return {
       ...payload,
       tracks: payload.tracks.map((track) => ({
@@ -194,4 +186,4 @@ export async function getPublicPlaylistForPage(
     });
     return null;
   }
-}
+};

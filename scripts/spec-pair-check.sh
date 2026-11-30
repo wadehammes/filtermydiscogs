@@ -8,6 +8,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# shellcheck source=scripts/spec-pair-export-shape-lines.sh
+source "$ROOT/scripts/spec-pair-export-shape-lines.sh"
+
 BASE_REF="${1:-origin/staging}"
 INCLUDE_WORKTREE="${SPEC_PAIR_INCLUDE_WORKTREE:-0}"
 
@@ -54,56 +57,6 @@ collect_path_diff() {
   fi
 
   printf '%s' "$diff"
-}
-
-is_export_shape_diff_line() {
-  local line="$1"
-
-  if [[ "$line" =~ ^[[:space:]]*$ ]]; then
-    return 0
-  fi
-
-  if [[ "$line" =~ ^[[:space:]]*export[[:space:]]+(async[[:space:]]+)?function[[:space:]] ]]; then
-    return 0
-  fi
-
-  if [[ "$line" =~ ^[[:space:]]*export[[:space:]]+const[[:space:]] ]]; then
-    return 0
-  fi
-
-  local trimmed="${line#"${line%%[![:space:]]*}"}"
-  trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
-  if [ "$trimmed" = "}" ] || [ "$trimmed" = "};" ]; then
-    return 0
-  fi
-
-  if [[ "$line" =~ ^[[:space:]]*\) ]]; then
-    if [[ "$line" =~ (\{|=) ]]; then
-      return 0
-    fi
-  fi
-
-  if [[ "$line" =~ ^[[:space:]]*\([[:space:]]*$ ]]; then
-    return 0
-  fi
-
-  if [[ "$line" =~ ^[[:space:]]*\{[[:space:]]*$ ]]; then
-    return 0
-  fi
-
-  if [[ "$line" =~ ^[[:space:]]*(\{|:)[[:space:]]*$ ]]; then
-    return 0
-  fi
-
-  if [[ "$line" =~ ^[[:space:]]*[a-zA-Z_][a-zA-Z0-9_]*[[:space:]]*:[^=] ]]; then
-    return 0
-  fi
-
-  if [[ "$line" =~ ^[[:space:]]*\}[[:space:]]*:[^=]+(\{|=>) ]]; then
-    return 0
-  fi
-
-  return 1
 }
 
 production_diff_is_export_shape_only() {

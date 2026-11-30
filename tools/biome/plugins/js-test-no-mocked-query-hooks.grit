@@ -1,0 +1,11 @@
+language js
+
+or {
+  `jest.mock($target, $...)` where {
+    $target <: r"[\"'`]src/hooks/(?:queries|mutations)/.*"
+  },
+  `jest.mocked($hook)` where { $hook <: r"use[A-Z]\w*(?:Query|Mutation)" }
+} as $call where {
+  $filename <: r".*\.(?:spec|test|po)\.tsx?",
+  register_diagnostic(span=$call, message="Mock src/api/urls and let the real query or mutation hook run, never the hook itself. See docs/handbook/conventions.md#what-to-mock-and-what-not.")
+}

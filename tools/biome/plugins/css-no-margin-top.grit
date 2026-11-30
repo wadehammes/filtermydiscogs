@@ -1,0 +1,6 @@
+language css
+
+`margin-top: $value` as $declaration where {
+  not $value <: r"0[a-z%]*",
+  register_diagnostic(span=$declaration, message="Don't use margin-top. Put siblings in a flex column and space them with gap. See docs/handbook/conventions.md#style-rules.")
+}

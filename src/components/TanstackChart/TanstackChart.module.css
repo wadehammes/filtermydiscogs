@@ -46,8 +46,8 @@
 .chart :global(*:focus-visible),
 .chart :global(svg:focus),
 .chart :global(svg:focus-visible) {
-  border: none !important;
-  outline: none !important;
+  border: none;
+  outline: none;
 }
 
 .chart :global(.fmd-chart-tooltip),

@@ -43,7 +43,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const page = Math.max(1, Math.min(1000, parseInt(pageParam || "1", 10)));
+    const page = Math.max(
+      1,
+      Math.min(1000, Number.parseInt(pageParam || "1", 10)),
+    );
     if (Number.isNaN(page) || page < 1) {
       return NextResponse.json(
         { error: "Invalid page parameter" },
@@ -55,7 +58,7 @@ export async function GET(request: NextRequest) {
       1,
       Math.min(
         COLLECTION_PAGE_SIZE,
-        parseInt(perPageParam || String(COLLECTION_PAGE_SIZE), 10),
+        Number.parseInt(perPageParam || String(COLLECTION_PAGE_SIZE), 10),
       ),
     );
     if (Number.isNaN(perPage) || perPage < 1) {

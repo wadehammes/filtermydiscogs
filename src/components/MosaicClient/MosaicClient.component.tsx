@@ -31,7 +31,7 @@ import { useLocalSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal.
 import { useCurrentView, useViewDispatch } from "src/hooks/useViewAtoms.hook";
 import styles from "./MosaicClient.module.css";
 
-export default function MosaicClient() {
+const MosaicClient = () => {
   const { state: authState } = useAuth();
   const { shouldRedirectHome, isCheckingAuth } = useRedirectIfUnauthenticated();
   const allReleases = useAllReleases();
@@ -50,7 +50,6 @@ export default function MosaicClient() {
   const viewDispatch = useViewDispatch();
   const filtersDispatch = useFiltersDispatch();
   const isRandomMode = useIsRandomMode();
-
   useEffect(() => {
     if (currentView === "random") {
       viewDispatch({
@@ -59,7 +58,6 @@ export default function MosaicClient() {
       });
     }
   }, [currentView, viewDispatch]);
-
   useEffect(() => {
     if (isRandomMode) {
       filtersDispatch({
@@ -68,23 +66,19 @@ export default function MosaicClient() {
       });
     }
   }, [isRandomMode, filtersDispatch]);
-
   const [imageFormat, setImageFormat] = useState<"jpeg" | "png">(
     MOSAIC_CONSTANTS.DEFAULT_FORMAT,
   );
   const imageQuality = 90;
   const [aspectRatio, setAspectRatio] =
     useState<keyof typeof MOSAIC_CONSTANTS.ASPECT_RATIOS>("SQUARE");
-
   const releasesToDisplay = useSortedFilteredReleases();
   const { selectedRelease, handleReleaseClick, handleCloseModal } =
     useLocalSelectedReleaseModal({
       collectionUsername: authState.username,
       fallbackReleases: releasesToDisplay,
     });
-
   useRegisterPlaybackReleaseClick(handleReleaseClick);
-
   const gridDimensions = useGridDimensions({
     itemCount: releasesToDisplay.length,
   });
@@ -95,7 +89,6 @@ export default function MosaicClient() {
       imageQuality,
       aspectRatio,
     });
-
   const mountMosaicGrid = useMosaicGridIdleMount(
     !showLoading && releasesToDisplay.length > 0,
   );
@@ -119,15 +112,12 @@ export default function MosaicClient() {
         gridDimensions.cellSize > 0,
     },
   );
-
   if (shouldRedirectHome) {
     return null;
   }
-
   if (showLoading) {
     return <AppPageLoading currentPage="mosaic" />;
   }
-
   if (releasesToDisplay.length === 0) {
     return (
       <Page>
@@ -145,7 +135,6 @@ export default function MosaicClient() {
       </Page>
     );
   }
-
   return (
     <Page>
       <CollectionPlaybackPageShell
@@ -226,10 +215,16 @@ export default function MosaicClient() {
                 )}
             </div>
 
-            <canvas ref={canvasRef} style={{ display: "none" }} />
+            <canvas
+              ref={canvasRef}
+              style={{
+                display: "none",
+              }}
+            />
           </div>
         </main>
       </CollectionPlaybackPageShell>
     </Page>
   );
-}
+};
+export default MosaicClient;

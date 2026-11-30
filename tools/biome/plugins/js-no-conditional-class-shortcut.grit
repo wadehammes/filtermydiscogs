@@ -1,0 +1,9 @@
+language js
+
+or {
+  `$condition && styles.$class`,
+  `$condition ? styles.$class : $other`,
+  `$condition ? $other : styles.$class`
+} as $expression where {
+  register_diagnostic(span=$expression, message="Combine classes with the object form of classNames: classNames(styles.a, { [styles.b]: isOpen }). See docs/handbook/conventions.md#react--jsx.")
+}

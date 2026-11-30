@@ -35,7 +35,7 @@ export const LoginConnectButton = ({
       loadingText="Connecting..."
       className={classNames(
         styles.button,
-        size === "sm" && styles.compact,
+        classNames({ [styles.compact]: size === "sm" }),
         className,
       )}
       aria-label={accessibleName}

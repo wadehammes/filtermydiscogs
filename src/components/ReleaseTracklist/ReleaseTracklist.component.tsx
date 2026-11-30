@@ -2,7 +2,7 @@
 
 import { Tooltip } from "@base-ui/react/tooltip";
 import classNames from "classnames";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { IconButton } from "src/components/IconButton/IconButton.component";
 import { PlayingIndicator } from "src/components/PlayingIndicator/PlayingIndicator.component";
 import { ReleaseTracklistAddAllMenu } from "src/components/ReleaseTracklistAddAllMenu/ReleaseTracklistAddAllMenu.component";
@@ -117,6 +117,34 @@ export const ReleaseTracklist = ({
       <p className={styles.emptyMessage} data-testid="fmdReleaseTracklistEmpty">
         No track listing available for this release.
       </p>
+    );
+  }
+
+  let tracklistToolbarAction: ReactNode = null;
+  if (allPlayableTracksQueued && onRemoveAllFromQueue) {
+    tracklistToolbarAction = (
+      <IconButton
+        variant="queue"
+        className={styles.addAllButton}
+        iconClassName={styles.addAllButtonIcon}
+        label="Remove all from queue"
+        onClick={onRemoveAllFromQueue}
+        aria-label="Remove all playable tracks from queue"
+        title="Remove all from queue"
+        data-testid="fmdReleaseTracklistRemoveAllButton"
+      >
+        <ListThinIcon />
+      </IconButton>
+    );
+  } else if (onAddAllToQueue) {
+    tracklistToolbarAction = (
+      <ReleaseTracklistAddAllMenu
+        onAddAllToQueue={onAddAllToQueue}
+        trackMetadataList={addAllPlaylistMetadata}
+        releaseTitle={releaseTitle}
+        showPlaylistSubmenu={getPlaylistTrackMetadata !== undefined}
+        useOverlayStack={useAddAllMenuOverlayStack}
+      />
     );
   }
 
@@ -318,28 +346,7 @@ export const ReleaseTracklist = ({
         </ol>
         {onAddAllToQueue || onRemoveAllFromQueue ? (
           <div className={styles.tracklistToolbar}>
-            {allPlayableTracksQueued && onRemoveAllFromQueue ? (
-              <IconButton
-                variant="queue"
-                className={styles.addAllButton}
-                iconClassName={styles.addAllButtonIcon}
-                label="Remove all from queue"
-                onClick={onRemoveAllFromQueue}
-                aria-label="Remove all playable tracks from queue"
-                title="Remove all from queue"
-                data-testid="fmdReleaseTracklistRemoveAllButton"
-              >
-                <ListThinIcon />
-              </IconButton>
-            ) : onAddAllToQueue ? (
-              <ReleaseTracklistAddAllMenu
-                onAddAllToQueue={onAddAllToQueue}
-                trackMetadataList={addAllPlaylistMetadata}
-                releaseTitle={releaseTitle}
-                showPlaylistSubmenu={getPlaylistTrackMetadata !== undefined}
-                useOverlayStack={useAddAllMenuOverlayStack}
-              />
-            ) : null}
+            {tracklistToolbarAction}
           </div>
         ) : null}
       </Tooltip.Provider>

@@ -13,7 +13,10 @@ describe("checkRateLimit", () => {
 
   it("returns allowed until the per-user read limit is exceeded", () => {
     const userId = 900_100;
-    const maxReads = parseInt(process.env.DB_RATE_LIMIT_MAX || "100", 10);
+    const maxReads = Number.parseInt(
+      process.env.DB_RATE_LIMIT_MAX || "100",
+      10,
+    );
 
     for (let index = 0; index < maxReads; index += 1) {
       const result = checkRateLimit(userId, false);
@@ -27,7 +30,10 @@ describe("checkRateLimit", () => {
 
   it("does not count reads against the write limit", () => {
     const userId = 900_101;
-    const maxReads = parseInt(process.env.DB_RATE_LIMIT_MAX || "100", 10);
+    const maxReads = Number.parseInt(
+      process.env.DB_RATE_LIMIT_MAX || "100",
+      10,
+    );
 
     for (let index = 0; index < maxReads; index += 1) {
       checkRateLimit(userId, false);
@@ -39,7 +45,7 @@ describe("checkRateLimit", () => {
 
   it("returns allowed until the per-user write limit is exceeded", () => {
     const userId = 900_102;
-    const maxWrites = parseInt(
+    const maxWrites = Number.parseInt(
       process.env.DB_RATE_LIMIT_MAX_WRITES || "60",
       10,
     );

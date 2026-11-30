@@ -3,7 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 import { useCloseMenuWhenFiltersBarHidden } from "src/components/FilterViewsMenu/useCloseMenuWhenFiltersBarHidden.hook";
 import { IconButton } from "src/components/IconButton/IconButton.component";
 import {
@@ -45,12 +45,12 @@ export const FilterViewsMenu = ({
     saveCurrentView,
   } = useFilterViews();
 
-  const triggerLabel =
-    matchingView !== null ? (
-      <span title={matchingView.name}>{matchingView.name}</span>
-    ) : isDrawerVariant ? (
-      "Views"
-    ) : null;
+  let triggerLabel: ReactNode = null;
+  if (matchingView !== null) {
+    triggerLabel = <span title={matchingView.name}>{matchingView.name}</span>;
+  } else if (isDrawerVariant) {
+    triggerLabel = "Views";
+  }
 
   const closeMenu = useCallback(() => {
     setIsOpen(false);
@@ -207,11 +207,13 @@ export const FilterViewsMenu = ({
               </IconButton>
             )}
           />
+
           <InlinePopoverMenu.Panel
             align="start"
-            popupClassName={
-              isDrawerVariant ? styles.drawerMenuPopup : styles.menuPopup
-            }
+            popupClassName={classNames({
+              [styles.drawerMenuPopup]: isDrawerVariant,
+              [styles.menuPopup]: !isDrawerVariant,
+            })}
             positionerClassName={classNames({
               [styles.drawerPositioner]: isDrawerVariant,
             })}

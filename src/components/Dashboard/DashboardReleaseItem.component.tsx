@@ -2,6 +2,7 @@
 
 import classNames from "classnames";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { useReleaseCardOpenHandler } from "src/hooks/useReleaseCardOpenHandler.hook";
 import textActionStyles from "src/styles/modules/text-action.module.css";
 import type { DiscogsRelease } from "src/types";
@@ -50,6 +51,31 @@ export const DashboardReleaseItem = ({
   const handleTitleOpen = () => {
     openRelease();
   };
+
+  let titleContent: ReactNode = title;
+  if (canOpen) {
+    titleContent = (
+      <button
+        type="button"
+        className={textActionStyles.inheritlink}
+        onClick={handleTitleOpen}
+      >
+        {title}
+      </button>
+    );
+  } else if (releaseUrl) {
+    titleContent = (
+      <a
+        href={releaseUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={textActionStyles.inheritlink}
+        onClick={() => {}}
+      >
+        {title}
+      </a>
+    );
+  }
 
   return (
     <div
@@ -102,28 +128,7 @@ export const DashboardReleaseItem = ({
               </span>
             );
           })}{" "}
-          -{" "}
-          {canOpen ? (
-            <button
-              type="button"
-              className={textActionStyles.inheritlink}
-              onClick={handleTitleOpen}
-            >
-              {title}
-            </button>
-          ) : releaseUrl ? (
-            <a
-              href={releaseUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={textActionStyles.inheritlink}
-              onClick={() => {}}
-            >
-              {title}
-            </a>
-          ) : (
-            title
-          )}
+          - {titleContent}
         </div>
         {(primaryLabel || year > 0) && (
           <div className={styles.releaseMeta}>

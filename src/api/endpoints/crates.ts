@@ -28,8 +28,7 @@ const throwCrateApiError = async (response: Response): Promise<never> => {
     parseRetryAfterMs(response),
   );
 };
-
-async function fetchAllCrates(): Promise<CratesResponse["crates"]> {
+const fetchAllCrates = async (): Promise<CratesResponse["crates"]> => {
   const response = await fetch("/api/crates?all=true", {
     method: "GET",
     headers: {
@@ -37,23 +36,21 @@ async function fetchAllCrates(): Promise<CratesResponse["crates"]> {
     },
     credentials: "include",
   });
-
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
-
   const data = (await response.json()) as {
     data?: CratesResponse["crates"];
     crates?: CratesResponse["crates"];
   };
-
   const crates = data.data ?? data.crates ?? [];
   return Array.isArray(crates) ? crates : [];
-}
-
+};
 export const fetchCrates = async (): Promise<CratesResponse> => {
   try {
-    return { crates: await fetchAllCrates() };
+    return {
+      crates: await fetchAllCrates(),
+    };
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -61,7 +58,6 @@ export const fetchCrates = async (): Promise<CratesResponse> => {
     throw new Error("Failed to fetch crates");
   }
 };
-
 export const fetchPublicCrate = async (
   crateId: string,
 ): Promise<CrateWithReleasesResponse> => {
@@ -72,42 +68,39 @@ export const fetchPublicCrate = async (
         "Content-Type": "application/json",
       },
     });
-
     if (!response.ok) {
       if (response.status === 404) {
         throw new Error("Crate not found or is private");
       }
-
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-
     const data = (await response.json()) as {
       crate: CrateWithReleasesResponse["crate"];
       releases: DiscogsRelease[];
       pagination?: PaginationInfo;
     };
-
     const wrappedReleases = data.releases.map((release, index) => ({
       release,
       found_at: null,
       sort_order: (index + 1) * 1000,
     }));
-
     return {
       crate: data.crate,
       releases: wrappedReleases,
       markers: [],
-      ...(data.pagination !== undefined ? { pagination: data.pagination } : {}),
+      ...(data.pagination !== undefined
+        ? {
+            pagination: data.pagination,
+          }
+        : {}),
     };
   } catch (error) {
     if (error instanceof Error) {
       throw error;
     }
-
     throw new Error("Failed to fetch public crate");
   }
 };
-
 export const fetchReleaseCrateMembership = async (
   instanceId: string,
 ): Promise<ReleaseCrateMembershipResponse> => {
@@ -122,11 +115,9 @@ export const fetchReleaseCrateMembership = async (
         credentials: "include",
       },
     );
-
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -135,14 +126,16 @@ export const fetchReleaseCrateMembership = async (
     throw new Error("Failed to fetch release crate membership");
   }
 };
-
 export const setReleaseCrateMembership = async (
   instanceId: string,
   data: {
     crateIds: string[];
     release: DiscogsRelease;
   },
-): Promise<{ success: boolean; crateIds: string[] }> => {
+): Promise<{
+  success: boolean;
+  crateIds: string[];
+}> => {
   try {
     const response = await fetch(
       `/api/crates/membership/${encodeURIComponent(instanceId)}`,
@@ -155,14 +148,12 @@ export const setReleaseCrateMembership = async (
         body: JSON.stringify(data),
       },
     );
-
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       const errorMessage =
         errorData?.error || `HTTP error! status: ${response.status}`;
       throw new Error(errorMessage);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -171,7 +162,6 @@ export const setReleaseCrateMembership = async (
     throw new Error("Failed to update release crate membership");
   }
 };
-
 export const fetchCrate = async (
   crateId: string,
 ): Promise<CrateWithReleasesResponse> => {
@@ -183,11 +173,9 @@ export const fetchCrate = async (
       },
       credentials: "include",
     });
-
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -196,7 +184,6 @@ export const fetchCrate = async (
     throw new Error("Failed to fetch crate");
   }
 };
-
 export const migrateLegacyCrate = async (
   releases: DiscogsRelease[],
 ): Promise<{
@@ -212,16 +199,16 @@ export const migrateLegacyCrate = async (
         "Content-Type": "application/json",
       },
       credentials: "include",
-      body: JSON.stringify({ releases }),
+      body: JSON.stringify({
+        releases,
+      }),
     });
-
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       const errorMessage =
         errorData?.error || `HTTP error! status: ${response.status}`;
       throw new Error(errorMessage);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -230,7 +217,6 @@ export const migrateLegacyCrate = async (
     throw new Error("Failed to migrate legacy crate");
   }
 };
-
 export const createCrate = async (
   name: string,
 ): Promise<{
@@ -254,13 +240,13 @@ export const createCrate = async (
         "Content-Type": "application/json",
       },
       credentials: "include",
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({
+        name,
+      }),
     });
-
     if (!response.ok) {
       await throwCrateApiError(response);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -269,7 +255,6 @@ export const createCrate = async (
     throw new Error("Failed to create crate");
   }
 };
-
 export const updateCrateLayout = async (
   crateId: string,
   layout: CrateLayoutPutRequest,
@@ -287,11 +272,9 @@ export const updateCrateLayout = async (
       credentials: "include",
       body: JSON.stringify(layout),
     });
-
     if (!response.ok) {
       await throwCrateApiError(response);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -300,11 +283,12 @@ export const updateCrateLayout = async (
     throw new Error("Failed to update crate layout");
   }
 };
-
 export const updateCrate = async (
   crateId: string,
   updates: Partial<CrateUpdatePayload>,
-): Promise<{ crate: Crate }> => {
+): Promise<{
+  crate: Crate;
+}> => {
   try {
     const bodyString = JSON.stringify(updates);
     const response = await fetch(`/api/crates/${crateId}`, {
@@ -315,14 +299,12 @@ export const updateCrate = async (
       credentials: "include",
       body: bodyString,
     });
-
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       const errorMessage =
         errorData?.error || `HTTP error! status: ${response.status}`;
       throw new Error(errorMessage);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -331,14 +313,12 @@ export const updateCrate = async (
     throw new Error("Failed to update crate");
   }
 };
-
 export const deleteCrate = async (crateId: string): Promise<void> => {
   try {
     const response = await fetch(`/api/crates/${crateId}`, {
       method: "DELETE",
       credentials: "include",
     });
-
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
@@ -349,11 +329,12 @@ export const deleteCrate = async (crateId: string): Promise<void> => {
     throw new Error("Failed to delete crate");
   }
 };
-
 export const addReleaseToCrate = async (
   crateId: string,
   release: DiscogsRelease,
-): Promise<{ success: boolean }> => {
+): Promise<{
+  success: boolean;
+}> => {
   try {
     const response = await fetch(`/api/crates/${crateId}/releases`, {
       method: "POST",
@@ -363,11 +344,9 @@ export const addReleaseToCrate = async (
       credentials: "include",
       body: JSON.stringify(release),
     });
-
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -376,11 +355,12 @@ export const addReleaseToCrate = async (
     throw new Error("Failed to add release to crate");
   }
 };
-
 export const removeReleaseFromCrate = async (
   crateId: string,
   releaseId: string,
-): Promise<{ success: boolean }> => {
+): Promise<{
+  success: boolean;
+}> => {
   try {
     const response = await fetch(
       `/api/crates/${crateId}/releases/${releaseId}`,
@@ -389,11 +369,9 @@ export const removeReleaseFromCrate = async (
         credentials: "include",
       },
     );
-
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -402,12 +380,14 @@ export const removeReleaseFromCrate = async (
     throw new Error("Failed to remove release from crate");
   }
 };
-
 export const setReleasePackedInCrate = async (
   crateId: string,
   releaseId: string,
   found: boolean,
-): Promise<{ success: boolean; found_at: string | null }> => {
+): Promise<{
+  success: boolean;
+  found_at: string | null;
+}> => {
   try {
     const response = await fetch(
       `/api/crates/${crateId}/releases/${releaseId}`,
@@ -417,14 +397,14 @@ export const setReleasePackedInCrate = async (
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify({ found }),
+        body: JSON.stringify({
+          found,
+        }),
       },
     );
-
     if (!response.ok) {
       await throwCrateApiError(response);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -433,10 +413,12 @@ export const setReleasePackedInCrate = async (
     throw new Error("Failed to update crate release found status");
   }
 };
-
 export const clearAllPackedInCrate = async (
   crateId: string,
-): Promise<{ success: boolean; cleared_count: number }> => {
+): Promise<{
+  success: boolean;
+  cleared_count: number;
+}> => {
   try {
     const response = await fetch(`/api/crates/${crateId}/releases`, {
       method: "PATCH",
@@ -444,13 +426,13 @@ export const clearAllPackedInCrate = async (
         "Content-Type": "application/json",
       },
       credentials: "include",
-      body: JSON.stringify({ clear_found: true }),
+      body: JSON.stringify({
+        clear_found: true,
+      }),
     });
-
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {
@@ -459,10 +441,12 @@ export const clearAllPackedInCrate = async (
     throw new Error("Failed to clear packed status in crate");
   }
 };
-
 export const syncCrates = async (
   collectionInstanceIds: string[],
-): Promise<{ success: boolean; removedCount: number }> => {
+): Promise<{
+  success: boolean;
+  removedCount: number;
+}> => {
   try {
     const response = await fetch("/api/crates/sync", {
       method: "POST",
@@ -470,25 +454,31 @@ export const syncCrates = async (
         "Content-Type": "application/json",
       },
       credentials: "include",
-      body: JSON.stringify({ collectionInstanceIds }),
+      body: JSON.stringify({
+        collectionInstanceIds,
+      }),
     });
-
     if (!response.ok) {
       const body: unknown = await response.json().catch(() => ({}));
       const message =
         body &&
         typeof body === "object" &&
         "error" in body &&
-        typeof (body as { error: unknown }).error === "string"
-          ? (body as { error: string }).error
+        typeof (
+          body as {
+            error: unknown;
+          }
+        ).error === "string"
+          ? (
+              body as {
+                error: string;
+              }
+            ).error
           : `HTTP error! status: ${response.status}`;
-
       const blockedReason =
         response.status === 400 ? inferCrateSyncBlockedReason(body) : undefined;
-
       throw new CrateSyncError(message, response.status, blockedReason);
     }
-
     return response.json();
   } catch (error) {
     if (error instanceof Error) {

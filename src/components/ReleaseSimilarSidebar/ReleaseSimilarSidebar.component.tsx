@@ -55,7 +55,10 @@ export const ReleaseSimilarSidebar = ({
     <Root
       ref={rootRef}
       className={classNames(
-        variant === "inline" ? styles.sidebarInline : styles.sidebarAside,
+        classNames({
+          [styles.sidebarInline]: variant === "inline",
+          [styles.sidebarAside]: variant !== "inline",
+        }),
       )}
       aria-label="Similar in your collection"
       data-testid="fmdReleaseSimilarSidebar"

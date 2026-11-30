@@ -25,8 +25,8 @@ const compareNatural = ({
   const numMatchB = strB.match(/^(\d+)/);
 
   if (numMatchA && numMatchB && numMatchA[1] && numMatchB[1]) {
-    const numA = parseInt(numMatchA[1], 10);
-    const numB = parseInt(numMatchB[1], 10);
+    const numA = Number.parseInt(numMatchA[1], 10);
+    const numB = Number.parseInt(numMatchB[1], 10);
     if (numA !== numB) {
       return descending ? numB - numA : numA - numB;
     }

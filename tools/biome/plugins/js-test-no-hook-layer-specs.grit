@@ -1,0 +1,6 @@
+language js
+
+`describe($...)` as $describe where {
+  $filename <: r".*\.(?:spec|test|po)\.tsx?",
+  register_diagnostic(span=$describe, message="Don't write specs for query or mutation hooks. Test the component or feature hook that calls them, with src/api/urls mocked. See docs/handbook/conventions.md#what-to-mock-and-what-not.")
+}

@@ -1,0 +1,8 @@
+language css
+
+or {
+  CssCustomMediaAtRule(),
+  CssMediaAtRule() as $media where { $media <: r"(?s)\s*@?media\s*\(\s*--.*" }
+} as $rule where {
+  register_diagnostic(span=$rule, message="Use range media queries like @media (width >= 800px), not @custom-media. See docs/handbook/conventions.md#mobile-first-breakpoints.")
+}

@@ -70,7 +70,7 @@ export const SearchBar = ({
 
   const handleInputChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
-      onChange(event);
+      void onChange(event);
       pendingInputValueRef.current = event.target.value;
       debouncedSearch(event.target.value);
     },

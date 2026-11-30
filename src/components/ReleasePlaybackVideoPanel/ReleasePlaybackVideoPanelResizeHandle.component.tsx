@@ -42,7 +42,10 @@ export const ReleasePlaybackVideoPanelResizeHandle = ({
   <button
     type="button"
     className={classNames(
-      placement === "chrome" ? styles.panelChromeNwResize : styles.resizeHandle,
+      classNames({
+        [styles.panelChromeNwResize]: placement === "chrome",
+        [styles.resizeHandle]: placement !== "chrome",
+      }),
       VIDEO_CORNER_RESIZE_CLASS[corner],
     )}
     onPointerDown={onResizePointerDown(corner)}

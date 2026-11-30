@@ -43,9 +43,10 @@ const popupClassByPlacement = ({
   backdropVariant: AppDialogBackdropVariant;
 }): string => {
   if (aboveBottomDrawer) {
-    return backdropVariant === "modal"
-      ? styles.popupAboveDrawerModal
-      : styles.popupAboveDrawer;
+    return classNames({
+      [styles.popupAboveDrawerModal]: backdropVariant === "modal",
+      [styles.popupAboveDrawer]: backdropVariant !== "modal",
+    });
   }
 
   if (aboveCollectionCommandPalette) {
@@ -57,12 +58,16 @@ const popupClassByPlacement = ({
   }
 
   if (usesShellPortal) {
-    return backdropVariant === "default"
-      ? styles.popupShell
-      : styles.popupModalShell;
+    return classNames({
+      [styles.popupShell]: backdropVariant === "default",
+      [styles.popupModalShell]: backdropVariant !== "default",
+    });
   }
 
-  return backdropVariant === "default" ? styles.popup : styles.popupModal;
+  return classNames({
+    [styles.popup]: backdropVariant === "default",
+    [styles.popupModal]: backdropVariant !== "default",
+  });
 };
 
 const backdropClassByVariant = (
@@ -70,18 +75,22 @@ const backdropClassByVariant = (
   usesShellPortal: boolean,
 ): string => {
   if (usesShellPortal) {
-    return variant === "strong"
-      ? portalStyles.backdropshellstrong
-      : variant === "modal"
-        ? portalStyles.backdropshellmodal
-        : portalStyles.backdropshell;
+    if (variant === "strong") {
+      return portalStyles.backdropshellstrong;
+    }
+    if (variant === "modal") {
+      return portalStyles.backdropshellmodal;
+    }
+    return portalStyles.backdropshell;
   }
 
-  return variant === "strong"
-    ? portalStyles.backdropStrong
-    : variant === "modal"
-      ? portalStyles.backdropModal
-      : portalStyles.backdrop;
+  if (variant === "strong") {
+    return portalStyles.backdropStrong;
+  }
+  if (variant === "modal") {
+    return portalStyles.backdropModal;
+  }
+  return portalStyles.backdrop;
 };
 
 export const AppDialog = ({
@@ -126,6 +135,18 @@ export const AppDialog = ({
     contentRef.current?.focus();
   }, [open]);
 
+  let dialogBackdropClass = backdropClassByVariant(
+    backdropVariant,
+    usesShellPortal,
+  );
+  if (aboveBottomDrawer) {
+    dialogBackdropClass = portalStyles.backdropAboveDrawer;
+  } else if (aboveCollectionCommandPalette) {
+    dialogBackdropClass = portalStyles.backdropAboveCollectionCommand;
+  } else if (abovePlaybackDock) {
+    dialogBackdropClass = portalStyles.backdropAbovePlaybackDock;
+  }
+
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange} modal="trap-focus">
       <Dialog.Portal
@@ -134,19 +155,12 @@ export const AppDialog = ({
         })}
       >
         <Dialog.Backdrop
-          className={
-            aboveBottomDrawer
-              ? portalStyles.backdropAboveDrawer
-              : aboveCollectionCommandPalette
-                ? portalStyles.backdropAboveCollectionCommand
-                : abovePlaybackDock
-                  ? portalStyles.backdropAbovePlaybackDock
-                  : backdropClassByVariant(backdropVariant, usesShellPortal)
-          }
+          className={dialogBackdropClass}
           {...definedProps({
             "data-testid": testId ? `${testId}-backdrop` : undefined,
           })}
         />
+
         <Dialog.Popup
           aria-modal={true}
           className={classNames(

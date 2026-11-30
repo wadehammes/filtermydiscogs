@@ -103,7 +103,10 @@ const findBusiestMonth = (
     return { label: busiest.date, count: busiest.count };
   }
 
-  const dateObj = new Date(parseInt(year, 10), parseInt(month, 10) - 1);
+  const dateObj = new Date(
+    Number.parseInt(year, 10),
+    Number.parseInt(month, 10) - 1,
+  );
   const label = dateObj.toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",

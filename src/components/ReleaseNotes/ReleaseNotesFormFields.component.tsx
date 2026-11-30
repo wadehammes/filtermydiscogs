@@ -109,7 +109,9 @@ const ReleaseNotesTextFieldEditor = ({
         className={validatedFieldClass(
           styles.textarea,
           modalInputStyles.textarea,
-          (fieldError || isFieldOverLimit) && styles.textareaInvalid,
+          classNames({
+            [styles.textareaInvalid]: fieldError || isFieldOverLimit,
+          }),
         )}
         disabled={disabled}
         maxLength={COLLECTION_NOTE_MAX_LENGTH}
@@ -121,6 +123,7 @@ const ReleaseNotesTextFieldEditor = ({
         onFocus={() => onTextFieldFocus?.(field.id)}
         onBlur={() => onTextFieldBlur?.(field.id)}
       />
+
       <div className={styles.fieldFooter}>
         {fieldError ? (
           <p className={styles.fieldError} role="alert">
@@ -139,7 +142,7 @@ const ReleaseNotesTextFieldEditor = ({
             id={`note-field-${field.id}-length`}
             className={classNames(
               styles.charCount,
-              isFieldOverLimit && styles.charCountLimit,
+              classNames({ [styles.charCountLimit]: isFieldOverLimit }),
             )}
           >
             {fieldLength} / {COLLECTION_NOTE_MAX_LENGTH}
@@ -268,7 +271,7 @@ export const ReleaseNotesFormFields = ({
     <div
       className={classNames(
         styles.formFieldsLayout,
-        isModalLayout && styles.modalLayout,
+        classNames({ [styles.modalLayout]: isModalLayout }),
       )}
     >
       {hasMultipleTextFields ? (
@@ -287,6 +290,7 @@ export const ReleaseNotesFormFields = ({
             })}
             onChange={handleTextFieldPickerChange}
           />
+
           {activeTextField ? (
             <ReleaseNotesTextFieldEditor
               key={activeTextField.id}
@@ -343,7 +347,7 @@ export const ReleaseNotesFormFields = ({
         <div
           className={classNames(
             styles.conditionFields,
-            isModalLayout && styles.conditionFieldsModal,
+            classNames({ [styles.conditionFieldsModal]: isModalLayout }),
           )}
         >
           {conditionFields.map((field) => {

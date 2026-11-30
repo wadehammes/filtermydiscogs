@@ -21,7 +21,7 @@ describe("collectionCommandSetListRecommendation", () => {
       collectionCommandSetListGenerationFactory.withInvalidPick(99);
 
     const result = sanitizeCollectionCommandSetListRecommendation({
-      raw: generatedSetList,
+      modelGeneration: generatedSetList,
       candidates,
     });
 
@@ -72,7 +72,7 @@ describe("collectionCommandSetListRecommendation", () => {
     };
 
     const result = sanitizeCollectionCommandSetListRecommendation({
-      raw: generatedSetList as RawSetListGeneration,
+      modelGeneration: generatedSetList as RawSetListGeneration,
       candidates,
     });
 
@@ -115,7 +115,7 @@ describe("collectionCommandSetListRecommendation", () => {
     });
 
     const result = sanitizeCollectionCommandSetListRecommendation({
-      raw: generatedSetList,
+      modelGeneration: generatedSetList,
       candidates,
       pickMin: 4,
       pickMax: 4,
@@ -135,7 +135,7 @@ describe("collectionCommandSetListRecommendation", () => {
       collectionCommandSetListGenerationFactory.withTooFewPicks();
 
     const result = sanitizeCollectionCommandSetListRecommendation({
-      raw: generatedSetList,
+      modelGeneration: generatedSetList,
       candidates,
     });
 
@@ -151,7 +151,7 @@ describe("collectionCommandSetListRecommendation", () => {
     });
 
     const result = sanitizeCollectionCommandSetListRecommendation({
-      raw: generatedSetList,
+      modelGeneration: generatedSetList,
       candidates,
     });
 
@@ -167,7 +167,7 @@ describe("collectionCommandSetListRecommendation", () => {
     });
 
     const result = sanitizeCollectionCommandSetListRecommendation({
-      raw: generatedSetList,
+      modelGeneration: generatedSetList,
       candidates,
       pickMin: 4,
       pickMax: 4,

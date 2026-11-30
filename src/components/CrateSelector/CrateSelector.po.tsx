@@ -15,7 +15,7 @@ import {
 import { setupPageObjectAuthenticatedAuthService } from "src/tests/mocks/setupPageObjectAuthenticatedAuthService";
 import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import type { RenderResult } from "test-utils";
-import { render, screen, waitFor } from "test-utils";
+import { render } from "test-utils";
 import { CrateSelector } from "./CrateSelector.component";
 
 jest.mock("src/api/urls");
@@ -127,14 +127,6 @@ export class CrateSelectorPageObject extends BasePageObject {
       createCrateResponseFactory.named(crateName, { id: crateId }),
       pageObjectApiError,
     );
-  }
-
-  async waitUntilLoaded() {
-    await waitFor(() => {
-      if (screen.queryByText("Loading crates...")) {
-        throw new Error("Crate selector is still loading");
-      }
-    });
   }
 
   renderCrateSelector(overrides: CrateSelectorRenderProps = {}): RenderResult {
