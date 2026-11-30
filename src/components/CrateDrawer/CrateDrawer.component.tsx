@@ -51,15 +51,17 @@ const CrateDrawerMobile = ({
       chrome
       closeButtonPlacement="floating"
       closeButtonAriaLabel="Close crate drawer"
+      contentFlush={showPackingToolbar}
       dataAttribute="data-collection-side-panel-open"
-      contentClassName={
-        showPackingToolbar ? styles.mobileDrawerContentFlushTop : undefined
-      }
       headerContent={crateSelector}
       footer={<CrateDrawerFooter />}
       aboveMiniPlayer={aboveMiniPlayer}
     >
-      <div className={styles.mobileContent}>
+      <div
+        className={classNames(styles.mobileContent, {
+          [styles.mobileContentInset]: showPackingToolbar,
+        })}
+      >
         <CrateDrawerReleases />
       </div>
     </BottomDrawer>

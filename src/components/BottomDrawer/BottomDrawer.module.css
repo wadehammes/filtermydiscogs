@@ -248,6 +248,10 @@
   padding: 0;
 }
 
+.content.contentFlushTop {
+  padding-top: 0;
+}
+
 .contentAboveFooter {
   padding-bottom: 0;
 }

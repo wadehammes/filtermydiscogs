@@ -54,7 +54,7 @@
   }
 }
 
-.contentFlushTop {
+.content.contentFlushTop {
   @media (width >= 1024px) {
     padding-top: 0;
   }
@@ -67,8 +67,8 @@
   min-height: 0;
 }
 
-.mobileDrawerContentFlushTop {
-  padding-top: 0;
+.mobileContentInset {
+  padding-inline: var(--space-4);
 }
 
 .overlayStack {
