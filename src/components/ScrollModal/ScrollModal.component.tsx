@@ -20,6 +20,7 @@ interface ScrollModalProps {
   asideClassName?: string;
   toolbar?: ReactNode;
   escapeStackingContext?: boolean;
+  aboveBottomDrawer?: boolean;
   abovePlaybackDock?: boolean;
   aboveCollectionCommandPalette?: boolean;
 }
@@ -38,6 +39,7 @@ export const ScrollModal = ({
   asideClassName,
   toolbar,
   escapeStackingContext = false,
+  aboveBottomDrawer = false,
   abovePlaybackDock = false,
   aboveCollectionCommandPalette = false,
 }: ScrollModalProps) => {
@@ -47,9 +49,14 @@ export const ScrollModal = ({
     <AppDialog
       open={isOpen}
       onClose={onClose}
-      panelClassName={classNames(styles.modal, panelClassName)}
+      panelClassName={classNames(
+        styles.modal,
+        aboveBottomDrawer && styles.modalAboveWorkspaceChrome,
+        panelClassName,
+      )}
       backdropVariant="modal"
       escapeStackingContext={escapeStackingContext}
+      aboveBottomDrawer={aboveBottomDrawer}
       abovePlaybackDock={abovePlaybackDock}
       aboveCollectionCommandPalette={aboveCollectionCommandPalette}
       {...definedProps({

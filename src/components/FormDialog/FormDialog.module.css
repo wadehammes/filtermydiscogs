@@ -22,19 +22,21 @@
 .header {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: var(--space-2);
 }
 
 .titleBar {
   composes: microdotoverlay from "../../styles/modules/patterns.module.css";
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
   margin-inline: calc(-1 * var(--space-6));
   margin-block-start: calc(-1 * var(--space-6));
-  padding: var(--space-2) var(--space-6);
+  padding: var(--space-3) var(--space-6);
   width: calc(100% + 2 * var(--space-6));
 
   @media (width >= 768px) {
-    padding-block: var(--space-3);
+    padding: var(--space-4) var(--space-6);
   }
 }
 

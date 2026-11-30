@@ -43,7 +43,9 @@ const popupClassByPlacement = ({
   backdropVariant: AppDialogBackdropVariant;
 }): string => {
   if (aboveBottomDrawer) {
-    return styles.popupAboveDrawer;
+    return backdropVariant === "modal"
+      ? styles.popupAboveDrawerModal
+      : styles.popupAboveDrawer;
   }
 
   if (aboveCollectionCommandPalette) {
@@ -145,16 +147,13 @@ export const AppDialog = ({
         />
         <Dialog.Popup
           aria-modal={true}
-          className={classNames(
-            popupClassByPlacement({
-              aboveBottomDrawer,
-              aboveCollectionCommandPalette,
-              abovePlaybackDock,
-              usesShellPortal,
-              backdropVariant,
-            }),
-            panelClassName,
-          )}
+          className={popupClassByPlacement({
+            aboveBottomDrawer,
+            aboveCollectionCommandPalette,
+            abovePlaybackDock,
+            usesShellPortal,
+            backdropVariant,
+          })}
           {...definedProps({
             "data-testid": testId,
             "aria-labelledby": ariaLabelledBy,
@@ -162,13 +161,22 @@ export const AppDialog = ({
           })}
         >
           <div ref={contentRef} tabIndex={-1} className={styles.popupFocusRoot}>
-            <OverlayStack
-              escapeStackingContext={escapeStackingContext}
-              className={styles.popupOverlayStack}
-              popoverZIndex="var(--z-7-tooltip)"
+            <div
+              className={classNames(styles.dialogPanel, panelClassName)}
+              data-fmd-app-dialog-panel
             >
-              {children}
-            </OverlayStack>
+              <OverlayStack
+                escapeStackingContext={escapeStackingContext}
+                className={styles.popupOverlayStack}
+                popoverZIndex={
+                  escapeStackingContext
+                    ? "calc(var(--z-10-bottom-drawer) + 4)"
+                    : "var(--z-7-tooltip)"
+                }
+              >
+                {children}
+              </OverlayStack>
+            </div>
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

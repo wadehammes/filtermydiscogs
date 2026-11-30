@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
+import dialogStyles from "src/components/AppDialog/AppDialog.module.css";
 import { ReleaseModalPageObject } from "src/components/ReleaseModal/ReleaseModal.po";
+import portalStyles from "src/styles/modules/base-ui-portal.module.css";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
 import { act, fireEvent, screen, waitFor } from "test-utils";
 
@@ -105,5 +107,18 @@ describe("ReleaseModal", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByTestId("fmdReleaseTracklist")).toBeInTheDocument();
     expect(po.mockApi.discogsRelease).toHaveBeenCalledTimes(1);
+  });
+
+  it("when the playback overlay portal is mounted, body-portals on document.body above the bottom drawer", () => {
+    po.renderReleaseModalInPlaybackShell({ aboveBottomDrawer: true });
+
+    const dialog = screen.getByTestId(po.testId);
+    const portal = screen.getByTestId("fmdPlaybackOverlayPortal");
+
+    expect(portal).not.toContainElement(dialog);
+    expect(dialog).toHaveClass(dialogStyles.popupAboveDrawerModal);
+    expect(screen.getByTestId(`${po.testId}-backdrop`)).toHaveClass(
+      portalStyles.backdropAboveDrawer,
+    );
   });
 });

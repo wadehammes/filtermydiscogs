@@ -1,4 +1,9 @@
+import { useLayoutEffect, useRef } from "react";
 import { api } from "src/api/urls";
+import {
+  PlaybackPageShellProvider,
+  usePlaybackPageShellMountSetters,
+} from "src/components/PlaybackPageShell/PlaybackPageShell.context";
 import { ReleasePlaybackProvider } from "src/context/releasePlayback.context";
 import {
   BasePageObject,
@@ -59,6 +64,25 @@ jest.mock("src/hooks/useMediaQuery.hook", () => ({
   useMediaQuery: (query: string) => mockUseMediaQuery(query),
 }));
 
+const PlaybackOverlayPortalMarker = () => {
+  const portalRef = useRef<HTMLDivElement>(null);
+  const { setOverlayPortalElement } = usePlaybackPageShellMountSetters();
+
+  useLayoutEffect(() => {
+    setOverlayPortalElement(portalRef.current);
+
+    return () => {
+      setOverlayPortalElement(null);
+    };
+  }, [setOverlayPortalElement]);
+
+  return (
+    <div data-playback-overlay-portal data-testid="fmdPlaybackOverlayPortal">
+      <div ref={portalRef} />
+    </div>
+  );
+};
+
 const mockApi = jest.mocked(api);
 const apiError = new Error("API request failed");
 const RELEASE_ID = 249504;
@@ -68,6 +92,7 @@ export type ReleaseModalRenderProps = {
   release?: DiscogsRelease | null;
   onClose?: () => void;
   onReleaseClick?: (instanceId: string) => void;
+  aboveBottomDrawer?: boolean;
 };
 
 export class ReleaseModalPageObject extends BasePageObject {
@@ -152,5 +177,20 @@ export class ReleaseModalPageObject extends BasePageObject {
     overrides: ReleaseModalRenderProps = {},
   ): void {
     view.rerender(this.releaseModalElement(overrides));
+  }
+
+  renderReleaseModalInPlaybackShell(
+    overrides: ReleaseModalRenderProps = {},
+  ): RenderResult {
+    return render(
+      <PlaybackPageShellProvider scrollElement={null}>
+        <PlaybackOverlayPortalMarker />
+        {this.releaseModalElement(overrides)}
+      </PlaybackPageShellProvider>,
+      {
+        authInitialState: testAuthenticatedAuthState,
+        includeCollectionSync: false,
+      },
+    );
   }
 }

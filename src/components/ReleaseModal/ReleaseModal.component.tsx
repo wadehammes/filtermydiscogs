@@ -18,6 +18,7 @@ export const ReleaseModal = ({
   release,
   onClose,
   onReleaseClick,
+  aboveBottomDrawer = false,
   aboveCollectionCommandPalette = false,
 }: ReleaseModalProps) => {
   const {
@@ -39,6 +40,7 @@ export const ReleaseModal = ({
       onClose={onClose}
       testId="fmdReleaseModal"
       escapeStackingContext
+      aboveBottomDrawer={aboveBottomDrawer}
       aboveCollectionCommandPalette={aboveCollectionCommandPalette}
       panelClassName={showSimilarSection ? styles.modalWide : undefined}
       contentClassName={
