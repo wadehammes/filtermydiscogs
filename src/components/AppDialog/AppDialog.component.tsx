@@ -105,6 +105,8 @@ export const AppDialog = ({
     !aboveBottomDrawer &&
     !abovePlaybackDock &&
     !aboveCollectionCommandPalette;
+  const panelClassOnPopup = usesShellPortal ? panelClassName : undefined;
+  const panelClassOnInnerPanel = usesShellPortal ? undefined : panelClassName;
   const contentRef = useRef<HTMLDivElement>(null);
 
   const handleOpenChange = useCallback(
@@ -147,13 +149,16 @@ export const AppDialog = ({
         />
         <Dialog.Popup
           aria-modal={true}
-          className={popupClassByPlacement({
-            aboveBottomDrawer,
-            aboveCollectionCommandPalette,
-            abovePlaybackDock,
-            usesShellPortal,
-            backdropVariant,
-          })}
+          className={classNames(
+            popupClassByPlacement({
+              aboveBottomDrawer,
+              aboveCollectionCommandPalette,
+              abovePlaybackDock,
+              usesShellPortal,
+              backdropVariant,
+            }),
+            panelClassOnPopup,
+          )}
           {...definedProps({
             "data-testid": testId,
             "aria-labelledby": ariaLabelledBy,
@@ -162,7 +167,7 @@ export const AppDialog = ({
         >
           <div ref={contentRef} tabIndex={-1} className={styles.popupFocusRoot}>
             <div
-              className={classNames(styles.dialogPanel, panelClassName)}
+              className={classNames(styles.dialogPanel, panelClassOnInnerPanel)}
               data-fmd-app-dialog-panel
             >
               <OverlayStack

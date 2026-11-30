@@ -80,6 +80,7 @@
   display: flex;
   flex-direction: column;
   inset: var(--space-3);
+  bottom: calc(var(--space-3) + var(--release-mini-player-stack-offset, 0px));
   min-height: 0;
   min-width: 0;
   overflow: hidden;

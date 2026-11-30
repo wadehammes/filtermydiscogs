@@ -113,7 +113,7 @@ describe("ReleaseModal similar sidebar", () => {
 
     mockUseMediaQuery.mockReturnValue(true);
     po.mockAllReleases([sourceRelease, similarRelease]);
-    po.renderReleaseModal({ release: sourceRelease });
+    po.renderReleaseModalInPlaybackShell({ release: sourceRelease });
 
     await expectSimilarSidebar();
 
@@ -124,9 +124,7 @@ describe("ReleaseModal similar sidebar", () => {
     ).not.toBeInTheDocument();
 
     const dialog = screen.getByTestId("fmdReleaseModal");
-    const panel = dialog.querySelector("[data-fmd-app-dialog-panel]");
-    expect(panel).not.toBeNull();
-    expect(panel?.className).toMatch(/modalWide/);
+    expect(dialog.className).toMatch(/modalWide/);
     expect(
       dialog.querySelector('[class*="splitContent"][class*="modalMain"]'),
     ).not.toBeNull();
