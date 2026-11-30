@@ -1,6 +1,7 @@
 "use client";
 
 import classNames from "classnames";
+import { useCallback } from "react";
 import styles from "src/components/ReleaseModal/ReleaseModal.module.css";
 import { getReleaseModalPlaybackFallbackProps } from "src/components/ReleaseModal/ReleaseModalPlaybackFallbackProps.utils";
 import { ReleasePlaybackFallback } from "src/components/ReleasePlaybackFallback/ReleasePlaybackFallback.component";
@@ -9,6 +10,8 @@ import { ReleaseTracklist } from "src/components/ReleaseTracklist/ReleaseTrackli
 import type { UserTrackMetadataBody } from "src/lib/validation/userTrack.schemas";
 import type { DiscogsTrack, DiscogsVideo } from "src/types";
 import { definedProps } from "src/utils/definedProps";
+import type { ReleasePlaybackMatchIndex } from "src/utils/releasePlayback";
+import { resolveTrackPlaybackYoutubeVideoId } from "src/utils/trackPlaybackYoutube";
 import type { UserTrackStatCounts } from "src/utils/userTrack";
 
 interface ReleaseModalPlaybackTracksSectionProps {
@@ -23,6 +26,7 @@ interface ReleaseModalPlaybackTracksSectionProps {
   isTrackPlayable: (trackPosition: string) => boolean;
   trackStatsByPosition?: Record<string, UserTrackStatCounts>;
   userYoutubeIdByPosition: Readonly<Record<string, string>>;
+  playbackMatchIndex: ReleasePlaybackMatchIndex;
   onEditTrackYoutube?: (trackPosition: string) => void;
   getPlaylistTrackMetadata?: (
     trackPosition: string,
@@ -60,6 +64,7 @@ export const ReleaseModalPlaybackTracksSection = ({
   isTrackPlayable,
   trackStatsByPosition,
   userYoutubeIdByPosition,
+  playbackMatchIndex,
   onEditTrackYoutube,
   getPlaylistTrackMetadata,
   activeTrackPosition,
@@ -96,6 +101,16 @@ export const ReleaseModalPlaybackTracksSection = ({
 
   const hasUserYoutubeOverride = (trackPosition: string) =>
     Boolean(userYoutubeIdByPosition[trackPosition]);
+  const getTrackYoutubeVideoId = useCallback(
+    (trackPosition: string) =>
+      resolveTrackPlaybackYoutubeVideoId({
+        trackPosition,
+        tracks,
+        playbackMatchIndex,
+        userYoutubeIdByPosition,
+      }),
+    [playbackMatchIndex, tracks, userYoutubeIdByPosition],
+  );
   const { fallbackVideos, tracksLackMatchedVideos } =
     getReleaseModalPlaybackFallbackProps(videos, releasePreviewVideos);
 
@@ -151,6 +166,7 @@ export const ReleaseModalPlaybackTracksSection = ({
           hasUserYoutubeOverride: onEditTrackYoutube
             ? hasUserYoutubeOverride
             : undefined,
+          getTrackYoutubeVideoId,
         })}
       />
       {releasePreviewVideos.length > 0 ? (

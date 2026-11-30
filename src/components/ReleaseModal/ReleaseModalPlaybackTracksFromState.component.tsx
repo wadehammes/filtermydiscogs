@@ -77,6 +77,7 @@ export const ReleaseModalPlaybackTracksFromState = ({
     isTrackPlayable,
     trackStatsByPosition,
     userYoutubeIdByPosition,
+    playbackMatchIndex,
     youtubeOverrideTarget,
     openTrackYoutubeOverride,
     closeTrackYoutubeOverride,
@@ -119,6 +120,7 @@ export const ReleaseModalPlaybackTracksFromState = ({
         isTrackPlayable={isTrackPlayable}
         {...definedProps({ trackStatsByPosition })}
         userYoutubeIdByPosition={userYoutubeIdByPosition}
+        playbackMatchIndex={playbackMatchIndex}
         {...(canEditTrackYoutube
           ? { onEditTrackYoutube: openTrackYoutubeOverride }
           : {})}

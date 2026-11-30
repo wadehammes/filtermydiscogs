@@ -5,13 +5,13 @@ import classNames from "classnames";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconButton } from "src/components/IconButton/IconButton.component";
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
+import {
+  InlinePopoverMenu,
+  inlinePopoverMenuStyles,
+} from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import type { AddPlaylistTrackBody } from "src/lib/validation/playlist.schemas";
-import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
-import { ListPlusThinIcon } from "src/styles/icons/ListPlusThinIcon.component";
 import MenuIcon from "src/styles/icons/menu-thin.svg";
-import MinusIcon from "src/styles/icons/minus-thin.svg";
-import { VideoThinIcon } from "src/styles/icons/VideoThinIcon.component";
+import { buildYoutubeWatchUrl } from "src/utils/youtubeVideoId";
 import styles from "./ReleaseTrackRowMenu.module.css";
 
 export type ReleaseTrackRowMenuProps = {
@@ -23,6 +23,7 @@ export type ReleaseTrackRowMenuProps = {
   isQueued: boolean;
   hasUserYoutubeOverride: boolean;
   hasDefaultYoutubeEmbed: boolean;
+  youtubeVideoId?: string | null;
   onAddToQueue?: () => void;
   onRemoveFromQueue?: () => void;
   onEditYoutube?: () => void;
@@ -49,6 +50,7 @@ export const ReleaseTrackRowMenuView = ({
   isQueued,
   hasUserYoutubeOverride,
   hasDefaultYoutubeEmbed,
+  youtubeVideoId = null,
   onAddToQueue,
   onRemoveFromQueue,
   onEditYoutube,
@@ -87,12 +89,17 @@ export const ReleaseTrackRowMenuView = ({
     !canUnqueue &&
     onAddToQueue === undefined;
   const showYoutube = onEditYoutube !== undefined;
+  const youtubeWatchUrl = youtubeVideoId
+    ? buildYoutubeWatchUrl(youtubeVideoId)
+    : null;
+  const showViewOnYoutube = youtubeWatchUrl != null;
   const showAddToPlaylist = playlistSubmenu !== null;
   const hasItems =
     showAddToQueue ||
     showRemoveFromQueue ||
     showInQueueDisabled ||
     showAddToQueueUnavailable ||
+    showViewOnYoutube ||
     showYoutube ||
     showAddToPlaylist;
 
@@ -156,10 +163,7 @@ export const ReleaseTrackRowMenuView = ({
                   onAddToQueue();
                 }}
               >
-                <span className={styles.menuItemIcon} aria-hidden>
-                  <ListPlusThinIcon />
-                </span>
-                <span className={styles.menuItemLabel}>Add to queue</span>
+                Add to queue
               </InlinePopoverMenu.Item>
             ) : null}
             {showRemoveFromQueue ? (
@@ -168,39 +172,41 @@ export const ReleaseTrackRowMenuView = ({
                   onRemoveFromQueue();
                 }}
               >
-                <span className={styles.menuItemIcon} aria-hidden>
-                  <MinusIcon />
-                </span>
-                <span className={styles.menuItemLabel}>Remove from queue</span>
+                Remove from queue
               </InlinePopoverMenu.Item>
             ) : null}
             {showInQueueDisabled ? (
-              <InlinePopoverMenu.Item disabled>
-                <span className={styles.menuItemIcon} aria-hidden>
-                  <CheckThinIcon />
-                </span>
-                <span className={styles.menuItemLabel}>In queue</span>
-              </InlinePopoverMenu.Item>
+              <InlinePopoverMenu.Item disabled>In queue</InlinePopoverMenu.Item>
             ) : null}
             {showAddToQueueUnavailable ? (
               <InlinePopoverMenu.Item disabled>
-                <span className={styles.menuItemIcon} aria-hidden>
-                  <ListPlusThinIcon />
-                </span>
-                <span className={styles.menuItemLabel}>Add to queue</span>
+                Add to queue
               </InlinePopoverMenu.Item>
             ) : null}
             {playlistSubmenu}
+            {showViewOnYoutube ? (
+              <Menu.LinkItem
+                closeOnClick
+                className={inlinePopoverMenuStyles.item}
+                render={
+                  <a
+                    href={youtubeWatchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={inlinePopoverMenuStyles.linkRow}
+                  />
+                }
+              >
+                View on YouTube
+              </Menu.LinkItem>
+            ) : null}
             {showYoutube ? (
               <InlinePopoverMenu.Item
                 onClick={() => {
                   onEditYoutube();
                 }}
               >
-                <span className={styles.menuItemIcon} aria-hidden>
-                  <VideoThinIcon />
-                </span>
-                <span className={styles.menuItemLabel}>{youtubeLabel}</span>
+                {youtubeLabel}
               </InlinePopoverMenu.Item>
             ) : null}
           </InlinePopoverMenu.List>

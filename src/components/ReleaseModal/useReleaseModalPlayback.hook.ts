@@ -229,6 +229,7 @@ export const useReleaseModalPlayback = ({
   return {
     tracks,
     videos,
+    playbackMatchIndex,
     hasPlayableTracks,
     hasTracklistPlayback,
     releasePreviewVideos,

@@ -38,11 +38,3 @@
   composes: popupwide from "../../styles/modules/inline-popover-menu.module.css";
   min-width: 12.5rem;
 }
-
-.menuItemIcon {
-  composes: itemicon from "../../styles/modules/inline-popover-menu-item-icon.module.css";
-}
-
-.menuItemLabel {
-  line-height: 1.25;
-}

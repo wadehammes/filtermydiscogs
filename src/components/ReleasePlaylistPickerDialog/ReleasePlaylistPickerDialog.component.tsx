@@ -9,7 +9,6 @@ import {
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import ChevronRightThin from "src/styles/icons/chevron-right-thin.svg";
 import MinusIcon from "src/styles/icons/minus-thin.svg";
-import { PlaylistThinIcon } from "src/styles/icons/PlaylistThinIcon.component";
 import PlusIcon from "src/styles/icons/plus-thin.svg";
 import type { PlaylistSummary } from "src/types/playlist.types";
 import { definedProps } from "src/utils/definedProps";
@@ -148,9 +147,6 @@ export const ReleasePlaylistPickerSubmenuTrigger = ({
     aria-label={`Add ${trackTitle} to playlist`}
     {...definedProps({ openOnHover })}
   >
-    <span className={styles.submenuTriggerIcon} aria-hidden>
-      <PlaylistThinIcon />
-    </span>
     <span className={styles.submenuLabel}>{submenuLabel}</span>
     <ChevronRightThin className={styles.submenuChevron} aria-hidden />
   </Menu.SubmenuTrigger>

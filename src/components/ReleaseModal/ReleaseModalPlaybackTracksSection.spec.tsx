@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { ReleaseModalPlaybackTracksSection } from "src/components/ReleaseModal/ReleaseModalPlaybackTracksSection.component";
 import { discogsTrackFactory } from "src/tests/factories/DiscogsTrack.factory";
 import { discogsVideoFactory } from "src/tests/factories/DiscogsVideo.factory";
+import { buildReleasePlaybackMatchIndex } from "src/utils/releasePlayback";
 import { render, screen } from "test-utils";
 
 jest.mock("src/components/ReleaseTracklist/ReleaseTracklist.component", () => ({
@@ -37,6 +38,7 @@ describe("ReleaseModalPlaybackTracksSection", () => {
         releasePreviewTracks={[]}
         isTrackPlayable={() => false}
         userYoutubeIdByPosition={{}}
+        playbackMatchIndex={buildReleasePlaybackMatchIndex([], [])}
         activeTrackPosition={null}
         activePreviewTrackPosition={null}
         fallbackSearchUrl="https://www.youtube.com/results?search_query=test"
