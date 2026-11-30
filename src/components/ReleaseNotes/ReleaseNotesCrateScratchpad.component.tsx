@@ -68,12 +68,12 @@ const ReleaseNotesCrateFieldScratchpad = ({
   const notesLength = draft.length;
   const isNotesOverLimit = !isReleaseNoteTextWithinLimit(draft);
   const textareaId = `fmdReleaseNotesCrate-${release.instance_id}-${fieldId}`;
-  const statusLabel =
-    saveState === "pending"
-      ? "Saving…"
-      : saveState === "saved"
-        ? "Saved"
-        : null;
+  let statusLabel: string | null = null;
+  if (saveState === "pending") {
+    statusLabel = "Saving…";
+  } else if (saveState === "saved") {
+    statusLabel = "Saved";
+  }
 
   useEffect(() => {
     if (prevInstanceIdRef.current !== release.instance_id) {
@@ -162,7 +162,7 @@ const ReleaseNotesCrateFieldScratchpad = ({
   const handleBlur = useCallback(
     (event: React.FocusEvent<HTMLTextAreaElement>) => {
       isFocusedRef.current = false;
-      onBlur(event);
+      void onBlur(event);
 
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
@@ -176,7 +176,7 @@ const ReleaseNotesCrateFieldScratchpad = ({
 
   const handleChange = useCallback(
     (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-      onChange(event);
+      void onChange(event);
       schedulePersist(event.target.value);
     },
     [onChange, schedulePersist],
@@ -200,7 +200,9 @@ const ReleaseNotesCrateFieldScratchpad = ({
         id={textareaId}
         className={classNames(
           styles.notesCrateScratchpadInput,
-          isNotesOverLimit && styles.notesCrateScratchpadInputInvalid,
+          classNames({
+            [styles.notesCrateScratchpadInputInvalid]: isNotesOverLimit,
+          }),
         )}
         maxLength={COLLECTION_NOTE_MAX_LENGTH}
         onBlur={handleBlur}
@@ -214,6 +216,7 @@ const ReleaseNotesCrateFieldScratchpad = ({
         {...valueFieldProps}
         data-1p-ignore
       />
+
       <div className={styles.notesCrateScratchpadFooter}>
         <div className={styles.notesCrateScratchpadFooterTrailing}>
           {statusLabel ? (
@@ -225,7 +228,9 @@ const ReleaseNotesCrateFieldScratchpad = ({
             id={`${textareaId}-length`}
             className={classNames(
               styles.notesCrateScratchpadCount,
-              isNotesOverLimit && styles.notesCrateScratchpadCountLimit,
+              classNames({
+                [styles.notesCrateScratchpadCountLimit]: isNotesOverLimit,
+              }),
             )}
           >
             {notesLength} / {COLLECTION_NOTE_MAX_LENGTH}

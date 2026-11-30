@@ -62,7 +62,9 @@ export const ReleaseSimilarSidebarPanel = ({
         <div
           className={classNames(
             styles.sidebarActions,
-            variant === "inline" && styles.sidebarActionsInlineSticky,
+            classNames({
+              [styles.sidebarActionsInlineSticky]: variant === "inline",
+            }),
           )}
         >
           <ReleaseSimilarSidebarPagination

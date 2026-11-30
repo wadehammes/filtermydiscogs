@@ -22,24 +22,26 @@ export const useReleaseCardOverlayLayout = ({
   const isVertical = layout === "vertical";
   const useMobileTapPadding = isVertical && notesVariant === "mobile";
 
-  const slotClass = isVertical
-    ? classNames(stackStyles.overlayActionSlot, {
-        [stackStyles.overlayActionSlotMobile]: useMobileTapPadding,
-      })
-    : styles.segmentSlot;
+  const slotClass = classNames({
+    [stackStyles.overlayActionSlot]: isVertical,
+    [stackStyles.overlayActionSlotMobile]: isVertical && useMobileTapPadding,
+    [styles.segmentSlot]: !isVertical,
+  });
 
   const actionClass = (active = false) => {
     if (isTable) {
       return tableRowActionStyles.actionButton;
     }
 
-    return isVertical
-      ? classNames(stackStyles.overlayAction, {
-          [stackStyles.overlayActionMobile]: useMobileTapPadding,
-        })
-      : classNames(segmentedStyles.segment, styles.actionSegment, {
-          [segmentedStyles.active]: active,
-        });
+    if (isVertical) {
+      return classNames(stackStyles.overlayAction, {
+        [stackStyles.overlayActionMobile]: useMobileTapPadding,
+      });
+    }
+
+    return classNames(segmentedStyles.segment, styles.actionSegment, {
+      [segmentedStyles.active]: active,
+    });
   };
 
   return {

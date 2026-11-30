@@ -39,4 +39,4 @@ export const auditDatabaseOperation = jest.fn();
 
 export const fetchPublicCrateMetadata = jest.fn();
 
-export type { VerifiedDiscogsUser } from "../api-helpers";
+export type { VerifiedDiscogsUser } from "src/lib/api-helpers";

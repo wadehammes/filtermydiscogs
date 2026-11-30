@@ -68,12 +68,16 @@ export const sanitizeError = (
     }
   }
 
-  const errorMessage =
-    error instanceof Error
-      ? error.message
-      : typeof error === "object" && error !== null && "message" in error
-        ? String(error.message)
-        : "An error occurred";
+  let errorMessage = "An error occurred";
+  if (error instanceof Error) {
+    errorMessage = error.message;
+  } else if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error
+  ) {
+    errorMessage = String(error.message);
+  }
 
   // Sanitize error messages - remove sensitive information
   const sanitized = errorMessage
@@ -180,8 +184,11 @@ export const checkRateLimitWithResponse = (
           ),
           "X-RateLimit-Limit": String(
             isWriteOperation
-              ? parseInt(process.env.DB_RATE_LIMIT_MAX_WRITES || "60", 10)
-              : parseInt(process.env.DB_RATE_LIMIT_MAX || "100", 10),
+              ? Number.parseInt(
+                  process.env.DB_RATE_LIMIT_MAX_WRITES || "60",
+                  10,
+                )
+              : Number.parseInt(process.env.DB_RATE_LIMIT_MAX || "100", 10),
           ),
           "X-RateLimit-Remaining": "0",
           "X-RateLimit-Reset": rateLimit.resetAt.toISOString(),
@@ -223,10 +230,13 @@ export const getPaginationParams = (
   }
 
   const searchParams = request.nextUrl.searchParams;
-  const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+  const page = Math.max(
+    1,
+    Number.parseInt(searchParams.get("page") || "1", 10),
+  );
   const pageSize = Math.min(
     100,
-    Math.max(1, parseInt(searchParams.get("pageSize") || "50", 10)),
+    Math.max(1, Number.parseInt(searchParams.get("pageSize") || "50", 10)),
   );
 
   return {

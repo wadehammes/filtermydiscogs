@@ -119,7 +119,7 @@ export const CrateSetNotesScratchpad = ({
   const handleBlur = useCallback(
     (event: React.FocusEvent<HTMLTextAreaElement>) => {
       isFocusedRef.current = false;
-      onBlur(event);
+      void onBlur(event);
 
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
@@ -133,7 +133,7 @@ export const CrateSetNotesScratchpad = ({
 
   const handleChange = useCallback(
     (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-      onChange(event);
+      void onChange(event);
       schedulePersist(event.target.value);
     },
     [onChange, schedulePersist],
@@ -147,12 +147,12 @@ export const CrateSetNotesScratchpad = ({
   const isNotesOverLimit = notesLength > CRATE_NOTES_MAX_LENGTH;
   const isDisabled = !activeCrateId;
   const textareaRows = variant === "drawer" ? 3 : 4;
-  const statusLabel =
-    saveState === "pending"
-      ? "Saving…"
-      : saveState === "saved"
-        ? "Saved"
-        : null;
+  let statusLabel: string | null = null;
+  if (saveState === "pending") {
+    statusLabel = "Saving…";
+  } else if (saveState === "saved") {
+    statusLabel = "Saved";
+  }
 
   return (
     <section
@@ -164,14 +164,12 @@ export const CrateSetNotesScratchpad = ({
     >
       <textarea
         id={CRATE_SET_NOTES_SCRATCHPAD_ID}
-        className={classNames(
-          variant === "panel"
-            ? styles.textareaPanel
-            : variant === "drawer"
-              ? styles.textareaDrawer
-              : styles.textarea,
-          isNotesOverLimit && styles.textareaInvalid,
-        )}
+        className={classNames({
+          [styles.textareaPanel]: variant === "panel",
+          [styles.textareaDrawer]: variant === "drawer",
+          [styles.textarea]: variant === "default",
+          [styles.textareaInvalid]: isNotesOverLimit,
+        })}
         disabled={isDisabled}
         maxLength={CRATE_NOTES_MAX_LENGTH}
         onBlur={handleBlur}
@@ -189,6 +187,7 @@ export const CrateSetNotesScratchpad = ({
         {...notesFieldProps}
         data-1p-ignore
       />
+
       <div className={styles.footer}>
         <div className={styles.footerTrailing}>
           {statusLabel ? (
@@ -198,10 +197,9 @@ export const CrateSetNotesScratchpad = ({
           ) : null}
           <p
             id="crate-set-notes-length"
-            className={classNames(
-              styles.charCount,
-              isNotesOverLimit && styles.charCountLimit,
-            )}
+            className={classNames(styles.charCount, {
+              [styles.charCountLimit]: isNotesOverLimit,
+            })}
           >
             {notesLength} / {CRATE_NOTES_MAX_LENGTH}
           </p>

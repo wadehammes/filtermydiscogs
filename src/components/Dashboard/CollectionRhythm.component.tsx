@@ -31,25 +31,25 @@ interface CollectionRhythmProps {
   totalReleases?: number;
   username?: string | null;
 }
-
 const formatCount = (value: number): string =>
   new Intl.NumberFormat("en-US").format(value);
-
 const formatSignedPercent = (value: number): string => {
   const rounded = Math.abs(value).toFixed(Math.abs(value) >= 10 ? 0 : 1);
-  const prefix = value > 0 ? "+" : value < 0 ? "-" : "";
+  let prefix = "";
+  if (value > 0) {
+    prefix = "+";
+  } else if (value < 0) {
+    prefix = "-";
+  }
   return `${prefix}${rounded}%`;
 };
-
 const formatShareDelta = (changePoints: number): string => {
   if (Math.abs(changePoints) < 0.5) {
     return "steady";
   }
-
   return formatSignedPercent(changePoints);
 };
-
-function RhythmStat({
+const RhythmStat = ({
   label,
   period,
   count,
@@ -63,9 +63,8 @@ function RhythmStat({
   suffix?: string;
   description?: string;
   animate: boolean;
-}) {
+}) => {
   const isNumeric = typeof count === "number";
-
   return (
     <div className={styles.statTile}>
       <p className={styles.statLabel}>{label}</p>
@@ -89,8 +88,7 @@ function RhythmStat({
       ) : null}
     </div>
   );
-}
-
+};
 export const CollectionRhythm = ({
   acquisitionStreaks,
   totalReleases,
@@ -100,33 +98,26 @@ export const CollectionRhythm = ({
   const colors = useChartColors();
   const [timeframe, setTimeframe] = useState<YearInReviewTimeframe>("year");
   const { ref, inView } = useScrollRevealInView();
-
   const timeframeMeta = YEAR_IN_REVIEW_TIMEFRAME_META[timeframe];
-
   const yearInReview = useMemo(
     () => calculateYearInReview(releases, new Date(), timeframe),
     [releases, timeframe],
   );
-
   const compareMaxAdds = useMemo(() => {
     if (!yearInReview) {
       return 1;
     }
-
     return Math.max(
       yearInReview.recentPeriodAdds,
       yearInReview.priorPeriodAdds,
       1,
     );
   }, [yearInReview]);
-
   const heroAdds = yearInReview?.recentPeriodAdds ?? 0;
-
   const handleCopyRecapPress = useCallback(async () => {
     if (!(yearInReview && username && totalReleases !== undefined)) {
       return;
     }
-
     const text = buildCollectionRecapShareText({
       compareLabel: timeframeMeta.compareLabel,
       periodEyebrow: timeframeMeta.eyebrow,
@@ -136,20 +127,16 @@ export const CollectionRhythm = ({
       username,
     });
     const success = await copyToClipboard(text);
-
     if (success) {
       toast.success("Recap copied to clipboard");
     } else {
       toast.error("Failed to copy recap");
     }
   }, [timeframeMeta, totalReleases, username, yearInReview]);
-
   const showCopyRecap = yearInReview && username && totalReleases !== undefined;
-
   if (!(yearInReview || acquisitionStreaks)) {
     return null;
   }
-
   const longestGapDescription =
     acquisitionStreaks &&
     acquisitionStreaks.longestGapDays > 0 &&
@@ -157,7 +144,6 @@ export const CollectionRhythm = ({
     acquisitionStreaks.longestGapEnd
       ? `${acquisitionStreaks.longestGapStart} to ${acquisitionStreaks.longestGapEnd}`
       : "Adds have stayed steady so far.";
-
   return (
     <div
       ref={ref}
@@ -298,7 +284,6 @@ export const CollectionRhythm = ({
                         100,
                         Math.max(genre.recentShare, genre.priorShare, 4),
                       );
-
                       return (
                         <li className={styles.driftRow} key={genre.label}>
                           <div className={styles.driftRowHeader}>
@@ -320,7 +305,9 @@ export const CollectionRhythm = ({
                             <ScrollRevealBar
                               className={styles.driftFill}
                               delayMs={(index + 2) * 90}
-                              style={{ backgroundColor: fillColor }}
+                              style={{
+                                backgroundColor: fillColor,
+                              }}
                               width={`${barWidth}%`}
                             />
                           </div>
@@ -357,7 +344,9 @@ export const CollectionRhythm = ({
                   : "None yet"
               }
               {...(acquisitionStreaks.longestGapDays > 0
-                ? { suffix: "days" }
+                ? {
+                    suffix: "days",
+                  }
                 : {})}
               description={longestGapDescription}
             />

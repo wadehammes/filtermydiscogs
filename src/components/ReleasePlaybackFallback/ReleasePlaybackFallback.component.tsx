@@ -21,11 +21,12 @@ export const ReleasePlaybackFallback = ({
   const primaryLabel = discogsVideosUpdateUrl
     ? "Add videos on Discogs"
     : "Search YouTube";
-  const message = discogsVideosUpdateUrl
-    ? tracksLackMatchedVideos
+  let message = "Nothing to play in-app.";
+  if (discogsVideosUpdateUrl) {
+    message = tracksLackMatchedVideos
       ? "Tracks aren't linked to videos yet."
-      : "No videos on this release yet."
-    : "Nothing to play in-app.";
+      : "No videos on this release yet.";
+  }
 
   return (
     <div className={styles.playbackNoPreview}>

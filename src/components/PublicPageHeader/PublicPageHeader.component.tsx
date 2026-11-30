@@ -80,9 +80,10 @@ const PublicPageHeaderNavLinks = ({
               linkClassName,
             }),
             menuItemClassName,
-            menuItemClassName && currentPage === page
-              ? styles.menuItemActive
-              : undefined,
+            {
+              [styles.menuItemActive]:
+                Boolean(menuItemClassName) && currentPage === page,
+            },
           )}
           {...definedProps({ onClick: onNavigate })}
           {...(currentPage === page ? { "aria-current": "page" as const } : {})}

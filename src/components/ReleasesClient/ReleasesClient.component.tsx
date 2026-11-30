@@ -1,7 +1,13 @@
 "use client";
 
 import classNames from "classnames";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { BackToTop } from "src/components/BackToTop/BackToTop.component";
 import { CollectionCommandPalette } from "src/components/CollectionCommandPalette/CollectionCommandPalette.component";
 import { EmptyState } from "src/components/EmptyState/EmptyState.component";
@@ -39,7 +45,6 @@ import { ReleasesPageLoading } from "./ReleasesPageLoading.component";
 import { ReleasesSkeleton } from "./ReleasesSkeleton.component";
 
 const EMPTY_PLAYLIST_SUMMARIES: PlaylistSummary[] = [];
-
 const showCollectionLoadError = ({
   hasError,
   isFetchingNextPage,
@@ -49,7 +54,6 @@ const showCollectionLoadError = ({
   isFetchingNextPage: boolean;
   isLoading: boolean;
 }) => hasError && !isLoading && !isFetchingNextPage;
-
 const ReleasesClientContent = () => {
   const { shouldRedirectHome, isCheckingAuth } = useRedirectIfUnauthenticated();
   const {
@@ -82,18 +86,15 @@ const ReleasesClientContent = () => {
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
   const hydratedPlaylistUserRef = useRef<string | null>(null);
   const lastPlayedPlaylistId = userId ? readLastPlayedPlaylistId(userId) : null;
-
   useEffect(() => {
     if (!userId) {
       hydratedPlaylistUserRef.current = null;
       setActivePlaylistId(null);
       return;
     }
-
     if (playlists.length === 0) {
       return;
     }
-
     if (hydratedPlaylistUserRef.current !== userId) {
       hydratedPlaylistUserRef.current = userId;
       setActivePlaylistId(
@@ -105,12 +106,10 @@ const ReleasesClientContent = () => {
       );
       return;
     }
-
     setActivePlaylistId((current) => {
       if (current && playlists.some((playlist) => playlist.id === current)) {
         return current;
       }
-
       return resolveActivePlaylistId({
         playlists,
         activePlaylistId: current,
@@ -118,14 +117,12 @@ const ReleasesClientContent = () => {
       });
     });
   }, [playlists, userId]);
-
   const handleActivePlaylistIdChange = useCallback(
     (playlistId: string | null) => {
       setActivePlaylistId(playlistId);
     },
     [],
   );
-
   const handleAfterPlaylistCreate = useCallback(
     (playlistId: string) => {
       setActivePlaylistId(playlistId);
@@ -133,18 +130,14 @@ const ReleasesClientContent = () => {
     },
     [openPlaylistsDrawer],
   );
-
   const activePlaylist = playlists.find(
     (playlist) => playlist.id === activePlaylistId,
   );
   const [scrollRoot, setScrollRoot] = useState<HTMLElement | null>(null);
-
   const setMainContentNode = useCallback((node: HTMLElement | null) => {
     setScrollRoot(node);
   }, []);
-
   const loadingView = useReleasesLoadingViewMode();
-
   const {
     isLoading,
     hasNextPage,
@@ -169,7 +162,9 @@ const ReleasesClientContent = () => {
     handleViewChange,
     handleRandomClick,
     handleExitRandomMode,
-  } = useReleasesClient({ scrollElement: scrollRoot });
+  } = useReleasesClient({
+    scrollElement: scrollRoot,
+  });
   const allReleases = useAllReleases();
   const { hasActiveFilters } = useFilterViews();
   const releasesEmptyState = resolveReleasesEmptyState({
@@ -177,20 +172,15 @@ const ReleasesClientContent = () => {
     hasActiveFilters,
     isRandomMode,
   });
-
   useRegisterPlaybackReleaseClick(handleReleaseClick);
-
   const allReleasesLoaded = !(isLoading || hasNextPage || isFetchingNextPage);
   useOfferPendingFiltersRestore(allReleasesLoaded);
-
   if (shouldRedirectHome) {
     return null;
   }
-
   if (isCheckingAuth) {
     return <ReleasesPageLoading />;
   }
-
   if (
     showCollectionLoadError({
       hasError,
@@ -207,6 +197,50 @@ const ReleasesClientContent = () => {
           <CollectionLoadErrorPanel error={queryError ?? error} />
         </CollectionPlaybackPageShell>
       </Page>
+    );
+  }
+
+  let fabMainLabel: ReactNode = <span>Playlist</span>;
+  if (sidePanel === "crates") {
+    fabMainLabel = crateName ? <span>{crateName}</span> : <span>Crate</span>;
+  } else if (activePlaylist) {
+    fabMainLabel = <span>{activePlaylist.name}</span>;
+  }
+
+  let releasesWorkspaceBody: ReactNode;
+  if (hasReleases) {
+    releasesWorkspaceBody = (
+      <div
+        key={`${currentView}-${visibleCountResetKey}`}
+        {...definedProps({
+          "aria-busy": isFilterPending ? true : undefined,
+        })}
+        aria-live="polite"
+      >
+        <ReleasesGrid
+          releases={visibleReleases}
+          view={currentView}
+          isMobile={isMobile}
+          isRandomMode={isRandomMode}
+          onExitRandomMode={handleExitRandomMode}
+          onRandomClick={handleRandomClick}
+          onReleaseClick={handleReleaseClick}
+          randomRelease={randomRelease}
+          gridRemountKey={visibleCountResetKey}
+        />
+      </div>
+    );
+  } else if (!allReleasesLoaded) {
+    releasesWorkspaceBody = (
+      <ReleasesSkeleton isMobile={isMobile} view={loadingView} />
+    );
+  } else {
+    releasesWorkspaceBody = (
+      <EmptyState
+        variant="page"
+        title={releasesEmptyState.title}
+        description={releasesEmptyState.description}
+      />
     );
   }
 
@@ -237,17 +271,7 @@ const ReleasesClientContent = () => {
                 <div className={styles.fabContent}>
                   <div className={styles.fabMain}>
                     <span className={styles.fabMainContent}>
-                      {sidePanel === "crates" ? (
-                        crateName ? (
-                          <span>{crateName}</span>
-                        ) : (
-                          <span>Crate</span>
-                        )
-                      ) : activePlaylist ? (
-                        <span>{activePlaylist.name}</span>
-                      ) : (
-                        <span>Playlist</span>
-                      )}
+                      {fabMainLabel}
                     </span>
                     <span className={styles.fabCount}>
                       {sidePanel === "crates"
@@ -296,35 +320,7 @@ const ReleasesClientContent = () => {
                 />
               ) : null}
 
-              {hasReleases ? (
-                <div
-                  key={`${currentView}-${visibleCountResetKey}`}
-                  {...definedProps({
-                    "aria-busy": isFilterPending ? true : undefined,
-                  })}
-                  aria-live="polite"
-                >
-                  <ReleasesGrid
-                    releases={visibleReleases}
-                    view={currentView}
-                    isMobile={isMobile}
-                    isRandomMode={isRandomMode}
-                    onExitRandomMode={handleExitRandomMode}
-                    onRandomClick={handleRandomClick}
-                    onReleaseClick={handleReleaseClick}
-                    randomRelease={randomRelease}
-                    gridRemountKey={visibleCountResetKey}
-                  />
-                </div>
-              ) : !allReleasesLoaded ? (
-                <ReleasesSkeleton isMobile={isMobile} view={loadingView} />
-              ) : (
-                <EmptyState
-                  variant="page"
-                  title={releasesEmptyState.title}
-                  description={releasesEmptyState.description}
-                />
-              )}
+              {releasesWorkspaceBody}
 
               <LoadingTrigger
                 isFetchingNextPage={isFetchingNextPage}
@@ -353,7 +349,7 @@ const ReleasesClientContent = () => {
     </Page>
   );
 };
-
-export default function ReleasesClient() {
+const ReleasesClient = () => {
   return <ReleasesClientContent />;
-}
+};
+export default ReleasesClient;

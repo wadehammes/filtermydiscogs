@@ -59,6 +59,16 @@ const e2eWebServerEnv = {
     DISCOGS_OAUTH_TEST_ENV.DISCOGS_CONSUMER_SECRET,
 };
 
+const workers = (() => {
+  if (isSmokeSuite) {
+    return 4;
+  }
+  if (isCi) {
+    return 1;
+  }
+  return undefined;
+})();
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 120_000,
@@ -66,7 +76,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCi,
   retries: isCi ? 1 : 0,
-  workers: isSmokeSuite ? 4 : isCi ? 1 : undefined,
+  workers,
   reporter: "list",
   use: {
     baseURL,

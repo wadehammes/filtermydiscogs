@@ -119,7 +119,7 @@ export const SettingsAccountPanel = ({
   const handleEmailBlur = useCallback(
     (event: FocusEvent<HTMLInputElement>) => {
       isFocusedRef.current = false;
-      onBlur(event);
+      void onBlur(event);
 
       const trimmed = event.target.value.trim();
 
@@ -563,6 +563,13 @@ export const SettingsCollectionPanel = ({
   isCollectionLoading,
   onSyncClick,
 }: SettingsCollectionPanelProps) => {
+  let syncButtonLabel = "Sync collection";
+  if (isSyncing) {
+    syncButtonLabel = "Syncing...";
+  } else if (isCollectionLoading) {
+    syncButtonLabel = "Loading collection...";
+  }
+
   return (
     <div className={styles.panelBlock}>
       <h3 className={styles.panelBlockTitle}>Sync crates</h3>
@@ -577,11 +584,7 @@ export const SettingsCollectionPanel = ({
           onPress={onSyncClick}
           disabled={isSyncDisabled}
         >
-          {isSyncing
-            ? "Syncing..."
-            : isCollectionLoading
-              ? "Loading collection..."
-              : "Sync collection"}
+          {syncButtonLabel}
         </Button>
       </div>
     </div>

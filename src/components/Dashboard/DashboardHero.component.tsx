@@ -1,7 +1,7 @@
 "use client";
 
 import classNames from "classnames";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { DiscogsExternalLink } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
 import { TickerNumber } from "src/components/ScrollReveal/ScrollReveal.component";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
@@ -86,6 +86,17 @@ export const DashboardHero = ({
 
   const showMetrics = !story.heroFallback;
 
+  let estimatedValueContent: ReactNode = "—";
+  if (isLoadingValue) {
+    estimatedValueContent = <span className={styles.loading}>Loading…</span>;
+  } else if (valueError && valueErrorContent) {
+    estimatedValueContent = (
+      <span className={styles.error}>{valueErrorContent.message}</span>
+    );
+  } else if (collectionValue) {
+    estimatedValueContent = formatCurrency(collectionValue.median);
+  }
+
   return (
     <header className={styles.hero} data-testid="fmdDashboardHero">
       <div className={styles.intro}>
@@ -139,19 +150,7 @@ export const DashboardHero = ({
               aria-label="Estimated value"
             >
               <dt className={styles.metricLabel}>Estimated value</dt>
-              <dd className={styles.metricValue}>
-                {isLoadingValue ? (
-                  <span className={styles.loading}>Loading…</span>
-                ) : valueError && valueErrorContent ? (
-                  <span className={styles.error}>
-                    {valueErrorContent.message}
-                  </span>
-                ) : collectionValue ? (
-                  formatCurrency(collectionValue.median)
-                ) : (
-                  "—"
-                )}
-              </dd>
+              <dd className={styles.metricValue}>{estimatedValueContent}</dd>
               {collectionValue && !isLoadingValue && !valueError && (
                 <dd className={styles.metricMeta}>
                   {formatCurrency(collectionValue.minimum)} to{" "}

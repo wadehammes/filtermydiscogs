@@ -160,7 +160,8 @@ describe("PublicPlaylistClient", () => {
 
     await screen.findByRole("heading", { name: "Queue me" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Play All" }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Play All" }));
 
     await waitFor(() => {
       expect(

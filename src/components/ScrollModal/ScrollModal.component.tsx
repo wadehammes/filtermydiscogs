@@ -51,7 +51,7 @@ export const ScrollModal = ({
       onClose={onClose}
       panelClassName={classNames(
         styles.modal,
-        aboveBottomDrawer && styles.modalAboveWorkspaceChrome,
+        classNames({ [styles.modalAboveWorkspaceChrome]: aboveBottomDrawer }),
         panelClassName,
       )}
       backdropVariant="modal"

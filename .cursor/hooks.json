@@ -28,47 +28,18 @@
         "timeout": 10
       },
       {
-        "command": ".cursor/hooks/block-toplevel-media.sh",
-        "matcher": "Write|StrReplace",
-        "timeout": 10
-      },
-      {
-        "command": ".cursor/hooks/block-custom-media.sh",
-        "matcher": "Write|StrReplace",
-        "timeout": 10
-      },
-      {
-        "command": ".cursor/hooks/block-margin-top.sh",
-        "matcher": "Write|StrReplace",
-        "timeout": 10
-      },
-      {
-        "command": ".cursor/hooks/block-placeholder-names.sh",
-        "matcher": "Write|StrReplace",
-        "timeout": 10
-      },
-      {
         "command": ".cursor/hooks/enforce-scaffold.sh",
         "matcher": "Write",
         "timeout": 10
       },
       {
-        "command": ".cursor/hooks/block-barrel-files.sh",
-        "matcher": "Write",
-        "timeout": 10
-      },
-      {
-        "command": ".cursor/hooks/enforce-factory-location.sh",
-        "matcher": "Write",
-        "timeout": 10
+        "command": ".cursor/hooks/lint-handbook-edit.mjs before",
+        "matcher": "Write|StrReplace",
+        "timeout": 30,
+        "failClosed": false
       },
       {
         "command": ".cursor/hooks/block-login-page-copy-violations.sh",
-        "matcher": "Write|StrReplace",
-        "timeout": 10
-      },
-      {
-        "command": ".cursor/hooks/block-query-hook-mocks.sh",
         "matcher": "Write|StrReplace",
         "timeout": 10
       },
@@ -80,6 +51,12 @@
       }
     ],
     "postToolUse": [
+      {
+        "command": ".cursor/hooks/lint-handbook-edit.mjs after",
+        "matcher": "Write|StrReplace",
+        "timeout": 30,
+        "failClosed": false
+      },
       {
         "command": ".cursor/hooks/check-css-nesting.sh",
         "matcher": "Write|StrReplace",

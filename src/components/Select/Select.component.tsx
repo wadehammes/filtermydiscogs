@@ -141,7 +141,7 @@ const SelectComponent = ({
     <BaseSelect.Trigger
       className={classNames(
         styles.trigger,
-        showClearButton && styles.triggerWithClear,
+        classNames({ [styles.triggerWithClear]: showClearButton }),
       )}
       data-filter-control-trigger
       disabled={disabled}
@@ -232,7 +232,9 @@ const SelectComponent = ({
                       aria-label={option.label}
                       className={classNames(
                         styles.option,
-                        option.separatorBefore && styles.optionGroupStart,
+                        classNames({
+                          [styles.optionGroupStart]: option.separatorBefore,
+                        }),
                       )}
                     >
                       <span className={styles.optionContent}>

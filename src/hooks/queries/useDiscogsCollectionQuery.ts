@@ -28,21 +28,17 @@ import {
   AuthQueryKeys,
   DiscogsCollectionQueryKeys,
 } from "./querykeys.constants";
-
 export interface UseDiscogsCollectionQueryParams {
   username: string;
   enabled?: boolean;
 }
-
 const COLLECTION_RATE_LIMIT_MAX_RETRIES = 3;
-
-async function syncAuthQueryCache(queryClient: QueryClient) {
+const syncAuthQueryCache = async (queryClient: QueryClient) => {
   const authStatus = normalizeAuthStatus(await api.checkAuth());
   queryClient.setQueryData(AuthQueryKeys.all(), authStatus);
   return authStatus;
-}
-
-async function fetchCollectionPage({
+};
+const fetchCollectionPage = async ({
   username,
   pageParam,
   queryClient,
@@ -50,27 +46,30 @@ async function fetchCollectionPage({
   username: string;
   pageParam: CollectionPageParam;
   queryClient: QueryClient;
-}): Promise<DiscogsCollection> {
+}): Promise<DiscogsCollection> => {
   const { page, perPage } = pageParam;
-
   try {
-    return await api.discogsCollection({ username, page, perPage });
+    return await api.discogsCollection({
+      username,
+      page,
+      perPage,
+    });
   } catch (error) {
     if (!(error instanceof ApiFetchError) || error.status !== 401) {
       throw error;
     }
-
     const authStatus = await syncAuthQueryCache(queryClient);
-
     if (!(authStatus.isAuthenticated && authStatus.username)) {
       throw error;
     }
-
-    return api.discogsCollection({ username, page, perPage });
+    return api.discogsCollection({
+      username,
+      page,
+      perPage,
+    });
   }
-}
-
-async function fetchCollectionPageWithBootstrapSkip({
+};
+const fetchCollectionPageWithBootstrapSkip = async ({
   username,
   pageParam,
   queryClient,
@@ -78,15 +77,13 @@ async function fetchCollectionPageWithBootstrapSkip({
   username: string;
   pageParam: CollectionPageParam;
   queryClient: QueryClient;
-}): Promise<DiscogsCollection> {
+}): Promise<DiscogsCollection> => {
   const collection = await fetchCollectionPage({
     username,
     pageParam,
     queryClient,
   });
-
   persistCollectionItemCount(username, collection.pagination.items);
-
   if (
     pageParam.perPage === COLLECTION_FIRST_PAGE_SIZE &&
     shouldSkipCollectionBootstrap(collection.pagination.items)
@@ -97,10 +94,8 @@ async function fetchCollectionPageWithBootstrapSkip({
       queryClient,
     });
   }
-
   return collection;
-}
-
+};
 export const discogsCollectionInfiniteQueryOptions = (
   username: string,
   queryClient: QueryClient,
@@ -116,7 +111,11 @@ export const discogsCollectionInfiniteQueryOptions = (
     getNextPageParam: (
       lastPage: DiscogsCollection,
       allPages: DiscogsCollection[],
-    ) => getNextCollectionPageParam({ lastPage, allPages }),
+    ) =>
+      getNextCollectionPageParam({
+        lastPage,
+        allPages,
+      }),
     initialPageParam: getInitialCollectionPageParam(username),
     staleTime: COLLECTION_CACHE_STALE_MS,
     gcTime: COLLECTION_CACHE_STALE_MS,
@@ -129,13 +128,11 @@ export const discogsCollectionInfiniteQueryOptions = (
     refetchOnMount: false,
     refetchOnReconnect: false,
   });
-
 export const useDiscogsCollectionQuery = ({
   username,
   enabled = false,
 }: UseDiscogsCollectionQueryParams) => {
   const queryClient = useQueryClient();
-
   return useInfiniteQuery({
     ...discogsCollectionInfiniteQueryOptions(username, queryClient),
     enabled: enabled && !!username,

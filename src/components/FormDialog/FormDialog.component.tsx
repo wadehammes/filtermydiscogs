@@ -104,7 +104,7 @@ const FormDialogRoot = ({
               </Dialog.Title>
             )}
           </div>
-          {description ? (
+          {description != null ? (
             <Dialog.Description
               id={descriptionId}
               className={classNames(styles.description, descriptionClassName)}

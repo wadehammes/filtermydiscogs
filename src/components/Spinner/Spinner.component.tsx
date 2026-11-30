@@ -6,18 +6,23 @@ export interface SpinnerProps {
   "aria-label": string;
 }
 
+const spinnerSizeClass: Record<NonNullable<SpinnerProps["size"]>, string> = {
+  xs: styles.xs,
+  sm: styles.sm,
+  md: styles.md,
+  lg: styles.lg,
+  xl: styles.xl,
+  "2xl": styles.twoXl,
+  "3xl": styles.threeXl,
+};
+
 export const Spinner = ({
   size = "md",
   className,
   "aria-label": ariaLabel = "Loading",
   ...props
 }: SpinnerProps) => {
-  const sizeClass =
-    size === "2xl"
-      ? styles.twoXl
-      : size === "3xl"
-        ? styles.threeXl
-        : styles[size];
+  const sizeClass = spinnerSizeClass[size];
   const spinnerClasses = [styles.spinner, sizeClass, className]
     .filter(Boolean)
     .join(" ");

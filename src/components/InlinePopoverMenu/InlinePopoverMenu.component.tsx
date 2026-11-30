@@ -73,7 +73,10 @@ const InlinePopoverMenuPanel = ({
       >
         <Menu.Popup
           className={classNames(
-            scrollable ? styles.popupScroll : styles.popup,
+            classNames({
+              [styles.popupScroll]: scrollable,
+              [styles.popup]: !scrollable,
+            }),
             popupClassName,
           )}
           {...definedProps({

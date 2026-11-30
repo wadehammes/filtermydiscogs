@@ -298,7 +298,9 @@ export const useCrateProvider = (): {
       release: DiscogsRelease,
       options?: { openDrawer?: boolean },
     ) => {
-      if (isLoading) return;
+      if (isLoading) {
+        return;
+      }
 
       if (isError) {
         const errorMessage =
@@ -315,7 +317,9 @@ export const useCrateProvider = (): {
         return;
       }
 
-      if (!crateId) return;
+      if (!crateId) {
+        return;
+      }
 
       addReleaseMutation.mutate(
         {
@@ -350,7 +354,9 @@ export const useCrateProvider = (): {
 
   const removeReleaseFromCrate = useCallback(
     (crateId: string, releaseId: string | number) => {
-      if (!crateId) return;
+      if (!crateId) {
+        return;
+      }
 
       removeReleaseMutation.mutate(
         {
@@ -436,7 +442,9 @@ export const useCrateProvider = (): {
       const crateToUpdate = crates.find(
         (crate) => crate.id === effectiveActiveCrateId,
       );
-      if (!crateToUpdate?.packed_enabled) return;
+      if (!crateToUpdate?.packed_enabled) {
+        return;
+      }
 
       setPackedMutation.mutate(
         {
@@ -460,12 +468,16 @@ export const useCrateProvider = (): {
   );
 
   const clearAllPacked = useCallback(() => {
-    if (!effectiveActiveCrateId) return;
+    if (!effectiveActiveCrateId) {
+      return;
+    }
 
     const activeCrate = crates.find(
       (crate) => crate.id === effectiveActiveCrateId,
     );
-    if (!activeCrate?.packed_enabled) return;
+    if (!activeCrate?.packed_enabled) {
+      return;
+    }
 
     clearAllPackedMutation.mutate(
       { crateId: effectiveActiveCrateId },
@@ -478,7 +490,9 @@ export const useCrateProvider = (): {
   }, [clearAllPackedMutation, crates, effectiveActiveCrateId]);
 
   const clearCrate = useCallback(() => {
-    if (!effectiveActiveCrateId) return;
+    if (!effectiveActiveCrateId) {
+      return;
+    }
 
     const releaseCount = selectedReleases.length;
     if (releaseCount === 0) {

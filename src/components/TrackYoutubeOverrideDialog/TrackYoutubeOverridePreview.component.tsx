@@ -33,20 +33,23 @@ export const TrackYoutubeOverridePreview = ({
     }
   }, []);
 
-  const previewState: TrackYoutubeOverridePreviewState = !videoId
-    ? "empty"
-    : loadState === "loaded"
-      ? "ready"
-      : loadState === "error"
-        ? "unavailable"
-        : "pending";
+  let previewState: TrackYoutubeOverridePreviewState = "empty";
+  if (videoId) {
+    if (loadState === "loaded") {
+      previewState = "ready";
+    } else if (loadState === "error") {
+      previewState = "unavailable";
+    } else {
+      previewState = "pending";
+    }
+  }
 
-  const previewLabel =
-    previewState === "ready"
-      ? "YouTube video preview"
-      : previewState === "unavailable"
-        ? "Preview not available for this link"
-        : "Video preview placeholder";
+  let previewLabel = "Video preview placeholder";
+  if (previewState === "ready") {
+    previewLabel = "YouTube video preview";
+  } else if (previewState === "unavailable") {
+    previewLabel = "Preview not available for this link";
+  }
   const thumbnailUrl =
     videoId != null ? buildYoutubeThumbnailUrl(videoId) : null;
 

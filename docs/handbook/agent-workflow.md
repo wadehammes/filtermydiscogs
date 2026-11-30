@@ -44,7 +44,9 @@ Unfamiliar with the repo? Skim the [README.md](README.md) index for orientation 
 
 Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **changed file contents**, not only paths (fixes inside an already-edited file re-run lint/Jest nags). Legacy standalone stop scripts are **not** wired in `hooks.json`; see [`.cursor/hooks/README.md`](../../.cursor/hooks/README.md).
 
-**`enforce-handbook-edit`:** Denies only **new** violations introduced by the edit (`newHandbookViolations` in [`handbookEditGuard.ts`](../../src/tests/utils/handbookEditGuard.ts)) — editing near legacy violations does not block. **`nested-describe`** ignores multiline **`import { … }`** lines (`describe,`); if blocked incorrectly, fix the guard in [`handbookEditGuard.spec.ts`](../../src/tests/utils/handbookEditGuard.spec.ts) — do not strip **`afterAll`** / **`jest`** imports.
+**Biome handbook rules:** [`.cursor/hooks/lint-handbook-edit.mjs`](../../.cursor/hooks/lint-handbook-edit.mjs) runs on **`preToolUse`** / **`postToolUse`** (`before` / `after`) and reports **new** handbook-backed Biome diagnostics (GritQL **`plugin`**, barrels/imports, and built-ins in [`handbookBuiltinRules.mjs`](../../tools/biome/handbookBuiltinRules.mjs)) with handbook links. **`handbookBiomeLinks.spec.ts`** keeps those hrefs valid (`pnpm handbook:audit`).
+
+**`enforce-handbook-edit`:** Denies only **new** violations introduced by the edit (`newHandbookViolations` in [`handbookEditGuard.ts`](../../src/tests/utils/handbookEditGuard.ts)) for rules **not** covered by Biome plugins (flat hook `describe`, inline test literals, …) — editing near legacy violations does not block. **`nested-describe`** ignores multiline **`import { … }`** lines (`describe,`); if blocked incorrectly, fix the guard in [`handbookEditGuard.spec.ts`](../../src/tests/utils/handbookEditGuard.spec.ts) — do not strip **`afterAll`** / **`jest`** imports.
 
 ## Analysis tools (optional)
 

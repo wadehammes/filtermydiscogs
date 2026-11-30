@@ -25,7 +25,9 @@ export const ReleaseSimilarSidebarCountSegment = ({
           segmentedStyles.segment,
           styles.sidebarSegment,
           styles.similarCountSegment,
-          showPaginationDivider && styles.similarCountSegmentWithPageNav,
+          classNames({
+            [styles.similarCountSegmentWithPageNav]: showPaginationDivider,
+          }),
         )}
         data-testid="fmdReleaseSimilarSidebarCount"
       >

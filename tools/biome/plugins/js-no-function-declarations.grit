@@ -1,0 +1,9 @@
+language js
+
+or {
+  JsFunctionDeclaration(),
+  JsFunctionExportDefaultDeclaration()
+} as $fn where {
+  not $fn <: r"(?s)(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*.*",
+  register_diagnostic(span=$fn, message="Use an arrow function, not a function declaration: const name = () => {}. See docs/handbook/conventions.md#typescript.")
+}

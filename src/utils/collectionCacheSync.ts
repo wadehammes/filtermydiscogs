@@ -31,29 +31,26 @@ const preparePromises = new Map<
 >();
 const validatePromises = new Map<string, Promise<boolean>>();
 const backgroundRevalidationPromises = new Map<string, Promise<void>>();
-
 export interface CollectionCachePrepareResult {
   hydratedFromCache: boolean;
 }
-
-function normalizeCollectionCacheUsername(username: string): string {
+const normalizeCollectionCacheUsername = (username: string): string => {
   return username.trim().toLowerCase();
-}
-
-function loadPersistedCollectionCache(
+};
+const loadPersistedCollectionCache = (
   username: string,
-): Promise<PersistedCollectionCache | null> {
+): Promise<PersistedCollectionCache | null> => {
   const cacheKey = normalizeCollectionCacheUsername(username);
-  const existing = cacheLoadPromises.get(cacheKey);
-  if (existing) {
-    return existing;
+  if (cacheLoadPromises.has(cacheKey)) {
+    const existing = cacheLoadPromises.get(cacheKey);
+    if (existing !== undefined) {
+      return existing;
+    }
   }
-
   const promise = readPersistedCollectionCache(username);
   cacheLoadPromises.set(cacheKey, promise);
   return promise;
-}
-
+};
 export const resetCollectionCacheReady = (username: string): void => {
   const cacheKey = normalizeCollectionCacheUsername(username);
   cacheLoadPromises.delete(cacheKey);
@@ -61,7 +58,6 @@ export const resetCollectionCacheReady = (username: string): void => {
   validatePromises.delete(cacheKey);
   backgroundRevalidationPromises.delete(cacheKey);
 };
-
 export const hydrateCollectionQueryFromCache = (
   queryClient: QueryClient,
   username: string,
@@ -71,18 +67,15 @@ export const hydrateCollectionQueryFromCache = (
     pages: cached.pages,
     pageParams: cached.pageParams,
   };
-
   queryClient.setQueryData(
     DiscogsCollectionQueryKeys.byUsername(username),
     data,
   );
 };
-
-async function withCollectionCacheValidationTimeout<T>(
+const withCollectionCacheValidationTimeout = async <T>(
   promise: Promise<T>,
-): Promise<T> {
+): Promise<T> => {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
-
   try {
     return await Promise.race([
       promise,
@@ -97,8 +90,7 @@ async function withCollectionCacheValidationTimeout<T>(
       clearTimeout(timeoutId);
     }
   }
-}
-
+};
 export const validatePersistedCollectionCache = async (
   queryClient: QueryClient,
   username: string,
@@ -112,13 +104,10 @@ export const validatePersistedCollectionCache = async (
         perPage: COLLECTION_PAGE_SIZE,
       }),
     );
-
     persistCollectionItemCount(username, page.pagination.items);
-
     if (page.pagination.items === cached.totalItems) {
       const { pages, updated } =
         mergeLiveCollectionPageBasicInformationIntoPages(cached.pages, page);
-
       if (updated) {
         cached.pages = pages;
         await writePersistedCollectionCache(username, {
@@ -126,13 +115,11 @@ export const validatePersistedCollectionCache = async (
           fetchedAt: Date.now(),
         });
       }
-
       return true;
     }
   } catch {
     return false;
   }
-
   await clearPersistedCollectionCache(username);
   resetCollectionCacheReady(username);
   await queryClient.invalidateQueries({
@@ -140,11 +127,9 @@ export const validatePersistedCollectionCache = async (
   });
   return false;
 };
-
 const isPersistedCollectionCacheStaleByAge = (
   cached: PersistedCollectionCache,
 ): boolean => Date.now() - cached.fetchedAt >= COLLECTION_CACHE_STALE_MS;
-
 const scheduleBackgroundCollectionCacheRevalidation = (
   queryClient: QueryClient,
   username: string,
@@ -154,7 +139,6 @@ const scheduleBackgroundCollectionCacheRevalidation = (
   if (backgroundRevalidationPromises.has(cacheKey)) {
     return;
   }
-
   const promise = (async (): Promise<void> => {
     if (isPersistedCollectionCacheStaleByAge(cached)) {
       await queryClient.invalidateQueries({
@@ -162,16 +146,13 @@ const scheduleBackgroundCollectionCacheRevalidation = (
       });
       return;
     }
-
     await ensureCollectionCacheValidated(queryClient, username);
   })().finally(() => {
     backgroundRevalidationPromises.delete(cacheKey);
   });
-
   backgroundRevalidationPromises.set(cacheKey, promise);
   void promise;
 };
-
 export const prepareCollectionQueryFromCache = async (
   queryClient: QueryClient,
   username: string,
@@ -179,37 +160,39 @@ export const prepareCollectionQueryFromCache = async (
   const cacheKey = normalizeCollectionCacheUsername(username);
   const queryKey = DiscogsCollectionQueryKeys.byUsername(username);
   const existingQueryData = queryClient.getQueryData(queryKey);
-
   if (existingQueryData) {
-    return { hydratedFromCache: true };
+    return {
+      hydratedFromCache: true,
+    };
   }
-
-  const inFlight = preparePromises.get(cacheKey);
-  if (inFlight) {
-    return inFlight;
+  if (preparePromises.has(cacheKey)) {
+    const inFlight = preparePromises.get(cacheKey);
+    if (inFlight !== undefined) {
+      return inFlight;
+    }
   }
-
   const promise = (async (): Promise<CollectionCachePrepareResult> => {
     const cached = await loadPersistedCollectionCache(username);
     if (!cached) {
-      return { hydratedFromCache: false };
+      return {
+        hydratedFromCache: false,
+      };
     }
-
     hydrateCollectionQueryFromCache(queryClient, username, cached);
     scheduleBackgroundCollectionCacheRevalidation(
       queryClient,
       username,
       cached,
     );
-    return { hydratedFromCache: true };
+    return {
+      hydratedFromCache: true,
+    };
   })().finally(() => {
     preparePromises.delete(cacheKey);
   });
-
   preparePromises.set(cacheKey, promise);
   return promise;
 };
-
 export const ensureCollectionCacheHydrated = async (
   queryClient: QueryClient,
   username: string,
@@ -218,36 +201,32 @@ export const ensureCollectionCacheHydrated = async (
   if (!cached) {
     return false;
   }
-
   hydrateCollectionQueryFromCache(queryClient, username, cached);
   return true;
 };
-
 export const ensureCollectionCacheValidated = async (
   queryClient: QueryClient,
   username: string,
 ): Promise<boolean> => {
   const cacheKey = normalizeCollectionCacheUsername(username);
-  const existing = validatePromises.get(cacheKey);
-  if (existing) {
-    return existing;
+  if (validatePromises.has(cacheKey)) {
+    const existing = validatePromises.get(cacheKey);
+    if (existing !== undefined) {
+      return existing;
+    }
   }
-
   const promise = (async () => {
     const cached = await loadPersistedCollectionCache(username);
     if (!cached) {
       return false;
     }
-
     return validatePersistedCollectionCache(queryClient, username, cached);
   })().finally(() => {
     validatePromises.delete(cacheKey);
   });
-
   validatePromises.set(cacheKey, promise);
   return promise;
 };
-
 export const persistCollectionQueryToCache = async (
   username: string,
   pages: DiscogsCollection[],
@@ -256,13 +235,11 @@ export const persistCollectionQueryToCache = async (
   if (pages.length === 0 || pageParams.length === 0) {
     return;
   }
-
   const lastPage = pages.at(-1);
   const totalItems = lastPage?.pagination?.items;
   if (typeof totalItems !== "number" || !Number.isFinite(totalItems)) {
     return;
   }
-
   await writePersistedCollectionCache(username, {
     pages,
     pageParams,
@@ -270,7 +247,6 @@ export const persistCollectionQueryToCache = async (
     fetchedAt: Date.now(),
   });
 };
-
 export const patchCollectionPagesReleaseRating = (
   pages: DiscogsCollection[],
   releaseId: number,
@@ -279,11 +255,15 @@ export const patchCollectionPagesReleaseRating = (
   return pages.map((page) => ({
     ...page,
     releases: page.releases.map((release) =>
-      parseReleaseId(release) === releaseId ? { ...release, rating } : release,
+      parseReleaseId(release) === releaseId
+        ? {
+            ...release,
+            rating,
+          }
+        : release,
     ),
   }));
 };
-
 export const patchCollectionQueryReleaseRating = (
   data: InfiniteData<DiscogsCollection, CollectionPageParam> | undefined,
   releaseId: number,
@@ -292,13 +272,11 @@ export const patchCollectionQueryReleaseRating = (
   if (!data) {
     return data;
   }
-
   return {
     ...data,
     pages: patchCollectionPagesReleaseRating(data.pages, releaseId, rating),
   };
 };
-
 export const patchPersistedCollectionReleaseRating = async (
   username: string,
   releaseId: number,
@@ -308,14 +286,12 @@ export const patchPersistedCollectionReleaseRating = async (
   if (!cached) {
     return;
   }
-
   await writePersistedCollectionCache(username, {
     ...cached,
     pages: patchCollectionPagesReleaseRating(cached.pages, releaseId, rating),
     fetchedAt: Date.now(),
   });
 };
-
 export const patchCollectionQueryReleaseNotes = (
   data: InfiniteData<DiscogsCollection, CollectionPageParam> | undefined,
   instanceId: string,
@@ -324,7 +300,6 @@ export const patchCollectionQueryReleaseNotes = (
   if (!data) {
     return data;
   }
-
   return {
     ...data,
     pages: patchCollectionPagesReleaseByInstanceId(data.pages, instanceId, {
@@ -332,7 +307,6 @@ export const patchCollectionQueryReleaseNotes = (
     }),
   };
 };
-
 export const patchPersistedCollectionReleaseNotes = async (
   username: string,
   instanceId: string,
@@ -342,7 +316,6 @@ export const patchPersistedCollectionReleaseNotes = async (
   if (!cached) {
     return;
   }
-
   await writePersistedCollectionCache(username, {
     ...cached,
     pages: patchCollectionPagesReleaseByInstanceId(cached.pages, instanceId, {

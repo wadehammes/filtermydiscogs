@@ -23,9 +23,10 @@ export const BottomDrawerCloseButton = ({
       placement === "header"
         ? tableRowActionStyles.actionButton
         : tableRowActionStyles.actionbuttontoggle,
-      placement === "header"
-        ? styles.headerCloseButton
-        : styles.floatingShellClose,
+      classNames({
+        [styles.headerCloseButton]: placement === "header",
+        [styles.floatingShellClose]: placement !== "header",
+      }),
     )}
     onClick={onClose}
     aria-label={ariaLabel}

@@ -61,6 +61,13 @@ export const MosaicExportMenuDrilldownPanel = ({
     imageFormats.find((format) => format.value === selectedFormat)?.label ??
     "Format";
 
+  let activationDirection: "left" | "right" | undefined;
+  if (page === "aspect") {
+    activationDirection = "right";
+  } else if (page === "format") {
+    activationDirection = "left";
+  }
+
   return (
     <>
       <InlinePopoverMenu.Heading className={styles.submenuHeading}>
@@ -70,9 +77,7 @@ export const MosaicExportMenuDrilldownPanel = ({
       </InlinePopoverMenu.Heading>
       <div
         className={styles.viewport}
-        data-activation-direction={
-          page === "aspect" ? "right" : page === "format" ? "left" : undefined
-        }
+        data-activation-direction={activationDirection}
       >
         <div className={styles.track} data-page={page}>
           <div className={styles.page}>

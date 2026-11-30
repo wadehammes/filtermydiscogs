@@ -13,13 +13,16 @@ export type IpRateLimitConfig = {
 };
 
 const DEFAULT_IP_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
-  maxRequests: parseInt(process.env.IP_RATE_LIMIT_MAX || "120", 10),
-  windowMs: parseInt(process.env.IP_RATE_LIMIT_WINDOW || "60000", 10),
+  maxRequests: Number.parseInt(process.env.IP_RATE_LIMIT_MAX || "120", 10),
+  windowMs: Number.parseInt(process.env.IP_RATE_LIMIT_WINDOW || "60000", 10),
 };
 
 export const IMAGE_PROXY_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
-  maxRequests: parseInt(process.env.IMAGE_PROXY_RATE_LIMIT_MAX || "2500", 10),
-  windowMs: parseInt(
+  maxRequests: Number.parseInt(
+    process.env.IMAGE_PROXY_RATE_LIMIT_MAX || "2500",
+    10,
+  ),
+  windowMs: Number.parseInt(
     process.env.IMAGE_PROXY_RATE_LIMIT_WINDOW ||
       process.env.IP_RATE_LIMIT_WINDOW ||
       "60000",
@@ -28,11 +31,11 @@ export const IMAGE_PROXY_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
 };
 
 export const EMAIL_VERIFICATION_CONFIRM_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
-  maxRequests: parseInt(
+  maxRequests: Number.parseInt(
     process.env.EMAIL_VERIFICATION_CONFIRM_RATE_LIMIT_MAX || "30",
     10,
   ),
-  windowMs: parseInt(
+  windowMs: Number.parseInt(
     process.env.EMAIL_VERIFICATION_CONFIRM_RATE_LIMIT_WINDOW ||
       process.env.IP_RATE_LIMIT_WINDOW ||
       "60000",
@@ -41,8 +44,11 @@ export const EMAIL_VERIFICATION_CONFIRM_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
 };
 
 export const AUTH_ROUTE_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
-  maxRequests: parseInt(process.env.AUTH_ROUTE_RATE_LIMIT_MAX || "60", 10),
-  windowMs: parseInt(
+  maxRequests: Number.parseInt(
+    process.env.AUTH_ROUTE_RATE_LIMIT_MAX || "60",
+    10,
+  ),
+  windowMs: Number.parseInt(
     process.env.AUTH_ROUTE_RATE_LIMIT_WINDOW ||
       process.env.IP_RATE_LIMIT_WINDOW ||
       "60000",
@@ -51,8 +57,11 @@ export const AUTH_ROUTE_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
 };
 
 export const PUBLIC_CRATE_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
-  maxRequests: parseInt(process.env.PUBLIC_CRATE_RATE_LIMIT_MAX || "120", 10),
-  windowMs: parseInt(
+  maxRequests: Number.parseInt(
+    process.env.PUBLIC_CRATE_RATE_LIMIT_MAX || "120",
+    10,
+  ),
+  windowMs: Number.parseInt(
     process.env.PUBLIC_CRATE_RATE_LIMIT_WINDOW ||
       process.env.IP_RATE_LIMIT_WINDOW ||
       "60000",
@@ -61,11 +70,11 @@ export const PUBLIC_CRATE_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
 };
 
 export const DISCOGS_RELEASE_PROXY_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
-  maxRequests: parseInt(
+  maxRequests: Number.parseInt(
     process.env.DISCOGS_RELEASE_PROXY_RATE_LIMIT_MAX || "120",
     10,
   ),
-  windowMs: parseInt(
+  windowMs: Number.parseInt(
     process.env.DISCOGS_RELEASE_PROXY_RATE_LIMIT_WINDOW ||
       process.env.IP_RATE_LIMIT_WINDOW ||
       "60000",
@@ -74,11 +83,11 @@ export const DISCOGS_RELEASE_PROXY_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
 };
 
 export const PUBLIC_PLAYLIST_ENGAGEMENT_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
-  maxRequests: parseInt(
+  maxRequests: Number.parseInt(
     process.env.PUBLIC_PLAYLIST_ENGAGEMENT_RATE_LIMIT_MAX || "60",
     10,
   ),
-  windowMs: parseInt(
+  windowMs: Number.parseInt(
     process.env.PUBLIC_PLAYLIST_ENGAGEMENT_RATE_LIMIT_WINDOW ||
       process.env.IP_RATE_LIMIT_WINDOW ||
       "60000",

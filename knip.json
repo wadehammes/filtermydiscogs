@@ -1,6 +1,10 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "ignoreFiles": ["public/theme-init.js"],
+  "ignoreFiles": [
+    "public/theme-init.js",
+    ".cursor/hooks/lint-handbook-edit.mjs",
+    "tools/biome/handbookBuiltinRules.mjs"
+  ],
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
     "src/types/**": ["exports", "types"],

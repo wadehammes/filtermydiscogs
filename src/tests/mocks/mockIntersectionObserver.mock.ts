@@ -33,7 +33,7 @@ export function setupIntersectionObserverMock({
     readonly root: Element | null = root;
     readonly rootMargin: string = rootMargin;
     readonly scrollMargin: string = "";
-    readonly thresholds: ReadonlyArray<number> =
+    readonly thresholds: readonly number[] =
       thresholds.length > 0 ? thresholds : [0];
 
     constructor(

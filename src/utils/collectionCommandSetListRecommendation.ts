@@ -56,13 +56,13 @@ const resolveCollectionCommandSetListPickMin = (pickMin?: number): number => {
 };
 
 export const sanitizeCollectionCommandSetListRecommendation = ({
-  raw,
+  modelGeneration,
   candidates,
   constraints,
   pickMin,
   pickMax = COLLECTION_COMMAND_SET_LIST_PICK_MAX,
 }: {
-  raw: RawSetListGeneration;
+  modelGeneration: RawSetListGeneration;
   candidates: readonly CollectionCommandSetListCandidate[];
   constraints?: CollectionCommandSetListStyleConstraints;
   pickMin?: number;
@@ -76,7 +76,7 @@ export const sanitizeCollectionCommandSetListRecommendation = ({
   const candidatesById = buildCandidateById(candidates);
   const seenIds = new Set<number>();
 
-  const filtered = [...raw.picks]
+  const filtered = [...modelGeneration.picks]
     .sort((left, right) => left.position - right.position)
     .filter((pick) => {
       if (seenIds.has(pick.releaseId)) {
@@ -116,10 +116,10 @@ export const sanitizeCollectionCommandSetListRecommendation = ({
   }
 
   const normalized = collectionCommandSetListRecommendationSchema.safeParse({
-    setTitle: raw.setTitle.trim(),
-    arcSummary: raw.arcSummary.trim(),
-    suggestedCrateName: raw.suggestedCrateName.trim(),
-    confidenceNotes: raw.confidenceNotes.trim() || undefined,
+    setTitle: modelGeneration.setTitle.trim(),
+    arcSummary: modelGeneration.arcSummary.trim(),
+    suggestedCrateName: modelGeneration.suggestedCrateName.trim(),
+    confidenceNotes: modelGeneration.confidenceNotes.trim() || undefined,
     picks: ordered,
   });
 
@@ -153,7 +153,7 @@ export const parseCollectionCommandSetListFromLlm = ({
   }
 
   return sanitizeCollectionCommandSetListRecommendation({
-    raw: generated.data,
+    modelGeneration: generated.data,
     candidates,
     pickMin: enforcedPickMin,
     pickMax: enforcedPickMax,

@@ -53,14 +53,20 @@ export const BottomDrawerPanel = ({
       {hasHeader ? (
         <div
           className={classNames(
-            chrome ? styles.headerChrome : styles.header,
+            classNames({
+              [styles.headerChrome]: chrome,
+              [styles.header]: !chrome,
+            }),
             headerClassName,
           )}
         >
           <div className={styles.headerContent}>
             {title ? (
               <h2
-                className={chrome ? styles.titleChrome : styles.title}
+                className={classNames({
+                  [styles.titleChrome]: chrome,
+                  [styles.title]: !chrome,
+                })}
                 {...definedProps({ id: titleId })}
               >
                 {title}

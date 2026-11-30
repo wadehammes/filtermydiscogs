@@ -111,17 +111,17 @@ const invalidateCrateQueries = (
   crateId?: string,
 ) => {
   if (userId) {
-    queryClient.invalidateQueries({
+    void queryClient.invalidateQueries({
       queryKey: CratesQueryKeys.byUserId(userId),
     });
-    queryClient.invalidateQueries({
+    void queryClient.invalidateQueries({
       queryKey: crateQueryFilterKey(userId, crateId),
     });
   } else {
-    queryClient.invalidateQueries({
+    void queryClient.invalidateQueries({
       queryKey: CratesQueryKeys.all(),
     });
-    queryClient.invalidateQueries({
+    void queryClient.invalidateQueries({
       queryKey: CrateQueryKeys.all(),
     });
   }
@@ -179,7 +179,9 @@ const applyClearPackedToCrateCache = (
   queryClient.setQueryData(
     crateQueryOptions(userId, crateId).queryKey,
     (old) => {
-      if (!old) return old;
+      if (!old) {
+        return old;
+      }
 
       return {
         ...old,
@@ -202,7 +204,9 @@ const applyFoundAtToCrateRelease = (
   queryClient.setQueryData(
     crateQueryOptions(userId, crateId).queryKey,
     (old) => {
-      if (!old) return old;
+      if (!old) {
+        return old;
+      }
 
       return {
         ...old,
@@ -255,7 +259,9 @@ const mergeCrateDetailCache = (
   queryClient.setQueryData(
     crateQueryOptions(userId, crateId).queryKey,
     (old) => {
-      if (!old) return old;
+      if (!old) {
+        return old;
+      }
 
       return {
         ...old,
@@ -351,7 +357,9 @@ export const useUpdateCrateMutation = (userId: string | null) => {
     },
     onSuccess: (data, variables) => {
       queryClient.setQueryData(cratesQueryOptions(userId).queryKey, (old) => {
-        if (!old) return old;
+        if (!old) {
+          return old;
+        }
 
         return {
           crates: applyCratesListUpdate({
@@ -377,7 +385,9 @@ export const useDeleteCrateMutation = (userId: string | null) => {
     },
     onMutate: async (crateId) => {
       queryClient.setQueryData(cratesQueryOptions(userId).queryKey, (old) => {
-        if (!old) return old;
+        if (!old) {
+          return old;
+        }
         return {
           crates: old.crates.filter((crate) => crate.id !== crateId),
         };
@@ -521,7 +531,9 @@ const applyAddReleaseToCrateCache = ({
   }
 
   queryClient.setQueryData(cratesQueryOptions(userId).queryKey, (old) => {
-    if (!old) return old;
+    if (!old) {
+      return old;
+    }
     return {
       crates: old.crates.map((crate) => {
         if (crate.id === crateId) {
@@ -588,7 +600,9 @@ const applyRemoveReleaseFromCrateCache = ({
   }
 
   queryClient.setQueryData(cratesQueryOptions(userId).queryKey, (old) => {
-    if (!old) return old;
+    if (!old) {
+      return old;
+    }
     return {
       crates: old.crates.map((crate) => {
         if (crate.id === crateId) {
@@ -608,7 +622,9 @@ const applyRemoveReleaseFromCrateCache = ({
   }
 
   queryClient.setQueryData(crateDetailKey, (old) => {
-    if (!old) return old;
+    if (!old) {
+      return old;
+    }
     return {
       ...old,
       releases: old.releases.filter(
@@ -856,7 +872,9 @@ export const useUpdateCrateLayoutMutation = (userId: string | null) => {
       queryClient.setQueryData(
         crateQueryOptions(userId, crateId).queryKey,
         (old) => {
-          if (!old) return old;
+          if (!old) {
+            return old;
+          }
 
           const { releases, markers } = splitCrateLayoutItemsForCache(
             optimisticLayoutItems,
@@ -881,7 +899,9 @@ export const useUpdateCrateLayoutMutation = (userId: string | null) => {
       queryClient.setQueryData(
         crateQueryOptions(userId, crateId).queryKey,
         (old) => {
-          if (!old) return old;
+          if (!old) {
+            return old;
+          }
 
           return {
             ...old,

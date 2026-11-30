@@ -64,44 +64,47 @@ export const PublicPlaylistSummaryHero = ({
 
   const singleCoverUrl = coverThumbUrls[0]?.trim() ?? "";
 
+  let coverFrameContent: ReactNode;
+  if (coverLayout === "single") {
+    coverFrameContent = singleCoverUrl ? (
+      <div
+        className={styles.singleCoverWrap}
+        role="img"
+        aria-label={coverLabel}
+        data-testid="fmdPublicShareHeroSingleCover"
+      >
+        <Image
+          src={singleCoverUrl}
+          alt=""
+          fill
+          className={styles.singleCoverImage}
+          sizes={PUBLIC_SHARE_HERO_SINGLE_COVER_IMAGE_SIZES}
+          quality={PUBLIC_SHARE_HERO_COVER_IMAGE_QUALITY}
+          priority
+        />
+      </div>
+    ) : (
+      <div className={styles.coverPlaceholder} aria-hidden />
+    );
+  } else if (coverThumbUrls.length > 0) {
+    coverFrameContent = (
+      <CoverArtMosaic
+        thumbUrls={coverThumbUrls}
+        layout="bannerStrip"
+        aria-label={coverLabel}
+      />
+    );
+  } else {
+    coverFrameContent = <div className={styles.coverPlaceholder} aria-hidden />;
+  }
+
   return (
     <header
       className={classNames(styles.aside, className)}
       data-testid="fmdPublicPlaylistSummaryHero"
     >
       <div className={styles.heroPrimary}>
-        <div className={styles.coverFrame}>
-          {coverLayout === "single" ? (
-            singleCoverUrl ? (
-              <div
-                className={styles.singleCoverWrap}
-                role="img"
-                aria-label={coverLabel}
-                data-testid="fmdPublicShareHeroSingleCover"
-              >
-                <Image
-                  src={singleCoverUrl}
-                  alt=""
-                  fill
-                  className={styles.singleCoverImage}
-                  sizes={PUBLIC_SHARE_HERO_SINGLE_COVER_IMAGE_SIZES}
-                  quality={PUBLIC_SHARE_HERO_COVER_IMAGE_QUALITY}
-                  priority
-                />
-              </div>
-            ) : (
-              <div className={styles.coverPlaceholder} aria-hidden />
-            )
-          ) : coverThumbUrls.length > 0 ? (
-            <CoverArtMosaic
-              thumbUrls={coverThumbUrls}
-              layout="bannerStrip"
-              aria-label={coverLabel}
-            />
-          ) : (
-            <div className={styles.coverPlaceholder} aria-hidden />
-          )}
-        </div>
+        <div className={styles.coverFrame}>{coverFrameContent}</div>
         <div className={styles.copyDetails}>
           <h1 className={styles.title}>{title}</h1>
           <div

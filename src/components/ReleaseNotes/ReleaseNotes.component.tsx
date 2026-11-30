@@ -1,6 +1,7 @@
 "use client";
 
 import classNames from "classnames";
+import type { ReactNode } from "react";
 import textActionStyles from "src/styles/modules/text-action.module.css";
 import type { DiscogsRelease } from "src/types";
 import { releaseHasStoredConditionNotes } from "src/utils/releaseNotes";
@@ -30,6 +31,28 @@ const ReleaseNotesCardDisplay = ({
 
   const hasNotes = cardDisplayedNotes.length > 0;
 
+  let cardNotesBody: ReactNode = null;
+  if (hasNotes) {
+    cardNotesBody = cardDisplayedNotes.map((note) => (
+      <p
+        className={styles.noteContent}
+        key={`${release.instance_id}-${note.fieldId}`}
+      >
+        {note.value}
+      </p>
+    ));
+  } else if (canEdit) {
+    cardNotesBody = (
+      <button
+        type="button"
+        className={classNames(textActionStyles.xsmuted, styles.addNotesLink)}
+        onClick={openDialog}
+      >
+        Add notes
+      </button>
+    );
+  }
+
   return (
     <div
       className={classNames(styles.notes, styles.notesCard, className)}
@@ -44,27 +67,7 @@ const ReleaseNotesCardDisplay = ({
         aria-labelledby="release-notes-heading"
         className={styles.noteScroll}
       >
-        {hasNotes ? (
-          cardDisplayedNotes.map((note) => (
-            <p
-              className={styles.noteContent}
-              key={`${release.instance_id}-${note.fieldId}`}
-            >
-              {note.value}
-            </p>
-          ))
-        ) : canEdit ? (
-          <button
-            type="button"
-            className={classNames(
-              textActionStyles.xsmuted,
-              styles.addNotesLink,
-            )}
-            onClick={openDialog}
-          >
-            Add notes
-          </button>
-        ) : null}
+        {cardNotesBody}
       </section>
     </div>
   );
@@ -136,35 +139,35 @@ const ReleaseNotesTable = ({ release }: { release: DiscogsRelease }) => {
     openDialog,
   } = useReleaseNotesEditor(release);
 
+  let tableNotesBody: ReactNode = <span className={styles.emptyNotes}>—</span>;
+  if (cardDisplayedNotes.length > 0) {
+    tableNotesBody = cardDisplayedNotes.map((note) => (
+      <div
+        className={styles.noteRow}
+        key={`${release.instance_id}-${note.fieldId}`}
+      >
+        <p className={styles.noteContent}>{note.value}</p>
+      </div>
+    ));
+  } else if (canEdit) {
+    tableNotesBody = (
+      <button
+        type="button"
+        className={classNames(textActionStyles.xsmuted, styles.addNotesLink)}
+        onClick={openDialog}
+      >
+        Add notes
+      </button>
+    );
+  }
+
   return (
     <>
       <div
         className={classNames(styles.notes, styles.notesTable)}
         data-testid="fmdReleaseNotes"
       >
-        {cardDisplayedNotes.length > 0 ? (
-          cardDisplayedNotes.map((note) => (
-            <div
-              className={styles.noteRow}
-              key={`${release.instance_id}-${note.fieldId}`}
-            >
-              <p className={styles.noteContent}>{note.value}</p>
-            </div>
-          ))
-        ) : canEdit ? (
-          <button
-            type="button"
-            className={classNames(
-              textActionStyles.xsmuted,
-              styles.addNotesLink,
-            )}
-            onClick={openDialog}
-          >
-            Add notes
-          </button>
-        ) : (
-          <span className={styles.emptyNotes}>—</span>
-        )}
+        {tableNotesBody}
 
         {canEdit && cardDisplayedNotes.length > 0 ? (
           <button

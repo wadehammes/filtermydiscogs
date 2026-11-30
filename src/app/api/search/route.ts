@@ -40,7 +40,10 @@ export async function GET(request: NextRequest) {
     }
 
     // Validate and sanitize page parameter
-    const page = Math.max(1, Math.min(1000, parseInt(pageParam || "1", 10)));
+    const page = Math.max(
+      1,
+      Math.min(1000, Number.parseInt(pageParam || "1", 10)),
+    );
     if (Number.isNaN(page) || page < 1) {
       return NextResponse.json(
         { error: "Invalid page parameter" },
@@ -51,7 +54,7 @@ export async function GET(request: NextRequest) {
     // Validate and sanitize perPage parameter (Discogs allows 1-100 for search)
     const perPage = Math.max(
       1,
-      Math.min(100, parseInt(perPageParam || "100", 10)),
+      Math.min(100, Number.parseInt(perPageParam || "100", 10)),
     );
     if (Number.isNaN(perPage) || perPage < 1) {
       return NextResponse.json(

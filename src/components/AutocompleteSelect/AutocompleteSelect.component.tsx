@@ -188,7 +188,7 @@ const AutocompleteSelectComponent = ({
       render={<div />}
       className={classNames(
         styles.triggerShell,
-        showClearButton && styles.triggerWithClear,
+        classNames({ [styles.triggerWithClear]: showClearButton }),
       )}
       data-filter-control-trigger
       disabled={disabled}
@@ -280,7 +280,7 @@ const AutocompleteSelectComponent = ({
       ref={assignAnchorRef}
       className={classNames(
         styles.trigger,
-        showClearButton && styles.triggerWithClear,
+        classNames({ [styles.triggerWithClear]: showClearButton }),
       )}
       data-filter-control-trigger
       disabled={disabled}
@@ -362,7 +362,10 @@ const AutocompleteSelectComponent = ({
                     value={option.value}
                     className={classNames(
                       styles.option,
-                      onOptionExclude && !disabled && styles.optionWithExclude,
+                      classNames({
+                        [styles.optionWithExclude]:
+                          onOptionExclude && !disabled,
+                      }),
                     )}
                   >
                     <span className={styles.optionContent}>

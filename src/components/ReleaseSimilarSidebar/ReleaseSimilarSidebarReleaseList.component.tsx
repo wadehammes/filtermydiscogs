@@ -39,9 +39,10 @@ export const ReleaseSimilarSidebarReleaseList = ({
       ref={listRef}
       className={classNames(
         styles.releasesList,
-        variant === "inline"
-          ? styles.releasesListInline
-          : styles.releasesListAside,
+        classNames({
+          [styles.releasesListInline]: variant === "inline",
+          [styles.releasesListAside]: variant !== "inline",
+        }),
       )}
     >
       {similarReleases.map((similarRelease) => (

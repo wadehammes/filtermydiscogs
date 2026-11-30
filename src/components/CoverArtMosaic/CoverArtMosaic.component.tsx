@@ -48,7 +48,7 @@ export const CoverArtMosaic = ({
       className={classNames(
         styles.root,
         styles.rootFill,
-        layout === "bannerStrip" && styles.rootBannerStrip,
+        classNames({ [styles.rootBannerStrip]: layout === "bannerStrip" }),
         className,
       )}
       role="img"

@@ -122,6 +122,7 @@ const SortableQueueItem = memo(function SortableQueueItem({
             className={styles.queueCover}
             sizes="48px"
           />
+
           <span className={styles.queueText}>
             <span className={styles.queueTrackTitle}>{item.trackTitle}</span>
             <span className={styles.queueReleaseMeta}>
@@ -223,8 +224,8 @@ export const PlaybackQueueDrawer = ({
       shellClassName={classNames(
         styles.queueDrawerShell,
         styles.queueLayer,
-        elevateOverVideo && styles.queueDrawerOverVideo,
-        elevateOverVideo && styles.queueElevated,
+        classNames({ [styles.queueDrawerOverVideo]: elevateOverVideo }),
+        classNames({ [styles.queueElevated]: elevateOverVideo }),
       )}
       aboveMiniPlayer={stackQueueAboveExpandedVideo}
       behindMiniPlayer={!stackQueueAboveExpandedVideo}

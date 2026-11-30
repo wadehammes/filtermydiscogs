@@ -1,0 +1,7 @@
+language js
+
+`userEvent.$method($...)` as $call where {
+  not $method <: `setup`,
+  $filename <: r".*\.(?:spec|test)\.tsx?",
+  register_diagnostic(span=$call, message="Create `const user = userEvent.setup()` in the test and call `user.click(...)`, not `userEvent.click(...)`. See docs/handbook/conventions.md#testing.", severity="error")
+}

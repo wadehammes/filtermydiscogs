@@ -29,15 +29,14 @@ const fetchDiscogsReleaseRecordInner = async ({
       return skipDiscogsThrottle
         ? await discogsOAuthService.makeAuthenticatedRequest(
             releaseUrl,
-            "GET",
             accessToken,
             accessTokenSecret,
+            "GET",
             {},
             { skipThrottle: true },
           )
         : await discogsOAuthService.makeAuthenticatedRequest(
             releaseUrl,
-            "GET",
             accessToken,
             accessTokenSecret,
           );

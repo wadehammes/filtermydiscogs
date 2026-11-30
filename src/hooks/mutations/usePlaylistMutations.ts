@@ -30,13 +30,13 @@ const invalidatePlaylists = (
   playlistId?: string,
 ) => {
   if (userId) {
-    queryClient.invalidateQueries({
+    void queryClient.invalidateQueries({
       queryKey: PlaylistsQueryKeys.byUserId(userId),
     });
   }
 
   if (userId && playlistId) {
-    queryClient.invalidateQueries({
+    void queryClient.invalidateQueries({
       queryKey: PlaylistQueryKeys.byUserAndId(userId, playlistId),
     });
   }
@@ -208,7 +208,7 @@ export const useReorderPlaylistTracksMutation = (playlistId: string) => {
     },
     onSuccess: () => {
       if (userId) {
-        queryClient.invalidateQueries({
+        void queryClient.invalidateQueries({
           queryKey: PlaylistsQueryKeys.byUserId(userId),
         });
       }

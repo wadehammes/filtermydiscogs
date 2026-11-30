@@ -143,7 +143,9 @@ export const useFilterHandlers = () => {
   const handleYearChange = useCallback(
     (value: string | string[]) => {
       const selectedOptions = Array.isArray(value) ? value : [value];
-      const selectedYears = selectedOptions.map((year) => parseInt(year, 10));
+      const selectedYears = selectedOptions.map((year) =>
+        Number.parseInt(year, 10),
+      );
 
       filtersDispatch({
         type: FiltersActionTypes.SetYears,

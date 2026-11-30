@@ -1,16 +1,14 @@
 import { COLLECTION_ITEM_COUNTS_STORAGE_KEY } from "src/constants/storageKeys";
 
-function readCollectionItemCounts(): Record<string, number> {
+const readCollectionItemCounts = (): Record<string, number> => {
   if (typeof window === "undefined") {
     return {};
   }
-
   try {
     const countsJson = localStorage.getItem(COLLECTION_ITEM_COUNTS_STORAGE_KEY);
     if (!countsJson) {
       return {};
     }
-
     const countsByUsername = JSON.parse(countsJson) as Record<string, unknown>;
     return Object.fromEntries(
       Object.entries(countsByUsername).flatMap(([username, items]) =>
@@ -22,15 +20,13 @@ function readCollectionItemCounts(): Record<string, number> {
   } catch {
     return {};
   }
-}
-
+};
 export const readStoredCollectionItemCount = (
   username: string,
 ): number | null => {
   const items = readCollectionItemCounts()[username.toLowerCase()];
   return items ?? null;
 };
-
 export const persistCollectionItemCount = (
   username: string,
   items: number,
@@ -38,7 +34,6 @@ export const persistCollectionItemCount = (
   if (typeof window === "undefined" || !Number.isFinite(items)) {
     return;
   }
-
   try {
     const counts = readCollectionItemCounts();
     counts[username.toLowerCase()] = items;
@@ -50,11 +45,9 @@ export const persistCollectionItemCount = (
     return;
   }
 };
-
 export const clearStoredCollectionItemCounts = (): void => {
   if (typeof window === "undefined") {
     return;
   }
-
   localStorage.removeItem(COLLECTION_ITEM_COUNTS_STORAGE_KEY);
 };

@@ -26,8 +26,8 @@ const formatDistributionLabel = (labelText: string): string => {
 const parseMonthKey = (key: string): { year: number; month: number } => {
   const [yearPart, monthPart] = key.split("-");
   return {
-    year: parseInt(yearPart ?? "0", 10),
-    month: parseInt(monthPart ?? "0", 10),
+    year: Number.parseInt(yearPart ?? "0", 10),
+    month: Number.parseInt(monthPart ?? "0", 10),
   };
 };
 

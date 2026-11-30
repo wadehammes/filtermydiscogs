@@ -17,7 +17,14 @@ export const tickerStartValue = (total: number): number => {
     return total;
   }
 
-  const step = total >= 1000 ? 100 : total >= 100 ? 10 : total >= 20 ? 5 : 1;
+  let step = 1;
+  if (total >= 1000) {
+    step = 100;
+  } else if (total >= 100) {
+    step = 10;
+  } else if (total >= 20) {
+    step = 5;
+  }
 
   const roundedStart = Math.floor((total * 0.78) / step) * step;
 

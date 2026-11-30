@@ -1,0 +1,6 @@
+language css
+
+CssMediaAtRule() as $media where {
+  not $media <: within CssQualifiedRule(),
+  register_diagnostic(span=$media, message="Nest @media inside the rule it changes, mobile first. See docs/handbook/conventions.md#mobile-first-breakpoints.")
+}

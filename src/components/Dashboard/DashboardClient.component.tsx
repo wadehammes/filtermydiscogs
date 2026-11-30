@@ -40,7 +40,7 @@ import { StyleEvolution } from "./StyleEvolution.component";
 import { TopTracks } from "./TopTracks.component";
 import { WeeklyRecap } from "./WeeklyRecap.component";
 
-function DashboardClientContent() {
+const DashboardClientContent = () => {
   const { state: authState } = useAuth();
   const {
     state: { fetchingCollection },
@@ -66,47 +66,40 @@ function DashboardClientContent() {
       collectionUsername: authState.username,
       fallbackReleases: allReleases,
     });
-
   useRegisterPlaybackReleaseClick(handleReleaseClick);
-
   const analytics = useCollectionAnalytics();
   const {
     data: collectionValue,
     isLoading: valueLoading,
     error: valueError,
-  } = useCollectionValueQuery({ username: authState.username });
-
+  } = useCollectionValueQuery({
+    username: authState.username,
+  });
   const story = useMemo(() => {
     if (!analytics) {
       return null;
     }
-
     return buildDashboardStory({
       analytics,
       releases: allReleases,
       username: authState.username,
     });
   }, [analytics, allReleases, authState.username]);
-
   useEffect(() => {
     if (!valueError) {
       return;
     }
-
     const httpStatus = getErrorHttpStatus(valueError);
     if (httpStatus !== undefined && shouldReportHttpFailure(httpStatus)) {
       return;
     }
-
     if (isLocalDevHost()) {
       console.error("Collection value error:", valueError);
     }
-
     reportClientFailure("dashboard", valueError, {
       segment: "collection_value",
     });
   }, [valueError]);
-
   const dashboardContentReady =
     !showLoading && analytics !== null && story !== null;
   const mountBelowFold = usePaintDeferredMount(dashboardContentReady, {
@@ -114,11 +107,9 @@ function DashboardClientContent() {
     retainMountedWhenNotReady: true,
   });
   const openCollectionDrilldown = useDashboardCollectionDrilldown();
-
   if (shouldRedirectHome) {
     return null;
   }
-
   return (
     <Page>
       <CollectionPlaybackPageShell
@@ -288,8 +279,8 @@ function DashboardClientContent() {
       </CollectionPlaybackPageShell>
     </Page>
   );
-}
-
-export default function DashboardClient() {
+};
+const DashboardClient = () => {
   return <DashboardClientContent />;
-}
+};
+export default DashboardClient;

@@ -2,10 +2,9 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { useCloseMenuWhenFiltersBarHidden } from "src/components/FilterViewsMenu/useCloseMenuWhenFiltersBarHidden.hook";
 import { act, renderHook } from "test-utils";
 
-function setupResponsiveMatchMedia(initialDesktop: boolean) {
+const setupResponsiveMatchMedia = (initialDesktop: boolean) => {
   let desktop = initialDesktop;
   const listeners = new Set<() => void>();
-
   Object.defineProperty(window, "matchMedia", {
     writable: true,
     configurable: true,
@@ -14,7 +13,6 @@ function setupResponsiveMatchMedia(initialDesktop: boolean) {
         if (query.includes("min-width: 1024px")) {
           return desktop;
         }
-
         return false;
       },
       media: query,
@@ -30,7 +28,6 @@ function setupResponsiveMatchMedia(initialDesktop: boolean) {
       dispatchEvent: jest.fn(),
     }),
   });
-
   return {
     setDesktop(nextDesktop: boolean) {
       desktop = nextDesktop;
@@ -39,17 +36,14 @@ function setupResponsiveMatchMedia(initialDesktop: boolean) {
       });
     },
   };
-}
-
+};
 describe("useCloseMenuWhenFiltersBarHidden", () => {
   beforeEach(() => {
     setupResponsiveMatchMedia(true);
   });
-
   it("closes the bar menu when the filters bar breakpoint is crossed", () => {
     const media = setupResponsiveMatchMedia(true);
     const onClose = jest.fn();
-
     renderHook(() =>
       useCloseMenuWhenFiltersBarHidden({
         variant: "bar",
@@ -57,20 +51,15 @@ describe("useCloseMenuWhenFiltersBarHidden", () => {
         onClose,
       }),
     );
-
     expect(onClose).not.toHaveBeenCalled();
-
     act(() => {
       media.setDesktop(false);
     });
-
     expect(onClose).toHaveBeenCalledTimes(1);
   });
-
   it("does not close drawer menus on resize", () => {
     const media = setupResponsiveMatchMedia(true);
     const onClose = jest.fn();
-
     renderHook(() =>
       useCloseMenuWhenFiltersBarHidden({
         variant: "drawer",
@@ -78,11 +67,9 @@ describe("useCloseMenuWhenFiltersBarHidden", () => {
         onClose,
       }),
     );
-
     act(() => {
       media.setDesktop(false);
     });
-
     expect(onClose).not.toHaveBeenCalled();
   });
 });

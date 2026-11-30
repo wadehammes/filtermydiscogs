@@ -1,0 +1,8 @@
+language js
+
+or {
+  `class $name extends BaseFactory<$args> { $body }`,
+  `class $name extends BaseFactory { $body }`
+} where {
+  register_diagnostic(span=$name, message="Factories live in src/tests/factories/. See docs/handbook/factories.md#file-and-export-naming.")
+}

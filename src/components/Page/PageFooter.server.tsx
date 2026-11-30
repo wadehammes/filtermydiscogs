@@ -10,17 +10,14 @@ import styles from "./Page.module.css";
 type PageFooterProps = {
   variant?: "default" | "gradient";
 };
-
-async function getCopyrightYear() {
+const getCopyrightYear = async () => {
   "use cache";
+
   cacheLife("max");
-
   return new Date().getFullYear();
-}
-
-export async function PageFooter({ variant = "default" }: PageFooterProps) {
+};
+export const PageFooter = async ({ variant = "default" }: PageFooterProps) => {
   const currentYear = await getCopyrightYear();
-
   return (
     <footer
       className={classNames(styles.footerShell, {
@@ -77,4 +74,4 @@ export async function PageFooter({ variant = "default" }: PageFooterProps) {
       </div>
     </footer>
   );
-}
+};

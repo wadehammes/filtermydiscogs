@@ -96,7 +96,6 @@ describe("GET /api/release/[id]", () => {
     await expect(response.json()).resolves.toEqual(releaseDetail);
     expect(discogsOAuthService.makeAuthenticatedRequest).toHaveBeenCalledWith(
       `https://api.discogs.com/releases/${RELEASE_ID}`,
-      "GET",
       accessToken,
       accessTokenSecret,
     );

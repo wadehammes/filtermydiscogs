@@ -13,15 +13,21 @@ export { defaultViewState, parseViewStateJson as parseViewState };
 
 const viewStorage = createJSONStorage<ViewState>(() => ({
   getItem: (key) => {
-    if (typeof window === "undefined") return null;
+    if (typeof window === "undefined") {
+      return null;
+    }
     return localStorage.getItem(key);
   },
   setItem: (key, value) => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined") {
+      return;
+    }
     localStorage.setItem(key, value);
   },
   removeItem: (key) => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined") {
+      return;
+    }
     localStorage.removeItem(key);
   },
 }));
@@ -32,7 +38,9 @@ export const viewStateAtom = atomWithStorage<ViewState>(
   {
     ...viewStorage,
     getItem: (key, initialValue) => {
-      if (typeof window === "undefined") return initialValue;
+      if (typeof window === "undefined") {
+        return initialValue;
+      }
       const stored = localStorage.getItem(key);
       return parseViewStateJson(stored);
     },

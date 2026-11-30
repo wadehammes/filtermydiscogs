@@ -1,0 +1,6 @@
+language js
+
+JsIdentifierBinding() as $binding where {
+  $binding <: r"(?:raw|tmp|temp|val|thing|foo|bar|stuff)",
+  register_diagnostic(span=$binding, message="Name what the value is, not a placeholder like tmp or val. See docs/handbook/conventions.md#typescript.")
+}

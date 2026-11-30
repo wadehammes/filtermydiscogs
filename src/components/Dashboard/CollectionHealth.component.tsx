@@ -44,20 +44,24 @@ export const CollectionHealth = ({
     [health.duplicateGroups],
   );
 
-  const activeModal =
-    detailModal === "duplicates"
-      ? {
-          title: "Exact duplicates",
-          description: "Releases with the same master ID",
-          duplicateGroups: exactDuplicateGroups,
-        }
-      : detailModal === "potential"
-        ? {
-            title: "Potential duplicates",
-            description: "Releases with the same title and artist",
-            duplicateGroups: potentialDuplicateGroups,
-          }
-        : null;
+  let activeModal: {
+    title: string;
+    description: string;
+    duplicateGroups: typeof exactDuplicateGroups;
+  } | null = null;
+  if (detailModal === "duplicates") {
+    activeModal = {
+      title: "Exact duplicates",
+      description: "Releases with the same master ID",
+      duplicateGroups: exactDuplicateGroups,
+    };
+  } else if (detailModal === "potential") {
+    activeModal = {
+      title: "Potential duplicates",
+      description: "Releases with the same title and artist",
+      duplicateGroups: potentialDuplicateGroups,
+    };
+  }
 
   return (
     <div className={styles.healthContainer}>

@@ -49,6 +49,13 @@ const Button = ({
 
   const isDisabled = disabled || isLoading;
 
+  let spinnerSize: "sm" | "md" | "lg" = "md";
+  if (size === "sm") {
+    spinnerSize = "sm";
+  } else if (size === "lg") {
+    spinnerSize = "lg";
+  }
+
   return (
     <button
       {...props}
@@ -59,10 +66,7 @@ const Button = ({
       data-testid="fmdButton"
     >
       {isLoading && (
-        <Spinner
-          size={size === "sm" ? "sm" : size === "lg" ? "lg" : "md"}
-          aria-label={loadingText || "Loading"}
-        />
+        <Spinner size={spinnerSize} aria-label={loadingText || "Loading"} />
       )}
       {isLoading && loadingText ? loadingText : children}
     </button>

@@ -1,6 +1,6 @@
-export async function messageFromFailedApiResponse(
+export const messageFromFailedApiResponse = async (
   response: Response,
-): Promise<string> {
+): Promise<string> => {
   try {
     const data = (await response.json()) as {
       error?: unknown;
@@ -16,13 +16,15 @@ export async function messageFromFailedApiResponse(
     return `HTTP error! status: ${response.status}`;
   }
   return `HTTP error! status: ${response.status}`;
-}
-
-export async function parseSuccessResponse<T>(response: Response): Promise<T> {
+};
+export const parseSuccessResponse = async <T>(
+  response: Response,
+): Promise<T> => {
   const bodyText = await response.text();
   if (!bodyText.trim()) {
-    return { success: true } as T;
+    return {
+      success: true,
+    } as T;
   }
-
   return JSON.parse(bodyText) as T;
-}
+};

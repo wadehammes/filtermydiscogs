@@ -11,12 +11,9 @@ import type {
   DiscogsSearchResponse,
 } from "src/types";
 
-function discogsApiUserAgent(): string {
-  return (
-    process.env.DISCOGS_API_USER_AGENT?.trim() ||
-    "FilterMyDisco.gs/1.0 +https://www.filtermydisco.gs"
-  );
-}
+const discogsApiUserAgent = (): string =>
+  process.env.DISCOGS_API_USER_AGENT?.trim() ||
+  "FilterMyDisco.gs/1.0 +https://www.filtermydisco.gs";
 
 const MAX_PLAIN_TEXT_ERROR_MESSAGE_LENGTH = 200;
 
@@ -140,14 +137,14 @@ class DiscogsOAuthService {
     method: string = "GET",
     options: { skipThrottle?: boolean } = {},
   ): Promise<unknown> {
-    return this.makeAuthenticatedRequest(url, method, "", "", {}, options);
+    return this.makeAuthenticatedRequest(url, "", "", method, {}, options);
   }
 
   async makeAuthenticatedRequest(
     url: string,
-    method: string = "GET",
     oauthToken: string,
     oauthTokenSecret: string,
+    method: string = "GET",
     additionalData: AuthenticatedRequestData = {},
     options: { skipThrottle?: boolean } = {},
   ): Promise<unknown> {
@@ -167,7 +164,7 @@ class DiscogsOAuthService {
 
     if (inFlightKey) {
       const inFlight = this.inFlightGetRequests.get(inFlightKey);
-      if (inFlight) {
+      if (inFlight !== undefined) {
         return inFlight;
       }
     }
@@ -402,9 +399,9 @@ class DiscogsOAuthService {
   ): Promise<DiscogsIdentity> {
     return this.makeAuthenticatedRequest(
       "https://api.discogs.com/oauth/identity",
-      "GET",
       oauthToken,
       oauthTokenSecret,
+      "GET",
       {},
       { skipThrottle: true },
     ) as Promise<DiscogsIdentity>;
@@ -418,9 +415,9 @@ class DiscogsOAuthService {
   ): Promise<DiscogsUserProfile> {
     return this.makeAuthenticatedRequest(
       `https://api.discogs.com/users/${encodeURIComponent(username)}`,
-      "GET",
       oauthToken,
       oauthTokenSecret,
+      "GET",
       {},
       { skipThrottle: options?.skipThrottle ?? false },
     ) as Promise<DiscogsUserProfile>;
@@ -440,9 +437,9 @@ class DiscogsOAuthService {
     try {
       const result = await this.makeAuthenticatedRequest(
         url,
-        "GET",
         oauthToken,
         oauthTokenSecret,
+        "GET",
         {
           page: page.toString(),
           per_page: perPage.toString(),
@@ -479,17 +476,25 @@ class DiscogsOAuthService {
       per_page: perPage.toString(),
     };
 
-    if (format) searchParams.format = format;
-    if (year) searchParams.year = year;
-    if (genre) searchParams.genre = genre;
-    if (style) searchParams.style = style;
+    if (format) {
+      searchParams.format = format;
+    }
+    if (year) {
+      searchParams.year = year;
+    }
+    if (genre) {
+      searchParams.genre = genre;
+    }
+    if (style) {
+      searchParams.style = style;
+    }
 
     try {
       const result = await this.makeAuthenticatedRequest(
         url,
-        "GET",
         oauthToken,
         oauthTokenSecret,
+        "GET",
         searchParams,
       );
 
@@ -508,7 +513,7 @@ class DiscogsOAuthService {
       return 0;
     }
     const cleaned = value.replace(/[$,\s]/g, "");
-    const parsed = parseFloat(cleaned);
+    const parsed = Number.parseFloat(cleaned);
     return Number.isNaN(parsed) ? 0 : parsed;
   }
 
@@ -521,7 +526,6 @@ class DiscogsOAuthService {
 
     const result = await this.makeAuthenticatedRequest(
       url,
-      "GET",
       oauthToken,
       oauthTokenSecret,
     );
@@ -553,9 +557,9 @@ class DiscogsOAuthService {
     try {
       await this.makeAuthenticatedRequest(
         url,
-        "POST",
         oauthToken,
         oauthTokenSecret,
+        "POST",
         { value },
       );
     } catch (error) {
@@ -582,9 +586,9 @@ class DiscogsOAuthService {
     try {
       const result = await this.makeAuthenticatedRequest(
         url,
-        "PUT",
         oauthToken,
         oauthTokenSecret,
+        "PUT",
         { rating },
       );
 
@@ -615,9 +619,9 @@ class DiscogsOAuthService {
     try {
       await this.makeAuthenticatedRequest(
         url,
-        "DELETE",
         oauthToken,
         oauthTokenSecret,
+        "DELETE",
       );
     } catch (error) {
       console.error("deleteReleaseRating error:", error);
@@ -635,7 +639,6 @@ class DiscogsOAuthService {
     try {
       const result = (await this.makeAuthenticatedRequest(
         url,
-        "GET",
         oauthToken,
         oauthTokenSecret,
       )) as {

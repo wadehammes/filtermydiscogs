@@ -8,9 +8,9 @@ interface RateLimitEntry {
 const rateLimitStore = new Map<number, RateLimitEntry>();
 
 const RATE_LIMIT_CONFIG = {
-  maxOperations: parseInt(process.env.DB_RATE_LIMIT_MAX || "100", 10),
-  windowMs: parseInt(process.env.DB_RATE_LIMIT_WINDOW || "60000", 10),
-  maxWrites: parseInt(process.env.DB_RATE_LIMIT_MAX_WRITES || "60", 10),
+  maxOperations: Number.parseInt(process.env.DB_RATE_LIMIT_MAX || "100", 10),
+  windowMs: Number.parseInt(process.env.DB_RATE_LIMIT_WINDOW || "60000", 10),
+  maxWrites: Number.parseInt(process.env.DB_RATE_LIMIT_MAX_WRITES || "60", 10),
 };
 
 const cleanupExpiredEntries = (now: Date) => {

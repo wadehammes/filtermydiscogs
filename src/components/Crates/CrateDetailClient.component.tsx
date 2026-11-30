@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import {
   CrateDrawerProvider,
   useCrateDrawerContext,
@@ -66,26 +66,31 @@ const CrateDetailWorkspace = ({
   const showAllPackedState =
     packedEnabled && visibleReleaseCount === 0 && selectedReleases.length > 0;
 
-  const releasesContent = showAllPackedState ? (
-    <EmptyState
-      variant="panel"
-      title="All albums packed for your gig."
-      className={styles.emptyState}
-    />
-  ) : activeCrateId ? (
-    <CrateLayoutList
-      crateId={activeCrateId}
-      layoutItems={layoutItems}
-      hidePackedItems={hidePackedItems}
-      packedEnabled={packedEnabled}
-      isPacked={isPacked}
-      setPacked={setPacked}
-      removeFromCrate={removeFromCrate}
-      onReleaseClick={onReleaseClick}
-      topInsertMount={topInsertMount}
-      bottomInsertMount={bottomInsertMount}
-    />
-  ) : null;
+  let releasesContent: ReactNode = null;
+  if (showAllPackedState) {
+    releasesContent = (
+      <EmptyState
+        variant="panel"
+        title="All albums packed for your gig."
+        className={styles.emptyState}
+      />
+    );
+  } else if (activeCrateId) {
+    releasesContent = (
+      <CrateLayoutList
+        crateId={activeCrateId}
+        layoutItems={layoutItems}
+        hidePackedItems={hidePackedItems}
+        packedEnabled={packedEnabled}
+        isPacked={isPacked}
+        setPacked={setPacked}
+        removeFromCrate={removeFromCrate}
+        onReleaseClick={onReleaseClick}
+        topInsertMount={topInsertMount}
+        bottomInsertMount={bottomInsertMount}
+      />
+    );
+  }
 
   return (
     <div className={styles.detailMain}>
@@ -150,6 +155,33 @@ const CrateDetailClientContent = ({ crateId }: CrateDetailClientProps) => {
     return null;
   }
 
+  let crateDetailBody: ReactNode;
+  if (isLoading) {
+    crateDetailBody = (
+      <div className={styles.loadingState}>
+        <PageLoader message="Loading crate..." />
+      </div>
+    );
+  } else if (!crateExists) {
+    crateDetailBody = (
+      <EmptyState
+        variant="panel"
+        title="Crate not found."
+        className={styles.emptyState}
+      >
+        <Link href="/crates" className={styles.backLink}>
+          ← Back to crates
+        </Link>
+      </EmptyState>
+    );
+  } else {
+    crateDetailBody = (
+      <CrateDrawerProvider onReleaseClick={handleReleaseClick}>
+        <CrateDetailWorkspace onReleaseClick={handleReleaseClick} />
+      </CrateDrawerProvider>
+    );
+  }
+
   return (
     <CollectionPlaybackPageShell
       currentPage="crates"
@@ -167,27 +199,7 @@ const CrateDetailClientContent = ({ crateId }: CrateDetailClientProps) => {
         data-testid="fmdCrateDetailClient"
         aria-label={CRATE_DETAIL_MAIN_LABEL}
       >
-        <div className={styles.container}>
-          {isLoading ? (
-            <div className={styles.loadingState}>
-              <PageLoader message="Loading crate..." />
-            </div>
-          ) : !crateExists ? (
-            <EmptyState
-              variant="panel"
-              title="Crate not found."
-              className={styles.emptyState}
-            >
-              <Link href="/crates" className={styles.backLink}>
-                ← Back to crates
-              </Link>
-            </EmptyState>
-          ) : (
-            <CrateDrawerProvider onReleaseClick={handleReleaseClick}>
-              <CrateDetailWorkspace onReleaseClick={handleReleaseClick} />
-            </CrateDrawerProvider>
-          )}
-        </div>
+        <div className={styles.container}>{crateDetailBody}</div>
       </main>
     </CollectionPlaybackPageShell>
   );

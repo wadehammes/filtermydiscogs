@@ -194,7 +194,9 @@ const getRandomRelease = ({
 }: {
   releases: DiscogsRelease[];
 }): DiscogsRelease | null => {
-  if (releases.length === 0) return null;
+  if (releases.length === 0) {
+    return null;
+  }
   const randomIndex = Math.floor(Math.random() * releases.length);
   return releases[randomIndex] || null;
 };
@@ -226,16 +228,24 @@ const pickRandomReleaseForMode = ({
 
 const filtersStorage = createJSONStorage<PersistedFiltersState>(() => ({
   getItem: (key) => {
-    if (typeof window === "undefined") return null;
+    if (typeof window === "undefined") {
+      return null;
+    }
     return localStorage.getItem(key);
   },
   setItem: (key, value) => {
-    if (typeof window === "undefined") return;
-    if (!getFilterPersistenceEnabled()) return;
+    if (typeof window === "undefined") {
+      return;
+    }
+    if (!getFilterPersistenceEnabled()) {
+      return;
+    }
     localStorage.setItem(key, value);
   },
   removeItem: (key) => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined") {
+      return;
+    }
     localStorage.removeItem(key);
   },
 }));
@@ -246,7 +256,9 @@ export const persistedFiltersAtom = atomWithStorage<PersistedFiltersState>(
   {
     ...filtersStorage,
     getItem: (key, initialValue) => {
-      if (typeof window === "undefined") return initialValue;
+      if (typeof window === "undefined") {
+        return initialValue;
+      }
       if (!getFilterPersistenceEnabled()) {
         return defaultPersistedFilters;
       }

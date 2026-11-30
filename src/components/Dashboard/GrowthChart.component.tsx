@@ -51,7 +51,10 @@ export const GrowthChart = ({
         return date;
       }
 
-      const dateObj = new Date(parseInt(year, 10), parseInt(month, 10) - 1);
+      const dateObj = new Date(
+        Number.parseInt(year, 10),
+        Number.parseInt(month, 10) - 1,
+      );
 
       return dateObj.toLocaleDateString("en-US", {
         month: "short",

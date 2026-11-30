@@ -1,4 +1,4 @@
-import expandStyles from "../modules/chevron-expand.module.css";
+import expandStyles from "src/styles/modules/chevron-expand.module.css";
 import ChevronDownThin from "./chevron-down-thin.svg";
 import ChevronUpThin from "./chevron-up-thin.svg";
 

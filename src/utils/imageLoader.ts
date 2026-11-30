@@ -10,7 +10,6 @@ interface ImageLoadOptions {
   maxRetries?: number;
   retryDelay?: number;
 }
-
 interface ImageLoadResult {
   success: boolean;
   image?: HTMLImageElement;
@@ -27,15 +26,16 @@ interface CircuitBreakerState {
   lastFailureTime: number;
   isOpen: boolean;
 }
-
 const circuitBreaker = {
   state: {
     failures: 0,
     lastFailureTime: 0,
     isOpen: false,
   } as CircuitBreakerState,
-  threshold: 5, // Open circuit after 5 consecutive failures
-  timeout: 30000, // 30 seconds before trying again
+  threshold: 5,
+  // Open circuit after 5 consecutive failures
+  timeout: 30000,
+  // 30 seconds before trying again
   resetTimeout: 60000, // 1 minute to reset failure count
 };
 
@@ -44,7 +44,7 @@ const CACHE_SIZE_LIMIT = 100; // Maximum number of cached images
 const _CACHE_MEMORY_LIMIT = 50 * 1024 * 1024; // 50MB memory limit (approximate)
 
 // Circuit breaker functions
-function isCircuitOpen(): boolean {
+const isCircuitOpen = (): boolean => {
   const now = Date.now();
   const { state, threshold, timeout, resetTimeout } = circuitBreaker;
 
@@ -53,30 +53,24 @@ function isCircuitOpen(): boolean {
     state.failures = 0;
     state.isOpen = false;
   }
-
   if (state.failures >= threshold) {
     state.isOpen = true;
     state.lastFailureTime = now;
   }
-
   if (state.isOpen && now - state.lastFailureTime > timeout) {
     state.isOpen = false;
   }
-
   return state.isOpen;
-}
-
-function recordSuccess(): void {
+};
+const recordSuccess = (): void => {
   circuitBreaker.state.failures = 0;
   circuitBreaker.state.isOpen = false;
-}
-
-function recordFailure(): void {
+};
+const recordFailure = (): void => {
   circuitBreaker.state.failures++;
   circuitBreaker.state.lastFailureTime = Date.now();
-}
-
-function manageCacheSize(): void {
+};
+const manageCacheSize = (): void => {
   if (imageCache.size > CACHE_SIZE_LIMIT) {
     const entries = Array.from(imageCache.entries());
     const toRemove = entries.slice(0, imageCache.size - CACHE_SIZE_LIMIT);
@@ -84,19 +78,16 @@ function manageCacheSize(): void {
       imageCache.delete(key);
     });
   }
-}
-
-function validateImageUrl(url: string): boolean {
+};
+const validateImageUrl = (url: string): boolean => {
   try {
     const parsedUrl = new URL(url);
     return ["http:", "https:"].includes(parsedUrl.protocol);
   } catch {
     return false;
   }
-}
-
-// Retry mechanism with exponential backoff
-async function loadImageWithRetry(
+}; // Retry mechanism with exponential backoff
+const loadImageWithRetry = async (
   url: string,
   cellSize: number,
   imageQuality: number,
@@ -104,9 +95,8 @@ async function loadImageWithRetry(
   timeout: number,
   maxRetries: number = 3,
   retryDelay: number = 1000,
-): Promise<ImageLoadResult> {
+): Promise<ImageLoadResult> => {
   let lastError: string = "";
-
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       const result = await loadSingleImage(
@@ -116,12 +106,13 @@ async function loadImageWithRetry(
         imageFormat,
         timeout,
       );
-
       if (result.success) {
         recordSuccess();
-        return { ...result, retryCount: attempt };
+        return {
+          ...result,
+          retryCount: attempt,
+        };
       }
-
       lastError = result.error || "Unknown error";
 
       // Don't retry on the last attempt
@@ -131,45 +122,41 @@ async function loadImageWithRetry(
       }
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Unknown error";
-
       if (attempt < maxRetries) {
         const delay = retryDelay * 2 ** attempt;
         await new Promise((resolve) => setTimeout(resolve, delay));
       }
     }
   }
-
   recordFailure();
   return {
     success: false,
     error: `Failed after ${maxRetries + 1} attempts: ${lastError}`,
     retryCount: maxRetries,
   };
-}
-
-// Single image load function
-function loadSingleImage(
+}; // Single image load function
+const loadSingleImage = (
   url: string,
   cellSize: number,
   imageQuality: number,
   imageFormat: "jpeg" | "png",
   timeout: number,
-): Promise<ImageLoadResult> {
+): Promise<ImageLoadResult> => {
   return new Promise((resolve) => {
     const img = new Image();
-
     const timeoutId = setTimeout(() => {
       resolve({
         success: false,
         error: `Timeout loading image after ${timeout}ms`,
       });
     }, timeout);
-
     img.onload = () => {
       clearTimeout(timeoutId);
-      resolve({ success: true, image: img });
+      resolve({
+        success: true,
+        image: img,
+      });
     };
-
     img.onerror = (error) => {
       clearTimeout(timeoutId);
       resolve({
@@ -189,18 +176,15 @@ function loadSingleImage(
       });
       return;
     }
-
     proxyParams.set("w", String(cellSize));
     proxyParams.set("h", String(cellSize));
     proxyParams.set("q", String(imageQuality));
     proxyParams.set("f", imageFormat);
-
     const proxyUrl = `/api/image-proxy?${proxyParams.toString()}`;
     img.crossOrigin = "anonymous";
     img.src = proxyUrl;
   });
-}
-
+};
 export const createOptimizedImageLoader = () => {
   return async ({
     url,
@@ -233,7 +217,10 @@ export const createOptimizedImageLoader = () => {
     // Check cache first
     const cachedImage = imageCache.get(cacheKey);
     if (cachedImage) {
-      return { success: true, image: cachedImage };
+      return {
+        success: true,
+        image: cachedImage,
+      };
     }
 
     // Load image with retry mechanism
@@ -252,7 +239,6 @@ export const createOptimizedImageLoader = () => {
       manageCacheSize();
       imageCache.set(cacheKey, result.image);
     }
-
     return result;
   };
 };

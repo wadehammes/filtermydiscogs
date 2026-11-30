@@ -108,7 +108,7 @@ export const useCollectionData = ({
 
     if (previousUsername) {
       resetCollectionCacheReady(previousUsername);
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: DiscogsCollectionQueryKeys.byUsername(username),
       });
     }

@@ -6,6 +6,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { useCrateDrawerContext } from "src/components/CrateDrawer/CrateDrawer.context";
 import { CrateDrawerSortableReleaseRow } from "src/components/CrateDrawerReleases/CrateDrawerSortableReleaseRow.component";
@@ -87,6 +88,44 @@ export const CrateDrawerReleases = () => {
     packedEnabled && visibleReleaseCount === 0 && selectedReleases.length > 0;
   const showPackingToolbar = packedEnabled;
 
+  let releasesListContent: ReactNode = null;
+  if (showAllPackedState) {
+    releasesListContent = (
+      <EmptyState
+        variant="panel"
+        title="All albums packed for your gig."
+        className={styles.emptyState}
+      />
+    );
+  } else if (visibleLayoutReleases.length > 0) {
+    releasesListContent = (
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        modifiers={crateDrawerReleaseDragModifiers}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={sortableIds}
+          strategy={verticalListSortingStrategy}
+        >
+          <ul className={drawerSortableListStyles.list}>
+            {visibleLayoutReleases.map((item) => (
+              <CrateDrawerSortableReleaseRow
+                key={item.instance_id}
+                release={item.release}
+                packed={packedEnabled ? isPacked(item.instance_id) : false}
+                onPackedChange={(packed) => setPacked(item.instance_id, packed)}
+                onRemove={removeFromCrate}
+                {...definedProps({ onReleaseClick })}
+              />
+            ))}
+          </ul>
+        </SortableContext>
+      </DndContext>
+    );
+  }
+
   return (
     <div
       className={styles.releasesSection}
@@ -100,40 +139,7 @@ export const CrateDrawerReleases = () => {
           />
         </div>
       ) : null}
-      {showAllPackedState ? (
-        <EmptyState
-          variant="panel"
-          title="All albums packed for your gig."
-          className={styles.emptyState}
-        />
-      ) : visibleLayoutReleases.length > 0 ? (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          modifiers={crateDrawerReleaseDragModifiers}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={sortableIds}
-            strategy={verticalListSortingStrategy}
-          >
-            <ul className={drawerSortableListStyles.list}>
-              {visibleLayoutReleases.map((item) => (
-                <CrateDrawerSortableReleaseRow
-                  key={item.instance_id}
-                  release={item.release}
-                  packed={packedEnabled ? isPacked(item.instance_id) : false}
-                  onPackedChange={(packed) =>
-                    setPacked(item.instance_id, packed)
-                  }
-                  onRemove={removeFromCrate}
-                  {...definedProps({ onReleaseClick })}
-                />
-              ))}
-            </ul>
-          </SortableContext>
-        </DndContext>
-      ) : null}
+      {releasesListContent}
     </div>
   );
 };

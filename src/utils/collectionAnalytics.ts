@@ -20,8 +20,8 @@ const MEDIA_TYPE_NAMES = new Set([
   "laserdisc",
 ]);
 
-const formatDistributionLabel = (raw: string): string => {
-  const trimmed = raw.trim();
+const formatDistributionLabel = (distributionLabel: string): string => {
+  const trimmed = distributionLabel.trim();
   if (!trimmed) {
     return trimmed;
   }
@@ -277,8 +277,8 @@ export const calculateDecadeDistribution = (
       count,
     }))
     .sort((a, b) => {
-      const decadeA = parseInt(a.label.replace("s", ""), 10);
-      const decadeB = parseInt(b.label.replace("s", ""), 10);
+      const decadeA = Number.parseInt(a.label.replace("s", ""), 10);
+      const decadeB = Number.parseInt(b.label.replace("s", ""), 10);
       return decadeA - decadeB;
     });
 };

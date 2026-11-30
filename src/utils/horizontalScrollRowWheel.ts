@@ -25,8 +25,12 @@ export const resolveHorizontalScrollWheel = (
   const absDeltaX = Math.abs(deltaX);
   const absDeltaY = Math.abs(deltaY);
 
-  const horizontalDelta =
-    absDeltaX > absDeltaY ? deltaX : shiftKey && absDeltaY > 0 ? deltaY : 0;
+  let horizontalDelta = 0;
+  if (absDeltaX > absDeltaY) {
+    horizontalDelta = deltaX;
+  } else if (shiftKey && absDeltaY > 0) {
+    horizontalDelta = deltaY;
+  }
 
   if (horizontalDelta === 0) {
     return null;

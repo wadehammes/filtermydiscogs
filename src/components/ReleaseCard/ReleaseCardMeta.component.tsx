@@ -7,39 +7,32 @@ interface ReleaseCardCatalogProps {
   catno?: string | null | undefined;
   className?: string | undefined;
 }
-
 export const ReleaseCardCatalog = ({
   catno,
   className,
 }: ReleaseCardCatalogProps) => {
   const catnoStr = catno ? String(catno) : "";
-
   if (!catnoStr) {
     return null;
   }
-
   return (
     <div className={classNames(styles.catalogRow, className)}>
       <span className={styles.metaCatalog}>{catnoStr}</span>
     </div>
   );
 };
-
 interface ReleaseCardDateAddedProps {
   dateAdded?: string | null | undefined;
   className?: string | undefined;
 }
-
 export const ReleaseCardDateAdded = ({
   dateAdded,
   className,
 }: ReleaseCardDateAddedProps) => {
   const formattedDateAdded = dateAdded ? formatDate(dateAdded) : "";
-
   if (!(formattedDateAdded && dateAdded)) {
     return null;
   }
-
   return (
     <div className={classNames(styles.catalogRow, className)}>
       <fieldset className={styles.dateAddedSegmented}>
@@ -60,7 +53,6 @@ export const ReleaseCardDateAdded = ({
     </div>
   );
 };
-
 interface ReleaseCardMetaProps {
   labelName?: string | undefined;
   labelUrl?: string | null | undefined;
@@ -69,15 +61,13 @@ interface ReleaseCardMetaProps {
   className?: string | undefined;
   metaClassName?: string | undefined;
 }
-
-function MetaSeparator() {
+const MetaSeparator = () => {
   return (
     <span className={styles.metaSeparator} aria-hidden>
       ·
     </span>
   );
-}
-
+};
 export const ReleaseCardMeta = ({
   labelName,
   labelUrl,
@@ -91,11 +81,9 @@ export const ReleaseCardMeta = ({
   const showCatno = Boolean(catnoStr);
   const showLabel = Boolean(labelName);
   const hasContent = showLabel || showYear || showCatno;
-
   if (!hasContent) {
     return null;
   }
-
   return (
     <div className={classNames(metaClassName ?? styles.metaLine, className)}>
       {showLabel &&

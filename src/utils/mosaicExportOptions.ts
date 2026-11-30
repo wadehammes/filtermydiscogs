@@ -10,9 +10,11 @@ export type MosaicImageFormat = (typeof MOSAIC_IMAGE_FORMATS)[number]["value"];
 
 export const listMosaicImageFormats = () => [...MOSAIC_IMAGE_FORMATS];
 
-export const listMosaicAspectRatioEntries = (): Array<
-  [MosaicAspectRatioKey, { name: string }]
-> =>
-  Object.entries(MOSAIC_CONSTANTS.ASPECT_RATIOS) as Array<
-    [MosaicAspectRatioKey, { name: string }]
-  >;
+export const listMosaicAspectRatioEntries = (): [
+  MosaicAspectRatioKey,
+  { name: string },
+][] =>
+  Object.entries(MOSAIC_CONSTANTS.ASPECT_RATIOS) as [
+    MosaicAspectRatioKey,
+    { name: string },
+  ][];
