@@ -9,6 +9,7 @@ import {
 import { playbackSkipLogEntryFactory } from "src/tests/factories/PlaybackSkipLogEntry.factory";
 import { getMockedExport } from "src/tests/mocks/getMockedExport";
 import { YOUTUBE_EMBED_ERROR_VIDEO_UNAVAILABLE } from "src/utils/playbackSkippedTrackLog";
+
 jest.mock("src/lib/sentry/playbackSkipSentryAutoReport.client", () => ({
   ...jest.requireActual<
     typeof import("src/lib/sentry/playbackSkipSentryAutoReport.client")

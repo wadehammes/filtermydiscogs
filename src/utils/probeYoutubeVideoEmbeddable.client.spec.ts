@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import { buildClientYoutubeEmbedUrl } from "src/utils/releasePlayback";
 import { probeYoutubeVideoEmbeddable } from "src/utils/probeYoutubeVideoEmbeddable.client";
+import { buildClientYoutubeEmbedUrl } from "src/utils/releasePlayback";
 
 describe("probeYoutubeVideoEmbeddable", () => {
   it("when the embed reports onError 150, resolves not_embeddable", async () => {
