@@ -16,10 +16,10 @@ Operational **product** health — errors, latency, traffic, and Core Web Vitals
 
 ## Prerequisites
 
-| Integration | Setup |
-| ----------- | ----- |
-| **Sentry MCP** | OAuth: Cursor **Settings → MCP → sentry**. Endpoint: [`.cursor/mcp.json`](../../.cursor/mcp.json) → `filtermydiscogs` / `javascript-nextjs`. |
-| **Vercel MCP** | OAuth: **Settings → MCP → plugin-vercel-vercel**. If **403** on team scope, call **`authorize_team_access`** with the team id from the error and retry. |
+| Integration      | Setup                                                                                                                                                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Sentry MCP**   | OAuth: Cursor **Settings → MCP → sentry**. Endpoint: [`.cursor/mcp.json`](../../.cursor/mcp.json) → `filtermydiscogs` / `javascript-nextjs`.                                                                                                                                         |
+| **Vercel MCP**   | OAuth: **Settings → MCP → plugin-vercel-vercel**. If **403** on team scope, call **`authorize_team_access`** with the team id from the error and retry.                                                                                                                              |
 | **Vercel scope** | Team **`worldwadeweb`** (release gate in [platform.md](../../docs/handbook/platform.md)); project **`filtermydiscogs`** unless `.vercel/project.json` says otherwise. Discover ids: **`list_projects`** (filter by name), or read **`.vercel/project.json`** (`projectId`, `orgId`). |
 
 Default lookback: **7d** for analytics/CWV; **24h–7d** for errors and spans unless the user specifies.
@@ -49,14 +49,14 @@ If missing locally, user may run `vercel link` once; agents use MCP only.
 
 Use **`search_issues`** (limit 25–50, `period: 7d` or `30d`). Run these queries from the [runbook saved searches](../../docs/handbook/platform.md#sentry-runbook):
 
-| Pass | Query | Why |
-| ---- | ----- | --- |
-| Backlog | `is:unresolved environment:production` | All prod work |
-| User impact | `is:unresolved environment:production user.visible:true` | Toasts / boundary / skip UX |
-| Crashes | `is:unresolved environment:production client.domain:error_boundary` | Retry screens |
-| API | `is:unresolved environment:production tags[api.route]:*` | **5xx** handlers |
-| Feedback | `issue.category:feedback` | User reports (triage before PR) |
-| New | `is:unresolved environment:production firstSeen:-7d` | Regressions |
+| Pass        | Query                                                               | Why                             |
+| ----------- | ------------------------------------------------------------------- | ------------------------------- |
+| Backlog     | `is:unresolved environment:production`                              | All prod work                   |
+| User impact | `is:unresolved environment:production user.visible:true`            | Toasts / boundary / skip UX     |
+| Crashes     | `is:unresolved environment:production client.domain:error_boundary` | Retry screens                   |
+| API         | `is:unresolved environment:production tags[api.route]:*`            | **5xx** handlers                |
+| Feedback    | `issue.category:feedback`                                           | User reports (triage before PR) |
+| New         | `is:unresolved environment:production firstSeen:-7d`                | Regressions                     |
 
 For each **PR candidate** issue: **`get_sentry_resource`** or **`get_issue_details`** — confirm stack frames under **`src/`**, read tags (`user.visible`, `api.route`, `playback.*`, `client.domain`). Apply the runbook **“Is this fatal?”** tree ([platform.md](../../docs/handbook/platform.md#error-monitoring-sentry)).
 
@@ -107,13 +107,13 @@ PR candidate: CWV **poor** on high-traffic routes ([analytics top routes](#5--ve
 
 ### 7 — Classify findings
 
-| Tier | Label | Criteria | Typical action |
-| ---- | ----- | -------- | -------------- |
-| **P0** | `fix-now` | Prod + `user.visible:true` or error_boundary + multiple users / rising | Stack layer + `Fixes JAVASCRIPT-NEXTJS-*` |
-| **P1** | `fix-soon` | API **5xx**, runtime error cluster, slow owned span p95 | Targeted handler/SSR perf PR |
-| **P2** | `perf` | CWV poor on top routes; throttle misconfig per runbook | Perf PR (measure before/after) |
-| **P3** | `investigate` | Feedback, single-user, ambiguous upstream | Monitor or product triage |
-| **—** | `ignore` | Documented third-party / embed noise | Sentry ignore reason, no PR |
+| Tier   | Label         | Criteria                                                               | Typical action                            |
+| ------ | ------------- | ---------------------------------------------------------------------- | ----------------------------------------- |
+| **P0** | `fix-now`     | Prod + `user.visible:true` or error_boundary + multiple users / rising | Stack layer + `Fixes JAVASCRIPT-NEXTJS-*` |
+| **P1** | `fix-soon`    | API **5xx**, runtime error cluster, slow owned span p95                | Targeted handler/SSR perf PR              |
+| **P2** | `perf`        | CWV poor on top routes; throttle misconfig per runbook                 | Perf PR (measure before/after)            |
+| **P3** | `investigate` | Feedback, single-user, ambiguous upstream                              | Monitor or product triage                 |
+| **—**  | `ignore`      | Documented third-party / embed noise                                   | Sentry ignore reason, no PR               |
 
 Group related issues (same fingerprint, same route) into **one proposed PR** when sensible ([stacked-prs](../stacked-prs/SKILL.md) for dependent changes).
 
@@ -130,9 +130,9 @@ Before suggesting implementation: **`grep`** / [handbook-routing](../handbook-ro
 
 ### Sentry — open production issues
 
-| Issue | Users / events | Verdict | Proposed PR |
-| ----- | -------------- | ------- | ----------- |
-| JAVASCRIPT-NEXTJS-* | … | fix-now / ignore / monitor | <one line> |
+| Issue               | Users / events | Verdict                    | Proposed PR |
+| ------------------- | -------------- | -------------------------- | ----------- |
+| JAVASCRIPT-NEXTJS-* | …              | fix-now / ignore / monitor | <one line>  |
 
 Dashboard: https://filtermydiscogs.sentry.io/issues/?project=javascript-nextjs&query=is%3Aunresolved+environment%3Aproduction
 

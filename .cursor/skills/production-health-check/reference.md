@@ -38,14 +38,14 @@ Known doc fixes (verify still applicable before PR text):
 
 ## Vercel MCP calls
 
-| Tool | Purpose |
-| ---- | ------- |
-| `list_projects` | Resolve `projectId` |
-| `get_runtime_errors` | Prod error clusters by route |
-| `aggregate_pageviews` | Traffic by `route` / `requestPath` |
-| `count_pageviews` | Window total |
-| `get_observability_schema` | Metric ids for Speed Insights / observability |
-| `create_observability_query` | CWV / RES by route |
+| Tool                         | Purpose                                       |
+| ---------------------------- | --------------------------------------------- |
+| `list_projects`              | Resolve `projectId`                           |
+| `get_runtime_errors`         | Prod error clusters by route                  |
+| `aggregate_pageviews`        | Traffic by `route` / `requestPath`            |
+| `count_pageviews`            | Window total                                  |
+| `get_observability_schema`   | Metric ids for Speed Insights / observability |
+| `create_observability_query` | CWV / RES by route                            |
 
 Team for ops: **`worldwadeweb`**. Use `teamId` from `list_teams` or `.vercel/project.json` if scope errors reference another team slug.
 
