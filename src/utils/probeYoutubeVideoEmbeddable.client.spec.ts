@@ -1,9 +1,27 @@
-import { describe, expect, it } from "@jest/globals";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals";
 import { dispatchYoutubeEmbedIframeMessage } from "src/tests/utils/dispatchYoutubeEmbedIframeMessage";
 import { probeYoutubeVideoEmbeddable } from "src/utils/probeYoutubeVideoEmbeddable.client";
 import { buildClientYoutubeEmbedUrl } from "src/utils/releasePlayback";
 
 describe("probeYoutubeVideoEmbeddable", () => {
+  beforeEach(() => {
+    jest.useRealTimers();
+  });
+
+  afterEach(() => {
+    for (const iframe of document.querySelectorAll("iframe")) {
+      iframe.remove();
+    }
+
+    jest.useRealTimers();
+  });
   it("when the embed reports onError 150, resolves not_embeddable", async () => {
     const promise = probeYoutubeVideoEmbeddable("7vKGCrd9RFk");
 

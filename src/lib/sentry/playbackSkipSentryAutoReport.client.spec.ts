@@ -1,4 +1,11 @@
-import { describe, expect, it } from "@jest/globals";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals";
 import {
   resolvePlaybackSkipYoutubeVideoId,
   shouldAutoReportPlaybackSkipToSentry,
@@ -7,6 +14,18 @@ import { dispatchYoutubeEmbedIframeMessage } from "src/tests/utils/dispatchYoutu
 import { YOUTUBE_EMBED_ERROR_EMBED_DISABLED_ALT } from "src/utils/playbackSkippedTrackLog";
 
 describe("shouldAutoReportPlaybackSkipToSentry", () => {
+  beforeEach(() => {
+    jest.useRealTimers();
+  });
+
+  afterEach(() => {
+    for (const iframe of document.querySelectorAll("iframe")) {
+      iframe.remove();
+    }
+
+    jest.useRealTimers();
+  });
+
   it("reads youtubeVideoId from skip context", () => {
     expect(
       resolvePlaybackSkipYoutubeVideoId({
