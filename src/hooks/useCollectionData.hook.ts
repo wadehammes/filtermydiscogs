@@ -42,6 +42,20 @@ export interface UseCollectionDataParams {
   rateLimited?: boolean;
 }
 
+const collectionInfiniteQueryHasPages = (
+  pageCount: number | undefined,
+): boolean => (pageCount ?? 0) > 0;
+
+const isFatalCollectionFetchError = ({
+  isError,
+  fetchInFlight,
+  hasLoadedPages,
+}: {
+  isError: boolean;
+  fetchInFlight: boolean;
+  hasLoadedPages: boolean;
+}): boolean => isError && !fetchInFlight && !hasLoadedPages;
+
 export const useCollectionData = ({
   username,
   isAuthenticated,
@@ -237,7 +251,13 @@ export const useCollectionData = ({
 
     const collectionFetchInFlight = isFetching || isFetchingNextPage;
 
-    if (isError && !collectionFetchInFlight) {
+    if (
+      isFatalCollectionFetchError({
+        isError,
+        fetchInFlight: collectionFetchInFlight,
+        hasLoadedPages: processedData !== null,
+      })
+    ) {
       dispatchFetchingCollection(false);
       dispatchDiscogsUpstreamOutage(
         isDiscogsUpstreamOutageApiError(queryError),
@@ -326,10 +346,16 @@ export const useCollectionLoadState = () => {
     enabled: false,
   });
 
-  const hasLoadedPages = (query.data?.pages.length ?? 0) > 0;
+  const hasLoadedPages = collectionInfiniteQueryHasPages(
+    query.data?.pages.length,
+  );
   const awaitingPrep = !(hasLoadedPages || cacheReady.ready);
   const releasesFetchInFlight = query.isFetching || query.isFetchingNextPage;
-  const collectionFetchFailed = query.isError && !releasesFetchInFlight;
+  const collectionFetchFailed = isFatalCollectionFetchError({
+    isError: query.isError,
+    fetchInFlight: releasesFetchInFlight,
+    hasLoadedPages,
+  });
 
   return {
     isLoading:
