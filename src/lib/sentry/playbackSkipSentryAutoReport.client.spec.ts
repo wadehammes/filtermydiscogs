@@ -1,8 +1,9 @@
-import { describe, expect, it, jest } from "@jest/globals";
+import { describe, expect, it } from "@jest/globals";
 import {
   resolvePlaybackSkipYoutubeVideoId,
   shouldAutoReportPlaybackSkipToSentry,
 } from "src/lib/sentry/playbackSkipSentryAutoReport.client";
+import { dispatchYoutubeEmbedIframeMessage } from "src/tests/utils/dispatchYoutubeEmbedIframeMessage";
 import { YOUTUBE_EMBED_ERROR_EMBED_DISABLED_ALT } from "src/utils/playbackSkippedTrackLog";
 
 describe("shouldAutoReportPlaybackSkipToSentry", () => {
@@ -18,8 +19,6 @@ describe("shouldAutoReportPlaybackSkipToSentry", () => {
   });
 
   it("when probe reports not_embeddable, returns false", async () => {
-    jest.useFakeTimers();
-
     const decisionPromise = shouldAutoReportPlaybackSkipToSentry({
       errorCode: YOUTUBE_EMBED_ERROR_EMBED_DISABLED_ALT,
       trackLabel: "A1",
@@ -31,12 +30,11 @@ describe("shouldAutoReportPlaybackSkipToSentry", () => {
 
     const iframe = document.querySelector("iframe");
 
-    iframe?.contentWindow?.postMessage(
-      JSON.stringify({ event: "onError", info: 150 }),
-      "*",
-    );
+    dispatchYoutubeEmbedIframeMessage(iframe as HTMLIFrameElement, {
+      event: "onError",
+      info: 150,
+    });
 
     await expect(decisionPromise).resolves.toBe(false);
-    jest.useRealTimers();
   });
 });
