@@ -9,6 +9,12 @@ import {
 import { playbackSkipLogEntryFactory } from "src/tests/factories/PlaybackSkipLogEntry.factory";
 import { getMockedExport } from "src/tests/mocks/getMockedExport";
 import { YOUTUBE_EMBED_ERROR_VIDEO_UNAVAILABLE } from "src/utils/playbackSkippedTrackLog";
+jest.mock("src/lib/sentry/playbackSkipSentryAutoReport.client", () => ({
+  ...jest.requireActual<
+    typeof import("src/lib/sentry/playbackSkipSentryAutoReport.client")
+  >("src/lib/sentry/playbackSkipSentryAutoReport.client"),
+  shouldAutoReportPlaybackSkipToSentry: jest.fn(async () => true),
+}));
 
 jest.mock("src/lib/sentry/deliverSentryClientCapture.client", () => ({
   deliverSentryClientCapture: jest.fn(async (capture: () => void) => {
@@ -26,7 +32,7 @@ const mockDeliverSentryClientCapture = getMockedExport<
 
 describe("reportPlaybackSkipToSentry", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    mockDeliverSentryClientCapture.mockClear();
     mockDeliverSentryClientCapture.mockImplementation(async (capture) => {
       capture();
       return true;
@@ -34,17 +40,17 @@ describe("reportPlaybackSkipToSentry", () => {
     resetPlaybackSkipSentryReportCountForTests();
   });
 
-  it("does not send embed watchdog skips to Sentry", () => {
-    reportPlaybackSkipToSentry(
+  it("does not send embed watchdog skips to Sentry", async () => {
+    await reportPlaybackSkipToSentry(
       playbackSkipLogEntryFactory.watchdogFallbackReport(),
     );
 
     expect(getPlaybackSkipSentryReportCountForTests()).toBe(0);
   });
 
-  it("caps Sentry playback skip reports per session", () => {
+  it("caps Sentry playback skip reports per session", async () => {
     for (let index = 0; index < 20; index += 1) {
-      reportPlaybackSkipToSentry(
+      await reportPlaybackSkipToSentry(
         playbackSkipLogEntryFactory.build({
           trackLabel: `Track ${index}`,
           reason: "Unavailable",
@@ -57,9 +63,9 @@ describe("reportPlaybackSkipToSentry", () => {
     expect(getPlaybackSkipSentryReportCountForTests()).toBe(15);
   });
 
-  it("when user report, bypasses the session cap counter", () => {
+  it("when user report, bypasses the session cap counter", async () => {
     for (let index = 0; index < 20; index += 1) {
-      reportPlaybackSkipToSentry(
+      await reportPlaybackSkipToSentry(
         playbackSkipLogEntryFactory.build({
           trackLabel: `Track ${index}`,
           reason: "Unavailable",

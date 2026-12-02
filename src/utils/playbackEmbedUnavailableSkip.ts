@@ -35,7 +35,7 @@ export const createPlaybackEmbedUnavailableSkipHandler = ({
   resolveSkipContext?: () => PlaybackSkipSentryDetails;
   isSkipAllowed: () => boolean;
   onBeforeSkip?: () => void;
-  reportSkip?: (payload: PlaybackSkipCapturePayload) => void;
+  reportSkip?: (payload: PlaybackSkipCapturePayload) => void | Promise<void>;
 }) => {
   let lastDedupeKey: string | null = null;
 
@@ -66,7 +66,7 @@ export const createPlaybackEmbedUnavailableSkipHandler = ({
 
       const skipContext = resolveSkipContext?.();
 
-      reportSkip(
+      void reportSkip(
         definedProps({
           errorCode,
           trackLabel: display.trackLabel,
