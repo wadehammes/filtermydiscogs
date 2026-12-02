@@ -37,6 +37,7 @@ Hosted server in [`.cursor/mcp.json`](./.cursor/mcp.json) (`https://mcp.resend.c
 | When the agent is about to…                           | Run                                                                                                                                                                                                                                                      |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | sweep Dependabot, `pnpm audit`, and production Sentry | `mise run ops-health` (or `pnpm ops:health`) then [`.cursor/skills/ops-health-check/SKILL.md`](./.cursor/skills/ops-health-check/SKILL.md) — fix on a **`staging`** PR; re-run script until `pnpm audit` is clean (Dependabot alerts close after merge). |
+| report Sentry + Vercel analytics/speed and PR ideas   | [`.cursor/skills/production-health-check/SKILL.md`](./.cursor/skills/production-health-check/SKILL.md) (Sentry + Vercel MCP; optional fix PRs on **`staging`** when the user asks).                                                                      |
 
 <!-- fallow:setup-hooks:start -->
 ## Fallow (ad-hoc analysis)
