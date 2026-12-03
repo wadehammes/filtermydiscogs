@@ -52,6 +52,12 @@
     ],
     "postToolUse": [
       {
+        "command": ".cursor/hooks/format-on-edit.sh",
+        "matcher": "Write|StrReplace",
+        "timeout": 60,
+        "failClosed": false
+      },
+      {
         "command": ".cursor/hooks/lint-handbook-edit.mjs after",
         "matcher": "Write|StrReplace",
         "timeout": 30,

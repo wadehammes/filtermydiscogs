@@ -1,6 +1,52 @@
 #!/usr/bin/env bash
 # Shared stop-hook checks (sourced by session-stop-checks.sh and legacy *.sh scripts).
 
+stop_section_biome_format() {
+  local changed="$1"
+  local root="${STOP_ROOT:-$(pwd)}"
+  local biome="$root/node_modules/.bin/biome"
+  local -a targets=()
+  local path
+
+  [ -x "$biome" ] || return 0
+
+  while IFS= read -r path; do
+    [ -z "$path" ] && continue
+    case "$path" in
+      src/* | e2e/* | .cursor/hooks/*.mjs | tools/*)
+        case "$path" in
+          *.ts | *.tsx | *.js | *.jsx | *.mjs | *.cjs | *.json | *.jsonc | *.css)
+            [ -f "$root/$path" ] && targets+=("$root/$path")
+            ;;
+        esac
+        ;;
+    esac
+  done <<EOF
+$changed
+EOF
+
+  [ "${#targets[@]}" -gt 0 ] || return 0
+
+  local before after
+  before="$(printf '%s\n' "${targets[@]}" | xargs shasum -a 256 2>/dev/null || true)"
+
+  "$biome" check --write --no-errors-on-unmatched "${targets[@]}" >/dev/null 2>&1 || true
+
+  for path in "${targets[@]}"; do
+    case "$path" in
+      */src/*.css)
+        (cd "$root" && pnpm exec stylelint --fix "$path" >/dev/null 2>&1) || true
+        ;;
+    esac
+  done
+
+  after="$(printf '%s\n' "${targets[@]}" | xargs shasum -a 256 2>/dev/null || true)"
+
+  [ "$before" = "$after" ] && return 0
+
+  printf '%s\n\n' "Biome formatted files in your worktree (same as CI). Include the on-disk changes before commit."
+}
+
 stop_section_handbook_drift() {
   local changed="$1"
   local code_changed docs_changed readme_relevant readme_changed
