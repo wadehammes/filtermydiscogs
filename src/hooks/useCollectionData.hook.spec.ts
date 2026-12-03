@@ -630,6 +630,71 @@ describe("useCollectionData", () => {
     expect(mockCheckAuth).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps hydrated releases visible when a background refetch fails", async () => {
+    const cachedPage = buildCachedCollection(2);
+    await writePersistedCollectionCache("testuser", {
+      pages: [cachedPage],
+      pageParams: [COLLECTION_FULL_PAGE_PARAM],
+      totalItems: cachedPage.pagination.items,
+      fetchedAt: Date.now(),
+    });
+
+    mockFetchDiscogsCollection.mockResolvedValueOnce(
+      collectionFactory.build(
+        {},
+        {
+          totalItems: cachedPage.pagination.items,
+          totalPages: 1,
+          releaseCount: cachedPage.releases.length,
+        },
+      ),
+    );
+
+    const queryClient = createTestQueryClient();
+
+    const { result } = renderFeatureHook(
+      () => {
+        useCollectionData({
+          username: "testuser",
+          isAuthenticated: true,
+        });
+
+        return {
+          releases: useAtomValue(allReleasesAtom),
+          error: useCollectionContext().state.error,
+        };
+      },
+      {
+        authInitialState: testAuthenticatedAuthState,
+        includeCollectionSync: false,
+        queryClient,
+      },
+    );
+
+    await waitFor(() => {
+      expect(result.current.releases).toHaveLength(2);
+    });
+
+    mockFetchDiscogsCollection.mockRejectedValue(
+      new ApiFetchError(500, "Discogs collection fetch failed"),
+    );
+
+    await act(async () => {
+      await queryClient.invalidateQueries({
+        queryKey: DiscogsCollectionQueryKeys.byUsername("testuser"),
+      });
+    });
+
+    await waitFor(() => {
+      expect(mockFetchDiscogsCollection.mock.calls.length).toBeGreaterThan(1);
+    });
+
+    await waitFor(() => {
+      expect(result.current.releases).toHaveLength(2);
+      expect(result.current.error).toBeNull();
+    });
+  });
+
   it("loads the collection while auth is still revalidating in the background", async () => {
     const page = buildSinglePageCollection(3);
     mockApiResponse(true, mockFetchDiscogsCollection, page, new Error("fail"));
