@@ -45,6 +45,36 @@ export const resolveWhatsNewBulletText = (
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "v2026.12.03",
+    highlights: [
+      {
+        id: "track-view-on-youtube",
+        badge: "new",
+        text: "Release track menu: View on YouTube opens the matched video in a new tab when one is linked.",
+      },
+      {
+        id: "ask-set-list-listening-briefs",
+        badge: "improved",
+        text: "Ask set lists: improved matching for mood and style briefs.",
+      },
+      {
+        id: "collection-refetch-cache",
+        badge: "improved",
+        text: "Collection keeps your cached grid when a background sync fails; errors only when nothing is loaded yet.",
+      },
+      {
+        id: "discogs-partial-batch",
+        badge: "improved",
+        text: "When Discogs rate-limits, release detail batches can still return partial results instead of failing entirely.",
+      },
+      {
+        id: "release-modal-mobile-stack",
+        badge: "fixed",
+        text: "Release modal sizing, stacking above the mobile crate drawer, sticky crate packing header, and playback dock clearance.",
+      },
+    ],
+  },
+  {
     version: "v2026.11.29",
     highlights: [
       {
