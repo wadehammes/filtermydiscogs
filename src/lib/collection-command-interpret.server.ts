@@ -14,6 +14,7 @@ import type {
   CollectionCommandSetListCandidate,
   CollectionCommandSetListRecommendation,
 } from "src/lib/validation/collectionCommandSetList.schemas";
+import { formatCollectionCommandFilterFacetSystemLines } from "src/utils/collectionCommandFilterInterpretFacets";
 import { applyCollectionCommandPromptRules } from "src/utils/collectionCommandPromptRules";
 import { resolveCollectionCommandSetListPickBounds } from "src/utils/collectionCommandSetListPickBounds";
 
@@ -44,11 +45,17 @@ const hasGatewayCredentials = (): boolean =>
   Boolean(process.env[COLLECTION_COMMAND_GATEWAY_KEY_ENV]?.trim()) ||
   Boolean(process.env.VERCEL_OIDC_TOKEN?.trim());
 
-const buildSystemPrompt = (referenceDate: Date): string => {
+const buildSystemPrompt = (
+  referenceDate: Date,
+  facetContext?: {
+    collectionStyleTags: readonly string[];
+    collectionFormatTags: readonly string[];
+  },
+): string => {
   const calendarYear = referenceDate.getFullYear();
   const isoDate = referenceDate.toISOString().slice(0, 10);
 
-  return [
+  const lines = [
     "You convert natural language into JSON filter intent for a Discogs vinyl collection app.",
     `Today's date is ${isoDate}. The current calendar year is ${calendarYear}. Use for this/last year and last N years; applyCollectionCommandPromptRules may adjust after parse.`,
     "Map genre/style/format requests to selectedStyles, selectedFormats arrays.",
@@ -66,12 +73,29 @@ const buildSystemPrompt = (referenceDate: Date): string => {
     "Put caveats in confidenceNotes when intent is ambiguous; otherwise use an empty string.",
     "Do not invent rating or date-added filters; use sort instead for ordered results.",
     "Return only fields defined in the schema.",
-  ].join(" ");
+  ];
+
+  if (facetContext) {
+    lines.push(
+      ...formatCollectionCommandFilterFacetSystemLines({
+        collectionStyleTags: facetContext.collectionStyleTags,
+        collectionFormatTags: facetContext.collectionFormatTags,
+      }),
+    );
+  }
+
+  return lines.join(" ");
 };
 
-const interpretFilterCollectionCommand = async (
-  prompt: string,
-): Promise<
+const interpretFilterCollectionCommand = async ({
+  prompt,
+  collectionStyleTags,
+  collectionFormatTags,
+}: {
+  prompt: string;
+  collectionStyleTags?: readonly string[];
+  collectionFormatTags?: readonly string[];
+}): Promise<
   | InterpretCollectionCommandFilterSuccess
   | { error: "not_configured" | "interpret_failed" }
 > => {
@@ -82,9 +106,16 @@ const interpretFilterCollectionCommand = async (
 
   try {
     const referenceDate = new Date();
+    const facetContext =
+      collectionStyleTags?.length || collectionFormatTags?.length
+        ? {
+            collectionStyleTags: collectionStyleTags ?? [],
+            collectionFormatTags: collectionFormatTags ?? [],
+          }
+        : undefined;
     const { output } = await generateText({
       model: gateway(modelId),
-      system: buildSystemPrompt(referenceDate),
+      system: buildSystemPrompt(referenceDate, facetContext),
       prompt,
       output: Output.object({
         schema: collectionCommandIntentGenerationSchema,
@@ -121,10 +152,12 @@ export const interpretCollectionCommand = async ({
   prompt,
   candidates,
   collectionStyleTags,
+  collectionFormatTags,
 }: {
   prompt: string;
   candidates?: readonly CollectionCommandSetListCandidate[];
   collectionStyleTags?: readonly string[];
+  collectionFormatTags?: readonly string[];
 }): Promise<InterpretCollectionCommandResult> => {
   if (!hasGatewayCredentials()) {
     return { error: "not_configured" };
@@ -151,5 +184,9 @@ export const interpretCollectionCommand = async ({
     return { mode: "setList", setList };
   }
 
-  return interpretFilterCollectionCommand(prompt);
+  return interpretFilterCollectionCommand({
+    prompt,
+    ...(collectionStyleTags?.length ? { collectionStyleTags } : {}),
+    ...(collectionFormatTags?.length ? { collectionFormatTags } : {}),
+  });
 };

@@ -18,10 +18,12 @@ export const interpretCollectionCommand = async ({
   prompt,
   candidates,
   collectionStyleTags,
+  collectionFormatTags,
 }: {
   prompt: string;
   candidates?: readonly CollectionCommandSetListCandidate[];
   collectionStyleTags?: readonly string[];
+  collectionFormatTags?: readonly string[];
 }): Promise<InterpretCollectionCommandResponse> => {
   const response = await fetch("/api/collection/interpret-prompt", {
     method: "POST",
@@ -35,6 +37,10 @@ export const interpretCollectionCommand = async ({
         collectionStyleTags:
           collectionStyleTags && collectionStyleTags.length > 0
             ? [...collectionStyleTags]
+            : undefined,
+        collectionFormatTags:
+          collectionFormatTags && collectionFormatTags.length > 0
+            ? [...collectionFormatTags]
             : undefined,
       }),
     ),

@@ -369,4 +369,37 @@ export const COLLECTION_COMMAND_PROMPT_SCENARIO_MATRIX: CollectionCommandPromptS
         selectedStyles: ["Jazz"],
       },
     },
+    {
+      id: "no-style-sentence-start",
+      category: "style-exclude",
+      prompt: "no Techno releases from 2018",
+      llm: { selectedStyles: ["Techno"], selectedYears: [] },
+      expected: {
+        selectedStyles: [],
+        excludedStyles: ["Techno"],
+        selectedYears: [2018],
+      },
+    },
+    {
+      id: "dont-have-style-tail-deep-house",
+      category: "style-exclude",
+      prompt: "Deep House from 2019 that don't have House",
+      llm: { selectedStyles: ["Deep House"], selectedYears: [] },
+      expected: {
+        selectedStyles: ["Deep House"],
+        excludedStyles: ["House"],
+        selectedYears: [2019],
+      },
+    },
+    {
+      id: "no-style-mid-before-from",
+      category: "style-combined",
+      prompt: "House no Disco from 2015",
+      llm: { selectedStyles: ["House", "Disco"], selectedYears: [] },
+      expected: {
+        selectedStyles: ["House"],
+        excludedStyles: ["Disco"],
+        selectedYears: [2015],
+      },
+    },
   ];

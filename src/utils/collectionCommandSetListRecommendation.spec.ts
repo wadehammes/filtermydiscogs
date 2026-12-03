@@ -215,4 +215,27 @@ describe("collectionCommandSetListRecommendation", () => {
       "Listening or background set — prioritize mood and tags",
     );
   });
+
+  it("formatSetListStyleConstraintsForPrompt when collection style tags exceed the cap, truncates the tag list", () => {
+    const facetStyleTags = Array.from(
+      { length: 25 },
+      (_, index) => `Tag${String(index + 1).padStart(2, "0")}`,
+    );
+    const constraints = buildCollectionCommandSetListStyleConstraints({
+      prompt: "A quiet evening at home",
+      candidates: collectionCommandSetListCandidateFactory.catalog(1, {
+        styles: [],
+        genres: [],
+      }),
+      facetStyleTags,
+    });
+
+    const styleRules = formatSetListStyleConstraintsForPrompt(constraints);
+
+    expect(styleRules).toContain(
+      "Collection style tags you may use: Tag01, Tag02",
+    );
+    expect(styleRules).toContain("(+1 more)");
+    expect(styleRules).not.toContain("Tag25");
+  });
 });

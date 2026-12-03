@@ -48,6 +48,27 @@ describe("collectionCommandPromptRules", () => {
     ).toEqual(["Ambient", "Noise"]);
   });
 
+  it("when prompt starts with no style, extractExcludedStyleLabelsFromPrompt returns that style", () => {
+    expect(
+      extractExcludedStyleLabelsFromPrompt("no Techno releases from 2018"),
+    ).toEqual(["Techno"]);
+  });
+
+  it("when prompt uses don't have, extractExcludedStyleLabelsFromPrompt returns labels", () => {
+    expect(
+      extractExcludedStyleLabelsFromPrompt("Jazz that don't have Techno"),
+    ).toEqual(["Techno"]);
+  });
+
+  it("when prompt says no style before from-year, extractExcludedStyleLabelsFromPrompt returns that style", () => {
+    expect(
+      extractExcludedStyleLabelsFromPrompt("House no Disco from 2015"),
+    ).toEqual(["Disco"]);
+    expect(
+      extractExcludedStyleLabelsFromPrompt("Deep House no Disco from 2015"),
+    ).toEqual(["Disco"]);
+  });
+
   it("when prompt has no exclusion, extractExcludedStyleLabelsFromPrompt returns empty", () => {
     expect(
       extractExcludedStyleLabelsFromPrompt("Deep House from 2018"),
