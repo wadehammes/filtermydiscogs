@@ -2,6 +2,7 @@ import classNames from "classnames";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
+import { PageFooterStatsClient } from "src/components/Page/PageFooterStats.client";
 import { PageFooterStats } from "src/components/Page/PageFooterStats.server";
 import { SupportProjectNavLink } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
 import Heart from "src/styles/icons/heart-thin.svg";
@@ -9,6 +10,7 @@ import styles from "./Page.module.css";
 
 type PageFooterProps = {
   variant?: "default" | "gradient";
+  communityStats?: "server" | "client";
 };
 const getCopyrightYear = async () => {
   "use cache";
@@ -16,7 +18,10 @@ const getCopyrightYear = async () => {
   cacheLife("max");
   return new Date().getFullYear();
 };
-export const PageFooter = async ({ variant = "default" }: PageFooterProps) => {
+export const PageFooter = async ({
+  variant = "default",
+  communityStats = "server",
+}: PageFooterProps) => {
   const currentYear = await getCopyrightYear();
   return (
     <footer
@@ -24,9 +29,13 @@ export const PageFooter = async ({ variant = "default" }: PageFooterProps) => {
         [styles.footerShellGradient]: variant === "gradient",
       })}
     >
-      <Suspense fallback={null}>
-        <PageFooterStats variant={variant} />
-      </Suspense>
+      {communityStats === "client" ? (
+        <PageFooterStatsClient variant={variant} />
+      ) : (
+        <Suspense fallback={null}>
+          <PageFooterStats variant={variant} />
+        </Suspense>
+      )}
       <div
         className={classNames(styles.footer, {
           [styles.footerGradient]: variant === "gradient",
