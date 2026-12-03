@@ -95,12 +95,13 @@ Two stages shrink what reaches the model while keeping enough diversity to satis
 **Client (before POST):**
 
 1. **`resolveCollectionCommandSetListCatalogSource`** — prefer persisted / IndexedDB cache when larger than in-memory **`allReleases`**.
-2. **`buildCollectionCommandSetListCandidates`** — style-aware pool selection + **`diversifyCollectionCommandSetListCandidates`**.
+2. **`buildCollectionCommandSetListCandidates`** — map releases to catalog rows + **`diversifyCollectionCommandSetListCandidates`** only (no mood/style narrowing on the client).
 3. Caps: **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX`** (**300**) rows, **`COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX_PER_ARTIST`** (**3**) per artist.
+4. POST also sends facet **`collectionStyleTags`** so the server can expand moods against the user’s real tag vocabulary.
 
 **Server (inside `recommendCollectionCommandSetList`):**
 
-1. **`buildCollectionCommandSetListStyleConstraints`** — primary/accent/include/exclude from prompt + facet **`collectionStyleTags`** (mood terms like **minimal** / **dark** expand via [`collectionCommandSetListMoodStyleAffinities.ts`](../../src/utils/collectionCommandSetListMoodStyleAffinities.ts); non-DJ listening briefs may implicitly exclude club **House** / **Tech House** when the prompt does not ask for them).
+1. **`buildCollectionCommandSetListStyleConstraints`** — primary/accent/include/exclude from prompt + facet **`collectionStyleTags`** (brief mood words — **ambient**, **chill**, **minimal**, **dark**, **psy**, **garage**, etc. — expand to collection style tags via [`collectionCommandSetListMoodStyleAffinities.ts`](../../src/utils/collectionCommandSetListMoodStyleAffinities.ts), aligned with the [PulseRoots](https://mendiak.github.io/pulse.roots/) electronic style tree; non-DJ listening briefs may implicitly exclude club **House** / **Tech House** when the prompt does not ask for them). Mood/style rules run **only here** (not duplicated in the browser bundle).
 2. **`narrowCollectionCommandSetListCandidates`** — apply excludes; tighten includes when enough rows remain; else fall back to post-exclude pool.
 3. **`catalogForModel`** — if narrowed count ≥ **`pickMin`**, use narrowed rows; else use full POST **`candidates`** (still client-capped at 300).
 

@@ -24,7 +24,6 @@ export const buildCollectionCommandInterpretRequest = ({
     prompt,
     candidates: buildCollectionCommandSetListCandidates(allReleases, {
       prompt,
-      collectionStyleTags,
     }),
     collectionStyleTags,
   };

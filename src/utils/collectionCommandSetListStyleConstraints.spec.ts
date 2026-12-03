@@ -104,8 +104,12 @@ describe("buildCollectionCommandSetListStyleConstraints", () => {
     expect(constraints.excludeStyles).toEqual(
       expect.arrayContaining(["Tech House", "House"]),
     );
+    const techHouseCandidate = minimalCatalog[2];
+    if (!techHouseCandidate) {
+      throw new Error("expected tech house candidate in catalog");
+    }
     expect(
-      candidateMatchesSetListStyleConstraints(minimalCatalog[2]!, constraints),
+      candidateMatchesSetListStyleConstraints(techHouseCandidate, constraints),
     ).toBe(false);
   });
 
