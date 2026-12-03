@@ -56,7 +56,9 @@ describe("collectionCommandSetListMoodStyleAffinities", () => {
     );
 
     expect(hints).not.toEqual(
-      expect.arrayContaining([...COLLECTION_COMMAND_SET_LIST_MOOD_AFFINITY_HINTS.electro]),
+      expect.arrayContaining([
+        ...COLLECTION_COMMAND_SET_LIST_MOOD_AFFINITY_HINTS.electro,
+      ]),
     );
     expect(hints).toHaveLength(0);
   });
