@@ -13,7 +13,10 @@ import {
 import { COLLECTION_COMMAND_CREATE_SET_CRATE_LABEL } from "src/constants/collectionCommandSetList.constants";
 import { collectionCommandSetListPreviewDisplayFactory } from "src/tests/factories/CollectionCommandSetListPreviewDisplay.factory";
 import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
-import { useCollectionCommandPaletteReturnFactory } from "src/tests/factories/UseCollectionCommandPaletteReturn.factory";
+import {
+  type UseCollectionCommandPaletteReturn,
+  useCollectionCommandPaletteReturnFactory,
+} from "src/tests/factories/UseCollectionCommandPaletteReturn.factory";
 import { screen } from "test-utils";
 
 let po: CollectionCommandPalettePageObject;
@@ -275,6 +278,87 @@ describe("CollectionCommandPalette", () => {
     expect(
       screen.getByTestId("fmdCollectionCommandCrateProgress"),
     ).toHaveTextContent("Adding releases… (2/8)");
+  });
+
+  it("when the prompt has text, pressing Enter in the input runs interpret", async () => {
+    const runInterpret = jest.fn();
+    const user = userEvent.setup();
+
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.withQuery("techno vinyl", {
+        runInterpret,
+      }),
+    ).renderCollectionCommandPalette();
+
+    const input = screen.getByTestId(po.inputTestId);
+    await user.click(input);
+    await user.keyboard("{Enter}");
+
+    expect(runInterpret).toHaveBeenCalledTimes(1);
+  });
+
+  it("when filter preview is open, pressing Enter in the input applies filters", async () => {
+    const applyPreviewFilters = jest.fn();
+    const user = userEvent.setup();
+
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.withQuery("techno", {
+        applyPreviewFilters,
+        preview: {
+          matchCount: 5,
+          facts: [{ label: "Style", value: "Techno" }],
+        },
+      }),
+    ).renderCollectionCommandPalette();
+
+    const input = screen.getByTestId(po.inputTestId);
+    await user.click(input);
+    await user.keyboard("{Enter}");
+
+    expect(applyPreviewFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it("when set-list preview is open, pressing Enter in the input creates a set crate", async () => {
+    const createSetCrateFromPreview =
+      jest.fn<UseCollectionCommandPaletteReturn["createSetCrateFromPreview"]>();
+    const user = userEvent.setup();
+
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.withQuery("90s disco set", {
+        createSetCrateFromPreview,
+        canCreateSetCrateFromPreview: true,
+        preferSetListPreviewAction: true,
+        previewSetListDisplay:
+          collectionCommandSetListPreviewDisplayFactory.build(),
+      }),
+    ).renderCollectionCommandPalette();
+
+    const input = screen.getByTestId(po.inputTestId);
+    await user.click(input);
+    await user.keyboard("{Enter}");
+
+    expect(createSetCrateFromPreview).toHaveBeenCalledTimes(1);
+  });
+
+  it("when filter preview is open, pressing Enter on the primary action applies filters", async () => {
+    const applyPreviewFilters = jest.fn();
+    const user = userEvent.setup();
+
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.withQuery("techno", {
+        applyPreviewFilters,
+        preview: {
+          matchCount: 5,
+          facts: [{ label: "Style", value: "Techno" }],
+        },
+      }),
+    ).renderCollectionCommandPalette();
+
+    const applyFilters = screen.getByRole("option", { name: "Apply filters" });
+    applyFilters.focus();
+    await user.keyboard("{Enter}");
+
+    expect(applyPreviewFilters).toHaveBeenCalledTimes(1);
   });
 
   it("lists Create crate first when the hook prefers crate creation", () => {

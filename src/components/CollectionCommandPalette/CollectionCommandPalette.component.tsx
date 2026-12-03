@@ -313,19 +313,6 @@ const CollectionCommandPanel = ({
     primaryPreviewCommandValue = "create-crate";
   }
 
-  const focusPrimaryPreviewAction = useCallback(() => {
-    const primaryButton =
-      primaryPreviewActionRef.current ??
-      commandInputRef.current
-        ?.closest("[cmdk-root]")
-        ?.querySelector<HTMLButtonElement>(
-          `[cmdk-item][data-value='${primaryPreviewCommandValue}']`,
-        ) ??
-      null;
-
-    primaryButton?.focus();
-  }, [primaryPreviewCommandValue]);
-
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       commandInputRef.current?.focus();
@@ -363,25 +350,8 @@ const CollectionCommandPanel = ({
 
     setHighlightedValue(primaryPreviewCommandValue);
 
-    let cancelled = false;
-    const frame = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (!cancelled) {
-          focusPrimaryPreviewAction();
-        }
-      });
-    });
-
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-    };
-  }, [
-    focusPrimaryPreviewAction,
-    hasCommandPreview,
-    hasSetListPreview,
-    primaryPreviewCommandValue,
-  ]);
+    return undefined;
+  }, [hasCommandPreview, hasSetListPreview, primaryPreviewCommandValue]);
 
   useEffect(() => {
     if (hasCommandPreview) {
@@ -420,6 +390,10 @@ const CollectionCommandPanel = ({
   const handleCommandInputKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
       if (event.key !== "Enter") {
+        return;
+      }
+
+      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
         return;
       }
 
@@ -469,6 +443,34 @@ const CollectionCommandPanel = ({
     ],
   );
 
+  const handleCommandKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== "Enter") {
+        return;
+      }
+
+      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
+        return;
+      }
+
+      if (event.target === commandInputRef.current) {
+        return;
+      }
+
+      const item = (event.target as HTMLElement).closest<HTMLElement>(
+        "[cmdk-item]",
+      );
+
+      if (!item || item.getAttribute("aria-disabled") === "true") {
+        return;
+      }
+
+      event.preventDefault();
+      item.dispatchEvent(new Event("cmdk-item-select", { bubbles: false }));
+    },
+    [],
+  );
+
   const applyFiltersAction = ({ primary }: { primary: boolean }) => (
     <Command.Item
       asChild
@@ -488,6 +490,7 @@ const CollectionCommandPanel = ({
         )}
         data-testid={primary ? "fmdCollectionCommandApplyFilters" : undefined}
         disabled={isCreatingCrateFromPreview}
+        onPress={handleApplyPreviewFilters}
       >
         <span className={styles.actionLabel}>Apply filters</span>
         {primary ? (
@@ -523,6 +526,9 @@ const CollectionCommandPanel = ({
             crateFromPreviewLoadingText ??
             COLLECTION_COMMAND_CREATE_CRATE_PROGRESS_CREATING
           }
+          onPress={() => {
+            void handleCreateCrateFromPreview();
+          }}
         >
           {isCreatingCrateFromPreview ? null : (
             <>
@@ -562,6 +568,9 @@ const CollectionCommandPanel = ({
             crateFromPreviewLoadingText ??
             COLLECTION_COMMAND_CREATE_CRATE_PROGRESS_CREATING
           }
+          onPress={() => {
+            void handleCreateSetCrateFromPreview();
+          }}
         >
           {isCreatingCrateFromPreview ? null : (
             <>
@@ -607,6 +616,7 @@ const CollectionCommandPanel = ({
         shouldFilter={false}
         value={highlightedValue}
         onValueChange={setHighlightedValue}
+        onKeyDown={handleCommandKeyDown}
       >
         <div className={styles.commandInputRow}>
           <SparklesThinIcon
@@ -725,6 +735,7 @@ const CollectionCommandPanel = ({
                   disabled={interpretMutation.isPending}
                   isLoading={interpretMutation.isPending}
                   loadingText="Running…"
+                  onPress={runInterpret}
                 >
                   {interpretMutation.isPending ? null : (
                     <>
@@ -801,6 +812,7 @@ const CollectionCommandPanel = ({
                           variant="ghost"
                           size="md"
                           className={styles.commandActionSecondary}
+                          onPress={handleSaveFilterViewFromPreview}
                         >
                           <span className={styles.actionLabel}>Save view</span>
                         </Button>
@@ -819,6 +831,7 @@ const CollectionCommandPanel = ({
                       variant="ghost"
                       size="md"
                       className={styles.commandActionSecondary}
+                      onPress={handleSaveFilterViewFromPreview}
                     >
                       <span className={styles.actionLabel}>Save view</span>
                     </Button>
