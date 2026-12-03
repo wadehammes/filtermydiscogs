@@ -89,11 +89,13 @@ export const backfillMissingDisplayArtInSnapshotMap = async ({
 
   const releasesById =
     releaseIdsToFetch.length > 0
-      ? await fetchDiscogsReleaseRecordsSequential({
-          releaseIds: releaseIdsToFetch,
-          useAuthenticatedSession: false,
-          throttleCaller,
-        })
+      ? (
+          await fetchDiscogsReleaseRecordsSequential({
+            releaseIds: releaseIdsToFetch,
+            useAuthenticatedSession: false,
+            throttleCaller,
+          })
+        ).releases
       : {};
 
   const backfilled: DiscogsRelease[] = [];
@@ -209,11 +211,13 @@ export const hydratePublicPlaylistReleases = async ({
 
   const releasesById =
     releaseIdsToFetchOrdered.length > 0
-      ? await fetchDiscogsReleaseRecordsSequential({
-          releaseIds: releaseIdsToFetchOrdered,
-          useAuthenticatedSession: false,
-          throttleCaller: DISCOGS_THROTTLE_CALLERS.publicPlaylistHydrate,
-        })
+      ? (
+          await fetchDiscogsReleaseRecordsSequential({
+            releaseIds: releaseIdsToFetchOrdered,
+            useAuthenticatedSession: false,
+            throttleCaller: DISCOGS_THROTTLE_CALLERS.publicPlaylistHydrate,
+          })
+        ).releases
       : {};
 
   for (const [releaseId, detail] of Object.entries(releasesById)) {

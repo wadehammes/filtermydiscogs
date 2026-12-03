@@ -132,7 +132,7 @@ describe("POST /api/release/batch", () => {
     );
   });
 
-  it("returns 503 with Retry-After when the Discogs throttle queue times out", async () => {
+  it("returns 503 with Retry-After when the Discogs throttle queue times out with no releases", async () => {
     jest
       .spyOn(discogsOAuthService, "getIdentity")
       .mockResolvedValue(
@@ -150,6 +150,39 @@ describe("POST /api/release/batch", () => {
     expect(response.headers.get("Retry-After")).toBe("5");
     await expect(response.json()).resolves.toEqual({
       error: "Discogs request queue is busy; retry shortly",
+    });
+  });
+
+  it("returns partial releases with Retry-After when throttle hits after some ids succeed", async () => {
+    jest
+      .spyOn(discogsOAuthService, "getIdentity")
+      .mockResolvedValue(
+        discogsIdentityFactory.forUser({ id: 42, username: "crate-digger" }),
+      );
+    jest
+      .spyOn(discogsOAuthService, "makeAuthenticatedRequest")
+      .mockImplementation(async (url) => {
+        if (url.endsWith(`/${RELEASE_ID}`)) {
+          return releaseDetail;
+        }
+
+        throw new DiscogsThrottleQueueError();
+      });
+
+    const response = await POST(
+      createPostRequest(
+        { ids: [RELEASE_ID, OTHER_RELEASE_ID] },
+        authenticatedCookies,
+      ),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Retry-After")).toBe("5");
+    await expect(response.json()).resolves.toEqual({
+      releases: {
+        [RELEASE_ID]: releaseDetail,
+      },
+      incomplete: true,
     });
   });
 

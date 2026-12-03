@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { DiscogsThrottleQueueError } from "src/lib/discogsThrottleQueueError";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
 
 jest.mock("src/lib/fetchDiscogsReleaseRecord.server", () => ({
@@ -49,16 +50,62 @@ describe("fetchDiscogsReleaseRecordsSequential", () => {
       return detailB;
     });
 
-    const releases = await fetchDiscogsReleaseRecordsSequential({
+    const result = await fetchDiscogsReleaseRecordsSequential({
       releaseIds: ["101", "not-a-id", "202"],
       useAuthenticatedSession: false,
     });
 
-    expect(releases).toEqual({
+    expect(result.releases).toEqual({
       "101": detailA,
       "202": detailB,
     });
+    expect(result.incomplete).toBe(false);
     expect(mockFetchDiscogsReleaseRecord).toHaveBeenCalledTimes(2);
     expect(maxInflight).toBe(1);
+  });
+
+  it("when throttle queue times out mid-batch, returns partial releases", async () => {
+    const detailA = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 101,
+    });
+
+    mockFetchDiscogsReleaseRecord
+      .mockResolvedValueOnce(detailA)
+      .mockRejectedValueOnce(new DiscogsThrottleQueueError());
+
+    const result = await fetchDiscogsReleaseRecordsSequential({
+      releaseIds: ["101", "202"],
+      useAuthenticatedSession: false,
+    });
+
+    expect(result.releases).toEqual({ "101": detailA });
+    expect(result.incomplete).toBe(true);
+    expect(result.retryAfterSeconds).toBe(5);
+  });
+
+  it("when Discogs returns 429 for one id, omits that id and marks incomplete", async () => {
+    const detailA = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 101,
+    });
+    const rateLimited = Object.assign(new Error("Too many requests"), {
+      status: 429,
+    });
+
+    mockFetchDiscogsReleaseRecord
+      .mockResolvedValueOnce(detailA)
+      .mockRejectedValueOnce(rateLimited)
+      .mockResolvedValueOnce(
+        discogsReleaseJsonFactory.withTracklistAndVideos({ id: 303 }),
+      );
+
+    const result = await fetchDiscogsReleaseRecordsSequential({
+      releaseIds: ["101", "202", "303"],
+      useAuthenticatedSession: false,
+    });
+
+    expect(result.releases["101"]).toEqual(detailA);
+    expect(result.releases["303"]).toBeDefined();
+    expect(result.releases["202"]).toBeUndefined();
+    expect(result.incomplete).toBe(true);
   });
 });
