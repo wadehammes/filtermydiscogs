@@ -11,7 +11,7 @@ Each row mocks a **bad or empty LLM intent** and asserts **`applyCollectionComma
 | Explicit years | `from 2018`, `in 2001`, `released in 2005`, `2012 releases`, `in 2018 and 2019`, `between 2015 and 2017` | `selectedYears` (clears bounds) |
 | Relative years | `last two years`, `past 3 years`, `this year`, `last year` | `yearStartInclusive` / `yearEndExclusive` |
 | Include style | `… X releases`, `X from YYYY`, `Filter to X releases`, `Electro and Deep House releases` | `selectedStyles` |
-| Exclude style | `that aren't House`, `excluding Ambient`, `without Dub`, `except A and B`, `don't have Techno` | `excludedStyles` |
+| Exclude style | `that aren't House`, `excluding Ambient`, `without Dub`, `except A and B`, `don't have Techno`, `no Techno releases from YYYY`, `House no Disco from YYYY` | `excludedStyles` |
 
 ## Still LLM-first (add matrix rows only when rules must **not** clobber good output)
 
@@ -34,7 +34,6 @@ Each row mocks a **bad or empty LLM intent** and asserts **`applyCollectionComma
 
 ## Ideas for future rows (not yet in matrix)
 
-- `no techno` at sentence start (negation without `that`)
 - `only vinyl` vs `vinyl only:` lead clause
 - `imported` / `reissue` (search, not style)
 - `highest rated house` (sort + style)

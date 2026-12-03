@@ -39,6 +39,11 @@ const sortSecondarySchema = z
     message: "Invalid secondary sort value",
   });
 
+export const collectionCommandFilterFormatTagsBodySchema = z
+  .array(z.string().max(80))
+  .max(200)
+  .optional();
+
 export const collectionCommandPromptBodySchema = z.object({
   prompt: z
     .string()
@@ -47,6 +52,7 @@ export const collectionCommandPromptBodySchema = z.object({
     .transform((value) => value.trim()),
   candidates: collectionCommandSetListCandidatesBodySchema,
   collectionStyleTags: collectionCommandSetListStyleTagsBodySchema,
+  collectionFormatTags: collectionCommandFilterFormatTagsBodySchema,
 });
 
 export const collectionCommandIntentGenerationSchema = z.object({

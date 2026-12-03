@@ -15,6 +15,7 @@ import { coerceCollectionCommandSetListRole } from "src/utils/collectionCommandS
 import type { CollectionCommandSetListStyleConstraints } from "src/utils/collectionCommandSetListStyleConstraints";
 import { candidateMatchesSetListStyleConstraints } from "src/utils/collectionCommandSetListStyleConstraints";
 import { normalizeCollectionCommandSetListRolesByPosition } from "src/utils/normalizeCollectionCommandSetListRolesByPosition";
+import { formatCollectionCommandTagList } from "src/utils/formatCollectionCommandTagList";
 
 type RawSetListGeneration = ReturnType<
   typeof collectionCommandSetListGenerationSchema.parse
@@ -161,18 +162,6 @@ export const parseCollectionCommandSetListFromLlm = ({
   });
 };
 
-const formatTagList = (tags: readonly string[], max = 24): string => {
-  if (tags.length === 0) {
-    return "";
-  }
-
-  if (tags.length <= max) {
-    return tags.join(", ");
-  }
-
-  return `${tags.slice(0, max).join(", ")} (+${tags.length - max} more)`;
-};
-
 export const formatSetListStyleConstraintsForPrompt = (
   constraints: CollectionCommandSetListStyleConstraints,
 ): string => {
@@ -180,12 +169,12 @@ export const formatSetListStyleConstraintsForPrompt = (
   const lines: string[] = [];
 
   lines.push(
-    `Collection style tags you may use: ${formatTagList(vocabulary.collectionStyleTags)}.`,
+    `Collection style tags you may use: ${formatCollectionCommandTagList(vocabulary.collectionStyleTags)}.`,
   );
 
   if (vocabulary.collectionGenreTags.length > 0) {
     lines.push(
-      `Collection genre tags: ${formatTagList(vocabulary.collectionGenreTags)}.`,
+      `Collection genre tags: ${formatCollectionCommandTagList(vocabulary.collectionGenreTags)}.`,
     );
   }
 
@@ -201,12 +190,12 @@ export const formatSetListStyleConstraintsForPrompt = (
     );
     if (vocabulary.electronicTagsInCollection.length > 0) {
       lines.push(
-        `Electronic tags in this collection: ${formatTagList(vocabulary.electronicTagsInCollection)}.`,
+        `Electronic tags in this collection: ${formatCollectionCommandTagList(vocabulary.electronicTagsInCollection)}.`,
       );
     }
     if (vocabulary.nonElectronicTagsInCollection.length > 0) {
       lines.push(
-        `Do not use releases tagged as: ${formatTagList(vocabulary.nonElectronicTagsInCollection)}.`,
+        `Do not use releases tagged as: ${formatCollectionCommandTagList(vocabulary.nonElectronicTagsInCollection)}.`,
       );
     }
   }

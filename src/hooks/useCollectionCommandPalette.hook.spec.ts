@@ -257,7 +257,7 @@ describe("useCollectionCommandPalette", () => {
     expect(filters.selectedStyles).toEqual(["Deep House"]);
   });
 
-  it("when runInterpret is a filter heuristic prompt, calls interpret with prompt only", async () => {
+  it("when runInterpret is a filter heuristic prompt, calls interpret with prompt and collection facet tags", async () => {
     const intent = collectionCommandIntentFactory.withStyles(["Techno"]);
     mockApiResponse(
       true,
@@ -277,9 +277,13 @@ describe("useCollectionCommandPalette", () => {
     });
 
     await waitFor(() => {
-      expect(mockApi.interpretCollectionCommand).toHaveBeenCalledWith({
-        prompt: "Show me techno from 2018",
-      });
+      expect(mockApi.interpretCollectionCommand).toHaveBeenCalledWith(
+        expect.objectContaining({
+          prompt: "Show me techno from 2018",
+          collectionStyleTags: expect.any(Array),
+          collectionFormatTags: expect.any(Array),
+        }),
+      );
     });
   });
 

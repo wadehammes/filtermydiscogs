@@ -31,7 +31,10 @@ import { addCollectionCommandReleasesToCrate } from "src/utils/collectionCommand
 import type { CollectionCommandCrateFromPreviewProgress } from "src/utils/collectionCommandCrateFromPreviewProgress";
 import { buildCollectionCommandExamplePrompts } from "src/utils/collectionCommandExamplePrompts";
 import { sanitizeCollectionCommandIntent } from "src/utils/collectionCommandIntent";
-import { buildCollectionCommandInterpretRequest } from "src/utils/collectionCommandInterpretRequest";
+import {
+  buildCollectionCommandFilterInterpretRequest,
+  buildCollectionCommandInterpretRequest,
+} from "src/utils/collectionCommandInterpretRequest";
 import { registerCollectionCommandPaletteOpen } from "src/utils/collectionCommandPaletteBridge";
 import {
   promptMentionsCollectionCrate,
@@ -162,7 +165,13 @@ export const useCollectionCommandPalette = () => {
     mutationFn: async (prompt: string) => {
       if (!shouldIncludeSetListCatalogInInterpretRequest(prompt)) {
         setListCatalogReleasesRef.current = [];
-        return api.interpretCollectionCommand({ prompt });
+        return api.interpretCollectionCommand(
+          buildCollectionCommandFilterInterpretRequest({
+            prompt,
+            commandPaletteFacetOptions: commandPaletteFacetOptionsRef.current,
+            facetOptions: facetOptionsRef.current,
+          }),
+        );
       }
 
       const { releases, commandPaletteFacetOptions } =
