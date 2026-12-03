@@ -28,6 +28,8 @@ Assert **`formatSetListStyleConstraintsForPrompt`** after **`buildCollectionComm
 
 **`formatSetListStyleConstraintsForPrompt`** listening vs DJ copy: primary paired spec is [`collectionCommandSetListRecommendation.spec.ts`](../../src/utils/collectionCommandSetListRecommendation.spec.ts) (same flat **`describe("collectionCommandSetListRecommendation")`** as sanitize tests — see [conventions.md → Where to start the failing test](../conventions.md#test-driven-development-tdd)). This matrix covers catalog-validation parse rows and Style-rules smoke rows; avoid duplicating the same string assertions in both places when extending copy.
 
+**Mood/style constraints:** PulseRoots-aligned mood hints and server-only catalog narrowing are covered in [`collectionCommandSetListMoodStyleAffinities.spec.ts`](../../src/utils/collectionCommandSetListMoodStyleAffinities.spec.ts) (hint extraction) and [`collectionCommandSetListStyleConstraints.spec.ts`](../../src/utils/collectionCommandSetListStyleConstraints.spec.ts) (include/exclude + listening club excludes). Keep scenario-matrix strings here; keep tag-matching behavior in those util specs.
+
 ## Related
 
 Gateway decisions and token tradeoffs: [collection-command-palette.md → Set-list AI gateway](collection-command-palette.md#set-list-ai-gateway-prompts-catalog-validation).

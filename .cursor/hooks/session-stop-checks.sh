@@ -23,6 +23,9 @@ fp="$(printf '%s\n' "$changed" | changed_files_content_fingerprint)"
 
 sections=()
 
+format_out="$(stop_section_biome_format "$changed" || true)"
+[ -n "$format_out" ] && sections+=("$format_out")
+
 if ! stop_notified_for_fingerprint "handbook_drift" "$fp"; then
   drift_out="$(stop_section_handbook_drift "$changed" || true)"
   if [ -n "$drift_out" ]; then
