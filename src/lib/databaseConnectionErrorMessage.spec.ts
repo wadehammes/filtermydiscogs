@@ -40,6 +40,10 @@ describe("isDatabaseConnectionErrorMessage", () => {
     ).toBe(true);
   });
 
+  it("when pooled Prisma reports database removed, matches", () => {
+    expect(isDatabaseConnectionErrorMessage("database removed")).toBe(true);
+  });
+
   it("when message only mentions timeout without a DB connection phrase, ignores", () => {
     expect(isDatabaseConnectionErrorMessage("Request timeout")).toBe(false);
   });

@@ -24,7 +24,7 @@ describe("shouldCaptureInfrastructureFailure", () => {
     ).toBe(false);
   });
 
-  it("still captures transient pool errors in production", () => {
+  it("skips transient pool errors in production when the pool recycles idle connections", () => {
     process.env.VERCEL_ENV = "production";
     delete process.env.SENTRY_ENVIRONMENT;
     delete process.env.NEXT_PUBLIC_VERCEL_ENV;
@@ -35,7 +35,14 @@ describe("shouldCaptureInfrastructureFailure", () => {
         { code: "ECONNRESET" },
         { source: "pool" },
       ),
-    ).toBe(true);
+    ).toBe(false);
+    expect(
+      shouldCaptureInfrastructureFailure(
+        "database",
+        new Error("database removed"),
+        { source: "pool" },
+      ),
+    ).toBe(false);
   });
 
   it("captures non-pool database failures in preview", () => {

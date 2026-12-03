@@ -45,7 +45,20 @@ const DATABASE_CONNECTION_MESSAGE_MARKERS = [
   "connect econnreset",
   "socket hang up",
   "p1001",
+  "database removed",
 ] as const;
+
+const TRANSIENT_PG_ERROR_CODES = new Set(["08P01"]);
+
+export const isTransientPgPoolProtocolError = (error: unknown): boolean => {
+  if (!error || typeof error !== "object" || !("code" in error)) {
+    return false;
+  }
+
+  return TRANSIENT_PG_ERROR_CODES.has(
+    String((error as { code: unknown }).code),
+  );
+};
 
 export const isDatabaseConnectionErrorMessage = (message: string): boolean => {
   const lower = message.toLowerCase();
@@ -59,6 +72,10 @@ export const isTransientDatabaseConnectionFailure = (
   error: unknown,
 ): boolean => {
   if (isTransientNodeConnectionError(error)) {
+    return true;
+  }
+
+  if (isTransientPgPoolProtocolError(error)) {
     return true;
   }
 
