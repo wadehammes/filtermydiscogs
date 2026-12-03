@@ -64,6 +64,9 @@ describe("collectionCommandPromptRules", () => {
     expect(
       extractExcludedStyleLabelsFromPrompt("House no Disco from 2015"),
     ).toEqual(["Disco"]);
+    expect(
+      extractExcludedStyleLabelsFromPrompt("Deep House no Disco from 2015"),
+    ).toEqual(["Disco"]);
   });
 
   it("when prompt has no exclusion, extractExcludedStyleLabelsFromPrompt returns empty", () => {

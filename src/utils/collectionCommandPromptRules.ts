@@ -116,10 +116,10 @@ export const extractExcludedStyleLabelsFromPrompt = (
   }
 
   const noStyleBeforeFromYear = prompt.match(
-    /\b\w+\s+no\s+([A-Za-z][\w\s-]*?)(?=\s+from\s+(?:19|20)\d{2}\b)/i,
+    /\b(.+?)\s+no\s+([A-Za-z][\w\s-]*?)(?=\s+from\s+(?:19|20)\d{2}\b)/i,
   );
-  if (noStyleBeforeFromYear?.[1]) {
-    labels.push(...splitStyleList(noStyleBeforeFromYear[1]));
+  if (noStyleBeforeFromYear?.[2]) {
+    labels.push(...splitStyleList(noStyleBeforeFromYear[2]));
   }
 
   const unique = new Map<string, string>();
@@ -143,10 +143,7 @@ export const stripExcludePhrasesFromPrompt = (prompt: string): string => {
     .replace(/\b(?:excluding|without|except)\s+.+?(?:\s*\.?\s*$|[,;])/i, "")
     .replace(/\b(?:don'?t|do not)\s+have\s+.+?(?:\s*\.?\s*$|[,;])/i, "")
     .replace(/(?:^|[.!?]\s+|\band\s+)no\s+.+?\s+releases?\s+from\b/i, "")
-    .replace(
-      /\b\w+\s+no\s+[A-Za-z][\w\s-]*?(?=\s+from\s+(?:19|20)\d{2}\b)/i,
-      "",
-    )
+    .replace(/\s+no\s+[A-Za-z][\w\s-]*?(?=\s+from\s+(?:19|20)\d{2}\b)/i, "")
     .trim();
 };
 

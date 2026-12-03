@@ -14,8 +14,8 @@ import { coerceCollectionCommandSetListPickArc } from "src/utils/coerceCollectio
 import { coerceCollectionCommandSetListRole } from "src/utils/collectionCommandSetListRole";
 import type { CollectionCommandSetListStyleConstraints } from "src/utils/collectionCommandSetListStyleConstraints";
 import { candidateMatchesSetListStyleConstraints } from "src/utils/collectionCommandSetListStyleConstraints";
-import { normalizeCollectionCommandSetListRolesByPosition } from "src/utils/normalizeCollectionCommandSetListRolesByPosition";
 import { formatCollectionCommandTagList } from "src/utils/formatCollectionCommandTagList";
+import { normalizeCollectionCommandSetListRolesByPosition } from "src/utils/normalizeCollectionCommandSetListRolesByPosition";
 
 type RawSetListGeneration = ReturnType<
   typeof collectionCommandSetListGenerationSchema.parse

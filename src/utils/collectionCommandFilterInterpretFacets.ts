@@ -1,4 +1,7 @@
-import { COLLECTION_COMMAND_FILTER_INTERPRET_FORMAT_TAG_MAX } from "src/constants/collectionCommandFilterInterpret.constants";
+import {
+  COLLECTION_COMMAND_FILTER_INTERPRET_FORMAT_TAG_MAX,
+  COLLECTION_COMMAND_FILTER_INTERPRET_STYLE_TAG_MAX,
+} from "src/constants/collectionCommandFilterInterpret.constants";
 import type { FacetOptions } from "src/types/filters.types";
 import { formatCollectionCommandTagList } from "src/utils/formatCollectionCommandTagList";
 
@@ -52,7 +55,10 @@ export const formatCollectionCommandFilterFacetSystemLines = ({
 
   if (collectionStyleTags.length > 0) {
     lines.push(
-      `Discogs style tags present in this collection (prefer exact spellings for selectedStyles and excludedStyles): ${formatCollectionCommandTagList(collectionStyleTags)}.`,
+      `Discogs style tags present in this collection (prefer exact spellings for selectedStyles and excludedStyles): ${formatCollectionCommandTagList(
+        collectionStyleTags,
+        COLLECTION_COMMAND_FILTER_INTERPRET_STYLE_TAG_MAX,
+      )}.`,
     );
   }
 

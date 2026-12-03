@@ -67,6 +67,34 @@ describe("POST /api/collection/interpret-prompt", () => {
     expect(response.status).toBe(401);
   });
 
+  it("when body includes facet tags, forwards collectionStyleTags and collectionFormatTags to interpret", async () => {
+    mockGetVerifiedUser.mockResolvedValue(verifiedUser);
+    mockInterpret.mockResolvedValue({
+      mode: "filter",
+      intent: collectionCommandIntentFactory.withStyles(["Techno"]),
+    });
+
+    const collectionStyleTags = ["Techno", "Deep House"];
+    const collectionFormatTags = ["Vinyl"];
+
+    await POST(
+      new NextRequest("http://localhost/api/collection/interpret-prompt", {
+        method: "POST",
+        body: JSON.stringify({
+          prompt: "techno on vinyl",
+          collectionStyleTags,
+          collectionFormatTags,
+        }),
+      }),
+    );
+
+    expect(mockInterpret).toHaveBeenCalledWith({
+      prompt: "techno on vinyl",
+      collectionStyleTags,
+      collectionFormatTags,
+    });
+  });
+
   it("returns filter intent when interpret succeeds", async () => {
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
     mockInterpret.mockResolvedValue({

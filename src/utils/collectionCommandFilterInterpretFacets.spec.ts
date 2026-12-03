@@ -1,4 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
+import { collectionCommandExamplePromptReleasesFactory } from "src/tests/factories/CollectionCommandExamplePromptReleases.factory";
 import {
   formatCollectionCommandFilterFacetSystemLines,
   mergeCollectionCommandFilterFacetTags,
@@ -6,30 +7,35 @@ import {
 
 describe("collectionCommandFilterInterpretFacets", () => {
   it("when palette and winnowed facets differ, mergeCollectionCommandFilterFacetTags dedupes style and format tags", () => {
+    const paletteFacetOptions =
+      collectionCommandExamplePromptReleasesFactory.idleFacetOptions([
+        "Techno",
+        "House",
+      ]);
+    const winnowedFacetOptions =
+      collectionCommandExamplePromptReleasesFactory.idleFacetOptions([
+        "techno",
+        "Disco",
+      ]);
+
     const merged = mergeCollectionCommandFilterFacetTags({
-      commandPaletteFacetOptions: {
-        availableStyles: ["Techno", "House"],
-        availableYears: [2018],
-        availableFormats: ["Vinyl"],
-      },
-      facetOptions: {
-        availableStyles: ["techno", "Disco"],
-        availableYears: [2019],
-        availableFormats: ["CD", "Vinyl"],
-      },
+      commandPaletteFacetOptions: paletteFacetOptions,
+      facetOptions: winnowedFacetOptions,
     });
 
     expect(merged.collectionStyleTags).toEqual(["Disco", "House", "Techno"]);
     expect(merged.collectionFormatTags).toEqual(["CD", "Vinyl"]);
   });
 
-  it("when tags exist, formatCollectionCommandFilterFacetSystemLines names collection styles and formats", () => {
+  it("when tags exist, formatCollectionCommandFilterFacetSystemLines returns style and format lines", () => {
     const lines = formatCollectionCommandFilterFacetSystemLines({
       collectionStyleTags: ["Deep House", "House"],
       collectionFormatTags: ["Vinyl"],
     });
 
-    expect(lines.join(" ")).toContain("Deep House");
-    expect(lines.join(" ")).toContain("Vinyl");
+    expect(lines).toEqual([
+      "Discogs style tags present in this collection (prefer exact spellings for selectedStyles and excludedStyles): Deep House, House.",
+      "Formats in this collection (selectedFormats): Vinyl.",
+    ]);
   });
 });

@@ -381,7 +381,7 @@ export const COLLECTION_COMMAND_PROMPT_SCENARIO_MATRIX: CollectionCommandPromptS
       },
     },
     {
-      id: "dont-have-style",
+      id: "dont-have-style-tail-deep-house",
       category: "style-exclude",
       prompt: "Deep House from 2019 that don't have House",
       llm: { selectedStyles: ["Deep House"], selectedYears: [] },

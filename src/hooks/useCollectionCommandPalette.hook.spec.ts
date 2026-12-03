@@ -257,7 +257,7 @@ describe("useCollectionCommandPalette", () => {
     expect(filters.selectedStyles).toEqual(["Deep House"]);
   });
 
-  it("when runInterpret is a filter heuristic prompt, calls interpret with prompt and collection facet tags", async () => {
+  it("when runInterpret is a filter heuristic prompt, calls interpret without a set-list catalog", async () => {
     const intent = collectionCommandIntentFactory.withStyles(["Techno"]);
     mockApiResponse(
       true,
@@ -277,13 +277,12 @@ describe("useCollectionCommandPalette", () => {
     });
 
     await waitFor(() => {
-      expect(mockApi.interpretCollectionCommand).toHaveBeenCalledWith(
-        expect.objectContaining({
-          prompt: "Show me techno from 2018",
-          collectionStyleTags: expect.any(Array),
-          collectionFormatTags: expect.any(Array),
-        }),
-      );
+      expect(mockApi.interpretCollectionCommand).toHaveBeenCalledWith({
+        prompt: "Show me techno from 2018",
+      });
+      const [callBody] =
+        jest.mocked(mockApi.interpretCollectionCommand).mock.calls.at(-1) ?? [];
+      expect(callBody).not.toHaveProperty("candidates");
     });
   });
 
