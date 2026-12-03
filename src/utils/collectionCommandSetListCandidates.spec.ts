@@ -54,10 +54,7 @@ describe("buildCollectionCommandSetListCandidates", () => {
 
     const candidates = buildCollectionCommandSetListCandidates(
       [...flamingoReleases, ...otherReleases],
-      {
-        prompt: "disco set for the club",
-        collectionStyleTags: ["Disco", "House"],
-      },
+      { prompt: "disco set for the club" },
     );
 
     const flamingoInCatalog = candidates.filter(

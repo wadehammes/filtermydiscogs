@@ -6,6 +6,12 @@ import {
   candidateStyleAndGenreTags,
 } from "src/utils/collectionCommandSetListCatalogVocabulary";
 import {
+  extractImplicitClubStyleExcludesForListeningBrief,
+  extractIncludeStylesFromMoodAffinityHints,
+  extractMoodStyleAffinityHintsFromPrompt,
+  isListeningNotDjElectronicBrief,
+} from "src/utils/collectionCommandSetListMoodStyleAffinities";
+import {
   extractAccentStylesFromPrompt,
   resolveSetListPrimaryStyles,
 } from "src/utils/collectionCommandSetListStyleAccent";
@@ -56,14 +62,15 @@ const extractIncludeStylesFromPrompt = (
   return included;
 };
 
-const extractIncludeStylesFromPromptHints = (
+const extractIncludeStylesFromCatalogHints = (
   prompt: string,
   collectionStyleTags: readonly string[],
+  styleHints: readonly string[],
 ): string[] => {
   const lowerPrompt = prompt.toLowerCase();
   const matched: string[] = [];
 
-  for (const hint of COLLECTION_COMMAND_SET_LIST_ELECTRONIC_STYLE_HINTS) {
+  for (const hint of styleHints) {
     if (!lowerPrompt.includes(hint)) {
       continue;
     }
@@ -77,6 +84,16 @@ const extractIncludeStylesFromPromptHints = (
 
   return matched;
 };
+
+const extractIncludeStylesFromPromptHints = (
+  prompt: string,
+  collectionStyleTags: readonly string[],
+): string[] =>
+  extractIncludeStylesFromCatalogHints(
+    prompt,
+    collectionStyleTags,
+    COLLECTION_COMMAND_SET_LIST_ELECTRONIC_STYLE_HINTS,
+  );
 
 const extractExplicitExcludeStylesFromPrompt = (
   prompt: string,
@@ -127,11 +144,16 @@ export const buildCollectionCommandSetListStyleConstraints = ({
     candidates,
     ...definedProps({ facetStyleTags }),
   });
+  const moodAffinityHints = extractMoodStyleAffinityHintsFromPrompt(prompt);
   const includeStyles = [
     ...new Set([
       ...extractIncludeStylesFromPrompt(prompt, vocabulary.collectionStyleTags),
       ...extractIncludeStylesFromPromptHints(
         prompt,
+        vocabulary.collectionStyleTags,
+      ),
+      ...extractIncludeStylesFromMoodAffinityHints(
+        moodAffinityHints,
         vocabulary.collectionStyleTags,
       ),
     ]),
@@ -144,9 +166,22 @@ export const buildCollectionCommandSetListStyleConstraints = ({
   const implicitExcludes = requireElectronic
     ? vocabulary.nonElectronicTagsInCollection
     : [];
+  const listeningBriefClubExcludes = isListeningNotDjElectronicBrief(
+    prompt,
+    requireElectronic,
+  )
+    ? extractImplicitClubStyleExcludesForListeningBrief(
+        prompt,
+        vocabulary.collectionStyleTags,
+      )
+    : [];
 
   const excludeStyles = [
-    ...new Set([...explicitExcludes, ...implicitExcludes]),
+    ...new Set([
+      ...explicitExcludes,
+      ...implicitExcludes,
+      ...listeningBriefClubExcludes,
+    ]),
   ];
   const accentStyles = extractAccentStylesFromPrompt(
     prompt,

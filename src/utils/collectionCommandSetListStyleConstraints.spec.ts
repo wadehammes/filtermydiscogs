@@ -68,6 +68,51 @@ describe("buildCollectionCommandSetListStyleConstraints", () => {
     ).toBe(false);
   });
 
+  it("when brief is dark minimal grooves for listening, maps mood affinities and excludes club house", () => {
+    const minimalCatalog = [
+      collectionCommandSetListCandidateFactory.build({
+        releaseId: 1,
+        styles: ["Minimal"],
+        genres: ["Electronic"],
+      }),
+      collectionCommandSetListCandidateFactory.build({
+        releaseId: 2,
+        styles: ["Dub Techno"],
+        genres: ["Electronic"],
+      }),
+      collectionCommandSetListCandidateFactory.build({
+        releaseId: 3,
+        styles: ["Tech House"],
+        genres: ["Electronic"],
+      }),
+      collectionCommandSetListCandidateFactory.build({
+        releaseId: 4,
+        styles: ["House"],
+        genres: ["Electronic"],
+      }),
+    ];
+
+    const constraints = buildCollectionCommandSetListStyleConstraints({
+      prompt: "dark, minimal grooves for late night listening",
+      candidates: minimalCatalog,
+      facetStyleTags: ["Minimal", "Dub Techno", "Tech House", "House"],
+    });
+
+    expect(constraints.includeStyles).toEqual(
+      expect.arrayContaining(["Minimal", "Dub Techno"]),
+    );
+    expect(constraints.excludeStyles).toEqual(
+      expect.arrayContaining(["Tech House", "House"]),
+    );
+    const techHouseCandidate = minimalCatalog[2];
+    if (!techHouseCandidate) {
+      throw new Error("expected tech house candidate in catalog");
+    }
+    expect(
+      candidateMatchesSetListStyleConstraints(techHouseCandidate, constraints),
+    ).toBe(false);
+  });
+
   it("when brief asks for ambient, maps ambient hint to catalog Ambient include style", () => {
     const ambientCatalog = [
       collectionCommandSetListCandidateFactory.build({

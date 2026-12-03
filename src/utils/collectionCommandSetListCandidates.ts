@@ -9,7 +9,6 @@ import {
   hashCollectionCommandPromptSeed,
 } from "src/utils/diversifyCollectionCommandSetListCandidates";
 import { mapDiscogsReleaseToSetListCatalogRow } from "src/utils/mapDiscogsReleaseToSetListCatalogRow";
-import { selectCollectionCommandSetListCandidatePool } from "src/utils/selectCollectionCommandSetListCandidatePool";
 
 const mapReleasesToSetListCatalogRows = (
   releases: readonly DiscogsRelease[],
@@ -28,7 +27,6 @@ const mapReleasesToSetListCatalogRows = (
 
 export type BuildCollectionCommandSetListCandidatesOptions = {
   prompt?: string;
-  collectionStyleTags?: readonly string[];
 };
 
 export const buildCollectionCommandSetListCandidates = (
@@ -37,16 +35,9 @@ export const buildCollectionCommandSetListCandidates = (
 ): CollectionCommandSetListCandidate[] => {
   const allRows = mapReleasesToSetListCatalogRows(releases);
   const prompt = options?.prompt?.trim() ?? "";
-  const collectionStyleTags = options?.collectionStyleTags ?? [];
-
-  const pool = selectCollectionCommandSetListCandidatePool({
-    candidates: allRows,
-    prompt,
-    collectionStyleTags,
-  });
 
   return diversifyCollectionCommandSetListCandidates({
-    candidates: pool,
+    candidates: allRows,
     maxCount: COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX,
     maxPerArtist: COLLECTION_COMMAND_SET_LIST_CANDIDATE_MAX_PER_ARTIST,
     shuffleSeed: hashCollectionCommandPromptSeed(prompt),
