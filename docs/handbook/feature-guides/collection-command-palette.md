@@ -100,7 +100,7 @@ Two stages shrink what reaches the model while keeping enough diversity to satis
 
 **Server (inside `recommendCollectionCommandSetList`):**
 
-1. **`buildCollectionCommandSetListStyleConstraints`** — primary/accent/include/exclude from prompt + facet **`collectionStyleTags`**.
+1. **`buildCollectionCommandSetListStyleConstraints`** — primary/accent/include/exclude from prompt + facet **`collectionStyleTags`** (mood terms like **minimal** / **dark** expand via [`collectionCommandSetListMoodStyleAffinities.ts`](../../src/utils/collectionCommandSetListMoodStyleAffinities.ts); non-DJ listening briefs may implicitly exclude club **House** / **Tech House** when the prompt does not ask for them).
 2. **`narrowCollectionCommandSetListCandidates`** — apply excludes; tighten includes when enough rows remain; else fall back to post-exclude pool.
 3. **`catalogForModel`** — if narrowed count ≥ **`pickMin`**, use narrowed rows; else use full POST **`candidates`** (still client-capped at 300).
 
