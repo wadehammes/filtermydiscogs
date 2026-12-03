@@ -1,3 +1,4 @@
+import { COLLECTION_COMMAND_SET_LIST_ELECTRONIC_STYLE_HINTS } from "src/constants/collectionCommandSetListStyle.constants";
 import type { CollectionCommandSetListCandidate } from "src/lib/validation/collectionCommandSetList.schemas";
 import {
   buildCollectionCommandSetListCatalogVocabulary,
@@ -55,6 +56,28 @@ const extractIncludeStylesFromPrompt = (
   return included;
 };
 
+const extractIncludeStylesFromPromptHints = (
+  prompt: string,
+  collectionStyleTags: readonly string[],
+): string[] => {
+  const lowerPrompt = prompt.toLowerCase();
+  const matched: string[] = [];
+
+  for (const hint of COLLECTION_COMMAND_SET_LIST_ELECTRONIC_STYLE_HINTS) {
+    if (!lowerPrompt.includes(hint)) {
+      continue;
+    }
+
+    for (const tag of collectionStyleTags) {
+      if (styleMatchesCollectionTag(tag, [hint])) {
+        matched.push(tag);
+      }
+    }
+  }
+
+  return matched;
+};
+
 const extractExplicitExcludeStylesFromPrompt = (
   prompt: string,
   collectionStyleTags: readonly string[],
@@ -104,10 +127,15 @@ export const buildCollectionCommandSetListStyleConstraints = ({
     candidates,
     ...definedProps({ facetStyleTags }),
   });
-  const includeStyles = extractIncludeStylesFromPrompt(
-    prompt,
-    vocabulary.collectionStyleTags,
-  );
+  const includeStyles = [
+    ...new Set([
+      ...extractIncludeStylesFromPrompt(prompt, vocabulary.collectionStyleTags),
+      ...extractIncludeStylesFromPromptHints(
+        prompt,
+        vocabulary.collectionStyleTags,
+      ),
+    ]),
+  ];
   const explicitExcludes = extractExplicitExcludeStylesFromPrompt(
     prompt,
     vocabulary.collectionStyleTags,

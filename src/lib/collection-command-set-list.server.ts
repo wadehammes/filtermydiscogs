@@ -31,6 +31,7 @@ const buildSetListSystemPrompt = (pickMin: number, pickMax: number): string =>
     "Order picks by position (1 = first record played). role on each pick: exactly one of open, ramp, peak, pivot, close (single word, no variants).",
     "role is the release's energy slot in the set arc, not its Discogs genre or style — match mood and tags from the user brief when choosing releases; use pivot/ramp for energy shifts, not to label genre.",
     "When brief fit and arc storytelling conflict, prefer brief fit.",
+    "When the brief names a mood or style (ambient, downtempo, deep house, etc.), only pick releases whose collection styles or genres match that brief; do not substitute unrelated electronic or dance picks.",
     "Role placement: position 1 must be open; only the final position may be close; never use close on middle picks (use ramp or pivot for energy shifts). Use at most one peak, never on position 1 or the final position.",
     "Honor venue, crowd, mood, and progression from the user prompt; follow Style rules when present for dominant sound, accents, and electronic-only sets.",
     "When the collection cannot satisfy the brief, still pick the closest fit and explain gaps in confidenceNotes.",

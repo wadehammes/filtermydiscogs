@@ -68,6 +68,37 @@ describe("buildCollectionCommandSetListStyleConstraints", () => {
     ).toBe(false);
   });
 
+  it("when brief asks for ambient, maps ambient hint to catalog Ambient include style", () => {
+    const ambientCatalog = [
+      collectionCommandSetListCandidateFactory.build({
+        releaseId: 1,
+        styles: ["Ambient"],
+        genres: ["Electronic"],
+      }),
+      collectionCommandSetListCandidateFactory.build({
+        releaseId: 2,
+        styles: ["House"],
+        genres: ["Electronic"],
+      }),
+    ];
+
+    const constraints = buildCollectionCommandSetListStyleConstraints({
+      prompt: "ninety minute ambient vinyl set for a quiet bar",
+      candidates: ambientCatalog,
+      facetStyleTags: ["Ambient", "House"],
+    });
+
+    expect(constraints.includeStyles).toEqual(
+      expect.arrayContaining(["Ambient"]),
+    );
+    expect(
+      candidateMatchesSetListStyleConstraints(
+        ambientCatalog[1] as (typeof ambientCatalog)[1],
+        constraints,
+      ),
+    ).toBe(false);
+  });
+
   it("when candidate is folk, candidateMatchesSetListStyleConstraints is false", () => {
     const constraints = buildCollectionCommandSetListStyleConstraints({
       prompt: "DJ set with deep house only",
