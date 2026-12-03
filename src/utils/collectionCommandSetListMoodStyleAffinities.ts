@@ -43,8 +43,7 @@ export const extractMoodStyleAffinityHintsFromPrompt = (
 export const isListeningNotDjElectronicBrief = (
   prompt: string,
   requireElectronic: boolean,
-): boolean =>
-  !requireElectronic && LISTENING_NOT_DJ_BRIEF_PATTERN.test(prompt);
+): boolean => !requireElectronic && LISTENING_NOT_DJ_BRIEF_PATTERN.test(prompt);
 
 export const extractIncludeStylesFromMoodAffinityHints = (
   moodHints: readonly string[],

@@ -6,15 +6,15 @@ import {
   candidateStyleAndGenreTags,
 } from "src/utils/collectionCommandSetListCatalogVocabulary";
 import {
-  extractAccentStylesFromPrompt,
-  resolveSetListPrimaryStyles,
-} from "src/utils/collectionCommandSetListStyleAccent";
-import {
   extractImplicitClubStyleExcludesForListeningBrief,
   extractIncludeStylesFromMoodAffinityHints,
   extractMoodStyleAffinityHintsFromPrompt,
   isListeningNotDjElectronicBrief,
 } from "src/utils/collectionCommandSetListMoodStyleAffinities";
+import {
+  extractAccentStylesFromPrompt,
+  resolveSetListPrimaryStyles,
+} from "src/utils/collectionCommandSetListStyleAccent";
 import { styleMatchesCollectionTag } from "src/utils/collectionCommandSetListStyleMatch";
 import { definedProps } from "src/utils/definedProps";
 
