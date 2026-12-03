@@ -71,7 +71,6 @@ export const fetchDiscogsReleaseRecordsSequential = async ({
       if (getDiscogsApiErrorStatus(error) === 429) {
         incomplete = true;
         retryAfterSeconds = DISCOGS_THROTTLE_QUEUE_RETRY_AFTER_SECONDS;
-        continue;
       }
     }
   }
