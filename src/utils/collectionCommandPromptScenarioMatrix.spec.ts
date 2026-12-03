@@ -17,6 +17,14 @@ const withLlm = (
   });
 
 describe("collectionCommandPromptScenarioMatrix", () => {
+  it("when scenario ids are collected, every id is unique", () => {
+    const ids = COLLECTION_COMMAND_PROMPT_SCENARIO_MATRIX.map(
+      (scenario) => scenario.id,
+    );
+
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   for (const scenario of COLLECTION_COMMAND_PROMPT_SCENARIO_MATRIX) {
     it(`[${scenario.category}] ${scenario.id}`, () => {
       const merged = applyCollectionCommandPromptRules(
