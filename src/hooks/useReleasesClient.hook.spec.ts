@@ -132,50 +132,6 @@ describe("useReleasesClient", () => {
     );
   });
 
-  it("loads releases and tracks selected release modal state", async () => {
-    const releases = releaseFactory.buildList(2);
-    mockApiResponse(
-      true,
-      mockFetchDiscogsCollection,
-      buildSinglePageCollection(releases),
-      new Error("fail"),
-    );
-
-    const { result, rerender } = renderFeatureHook(() => useReleasesClient(), {
-      authInitialState: testAuthenticatedAuthState,
-    });
-
-    await waitFor(() => {
-      expect(result.current.releaseCount).toBe(2);
-    });
-
-    act(() => {
-      result.current.handleReleaseClick(String(releases[0]?.instance_id));
-    });
-
-    rerender();
-
-    await waitFor(() => {
-      expect(result.current.selectedReleaseId).toBe(
-        String(releases[0]?.instance_id),
-      );
-    });
-    expect(result.current.selectedRelease?.instance_id).toBe(
-      releases[0]?.instance_id,
-    );
-
-    act(() => {
-      result.current.handleCloseModal();
-    });
-
-    rerender();
-
-    await waitFor(() => {
-      expect(result.current.selectedReleaseId).toBeNull();
-    });
-    expect(result.current.selectedRelease).toBeNull();
-  });
-
   it("switches from list to card view on mobile", async () => {
     localStorage.setItem(
       VIEW_STATE_STORAGE_KEY,

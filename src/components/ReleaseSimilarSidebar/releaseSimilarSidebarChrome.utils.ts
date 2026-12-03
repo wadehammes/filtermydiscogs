@@ -16,7 +16,8 @@ export const getReleaseSimilarSidebarChrome = ({
   similarPageCount: number;
   hasPaginationHandlers: boolean;
 }) => ({
-  showActionsToolbar: visibleReleaseCount > 0 || totalSimilarMatchCount > 0,
+  showActionsToolbar:
+    isLoading || visibleReleaseCount > 0 || totalSimilarMatchCount > 0,
   showListLoader:
     isLoading && visibleReleaseCount === 0 && totalSimilarMatchCount === 0,
   showSimilarPagination: similarPageCount > 1 && hasPaginationHandlers,

@@ -41,7 +41,7 @@ export const useSimilarReleasesInCollection = (
     similarSourceKey,
     deferredSimilarSourceKey,
   );
-  const similarModalPool = useStableSimilarModalPool(
+  const { similarModalPool, isSimilarPoolPending } = useStableSimilarModalPool(
     similarSourceKey,
     similarAnchorRelease,
     releasesForSimilar,
@@ -95,10 +95,12 @@ export const useSimilarReleasesInCollection = (
   };
 
   const isSimilarUnsettled = getSimilarReleasesUnsettled(unsettledParams);
-  const isSimilarLoading = getSimilarReleasesSidebarLoading({
-    ...unsettledParams,
-    similarModalPool,
-  });
+  const isSimilarLoading =
+    isSimilarPoolPending ||
+    getSimilarReleasesSidebarLoading({
+      ...unsettledParams,
+      similarModalPool,
+    });
 
   return {
     similarReleases,

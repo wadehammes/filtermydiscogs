@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { clearSimilarReleasesPageIndexByAnchor } from "src/components/ReleaseModal/useSimilarReleasesPageState.hook";
 import { useCollectionReleaseByInstanceId } from "src/hooks/queries/useCollectionReleaseByInstanceId.hook";
 import type { DiscogsRelease } from "src/types";
@@ -21,6 +22,7 @@ import {
   buildPathWithReleaseInstance,
   parseReleaseInstanceFromSearchParams,
 } from "src/utils/releaseModalUrl";
+import { scheduleAfterNextPaint } from "src/utils/scheduleIdleWork";
 
 export interface UseSelectedReleaseModalParams {
   collectionUsername?: string | null;
@@ -143,6 +145,8 @@ const useUrlSyncedReleaseModal = ({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const searchParamsRef = useRef(searchParams);
+  searchParamsRef.current = searchParams;
   const preModalUrlRef = useRef<string | null>(null);
   const urlInstanceId = parseReleaseInstanceFromSearchParams(searchParams);
   const [modalSync, dispatchModalSync] = useReducer(
@@ -163,6 +167,8 @@ const useUrlSyncedReleaseModal = ({
   const selectedReleaseId = modalSync.dismissed
     ? null
     : (modalSync.optimisticId ?? urlInstanceId);
+  const selectedReleaseIdRef = useRef(selectedReleaseId);
+  selectedReleaseIdRef.current = selectedReleaseId;
 
   useEffect(() => {
     if (!selectedReleaseId) {
@@ -174,36 +180,43 @@ const useUrlSyncedReleaseModal = ({
     (instanceId: string | null) =>
       buildPathWithReleaseInstance({
         pathname,
-        searchParams,
+        searchParams: searchParamsRef.current,
         instanceId,
       }),
-    [pathname, searchParams],
+    [pathname],
   );
 
   const handleReleaseClick = useCallback(
     (instanceId: string) => {
       prefetchReleaseForOpen(queryClient, fallbackReleaseIndex, instanceId);
 
-      dispatchModalSync({ type: "open", instanceId });
+      flushSync(() => {
+        dispatchModalSync({ type: "open", instanceId });
+      });
 
       const url = buildUrl(instanceId);
 
-      if (!selectedReleaseId) {
+      if (!selectedReleaseIdRef.current) {
         preModalUrlRef.current = buildUrl(null);
       }
 
-      startTransition(() => {
-        router.push(url, { scroll: false });
+      scheduleAfterNextPaint(() => {
+        startTransition(() => {
+          router.push(url, { scroll: false });
+        });
       });
     },
-    [buildUrl, fallbackReleaseIndex, queryClient, router, selectedReleaseId],
+    [buildUrl, fallbackReleaseIndex, queryClient, router],
   );
 
   const handleCloseModal = useCallback(() => {
     const hadOpenRelease = urlInstanceId ?? modalSync.optimisticId;
 
     clearSimilarReleasesPageIndexByAnchor();
-    dispatchModalSync({ type: "close" });
+
+    flushSync(() => {
+      dispatchModalSync({ type: "close" });
+    });
 
     const returnUrl = preModalUrlRef.current;
 

@@ -8,7 +8,6 @@ import {
 import { trackViewModeChanged } from "src/analytics/productAnalyticsEvents";
 import { usePlaybackPageScrollElement } from "src/components/PlaybackPageShell/PlaybackPageShell.context";
 import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
-import { useAuth } from "src/context/auth.context";
 import { FiltersActionTypes } from "src/context/filters.context";
 import { ViewActionTypes } from "src/context/view.context";
 import { useCollectionLoadState } from "src/hooks/useCollectionData.hook";
@@ -35,7 +34,6 @@ import {
   sliceVisibleReleases,
   useReleasesVisibleWindow,
 } from "src/hooks/useReleasesVisibleWindow.hook";
-import { useSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal.hook";
 import {
   useCurrentView,
   usePreviousView,
@@ -50,7 +48,6 @@ interface UseReleasesClientOptions {
 export const useReleasesClient = ({
   scrollElement: scrollElementOverride,
 }: UseReleasesClientOptions = {}) => {
-  const { state: authState } = useAuth();
   const currentView = useCurrentView();
   const previousView = usePreviousView();
   const viewDispatch = useViewDispatch();
@@ -154,16 +151,6 @@ export const useReleasesClient = ({
     }
   }, [isRandomMode, currentView, previousView, viewDispatch]);
 
-  const {
-    selectedRelease,
-    selectedReleaseId,
-    handleReleaseClick,
-    handleCloseModal,
-  } = useSelectedReleaseModal({
-    collectionUsername: authState.username,
-    fallbackReleases: sortedFilteredReleases,
-  });
-
   const toggleRandomModeForView = useEffectEvent(
     (view: "card" | "list" | "random") => {
       if (view === "random") {
@@ -243,11 +230,8 @@ export const useReleasesClient = ({
     infiniteScrollRef,
     visibleCountResetKey,
 
-    selectedReleaseId,
-    selectedRelease,
+    sortedFilteredReleases,
 
-    handleReleaseClick,
-    handleCloseModal,
     handleViewChange,
     handleRandomClick,
     handleExitRandomMode,

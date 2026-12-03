@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
+import { clearSimilarModalPoolSessionCache } from "src/components/ReleaseModal/similarModalPoolCache";
 import { clearSimilarReleasesPageIndexByAnchor } from "src/components/ReleaseModal/useSimilarReleasesPageState.hook";
 import {
   ANALYTICS_CONSENT_STORAGE_KEY,
@@ -28,6 +29,10 @@ import {
   syncThemePreferenceCookie,
 } from "src/utils/themePreferenceCookie";
 import { clearClientStoredData } from "./clearClientStoredData";
+
+jest.mock("src/components/ReleaseModal/similarModalPoolCache", () => ({
+  clearSimilarModalPoolSessionCache: jest.fn(),
+}));
 
 jest.mock(
   "src/components/ReleaseModal/useSimilarReleasesPageState.hook",
@@ -110,6 +115,7 @@ describe("clearClientStoredData", () => {
   it("clears similar release modal page index memory", () => {
     clearClientStoredData();
 
+    expect(clearSimilarModalPoolSessionCache).toHaveBeenCalledTimes(1);
     expect(clearSimilarReleasesPageIndexByAnchor).toHaveBeenCalledTimes(1);
   });
 

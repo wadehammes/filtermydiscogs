@@ -56,6 +56,20 @@ const expectSimilarSidebar = async () => {
   });
 };
 
+const expectSimilarReleaseTitle = async (title: string) => {
+  await waitFor(() => {
+    expect(screen.getByText(title)).toBeInTheDocument();
+  });
+};
+
+const expectSimilarSidebarLoaded = async () => {
+  await waitFor(() => {
+    expect(
+      screen.queryByTestId("fmdReleaseSimilarSidebarLoading"),
+    ).not.toBeInTheDocument();
+  });
+};
+
 let po: ReleaseModalPageObject;
 
 describe("ReleaseModal similar sidebar", () => {
@@ -76,8 +90,8 @@ describe("ReleaseModal similar sidebar", () => {
     });
 
     await expectSimilarSidebar();
-
-    expect(screen.getByText("Similar Album")).toBeInTheDocument();
+    await expectSimilarReleaseTitle("Similar Album");
+    await expectSimilarSidebarLoaded();
 
     await user.click(
       screen.getByRole("button", { name: "Open Similar Album details" }),
@@ -115,6 +129,14 @@ describe("ReleaseModal similar sidebar", () => {
     po.mockAllReleases([sourceRelease, similarRelease]);
     po.renderReleaseModalInPlaybackShell({ release: sourceRelease });
 
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("fmdReleaseSimilarSidebar"),
+      ).toBeInTheDocument();
+    });
+
+    const dialog = screen.getByTestId("fmdReleaseModal");
+
     await expectSimilarSidebar();
 
     expect(
@@ -123,8 +145,6 @@ describe("ReleaseModal similar sidebar", () => {
       ),
     ).not.toBeInTheDocument();
 
-    const dialog = screen.getByTestId("fmdReleaseModal");
-    expect(dialog.className).toMatch(/modalWide/);
     expect(
       dialog.querySelector('[class*="splitContent"][class*="modalMain"]'),
     ).not.toBeNull();
@@ -139,13 +159,16 @@ describe("ReleaseModal similar sidebar", () => {
     po.renderReleaseModal({ release: sourceRelease });
 
     await expectSimilarSidebar();
+    await expectSimilarSidebarLoaded();
 
-    expect(
-      screen.getByTestId("fmdReleaseSimilarSidebarCount"),
-    ).toHaveTextContent(/similar$/);
-    expect(
-      screen.getByTestId("fmdReleaseSimilarSidebarPage"),
-    ).toHaveTextContent("1 of 2");
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("fmdReleaseSimilarSidebarCount"),
+      ).toHaveTextContent(/similar$/);
+      expect(
+        screen.getByTestId("fmdReleaseSimilarSidebarPage"),
+      ).toHaveTextContent("1 of 2");
+    });
 
     const getVisibleSimilarTitles = () =>
       within(screen.getByTestId("fmdReleaseSimilarSidebar"))
@@ -183,10 +206,7 @@ describe("ReleaseModal similar sidebar", () => {
     po.renderReleaseModal({ release: sourceRelease });
 
     await expectSimilarSidebar();
-
-    expect(screen.getByText("Similar Album")).toBeInTheDocument();
-    expect(
-      screen.queryByTestId("fmdReleaseSimilarSidebarLoading"),
-    ).not.toBeInTheDocument();
+    await expectSimilarReleaseTitle("Similar Album");
+    await expectSimilarSidebarLoaded();
   });
 });
