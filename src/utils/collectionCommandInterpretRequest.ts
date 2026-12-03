@@ -1,6 +1,23 @@
 import type { DiscogsRelease } from "src/types";
 import type { FacetOptions } from "src/types/filters.types";
 import { buildCollectionCommandSetListCandidates } from "src/utils/collectionCommandSetListCandidates";
+import { mergeCollectionCommandFilterFacetTags } from "src/utils/collectionCommandFilterInterpretFacets";
+
+export const buildCollectionCommandFilterInterpretRequest = ({
+  prompt,
+  commandPaletteFacetOptions,
+  facetOptions,
+}: {
+  prompt: string;
+  commandPaletteFacetOptions: FacetOptions;
+  facetOptions: FacetOptions;
+}) => ({
+  prompt,
+  ...mergeCollectionCommandFilterFacetTags({
+    commandPaletteFacetOptions,
+    facetOptions,
+  }),
+});
 
 export const buildCollectionCommandInterpretRequest = ({
   prompt,
@@ -13,18 +30,16 @@ export const buildCollectionCommandInterpretRequest = ({
   commandPaletteFacetOptions: FacetOptions;
   facetOptions: FacetOptions;
 }) => {
-  const collectionStyleTags = [
-    ...new Set([
-      ...commandPaletteFacetOptions.availableStyles,
-      ...facetOptions.availableStyles,
-    ]),
-  ];
+  const facetTags = mergeCollectionCommandFilterFacetTags({
+    commandPaletteFacetOptions,
+    facetOptions,
+  });
 
   return {
     prompt,
     candidates: buildCollectionCommandSetListCandidates(allReleases, {
       prompt,
     }),
-    collectionStyleTags,
+    ...facetTags,
   };
 };

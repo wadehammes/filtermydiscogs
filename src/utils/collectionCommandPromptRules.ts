@@ -75,14 +75,21 @@ export const extractExcludedStyleLabelsFromPrompt = (
 ): string[] => {
   const labels: string[] = [];
 
-  const tailNegation = prompt.match(
-    /\bthat\s+(?:aren't|arent|are not|don't|do not|isn't|is not)\s+(.+?)\s*$/i,
+  const tailDontHave = prompt.match(
+    /\bthat\s+(?:don'?t|do not)\s+have\s+(.+?)\s*$/i,
   );
-  if (tailNegation?.[1]) {
-    const negated = tailNegation[1]
-      .replace(/^have\s+/i, "")
-      .replace(/^tagged\s+(?:as\s+)?/i, "");
-    labels.push(...splitStyleList(negated));
+  if (tailDontHave?.[1]) {
+    labels.push(...splitStyleList(tailDontHave[1]));
+  } else {
+    const tailNegation = prompt.match(
+      /\bthat\s+(?:aren't|arent|are not|don't|do not|isn't|is not)\s+(.+?)\s*$/i,
+    );
+    if (tailNegation?.[1]) {
+      const negated = tailNegation[1]
+        .replace(/^have\s+/i, "")
+        .replace(/^tagged\s+(?:as\s+)?/i, "");
+      labels.push(...splitStyleList(negated));
+    }
   }
 
   const excludingMatch = prompt.match(
@@ -90,6 +97,29 @@ export const extractExcludedStyleLabelsFromPrompt = (
   );
   if (excludingMatch?.[1]) {
     labels.push(...splitStyleList(excludingMatch[1]));
+  }
+
+  if (!tailDontHave) {
+    const dontHaveMatch = prompt.match(
+      /\b(?:don'?t|do not)\s+have\s+(.+?)(?:\s*\.?\s*$|[,;])/i,
+    );
+    if (dontHaveMatch?.[1]) {
+      labels.push(...splitStyleList(dontHaveMatch[1]));
+    }
+  }
+
+  const noStyleBeforeReleasesFrom = prompt.match(
+    /(?:^|[.!?]\s+|\band\s+)no\s+(.+?)\s+releases?\s+from\b/i,
+  );
+  if (noStyleBeforeReleasesFrom?.[1]) {
+    labels.push(...splitStyleList(noStyleBeforeReleasesFrom[1]));
+  }
+
+  const noStyleBeforeFromYear = prompt.match(
+    /\b\w+\s+no\s+([A-Za-z][\w\s-]*?)(?=\s+from\s+(?:19|20)\d{2}\b)/i,
+  );
+  if (noStyleBeforeFromYear?.[1]) {
+    labels.push(...splitStyleList(noStyleBeforeFromYear[1]));
   }
 
   const unique = new Map<string, string>();
@@ -105,11 +135,18 @@ export const extractExcludedStyleLabelsFromPrompt = (
 
 export const stripExcludePhrasesFromPrompt = (prompt: string): string => {
   return prompt
+    .replace(/\bthat\s+(?:don'?t|do not)\s+have\s+.+?\s*$/i, "")
     .replace(
       /\bthat\s+(?:aren't|arent|are not|don't|do not|isn't|is not)\s+.+?\s*$/i,
       "",
     )
     .replace(/\b(?:excluding|without|except)\s+.+?(?:\s*\.?\s*$|[,;])/i, "")
+    .replace(/\b(?:don'?t|do not)\s+have\s+.+?(?:\s*\.?\s*$|[,;])/i, "")
+    .replace(/(?:^|[.!?]\s+|\band\s+)no\s+.+?\s+releases?\s+from\b/i, "")
+    .replace(
+      /\b\w+\s+no\s+[A-Za-z][\w\s-]*?(?=\s+from\s+(?:19|20)\d{2}\b)/i,
+      "",
+    )
     .trim();
 };
 

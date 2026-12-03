@@ -34,6 +34,9 @@ export async function POST(request: NextRequest) {
       ...(parsedBody.data.collectionStyleTags
         ? { collectionStyleTags: parsedBody.data.collectionStyleTags }
         : {}),
+      ...(parsedBody.data.collectionFormatTags
+        ? { collectionFormatTags: parsedBody.data.collectionFormatTags }
+        : {}),
     });
 
     if ("error" in result) {
