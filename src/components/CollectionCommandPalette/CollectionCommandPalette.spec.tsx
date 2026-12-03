@@ -17,7 +17,7 @@ import {
   type UseCollectionCommandPaletteReturn,
   useCollectionCommandPaletteReturnFactory,
 } from "src/tests/factories/UseCollectionCommandPaletteReturn.factory";
-import { screen } from "test-utils";
+import { screen, waitFor } from "test-utils";
 
 let po: CollectionCommandPalettePageObject;
 
@@ -340,6 +340,23 @@ describe("CollectionCommandPalette", () => {
     expect(createSetCrateFromPreview).toHaveBeenCalledTimes(1);
   });
 
+  it("when filter preview is open, focuses Apply filters so Enter works without tabbing", async () => {
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.withQuery("techno", {
+        preview: {
+          matchCount: 5,
+          facts: [{ label: "Style", value: "Techno" }],
+        },
+      }),
+    ).renderCollectionCommandPalette();
+
+    const applyFilters = screen.getByRole("option", { name: "Apply filters" });
+
+    await waitFor(() => {
+      expect(applyFilters).toHaveFocus();
+    });
+  });
+
   it("when filter preview is open, pressing Enter on the primary action applies filters", async () => {
     const applyPreviewFilters = jest.fn();
     const user = userEvent.setup();
@@ -354,8 +371,13 @@ describe("CollectionCommandPalette", () => {
       }),
     ).renderCollectionCommandPalette();
 
-    const applyFilters = screen.getByRole("option", { name: "Apply filters" });
-    applyFilters.focus();
+    const applyFilters = await screen.findByRole("option", {
+      name: "Apply filters",
+    });
+
+    await waitFor(() => {
+      expect(applyFilters).toHaveFocus();
+    });
     await user.keyboard("{Enter}");
 
     expect(applyPreviewFilters).toHaveBeenCalledTimes(1);

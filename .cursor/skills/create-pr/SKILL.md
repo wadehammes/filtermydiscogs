@@ -1,10 +1,11 @@
 ---
+
 name: create-pr
 description: >-
-  Open or refresh a stacked PR with handbook review, st ss --auto, and gh pr
-  title/body. Use when the user asks to create a PR, open a PR, submit the
-  stack, @create-pr, or create-pr after feature work — always run gh, never
-  paste-only title/description.
+Open or refresh a stacked PR with handbook review, st ss --auto, and gh pr
+title/body. Use when the user asks to create a PR, open a PR, submit the
+stack, @create-pr, or create-pr after feature work — always run gh, never
+paste-only title/description.
 ---
 
 # Create PR (handbook review → stack → GitHub)
@@ -41,12 +42,12 @@ Optional: spawn matching **`.cursor/agents/*-reviewer`** subagents when the diff
 
 From **`git log`** + **`git diff $(git merge-base HEAD <base>)...HEAD`** (+ uncommitted if any):
 
-| Field | Guidance |
-| ----- | -------- |
-| **Title** | One line: outcome + scope; optional parenthetical (`Sentry …`, issue id) |
-| **Summary** | 2–5 bullets: why, user-visible behavior, key files/routes |
-| **Test plan** | Checklist: **`pnpm lint:all`**, **`pnpm handbook:check`**, targeted Jest/e2e, manual deploy steps |
-| **Sentry / incidents** | Link issue URL + id when this branch fixes one |
+| Field                  | Guidance                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------- |
+| **Title**              | One line: outcome + scope; optional parenthetical (`Sentry …`, issue id)                          |
+| **Summary**            | 2–5 bullets: why, user-visible behavior, key files/routes                                         |
+| **Test plan**          | Checklist: **`pnpm lint:all`**, **`pnpm handbook:check`**, targeted Jest/e2e, manual deploy steps |
+| **Sentry / incidents** | Link issue URL + id when this branch fixes one                                                    |
 
 Use a HEREDOC for **`gh`** body (see step 4).
 

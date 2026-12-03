@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -228,6 +229,7 @@ const CollectionCommandPanel = ({
     });
   }, []);
   const primaryPreviewActionRef = useRef<HTMLButtonElement>(null);
+  const pendingPrimaryPreviewFocusRef = useRef(false);
   const [highlightedValue, setHighlightedValue] = useState("");
   const queryIsEmpty = query.trim().length === 0;
   const hasSetListPreview = previewSetListDisplay !== null;
@@ -313,6 +315,63 @@ const CollectionCommandPanel = ({
     primaryPreviewCommandValue = "create-crate";
   }
 
+  const focusPrimaryPreviewAction = useCallback(() => {
+    commandInputRef.current?.blur();
+
+    const focusTarget = (): boolean => {
+      const element =
+        primaryPreviewActionRef.current ??
+        commandInputRef.current
+          ?.closest("[cmdk-root]")
+          ?.querySelector<HTMLElement>(
+            `[cmdk-item][data-value='${primaryPreviewCommandValue}']`,
+          ) ??
+        null;
+
+      if (!(element instanceof HTMLElement)) {
+        return false;
+      }
+
+      element.focus();
+      return document.activeElement === element;
+    };
+
+    if (focusTarget()) {
+      pendingPrimaryPreviewFocusRef.current = false;
+      return;
+    }
+
+    pendingPrimaryPreviewFocusRef.current = true;
+
+    let attempts = 0;
+    const retry = () => {
+      attempts += 1;
+      if (focusTarget() || attempts >= 8) {
+        pendingPrimaryPreviewFocusRef.current = false;
+        return;
+      }
+
+      requestAnimationFrame(retry);
+    };
+
+    requestAnimationFrame(retry);
+  }, [primaryPreviewCommandValue]);
+
+  const setPrimaryPreviewActionRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      primaryPreviewActionRef.current = node;
+
+      if (!(node && pendingPrimaryPreviewFocusRef.current)) {
+        return;
+      }
+
+      pendingPrimaryPreviewFocusRef.current = false;
+      commandInputRef.current?.blur();
+      node.focus();
+    },
+    [],
+  );
+
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       commandInputRef.current?.focus();
@@ -321,37 +380,29 @@ const CollectionCommandPanel = ({
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!hasCommandPreview) {
+      pendingPrimaryPreviewFocusRef.current = false;
       return undefined;
     }
 
+    setHighlightedValue(primaryPreviewCommandValue);
+    pendingPrimaryPreviewFocusRef.current = true;
+    focusPrimaryPreviewAction();
+
     if (hasSetListPreview) {
-      setHighlightedValue("");
-
-      let cancelled = false;
-      const frame = requestAnimationFrame(() => {
-        if (cancelled) {
-          return;
-        }
-
-        document
-          .querySelector<HTMLElement>(
-            '[data-testid="fmdCollectionCommandList"]',
-          )
-          ?.scrollTo({ top: 0 });
-      });
-
-      return () => {
-        cancelled = true;
-        cancelAnimationFrame(frame);
-      };
+      document
+        .querySelector<HTMLElement>('[data-testid="fmdCollectionCommandList"]')
+        ?.scrollTo({ top: 0 });
     }
 
-    setHighlightedValue(primaryPreviewCommandValue);
-
     return undefined;
-  }, [hasCommandPreview, hasSetListPreview, primaryPreviewCommandValue]);
+  }, [
+    focusPrimaryPreviewAction,
+    hasCommandPreview,
+    hasSetListPreview,
+    primaryPreviewCommandValue,
+  ]);
 
   useEffect(() => {
     if (hasCommandPreview) {
@@ -479,7 +530,7 @@ const CollectionCommandPanel = ({
       disabled={isCreatingCrateFromPreview}
     >
       <Button
-        ref={primary ? primaryPreviewActionRef : undefined}
+        ref={primary ? setPrimaryPreviewActionRef : undefined}
         variant={primary ? "primary" : "ghost"}
         size={primary ? "sm" : "md"}
         className={classNames(
@@ -511,7 +562,7 @@ const CollectionCommandPanel = ({
         disabled={isCreatingCrateFromPreview}
       >
         <Button
-          ref={primary ? primaryPreviewActionRef : undefined}
+          ref={primary ? setPrimaryPreviewActionRef : undefined}
           variant={primary ? "primary" : "ghost"}
           size={primary ? "sm" : "md"}
           className={classNames(
@@ -553,7 +604,7 @@ const CollectionCommandPanel = ({
         disabled={isCreatingCrateFromPreview}
       >
         <Button
-          ref={primary ? primaryPreviewActionRef : undefined}
+          ref={primary ? setPrimaryPreviewActionRef : undefined}
           variant={primary ? "primary" : "ghost"}
           size={primary ? "sm" : "md"}
           className={classNames(
