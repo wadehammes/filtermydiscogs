@@ -64,6 +64,10 @@ jest.mock("src/hooks/useMediaQuery.hook", () => ({
   useMediaQuery: (query: string) => mockUseMediaQuery(query),
 }));
 
+jest.mock("src/hooks/usePaintDeferredMount.hook", () => ({
+  usePaintDeferredMount: (ready: boolean) => ready,
+}));
+
 const PlaybackOverlayPortalMarker = () => {
   const portalRef = useRef<HTMLDivElement>(null);
   const { setOverlayPortalElement } = usePlaybackPageShellMountSetters();

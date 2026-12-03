@@ -13,11 +13,13 @@ import { CollectionCommandPalette } from "src/components/CollectionCommandPalett
 import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { Page } from "src/components/Page/Page.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
-import { ReleaseModalLazyOverlay } from "src/components/ReleaseModal/ReleaseModalLazyOverlay.component";
 import { RELEASES_WORKSPACE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import { useAuth } from "src/context/auth.context";
+import {
+  CollectionReleaseModalClickProvider,
+  useCollectionReleaseOpenHandler,
+} from "src/context/collectionReleaseModalClick.context";
 import { useCrate } from "src/context/crate.context";
-import { useRegisterPlaybackReleaseClick } from "src/context/playbackReleaseClick.context";
 import { useIsMiniPlayerVisible } from "src/context/releasePlayback.context";
 import { usePlaylistsQuery } from "src/hooks/queries/usePlaylistsQuery";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
@@ -33,6 +35,7 @@ import { readLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";
 import { resolveReleasesEmptyState } from "src/utils/releasesEmptyState";
 import { resolveActivePlaylistId } from "src/utils/resolveActivePlaylistId";
 import { CollectionLoadErrorPanel } from "./CollectionLoadErrorPanel.component";
+import { CollectionReleaseModalLayer } from "./CollectionReleaseModalLayer.component";
 import { LoadingTrigger } from "./LoadingTrigger.component";
 import styles from "./ReleasesClient.module.css";
 import {
@@ -68,7 +71,7 @@ const ReleasesClientContent = () => {
     activeCrateId,
   } = useCrate();
   const {
-    state: { userId },
+    state: { userId, username },
   } = useAuth();
   const { data: playlistsData } = usePlaylistsQuery({
     userId,
@@ -156,9 +159,7 @@ const ReleasesClientContent = () => {
     infiniteScrollRef,
     visibleCountResetKey,
     isFilterPending,
-    selectedRelease,
-    handleReleaseClick,
-    handleCloseModal,
+    sortedFilteredReleases,
     handleViewChange,
     handleRandomClick,
     handleExitRandomMode,
@@ -172,7 +173,7 @@ const ReleasesClientContent = () => {
     hasActiveFilters,
     isRandomMode,
   });
-  useRegisterPlaybackReleaseClick(handleReleaseClick);
+  const handleReleaseClick = useCollectionReleaseOpenHandler();
   const allReleasesLoaded = !(isLoading || hasNextPage || isFetchingNextPage);
   useOfferPendingFiltersRestore(allReleasesLoaded);
   if (shouldRedirectHome) {
@@ -283,10 +284,9 @@ const ReleasesClientContent = () => {
               </button>
             ) : null}
             <BackToTop />
-            <ReleaseModalLazyOverlay
-              release={selectedRelease}
-              onClose={handleCloseModal}
-              onReleaseClick={handleReleaseClick}
+            <CollectionReleaseModalLayer
+              collectionUsername={username}
+              fallbackReleases={sortedFilteredReleases}
             />
           </>
         }
@@ -350,6 +350,10 @@ const ReleasesClientContent = () => {
   );
 };
 const ReleasesClient = () => {
-  return <ReleasesClientContent />;
+  return (
+    <CollectionReleaseModalClickProvider>
+      <ReleasesClientContent />
+    </CollectionReleaseModalClickProvider>
+  );
 };
 export default ReleasesClient;

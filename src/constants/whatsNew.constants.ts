@@ -53,6 +53,11 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
         text: "Release track menu: View on YouTube opens the matched video in a new tab when one is linked.",
       },
       {
+        id: "release-modal-open",
+        badge: "improved",
+        text: "Release modal: opens faster when browsing your collection.",
+      },
+      {
         id: "ask-set-list-listening-briefs",
         badge: "improved",
         text: "Ask set lists: improved matching for mood and style briefs.",

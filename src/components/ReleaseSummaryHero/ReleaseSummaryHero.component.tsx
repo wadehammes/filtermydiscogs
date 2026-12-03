@@ -2,7 +2,7 @@
 
 import classNames from "classnames";
 import Image from "next/image";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { HorizontalScrollRow } from "src/components/HorizontalScrollRow/HorizontalScrollRow.component";
 import { ReleaseCardMeta } from "src/components/ReleaseCard/ReleaseCardMeta.component";
 import {
@@ -61,10 +61,11 @@ export const ReleaseSummaryHero = ({
   const primaryLabel = labels[0];
   const releaseId = parseReleaseId(release);
   const showPersonalRating = authState.isAuthenticated && releaseId !== null;
-  const { data: releaseDetail } = useDiscogsReleaseQuery({
-    releaseId: releaseId !== null ? String(releaseId) : "",
-    enabled: releaseId !== null,
-  });
+  const { data: releaseDetail, isPending: isReleaseDetailPending } =
+    useDiscogsReleaseQuery({
+      releaseId: releaseId !== null ? String(releaseId) : "",
+      enabled: releaseId !== null,
+    });
   const heroArtists = useMemo(
     () => mergeReleaseHeaderArtists(artists, releaseDetail?.artists),
     [artists, releaseDetail?.artists],
@@ -90,6 +91,8 @@ export const ReleaseSummaryHero = ({
   });
   const communityRating = getCommunityRatingFromReleaseDetail(releaseDetail);
   const showRatingsRow = showPersonalRating || communityRating !== null;
+  const showRatingsRowPlaceholder =
+    !showPersonalRating && isReleaseDetailPending && communityRating === null;
   const thumbUrl = getReleaseImageUrl({
     thumb: basicInfo.thumb,
     cover_image: basicInfo.cover_image,
@@ -97,6 +100,26 @@ export const ReleaseSummaryHero = ({
     height: 200,
     preferCoverImage: true,
   });
+
+  let heroRatingsRow: ReactNode = null;
+  if (showRatingsRowPlaceholder) {
+    heroRatingsRow = (
+      <div
+        className={styles.ratingsRowPlaceholder}
+        role="status"
+        aria-busy="true"
+        aria-label="Loading ratings"
+      />
+    );
+  } else if (showRatingsRow) {
+    heroRatingsRow = (
+      <ReleaseHeroRatingsRow
+        communityRating={communityRating}
+        release={release}
+        showPersonalRating={showPersonalRating}
+      />
+    );
+  }
 
   return (
     <div className={styles.hero} data-testid="fmdReleaseSummaryHero">
@@ -150,13 +173,7 @@ export const ReleaseSummaryHero = ({
                 styles.metaLine,
               )}
             />
-            {showRatingsRow ? (
-              <ReleaseHeroRatingsRow
-                communityRating={communityRating}
-                release={release}
-                showPersonalRating={showPersonalRating}
-              />
-            ) : null}
+            {heroRatingsRow}
             {formatTags.length > 0 || genreStyleTags.length > 0 ? (
               <HorizontalScrollRow className={styles.tagsRow}>
                 {formatTags.map((formatName) => (

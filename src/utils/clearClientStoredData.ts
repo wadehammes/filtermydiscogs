@@ -1,3 +1,4 @@
+import { clearSimilarModalPoolSessionCache } from "src/components/ReleaseModal/similarModalPoolCache";
 import { clearSimilarReleasesPageIndexByAnchor } from "src/components/ReleaseModal/useSimilarReleasesPageState.hook";
 import {
   LEGACY_COMMUNITY_RATINGS_STORAGE_KEY,
@@ -46,6 +47,7 @@ export const clearClientStoredData = (): void => {
   clearPlaybackDockVolume();
   clearAllLastPlayedPlaylistIds();
   clearAnalyticsConsentChoice();
+  clearSimilarModalPoolSessionCache();
   clearSimilarReleasesPageIndexByAnchor();
   clearAllCollectionCommandPromptHistories();
 };

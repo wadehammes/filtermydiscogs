@@ -24,7 +24,8 @@ export const useReleaseModalSimilarSection = (
   } = useSimilarReleasesInCollection(release, isOpen);
   const showSimilarSection =
     canHaveSimilar &&
-    (isSimilarUnsettled ||
+    (isSimilarLoading ||
+      isSimilarUnsettled ||
       totalSimilarMatchCount > 0 ||
       similarReleases.length > 0);
   const isDesktop = useMediaQuery(DESKTOP_LAYOUT_MEDIA_QUERY);

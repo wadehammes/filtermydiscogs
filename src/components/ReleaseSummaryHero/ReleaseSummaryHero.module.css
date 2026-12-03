@@ -118,6 +118,10 @@
   margin: 0;
 }
 
+.ratingsRowPlaceholder {
+  min-height: 1.75rem;
+}
+
 .ratingsRow {
   align-items: center;
   display: flex;

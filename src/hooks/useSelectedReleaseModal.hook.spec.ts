@@ -36,6 +36,20 @@ jest.mock("react", () => {
   };
 });
 
+jest.mock("src/utils/scheduleIdleWork", () => {
+  const actual = jest.requireActual<
+    typeof import("src/utils/scheduleIdleWork")
+  >("src/utils/scheduleIdleWork");
+
+  return {
+    ...actual,
+    scheduleAfterNextPaint: (work: () => void) => {
+      work();
+      return () => undefined;
+    },
+  };
+});
+
 const mockStartTransition = jest.mocked(startTransition);
 const mockApi = jest.mocked(api);
 const mockUseRouter = jest.mocked(useRouter);

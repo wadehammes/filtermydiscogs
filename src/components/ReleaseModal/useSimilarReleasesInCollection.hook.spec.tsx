@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { useSetAtom } from "jotai";
 import { type ReactNode, useEffect } from "react";
 import { allReleasesAtom } from "src/atoms/filters.atoms";
+import { clearSimilarModalPoolSessionCache } from "src/components/ReleaseModal/similarModalPoolCache";
 import { useSimilarReleasesInCollection } from "src/components/ReleaseModal/useSimilarReleasesInCollection.hook";
 import { clearSimilarReleasesPageIndexByAnchor } from "src/components/ReleaseModal/useSimilarReleasesPageState.hook";
 import { RELEASE_MODAL_SIMILAR_LIMIT } from "src/constants/collection";
@@ -81,6 +82,26 @@ describe("useSimilarReleasesInCollection", () => {
       },
     });
 
+  it("when the modal opens, reports similar loading before the pool is ready", async () => {
+    const peers = Array.from({ length: 12 }, (_, index) =>
+      buildPeer(`peer-${index}`, `Peer ${index}`, 201 + index),
+    );
+    const collection = [sourceRelease, ...peers];
+
+    const { result } = renderSimilarReleasesHookWithCollection(
+      sourceRelease,
+      collection,
+    );
+
+    expect(result.current.isSimilarLoading).toBe(true);
+    expect(result.current.similarReleases).toHaveLength(0);
+
+    await waitFor(() => {
+      expect(result.current.isSimilarLoading).toBe(false);
+      expect(result.current.similarReleases.length).toBeGreaterThan(0);
+    });
+  });
+
   it("when the next page is requested, surfaces the following similar batch", async () => {
     const peers = Array.from({ length: 55 }, (_, index) =>
       buildPeer(`peer-${index}`, `Peer ${index}`, 201 + index),
@@ -127,7 +148,47 @@ describe("useSimilarReleasesInCollection", () => {
   });
 
   beforeEach(() => {
+    clearSimilarModalPoolSessionCache();
     clearSimilarReleasesPageIndexByAnchor();
+  });
+
+  it("when the same release reopens, serves the cached similar pool without a pending pass", async () => {
+    const peers = Array.from({ length: 12 }, (_, index) =>
+      buildPeer(`peer-${index}`, `Peer ${index}`, 201 + index),
+    );
+    const collection = [sourceRelease, ...peers];
+
+    const { result, rerender } = renderFeatureHook(
+      ({ anchor, enabled }: { anchor: DiscogsRelease; enabled: boolean }) =>
+        useSimilarReleasesInCollection(anchor, enabled),
+      {
+        includeCollectionSync: false,
+        initialProps: { anchor: sourceRelease, enabled: true },
+        wrapper: ({ children }) => (
+          <SeedAllReleases releases={collection}>{children}</SeedAllReleases>
+        ),
+      },
+    );
+
+    await waitFor(() => {
+      expect(result.current.isSimilarLoading).toBe(false);
+      expect(result.current.similarReleases.length).toBeGreaterThan(0);
+    });
+
+    const cachedMatchCount = result.current.totalSimilarMatchCount;
+    const cachedBatch = result.current.similarReleases.map(
+      (release) => release.instance_id,
+    );
+
+    rerender({ anchor: sourceRelease, enabled: false });
+
+    rerender({ anchor: sourceRelease, enabled: true });
+
+    expect(result.current.isSimilarLoading).toBe(false);
+    expect(result.current.totalSimilarMatchCount).toBe(cachedMatchCount);
+    expect(
+      result.current.similarReleases.map((release) => release.instance_id),
+    ).toEqual(cachedBatch);
   });
 
   it("when returning to a release, restores the similar page index from memory", async () => {

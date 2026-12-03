@@ -11,6 +11,22 @@ describe("releaseSimilarSidebarChrome.utils", () => {
     expect(shouldMountReleaseSimilarSidebar(false, 2)).toBe(true);
   });
 
+  it("reserves toolbar chrome while the similar list is loading", () => {
+    expect(
+      getReleaseSimilarSidebarChrome({
+        isLoading: true,
+        visibleReleaseCount: 0,
+        totalSimilarMatchCount: 0,
+        similarPageCount: 0,
+        hasPaginationHandlers: false,
+      }),
+    ).toEqual({
+      showActionsToolbar: true,
+      showListLoader: true,
+      showSimilarPagination: false,
+    });
+  });
+
   it("keeps toolbar chrome when only the pool count is known", () => {
     expect(
       getReleaseSimilarSidebarChrome({

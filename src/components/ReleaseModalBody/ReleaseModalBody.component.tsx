@@ -6,11 +6,25 @@ import { ReleaseModalPlaybackLoadError } from "src/components/ReleaseModal/Relea
 import { ReleaseModalPlaybackTracksFromState } from "src/components/ReleaseModal/ReleaseModalPlaybackTracksFromState.component";
 import { useReleaseModalPlayback } from "src/components/ReleaseModal/useReleaseModalPlayback.hook";
 import { ReleaseNotes } from "src/components/ReleaseNotes/ReleaseNotes.component";
-import { ReleaseNotesEditorProvider } from "src/components/ReleaseNotes/ReleaseNotesEditor.context";
+import {
+  ReleaseNotesEditorProvider,
+  useReleaseNotesEditorContext,
+} from "src/components/ReleaseNotes/ReleaseNotesEditor.context";
+import { ReleaseNotesModalSkeleton } from "src/components/ReleaseNotes/ReleaseNotesModalSkeleton.component";
 import { ReleaseSimilarSidebar } from "src/components/ReleaseSimilarSidebar/ReleaseSimilarSidebar.component";
 import { ReleaseTracklistSkeleton } from "src/components/ReleaseTracklist/ReleaseTracklistSkeleton.component";
 import type { DiscogsRelease } from "src/types";
 import { definedProps } from "src/utils/definedProps";
+
+const ReleaseModalNotesSection = ({ release }: { release: DiscogsRelease }) => {
+  const { isFieldsLoading } = useReleaseNotesEditorContext();
+
+  if (isFieldsLoading) {
+    return <ReleaseNotesModalSkeleton />;
+  }
+
+  return <ReleaseNotes release={release} variant="modal" />;
+};
 
 interface ReleaseModalBodyProps {
   release: DiscogsRelease;
@@ -75,7 +89,7 @@ export const ReleaseModalBody = ({
             className={classNames(styles.modalCard, styles.notesSection)}
             aria-label="Release notes"
           >
-            <ReleaseNotes release={release} variant="modal" />
+            <ReleaseModalNotesSection release={release} />
           </section>
         </div>
 
