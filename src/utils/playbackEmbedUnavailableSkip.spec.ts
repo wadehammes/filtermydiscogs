@@ -90,7 +90,14 @@ describe("createPlaybackEmbedUnavailableSkipHandler", () => {
 
   it("reports skip to monitoring before showing the toast", () => {
     const appendSkip = jest.fn();
-    const reportSkip = jest.fn();
+    const reportSkip =
+      jest.fn<
+        (
+          payload: Parameters<
+            typeof import("src/lib/sentry/reportPlaybackSkip").reportPlaybackSkipToSentry
+          >[0],
+        ) => void
+      >();
     const playNext = jest.fn();
 
     const handler = createPlaybackEmbedUnavailableSkipHandler({
