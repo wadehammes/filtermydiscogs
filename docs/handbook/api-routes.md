@@ -6,7 +6,7 @@ How **App Router** APIs are organized for agents: **auth tiers**, the **`api.*` 
 
 | Tier | Helper | Typical routes |
 | ---- | ------ | -------------- |
-| **Public read** | None or IP rate limit only | `GET /api/crates/public/[id]`, `GET /api/playlists/public/[id]`, `GET /api/build-version`, public OG routes |
+| **Public read** | None or IP rate limit only | `GET /api/crates/public/[id]`, `GET /api/playlists/public/[id]`, `GET /api/build-version`, `GET /api/public/community-stats`, public OG routes |
 | **Optional session** | `getOptionalVerifiedUserFromRequest` | Some playlist engagement (`/view`, `/play`) |
 | **Verified Discogs session** | `getVerifiedUserFromRequest` / **`getVerifiedUserFromRequestWithRateLimit`** | Crate/playlist mutations, prefs, release proxy, dashboard, tracks |
 | **Admin** | `verifyAdminFromRequest` (`ADMIN_USER_ID`) | `/api/admin/*`, `GET /api/crates/health` |
@@ -40,6 +40,7 @@ These are used via **navigation**, **`<form action>`**, **Stripe redirect**, or 
 | ----- | ---- |
 | `/api/auth/discogs`, `/api/auth/callback` | OAuth 1.0a redirect dance |
 | `/api/image-proxy` | Mosaic / avatar image proxy (rate-limited) |
+| `/api/public/community-stats` | Home footer community totals (`PageFooterStatsClient` `fetch`; IP rate limit + CDN cache) |
 | `/api/donate/checkout` | Stripe checkout session |
 | `/api/og/crate/[id]`, `/api/og/playlist/[id]` | OG image generation |
 

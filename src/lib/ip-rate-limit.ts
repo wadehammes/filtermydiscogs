@@ -95,6 +95,19 @@ export const PUBLIC_PLAYLIST_ENGAGEMENT_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
   ),
 };
 
+export const PUBLIC_COMMUNITY_STATS_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
+  maxRequests: Number.parseInt(
+    process.env.PUBLIC_COMMUNITY_STATS_RATE_LIMIT_MAX || "120",
+    10,
+  ),
+  windowMs: Number.parseInt(
+    process.env.PUBLIC_COMMUNITY_STATS_RATE_LIMIT_WINDOW ||
+      process.env.IP_RATE_LIMIT_WINDOW ||
+      "60000",
+    10,
+  ),
+};
+
 export const getIpRateLimitResponse = (
   request: NextRequest,
   config: IpRateLimitConfig,

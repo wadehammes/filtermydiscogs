@@ -41,7 +41,11 @@ export default function Home() {
   return (
     <>
       <HomeJsonLd />
-      <PublicAuthLayout centerMain currentPage="home" footer={<PageFooter />}>
+      <PublicAuthLayout
+        centerMain
+        currentPage="home"
+        footer={<PageFooter communityStats="client" />}
+      >
         <Login />
       </PublicAuthLayout>
     </>
