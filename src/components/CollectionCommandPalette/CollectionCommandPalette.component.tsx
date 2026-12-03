@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -228,6 +229,7 @@ const CollectionCommandPanel = ({
     });
   }, []);
   const primaryPreviewActionRef = useRef<HTMLButtonElement>(null);
+  const pendingPrimaryPreviewFocusRef = useRef(false);
   const [highlightedValue, setHighlightedValue] = useState("");
   const queryIsEmpty = query.trim().length === 0;
   const hasSetListPreview = previewSetListDisplay !== null;
@@ -314,17 +316,61 @@ const CollectionCommandPanel = ({
   }
 
   const focusPrimaryPreviewAction = useCallback(() => {
-    const primaryButton =
-      primaryPreviewActionRef.current ??
-      commandInputRef.current
-        ?.closest("[cmdk-root]")
-        ?.querySelector<HTMLButtonElement>(
-          `[cmdk-item][data-value='${primaryPreviewCommandValue}']`,
-        ) ??
-      null;
+    commandInputRef.current?.blur();
 
-    primaryButton?.focus();
+    const focusTarget = (): boolean => {
+      const element =
+        primaryPreviewActionRef.current ??
+        commandInputRef.current
+          ?.closest("[cmdk-root]")
+          ?.querySelector<HTMLElement>(
+            `[cmdk-item][data-value='${primaryPreviewCommandValue}']`,
+          ) ??
+        null;
+
+      if (!(element instanceof HTMLElement)) {
+        return false;
+      }
+
+      element.focus();
+      return document.activeElement === element;
+    };
+
+    if (focusTarget()) {
+      pendingPrimaryPreviewFocusRef.current = false;
+      return;
+    }
+
+    pendingPrimaryPreviewFocusRef.current = true;
+
+    let attempts = 0;
+    const retry = () => {
+      attempts += 1;
+      if (focusTarget() || attempts >= 8) {
+        pendingPrimaryPreviewFocusRef.current = false;
+        return;
+      }
+
+      requestAnimationFrame(retry);
+    };
+
+    requestAnimationFrame(retry);
   }, [primaryPreviewCommandValue]);
+
+  const setPrimaryPreviewActionRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      primaryPreviewActionRef.current = node;
+
+      if (!(node && pendingPrimaryPreviewFocusRef.current)) {
+        return;
+      }
+
+      pendingPrimaryPreviewFocusRef.current = false;
+      commandInputRef.current?.blur();
+      node.focus();
+    },
+    [],
+  );
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -334,48 +380,23 @@ const CollectionCommandPanel = ({
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!hasCommandPreview) {
+      pendingPrimaryPreviewFocusRef.current = false;
       return undefined;
     }
 
+    setHighlightedValue(primaryPreviewCommandValue);
+    pendingPrimaryPreviewFocusRef.current = true;
+    focusPrimaryPreviewAction();
+
     if (hasSetListPreview) {
-      setHighlightedValue("");
-
-      let cancelled = false;
-      const frame = requestAnimationFrame(() => {
-        if (cancelled) {
-          return;
-        }
-
-        document
-          .querySelector<HTMLElement>(
-            '[data-testid="fmdCollectionCommandList"]',
-          )
-          ?.scrollTo({ top: 0 });
-      });
-
-      return () => {
-        cancelled = true;
-        cancelAnimationFrame(frame);
-      };
+      document
+        .querySelector<HTMLElement>('[data-testid="fmdCollectionCommandList"]')
+        ?.scrollTo({ top: 0 });
     }
 
-    setHighlightedValue(primaryPreviewCommandValue);
-
-    let cancelled = false;
-    const frame = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (!cancelled) {
-          focusPrimaryPreviewAction();
-        }
-      });
-    });
-
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-    };
+    return undefined;
   }, [
     focusPrimaryPreviewAction,
     hasCommandPreview,
@@ -420,6 +441,10 @@ const CollectionCommandPanel = ({
   const handleCommandInputKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
       if (event.key !== "Enter") {
+        return;
+      }
+
+      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
         return;
       }
 
@@ -469,6 +494,34 @@ const CollectionCommandPanel = ({
     ],
   );
 
+  const handleCommandKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== "Enter") {
+        return;
+      }
+
+      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
+        return;
+      }
+
+      if (event.target === commandInputRef.current) {
+        return;
+      }
+
+      const item = (event.target as HTMLElement).closest<HTMLElement>(
+        "[cmdk-item]",
+      );
+
+      if (!item || item.getAttribute("aria-disabled") === "true") {
+        return;
+      }
+
+      event.preventDefault();
+      item.dispatchEvent(new Event("cmdk-item-select", { bubbles: false }));
+    },
+    [],
+  );
+
   const applyFiltersAction = ({ primary }: { primary: boolean }) => (
     <Command.Item
       asChild
@@ -477,7 +530,7 @@ const CollectionCommandPanel = ({
       disabled={isCreatingCrateFromPreview}
     >
       <Button
-        ref={primary ? primaryPreviewActionRef : undefined}
+        ref={primary ? setPrimaryPreviewActionRef : undefined}
         variant={primary ? "primary" : "ghost"}
         size={primary ? "sm" : "md"}
         className={classNames(
@@ -488,6 +541,7 @@ const CollectionCommandPanel = ({
         )}
         data-testid={primary ? "fmdCollectionCommandApplyFilters" : undefined}
         disabled={isCreatingCrateFromPreview}
+        onPress={handleApplyPreviewFilters}
       >
         <span className={styles.actionLabel}>Apply filters</span>
         {primary ? (
@@ -508,7 +562,7 @@ const CollectionCommandPanel = ({
         disabled={isCreatingCrateFromPreview}
       >
         <Button
-          ref={primary ? primaryPreviewActionRef : undefined}
+          ref={primary ? setPrimaryPreviewActionRef : undefined}
           variant={primary ? "primary" : "ghost"}
           size={primary ? "sm" : "md"}
           className={classNames(
@@ -523,6 +577,9 @@ const CollectionCommandPanel = ({
             crateFromPreviewLoadingText ??
             COLLECTION_COMMAND_CREATE_CRATE_PROGRESS_CREATING
           }
+          onPress={() => {
+            void handleCreateCrateFromPreview();
+          }}
         >
           {isCreatingCrateFromPreview ? null : (
             <>
@@ -547,7 +604,7 @@ const CollectionCommandPanel = ({
         disabled={isCreatingCrateFromPreview}
       >
         <Button
-          ref={primary ? primaryPreviewActionRef : undefined}
+          ref={primary ? setPrimaryPreviewActionRef : undefined}
           variant={primary ? "primary" : "ghost"}
           size={primary ? "sm" : "md"}
           className={classNames(
@@ -562,6 +619,9 @@ const CollectionCommandPanel = ({
             crateFromPreviewLoadingText ??
             COLLECTION_COMMAND_CREATE_CRATE_PROGRESS_CREATING
           }
+          onPress={() => {
+            void handleCreateSetCrateFromPreview();
+          }}
         >
           {isCreatingCrateFromPreview ? null : (
             <>
@@ -607,6 +667,7 @@ const CollectionCommandPanel = ({
         shouldFilter={false}
         value={highlightedValue}
         onValueChange={setHighlightedValue}
+        onKeyDown={handleCommandKeyDown}
       >
         <div className={styles.commandInputRow}>
           <SparklesThinIcon
@@ -725,6 +786,7 @@ const CollectionCommandPanel = ({
                   disabled={interpretMutation.isPending}
                   isLoading={interpretMutation.isPending}
                   loadingText="Running…"
+                  onPress={runInterpret}
                 >
                   {interpretMutation.isPending ? null : (
                     <>
@@ -801,6 +863,7 @@ const CollectionCommandPanel = ({
                           variant="ghost"
                           size="md"
                           className={styles.commandActionSecondary}
+                          onPress={handleSaveFilterViewFromPreview}
                         >
                           <span className={styles.actionLabel}>Save view</span>
                         </Button>
@@ -819,6 +882,7 @@ const CollectionCommandPanel = ({
                       variant="ghost"
                       size="md"
                       className={styles.commandActionSecondary}
+                      onPress={handleSaveFilterViewFromPreview}
                     >
                       <span className={styles.actionLabel}>Save view</span>
                     </Button>
