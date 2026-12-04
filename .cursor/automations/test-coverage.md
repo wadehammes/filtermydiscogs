@@ -25,6 +25,58 @@ Skills: [hook-feature-specs](../../.cursor/skills/hook-feature-specs/SKILL.md), 
 
 **Agents.md** and **`st`** workflow apply to any code PR.
 
+**This automation extends existing test suites; it does not introduce new testing styles.** If handbook + anchor specs do not cover a gap, **defer** the gap in the run summary — do not improvise patterns.
+
+## Convention adherence (mandatory — no new patterns)
+
+Treat [conventions.md → Non-negotiables (Testing)](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents) as a **merge blocker**. Before adding or editing **any** line in a spec, PO, or factory:
+
+### 1. Anchor spec (read before write)
+
+| Layer you are testing | Open these anchors first (match structure, imports, mocks, naming)                                                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Util                  | Colocated **`*.spec.ts`** in the same folder, or handbook-named peers in [conventions → TDD table](../../docs/handbook/conventions.md#test-driven-development-tdd) (e.g. **`collectionCommandPromptScenarioMatrix.spec.ts`**, **`milestones.spec.ts`**) |
+| API route             | Neighbor **`route.spec.ts`** under the same **`src/app/api/`** tree                                                                                                                                                                                     |
+| Hook                  | Handbook reference hooks in [hook-feature-specs](../../.cursor/skills/hook-feature-specs/SKILL.md) + colocated **`*.hook.spec.ts(x)`** for the same feature area                                                                                        |
+| Component + PO        | Colocated **`<Name>.po.tsx`** + **`<Name>.spec.tsx`**; skills [component-and-po-specs](../../.cursor/skills/component-and-po-specs/SKILL.md)                                                                                                            |
+| Playback / queue      | [playback-embed-invariants.md](../../docs/handbook/playback-embed-invariants.md) theme map + **`releasePlayback.context.*.spec.tsx`** (one flat **`describe`** each)                                                                                    |
+
+Copy **import style**, **`describe`/`it` naming**, mock placement, **`renderFeatureHook`** vs **`TestProviders`**, **`beforeEach`** vs PO **`setupMocks()`**, and assertion helpers from the anchor — **do not** paste patterns from other repos or generic Jest blog examples.
+
+### 2. Skills (required by layer)
+
+| Layer                    | Skill                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| Hooks / hook integration | [hook-feature-specs](../../.cursor/skills/hook-feature-specs/SKILL.md)                    |
+| Components / POs         | [component-and-po-specs](../../.cursor/skills/component-and-po-specs/SKILL.md)            |
+| Factories                | [factories](../../.cursor/skills/factories/SKILL.md)                                      |
+| Playback                 | [release-playback](../../.cursor/skills/release-playback/SKILL.md)                        |
+| API routes               | [api-routes](../../.cursor/skills/api-routes/SKILL.md) when touching **`src/app/api/**`** |
+
+### 3. Forbidden (automation must not introduce)
+
+- **Nested `describe`** in hook or util specs — one flat **`describe`**; scenarios in **`it("when …, …")`** only
+- **`mockApiResponse`**, **`jest.mocked(api.*)`**, or **`jest.mock("src/api/urls")`** inside **`.spec.tsx`** — mocks live in **`.po.tsx`** (**`setupMocks()`**, **`mock…()`** methods); hook specs without a PO wire **`api.*`** in **`beforeEach`** at file top only
+- Mocking **`src/hooks/queries/*`** or **`src/hooks/mutations/*`**
+- New specs under **`src/hooks/queries/`** or **`src/hooks/mutations/`**
+- Hand-rolled domain objects — **`src/tests/factories/`** only
+- New shared test helpers under **`src/tests/`** unless the handbook already documents that pattern and a maintainer task explicitly requests it — prefer extending an existing helper
+- New PO classes when a PO already exists — add **`mock…()`** / render helpers on the existing PO
+- Importing **`jest`** from **`@jest/globals`** (use global **`jest`**; import **`describe`/`it`/`expect`** from **`@jest/globals`**)
+- **`waitFor` + focus/DOM** patterns that differ from the anchor component spec — extend the existing PO/spec pair instead
+- Weakening assertions, **`// @ts-expect-error`**, or **`eslint-disable`** in specs to greenwash
+- **`jest.requireActual`** spillover in mocks where handbook forbids it (see server lib rows in TDD table)
+
+### 4. Pre-PR self-review (same turn as last test line)
+
+Re-read the **full spec/PO diff** against:
+
+1. Anchor spec(s) — would a maintainer think this file belongs in the same family?
+2. [conventions.md → Non-negotiables § Testing](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents) items **1–6**
+3. [Hook and feature spec checklist](../../docs/handbook/conventions.md#hook-and-feature-spec-checklist) when hooks are touched
+
+If the diff introduces a **new** pattern (helper shape, mock layout, nested **`describe`**, spec-only API wiring), **revert and rewrite** to match the anchor — or **abort the PR** and list the gap under **Deferred** (convention unclear).
+
 ## Scope each run
 
 1. **Discover candidates** (prefer merged → `staging`, not open WIP):
@@ -36,7 +88,9 @@ Skills: [hook-feature-specs](../../.cursor/skills/hook-feature-specs/SKILL.md), 
    - `pnpm fallow:health --coverage-gaps` or Fallow MCP **`check_health`** with coverage when `coverage/coverage-final.json` exists after `pnpm test:coverage`
    - `bash scripts/spec-pair-check.sh origin/staging` — production files missing paired specs in recent diff
 
-3. **Cap work per run:** **one PR**, **one theme** (e.g. one util family, one API route, one hook)—not a repo-wide test dump.
+3. **Build a ranked backlog** — list every gap that clears the Prioritization table (P0 first). **Deprioritize** the rest in the run summary with one-line reasons.
+
+4. **Cap per run:** up to **`max_prs`** separate PRs (default **3**; trigger body may set `max_prs: 1` for a single-theme run). **Each PR = one theme** (one util family, one API route, one hook)—never a repo-wide test dump or one PR bundling unrelated gaps.
 
 ## Prioritization (highest first)
 
@@ -54,6 +108,7 @@ Skills: [hook-feature-specs](../../.cursor/skills/hook-feature-specs/SKILL.md), 
 
 ## Avoid
 
+- **Invented test architecture** — new patterns not present in anchor specs + handbook (see **Convention adherence**)
 - Trivial snapshots with little signal; “renders without crashing” only
 - Tests for **cosmetic-only** CSS/copy unless a user-facing contract is documented
 - Refactor-only PRs unless **critical behavior** is now untested
@@ -77,9 +132,32 @@ Skills: [hook-feature-specs](../../.cursor/skills/hook-feature-specs/SKILL.md), 
    - **`st view --json`** first
    - **`st create`** / **`st add`** — never **`git checkout -b`**
    - **`./scripts/git-commit.sh`**
-   - **`st ss --auto`**
+   - **`st ss --auto`** after **each** PR (see multi-PR workflow below)
 5. **Do not change production behavior** except a tiny testability fix (extract pure function → util spec). If a refactor is required, stop and report—do not bundle.
 6. **Handbook:** If tests document new conventions or spec-pair expectations, update matching **`docs/handbook/*.md`** in the same PR when practical.
+
+## Multi-PR workflow (required when backlog > 1)
+
+**Do not stop after the first gap.** When discovery finds multiple independent themes worth P0–P2 coverage, open **one PR per theme** until **`max_prs`** or the backlog is exhausted.
+
+```
+1. Rank all candidates (P0 → P4); drop Avoid-list / cosmetic gaps.
+2. For gap #1 … #max_prs:
+   a. st checkout staging          # sibling PRs — do not stack unrelated themes on each other
+   b. st create test/cover-<slug>  # short slug from area (e.g. collection-ask-negation, api-collection-rating)
+   c. Read anchor spec(s) + routed skill for this layer; TDD + factories + convention self-review for THIS theme only
+   d. ./scripts/git-commit.sh
+   e. st ss --auto                 # push + open/update THIS PR (target staging)
+   f. Record PR URL for run summary
+3. Post run summary listing every PR opened + gaps deferred.
+```
+
+| Rule                 | Detail                                                                                                                                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sibling branches** | Each test PR targets **`staging`** directly. Do **not** `st add` gap #2 on top of gap #1 unless gap #2 literally depends on gap #1’s code (rare for tests-only).                                           |
+| **One theme per PR** | If two gaps share one file/hook cluster, merge into **one** PR and count it as one slot toward **`max_prs`**.                                                                                              |
+| **Stop early**       | After **`max_prs`**, or if validation fails twice on the same gap, or a gap needs prod refactor — log in summary and move on; do **not** skip opening PRs for earlier gaps that already passed validation. |
+| **Time budget**      | Prefer completing **2–3 thin PRs** over one deep PR when ranks are tied.                                                                                                                                   |
 
 ## Validation before PR
 
@@ -97,7 +175,17 @@ If tests are **flaky** or need real network/DB, document in the PR and **do not 
 
 ## Output
 
-### If you open a PR
+### Run summary (always)
+
+End every automation run with a summary (even when **`max_prs: 0`** gaps shipped):
+
+- Commits/merged PRs scanned
+- **Backlog:** ranked gaps considered (P0–P4 labels)
+- **PRs opened:** bullet per PR — `<url>` — theme — priority
+- **Deferred:** gaps not opened (over **`max_prs`**, validation blocked, refactor needed, deprioritized)
+- **Next run focus:** one sentence
+
+### Per-PR body (each opened PR)
 
 Title example: `test: cover <behavior> in <area>`
 
@@ -113,6 +201,8 @@ Body must include:
 
 - Added/updated: `path/to.spec.ts(x)`
 - Layer: util | route | hook | component+PO
+- **Convention anchors:** `path/to/anchor.spec.ts(x)` (+ PO if component) — structure copied from these files
+- **New patterns introduced:** _None_ (required; if not _None_, PR is invalid — rewrite before merge)
 
 ## Why this reduces regression risk
 
@@ -132,18 +222,14 @@ Body must include:
 
 Target **`staging`**. Do not merge; do not push to **`main`**.
 
-### If no PR (nothing worthy this run)
+### If no PRs opened
 
-Post a short run summary:
-
-- Commits/PRs scanned
-- Gaps considered and **deprioritized** (with reason)
-- Recommended **next run** focus (one sentence)
+Use the **Run summary** template above with **PRs opened:** `_None_` and clear **Deferred** / deprioritized reasons.
 
 ## Trigger context
 
 - **Scheduled** (e.g. weekly after merge window): scan recent `staging` merges.
-- **Manual:** optional path hint (`collection-command`, `playback`, `api/collection`).
+- **Manual:** optional path hint (`collection-command`, `playback`, `api/collection`); optional **`max_prs: N`** (default **3**, use **`max_prs: 1`** to restore single-PR behavior).
 - **Post-incident:** after a Sentry fix merged **without** tests—pair with [Sentry automation](./sentry-incident-investigation.md) but **this run only adds tests**, no prod fix unless red test proves a remaining bug.
 
 ## Safety

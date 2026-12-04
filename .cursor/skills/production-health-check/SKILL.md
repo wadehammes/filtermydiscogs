@@ -14,7 +14,7 @@ Operational **product** health — errors, latency, traffic, and Core Web Vitals
 
 **Output:** A dated report with **PR candidates** (actionable fixes in `src/`), **monitor** items, and **ignore** items (documented noise). Open stacks/PRs only when the user asks; default is recommend + cite issue ids.
 
-**Scheduled Slack brief:** Daily digest format in [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) (report-only; no PRs).
+**Scheduled Slack brief:** Daily digest in [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) — Slack first, then **optional one** P0/P1 fix PR/run when triggers/gates pass ([sentry-incident-investigation.md](../../.cursor/automations/sentry-incident-investigation.md) workflow).
 
 ## Prerequisites
 
