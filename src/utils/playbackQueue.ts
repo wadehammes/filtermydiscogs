@@ -87,6 +87,40 @@ export const buildCurrentQueueItem = ({
   });
 };
 
+export const resolveListenRecordingQueueItem = ({
+  isReleasePreview,
+  activeTrackPosition,
+  release,
+  previewVideo,
+  activeTrack,
+}: {
+  release: DiscogsRelease;
+  previewVideo: DiscogsVideo | null;
+  activeTrack: DiscogsTrack | null;
+  isReleasePreview: boolean;
+  activeTrackPosition: string | null;
+}): PlaybackQueueItem | null => {
+  if (isReleasePreview) {
+    if (!previewVideo) {
+      return null;
+    }
+
+    return buildCurrentQueueItem({
+      release,
+      previewVideo,
+      activeTrack: null,
+    });
+  }
+
+  return buildCurrentQueueItem({
+    release,
+    previewVideo: activeTrackPosition?.startsWith("preview:")
+      ? previewVideo
+      : null,
+    activeTrack,
+  });
+};
+
 export const findQueueItemIndex = (
   queue: PlaybackQueueItem[],
   item: Pick<PlaybackQueueItem, "instanceId" | "trackPosition">,
