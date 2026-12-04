@@ -32,6 +32,12 @@ export const LEGACY_OVERSIZED_PAGES = new Set([
 export const estimateTokens = (text: string): number =>
   Math.ceil(text.length / 4);
 
+const NEXT_DEV_AGENT_BLOCK =
+  /<!-- BEGIN:nextjs-agent-(?:rules|upgrade) -->[\s\S]*?<!-- END:nextjs-agent-(?:rules|upgrade) -->\n?/g;
+
+export const stripNextDevAgentBlocks = (agentsMarkdown: string): string =>
+  agentsMarkdown.replace(NEXT_DEV_AGENT_BLOCK, "");
+
 const readUtf8 = (root: string, relativePath: string): string => {
   const absolute = path.join(root, relativePath);
   return existsSync(absolute) ? readFileSync(absolute, "utf8") : "";
@@ -82,14 +88,14 @@ export const collectHandbookBudgetViolations = (
   root: string,
   legacyGrandfather: Set<string> = LEGACY_OVERSIZED_PAGES,
 ): string[] => {
-  const agents = readUtf8(root, "AGENTS.md");
+  const agents = stripNextDevAgentBlocks(readUtf8(root, "AGENTS.md"));
   const llmsTable = llmsRoutingTableOnly(
     readUtf8(root, "docs/handbook/llms.md"),
   );
 
   const violations: string[] = [
     ...overBudget(
-      "always loaded (AGENTS.md + llms.md table rows)",
+      "always loaded (AGENTS.md + llms.md table rows, excl. Next CLI blocks)",
       estimateTokens(`${agents}\n${llmsTable}`),
       TOKEN_BUDGETS.alwaysLoaded,
       legacyGrandfather,

@@ -58,7 +58,6 @@ FILES=(
   .json
   .key
   .fallow-health-snapshot.json
-  lighthouse-report.html
   public/sitemap.xml
   public/rss-en.xml
   public/rss-es.xml
