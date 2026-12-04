@@ -86,7 +86,7 @@
         "useHookAtTopLevel": "error",
         "noNestedComponentDefinitions": "error",
         "noReactPropAssignments": "error",
-        "useExhaustiveDependencies": "warn",
+        "useExhaustiveDependencies": "error",
         "noUnusedVariables": "error",
         "noUnusedImports": "error",
         "noUnknownProperty": "error",
@@ -94,10 +94,11 @@
         "noUnusedPrivateClassMembers": "error"
       },
       "performance": {
-        "noDelete": "error"
+        "noDelete": "error",
+        "noImgElement": "error"
       },
       "security": {
-        "noDangerouslySetInnerHtml": "warn"
+        "noDangerouslySetInnerHtml": "error"
       },
       "style": {
         "noNestedTernary": "error",

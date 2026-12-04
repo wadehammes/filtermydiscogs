@@ -70,6 +70,8 @@ master_url: nullish([`https://www.discogs.com/master/${masterId}`]),
 
 Tests that need a fixed value pass **`.build({ username: "wadehammes" })`**.
 
+**Partial overrides + DOM assertions:** Faker-filled siblings can collide with a field you pin for a **`getByText`** assertion (e.g. two stats both formatting as **`10`**). Pin every sibling that renders the same formatted shape, use scoped **`toContainOneByText`**, or build a fully explicit fixture—[`publicCommunityStatsFactory`](../../src/tests/factories/PublicCommunityStats.factory.ts) in [`PageFooterStats.client.spec.tsx`](../../src/components/Page/PageFooterStats.client.spec.tsx).
+
 For **optional** fields (`foo?: T`, not `T | null`), prefer **`faker.helpers.maybe(() => value)`** spread through **`definedProps({ ... })`** so absent keys stay omitted under **`exactOptionalPropertyTypes`**—do not use **`nullish`** (that yields **`null`**).
 ### Nested shapes
 
