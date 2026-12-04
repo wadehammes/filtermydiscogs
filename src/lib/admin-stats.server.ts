@@ -718,7 +718,7 @@ const fetchAdminStatsUncached = async (): Promise<AdminStats> => {
   };
 };
 const getCachedAdminStats = async (): Promise<AdminStats> => {
-  "use cache";
+  "use cache: remote";
 
   cacheLife({
     revalidate: ADMIN_STATS_CACHE_SECONDS,
