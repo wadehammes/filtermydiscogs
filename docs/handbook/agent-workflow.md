@@ -31,7 +31,9 @@ Unfamiliar with the repo? Skim the [README.md](README.md) index for orientation 
    mise run pr-prep   # lint:all, handbook:check (includes handbook:audit), test:changed, fallow audit — preferred before PR
    ```
 
-   Targeted alternatives: `pnpm lint:all`, `pnpm handbook:check`, `pnpm test:changed`.
+   Targeted alternatives: `pnpm lint:all`, `pnpm handbook:check`, `pnpm test:changed`, **`mise run prep-changed`**.
+
+**Herdr / Zed (no Cursor stop hook):** enable [`.githooks/pre-push`](../../.githooks/README.md) or run **`mise run prep-push`** / **`scripts/pr-ritual.sh --push`** before **`st ss --auto`**. See [platform.md → Herdr and Zed](platform.md#herdr-and-zed-maintainer-workflow).
 
 ## Cursor stop hook (one follow-up per turn)
 

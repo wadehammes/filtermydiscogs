@@ -59,6 +59,7 @@ mise bootstrap      # tools + pnpm install + Prisma generate
 mise run ci         # PR CI: tsc, lint, handbook:check, Jest, Knip, Playwright smoke (build:e2e)
 mise run ci-full    # same unit gates + full Playwright (all specs × desktop/phone/tablet)
 mise run pr-prep    # lighter pre-PR: lint:all + handbook:check + test:changed + fallow:audit
+mise run prep-push  # fast push gates (Herdr/Zed); see docs/handbook/platform.md → Herdr and Zed
 mise run ops-health # Dependabot + pnpm audit snapshot (pair with Sentry MCP — .cursor/skills/ops-health-check)
 ```
 
