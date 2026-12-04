@@ -185,6 +185,7 @@ export const ReleaseModalPlaybackTracksSection = ({
             onActiveTrackToggle: showPreviewBarPlayback
               ? handleActiveTrackToggle
               : undefined,
+            trackStatsByPosition,
           })}
         />
       ) : null}

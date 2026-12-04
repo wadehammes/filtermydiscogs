@@ -7,6 +7,7 @@ import {
   findVideoForTrack,
   getPreviewTrackPosition,
   getPreviewVideoTitle,
+  isPreviewTrackPosition,
   parseYoutubeVideoId,
 } from "src/utils/releasePlayback";
 import type { PersistedQueueItem } from "src/utils/releasePlaybackStorage";
@@ -84,6 +85,41 @@ export const buildCurrentQueueItem = ({
     release,
     trackPosition: activeTrack.position,
     trackTitle: activeTrack.title,
+  });
+};
+
+export const resolveListenRecordingQueueItem = ({
+  isReleasePreview,
+  activeTrackPosition,
+  release,
+  previewVideo,
+  activeTrack,
+}: {
+  release: DiscogsRelease;
+  previewVideo: DiscogsVideo | null;
+  activeTrack: DiscogsTrack | null;
+  isReleasePreview: boolean;
+  activeTrackPosition: string | null;
+}): PlaybackQueueItem | null => {
+  if (isReleasePreview) {
+    if (!previewVideo) {
+      return null;
+    }
+
+    return buildCurrentQueueItem({
+      release,
+      previewVideo,
+      activeTrack: null,
+    });
+  }
+
+  return buildCurrentQueueItem({
+    release,
+    previewVideo:
+      activeTrackPosition && isPreviewTrackPosition(activeTrackPosition)
+        ? previewVideo
+        : null,
+    activeTrack,
   });
 };
 

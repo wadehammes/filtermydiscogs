@@ -84,6 +84,10 @@ export const useReleaseModalPlayback = ({
       keys.add(buildTrackKey(release.instance_id, track.position));
     }
 
+    for (const track of releasePreviewTracks) {
+      keys.add(buildTrackKey(release.instance_id, track.position));
+    }
+
     for (const item of playback.queue) {
       keys.add(getQueueItemKey(item));
     }
@@ -91,12 +95,15 @@ export const useReleaseModalPlayback = ({
     const queueKeys = playback.queue.map((item) => getQueueItemKey(item));
 
     return normalizeTrackStatsKeys([...keys], { prioritizeKeys: queueKeys });
-  }, [playback.queue, release.instance_id, tracks]);
+  }, [playback.queue, release.instance_id, releasePreviewTracks, tracks]);
 
   const { data: trackStatsResponse } = useTrackStatsQuery({
     userId: authState.userId,
     trackKeys,
-    enabled: authState.isAuthenticated && queryEnabled && tracks.length > 0,
+    enabled:
+      authState.isAuthenticated &&
+      queryEnabled &&
+      (tracks.length > 0 || releasePreviewTracks.length > 0),
   });
 
   const userYoutubeIdByPosition = useMemo(
@@ -109,15 +116,29 @@ export const useReleaseModalPlayback = ({
     [release.instance_id, trackStatsResponse?.stats, tracks],
   );
 
-  const trackStatsByPosition = useMemo(
-    () =>
-      mapTrackStatsByPosition(
-        release.instance_id,
-        tracks,
-        trackStatsResponse?.stats,
-      ),
-    [release.instance_id, trackStatsResponse?.stats, tracks],
-  );
+  const trackStatsByPosition = useMemo(() => {
+    const albumStats = mapTrackStatsByPosition(
+      release.instance_id,
+      tracks,
+      trackStatsResponse?.stats,
+    );
+    const previewStats = mapTrackStatsByPosition(
+      release.instance_id,
+      releasePreviewTracks,
+      trackStatsResponse?.stats,
+    );
+
+    if (!(albumStats || previewStats)) {
+      return undefined;
+    }
+
+    return { ...albumStats, ...previewStats };
+  }, [
+    release.instance_id,
+    releasePreviewTracks,
+    trackStatsResponse?.stats,
+    tracks,
+  ]);
 
   const hasUserYoutubeOverrides =
     Object.keys(userYoutubeIdByPosition).length > 0;

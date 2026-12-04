@@ -21,6 +21,7 @@ import {
   prependQueueItem,
   removeQueueItemAtIndex,
   reorderQueueItems,
+  resolveListenRecordingQueueItem,
   resolveSimilarTailExtensionContext,
   shuffleQueueItems,
   upcomingFromAlbumQueue,
@@ -256,6 +257,65 @@ describe("playbackQueue", () => {
         activeTrack: null,
       })?.previewVideoUri,
     ).toBe("https://www.youtube.com/watch?v=abc12345678");
+  });
+
+  it("resolves listen recording to preview track, not A1, during release preview", () => {
+    const track = tracks[0];
+    const video = videos[0];
+
+    if (!(track && video)) {
+      throw new Error("Expected fixture track and video");
+    }
+
+    expect(
+      resolveListenRecordingQueueItem({
+        isReleasePreview: true,
+        activeTrackPosition: null,
+        release,
+        previewVideo: video,
+        activeTrack: track,
+      })?.trackPosition,
+    ).toBe("preview:https://www.youtube.com/watch?v=abc12345678");
+
+    expect(
+      resolveListenRecordingQueueItem({
+        isReleasePreview: true,
+        activeTrackPosition: null,
+        release,
+        previewVideo: null,
+        activeTrack: track,
+      }),
+    ).toBeNull();
+  });
+
+  it("resolves listen recording to album track when not in release preview", () => {
+    const track = tracks[0];
+    const video = videos[0];
+
+    if (!(track && video)) {
+      throw new Error("Expected fixture track and video");
+    }
+
+    expect(
+      resolveListenRecordingQueueItem({
+        isReleasePreview: false,
+        activeTrackPosition: "A1",
+        release,
+        previewVideo: video,
+        activeTrack: track,
+      })?.trackPosition,
+    ).toBe("A1");
+
+    expect(
+      resolveListenRecordingQueueItem({
+        isReleasePreview: false,
+        activeTrackPosition:
+          "preview:https://www.youtube.com/watch?v=abc12345678",
+        release,
+        previewVideo: video,
+        activeTrack: null,
+      })?.trackPosition,
+    ).toBe("preview:https://www.youtube.com/watch?v=abc12345678");
   });
 
   it("shuffles queue items", () => {

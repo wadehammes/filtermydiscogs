@@ -4,6 +4,7 @@ import styles from "src/components/ReleaseModal/ReleaseModal.module.css";
 import { ReleaseTracklist } from "src/components/ReleaseTracklist/ReleaseTracklist.component";
 import type { DiscogsTrack } from "src/types";
 import { definedProps } from "src/utils/definedProps";
+import type { UserTrackStatCounts } from "src/utils/userTrack";
 
 interface ReleasePlaybackPreviewProps {
   tracks: DiscogsTrack[];
@@ -17,6 +18,7 @@ interface ReleasePlaybackPreviewProps {
   onTrackQueue: (position: string) => void;
   onTrackUnqueue?: (position: string) => void;
   onActiveTrackToggle?: () => void;
+  trackStatsByPosition?: Record<string, UserTrackStatCounts>;
 }
 
 export const ReleasePlaybackPreview = ({
@@ -31,6 +33,7 @@ export const ReleasePlaybackPreview = ({
   onTrackQueue,
   onTrackUnqueue,
   onActiveTrackToggle,
+  trackStatsByPosition,
 }: ReleasePlaybackPreviewProps) => {
   if (tracks.length === 0) {
     return null;
@@ -61,6 +64,7 @@ export const ReleasePlaybackPreview = ({
           onTrackQueue,
           onTrackUnqueue,
           onActiveTrackToggle,
+          trackStatsByPosition,
         })}
       />
     </div>
