@@ -115,6 +115,21 @@
   translate: none;
   width: auto;
   z-index: calc(var(--z-9-playback-dock) + 3);
+
+  @media (width >= 768px) {
+    inset: 50% auto auto 50%;
+    max-height: min(
+      90dvh,
+      calc(
+        100dvh -
+        var(--space-8) -
+        var(--release-mini-player-stack-offset, 0px)
+      )
+    );
+    max-width: calc(100vw - var(--space-8));
+    translate: -50% -50%;
+    width: auto;
+  }
 }
 
 .popupAboveCollectionCommand {

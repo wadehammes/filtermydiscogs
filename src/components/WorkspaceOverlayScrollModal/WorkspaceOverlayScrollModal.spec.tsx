@@ -18,7 +18,7 @@ describe("WorkspaceOverlayScrollModal", () => {
     expect(document.body).not.toContainAnyByRole("dialog");
   });
 
-  it("portals on document.body with inset full-viewport modal chrome above the playback dock", () => {
+  it("portals on document.body with playback-dock modal chrome above the dock", () => {
     po.renderWorkspaceOverlayScrollModal();
 
     const dialog = screen.getByRole("dialog");
