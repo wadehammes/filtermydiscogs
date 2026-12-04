@@ -59,7 +59,8 @@ mise bootstrap      # tools + pnpm install + Prisma generate
 mise run ci         # PR CI: tsc, lint, handbook:check, Jest, Knip, Playwright smoke (build:e2e)
 mise run ci-full    # same unit gates + full Playwright (all specs × desktop/phone/tablet)
 mise run pr-prep    # lighter pre-PR: lint:all + handbook:check + test:changed + fallow:audit
-mise run prep-push  # fast push gates (Herdr/Zed); see docs/handbook/platform.md → Herdr and Zed
+mise run prep-push    # fast push gates (Herdr/Zed); see docs/handbook/platform.md → Herdr and Zed
+mise run prep-changed # path-aware Jest vs staging (used by prep-push / pr-ritual)
 mise run ops-health # Dependabot + pnpm audit snapshot (pair with Sentry MCP — .cursor/skills/ops-health-check)
 ```
 
@@ -206,6 +207,7 @@ Deeper stack and folder map: [`docs/handbook/architecture.md`](./docs/handbook/a
 pnpm dev              # http://localhost:6767 (Turbopack)
 pnpm dev:inspect      # same with Node --inspect
 pnpm dev:webpack      # fallback if Turbopack hits lazy-chunk issues
+pnpm clean:artifacts  # remove .next, coverage, test-results, tsbuildinfo, etc. (not .env.local)
 # NEXT_FETCH_LOG=1 pnpm dev  # verbose Next server fetch URLs (off by default)
 
 mise run ci           # PR CI: tsc, lint, handbook:check, Jest, Knip, Playwright smoke (build:e2e + next start)
@@ -218,6 +220,7 @@ pnpm lint:all         # Biome (changed vs staging), Stylelint fix, tsc:ci, Knip
 pnpm handbook:audit   # Jest full-repo handbook convention gate (included in handbook:check)
 pnpm handbook:check   # handbook sync + spec-pair (TDD) vs origin/staging + handbook:audit
 pnpm test:changed     # Jest for files changed vs staging (incl. uncommitted); full gate: pnpm test:ci
+pnpm prep:changed     # same idea + Ask/playback extras (PREP_CHANGED_WORKTREE=1; see scripts/prep-changed.sh)
 
 pnpm test             # Jest (--runInBand --detectOpenHandles; CI: pnpm test:ci)
 pnpm test:file        # Jest watch for one file
@@ -279,7 +282,7 @@ Agent wiring for this repo (also documented in [`docs/handbook/platform.md` → 
 
 - **Hooks** — [`.cursor/hooks.json`](./.cursor/hooks.json): brief session handbook pointer, convention guards on edits, commit via [`scripts/git-commit.sh`](./scripts/git-commit.sh), optional session-end drift/lint/tests (see [platform.md → Cursor](./docs/handbook/platform.md#cursor-agents)).
 - **Rules / skills** — [`.cursor/rules/`](./.cursor/rules/), [`.cursor/skills/README.md`](./.cursor/skills/README.md) (task checklists; handbook stays canonical).
-- **MCP (Cursor)** — [`.cursor/mcp.json`](./.cursor/mcp.json): **Fallow** (local `pnpm exec fallow-mcp`; optional `pnpm fallow:health`) and **Sentry** ([`https://mcp.sentry.dev/mcp`](https://mcp.sentry.dev/) — OAuth; project-scoped URL recommended — see [platform.md → Cursor](./docs/handbook/platform.md#cursor-agents)).
+- **MCP (Cursor)** — [`.cursor/mcp.json`](./.cursor/mcp.json): **Fallow** (local `pnpm exec fallow-mcp`; optional `pnpm fallow:health`), **Sentry**, **Resend**, and **Vercel** (hosted URLs — OAuth in Cursor **Settings → MCP**; Vercel CLI/agents: `agent mcp login vercel`). See [platform.md → Cursor](./docs/handbook/platform.md#cursor-agents).
   Use **mise** so hooks resolve the same **pnpm** as your shell (`mise bootstrap`). Day-to-day editing is **Zed** (see **Setup**); Cursor is for agents only.
 
 ## Handbook

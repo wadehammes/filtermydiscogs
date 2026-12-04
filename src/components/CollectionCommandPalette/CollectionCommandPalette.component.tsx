@@ -373,12 +373,16 @@ const CollectionCommandPanel = ({
   );
 
   useEffect(() => {
+    if (hasCommandPreview) {
+      return undefined;
+    }
+
     const frame = requestAnimationFrame(() => {
       commandInputRef.current?.focus();
     });
 
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [hasCommandPreview]);
 
   useLayoutEffect(() => {
     if (!hasCommandPreview) {
