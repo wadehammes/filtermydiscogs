@@ -71,7 +71,7 @@
   font-size: var(--text-xxs);
   justify-self: start;
   letter-spacing: 0.04em;
-  padding: 0.1rem 0.4rem 0.075rem;
+  padding: var(--badge-padding-whats-new);
 }
 
 .badgeNew {

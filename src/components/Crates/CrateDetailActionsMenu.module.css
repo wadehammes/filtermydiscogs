@@ -62,7 +62,7 @@
 }
 
 .menuItemDangerMultiline .menuItemIcon {
-  padding-top: 0.0625rem;
+  padding-top: var(--space-0_25);
 }
 
 .menuItemLabel {

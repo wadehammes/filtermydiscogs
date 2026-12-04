@@ -13,7 +13,7 @@
   font-weight: var(--font-normal);
   letter-spacing: 0.02em;
   line-height: 1.2;
-  padding: 0.25rem var(--space-2) 0.15rem;
+  padding: var(--space-1) var(--space-2) var(--space-0_625);
   text-transform: uppercase;
 }
 
