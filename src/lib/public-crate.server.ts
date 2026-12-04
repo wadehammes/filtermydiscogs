@@ -18,7 +18,7 @@ const publicCrateStaticParamFallbackIds = (): string[] =>
     ? [LOGIN_DEMO_PUBLIC_CRATE_ID]
     : [];
 const listRecentPublicCrateIds = async (limit: number): Promise<string[]> => {
-  "use cache";
+  "use cache: remote";
 
   cacheLife({
     revalidate: 300,
@@ -106,7 +106,7 @@ export const getPublicCrateMetadataForPage = async (
     total: number;
   };
 } | null> => {
-  "use cache";
+  "use cache: remote";
 
   cacheLife({
     revalidate: 300,

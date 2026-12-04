@@ -109,7 +109,7 @@ export const getPublicPlaylistMetadataForPage = async (
   };
   trackCount: number;
 } | null> => {
-  "use cache";
+  "use cache: remote";
 
   cacheLife({
     revalidate: 300,
@@ -149,7 +149,7 @@ export const getPublicPlaylistMetadataForPage = async (
 export const getPublicPlaylistForPage = async (
   playlistId: string,
 ): Promise<PublicPlaylistResponse | null> => {
-  "use cache";
+  "use cache: remote";
 
   cacheLife({
     revalidate: 300,

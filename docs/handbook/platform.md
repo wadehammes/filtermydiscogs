@@ -335,7 +335,10 @@ Public legal copy lives in the server component [`LegalPageContent.server.tsx`](
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | [`PageFooter.server.tsx`](../../src/components/Page/PageFooter.server.tsx) | `getCopyrightYear()` with `"use cache"` + `cacheLife("max")` — avoids `new Date()` breaking static prerender |
 | [`sitemap.ts`](../../src/app/sitemap.ts)                                   | `buildSitemap()` with `"use cache"` + `cacheLife("days")`                                                    |
-| [`/api/og/crate/[id]`](../../src/app/api/og/crate/[id]/route.tsx)          | Cached OG image helper with `"use cache"` + `cacheLife({ revalidate: 300 })`                                 |
+| [`/api/og/crate/[id]`](../../src/app/api/og/crate/[id]/route.tsx)          | Cached OG helper with **`"use cache: remote"`** + `cacheLife({ revalidate: 300 })`                           |
+| [`/api/og/playlist/[id]`](../../src/app/api/og/playlist/[id]/route.tsx)    | Same remote OG cache pattern for public playlists                                                            |
+| [`public-playlist.server.ts`](../../src/lib/public-playlist.server.ts)     | **`getPublicPlaylistForPage`** / metadata — **`"use cache: remote"`**, tags per playlist id                  |
+| [`public-crate.server.ts`](../../src/lib/public-crate.server.ts)           | **`getPublicCrateMetadataForPage`**, recent-id listing — **`"use cache: remote"`**                           |
 | [`public-stats.server.ts`](../../src/lib/public-stats.server.ts)           | Community footer aggregates — **`"use cache: remote"`** + **`cacheLife({ revalidate: 60 })`** (Vercel Runtime Cache; shared across instances and redeploys when the function hash is unchanged — Next.js 16.5+) |
 | [`admin-stats.server.ts`](../../src/lib/admin-stats.server.ts)             | **`getCachedAdminStats`** — **`"use cache: remote"`** + **`cacheTag("admin-stats")`** for **`GET /api/admin/stats`** (same remote-cache pattern; expensive **`$queryRaw`** bundle) |
 
