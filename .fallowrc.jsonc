@@ -5,9 +5,7 @@
     // react-email CLI preview (`pnpm email:dev`); no src/ imports — Knip requires it listed
     "@react-email/ui",
     "@svgr/webpack",
-    "identity-obj-proxy",
     "jest-fixed-jsdom",
-    "jest-fetch-mock",
     "jest-location-mock",
     "typescript-langservice",
     "tslib"
@@ -251,12 +249,10 @@
       ]
     }
   },
-  "ignorePatterns": ["public/theme-init.js", ".jest/**"],
+  "ignorePatterns": ["public/theme-init.js", ".jest/**", ".cursor/**"],
   "health": {
     // Score and complexity focus on shipped code; specs/page objects stay reachable via the graph.
-    "ignore": ["**/*.spec.ts", "**/*.spec.tsx", "**/*.po.tsx", "e2e/**"],
-    // After `pnpm test:coverage`, Fallow uses Istanbul for per-function CRAP (optional locally).
-    "coverage": "coverage/coverage-final.json"
+    "ignore": ["**/*.spec.ts", "**/*.spec.tsx", "**/*.po.tsx", "e2e/**"]
   },
   "entry": [
     ".jest/setupTests.ts",
