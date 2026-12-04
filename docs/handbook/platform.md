@@ -583,6 +583,42 @@ Wire Slack in **Settings → Integrations → Slack** so alerts land in a low-no
 
 **Snapshot (2026-10-21):** **JAVASCRIPT-NEXTJS-V** (**`Connection terminated unexpectedly`** on **`PATCH /api/user/preferences`**, pg pool / Prisma adapter — single user) — **`sanitizeError`** now classifies message case-insensitively as **`503`** **`DB_CONNECTION_ERROR`** (was **`500`** because **`Connection`** did not match lowercase **`connection`**); close with **`Fixes JAVASCRIPT-NEXTJS-V`**. **JAVASCRIPT-NEXTJS-T** (DOM script **`error`** event rejection) — **`beforeSend`** drop. **JAVASCRIPT-NEXTJS-H** (GTM YouTube **`getDuration`**) — **`beforeSend`** + GTM inspected attr. **JAVASCRIPT-NEXTJS-D** (Discogs HTML on OAuth identity) — **resolved**. Legacy ignored **`Module.T`** issues are **playback embed skip** reports — superseded by fingerprint + **`beforeSend`** normalization. **JAVASCRIPT-NEXTJS-1** (`updateFrom` in Sentry’s own extension script) — ignore unless it recurs.
 
+## Herdr and Zed (maintainer workflow)
+
+Cursor **stop** hooks and handbook nudges apply only in Cursor agent sessions. When you ship from the **Herdr** desktop app (terminals + agents) or **Zed**, use the same gates via Git, **mise**, and small shell scripts.
+
+### One-time setup
+
+1. **Git hooks** (optional, recommended): [`.githooks/README.md`](../../.githooks/README.md) — `git config core.hooksPath .githooks` enables **`pre-push`** ([`scripts/prep-push.sh`](../../scripts/prep-push.sh)) and **`commit-msg`** (no `Co-authored-by`).
+2. **Shell helpers** in every Herdr tab: `source scripts/dev-shell-aliases.sh` — then **`fmd_ritual`**, **`fmd_prep`**, **`fmd_hygiene`**, **`fmd_weekly_ops`** ([`scripts/dev-shell-aliases.sh`](../../scripts/dev-shell-aliases.sh)).
+3. **Zed**: **Tasks** in [`.zed/settings.json`](../../.zed/settings.json) (`fmd: pr-prep`, `fmd: prep-push`, `fmd: pr ritual --push`, …) — palette lists tasks for the workspace root.
+
+### Commands (mise)
+
+| Task | Purpose |
+| ---- | ------- |
+| `mise run prep-push` | Fast pre-push: Biome changed vs **`staging`** + [`prep-changed`](../../scripts/prep-changed.sh) (Jest + Ask/playback/Prisma extras) |
+| `mise run prep-changed` | Same path-aware tests without Biome (worktree-aware) |
+| `mise run pr-ritual` | `git fetch origin staging` + **`prep-push`**; add **`bash scripts/pr-ritual.sh --push`** for **`st ss --auto`** |
+| `mise run pr-hygiene` | Open PRs → **`staging`**: failing CI rollup (exit 1 if any failed) |
+| `mise run weekly-ops` | **`pnpm ops:health`** + PR hygiene — run weekly (Herdr reminder, calendar, or macOS **`launchd`**) |
+| `mise run pr-prep` | Full pre-PR gate (unchanged): **`lint:all`**, handbook, **`test:changed`**, Fallow |
+
+**Pre-push env:** `SKIP_PREPUSH=1` (WIP), `PREPUSH_FULL=1` (**`pr-prep`**), `PREPUSH_SMOKE=1` (smoke Playwright when e2e paths changed). See [`.githooks/README.md`](../../.githooks/README.md).
+
+### Worktrees
+
+[`scripts/worktree-new.sh`](../../scripts/worktree-new.sh) — `bash scripts/worktree-new.sh ask-filter-facets collection-ask-filter-facets` creates **`../filtermydiscogs-<name>`** from **`origin/staging`**, copies **`.env.local`** when present, then **`mise bootstrap`** and **`st view --json`** in the new directory. Open that folder in Zed or a Herdr Space tab.
+
+### Before a substantive PR (human or agent)
+
+1. **`st view --json`**
+2. **`mise run pr-prep`** (or **`PREPUSH_FULL=1`** push hook)
+3. **`/handbook-review`** (Cursor) or re-read changed paths against [llms.md](llms.md)
+4. **`st ss --auto`** + **`gh pr edit`** (see [create-pr skill](../../.cursor/skills/create-pr/SKILL.md))
+
+Sentry production fixes: Cursor [Sentry automation](../../.cursor/automations/sentry-incident-investigation.md) + Slack alert. Stack / CI hygiene without Cursor: [`scripts/pr-hygiene.sh`](../../scripts/pr-hygiene.sh) and optional [PR stack hygiene automation](../../.cursor/automations/pr-stack-hygiene.md).
+
 ## Cursor (agents)
 
 | Surface            | Location                                                                                                                                                                                                                                                                              |

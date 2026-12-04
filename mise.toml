@@ -53,3 +53,27 @@ run = [
 [tasks.ops-health]
 description = "Ops snapshot: Dependabot, pnpm audit, lockfile deprecations (Sentry via agent MCP)"
 run = "bash scripts/ops-health-check.sh"
+
+[tasks.prep-push]
+description = "Fast push gates: Biome changed + path-aware Jest (Herdr/Zed pre-push)"
+run = "bash scripts/prep-push.sh"
+
+[tasks.prep-changed]
+description = "Jest changed + Collection Ask / playback / Prisma extras"
+run = "PREP_CHANGED_WORKTREE=1 bash scripts/prep-changed.sh origin/staging --worktree"
+
+[tasks.pr-ritual]
+description = "fetch staging + prep-push (use -- push via scripts/pr-ritual.sh --push)"
+run = "bash scripts/pr-ritual.sh"
+
+[tasks.pr-hygiene]
+description = "Open staging PRs: check rollup summary"
+run = "bash scripts/pr-hygiene.sh"
+
+[tasks.weekly-ops]
+description = "ops-health + PR hygiene (schedule weekly in Herdr or cron)"
+run = "bash scripts/weekly-ops.sh"
+
+[tasks.ci-smoke]
+description = "Playwright smoke only (not full mise ci)"
+run = "pnpm test:e2e:smoke"

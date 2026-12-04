@@ -1,4 +1,62 @@
 {
+  "tasks": [
+    {
+      "label": "fmd: dev (6767)",
+      "command": "pnpm",
+      "args": ["dev"],
+      "cwd": "$ZED_WORKTREE_ROOT",
+      "reveal": "always",
+      "shell": "system"
+    },
+    {
+      "label": "fmd: prep-push (fast)",
+      "command": "bash",
+      "args": ["scripts/prep-push.sh"],
+      "cwd": "$ZED_WORKTREE_ROOT",
+      "reveal": "always",
+      "shell": "system"
+    },
+    {
+      "label": "fmd: pr-prep (full)",
+      "command": "mise",
+      "args": ["run", "pr-prep"],
+      "cwd": "$ZED_WORKTREE_ROOT",
+      "reveal": "always",
+      "shell": "system"
+    },
+    {
+      "label": "fmd: prep-changed",
+      "command": "mise",
+      "args": ["run", "prep-changed"],
+      "cwd": "$ZED_WORKTREE_ROOT",
+      "reveal": "always",
+      "shell": "system"
+    },
+    {
+      "label": "fmd: pr ritual --push",
+      "command": "bash",
+      "args": ["scripts/pr-ritual.sh", "--push"],
+      "cwd": "$ZED_WORKTREE_ROOT",
+      "reveal": "always",
+      "shell": "system"
+    },
+    {
+      "label": "fmd: PR hygiene",
+      "command": "bash",
+      "args": ["scripts/pr-hygiene.sh"],
+      "cwd": "$ZED_WORKTREE_ROOT",
+      "reveal": "always",
+      "shell": "system"
+    },
+    {
+      "label": "fmd: weekly ops",
+      "command": "mise",
+      "args": ["run", "weekly-ops"],
+      "cwd": "$ZED_WORKTREE_ROOT",
+      "reveal": "always",
+      "shell": "system"
+    }
+  ],
   "lsp": {
     "vtsls": {
       "settings": {
