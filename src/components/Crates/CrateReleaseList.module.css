@@ -28,18 +28,6 @@
   }
 }
 
-.packedRow {
-  background: color-mix(in srgb, var(--primary) 6%, var(--background));
-}
-
-.rowDivided {
-  border-bottom: 1px dotted var(--border);
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
 .noteSlot {
   grid-area: notes;
   min-width: 0;

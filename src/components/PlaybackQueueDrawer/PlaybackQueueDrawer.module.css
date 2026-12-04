@@ -83,10 +83,6 @@
   z-index: 1;
 }
 
-.queueItemActive {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-}
-
 .dragHandle {
   align-items: center;
   background: transparent;
@@ -122,10 +118,6 @@
   flex-shrink: 0;
   height: 1.125rem;
   width: 1.125rem;
-}
-
-.queueItemActive .dragHandle {
-  color: color-mix(in srgb, var(--foreground) 78%, var(--primary));
 }
 
 .dragHandle:hover:not(:disabled) {

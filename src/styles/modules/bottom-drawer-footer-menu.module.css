@@ -38,10 +38,6 @@
   min-width: 12.5rem;
 }
 
-.menuPopupWide {
-  min-width: 15rem;
-}
-
 .menuFooterInset {
   padding-block: 0;
   padding-inline: var(--space-2);

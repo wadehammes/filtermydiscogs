@@ -22,7 +22,3 @@
   composes: popupcompact from "../../styles/modules/inline-popover-menu.module.css";
   max-width: min(18rem, calc(100vw - var(--space-6)));
 }
-
-.submenuHeading {
-  padding-inline: var(--space-3);
-}

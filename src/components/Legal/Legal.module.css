@@ -26,17 +26,6 @@
   }
 }
 
-.inlineLink {
-  color: var(--link);
-  text-decoration: none;
-  transition: color var(--transition-normal);
-
-  &:hover {
-    color: var(--link-hover);
-    text-decoration: underline;
-  }
-}
-
 .clearDataButton {
   align-items: center;
   display: flex;

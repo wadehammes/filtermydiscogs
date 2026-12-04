@@ -84,7 +84,3 @@
   font-weight: var(--font-normal);
   line-height: 1.35;
 }
-
-.menuItemDanger .menuItemHint {
-  color: var(--muted-foreground);
-}

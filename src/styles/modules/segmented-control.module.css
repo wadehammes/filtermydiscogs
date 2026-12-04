@@ -109,12 +109,3 @@
     border-radius: var(--segment-inset-radius);
   }
 }
-
-.segmentCompact {
-  font-size: var(--text-xs);
-  font-weight: var(--font-medium);
-  gap: var(--space-1);
-  letter-spacing: normal;
-  line-height: 1.2;
-  padding: var(--space-1) var(--space-2);
-}

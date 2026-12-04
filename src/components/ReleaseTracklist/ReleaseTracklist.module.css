@@ -149,13 +149,6 @@
   color: var(--primary);
 }
 
-.queueButtonSpacer {
-  display: block;
-  flex-shrink: 0;
-  height: 1.75rem;
-  width: 1.75rem;
-}
-
 .trackRowMenu {
   position: relative;
   transition: opacity var(--transition-normal);

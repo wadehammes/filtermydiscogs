@@ -6,11 +6,6 @@
   width: 100%;
 }
 
-.notesCardMobile {
-  gap: var(--space-1);
-  padding-top: 0;
-}
-
 .notesModal {
   gap: 0;
   padding-block: var(--space-3) var(--space-4);

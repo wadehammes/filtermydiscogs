@@ -29,15 +29,6 @@
   width: 100%;
 }
 
-.loadingContainer {
-  composes: loadingpanel from "../../styles/modules/empty-state.module.css";
-}
-
-.loadingText {
-  color: var(--muted-foreground);
-  font-size: var(--text-base);
-}
-
 .releasesGridRandom {
   align-items: center;
   display: flex;

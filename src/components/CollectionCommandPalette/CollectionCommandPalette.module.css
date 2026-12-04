@@ -730,37 +730,6 @@
   }
 }
 
-.shortcutKeys {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  justify-content: center;
-}
-
-.itemKbd {
-  background: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--muted-foreground);
-  flex-shrink: 0;
-  font-family: var(--font-family-meta);
-  font-size: var(--text-meta-xxs);
-  line-height: 1.2;
-  padding: var(--space-1) var(--space-2);
-}
-
-.empty {
-  align-items: center;
-  color: var(--muted-foreground);
-  display: flex;
-  flex-direction: column;
-  font-size: var(--text-sm);
-  gap: var(--space-1);
-  line-height: 1.5;
-  padding: var(--space-4) var(--space-3);
-  text-align: center;
-}
-
 .panelFooter {
   align-items: center;
   border-top: 1px dashed var(--border);

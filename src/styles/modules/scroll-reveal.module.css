@@ -78,25 +78,6 @@
   width: var(--bar-width);
 }
 
-.enter {
-  height: 100%;
-  opacity: 1;
-  transition: opacity 750ms ease-out;
-  width: 100%;
-
-  @starting-style {
-    opacity: 0;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-
-    @starting-style {
-      opacity: 1;
-    }
-  }
-}
-
 @keyframes scrollRevealPlaceholderPulse {
   0%,
   100% {

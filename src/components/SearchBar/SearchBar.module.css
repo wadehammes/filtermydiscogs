@@ -156,26 +156,3 @@
     outline: none;
   }
 }
-
-.errorMessage {
-  background-color: color-mix(
-    in srgb,
-    var(--destructive) 15%,
-    var(--background)
-  );
-  border: 1px solid var(--destructive);
-  border-radius: var(--radius-ui);
-  color: var(--destructive-hover);
-  font-size: var(--text-sm);
-  padding: var(--space-2);
-  text-align: center;
-}
-
-.noResults {
-  background-color: var(--muted);
-  border-radius: var(--radius-ui);
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  padding: var(--space-2);
-  text-align: center;
-}
