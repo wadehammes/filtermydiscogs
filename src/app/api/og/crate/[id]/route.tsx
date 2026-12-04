@@ -4,7 +4,7 @@ import { getPublicCrateForOg } from "src/lib/public-crate.server";
 import { publicCrateCacheTag } from "src/lib/public-share-cache.server";
 
 async function getCachedCrateForOg(id: string) {
-  "use cache";
+  "use cache: remote";
   cacheLife({ revalidate: 300 });
   cacheTag(publicCrateCacheTag(id));
 

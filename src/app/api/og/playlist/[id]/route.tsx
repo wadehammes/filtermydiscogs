@@ -4,7 +4,7 @@ import { getPublicPlaylistForOg } from "src/lib/public-playlist.server";
 import { publicPlaylistCacheTag } from "src/lib/public-share-cache.server";
 
 async function getCachedPlaylistForOg(id: string) {
-  "use cache";
+  "use cache: remote";
   cacheLife({ revalidate: 300 });
   cacheTag(publicPlaylistCacheTag(id));
 

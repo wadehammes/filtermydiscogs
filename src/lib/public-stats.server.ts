@@ -56,7 +56,7 @@ const fetchPublicCommunityStats = async (): Promise<PublicCommunityStats> => {
 
 const getCachedPublicCommunityStats =
   async (): Promise<PublicCommunityStats> => {
-    "use cache";
+    "use cache: remote";
     cacheLife({ revalidate: 60 });
     cacheTag(PUBLIC_COMMUNITY_STATS_CACHE_TAG);
 
