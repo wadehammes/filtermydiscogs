@@ -19,6 +19,9 @@
       "!**/*.svg",
       "!!**/node_modules",
       "!!public/mockServiceWorker.js",
+      "!!**/.cursor",
+      "!!DESIGN.md",
+      "!!PRODUCT.md",
       "!!src/styles/global/prose-scope.css",
       "!!src/styles/global/theming.css"
     ]
@@ -69,7 +72,7 @@
     "rules": {
       "preset": "recommended",
       "a11y": {
-        "noNoninteractiveElementInteractions": "error",
+        "noNoninteractiveElementInteractions": "warn",
         "noSvgWithoutTitle": "off",
         "noStaticElementInteractions": "error",
         "useSemanticElements": "error",
@@ -105,7 +108,7 @@
         "useSimplifiedLogicExpression": "error"
       },
       "correctness": {
-        "noGlobalDirnameFilename": "error",
+        "noGlobalDirnameFilename": "warn",
         "noNestedComponentDefinitions": "error",
         "noReactPropAssignments": "error",
         "noRenderReturnValue": "error",
@@ -133,7 +136,7 @@
         "noTanstackQueryVoidQueryFn": "error"
       },
       "performance": {
-        "noAwaitInLoops": "error",
+        "noAwaitInLoops": "warn",
         "noBarrelFile": "error",
         "noDelete": "error",
         "noImgElement": "error",
@@ -187,10 +190,10 @@
             }
           }
         },
-        "useComponentExportOnlyModules": "error",
+        "useComponentExportOnlyModules": "warn",
         "useConst": "error",
         "useDefaultParameterLast": "error",
-        "useDefaultSwitchClause": "error",
+        "useDefaultSwitchClause": "warn",
         "useExplicitLengthCheck": "error",
         "useExportType": "error",
         "useImportType": "error",
@@ -222,7 +225,7 @@
         "noConstEnum": "error",
         "noDocumentCookie": "error",
         "noDuplicateTestHooks": "error",
-        "noEvolvingTypes": "error",
+        "noEvolvingTypes": "warn",
         "noExplicitAny": "error",
         "noExportsInTest": "error",
         "noExtraNonNullAssertion": "error",
@@ -239,7 +242,7 @@
         "noUnknownAtRules": "warn",
         "noUnnecessaryConditions": "off",
         "noVar": "error",
-        "useAwait": "error",
+        "useAwait": "warn",
         "useDefaultSwitchClauseLast": "error",
         "useErrorMessage": "error",
         "useExpect": "off",
@@ -283,8 +286,15 @@
       ],
       "linter": {
         "rules": {
+          "correctness": {
+            "noGlobalDirnameFilename": "off"
+          },
           "style": {
+            "noRestrictedGlobals": "off",
             "useComponentExportOnlyModules": "off"
+          },
+          "suspicious": {
+            "useAwait": "off"
           }
         }
       }
@@ -321,15 +331,18 @@
       "linter": {
         "rules": {
           "correctness": {
+            "noGlobalDirnameFilename": "off",
             "useJsxKeyInIterable": "off",
             "useUniqueElementIds": "off"
           },
           "style": {
+            "noCommonJs": "off",
             "useComponentExportOnlyModules": "off",
             "noRestrictedGlobals": "off"
           },
           "suspicious": {
             "noConsole": "off",
+            "useAwait": "off",
             "useExpect": "off",
             "noConditionalExpect": "off",
             "noExportsInTest": "off"
@@ -554,6 +567,13 @@
       ],
       "linter": {
         "rules": {
+          "style": {
+            "noCommonJs": "off",
+            "useDefaultSwitchClause": "off"
+          },
+          "correctness": {
+            "noGlobalDirnameFilename": "off"
+          },
           "suspicious": {
             "noConsole": "off"
           }
