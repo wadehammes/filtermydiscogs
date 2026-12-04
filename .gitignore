@@ -23,6 +23,9 @@
 .agents/
 skills-lock.json
 
+# Impeccable (local review audits — not part of repo)
+.impeccable/
+
 /.swc
 
 # dependencies

@@ -56,7 +56,10 @@ export const HANDBOOK_BIOME_BUILTIN_RULES = [
   {
     title: "lint/suspicious/noLeakedRender",
     handbook: "docs/handbook/conventions.md#react--jsx",
-    designSystemOnly: true,
+  },
+  {
+    title: "lint/style/useTemplate",
+    handbook: "docs/handbook/conventions.md#react--jsx",
   },
 ];
 

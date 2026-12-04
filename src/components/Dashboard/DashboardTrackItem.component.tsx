@@ -109,7 +109,7 @@ export const DashboardTrackItem = ({
           ) : (
             artist.name
           )}
-          {index < artists.length - 1 && ", "}
+          {index < artists.length - 1 ? ", " : null}
         </span>
       );
     });
@@ -167,10 +167,10 @@ export const DashboardTrackItem = ({
             <span className={styles.trackHeadText}>{trackHead}</span>
           )}
         </div>
-        {(artistMeta || hasLabelOrYear || hasFallbackAlbumMeta) && (
+        {artistMeta != null || hasLabelOrYear || hasFallbackAlbumMeta ? (
           <div className={releaseItemStyles.releaseMeta}>
             {artistMeta}
-            {artistMeta && hasLabelOrYear ? " · " : null}
+            {artistMeta != null && hasLabelOrYear ? " · " : null}
             {primaryLabel ? (
               <>
                 {(() => {
@@ -193,13 +193,13 @@ export const DashboardTrackItem = ({
                     </a>
                   );
                 })()}
-                {year > 0 && " • "}
+                {year > 0 ? " • " : null}
               </>
             ) : null}
             {year > 0 ? year : null}
             {hasFallbackAlbumMeta ? albumTitle : null}
           </div>
-        )}
+        ) : null}
       </div>
       <div className={styles.metric}>
         <span className={styles.metricNumber}>{count}</span>

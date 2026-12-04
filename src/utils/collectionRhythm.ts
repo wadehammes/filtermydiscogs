@@ -62,7 +62,7 @@ const formatGenreLabel = (genreName: string): string => {
     return trimmed;
   }
 
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  return `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}`;
 };
 
 const parseReleaseDateAdded = (release: DiscogsRelease): Date | null => {

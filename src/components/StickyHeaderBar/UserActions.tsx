@@ -62,7 +62,7 @@ export const UserActions = ({
 
   return (
     <div className={containerClass}>
-      {showMosaic && (
+      {showMosaic ? (
         <Link
           href="/mosaic"
           className={styles.mosaicLink}
@@ -71,9 +71,9 @@ export const UserActions = ({
           <span>🖼️</span>
           <span>Mosaic</span>
         </Link>
-      )}
+      ) : null}
 
-      {showUsername && username && (
+      {showUsername && username != null ? (
         <Menu.Root
           open={isDropdownOpen}
           onOpenChange={setIsDropdownOpen}
@@ -179,7 +179,7 @@ export const UserActions = ({
             </InlinePopoverMenu.Footer>
           </InlinePopoverMenu.Panel>
         </Menu.Root>
-      )}
+      ) : null}
     </div>
   );
 };

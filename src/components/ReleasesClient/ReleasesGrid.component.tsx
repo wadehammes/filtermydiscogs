@@ -141,7 +141,7 @@ const ReleasesGridComponent = ({
           </div>
         );
       })}
-      {isMobile && isRandomMode && onRandomClick && (
+      {isMobile && isRandomMode && onRandomClick != null ? (
         <div className={styles.randomButtonContainer}>
           <button
             type="button"
@@ -161,7 +161,7 @@ const ReleasesGridComponent = ({
             Exit random mode
           </button>
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

@@ -140,7 +140,7 @@
         "noExplicitAny": "error",
         "noFocusedTests": "error",
         "noSkippedTests": "error",
-        "noLeakedRender": "off"
+        "noLeakedRender": "error"
       }
     }
   },
@@ -205,7 +205,8 @@
       "plugins": [
         "./tools/biome/plugins/js-no-react-fc.grit",
         "./tools/biome/plugins/js-no-conditional-class-shortcut.grit",
-        "./tools/biome/plugins/js-no-placeholder-names.grit"
+        "./tools/biome/plugins/js-no-placeholder-names.grit",
+        "./tools/biome/plugins/js-no-plus-string-assembly.grit"
       ]
     },
     {

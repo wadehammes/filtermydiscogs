@@ -12,18 +12,39 @@ describe("WorkspaceOverlayScrollModal", () => {
     po = new WorkspaceOverlayScrollModalPageObject();
   });
 
+  it("renders nothing when closed", () => {
+    po.renderWorkspaceOverlayScrollModal({ isOpen: false });
+
+    expect(document.body).not.toContainAnyByRole("dialog");
+  });
+
   it("portals on document.body with inset full-viewport modal chrome above the playback dock", () => {
     po.renderWorkspaceOverlayScrollModal();
 
     const dialog = screen.getByRole("dialog");
 
     expect(dialog).toHaveClass(dialogStyles.popupAbovePlaybackDockModal);
-    const backdrop = document.body.querySelector(
-      `.${portalStyles.backdropAbovePlaybackDock}`,
+    expect(screen.getByTestId(`${po.testId}-backdrop`)).toHaveClass(
+      portalStyles.backdropAbovePlaybackDock,
     );
-    expect(backdrop).not.toBeNull();
     expect(dialog.querySelector("[data-fmd-app-dialog-panel]")).toHaveClass(
       scrollModalStyles.modalAboveWorkspaceChrome,
     );
+  });
+
+  it("when the global playback dock marker is present, keeps the dialog on document.body above the dock", () => {
+    const dockMarker = document.createElement("div");
+    dockMarker.setAttribute("data-global-playback-dock", "");
+    document.body.appendChild(dockMarker);
+
+    po.renderWorkspaceOverlayScrollModal();
+
+    const dialog = screen.getByRole("dialog");
+    expect(document.body).toContainElement(dialog);
+    expect(screen.getByTestId(`${po.testId}-backdrop`)).toHaveClass(
+      portalStyles.backdropAbovePlaybackDock,
+    );
+
+    dockMarker.remove();
   });
 });

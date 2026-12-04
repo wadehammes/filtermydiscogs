@@ -568,6 +568,20 @@ const CASES = [
     plugin: "css-no-custom-media",
     scenario: "a range query",
   },
+  {
+    code: "const s = part.charAt(0).toUpperCase() + part.slice(1);",
+    file: "plainTs",
+    flagged: true,
+    plugin: "js-no-plus-string-assembly",
+    scenario: "charAt/toUpperCase + slice",
+  },
+  {
+    code: "const total = count + offset;",
+    file: "plainTs",
+    flagged: false,
+    plugin: "js-no-plus-string-assembly",
+    scenario: "numeric add",
+  },
 ];
 
 const pluginName = (path) => path.replace(/^.*\//, "").replace(/\.grit$/, "");

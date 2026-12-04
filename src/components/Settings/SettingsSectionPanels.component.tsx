@@ -658,9 +658,11 @@ export const SettingsDeleteAccountPanel = ({
         onPress={onClearData}
         disabled={isClearing}
       >
-        {isClearing
-          ? CLEAR_ALL_DATA_ACTION_LOADING_LABEL
-          : CLEAR_ALL_DATA_ACTION_LABEL}
+        {isClearing ? (
+          <span>{CLEAR_ALL_DATA_ACTION_LOADING_LABEL}</span>
+        ) : (
+          <span>{CLEAR_ALL_DATA_ACTION_LABEL}</span>
+        )}
       </Button>
     </div>
   </>

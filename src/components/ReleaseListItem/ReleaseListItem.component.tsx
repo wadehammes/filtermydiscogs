@@ -136,7 +136,7 @@ const ReleaseListItemComponent = ({
                     ) : (
                       artist.name
                     )}
-                    {index < artists.length - 1 && ", "}
+                    {index < artists.length - 1 ? ", " : null}
                   </span>
                 );
               })}{" "}

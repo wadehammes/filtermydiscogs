@@ -322,7 +322,7 @@ export const CollectionRhythm = ({
         </article>
       )}
 
-      {acquisitionStreaks && (
+      {acquisitionStreaks ? (
         <article
           className={styles.card}
           data-testid="fmdAcquisitionStreaksCard"
@@ -351,7 +351,7 @@ export const CollectionRhythm = ({
               description={longestGapDescription}
             />
 
-            {acquisitionStreaks.busiestDay && (
+            {acquisitionStreaks.busiestDay ? (
               <RhythmStat
                 animate={inView}
                 label="Busiest day"
@@ -359,9 +359,9 @@ export const CollectionRhythm = ({
                 count={acquisitionStreaks.busiestDay.count}
                 description="Most records added in one day"
               />
-            )}
+            ) : null}
 
-            {acquisitionStreaks.busiestMonth && (
+            {acquisitionStreaks.busiestMonth ? (
               <RhythmStat
                 animate={inView}
                 label="Busiest month"
@@ -369,28 +369,28 @@ export const CollectionRhythm = ({
                 count={acquisitionStreaks.busiestMonth.count}
                 description="Most records added in one month"
               />
-            )}
+            ) : null}
 
-            {acquisitionStreaks.busiestQuarter && (
+            {acquisitionStreaks.busiestQuarter ? (
               <RhythmStat
                 animate={inView}
                 label="Busiest quarter"
                 period={acquisitionStreaks.busiestQuarter.label}
                 count={acquisitionStreaks.busiestQuarter.count}
               />
-            )}
+            ) : null}
 
-            {acquisitionStreaks.leastBusyQuarter && (
+            {acquisitionStreaks.leastBusyQuarter ? (
               <RhythmStat
                 animate={inView}
                 label="Quietest quarter"
                 period={acquisitionStreaks.leastBusyQuarter.label}
                 count={acquisitionStreaks.leastBusyQuarter.count}
               />
-            )}
+            ) : null}
           </div>
         </article>
-      )}
+      ) : null}
     </div>
   );
 };

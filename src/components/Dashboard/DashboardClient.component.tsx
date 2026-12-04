@@ -143,7 +143,7 @@ const DashboardClientContent = () => {
                   />
                 )}
 
-              {dashboardContentReady && story && analytics && (
+              {dashboardContentReady && story != null && analytics != null ? (
                 <div className={styles.content}>
                   <DashboardHero
                     story={story}
@@ -272,7 +272,7 @@ const DashboardClientContent = () => {
                     )}
                   </div>
                 </div>
-              )}
+              ) : null}
             </>
           )}
         </main>

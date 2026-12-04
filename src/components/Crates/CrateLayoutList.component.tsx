@@ -1527,14 +1527,14 @@ const CrateLayoutListComponent = ({
               data-testid="fmdCrateReleasesTable"
               aria-label={CRATE_RELEASES_LIST_LABEL}
             >
-              {useEdgeInsertMounts ? null : topInsertZone}
+              {useEdgeInsertMounts ? null : <>{topInsertZone}</>}
               {layoutSegments.map((segment) => (
                 <Fragment key={getCrateLayoutRenderSegmentKey(segment)}>
                   {renderLayoutSegment(segment)}
                 </Fragment>
               ))}
               {listTailInsertDropZone}
-              {useEdgeInsertMounts ? null : bottomInsertZone}
+              {useEdgeInsertMounts ? null : <>{bottomInsertZone}</>}
             </ul>
           </SortableContext>
           <DragOverlay dropAnimation={null}>

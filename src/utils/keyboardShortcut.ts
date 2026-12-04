@@ -125,7 +125,7 @@ export const formatShortcutKeyForDisplay = (part: string): string => {
     return part.toUpperCase();
   }
 
-  return part.charAt(0).toUpperCase() + part.slice(1);
+  return `${part.charAt(0).toUpperCase()}${part.slice(1)}`;
 };
 
 export const formatShortcutForDisplay = (shortcut: string): string => {

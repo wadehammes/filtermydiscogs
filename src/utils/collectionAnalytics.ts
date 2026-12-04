@@ -26,7 +26,7 @@ const formatDistributionLabel = (distributionLabel: string): string => {
     return trimmed;
   }
 
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  return `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}`;
 };
 
 const getPrimaryMediaType = (release: DiscogsRelease): string | null => {
