@@ -169,8 +169,3 @@
 .staticPill {
   pointer-events: none;
 }
-
-.actionIcon {
-  height: 0.875rem;
-  width: 0.875rem;
-}

@@ -31,7 +31,11 @@
     { "file": "src/utils/milestones.ts", "exports": ["*"] },
     { "file": "src/utils/styleEvolution.ts", "exports": ["*"] },
     { "file": "src/hooks/useCollectionCacheReady.hook.ts", "exports": ["*"] },
-    { "file": "src/utils/collectionCacheSync.ts", "exports": ["*"] }
+    { "file": "src/utils/collectionCacheSync.ts", "exports": ["*"] },
+    {
+      "file": "src/styles/modules/empty-state.module.css",
+      "exports": ["block"]
+    }
   ],
   // CI: scripts/fallow-audit-ci.sh (pnpm fallow:audit:ci) — advisory (always exit 0); worsened complexity + introduced architecture.
   // Local pr-prep: pnpm fallow:audit (gate: new-only).

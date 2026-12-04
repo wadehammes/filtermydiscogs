@@ -147,17 +147,6 @@
   }
 }
 
-.subtitle {
-  color: var(--foreground);
-  font-size: var(--text-sm);
-  font-weight: var(--font-normal);
-  line-height: 1.5;
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .pillsRow {
   flex-shrink: 0;
   min-width: 0;
@@ -282,12 +271,4 @@
   align-items: stretch;
   display: flex;
   position: relative;
-}
-
-.stylesContainer,
-.formatsContainer {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }

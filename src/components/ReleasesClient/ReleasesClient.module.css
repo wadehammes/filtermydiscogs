@@ -83,13 +83,6 @@
   justify-content: center;
 }
 
-.loadingTrigger {
-  display: flex;
-  justify-content: center;
-  padding: var(--space-8);
-  min-height: 6.25rem;
-}
-
 .crateFab {
   composes: fabchrome from "../../styles/modules/workspace-fab-chrome.module.css";
   align-items: center;
@@ -193,17 +186,4 @@
   justify-content: center;
   min-width: var(--space-5);
   padding: 0 var(--space-1);
-}
-
-.fabCrateName {
-  color: var(--primary-foreground);
-  font-family: var(--font-family-meta);
-  font-size: var(--text-meta-xs);
-  font-weight: var(--font-normal);
-  line-height: 1;
-  max-width: 7.5rem;
-  opacity: 0.9;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }

@@ -607,24 +607,16 @@
   grid-area: handle;
 }
 
-.layoutList > .layoutReleaseRow:not(.layoutSectionMember, :has(+ .insertZone)) {
+.layoutList > .layoutReleaseRow:not(:has(+ .insertZone)) {
   margin-bottom: var(--space-2);
 }
 
-.layoutList
-  > .layoutMarkerRow:not(
-    .layoutSectionHead,
-    .layoutSectionMember,
-    :has(+ .insertZone)
-  ) {
+.layoutList > .layoutMarkerRow:not(:has(+ .insertZone)) {
   margin-bottom: var(--space-2);
 }
 
 .layoutList > .layoutReleaseRow:has(+ .insertZone),
-.layoutList
-  > .layoutMarkerRow:not(.layoutSectionHead, .layoutSectionMember):has(
-    + .insertZone
-  ) {
+.layoutList > .layoutMarkerRow:has(+ .insertZone) {
   margin-bottom: 0;
 }
 

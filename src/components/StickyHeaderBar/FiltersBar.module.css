@@ -28,7 +28,7 @@
     margin: 0 auto;
     padding: 0 var(--space-3);
 
-    & .searchBar .input {
+    & .searchBar input {
       height: var(--input-height);
       max-height: var(--input-height);
       min-height: var(--input-height);
@@ -118,25 +118,5 @@
 
   .mobileFilters {
     display: none;
-  }
-
-  .crateCount {
-    align-items: center;
-    background: var(--card);
-    border-radius: var(--radius-full);
-    color: var(--link);
-    display: flex;
-    font-size: var(--text-xxs);
-    font-weight: var(--font-bold);
-    height: var(--space-5);
-    justify-content: center;
-    min-width: var(--space-5);
-    padding: 0;
-
-    @media (width >= 1024px) {
-      font-size: var(--text-xs);
-      height: var(--space-5);
-      min-width: var(--space-5);
-    }
   }
 }

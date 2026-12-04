@@ -1,6 +1,5 @@
 .searchShell,
-.viewsShell,
-.selectShell {
+.viewsShell {
   align-items: center;
   background: var(--background);
   border: 1px solid var(--input);
@@ -69,13 +68,6 @@
   }
 }
 
-.selectShell {
-  flex: 1;
-  justify-content: space-between;
-  min-width: 5rem;
-  padding: var(--space-2) var(--space-3);
-}
-
 .searchIcon {
   align-items: center;
   color: var(--muted-foreground);
@@ -116,15 +108,10 @@
   border-radius: var(--radius-none);
 }
 
-.viewsLine,
 .placeholderLine,
 .placeholderLineWide {
   border-radius: var(--radius-ui);
   height: 0.75rem;
-}
-
-.viewsLine {
-  width: 2.5rem;
 }
 
 .placeholderLine {

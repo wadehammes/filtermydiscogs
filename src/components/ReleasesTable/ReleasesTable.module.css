@@ -141,10 +141,6 @@
     background: var(--muted);
   }
 
-  &.highlighted {
-    background: color-mix(in srgb, var(--primary) 10%, transparent);
-  }
-
   &.inCrate {
     background: color-mix(in srgb, var(--primary) 20%, transparent);
   }
@@ -183,46 +179,6 @@
   composes: actionbuttontoggleactive from "../../styles/modules/table-row-actions.module.css";
 }
 
-.imageCell {
-  align-items: center;
-  display: flex;
-  justify-content: center;
-  padding: var(--space-1);
-}
-
-.imageButton {
-  background: none;
-  border: none;
-  border-radius: var(--radius-ui);
-  cursor: pointer;
-  display: block;
-  overflow: hidden;
-  padding: 0;
-  transition: transform var(--transition-normal);
-
-  &:hover {
-    box-shadow: var(--shadow-md);
-    transform: scale(1.05);
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-
-  img {
-    border-radius: var(--radius-none);
-    display: block;
-    height: var(--button-height-md);
-    object-fit: cover;
-    width: var(--button-height-md);
-  }
-}
-
 .table td:first-child,
 .table th:first-child {
   font-size: var(--text-xxs);
@@ -232,8 +188,6 @@
   text-transform: uppercase;
 }
 
-.artistCell,
-.titleCell,
 .labelCell,
 .catnoCell,
 .yearCell,
@@ -243,10 +197,6 @@
   line-height: 1.2;
   padding: var(--space-1) var(--space-2);
   overflow-wrap: break-word;
-}
-
-.titleCell {
-  font-weight: var(--font-medium);
 }
 
 .artistTitleCell {
@@ -309,11 +259,6 @@
   font-weight: var(--font-normal);
 }
 
-.titleName {
-  color: var(--foreground);
-  font-weight: var(--font-medium);
-}
-
 .catnoCell {
   color: var(--muted-foreground);
   text-align: left;
@@ -350,129 +295,4 @@
 
 .tagsRow {
   gap: var(--space-1);
-}
-
-.moreStyles {
-  color: var(--muted-foreground);
-  font-size: var(--text-xs);
-  font-style: italic;
-}
-
-.formatsCell {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-}
-
-.moreFormats {
-  color: var(--muted-foreground);
-  font-size: var(--text-xs);
-  font-style: italic;
-}
-
-.mobileFormats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.mobileContainer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-
-  @media (width >= 640px) {
-    display: none;
-  }
-}
-
-.mobileCard {
-  align-items: flex-start;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  display: flex;
-  gap: var(--space-3);
-  overflow: hidden;
-  padding: var(--space-4);
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast);
-
-  &:hover {
-    border-color: var(--link);
-    box-shadow: var(--shadow-sm);
-  }
-
-  &.highlighted {
-    border-color: var(--link);
-    box-shadow: var(--shadow-md);
-  }
-
-  &.inCrate {
-    border: 2px solid var(--primary);
-    box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--primary) 15%, transparent),
-      var(--shadow-md);
-  }
-}
-
-.mobileImageContainer {
-  flex-shrink: 0;
-  height: 3.75rem;
-  overflow: hidden;
-  width: 3.75rem;
-
-  img {
-    height: 100%;
-    object-fit: cover;
-    width: 100%;
-  }
-}
-
-.mobileContent {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.mobileMainInfo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.mobileTitle {
-  color: var(--foreground);
-  font-size: var(--text-base);
-  font-weight: var(--font-bold);
-  line-height: 1.4;
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mobileDetails {
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  margin: 0;
-}
-
-.mobileStyles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.mobileActions {
-  align-items: center;
-  display: flex;
-  gap: var(--space-2);
-  justify-content: flex-end;
 }

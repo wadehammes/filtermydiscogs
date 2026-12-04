@@ -23,17 +23,29 @@ echo "Fallow audit vs ${BASE_REF} (CI: advisory — complexity + architecture on
 # Honor .fallowrc audit.worsened: warn — do not pass --worsened error on CI.
 pnpm exec fallow audit --changed-since "$BASE_REF" --worsened warn || true
 
-# CLI may exit non-zero when findings exist; JSON is still emitted — do not let set -e skip the gate.
-JSON="$(pnpm exec fallow audit --changed-since "$BASE_REF" --worsened warn --format json 2>/dev/null || true)"
+# JSON can exceed ARG_MAX if passed via env; write to a temp file for the Node gate pass.
+FALLOW_AUDIT_JSON="$(mktemp)"
+trap 'rm -f "$FALLOW_AUDIT_JSON"' EXIT
 
-export JSON
+# CLI may exit non-zero when findings exist; JSON is still emitted — do not let set -e skip the gate.
+pnpm exec fallow audit --changed-since "$BASE_REF" --worsened warn --format json \
+  2>/dev/null >"$FALLOW_AUDIT_JSON" || true
+
+export FALLOW_AUDIT_JSON
 node <<'NODE'
-if (!process.env.JSON?.trim()) {
+const fs = require("node:fs");
+
+const jsonPath = process.env.FALLOW_AUDIT_JSON;
+const raw = jsonPath && fs.existsSync(jsonPath)
+  ? fs.readFileSync(jsonPath, "utf8").trim()
+  : "";
+
+if (!raw) {
   console.error("fallow-audit-ci: no JSON from fallow audit — cannot evaluate gate.");
   process.exit(1);
 }
 
-const j = JSON.parse(process.env.JSON);
+const j = JSON.parse(raw);
 const attr = j.attribution ?? {};
 
 const ARCHITECTURE_ISSUE_TYPES = new Set([
