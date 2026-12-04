@@ -61,3 +61,4 @@ Per-IP and per-user limits are env-tunable; see [platform.md → Environment var
 
 - Prefer **co-located `route.spec.ts`** next to `route.ts`.
 - Mock server libs (`fetchDiscogsReleaseRecord`, playlist/crate server modules) — not the route’s internal imports via `jest.requireActual` spreading ([conventions.md](conventions.md)).
+- **Playwright:** when a route is called from client **`fetch`** on surfaces E2E visits, register an MSW handler in the same PR ([platform.md → E2E MSW: register new client `/api/*` fetches](platform.md#e2e-msw-register-new-client-api-fetches)).

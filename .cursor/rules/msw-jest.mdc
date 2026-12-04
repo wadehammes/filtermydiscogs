@@ -13,5 +13,6 @@ Read [conventions.md → Jest notes (MSW)](../../docs/handbook/conventions.md) a
 - **Relative `/api/*` URLs:** [`.jest/patchFetchForRelativeUrls.ts`](../../.jest/patchFetchForRelativeUrls.ts) + [`.jest/mswPolyfills.ts`](../../.jest/mswPolyfills.ts).
 - **ESM deps:** add new MSW-related packages to **`transpilePackages`** in [`next.config.ts`](../../next.config.ts) and Jest **`transformIgnorePatterns`** ([`jest.config.ts`](../../jest.config.ts)).
 - **Scope:** MSW mocks **`fetch`** only in **`src/api/helpers.spec.ts`** and **`src/api/endpoints/*.spec.ts`**; UI specs mock **`api.*`**. E2E uses shared handlers from **`src/tests/msw/handlers/`**.
+- **New client `/api/*` in the browser:** register **`createDefault…ApiHandlers`** in **`createAuthenticatedE2eHandlers`** and **`publicMsw.fixture.ts`** when logged-out or shell routes can call it — [platform.md → E2E MSW: register new client `/api/*` fetches](../../docs/handbook/platform.md#e2e-msw-register-new-client-api-fetches).
 - **Worker file:** regenerate with **`pnpm exec msw init public/`** when upgrading MSW major versions.
 - **Contract:** keep [`mswInfraContract.spec.ts`](../../src/tests/utils/mswInfraContract.spec.ts) green; update handbook in the same PR when infra behavior changes.

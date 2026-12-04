@@ -2,6 +2,7 @@ import type { RequestHandler } from "msw";
 import { E2E_CLIENT_MOUNTED_BUILD_VERSION } from "src/tests/msw/e2eBuildVersion.constants";
 import { createDefaultAuthHandlers } from "src/tests/msw/handlers/auth";
 import { createDefaultBuildVersionApiHandlers } from "src/tests/msw/handlers/buildVersion";
+import { createDefaultPublicCommunityStatsApiHandlers } from "src/tests/msw/handlers/publicCommunityStats";
 import { createDefaultPublicCrateApiHandlers } from "src/tests/msw/handlers/publicCrate";
 import { createDefaultPublicPlaylistApiHandlers } from "src/tests/msw/handlers/publicPlaylist";
 import { createDefaultReleaseApiHandlers } from "src/tests/msw/handlers/release";
@@ -15,6 +16,7 @@ export const test = authenticatedTest.extend<{ handlers: RequestHandler[] }>({
       ...createDefaultBuildVersionApiHandlers({
         version: E2E_CLIENT_MOUNTED_BUILD_VERSION,
       }),
+      ...createDefaultPublicCommunityStatsApiHandlers(),
       ...createDefaultPublicCrateApiHandlers(),
       ...createDefaultPublicPlaylistApiHandlers(),
       ...createDefaultReleaseApiHandlers(),
