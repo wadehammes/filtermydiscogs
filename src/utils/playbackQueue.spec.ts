@@ -288,6 +288,36 @@ describe("playbackQueue", () => {
     ).toBeNull();
   });
 
+  it("resolves listen recording to album track when not in release preview", () => {
+    const track = tracks[0];
+    const video = videos[0];
+
+    if (!(track && video)) {
+      throw new Error("Expected fixture track and video");
+    }
+
+    expect(
+      resolveListenRecordingQueueItem({
+        isReleasePreview: false,
+        activeTrackPosition: "A1",
+        release,
+        previewVideo: video,
+        activeTrack: track,
+      })?.trackPosition,
+    ).toBe("A1");
+
+    expect(
+      resolveListenRecordingQueueItem({
+        isReleasePreview: false,
+        activeTrackPosition:
+          "preview:https://www.youtube.com/watch?v=abc12345678",
+        release,
+        previewVideo: video,
+        activeTrack: null,
+      })?.trackPosition,
+    ).toBe("preview:https://www.youtube.com/watch?v=abc12345678");
+  });
+
   it("shuffles queue items", () => {
     const first = createQueueItem({
       release,

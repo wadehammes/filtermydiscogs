@@ -45,6 +45,16 @@ export const resolveWhatsNewBulletText = (
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "v2026.12.04",
+    highlights: [
+      {
+        id: "release-preview-listen-attribution",
+        badge: "fixed",
+        text: "Release modal: playing an extra release video (not matched to a track) records listens on that video, not the first album track; listen counts show on those rows when signed in.",
+      },
+    ],
+  },
+  {
     version: "v2026.12.03",
     highlights: [
       {

@@ -6,6 +6,7 @@ import {
   ReleasePlaybackProvider,
   useReleasePlayback,
 } from "src/context/releasePlayback.context";
+import { TrackStatsQueryKeys } from "src/hooks/queries/querykeys.constants";
 import { artistFactory } from "src/tests/factories/Artist.factory";
 import { basicInformationFactory } from "src/tests/factories/BasicInformation.factory";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
@@ -20,6 +21,9 @@ import {
   TestProviders,
   testAuthenticatedAuthState,
 } from "src/tests/utils/testProviders";
+import { createTestQueryClient } from "src/tests/utils/testQueryClient";
+import { getPreviewTrackPosition } from "src/utils/releasePlayback";
+import { buildTrackKey } from "src/utils/userTrack";
 import { act, renderHook, waitFor } from "test-utils";
 
 jest.mock("src/api/urls");
@@ -592,6 +596,114 @@ describe("useReleaseModalPlayback", () => {
       expect(result.current.modal.activePreviewTrackPosition).toBe(
         result.current.modal.releasePreviewTracks[0]?.position,
       );
+    });
+  });
+
+  it("when unmatched preview videos exist, fetches preview track keys and maps stats by position", async () => {
+    const previewVideo = discogsVideoFactory.youtube({
+      description: "Full album upload",
+      duration: 330,
+      title: "Full Album Upload",
+      uri: "https://www.youtube.com/watch?v=te2jJncBVG4",
+    });
+    const previewPosition = getPreviewTrackPosition(previewVideo);
+    const previewTrackKey = buildTrackKey(
+      collectionRelease.instance_id,
+      previewPosition,
+    );
+
+    if (!jest.isMockFunction(mockApi.fetchTrackStats)) {
+      Object.assign(mockApi, { fetchTrackStats: jest.fn() });
+    }
+
+    mockApi.fetchTrackStats.mockImplementation((keys: string[]) =>
+      Promise.resolve({
+        stats: Object.fromEntries(
+          keys.map((key) => [
+            key,
+            {
+              play_count: 0,
+              listen_count: key === previewTrackKey ? 3 : 0,
+            },
+          ]),
+        ),
+      }),
+    );
+
+    setupFetchDiscogsReleaseMock(mockApi, {
+      ...releaseDetail,
+      tracklist: [
+        discogsTrackFactory.build({
+          position: "A",
+          title: "Unknown Track",
+          duration: "3:32",
+          type_: "track",
+        }),
+      ],
+      videos: [previewVideo],
+    });
+
+    const queryClient = createTestQueryClient();
+
+    const { result } = renderHook(
+      () =>
+        useReleaseModalPlayback({
+          release: collectionRelease,
+          isOpen: true,
+        }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <TestProviders
+            authInitialState={testAuthenticatedAuthState}
+            queryClient={queryClient}
+          >
+            <ReleasePlaybackProvider>{children}</ReleasePlaybackProvider>
+          </TestProviders>
+        ),
+      },
+    );
+
+    await waitFor(() => {
+      expect(result.current.releasePreviewTracks).toHaveLength(1);
+      expect(result.current.releasePreviewTracks[0]?.position).toBe(
+        previewPosition,
+      );
+      expect(mockApi.fetchTrackStats).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          previewTrackKey,
+          buildTrackKey(collectionRelease.instance_id, "A"),
+        ]),
+      );
+    });
+
+    const requestedKeys = mockApi.fetchTrackStats.mock.calls.at(-1)?.[0] ?? [];
+    const keysSignature = [...requestedKeys].sort().join("\0");
+
+    act(() => {
+      queryClient.setQueryData(
+        TrackStatsQueryKeys.byUserAndKeys(
+          testAuthenticatedAuthState.userId,
+          keysSignature,
+        ),
+        {
+          stats: Object.fromEntries(
+            requestedKeys.map((key) => [
+              key,
+              {
+                play_count: 0,
+                listen_count: key === previewTrackKey ? 3 : 0,
+              },
+            ]),
+          ),
+        },
+      );
+    });
+
+    await waitFor(() => {
+      expect(result.current.trackStatsByPosition?.[previewPosition]).toEqual({
+        listen_count: 3,
+        play_count: 0,
+      });
     });
   });
 

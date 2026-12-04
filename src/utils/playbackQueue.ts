@@ -7,6 +7,7 @@ import {
   findVideoForTrack,
   getPreviewTrackPosition,
   getPreviewVideoTitle,
+  isPreviewTrackPosition,
   parseYoutubeVideoId,
 } from "src/utils/releasePlayback";
 import type { PersistedQueueItem } from "src/utils/releasePlaybackStorage";
@@ -114,9 +115,10 @@ export const resolveListenRecordingQueueItem = ({
 
   return buildCurrentQueueItem({
     release,
-    previewVideo: activeTrackPosition?.startsWith("preview:")
-      ? previewVideo
-      : null,
+    previewVideo:
+      activeTrackPosition && isPreviewTrackPosition(activeTrackPosition)
+        ? previewVideo
+        : null,
     activeTrack,
   });
 };
