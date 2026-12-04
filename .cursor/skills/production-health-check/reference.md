@@ -47,7 +47,7 @@ Known doc fixes (verify still applicable before PR text):
 | `get_observability_schema`   | Metric ids for Speed Insights / observability |
 | `create_observability_query` | CWV / RES by route                            |
 
-Team for ops: **`worldwadeweb`**. Use `teamId` from `list_teams` or `.vercel/project.json` if scope errors reference another team slug.
+Team for ops: **`worldwadeweb`** (`team_LpDgUSTBczGgVARbIrL4O6uN` in [`.vercel/project.json`](../../.vercel/project.json)). MCP id **`vercel`** in [`.cursor/mcp.json`](../../.cursor/mcp.json); authenticate with **`agent mcp login vercel`**. Use `teamId` on every tool that accepts it; **`get_observability_schema`** has no `teamId` — default Vercel team must be **worldwadeweb** or call fails with **403**.
 
 ## PR message conventions
 

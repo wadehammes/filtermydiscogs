@@ -9,6 +9,9 @@
     },
     "resend": {
       "url": "https://mcp.resend.com/mcp"
+    },
+    "vercel": {
+      "url": "https://mcp.vercel.com"
     }
   }
 }
