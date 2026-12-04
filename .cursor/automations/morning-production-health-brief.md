@@ -74,7 +74,7 @@ For top 3 P0/P1 candidates: `get_sentry_resource` or `get_issue_details` — con
 ## Workflow
 
 ```
-1. Resolve Vercel projectId + teamId (worldwadeweb / filtermydiscogs)
+1. Resolve Vercel **`projectId`** + **`teamId`** (slug **`worldwadeweb`**, project **`filtermydiscogs`** via **`list_projects`** or gitignored **`.vercel/project.json`** — never hardcode ids in repo docs)
 2. Sentry: backlog + 24h new + user.visible + API tags (+ feedback count)
 3. Sentry: search_traces slow production HTTP (7d), note 1–3 outliers only
 4. Vercel: get_runtime_errors 24h
@@ -159,12 +159,12 @@ _Automated run — not a substitute for on-call. Fixes: Sentry automation or man
 
 ## Maintainer setup
 
-| Item      | Action                                                                                                                                                                                                                                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Schedule  | Daily morning (e.g. 7:00 AM America/Chicago)                                                                                                                                                                                                                                                                         |
-| Slack     | Automation **Actions** or delivery: same integration as Sentry automation (channel you chose)                                                                                                                                                                                                                        |
-| MCP       | Sentry + Vercel OAuth in the automation environment. Repo CLI: [`.cursor/mcp.json`](../../.cursor/mcp.json) **`vercel`** → **`agent mcp login vercel`**; team grant **`authorize_team_access`** for **`worldwadeweb`**; **`create_observability_query`** always passes **`teamId`** `team_LpDgUSTBczGgVARbIrL4O6uN`. |
-| Companion | [Sentry incident investigation](./sentry-incident-investigation.md) for fix PRs; this brief for orientation                                                                                                                                                                                                          |
+| Item      | Action                                                                                                                                                                                                                                                                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schedule  | Daily morning (e.g. 7:00 AM America/Chicago)                                                                                                                                                                                                                                                                                                 |
+| Slack     | Automation **Actions** or delivery: same integration as Sentry automation (channel you chose)                                                                                                                                                                                                                                                |
+| MCP       | Sentry + Vercel OAuth in the automation environment. Repo CLI: [`.cursor/mcp.json`](../../.cursor/mcp.json) **`vercel`** → **`agent mcp login vercel`**; team grant **`authorize_team_access`** for **`worldwadeweb`**; observability tools pass **`teamId`** / **`projectId`** from step 1 (resolved at runtime, not from committed files). |
+| Companion | [Sentry incident investigation](./sentry-incident-investigation.md) for fix PRs; this brief for orientation                                                                                                                                                                                                                                  |
 
 ## Trigger context
 
