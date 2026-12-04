@@ -46,11 +46,11 @@ If charts look flat or volume is suspicious, run **`find_dropped_events`** (quot
 
 Use **Sentry MCP** (`sentry` namespace). OAuth must be completed once in Cursor (**Settings → MCP → sentry**); cloud automation needs that auth in place before runs.
 
-| Step | Tool |
-| ---- | ---- |
-| Backlog / filter | `search_issues` — e.g. `is:unresolved environment:production` or the saved queries in the runbook |
-| Full issue (stack, tags, release, users) | `get_sentry_resource` (issue URL or id) |
-| After fix merged | `update_issue` (resolve or ignore **with reason**) — only after fix is on `staging`/deployed per policy below |
+| Step                                     | Tool                                                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Backlog / filter                         | `search_issues` — e.g. `is:unresolved environment:production` or the saved queries in the runbook             |
+| Full issue (stack, tags, release, users) | `get_sentry_resource` (issue URL or id)                                                                       |
+| After fix merged                         | `update_issue` (resolve or ignore **with reason**) — only after fix is on `staging`/deployed per policy below |
 
 Use the [Issues dashboard](https://filtermydiscogs.sentry.io/issues/?project=javascript-nextjs) for Session Replay when MCP metadata is not enough.
 
@@ -122,6 +122,7 @@ Put the technical detail in the PR body (`gh pr edit` per **create-pr** skill). 
 **Fix:** <bullets + key files>
 
 **Validation:**
+
 - [ ] pnpm lint:all
 - [ ] pnpm test:changed / named specs
 - [ ] handbook:check if src/ changed
@@ -170,9 +171,9 @@ When triggered by a **generic alert** (new issue / regression / spike), run the 
 
 ## Maintainer setup
 
-| Item | Action |
-| ---- | ------ |
-| Sentry MCP | OAuth in Cursor for `https://mcp.sentry.dev/mcp/filtermydiscogs/javascript-nextjs` |
-| Automation repo access | Clone + `st` / `gh` auth for PR creation |
-| Sentry alerts | Optional email/issue alerts in Sentry (runbook); no Slack |
-| GitHub ↔ Sentry | “Resolve in Sentry when PR merged” + `Fixes JAVASCRIPT-NEXTJS-*` in PR body |
+| Item                   | Action                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| Sentry MCP             | OAuth in Cursor for `https://mcp.sentry.dev/mcp/filtermydiscogs/javascript-nextjs` |
+| Automation repo access | Clone + `st` / `gh` auth for PR creation                                           |
+| Sentry alerts          | Optional email/issue alerts in Sentry (runbook); no Slack                          |
+| GitHub ↔ Sentry        | “Resolve in Sentry when PR merged” + `Fixes JAVASCRIPT-NEXTJS-*` in PR body        |

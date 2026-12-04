@@ -1,5 +1,5 @@
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { resolvePrepChangedExtras } from "./prep-changed-extra-targets.mjs";
 
 describe("resolvePrepChangedExtras", () => {
@@ -21,8 +21,12 @@ describe("resolvePrepChangedExtras", () => {
   });
 
   it("adds playback context specs for playback paths", () => {
-    const r = resolvePrepChangedExtras(["src/hooks/useReleasePlaybackYoutubeEmbed.hook.ts"]);
-    assert.ok(r.jest.includes("src/context/releasePlayback.context.core.spec.tsx"));
+    const r = resolvePrepChangedExtras([
+      "src/hooks/useReleasePlaybackYoutubeEmbed.hook.ts",
+    ]);
+    assert.ok(
+      r.jest.includes("src/context/releasePlayback.context.core.spec.tsx"),
+    );
   });
 
   it("suggests smoke e2e when e2e tree changes", () => {

@@ -33,7 +33,7 @@ Scheduled (weekly) or manual. Complements **`mise run weekly-ops`** locally in H
 
 ## Maintainer setup
 
-| Item | Action |
-| ---- | ------ |
-| `gh` auth | Read PRs and checks |
+| Item         | Action                                                               |
+| ------------ | -------------------------------------------------------------------- |
+| `gh` auth    | Read PRs and checks                                                  |
 | Local ritual | Herdr tab: `source scripts/dev-shell-aliases.sh` → **`fmd_hygiene`** |

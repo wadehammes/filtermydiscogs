@@ -9,7 +9,9 @@ const readStdin = async () => {
 const jestTargets = new Set();
 
 const add = (path) => {
-  if (path) jestTargets.add(path);
+  if (path) {
+    jestTargets.add(path);
+  }
 };
 
 export const resolvePrepChangedExtras = (paths) => {
@@ -18,9 +20,14 @@ export const resolvePrepChangedExtras = (paths) => {
 
   for (const raw of paths) {
     const path = raw.trim();
-    if (!path) continue;
+    if (!path) {
+      continue;
+    }
 
-    if (path.startsWith("prisma/schema.prisma") || path.startsWith("prisma/migrations/")) {
+    if (
+      path.startsWith("prisma/schema.prisma") ||
+      path.startsWith("prisma/migrations/")
+    ) {
       prisma = true;
     }
 
@@ -37,7 +44,9 @@ export const resolvePrepChangedExtras = (paths) => {
       path.includes("collectionCommand") ||
       path.includes("collection-command")
     ) {
-      add("src/components/CollectionCommandPalette/CollectionCommandPalette.spec.tsx");
+      add(
+        "src/components/CollectionCommandPalette/CollectionCommandPalette.spec.tsx",
+      );
     }
 
     if (
@@ -63,8 +72,7 @@ export const resolvePrepChangedExtras = (paths) => {
 import { pathToFileURL } from "node:url";
 
 const isMain =
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href;
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
   const text = await readStdin();

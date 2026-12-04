@@ -15,19 +15,19 @@ chmod +x .githooks/* scripts/prep-push.sh scripts/prep-changed.sh scripts/list-c
 
 ## Hooks
 
-| Hook         | Purpose                                                                 |
-| ------------ | ----------------------------------------------------------------------- |
-| `commit-msg` | Rejects messages containing `Co-authored-by:` trailers                  |
+| Hook         | Purpose                                                                                   |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `commit-msg` | Rejects messages containing `Co-authored-by:` trailers                                    |
 | `pre-push`   | Runs [`scripts/prep-push.sh`](../scripts/prep-push.sh) (Biome changed + path-aware tests) |
 
 ### Pre-push controls
 
-| Variable           | Effect                                                          |
-| ------------------ | --------------------------------------------------------------- |
-| `SKIP_PREPUSH=1`   | Skip all pre-push gates (WIP pushes)                            |
-| `PREPUSH_FULL=1`   | Run **`mise run pr-prep`** instead of the fast path             |
-| `PREPUSH_SMOKE=1`  | When e2e-related files changed, run **`pnpm test:e2e:smoke`**   |
-| `SKIP_PREPUSH_FETCH=1` | Do not **`git fetch origin staging`** before gates          |
+| Variable               | Effect                                                        |
+| ---------------------- | ------------------------------------------------------------- |
+| `SKIP_PREPUSH=1`       | Skip all pre-push gates (WIP pushes)                          |
+| `PREPUSH_FULL=1`       | Run **`mise run pr-prep`** instead of the fast path           |
+| `PREPUSH_SMOKE=1`      | When e2e-related files changed, run **`pnpm test:e2e:smoke`** |
+| `SKIP_PREPUSH_FETCH=1` | Do not **`git fetch origin staging`** before gates            |
 
 ## Shell helpers (Herdr / Zed)
 
