@@ -34,6 +34,22 @@
   min-height: 0;
   min-width: 0;
   width: 100%;
+
+  @media (width >= 768px) {
+    flex: 0 1 auto;
+    max-height: min(
+      90dvh,
+      calc(var(--release-modal-available-height, 100dvh) - var(--space-8))
+    );
+    max-width: min(
+      calc(100vw - var(--scroll-modal-horizontal-inset, var(--space-8))),
+      var(--scroll-modal-max-width, 42rem)
+    );
+    width: min(
+      calc(100vw - var(--scroll-modal-horizontal-inset, var(--space-8))),
+      var(--scroll-modal-max-width, 42rem)
+    );
+  }
 }
 
 :global([data-playback-overlay-portal]) .modal {
