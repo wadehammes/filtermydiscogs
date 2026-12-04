@@ -9,10 +9,8 @@ import {
   crateDrawerReleaseUnpacked,
   setupCrateDrawerTests,
 } from "src/components/CrateDrawer/crateDrawerTestSetup";
-import {
-  CRATE_SET_NOTES_PLACEHOLDER_DRAWER,
-  CrateSetNotesScratchpad,
-} from "src/components/CrateSetNotesScratchpad/CrateSetNotesScratchpad.component";
+import { CrateSetNotesScratchpad } from "src/components/CrateSetNotesScratchpad/CrateSetNotesScratchpad.component";
+import { CRATE_SET_NOTES_PLACEHOLDER_DRAWER } from "src/components/CrateSetNotesScratchpad/crateSetNotesScratchpad.constants";
 import { CRATE_NOTES_MAX_LENGTH } from "src/constants/crate";
 import { crateFactory } from "src/tests/factories/Crate.factory";
 import { cratesResponseFactory } from "src/tests/factories/CratesResponse.factory";

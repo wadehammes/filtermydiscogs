@@ -42,10 +42,7 @@ import {
 import { createPortal } from "react-dom";
 import { ConfirmDialog } from "src/components/ConfirmDialog/ConfirmDialog.component";
 import { CrateLayoutReleaseRowNotes } from "src/components/CrateLayoutReleaseRowNotes/CrateLayoutReleaseRowNotes.component";
-import {
-  CrateLayoutReleaseRowContent,
-  crateLayoutReleaseRowClassName,
-} from "src/components/Crates/CrateLayoutReleaseRowContent.component";
+import { CrateLayoutReleaseRowContent } from "src/components/Crates/CrateLayoutReleaseRowContent.component";
 import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { IconButton } from "src/components/IconButton/IconButton.component";
 import { ReleaseNotesCollectionFieldsProvider } from "src/components/ReleaseNotes/ReleaseNotesCollectionFields.context";
@@ -109,6 +106,23 @@ import headInsertStyles from "./CrateLayoutListHeadInsert.module.css";
 import { CrateReleaseActions } from "./CrateReleaseActions.component";
 import listStyles from "./CrateReleaseList.module.css";
 import { CrateSetMarkerRow } from "./CrateSetMarkerRow.component";
+
+const crateLayoutReleaseRowClassName = ({
+  packedEnabled,
+  packed,
+  isDragging,
+  overlayPreview,
+}: {
+  packedEnabled: boolean;
+  packed: boolean;
+  isDragging?: boolean;
+  overlayPreview?: boolean;
+}) =>
+  classNames(styles.row, styles.layoutReleaseRow, styles.releaseRowWithHandle, {
+    [styles.layoutReleaseRowPacked]: packedEnabled && packed,
+    [styles.releaseRowDragging]: isDragging,
+    [styles.releaseRowDragOverlay]: overlayPreview,
+  });
 
 const crateLayoutListMeasuring = {
   droppable: { strategy: MeasuringStrategy.Always },

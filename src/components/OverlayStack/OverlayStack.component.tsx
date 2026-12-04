@@ -3,9 +3,7 @@
 import classNames from "classnames";
 import {
   type CSSProperties,
-  createContext,
   type ReactNode,
-  useContext,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -13,33 +11,9 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { BrowserOnly } from "src/components/BrowserOnly/BrowserOnly.component";
+import { OverlayStackContext } from "src/components/OverlayStack/OverlayStack.context.state";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./OverlayStack.module.css";
-
-interface OverlayStackContextValue {
-  portalElement: HTMLElement | null;
-  popoverZIndex?: string;
-}
-
-const OverlayStackContext = createContext<OverlayStackContextValue>({
-  portalElement: null,
-});
-
-export const useOverlayStack = (): OverlayStackContextValue =>
-  useContext(OverlayStackContext);
-
-export const useOverlayStackPortal = (): HTMLElement | null =>
-  useContext(OverlayStackContext).portalElement;
-
-export const usePortaledOverlayContainer = (): HTMLElement | undefined => {
-  const portalElement = useOverlayStackPortal();
-  return portalElement ?? undefined;
-};
-
-export const useOverlayStackPositionerStyle = (): CSSProperties => {
-  const { popoverZIndex } = useOverlayStack();
-  return popoverZIndex ? { zIndex: popoverZIndex } : {};
-};
 
 interface OverlayStackProps {
   children: ReactNode;

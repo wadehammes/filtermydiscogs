@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import {
   usePlaybackPageScrollElement,
   usePlaybackPageScrollToTop,
-} from "src/components/PlaybackPageShell/PlaybackPageShell.context";
+} from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
 import styles from "./BackToTop.module.css";
 
 const SCROLL_THRESHOLD = 400;

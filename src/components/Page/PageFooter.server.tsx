@@ -16,7 +16,7 @@ const getCopyrightYear = async () => {
   "use cache";
 
   cacheLife("max");
-  return new Date().getFullYear();
+  return await Promise.resolve(new Date().getFullYear());
 };
 export const PageFooter = async ({
   variant = "default",

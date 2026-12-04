@@ -8,28 +8,22 @@ export const PRISMA_CONNECTION_RETRY_MAX_ATTEMPTS = 2;
 export const withPrismaConnectionRetry = async <T>(
   work: () => Promise<T>,
 ): Promise<T> => {
-  let lastError: unknown;
-
-  for (
-    let attempt = 0;
-    attempt < PRISMA_CONNECTION_RETRY_MAX_ATTEMPTS;
-    attempt++
-  ) {
+  const attemptWork = async (attemptIndex: number): Promise<T> => {
     try {
       return await work();
     } catch (error) {
-      lastError = error;
-
       if (
-        attempt >= PRISMA_CONNECTION_RETRY_MAX_ATTEMPTS - 1 ||
+        attemptIndex >= PRISMA_CONNECTION_RETRY_MAX_ATTEMPTS - 1 ||
         !isTransientDatabaseConnectionFailure(error)
       ) {
         throw error;
       }
-    }
-  }
 
-  throw lastError;
+      return attemptWork(attemptIndex + 1);
+    }
+  };
+
+  return attemptWork(0);
 };
 
 export const extendPrismaClientWithConnectionRetry = (

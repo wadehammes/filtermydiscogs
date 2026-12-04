@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import Button from "src/components/Button/Button.component";
-import { formDialogStyles } from "src/components/FormDialog/FormDialog.component";
+import formDialogStyles from "src/components/FormDialog/FormDialog.module.css";
 import { ModalToolbar } from "src/components/ModalToolbar/ModalToolbar.component";
 import { ScrollModal } from "src/components/ScrollModal/ScrollModal.component";
 import {
@@ -26,10 +26,8 @@ import {
   parseReleaseId,
 } from "src/utils/releaseNotes";
 import styles from "./NoteEditDialog.module.css";
-import {
-  ReleaseNotesFormFields,
-  type ReleaseNotesTextFieldSaveStatus,
-} from "./ReleaseNotesFormFields.component";
+import { ReleaseNotesFormFields } from "./ReleaseNotesFormFields.component";
+import type { ReleaseNotesTextFieldSaveStatus } from "./releaseNotesFormFields.utils";
 
 interface NoteEditDialogProps {
   isOpen: boolean;

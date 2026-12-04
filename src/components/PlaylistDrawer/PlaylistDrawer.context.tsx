@@ -1,26 +1,10 @@
 "use client";
 
+import { type ReactNode, useMemo, useState } from "react";
 import {
-  createContext,
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-  useContext,
-  useMemo,
-  useState,
-} from "react";
-
-type PlaylistDrawerContextValue = {
-  activePlaylistId: string | null;
-  selectPlaylist: (playlistId: string | null) => void;
-  onReleaseClick?: (instanceId: string) => void;
-  statsPanelOpen: boolean;
-  setStatsPanelOpen: Dispatch<SetStateAction<boolean>>;
-};
-
-const PlaylistDrawerContext = createContext<
-  PlaylistDrawerContextValue | undefined
->(undefined);
+  PlaylistDrawerContext,
+  type PlaylistDrawerContextValue,
+} from "src/components/PlaylistDrawer/PlaylistDrawer.context.state";
 
 export interface PlaylistDrawerProviderProps {
   activePlaylistId: string | null;
@@ -60,14 +44,4 @@ export const PlaylistDrawerProvider = ({
       {children}
     </PlaylistDrawerContext.Provider>
   );
-};
-
-export const usePlaylistDrawerContext = (): PlaylistDrawerContextValue => {
-  const context = useContext(PlaylistDrawerContext);
-  if (context === undefined) {
-    throw new Error(
-      "usePlaylistDrawerContext must be used within PlaylistDrawerProvider",
-    );
-  }
-  return context;
 };

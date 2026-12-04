@@ -3,9 +3,9 @@
 import { Suspense, useEffect } from "react";
 import {
   dismissCollectionLoadingToast,
-  resolveCollectionTotalItems,
   showCollectionLoadingToast,
 } from "src/components/CollectionLoadingToast/collectionLoadingToast";
+import { resolveCollectionTotalItems } from "src/components/CollectionLoadingToast/collectionLoadingToast.helpers";
 import { isLargeCollection } from "src/constants/collection";
 import { useAuth } from "src/context/auth.context";
 import { useCollectionContext } from "src/context/collection.context";

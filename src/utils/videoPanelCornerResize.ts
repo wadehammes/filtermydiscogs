@@ -60,6 +60,10 @@ export const getVideoPanelResizeDelta = (
       return Math.max(dx, -dy);
     case "sw":
       return Math.max(-dx, dy);
+    default: {
+      const exhaustiveCorner: never = corner;
+      return exhaustiveCorner;
+    }
   }
 };
 
@@ -99,5 +103,9 @@ export const getVideoPanelPositionAfterResize = ({
         x: startPosition.x + widthDelta,
         y: startPosition.y,
       };
+    default: {
+      const exhaustiveCorner: never = corner;
+      return exhaustiveCorner;
+    }
   }
 };

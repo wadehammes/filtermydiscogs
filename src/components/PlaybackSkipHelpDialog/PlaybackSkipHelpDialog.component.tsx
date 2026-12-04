@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Button from "src/components/Button/Button.component";
-import { FormDialog } from "src/components/FormDialog/FormDialog.component";
+import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import { QuestionThinIcon } from "src/styles/icons/QuestionThinIcon.component";
 import {
   PLAYBACK_SKIP_HELP_DIALOG_TITLE,

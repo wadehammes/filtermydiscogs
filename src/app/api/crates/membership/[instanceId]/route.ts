@@ -147,7 +147,9 @@ export async function PUT(
         });
       }
 
-      for (const crateId of crateIdsToAdd) {
+      await crateIdsToAdd.reduce(async (previous, crateId) => {
+        await previous;
+
         const sortOrder = await getPrependCrateLayoutSortOrderForCrate({
           userId: userIdNum,
           crateId,
@@ -163,7 +165,7 @@ export async function PUT(
             sort_order: sortOrder,
           },
         });
-      }
+      }, Promise.resolve());
     });
 
     auditDatabaseOperation(userIdNum, "CrateRelease", "update", instanceId, {

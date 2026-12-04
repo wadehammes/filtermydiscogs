@@ -8,7 +8,7 @@ import {
 } from "@dnd-kit/sortable";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
-import { useCrateDrawerContext } from "src/components/CrateDrawer/CrateDrawer.context";
+import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import { CrateDrawerSortableReleaseRow } from "src/components/CrateDrawerReleases/CrateDrawerSortableReleaseRow.component";
 import { useCrateDrawerReleasesDnD } from "src/components/CrateDrawerReleases/useCrateDrawerReleasesDnD.hook";
 import { CrateReleaseListToolbar } from "src/components/CrateReleaseListToolbar/CrateReleaseListToolbar.component";

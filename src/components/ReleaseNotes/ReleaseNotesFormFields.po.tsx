@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, type UseFormReturn, useForm } from "react-hook-form";
-import type { ReleaseNotesTextFieldSaveStatus } from "src/components/ReleaseNotes/ReleaseNotesFormFields.component";
 import { ReleaseNotesFormFields } from "src/components/ReleaseNotes/ReleaseNotesFormFields.component";
+import type { ReleaseNotesTextFieldSaveStatus } from "src/components/ReleaseNotes/releaseNotesFormFields.utils";
 import {
   buildReleaseNotesFormSchema,
   type ReleaseNotesFormValues,

@@ -102,13 +102,16 @@ const runThrottleJob = async <T>(job: ThrottleJob<T>): Promise<void> => {
   }
 };
 const pumpThrottleQueue = async (): Promise<void> => {
-  while (pendingJobs.length > 0) {
-    pendingJobs.sort(compareThrottleJobs);
-    const next = pendingJobs.shift() as ThrottleJob<unknown>;
-    next.started = true;
-    next.clearQueueTimeout();
-    await runThrottleJob(next);
+  if (pendingJobs.length === 0) {
+    return;
   }
+
+  pendingJobs.sort(compareThrottleJobs);
+  const next = pendingJobs.shift() as ThrottleJob<unknown>;
+  next.started = true;
+  next.clearQueueTimeout();
+  await runThrottleJob(next);
+  await pumpThrottleQueue();
 };
 const schedulePump = (): void => {
   pumpPromise = pumpPromise.then(pumpThrottleQueue, pumpThrottleQueue);

@@ -2,10 +2,7 @@
 
 import classNames from "classnames";
 import { IconButton } from "src/components/IconButton/IconButton.component";
-import {
-  SegmentedControl,
-  segmentedStyles,
-} from "src/components/SegmentedControl/SegmentedControl.component";
+import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
 import {
   getSimilarReleasePageDigitCh,
   RELEASE_SIMILAR_PAGE_NEXT_ARIA_LABEL,
@@ -13,6 +10,7 @@ import {
 } from "src/constants/releaseSimilarSidebar.constants";
 import ChevronLeftThin from "src/styles/icons/chevron-left-thin.svg";
 import ChevronRightThin from "src/styles/icons/chevron-right-thin.svg";
+import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 import styles from "./ReleaseSimilarSidebar.module.css";
 import { ReleaseSimilarSidebarCountSegment } from "./ReleaseSimilarSidebarCountSegment.component";
 

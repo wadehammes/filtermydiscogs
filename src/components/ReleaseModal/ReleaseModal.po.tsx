@@ -1,9 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { api } from "src/api/urls";
-import {
-  PlaybackPageShellProvider,
-  usePlaybackPageShellMountSetters,
-} from "src/components/PlaybackPageShell/PlaybackPageShell.context";
+import { PlaybackPageShellProvider } from "src/components/PlaybackPageShell/PlaybackPageShell.context";
+import { usePlaybackPageShellMountSetters } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
 import { ReleasePlaybackProvider } from "src/context/releasePlayback.context";
 import {
   BasePageObject,

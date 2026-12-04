@@ -2,8 +2,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 import Button from "src/components/Button/Button.component";
-import { useCrateDrawerContext } from "src/components/CrateDrawer/CrateDrawer.context";
-import { FormDialog } from "src/components/FormDialog/FormDialog.component";
+import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
+import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import {
   type EditCrateNameFormValues,
   editCrateNameFormSchema,

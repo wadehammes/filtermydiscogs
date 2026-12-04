@@ -336,19 +336,19 @@ describe("FiltersDrawer", () => {
       ).toBeEnabled();
     });
 
-    for (const name of [
-      "Genre & Style",
-      "Format Type",
-      "Release Year",
-    ] as const) {
-      await openFilterCombobox(name);
+    await (["Genre & Style", "Format Type", "Release Year"] as const).reduce(
+      (chain, name) =>
+        chain.then(async () => {
+          await openFilterCombobox(name);
 
-      const popup = screen.getByRole("dialog", { name });
-      expectFilterPopupAboveBottomDrawer(popup);
-      expectFilterPopupAbovePlaybackDock(popup);
+          const popup = screen.getByRole("dialog", { name });
+          expectFilterPopupAboveBottomDrawer(popup);
+          expectFilterPopupAbovePlaybackDock(popup);
 
-      await userEvent.setup({ pointerEventsCheck: 0 }).keyboard("{Escape}");
-    }
+          await userEvent.setup({ pointerEventsCheck: 0 }).keyboard("{Escape}");
+        }),
+      Promise.resolve(),
+    );
   });
 
   it("portals select popups into the bottom drawer overlay stack", async () => {
@@ -358,13 +358,19 @@ describe("FiltersDrawer", () => {
       }),
     });
 
-    for (const name of ["Sort by", "Then by", "Match"] as const) {
-      await openFilterSelect(name);
+    await (["Sort by", "Then by", "Match"] as const).reduce(
+      (chain, name) =>
+        chain.then(async () => {
+          await openFilterSelect(name);
 
-      expectFilterPopupAboveBottomDrawer(screen.getByRole("listbox", { name }));
+          expectFilterPopupAboveBottomDrawer(
+            screen.getByRole("listbox", { name }),
+          );
 
-      await userEvent.setup({ pointerEventsCheck: 0 }).keyboard("{Escape}");
-    }
+          await userEvent.setup({ pointerEventsCheck: 0 }).keyboard("{Escape}");
+        }),
+      Promise.resolve(),
+    );
   });
 
   it("portals the Views menu with scrollable popup chrome", async () => {

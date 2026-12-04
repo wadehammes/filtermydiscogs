@@ -115,6 +115,20 @@ export const AdminYoutubeEmbedTestPanel = () => {
     });
   }, [appendLog]);
 
+  useEffect(() => {
+    const iframe = iframeRef.current;
+
+    if (!iframe) {
+      return undefined;
+    }
+
+    iframe.addEventListener("load", handleIframeLoad);
+
+    return () => {
+      iframe.removeEventListener("load", handleIframeLoad);
+    };
+  }, [handleIframeLoad]);
+
   const onSubmit = handleSubmit(({ youtubeInput, autoplay }) => {
     const videoId = normalizeYoutubeVideoInput(youtubeInput);
 
@@ -201,7 +215,6 @@ export const AdminYoutubeEmbedTestPanel = () => {
                     src={embedUrl}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
-                    onLoad={handleIframeLoad}
                     data-testid="fmdAdminYoutubeEmbedTestIframe"
                   />
                 </div>

@@ -5,7 +5,7 @@ import { DrawerFooterMoreMenu } from "src/components/DrawerFooterMoreMenu/Drawer
 import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import { InlinePopoverMenuItemIcon } from "src/components/InlinePopoverMenu/InlinePopoverMenuItemIcon.component";
 import { MosaicExportMenuSubmenu } from "src/components/MosaicExportMenu/MosaicExportMenuSubmenu.component";
-import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/PlaylistDrawer.context";
+import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/usePlaylistDrawerContext.hook";
 import { PlaylistShareControls } from "src/components/PlaylistShareControls/PlaylistShareControls.component";
 import { useActivePlaylistDetail } from "src/hooks/useActivePlaylistDetail.hook";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";

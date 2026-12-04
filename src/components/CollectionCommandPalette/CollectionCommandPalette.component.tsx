@@ -658,14 +658,13 @@ const CollectionCommandPanel = ({
   return (
     <div
       className={className}
-      onClick={(event) => event.stopPropagation()}
-      onKeyDown={(event) => event.stopPropagation()}
       role="dialog"
       aria-label="Collection command"
       aria-busy={isCreatingCrateFromPreview}
       data-testid="fmdCollectionCommandPalette"
     >
       <Command
+        onMouseDown={(event) => event.stopPropagation()}
         className={styles.command}
         label="Collection command"
         shouldFilter={false}

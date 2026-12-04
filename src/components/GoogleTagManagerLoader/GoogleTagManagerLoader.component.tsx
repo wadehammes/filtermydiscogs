@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { GTM_SCRIPT_ID } from "src/components/GoogleTagManagerLoader/googleTagManagerLoader.constants";
 import { GOOGLE_TAG_MANAGER_ID } from "src/constants/analytics";
 import { useAnalyticsConsent } from "src/context/analyticsConsent.context";
-
-export const GTM_SCRIPT_ID = "fmd-gtm";
 
 const injectGoogleTagManager = (gtmId: string): void => {
   if (typeof document === "undefined") {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type MouseEvent, useEffect, useId, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import Button from "src/components/Button/Button.component";
-import { FormDialog } from "src/components/FormDialog/FormDialog.component";
+import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import { useSaveTrackYoutubeOverrideMutation } from "src/hooks/mutations/useTrackStatsMutations";
 import {
   type TrackYoutubeOverrideFormValues,

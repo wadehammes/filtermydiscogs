@@ -49,11 +49,3 @@ export const BugReportReceivedEmailTemplate = ({
     </EmailLayout>
   );
 };
-
-BugReportReceivedEmailTemplate.PreviewProps = {
-  baseUrl: "https://www.filtermydisco.gs",
-  contactEmail: "noise@filtermydiscogs",
-  username: "crate-digger",
-};
-
-export default BugReportReceivedEmailTemplate;

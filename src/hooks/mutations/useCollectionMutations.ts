@@ -222,16 +222,20 @@ export const useSaveReleaseNotesMutation = ({
 
       const instanceId = String(release.instance_id);
 
-      for (const { fieldId, value } of values) {
-        await api.updateCollectionNote({
-          username,
-          instanceId,
-          fieldId,
-          releaseId,
-          folderId: getReleaseFolderId(release),
-          value,
-        });
-      }
+      await values.reduce<Promise<void>>(
+        (previous, { fieldId, value }) =>
+          previous.then(async () => {
+            await api.updateCollectionNote({
+              username,
+              instanceId,
+              fieldId,
+              releaseId,
+              folderId: getReleaseFolderId(release),
+              value,
+            });
+          }),
+        Promise.resolve(),
+      );
     },
     onMutate: ({ release, values }) => {
       void queryClient.cancelQueries({ queryKey: collectionQueryKey });

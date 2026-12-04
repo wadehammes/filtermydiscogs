@@ -4,20 +4,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import classNames from "classnames";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useCrateDrawerContext } from "src/components/CrateDrawer/CrateDrawer.context";
+import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
+import {
+  CRATE_SET_NOTES_PLACEHOLDER_DRAWER,
+  CRATE_SET_NOTES_PLACEHOLDER_PANEL,
+  CRATE_SET_NOTES_SCRATCHPAD_ID,
+} from "src/components/CrateSetNotesScratchpad/crateSetNotesScratchpad.constants";
 import { CRATE_NOTES_MAX_LENGTH } from "src/constants/crate";
 import {
   type CrateNotesScratchpadValues,
   crateNotesScratchpadSchema,
 } from "src/lib/validation/crate.schemas";
 import styles from "./CrateSetNotesScratchpad.module.css";
-
-export const CRATE_SET_NOTES_SCRATCHPAD_ID = "fmdCrateSetNotesScratchpad";
-
-export const CRATE_SET_NOTES_PLACEHOLDER_DRAWER = "Add set notes for this gig";
-
-export const CRATE_SET_NOTES_PLACEHOLDER_PANEL =
-  "Transitions, tempo, gear, or other reminders for this set (autosaves with this crate)";
 
 const SAVE_DEBOUNCE_MS = 700;
 

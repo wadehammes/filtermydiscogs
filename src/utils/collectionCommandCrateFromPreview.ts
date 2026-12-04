@@ -20,10 +20,11 @@ export const addCollectionCommandReleasesToCrate = async ({
   let addedCount = 0;
   const total = releases.length;
 
-  for (let index = 0; index < releases.length; index += 1) {
-    const release = releases[index];
+  await releases.reduce(async (previous, release, index) => {
+    await previous;
+
     if (!release) {
-      continue;
+      return;
     }
 
     try {
@@ -36,7 +37,7 @@ export const addCollectionCommandReleasesToCrate = async ({
     }
 
     onReleaseProcessed?.(index + 1, total);
-  }
+  }, Promise.resolve());
 
   return addedCount;
 };

@@ -78,16 +78,3 @@ export const BugReportSupportEmailTemplate = ({
     </EmailLayout>
   );
 };
-
-BugReportSupportEmailTemplate.PreviewProps = {
-  baseUrl: "https://www.filtermydisco.gs",
-  contactEmail: "noise@filtermydiscogs",
-  message: "Preview: command palette preview count looks wrong.",
-  feedbackSourceTag: "collection_command",
-  reporterName: "Wax",
-  reporterEmail: "wax@example.com",
-  username: "crate-digger",
-  discogsUserId: "42",
-};
-
-export default BugReportSupportEmailTemplate;

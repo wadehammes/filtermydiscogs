@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 import Button from "src/components/Button/Button.component";
-import { FormDialog } from "src/components/FormDialog/FormDialog.component";
+import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import { CRATE_NAME_MAX_LENGTH } from "src/constants/crate";
 import {
   type CreateCrateFormValues,

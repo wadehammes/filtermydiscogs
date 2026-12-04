@@ -2,13 +2,11 @@
 
 import classNames from "classnames";
 import { IconButton } from "src/components/IconButton/IconButton.component";
-import {
-  SegmentedControl,
-  segmentedStyles,
-} from "src/components/SegmentedControl/SegmentedControl.component";
+import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
 import type { CollectionSidePanelMode } from "src/hooks/useCrateDrawer.hook";
 import CratesIcon from "src/styles/icons/crates-thin.svg";
 import { PlaylistThinIcon } from "src/styles/icons/PlaylistThinIcon.component";
+import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 import styles from "./CollectionSidePanelToggle.module.css";
 
 export interface CollectionSidePanelToggleProps {

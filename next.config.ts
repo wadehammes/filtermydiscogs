@@ -221,7 +221,7 @@ const nextConfig: NextConfig = {
     ],
   },
   trailingSlash: false,
-  async redirects() {
+  redirects() {
     return [
       {
         source: "/releases",
@@ -243,7 +243,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async headers() {
+  headers() {
     return [
       {
         source: "/",

@@ -3,6 +3,7 @@
   "ignoreFiles": [
     "public/theme-init.js",
     ".cursor/hooks/lint-handbook-edit.mjs",
+    ".cursor/skills/impeccable/**",
     "tools/biome/handbookBuiltinRules.mjs"
   ],
   "ignoreExportsUsedInFile": true,

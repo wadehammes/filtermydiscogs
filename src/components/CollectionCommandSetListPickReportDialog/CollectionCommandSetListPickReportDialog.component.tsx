@@ -8,9 +8,9 @@ import { useForm } from "react-hook-form";
 import { collectionCommandSetListPickReportRequestAtom } from "src/atoms/collectionCommandSetListPickReportUi.atoms";
 import Button from "src/components/Button/Button.component";
 import { CollectionCommandSetListPreviewPickRow } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewPickRow.component";
-import { FormDialog } from "src/components/FormDialog/FormDialog.component";
 import formDialogPanelStyles from "src/components/FormDialog/FormDialog.module.css";
 import { FormDialogRadioCategoryFieldset } from "src/components/FormDialog/FormDialogRadioCategoryFieldset.component";
+import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import {
   COLLECTION_COMMAND_REPORT_PICK_LABEL,
   COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE,

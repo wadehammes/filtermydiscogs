@@ -2,10 +2,8 @@ import classNames from "classnames";
 import Image from "next/image";
 import type React from "react";
 import { memo, useCallback } from "react";
-import {
-  DiscogsReleaseExternalLink,
-  getDiscogsReleaseUrl,
-} from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
+import { DiscogsReleaseExternalLink } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
+import { getDiscogsReleaseUrl } from "src/components/DiscogsExternalLink/getDiscogsReleaseUrl";
 import { ReleaseCrateMenu } from "src/components/ReleaseCard/ReleaseCrateMenu.component";
 import { ReleaseNotes } from "src/components/ReleaseNotes/ReleaseNotes.component";
 import { useCrateState } from "src/context/crate.context";

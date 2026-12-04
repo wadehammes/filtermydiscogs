@@ -42,5 +42,5 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return buildSitemap();
+  return await buildSitemap();
 }

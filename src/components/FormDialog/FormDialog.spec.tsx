@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { FormDialog } from "src/components/FormDialog/FormDialog.component";
+import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import { render, screen } from "test-utils";
 
 describe("FormDialog", () => {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "@jest/globals";
 import type { ReactElement } from "react";
+import { showCollectionLoadingToast } from "src/components/CollectionLoadingToast/collectionLoadingToast";
 import {
   COLLECTION_LOADING_TOAST_ID,
   formatLargeCollectionLoadingProgress,
   formatLargeCollectionLoadingTitle,
   resolveCollectionTotalItems,
-  showCollectionLoadingToast,
-} from "src/components/CollectionLoadingToast/collectionLoadingToast";
+} from "src/components/CollectionLoadingToast/collectionLoadingToast.helpers";
 import { isLargeCollection } from "src/constants/collection";
 import { collectionFactory } from "src/tests/factories/Collection.factory";
 import { persistCollectionItemCount } from "src/utils/collectionItemCountStorage";

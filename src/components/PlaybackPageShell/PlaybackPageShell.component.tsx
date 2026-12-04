@@ -10,11 +10,9 @@ import { useIsMiniPlayerVisible } from "src/context/releasePlayback.context";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { usePlaybackDockMobileInScroll } from "src/hooks/usePlaybackDockMobileInScroll.hook";
 import { PlaybackPageInScrollDock } from "./PlaybackPageInScrollDock.component";
-import {
-  PlaybackPageShellProvider,
-  usePlaybackPageShellMountSetters,
-} from "./PlaybackPageShell.context";
+import { PlaybackPageShellProvider } from "./PlaybackPageShell.context";
 import styles from "./PlaybackPageShell.module.css";
+import { usePlaybackPageShellMountSetters } from "./usePlaybackPageShellContext.hook";
 
 interface PlaybackPageShellProps {
   children: ReactNode;

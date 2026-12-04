@@ -9,7 +9,7 @@ import { HorizontalScrollRow } from "src/components/HorizontalScrollRow/Horizont
 import {
   useOverlayStackPositionerStyle,
   usePortaledOverlayContainer,
-} from "src/components/OverlayStack/OverlayStack.component";
+} from "src/components/OverlayStack/useOverlayStack.hook";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import { ExpandChevronThinIcon } from "src/styles/icons/ExpandChevronThinIcon.component";
 import XIcon from "src/styles/icons/x-thin.svg";

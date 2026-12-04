@@ -2,11 +2,11 @@
 
 import { Tooltip } from "@base-ui/react/tooltip";
 import classNames from "classnames";
-import { segmentedStyles } from "src/components/SegmentedControl/SegmentedControl.component";
 import {
   formatSimilarReleaseCountLabel,
   RELEASE_SIMILAR_COUNT_TOOLTIP,
 } from "src/constants/releaseSimilarSidebar.constants";
+import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 import styles from "./ReleaseSimilarSidebar.module.css";
 
 type ReleaseSimilarSidebarCountSegmentProps = {

@@ -12,11 +12,11 @@ import type { DiscogsRelease } from "src/types";
 import { getReleaseNotes, normalizeFieldId } from "src/utils/releaseNotes";
 import styles from "./ReleaseNotes.module.css";
 import { useReleaseNotesEditorContext } from "./ReleaseNotesEditor.context";
+import { ReleaseNotesFormFields } from "./ReleaseNotesFormFields.component";
 import {
   getNoteFieldLabelId,
-  ReleaseNotesFormFields,
   type ReleaseNotesTextFieldSaveStatus,
-} from "./ReleaseNotesFormFields.component";
+} from "./releaseNotesFormFields.utils";
 import {
   dismissReleaseNotesSaveToast,
   RELEASE_NOTES_SAVED_TOAST_DURATION_MS,

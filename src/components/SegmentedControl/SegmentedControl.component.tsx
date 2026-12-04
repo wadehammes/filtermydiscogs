@@ -39,5 +39,3 @@ export const SegmentedControl = ({
     {children}
   </fieldset>
 );
-
-export { segmentedStyles };

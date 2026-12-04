@@ -2,7 +2,7 @@
 
 import { type ChangeEvent, useId } from "react";
 import Button from "src/components/Button/Button.component";
-import { useCrateDrawerContext } from "src/components/CrateDrawer/CrateDrawer.context";
+import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import { PublicLinkShareControlsView } from "src/components/ShareControls/PublicLinkShareControlsView.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CrateShareControls.module.css";

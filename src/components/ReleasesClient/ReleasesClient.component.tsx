@@ -38,14 +38,12 @@ import { CollectionLoadErrorPanel } from "./CollectionLoadErrorPanel.component";
 import { CollectionReleaseModalLayer } from "./CollectionReleaseModalLayer.component";
 import { LoadingTrigger } from "./LoadingTrigger.component";
 import styles from "./ReleasesClient.module.css";
-import {
-  ReleasesCollectionSidePanel,
-  showCollectionSideColumn,
-} from "./ReleasesCollectionSidePanel.component";
+import { ReleasesCollectionSidePanel } from "./ReleasesCollectionSidePanel.component";
 import { ReleasesGrid } from "./ReleasesGrid.component";
 import { ReleasesHeader } from "./ReleasesHeader.component";
 import { ReleasesPageLoading } from "./ReleasesPageLoading.component";
 import { ReleasesSkeleton } from "./ReleasesSkeleton.component";
+import { showCollectionSideColumn } from "./releasesCollectionSidePanel.utils";
 
 const EMPTY_PLAYLIST_SUMMARIES: PlaylistSummary[] = [];
 const showCollectionLoadError = ({

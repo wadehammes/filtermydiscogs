@@ -14,7 +14,7 @@ import styles from "./FormDialog.module.css";
 
 type AppDialogProps = ComponentPropsWithoutRef<typeof AppDialog>;
 
-export type FormDialogProps = {
+type FormDialogProps = {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
@@ -36,7 +36,7 @@ export type FormDialogProps = {
   aboveCollectionCommandPalette?: boolean;
 };
 
-const FormDialogRoot = ({
+export const FormDialogRoot = ({
   open,
   onClose,
   title,
@@ -127,7 +127,7 @@ type FormDialogFieldProps = {
   className?: string;
 };
 
-const FormDialogField = ({
+export const FormDialogField = ({
   label,
   htmlFor,
   children,
@@ -147,7 +147,7 @@ type FormDialogCheckboxFieldProps = {
   ref?: Ref<HTMLInputElement>;
 } & Omit<CheckboxProps, "inputRef">;
 
-const FormDialogCheckboxField = ({
+export const FormDialogCheckboxField = ({
   label,
   className,
   ref: inputRef,
@@ -172,10 +172,3 @@ const FormDialogCheckboxField = ({
     </label>
   );
 };
-
-export const FormDialog = Object.assign(FormDialogRoot, {
-  Field: FormDialogField,
-  CheckboxField: FormDialogCheckboxField,
-});
-
-export { styles as formDialogStyles };

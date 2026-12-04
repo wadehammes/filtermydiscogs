@@ -8,7 +8,7 @@ async function getCachedPlaylistForOg(id: string) {
   cacheLife({ revalidate: 300 });
   cacheTag(publicPlaylistCacheTag(id));
 
-  return getPublicPlaylistForOg(id);
+  return await getPublicPlaylistForOg(id);
 }
 
 export async function GET(

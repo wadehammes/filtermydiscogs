@@ -124,7 +124,9 @@ export const mergeAnonymousPlaylistVoterVotes = async (
     });
     const userVoteTracks = new Set(userVotes.map((vote) => vote.track_key));
 
-    for (const anonVote of anonVotes) {
+    await anonVotes.reduce(async (previous, anonVote) => {
+      await previous;
+
       if (!userVoteTracks.has(anonVote.track_key)) {
         await tx.playlistTrackVote.update({
           where: {
@@ -137,7 +139,7 @@ export const mergeAnonymousPlaylistVoterVotes = async (
           },
           data: { voter_key: userKey },
         });
-        continue;
+        return;
       }
 
       await tx.playlistTrackVote.delete({
@@ -174,7 +176,7 @@ export const mergeAnonymousPlaylistVoterVotes = async (
           data: countDelta,
         });
       }
-    }
+    }, Promise.resolve());
   });
 };
 

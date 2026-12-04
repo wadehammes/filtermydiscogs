@@ -5,14 +5,11 @@ import { useCallback, useMemo, useState } from "react";
 import { ConfirmDialog } from "src/components/ConfirmDialog/ConfirmDialog.component";
 import { CreatePlaylistDialog } from "src/components/CreatePlaylistDialog/CreatePlaylistDialog.component";
 import { IconButton } from "src/components/IconButton/IconButton.component";
-import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/PlaylistDrawer.context";
+import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/usePlaylistDrawerContext.hook";
 import { PlaylistDrawerFooterActionsMenu } from "src/components/PlaylistDrawerFooterActionsMenu/PlaylistDrawerFooterActionsMenu.component";
 import { PlaylistDrawerStats } from "src/components/PlaylistDrawerStats/PlaylistDrawerStats.component";
 import { PlaylistShareControls } from "src/components/PlaylistShareControls/PlaylistShareControls.component";
-import {
-  SegmentedControl,
-  segmentedStyles,
-} from "src/components/SegmentedControl/SegmentedControl.component";
+import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
 import { BELOW_DESKTOP_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useAuth } from "src/context/auth.context";
 import {
@@ -25,6 +22,7 @@ import { usePlaylistPlayback } from "src/hooks/usePlaylistPlayback.hook";
 import type { CreatePlaylistFormValues } from "src/lib/validation/playlist.schemas";
 import { ListPlusThinIcon } from "src/styles/icons/ListPlusThinIcon.component";
 import PlayIcon from "src/styles/icons/play-thin.svg";
+import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 import { writeLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";
 import { listPlaylistDrawerStatEntriesFromDetail } from "src/utils/playlistDrawerStats";
 import { normalizePlaylistPublicDescriptionForStorage } from "src/utils/publicPlaylistDescription";

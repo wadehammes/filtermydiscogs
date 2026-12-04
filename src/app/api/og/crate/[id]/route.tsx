@@ -8,7 +8,7 @@ async function getCachedCrateForOg(id: string) {
   cacheLife({ revalidate: 300 });
   cacheTag(publicCrateCacheTag(id));
 
-  return getPublicCrateForOg(id);
+  return await getPublicCrateForOg(id);
 }
 
 export async function GET(

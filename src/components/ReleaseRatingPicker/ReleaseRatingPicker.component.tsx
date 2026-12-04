@@ -37,12 +37,6 @@ export const ReleaseRatingPicker = ({
       className={styles.stars}
       data-testid="fmdReleaseRatingPicker"
       disabled={isSaving}
-      onMouseLeave={clearHoverRating}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          clearHoverRating();
-        }
-      }}
     >
       <legend className={accessibilityStyles.visuallyHidden}>
         Your collection rating
@@ -65,9 +59,6 @@ export const ReleaseRatingPicker = ({
               [styles.starButtonHoverTarget]: isHoverTarget,
               [styles.starButtonDimmed]: isDimmed,
             })}
-            onMouseEnter={() => {
-              setHoverRating(starValue);
-            }}
           >
             <input
               data-1p-ignore
@@ -77,6 +68,29 @@ export const ReleaseRatingPicker = ({
               value={starValue}
               checked={rating === starValue}
               className={accessibilityStyles.visuallyHidden}
+              onMouseEnter={() => {
+                setHoverRating(starValue);
+              }}
+              onMouseLeave={(event) => {
+                const fieldset = event.currentTarget.closest("fieldset");
+
+                if (
+                  fieldset?.contains(event.relatedTarget as Node | null) ===
+                  false
+                ) {
+                  clearHoverRating();
+                }
+              }}
+              onBlur={(event) => {
+                const fieldset = event.currentTarget.closest("fieldset");
+
+                if (
+                  fieldset?.contains(event.relatedTarget as Node | null) ===
+                  false
+                ) {
+                  clearHoverRating();
+                }
+              }}
               onChange={() => {
                 onRate(starValue);
               }}

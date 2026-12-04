@@ -7,8 +7,6 @@ import {
   iconButtonLayoutClass,
 } from "./iconButtonClasses";
 
-export type { IconButtonVariant };
-
 export interface IconButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "ref"> {
   ref?: Ref<HTMLButtonElement> | undefined;

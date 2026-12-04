@@ -2,10 +2,8 @@
 
 import classNames from "classnames";
 import { IconButton } from "src/components/IconButton/IconButton.component";
-import {
-  SegmentedControl,
-  segmentedStyles,
-} from "src/components/SegmentedControl/SegmentedControl.component";
+import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
+import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 
 export type StyleGenreViewMode = "cumulative" | "share";
 

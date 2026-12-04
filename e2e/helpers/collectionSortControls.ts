@@ -55,9 +55,11 @@ export const expectReleaseCardsInTitleOrder = async (
   const cards = e2eReleaseCards(page);
   await expect(cards).toHaveCount(titles.length);
 
-  for (let index = 0; index < titles.length; index += 1) {
-    await expect(cards.nth(index)).toContainText(titles[index] ?? "");
-  }
+  await Promise.all(
+    titles.map((title, index) =>
+      expect(cards.nth(index)).toContainText(title ?? ""),
+    ),
+  );
 };
 
 export const E2E_DEFAULT_DATE_ADDED_NEWEST_ORDER = [
