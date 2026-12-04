@@ -8,7 +8,8 @@ alwaysApply: true
 Before **`git commit`**, **`st ss` / `st ss --auto`**, or telling the user a branch or PR is ready to merge:
 
 1. Run **`pnpm lint:all`** (same gate as CI: Biome changed-since-staging, Stylelint, **`tsc --strict`**, Knip). Fix failures in the **same turn**; do not push with a red tree.
-2. Prefer **`mise run pr-prep`** when opening or refreshing a PR (adds handbook + **`test:changed`**).
+2. Run **`pnpm test:e2e`** on substantive work — **zero failures** and **no MSW `without a matching request handler` noise** ([conventions.md §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)). Use **`mise run ci-full`** when you need **`build:e2e`** + Chromium install parity with **`staging`** CI.
+3. Prefer **`mise run pr-prep`** when opening or refreshing a PR (adds handbook + **`test:changed`**); **`pr-prep`** does not replace **`test:e2e`** when §9 applies.
 
 Do not run **`pnpm lint:css`** alone and assume the tree is clean — TypeScript and Biome are part of **`lint:all`**.
 

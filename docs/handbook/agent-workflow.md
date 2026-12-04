@@ -29,9 +29,10 @@ Unfamiliar with the repo? Skim the [README.md](README.md) index for orientation 
 
    ```sh
    mise run pr-prep   # lint:all, handbook:check (includes handbook:audit), test:changed, fallow audit — preferred before PR
+   pnpm test:e2e      # non-negotiable §9: full suite, 0 failures, no MSW unhandled /api/* noise (see conventions)
    ```
 
-   Targeted alternatives: `pnpm lint:all`, `pnpm handbook:check`, `pnpm test:changed`, **`mise run prep-changed`**.
+   Targeted alternatives: `pnpm lint:all`, `pnpm handbook:check`, `pnpm test:changed`, **`mise run prep-changed`**, **`mise run ci-full`** (unit gates + full E2E with **`build:e2e`**).
 
 **Herdr / Zed (no Cursor stop hook):** enable [`.githooks/pre-push`](../../.githooks/README.md) or run **`mise run prep-push`** / **`scripts/pr-ritual.sh --push`** before **`st ss --auto`**. See [platform.md → Herdr and Zed](platform.md#herdr-and-zed-maintainer-workflow).
 

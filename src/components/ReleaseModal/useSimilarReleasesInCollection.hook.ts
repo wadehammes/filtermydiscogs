@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef } from "react";
+import { useDeferredValue, useMemo } from "react";
 import { useCollectionLoadState } from "src/hooks/useCollectionData.hook";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import { useNeedsCollectionLoad } from "src/hooks/useNeedsCollectionLoad.hook";
@@ -10,10 +10,7 @@ import {
   getSimilarReleasesUnsettled,
   resolveSimilarAnchorRelease,
 } from "./useSimilarReleasesInCollection.utils";
-import {
-  persistSimilarPageIndexForAnchor,
-  useSimilarReleasesPageState,
-} from "./useSimilarReleasesPageState.hook";
+import { useSimilarReleasesPageState } from "./useSimilarReleasesPageState.hook";
 import { useStableSimilarModalPool } from "./useStableSimilarModalPool.hook";
 
 const EMPTY_SIMILAR_BATCH: DiscogsRelease[] = [];
@@ -56,21 +53,6 @@ export const useSimilarReleasesInCollection = (
       similarSourceKey,
       similarPageCount,
     );
-
-  const releaseInstanceId = release ? String(release.instance_id) : "";
-  const similarPageIndexRef = useRef(similarPageIndex);
-  similarPageIndexRef.current = similarPageIndex;
-
-  useEffect(() => {
-    const anchorInstanceId = releaseInstanceId;
-
-    return () => {
-      persistSimilarPageIndexForAnchor(
-        anchorInstanceId,
-        similarPageIndexRef.current,
-      );
-    };
-  }, [releaseInstanceId]);
 
   const similarReleases = useMemo(() => {
     if (!similarModalPool) {

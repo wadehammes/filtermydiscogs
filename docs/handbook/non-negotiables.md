@@ -1,8 +1,8 @@
 # Non-negotiables
 
-One-page digest of rules every substantive change and agent session follows. The numbered list in [conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents) is authoritative; this page is the **fast path** so you do not load all of `conventions.md` up front. Read this **before** the first edit, then open only the linked sections (via [llms.md](llms.md)) that match your task.
+One-page digest for substantive work and agents. [conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents) is authoritative; this page is the fast path. Read **before** the first edit, then only matching [llms.md](llms.md) rows.
 
-Applies to code you add or rewrite. Legacy code in a file can stay until you touch that area for real behavior.
+Applies to new or rewritten code; leave legacy alone until you change behavior there.
 
 ## Branches and PRs
 
@@ -22,6 +22,7 @@ Applies to code you add or rewrite. Legacy code in a file can stay until you tou
 | **`src/tests/factories/`** + MSW builders (`releaseFactory`, `buildE2e…`, …) | Inline `{ id: 1, title: "…" }` domain objects | [factories.md](factories.md), [conventions §2](conventions.md#non-negotiables-substantive-work-and-agents) |
 | One top-level **`describe`** per hook spec; outcome-focused **`it`** strings | Nested **`describe`** | [Hook checklist](conventions.md#hook-and-feature-spec-checklist) |
 | **`api.*`** mocks in **`.po.tsx`** (`setupMocks()`, **`mockApiResponse`**) | **`mockApiResponse`** / **`jest.mocked(api.*)`** in **`.spec.tsx`** | [Page object pattern](conventions.md#page-object-pattern) |
+| **`pnpm test:e2e`** — 0 failures; no unhandled MSW **`/api/*`** | Failing E2E or handler-noise logs | [§9](conventions.md#non-negotiables-substantive-work-and-agents), [E2E MSW](platform.md#e2e-msw-register-new-client-api-fetches) |
 
 ## TypeScript, React, CSS
 
@@ -44,7 +45,7 @@ Applies to code you add or rewrite. Legacy code in a file can stay until you tou
 | Always | Never | Details |
 | ------ | ----- | ------- |
 | Update matching **`docs/handbook/*.md`** in the same turn when **`src/`** or test conventions change | Shipping behavior with a stale handbook | [conventions §5](conventions.md#non-negotiables-substantive-work-and-agents) |
-| **`pnpm lint:all`** before commit/PR on substantive **`src/`** work | Assuming **`pnpm lint:css`** alone is enough | [AGENTS.md](../../AGENTS.md), workspace lint rule |
+| **`pnpm lint:all`** + **`pnpm test:e2e`** (§9) before substantive PR | CSS lint or Jest/smoke-only when E2E may apply | [AGENTS.md](../../AGENTS.md), **`mise run ci-full`** |
 | Root **README** when user-facing features, routes, setup, or stack listed there change | Leaving README wrong after product/setup shifts | [agent-workflow.md](agent-workflow.md) |
 
 ## Context efficiency (agents)
