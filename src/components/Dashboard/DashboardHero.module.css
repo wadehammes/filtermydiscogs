@@ -94,7 +94,7 @@
   font-family: var(--font-family-meta);
   font-size: var(--text-meta-sm);
   font-weight: var(--font-semibold);
-  padding: 0.2rem 0.55rem;
+  padding: var(--space-0_8) var(--space-2_2);
 }
 
 .yearChange.positive {

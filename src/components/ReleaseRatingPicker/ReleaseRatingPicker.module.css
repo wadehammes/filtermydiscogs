@@ -21,7 +21,7 @@
   display: inline-flex;
   justify-content: center;
   line-height: 0;
-  padding: 0.125rem;
+  padding: var(--space-0_5);
   transition:
     background-color 0.15s ease,
     color 0.15s ease,

@@ -89,7 +89,7 @@
   font-family: var(--font-family-meta);
   font-size: var(--text-meta-sm);
   font-weight: var(--font-semibold);
-  padding: 0.25rem 0.65rem;
+  padding: var(--space-1) var(--space-2_6);
 }
 
 .changePillPositive {
@@ -208,7 +208,7 @@
   border-radius: var(--radius-full);
   display: inline-flex;
   gap: var(--space-2);
-  padding: 0.3rem 0.65rem;
+  padding: var(--space-1_2) var(--space-2_6);
 }
 
 .artistName {
@@ -226,7 +226,7 @@
   font-size: var(--text-meta-xs);
   font-weight: var(--font-semibold);
   line-height: 1;
-  padding: 0.15rem 0.4rem;
+  padding: var(--space-0_625) var(--space-1_6);
 }
 
 .driftList {

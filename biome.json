@@ -3,7 +3,12 @@
   "assist": {
     "actions": {
       "source": {
-        "organizeImports": "on"
+        "noDuplicateClasses": "on",
+        "organizeImports": "on",
+        "useSortedAttributes": "off",
+        "useSortedInterfaceMembers": "off",
+        "useSortedKeys": "off",
+        "useSortedProperties": "off"
       }
     }
   },
@@ -64,65 +69,113 @@
     "rules": {
       "preset": "recommended",
       "a11y": {
+        "noNoninteractiveElementInteractions": "error",
         "noSvgWithoutTitle": "off",
         "noStaticElementInteractions": "error",
         "useSemanticElements": "error",
-        "useFocusableInteractive": "error"
+        "useFocusableInteractive": "error",
+        "noLabelWithoutControl": "error"
       },
       "complexity": {
+        "noBannedTypes": "error",
+        "noEmptyTypeParameters": "error",
+        "noExcessiveCognitiveComplexity": "warn",
+        "noExcessiveNestedTestSuites": "error",
+        "noExtraBooleanCast": "error",
         "noForEach": "off",
         "noImportantStyles": "error",
+        "noStaticOnlyClass": "error",
+        "noThisInStatic": "error",
+        "noUselessCatch": "error",
+        "noUselessConstructor": "error",
+        "noUselessContinue": "error",
+        "noUselessEmptyExport": "error",
+        "noUselessFragments": "off",
+        "noUselessSwitchCase": "error",
+        "noUselessTernary": "error",
+        "noUselessThisAlias": "error",
+        "noUselessTypeConstraint": "error",
+        "noUselessUndefinedInitialization": "error",
+        "useArrowFunction": "error",
+        "useDateNow": "error",
+        "useFlatMap": "error",
+        "useIndexOf": "error",
+        "useLiteralKeys": "error",
         "useOptionalChain": "error",
         "useSimplifiedLogicExpression": "error"
       },
+      "correctness": {
+        "noGlobalDirnameFilename": "error",
+        "noNestedComponentDefinitions": "error",
+        "noReactPropAssignments": "error",
+        "noRenderReturnValue": "error",
+        "noUndeclaredDependencies": "off",
+        "noUndeclaredVariables": "error",
+        "noUnknownMediaFeatureName": "warn",
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
+        "noUnusedPrivateClassMembers": "error",
+        "noUnusedVariables": "error",
+        "useExhaustiveDependencies": "error",
+        "useHookAtTopLevel": "error",
+        "useJsonImportAttributes": "error",
+        "useJsxKeyInIterable": "error",
+        "useUniqueElementIds": "warn",
+        "noUnknownProperty": "error",
+        "useQwikValidLexicalScope": "off"
+      },
       "nursery": {
         "noFloatingPromises": "error",
+        "useExhaustiveSwitchCases": "error",
         "noMisusedPromises": "error",
         "noTanstackQueryRestDestructuring": "error",
         "useTanstackQueryStableQueryClient": "error",
         "noTanstackQueryVoidQueryFn": "error"
       },
-      "correctness": {
-        "useHookAtTopLevel": "error",
-        "noNestedComponentDefinitions": "error",
-        "noReactPropAssignments": "error",
-        "useExhaustiveDependencies": "error",
-        "noUnusedVariables": "error",
-        "noUnusedImports": "error",
-        "noUnknownProperty": "error",
-        "noUndeclaredVariables": "error",
-        "noUnusedPrivateClassMembers": "error"
-      },
       "performance": {
+        "noAwaitInLoops": "error",
+        "noBarrelFile": "error",
         "noDelete": "error",
-        "noImgElement": "error"
+        "noImgElement": "error",
+        "noReExportAll": "error"
       },
       "security": {
         "noDangerouslySetInnerHtml": "error"
       },
       "style": {
+        "noCommonJs": "error",
+        "noDefaultExport": "off",
+        "noDescendingSpecificity": "error",
         "noNestedTernary": "error",
         "noNonNullAssertion": "error",
-        "noParameterAssign": "error",
-        "noUnusedTemplateLiteral": "error",
-        "noUselessElse": "error",
-        "useBlockStatements": "error",
-        "useConsistentArrayType": "error",
-        "useDefaultParameterLast": "error",
-        "useExportType": "error",
-        "useImportType": "error",
-        "useLiteralEnumMembers": "off",
-        "useNumberNamespace": "error",
-        "useSingleVarDeclarator": "error",
-        "useConst": "error",
-        "useTemplate": "error",
-        "useReactFunctionComponents": "error",
-        "useConsistentTypeDefinitions": "off",
-        "noInlineStyles": "off",
+        "noRestrictedGlobals": {
+          "level": "error",
+          "options": {
+            "deniedGlobals": {
+              "describe": "Import from @jest/globals",
+              "expect": "Import from @jest/globals",
+              "it": "Import from @jest/globals",
+              "test": "Import from @jest/globals",
+              "beforeAll": "Import from @jest/globals",
+              "beforeEach": "Import from @jest/globals",
+              "afterAll": "Import from @jest/globals",
+              "afterEach": "Import from @jest/globals"
+            }
+          }
+        },
         "noRestrictedImports": {
           "level": "error",
           "options": {
             "paths": {
+              "@testing-library/react": {
+                "importNames": ["fireEvent"],
+                "message": "Prefer userEvent over fireEvent for user interactions. See .claude/rules/frontend/tests.md."
+              },
+              "#design-system/theme/palette.colors": "Do not import colors directly, use CSS Variables",
+              "usehooks-ts": {
+                "importNames": ["useDebounceCallback", "useDebounceValue"],
+                "message": "These leak a timer past unmount. Use useDebouncedValue from #common/hooks/useDebouncedValue."
+              },
               "src/context/filters.context": {
                 "importNames": ["useFilters"],
                 "message": "Prefer granular hooks from src/hooks/useFilterAtoms.hook.ts (e.g. useSelectedStyles, useFiltersDispatch)."
@@ -133,14 +186,68 @@
               }
             }
           }
-        }
+        },
+        "useComponentExportOnlyModules": "error",
+        "useConst": "error",
+        "useDefaultParameterLast": "error",
+        "useDefaultSwitchClause": "error",
+        "useExplicitLengthCheck": "error",
+        "useExportType": "error",
+        "useImportType": "error",
+        "useNamingConvention": {
+          "level": "warn",
+          "options": {
+            "strictCase": false
+          }
+        },
+        "useNumberNamespace": "error",
+        "useObjectSpread": "error",
+        "useShorthandFunctionType": "error",
+        "useTemplate": "error",
+        "noParameterAssign": "error",
+        "noUnusedTemplateLiteral": "error",
+        "noUselessElse": "error",
+        "useBlockStatements": "error",
+        "useConsistentArrayType": "error",
+        "useLiteralEnumMembers": "off",
+        "useSingleVarDeclarator": "error",
+        "useReactFunctionComponents": "error",
+        "useConsistentTypeDefinitions": "off",
+        "noInlineStyles": "off"
       },
       "suspicious": {
+        "noConditionalExpect": "off",
+        "noConfusingVoidType": "error",
+        "noConsole": "off",
+        "noConstEnum": "error",
+        "noDocumentCookie": "error",
+        "noDuplicateTestHooks": "error",
+        "noEvolvingTypes": "error",
+        "noExplicitAny": "error",
+        "noExportsInTest": "error",
+        "noExtraNonNullAssertion": "error",
+        "noFocusedTests": "error",
+        "noGlobalIsFinite": "error",
+        "noGlobalIsNan": "error",
+        "noImportCycles": "error",
+        "noPrototypeBuiltins": "error",
+        "noShadow": "off",
+        "noSkippedTests": "error",
+        "noSuspiciousSemicolonInJsx": "error",
+        "noTemplateCurlyInString": "error",
+        "noTsIgnore": "error",
+        "noUnknownAtRules": "warn",
+        "noUnnecessaryConditions": "off",
+        "noVar": "error",
+        "useAwait": "error",
+        "useDefaultSwitchClauseLast": "error",
+        "useErrorMessage": "error",
+        "useExpect": "off",
+        "useIsArray": "error",
+        "useIterableCallbackReturn": "error",
+        "useNumberToFixedDigitsArgument": "error",
         "noArrayIndexKey": "off",
         "noDoubleEquals": "error",
-        "noExplicitAny": "error",
-        "noFocusedTests": "error",
-        "noSkippedTests": "error",
         "noLeakedRender": "error"
       }
     }
@@ -161,6 +268,88 @@
     "globals": ["jest"]
   },
   "overrides": [
+    {
+      "includes": [
+        "src/hooks/**",
+        "src/utils/**",
+        "src/atoms/**",
+        "src/constants/**",
+        "src/context/**",
+        "src/lib/**",
+        "src/api/**",
+        "src/services/**",
+        "src/types/**",
+        "src/tests/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useComponentExportOnlyModules": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/app/**",
+        "**/page.tsx",
+        "**/layout.tsx",
+        "**/route.ts",
+        "**/loading.tsx",
+        "**/error.tsx",
+        "**/not-found.tsx",
+        "**/default.tsx",
+        "**/template.tsx",
+        "src/middleware.ts",
+        "src/instrumentation.ts",
+        "next.config.ts",
+        "playwright.config.ts",
+        "jest.config.ts",
+        "prisma.config.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off",
+            "useComponentExportOnlyModules": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.spec.ts", "**/*.spec.tsx", "**/*.po.tsx"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "useJsxKeyInIterable": "off",
+            "useUniqueElementIds": "off"
+          },
+          "style": {
+            "useComponentExportOnlyModules": "off",
+            "noRestrictedGlobals": "off"
+          },
+          "suspicious": {
+            "noConsole": "off",
+            "useExpect": "off",
+            "noConditionalExpect": "off",
+            "noExportsInTest": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/tests/factories/**"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noBannedTypes": "off"
+          },
+          "correctness": {
+            "noUnusedFunctionParameters": "off"
+          }
+        }
+      }
+    },
     {
       "includes": ["src/**/*.ts", "src/**/*.tsx"],
       "linter": {

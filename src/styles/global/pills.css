@@ -5,7 +5,7 @@
   font-family: var(--font-family-meta);
   font-size: var(--text-xxxs);
   font-weight: var(--font-medium);
-  padding: 0.125rem 0.45rem;
+  padding: var(--pill-padding);
   transition:
     background-color var(--transition-normal),
     border-color var(--transition-normal),

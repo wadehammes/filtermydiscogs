@@ -18,7 +18,7 @@
   cursor: help;
   flex-shrink: 0;
   line-height: 0;
-  padding: 0.125rem 0 0;
+  padding: var(--space-0_5) 0 0;
 
   & svg {
     display: block;

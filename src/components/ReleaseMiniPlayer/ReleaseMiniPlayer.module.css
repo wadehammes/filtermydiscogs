@@ -285,7 +285,7 @@
   justify-content: center;
   line-height: 1;
   min-width: 1rem;
-  padding: 0 0.2rem;
+  padding: 0 var(--space-0_8);
   position: absolute;
   right: -0.15rem;
   top: -0.15rem;
