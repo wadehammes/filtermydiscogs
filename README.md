@@ -65,6 +65,8 @@ mise run ops-health # Dependabot + pnpm audit snapshot (pair with Sentry MCP —
 
 **Zed:** Open the repo as a folder so [`.zed/settings.json`](./.zed/settings.json) applies — **`vtsls`** uses the **`typescript-langservice`** devDependency (TS 6 **`tsserver`**; builds use **TypeScript 7** **`tsc`**). Reload after **`pnpm install`**. In **LSP → vtsls** logs, confirm **`Using tsserver from: …/typescript-langservice/lib/tsserver.js`**.
 
+**Cursor Cloud Agents:** Committed config at [`.cursor/environment.json`](./.cursor/environment.json) (enter that path as “config as code” when creating the environment). Mirror **`.env.local`** vars in the Cloud environment secrets; Builds use **`staging`**. See [platform.md → Cursor (agents)](./docs/handbook/platform.md#cursor-agents).
+
 ### Discogs OAuth Setup
 
 1. Go to [Discogs Settings > Developers](https://www.discogs.com/settings/developers)

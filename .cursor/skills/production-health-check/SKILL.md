@@ -14,13 +14,15 @@ Operational **product** health — errors, latency, traffic, and Core Web Vitals
 
 **Output:** A dated report with **PR candidates** (actionable fixes in `src/`), **monitor** items, and **ignore** items (documented noise). Open stacks/PRs only when the user asks; default is recommend + cite issue ids.
 
+**Scheduled Slack brief:** Daily digest format in [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) (report-only; no PRs).
+
 ## Prerequisites
 
-| Integration      | Setup                                                                                                                                                                                                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Sentry MCP**   | OAuth: Cursor **Settings → MCP → sentry**. Endpoint: [`.cursor/mcp.json`](../../.cursor/mcp.json) → `filtermydiscogs` / `javascript-nextjs`.                                                                                                                                         |
-| **Vercel MCP**   | OAuth: **Settings → MCP → plugin-vercel-vercel**. If **403** on team scope, call **`authorize_team_access`** with the team id from the error and retry.                                                                                                                              |
-| **Vercel scope** | Team **`worldwadeweb`** (release gate in [platform.md](../../docs/handbook/platform.md)); project **`filtermydiscogs`** unless `.vercel/project.json` says otherwise. Discover ids: **`list_projects`** (filter by name), or read **`.vercel/project.json`** (`projectId`, `orgId`). |
+| Integration      | Setup                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sentry MCP**   | OAuth: Cursor **Settings → MCP → sentry**. Endpoint: [`.cursor/mcp.json`](../../.cursor/mcp.json) → `filtermydiscogs` / `javascript-nextjs`.                                                                                                                                                                                                                                                    |
+| **Vercel MCP**   | Repo [`.cursor/mcp.json`](../../.cursor/mcp.json) → **`vercel`** (`https://mcp.vercel.com`). CLI/agent: **`agent mcp login vercel`**. IDE: **Settings → MCP → vercel** (or Vercel plugin). If **403** on team scope, call **`authorize_team_access`** for **`worldwadeweb`** and retry; set Vercel **default team** to **worldwadeweb** for **`get_observability_schema`** (no `teamId` param). |
+| **Vercel scope** | Team **`worldwadeweb`** (release gate in [platform.md](../../docs/handbook/platform.md)); project **`filtermydiscogs`** unless `.vercel/project.json` says otherwise. Discover ids: **`list_projects`** (filter by name), or read **`.vercel/project.json`** (`projectId`, `orgId`).                                                                                                            |
 
 Default lookback: **7d** for analytics/CWV; **24h–7d** for errors and spans unless the user specifies.
 

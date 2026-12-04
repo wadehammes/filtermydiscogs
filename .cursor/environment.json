@@ -1,0 +1,21 @@
+{
+  "name": "filtermydiscogs",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "install": "pnpm install",
+  "ports": [
+    {
+      "name": "next",
+      "port": 6767
+    }
+  ],
+  "terminals": [
+    {
+      "name": "dev",
+      "command": "pnpm dev",
+      "description": "Next.js dev server (port 6767; needs .env.local secrets in the Cloud environment)"
+    }
+  ]
+}
