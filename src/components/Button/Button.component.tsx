@@ -65,10 +65,14 @@ const Button = ({
       className={buttonClasses}
       data-testid="fmdButton"
     >
-      {isLoading && (
-        <Spinner size={spinnerSize} aria-label={loadingText || "Loading"} />
+      {isLoading ? (
+        <>
+          <Spinner size={spinnerSize} aria-label={loadingText || "Loading"} />
+          {loadingText ? loadingText : <>{children}</>}
+        </>
+      ) : (
+        <>{children}</>
       )}
-      {isLoading && loadingText ? loadingText : children}
     </button>
   );
 };

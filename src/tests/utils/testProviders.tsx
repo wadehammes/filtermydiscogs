@@ -81,7 +81,11 @@ export const TestProviders = ({
     includeCollectionSync={includeCollectionSync}
   >
     <PlaybackReleaseClickProvider>
-      {includeCrate ? <CrateProvider>{children}</CrateProvider> : children}
+      {includeCrate ? (
+        <CrateProvider>{children}</CrateProvider>
+      ) : (
+        <>{children}</>
+      )}
     </PlaybackReleaseClickProvider>
   </AppTestProviders>
 );

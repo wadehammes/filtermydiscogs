@@ -103,10 +103,10 @@ export const ReleaseCardMeta = ({
         ) : (
           <span>{labelName}</span>
         ))}
-      {showLabel && showYear && <MetaSeparator />}
-      {showYear && <span>{year}</span>}
-      {(showLabel || showYear) && showCatno && <MetaSeparator />}
-      {showCatno && <span>{catnoStr}</span>}
+      {showLabel && showYear ? <MetaSeparator /> : null}
+      {showYear ? <span>{year}</span> : null}
+      {(showLabel || showYear) && showCatno ? <MetaSeparator /> : null}
+      {showCatno ? <span>{catnoStr}</span> : null}
     </div>
   );
 };

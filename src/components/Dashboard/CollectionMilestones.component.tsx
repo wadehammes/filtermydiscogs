@@ -73,20 +73,20 @@ export const CollectionMilestones = ({
                     <header className={styles.zigzagCardHeader}>
                       <h3 className={styles.zigzagLabel}>{milestone.label}</h3>
                       <p className={styles.zigzagMarker}>{marker}</p>
-                      {milestone.description && (
+                      {milestone.description ? (
                         <p className={styles.zigzagDescription}>
                           {milestone.description}
                         </p>
-                      )}
+                      ) : null}
                     </header>
-                    {milestone.release && (
+                    {milestone.release ? (
                       <div className={styles.zigzagRelease}>
                         <DashboardReleaseItem
                           release={milestone.release}
                           {...definedProps({ onReleaseClick })}
                         />
                       </div>
-                    )}
+                    ) : null}
                   </article>
                 );
 

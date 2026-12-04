@@ -40,7 +40,7 @@ export const MobileMenuHeader = ({
   return (
     <div className={styles.mobileNav}>
       <MobilePlaybackHeaderControl />
-      {shouldShowFilters && (
+      {shouldShowFilters ? (
         <>
           <button
             type="button"
@@ -91,7 +91,7 @@ export const MobileMenuHeader = ({
             </button>
           ) : null}
         </>
-      )}
+      ) : null}
 
       <button
         type="button"

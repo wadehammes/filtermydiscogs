@@ -85,7 +85,7 @@ export const DashboardReleaseItem = ({
       data-testid="fmdDashboardReleaseItem"
       {...definedProps(prefetchPointerProps ?? {})}
     >
-      {thumb && (
+      {thumb ? (
         <div
           className={styles.imageWrapper}
           {...definedProps(imageActivateProps ?? {})}
@@ -101,7 +101,7 @@ export const DashboardReleaseItem = ({
             sizes="48px"
           />
         </div>
-      )}
+      ) : null}
       <div className={styles.releaseInfo}>
         <div className={styles.releaseTitle}>
           {artists.map((artist, index) => {
@@ -124,15 +124,15 @@ export const DashboardReleaseItem = ({
                 ) : (
                   artist.name
                 )}
-                {index < artists.length - 1 && ", "}
+                {index < artists.length - 1 ? ", " : null}
               </span>
             );
           })}{" "}
           - {titleContent}
         </div>
-        {(primaryLabel || year > 0) && (
+        {primaryLabel != null || year > 0 ? (
           <div className={styles.releaseMeta}>
-            {primaryLabel && (
+            {primaryLabel != null ? (
               <>
                 {(() => {
                   const labelUrl = getResourceUrl({
@@ -154,12 +154,12 @@ export const DashboardReleaseItem = ({
                     </a>
                   );
                 })()}
-                {year > 0 && " • "}
+                {year > 0 ? " • " : null}
               </>
-            )}
-            {year > 0 && year}
+            ) : null}
+            {year > 0 ? year : null}
           </div>
-        )}
+        ) : null}
       </div>
       {children}
     </div>

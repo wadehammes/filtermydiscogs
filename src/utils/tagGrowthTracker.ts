@@ -20,7 +20,7 @@ const formatDistributionLabel = (labelText: string): string => {
     return trimmed;
   }
 
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  return `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}`;
 };
 
 const parseMonthKey = (key: string): { year: number; month: number } => {

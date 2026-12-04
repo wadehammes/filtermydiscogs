@@ -273,13 +273,13 @@ const AdminDashboardClient = ({ deployment }: AdminDashboardClientProps) => {
           className={dashboardStyles.container}
           data-testid="fmdAdminDashboardClient"
         >
-          {isLoading && (
+          {isLoading ? (
             <div className={appLoadingStyles.contentWithSkeleton}>
               <AdminDashboardSkeleton />
             </div>
-          )}
+          ) : null}
 
-          {error && (
+          {error ? (
             <div className={dashboardStyles.loadingContainer}>
               <h2 className={styles.errorTitle}>Error loading stats</h2>
               <p>
@@ -288,9 +288,9 @@ const AdminDashboardClient = ({ deployment }: AdminDashboardClientProps) => {
                   : "Failed to load admin statistics"}
               </p>
             </div>
-          )}
+          ) : null}
 
-          {stats && (
+          {stats ? (
             <div className={dashboardStyles.content}>
               <AdminHero
                 engagement={stats.engagement}
@@ -939,7 +939,7 @@ const AdminDashboardClient = ({ deployment }: AdminDashboardClientProps) => {
 
               <AdminYoutubeEmbedTestPanel />
             </div>
-          )}
+          ) : null}
         </div>
       </CollectionPlaybackPageShell>
     </Page>

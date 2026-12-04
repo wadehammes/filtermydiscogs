@@ -1,0 +1,8 @@
+language js
+
+or {
+  `$name.charAt($_).toUpperCase() + $name.slice($_)`,
+  `$name.charAt($_).toLowerCase() + $name.slice($_)`
+} as $expr where {
+  register_diagnostic(span=$expr, message="Use a template literal for string assembly (`${$name.charAt(0).toUpperCase()}${$name.slice(1)}`), not +. See biome useTemplate and docs/handbook/conventions.md#react--jsx.")
+}

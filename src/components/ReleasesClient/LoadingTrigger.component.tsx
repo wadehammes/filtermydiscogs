@@ -19,14 +19,14 @@ export const LoadingTrigger = ({
         [styles.loadingTriggerFetching]: isFetchingNextPage,
       })}
     >
-      {isFetchingNextPage && (
+      {isFetchingNextPage ? (
         <div className={styles.overlay}>
           <div className={styles.content}>
             <Spinner size="md" aria-label="Loading more releases" />
             <p className={styles.message}>Loading more releases...</p>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

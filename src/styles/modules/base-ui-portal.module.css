@@ -63,6 +63,11 @@
   z-index: calc(var(--z-9-playback-dock) + 2);
 }
 
+:global(html:has([data-global-playback-dock])) .backdropAbovePlaybackDock {
+  bottom: var(--release-mini-player-stack-offset, 0);
+  min-height: calc(100dvh - var(--release-mini-player-stack-offset, 0px));
+}
+
 .backdropAboveCollectionCommand {
   composes: enterexitfade from "./portal-enter-exit.module.css";
   background: color-mix(in srgb, var(--background) 50%, transparent);

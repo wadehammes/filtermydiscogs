@@ -99,18 +99,18 @@ export const AdminUserLookupPanel = () => {
               {isFetching ? "Looking up..." : "Look up"}
             </button>
           </div>
-          {errors.username && (
+          {errors.username ? (
             <p className={styles.lookupError}>{errors.username.message}</p>
-          )}
+          ) : null}
         </form>
 
-        {error && lookupUsername && (
+        {error != null && lookupUsername ? (
           <p className={styles.lookupError}>
             {error instanceof Error ? error.message : "Failed to look up user"}
           </p>
-        )}
+        ) : null}
 
-        {data && (
+        {data ? (
           <div className={styles.results}>
             <article className={dashboardStyles.panelCard}>
               <p className={dashboardStyles.panelEyebrow}>Account</p>
@@ -404,7 +404,7 @@ export const AdminUserLookupPanel = () => {
               </div>
             </article>
           </div>
-        )}
+        ) : null}
       </article>
     </DashboardSection>
   );
