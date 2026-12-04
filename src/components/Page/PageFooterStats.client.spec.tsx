@@ -5,6 +5,7 @@ import { render, screen, waitFor } from "test-utils";
 
 const sampleStats = publicCommunityStatsFactory.build({
   totalCrates: 10,
+  totalPublicPlaylists: 5,
 });
 
 describe("PageFooterStatsClient", () => {
