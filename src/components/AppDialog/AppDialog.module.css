@@ -101,6 +101,22 @@
   z-index: calc(var(--z-9-playback-dock) + 3);
 }
 
+.popupAbovePlaybackDockModal {
+  composes: enterexitscale from "../../styles/modules/portal-enter-exit.module.css";
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inset: var(--space-3);
+  bottom: calc(var(--space-3) + var(--release-mini-player-stack-offset, 0px));
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: fixed;
+  translate: none;
+  width: auto;
+  z-index: calc(var(--z-9-playback-dock) + 3);
+}
+
 .popupAboveCollectionCommand {
   composes: enterexitscale from "../../styles/modules/portal-enter-exit.module.css";
   left: 50%;
@@ -161,7 +177,10 @@
 
 .popupAboveDrawerModal .popupFocusRoot,
 .popupAboveDrawerModal .dialogPanel,
-.popupAboveDrawerModal .popupOverlayStack {
+.popupAboveDrawerModal .popupOverlayStack,
+.popupAbovePlaybackDockModal .popupFocusRoot,
+.popupAbovePlaybackDockModal .dialogPanel,
+.popupAbovePlaybackDockModal .popupOverlayStack {
   flex: 1 1 auto;
   max-height: 100%;
   min-height: 0;
