@@ -54,7 +54,10 @@ const popupClassByPlacement = ({
   }
 
   if (abovePlaybackDock) {
-    return styles.popupAbovePlaybackDock;
+    return classNames({
+      [styles.popupAbovePlaybackDockModal]: backdropVariant === "modal",
+      [styles.popupAbovePlaybackDock]: backdropVariant !== "modal",
+    });
   }
 
   if (usesShellPortal) {

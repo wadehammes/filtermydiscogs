@@ -6,7 +6,7 @@ import { AppDialog } from "src/components/AppDialog/AppDialog.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ScrollModal.module.css";
 
-interface ScrollModalProps {
+export interface ScrollModalProps {
   isOpen: boolean;
   onClose: () => void;
   testId?: string;
@@ -51,7 +51,10 @@ export const ScrollModal = ({
       onClose={onClose}
       panelClassName={classNames(
         styles.modal,
-        classNames({ [styles.modalAboveWorkspaceChrome]: aboveBottomDrawer }),
+        classNames({
+          [styles.modalAboveWorkspaceChrome]:
+            aboveBottomDrawer || abovePlaybackDock,
+        }),
         panelClassName,
       )}
       backdropVariant="modal"

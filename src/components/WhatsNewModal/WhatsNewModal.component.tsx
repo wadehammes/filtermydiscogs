@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { ModalToolbar } from "src/components/ModalToolbar/ModalToolbar.component";
-import { ScrollModal } from "src/components/ScrollModal/ScrollModal.component";
+import { WorkspaceOverlayScrollModal } from "src/components/WorkspaceOverlayScrollModal/WorkspaceOverlayScrollModal.component";
 import { DEFAULT_COLLECTION_COMMAND_SHORTCUT } from "src/constants/collectionCommand.constants";
 import {
   resolveWhatsNewBulletText,
@@ -31,8 +31,7 @@ export const WhatsNewModal = ({ isOpen, onClose }: WhatsNewModalProps) => {
   const titleId = useId();
 
   return (
-    <ScrollModal
-      abovePlaybackDock
+    <WorkspaceOverlayScrollModal
       ariaLabelledBy={titleId}
       contentClassName={styles.content}
       isOpen={isOpen}
@@ -76,6 +75,6 @@ export const WhatsNewModal = ({ isOpen, onClose }: WhatsNewModalProps) => {
           </li>
         ))}
       </ul>
-    </ScrollModal>
+    </WorkspaceOverlayScrollModal>
   );
 };
