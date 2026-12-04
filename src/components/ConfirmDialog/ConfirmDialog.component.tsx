@@ -1,6 +1,6 @@
 import { useId } from "react";
 import Button from "src/components/Button/Button.component";
-import { FormDialog } from "src/components/FormDialog/FormDialog.component";
+import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 
 interface ConfirmDialogProps {
   isOpen: boolean;

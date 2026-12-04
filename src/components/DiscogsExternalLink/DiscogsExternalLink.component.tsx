@@ -2,13 +2,13 @@
 
 import classNames from "classnames";
 import type { MouseEvent, ReactNode } from "react";
+import { getDiscogsReleaseUrl } from "src/components/DiscogsExternalLink/getDiscogsReleaseUrl";
 import { IconButtonLink } from "src/components/IconButton/IconButtonLink.component";
 import { ModalToolbarLink } from "src/components/ModalToolbar/ModalToolbar.component";
 import ExternalLinkIcon from "src/styles/icons/external-link-thin.svg";
 import textActionStyles from "src/styles/modules/text-action.module.css";
 import type { DiscogsRelease } from "src/types";
 import { definedProps } from "src/utils/definedProps";
-import { getResourceUrl } from "src/utils/helpers";
 
 export type DiscogsExternalLinkVariant = "icon" | "toolbar" | "text";
 
@@ -22,16 +22,6 @@ export interface DiscogsExternalLinkProps {
 }
 
 const DEFAULT_LABEL = "View on Discogs";
-
-export const getDiscogsReleaseUrl = (
-  release: DiscogsRelease,
-): string | null => {
-  return getResourceUrl({
-    resourceUrl: release.basic_information.resource_url,
-    type: "release",
-    id: release.basic_information.id,
-  });
-};
 
 export const DiscogsExternalLink = ({
   href,

@@ -74,8 +74,17 @@ export const deleteCrateReleasesByInstanceIds = async (
 ): Promise<number> => {
   let totalDeleted = 0;
 
-  for (let index = 0; index < instanceIds.length; index += batchSize) {
-    const batch = instanceIds.slice(index, index + batchSize);
+  const batchCount = Math.ceil(instanceIds.length / batchSize);
+
+  await Array.from(
+    { length: batchCount },
+    (_, batchIndex) => batchIndex,
+  ).reduce(async (previous, batchIndex) => {
+    await previous;
+    const batch = instanceIds.slice(
+      batchIndex * batchSize,
+      (batchIndex + 1) * batchSize,
+    );
     const result = await prisma.crateRelease.deleteMany({
       where: {
         user_id: userId,
@@ -85,7 +94,7 @@ export const deleteCrateReleasesByInstanceIds = async (
       },
     });
     totalDeleted += result.count;
-  }
+  }, Promise.resolve());
 
   return totalDeleted;
 };

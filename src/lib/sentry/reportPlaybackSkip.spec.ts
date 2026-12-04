@@ -50,30 +50,34 @@ describe("reportPlaybackSkipToSentry", () => {
   });
 
   it("caps Sentry playback skip reports per session", async () => {
-    for (let index = 0; index < 20; index += 1) {
-      await reportPlaybackSkipToSentry(
-        playbackSkipLogEntryFactory.build({
-          trackLabel: `Track ${index}`,
-          reason: "Unavailable",
-          context: undefined,
-          errorCode: YOUTUBE_EMBED_ERROR_VIDEO_UNAVAILABLE,
-        }),
-      );
+    const payloads = Array.from({ length: 20 }, (_, index) =>
+      playbackSkipLogEntryFactory.build({
+        trackLabel: `Track ${index}`,
+        reason: "Unavailable",
+        context: undefined,
+        errorCode: YOUTUBE_EMBED_ERROR_VIDEO_UNAVAILABLE,
+      }),
+    );
+
+    for (const payload of payloads) {
+      await reportPlaybackSkipToSentry(payload);
     }
 
     expect(getPlaybackSkipSentryReportCountForTests()).toBe(15);
   });
 
   it("when user report, bypasses the session cap counter", async () => {
-    for (let index = 0; index < 20; index += 1) {
-      await reportPlaybackSkipToSentry(
-        playbackSkipLogEntryFactory.build({
-          trackLabel: `Track ${index}`,
-          reason: "Unavailable",
-          context: undefined,
-          errorCode: YOUTUBE_EMBED_ERROR_VIDEO_UNAVAILABLE,
-        }),
-      );
+    const payloads = Array.from({ length: 20 }, (_, index) =>
+      playbackSkipLogEntryFactory.build({
+        trackLabel: `Track ${index}`,
+        reason: "Unavailable",
+        context: undefined,
+        errorCode: YOUTUBE_EMBED_ERROR_VIDEO_UNAVAILABLE,
+      }),
+    );
+
+    for (const payload of payloads) {
+      await reportPlaybackSkipToSentry(payload);
     }
 
     void reportUserPlaybackSkipToSentry(

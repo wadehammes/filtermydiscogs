@@ -3,6 +3,12 @@
 import classNames from "classnames";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
+import {
+  getConditionSelectOptions,
+  getNoteFieldLabelId,
+  getReleaseNotesTextFieldError,
+  type ReleaseNotesTextFieldSaveStatus,
+} from "src/components/ReleaseNotes/releaseNotesFormFields.utils";
 import Select from "src/components/Select/Select.component";
 import { COLLECTION_NOTE_MAX_LENGTH } from "src/constants/collection";
 import type { ReleaseNotesFormValues } from "src/lib/validation/releaseNotes.schemas";
@@ -19,13 +25,6 @@ import {
 import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./ReleaseNotesFormFields.module.css";
 
-export const getNoteFieldLabelId = (fieldId: number) =>
-  `note-field-label-${fieldId}`;
-
-export const CONDITION_NOT_SET_VALUE = "";
-
-export type ReleaseNotesTextFieldSaveStatus = "idle" | "pending" | "saved";
-
 const getTextFieldSaveStatusLabel = (
   status: ReleaseNotesTextFieldSaveStatus | undefined,
 ): string | null => {
@@ -38,29 +37,6 @@ const getTextFieldSaveStatusLabel = (
   }
 
   return null;
-};
-
-export const getReleaseNotesTextFieldError = (
-  errors: Record<string, { message?: unknown } | undefined>,
-  fieldKey: string,
-): { message?: string } | undefined => {
-  const message = errors[fieldKey]?.message;
-
-  if (typeof message === "string") {
-    return { message };
-  }
-
-  return undefined;
-};
-
-export const getConditionSelectOptions = (field: DiscogsCollectionField) => {
-  return [
-    { value: CONDITION_NOT_SET_VALUE, label: "Not set" },
-    ...(field.options ?? []).map((option) => ({
-      value: option,
-      label: option,
-    })),
-  ];
 };
 
 interface ReleaseNotesTextFieldEditorProps {

@@ -7,7 +7,7 @@ import { OverlayStack } from "src/components/OverlayStack/OverlayStack.component
 import {
   usePlaybackPageOverlayPortal,
   usePlaybackPageScrollLock,
-} from "src/components/PlaybackPageShell/PlaybackPageShell.context";
+} from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
 import portalStyles from "src/styles/modules/base-ui-portal.module.css";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./AppDialog.module.css";

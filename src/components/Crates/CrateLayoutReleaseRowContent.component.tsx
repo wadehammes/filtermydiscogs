@@ -1,13 +1,11 @@
 "use client";
 
-import classNames from "classnames";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ReleaseCardMeta } from "src/components/ReleaseCard/ReleaseCardMeta.component";
 import { ReleaseHeaderArtistLine } from "src/components/ReleaseCard/ReleaseHeaderLinks.component";
 import type { CrateLayoutReleaseItem } from "src/types/crate.types";
 import { getReleaseImageUrl, getResourceUrl } from "src/utils/helpers";
-import styles from "./CrateLayoutList.module.css";
 import listStyles from "./CrateReleaseList.module.css";
 
 interface CrateLayoutReleaseRowContentProps {
@@ -105,25 +103,3 @@ export const CrateLayoutReleaseRowContent = ({
     </>
   );
 };
-
-export const crateLayoutReleaseRowClassName = ({
-  packedEnabled,
-  packed,
-  isDragging,
-  overlayPreview,
-}: {
-  packedEnabled: boolean;
-  packed: boolean;
-  isDragging?: boolean;
-  overlayPreview?: boolean;
-}) =>
-  classNames(
-    listStyles.row,
-    styles.layoutReleaseRow,
-    styles.releaseRowWithHandle,
-    {
-      [styles.layoutReleaseRowPacked]: packedEnabled && packed,
-      [styles.releaseRowDragging]: isDragging,
-      [styles.releaseRowDragOverlay]: overlayPreview,
-    },
-  );

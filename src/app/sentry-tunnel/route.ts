@@ -36,5 +36,5 @@ export const POST = async (request: Request): Promise<Response> => {
     return new Response("Payload too large", { status: 413 });
   }
 
-  return forwardSentryTunnelPost(request);
+  return await forwardSentryTunnelPost(request);
 };

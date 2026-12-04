@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it } from "@jest/globals";
 import {
   DiscogsExternalLink,
   DiscogsReleaseExternalLink,
-  getDiscogsReleaseUrl,
 } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
 import { DiscogsExternalLinkPageObject } from "src/components/DiscogsExternalLink/DiscogsExternalLink.po";
+import { getDiscogsReleaseUrl } from "src/components/DiscogsExternalLink/getDiscogsReleaseUrl";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { render, screen } from "test-utils";
 

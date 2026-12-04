@@ -149,9 +149,11 @@ export const expectQueueTrackOrder = async (
     .getByRole("listitem");
   await expect(items).toHaveCount(trackTitlesInOrder.length);
 
-  for (const [index, title] of trackTitlesInOrder.entries()) {
-    await expect(items.nth(index)).toContainText(title);
-  }
+  await Promise.all(
+    trackTitlesInOrder.map((title, index) =>
+      expect(items.nth(index)).toContainText(title),
+    ),
+  );
 };
 
 export const e2eQueueTrackTwo = () => e2eTrackTitle(E2E_ALBUM_TWO);

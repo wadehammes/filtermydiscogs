@@ -5,12 +5,6 @@ import type { PointerEvent } from "react";
 import type { VideoPanelResizeCorner } from "src/utils/videoPanelCornerResize";
 import styles from "./ReleasePlaybackVideoPanel.module.css";
 
-export const DESKTOP_VIDEO_RESIZE_CORNERS: VideoPanelResizeCorner[] = [
-  "ne",
-  "sw",
-  "se",
-];
-
 const RESIZE_CORNER_ARIA_LABEL: Record<VideoPanelResizeCorner, string> = {
   nw: "Resize video panel from top-left corner",
   ne: "Resize video panel from top-right corner",

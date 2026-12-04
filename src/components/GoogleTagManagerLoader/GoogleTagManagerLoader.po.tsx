@@ -6,10 +6,8 @@ import {
   type BasePageObjectProps,
 } from "src/tests/BasePageObject.po";
 import { render } from "test-utils";
-import {
-  GoogleTagManagerLoader,
-  GTM_SCRIPT_ID,
-} from "./GoogleTagManagerLoader.component";
+import { GoogleTagManagerLoader } from "./GoogleTagManagerLoader.component";
+import { GTM_SCRIPT_ID } from "./googleTagManagerLoader.constants";
 
 export class GoogleTagManagerLoaderPageObject extends BasePageObject {
   public gtmScriptId = GTM_SCRIPT_ID;

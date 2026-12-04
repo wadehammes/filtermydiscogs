@@ -3,12 +3,10 @@
 import classNames from "classnames";
 import { useMemo, useState } from "react";
 import { IconButton } from "src/components/IconButton/IconButton.component";
-import {
-  SegmentedControl,
-  segmentedStyles,
-} from "src/components/SegmentedControl/SegmentedControl.component";
+import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
 import { TanstackChart } from "src/components/TanstackChart/TanstackChart.component";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
+import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 import type { GrowthDataPoint } from "src/types/dashboard.types";
 import { THEME_PRIMARY_CHART_COLOR } from "src/utils/chartConfig";
 import { analyzeGrowthByYear } from "src/utils/growthTracker";

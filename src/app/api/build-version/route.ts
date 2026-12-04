@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAppBuildVersion } from "src/utils/appBuildVersion";
 
-export async function GET() {
+export function GET() {
   return NextResponse.json(
     { version: getAppBuildVersion() },
     {

@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import type { FieldValues, Path, UseFormRegister } from "react-hook-form";
-import { formDialogStyles } from "src/components/FormDialog/FormDialog.component";
+import formDialogStyles from "src/components/FormDialog/FormDialog.module.css";
 
 export type FormDialogRadioCategoryOption = {
   label: string;

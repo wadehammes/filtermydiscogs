@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
-import { getReleaseNotesTextFieldError } from "src/components/ReleaseNotes/ReleaseNotesFormFields.component";
 import { ReleaseNotesFormFieldsPageObject } from "src/components/ReleaseNotes/ReleaseNotesFormFields.po";
+import { getReleaseNotesTextFieldError } from "src/components/ReleaseNotes/releaseNotesFormFields.utils";
 import { COLLECTION_NOTE_MAX_LENGTH } from "src/constants/collection";
 import { RELEASE_NOTE_TOO_LONG_MESSAGE } from "src/lib/validation/releaseNotes.schemas";
 import { discogsCollectionFieldFactory } from "src/tests/factories/DiscogsCollectionField.factory";

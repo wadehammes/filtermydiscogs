@@ -3,7 +3,7 @@
 import { type ChangeEvent, useCallback, useId } from "react";
 import Button from "src/components/Button/Button.component";
 import shareStyles from "src/components/CrateShareControls/CrateShareControls.module.css";
-import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/PlaylistDrawer.context";
+import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/usePlaylistDrawerContext.hook";
 import { PublicLinkShareControlsView } from "src/components/ShareControls/PublicLinkShareControlsView.component";
 import { useUpdatePlaylistMutation } from "src/hooks/mutations/usePlaylistMutations";
 import { useActivePlaylistDetail } from "src/hooks/useActivePlaylistDetail.hook";

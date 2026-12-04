@@ -3,7 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import { useCallback, useState } from "react";
-import { useCrateDrawerContext } from "src/components/CrateDrawer/CrateDrawer.context";
+import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import { CrateShareControls } from "src/components/CrateShareControls/CrateShareControls.component";
 import { IconButton } from "src/components/IconButton/IconButton.component";
 import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";

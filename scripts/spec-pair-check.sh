@@ -59,8 +59,9 @@ collect_path_diff() {
   printf '%s' "$diff"
 }
 
-production_diff_is_export_shape_only() {
+production_diff_is_style_or_mechanical_only() {
   local prod="$1"
+  local classifier="$2"
   local diff line body bad=0
 
   diff="$(collect_path_diff "$prod")"
@@ -77,7 +78,7 @@ production_diff_is_export_shape_only() {
 
     body="${line:1}"
     body="${body%$'\r'}"
-    if is_export_shape_diff_line "$body"; then
+    if "$classifier" "$body"; then
       continue
     fi
 
@@ -88,6 +89,14 @@ $diff
 EOF
 
   [ "$bad" -eq 0 ]
+}
+
+production_diff_is_export_shape_only() {
+  production_diff_is_style_or_mechanical_only "$1" is_export_shape_diff_line
+}
+
+production_diff_is_mechanical_lint_only() {
+  production_diff_is_style_or_mechanical_only "$1" is_mechanical_lint_diff_line
 }
 
 # Playback-related utils that must gain a colocated spec when touched (even if none exists yet).
@@ -216,6 +225,10 @@ failures=""
 
 for prod in "${production_touched[@]}"; do
   if production_diff_is_export_shape_only "$prod"; then
+    continue
+  fi
+
+  if production_diff_is_mechanical_lint_only "$prod"; then
     continue
   fi
 

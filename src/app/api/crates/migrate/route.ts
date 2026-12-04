@@ -95,7 +95,9 @@ export async function POST(request: NextRequest) {
     }
 
     await prisma.$transaction(async (tx) => {
-      for (const release of releasesToImport) {
+      await releasesToImport.reduce(async (previous, release) => {
+        await previous;
+
         const normalizedRelease = {
           ...release,
           instance_id: release.instance_id,
@@ -115,7 +117,7 @@ export async function POST(request: NextRequest) {
             sort_order: sortOrder,
           },
         });
-      }
+      }, Promise.resolve());
     });
 
     auditDatabaseOperation(

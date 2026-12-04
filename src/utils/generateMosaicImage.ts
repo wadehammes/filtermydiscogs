@@ -253,7 +253,11 @@ export const generateMosaicImage = async (
   const totalBatches = Math.ceil(releases.length / batchSize);
 
   try {
-    for (let batchIndex = 0; batchIndex < totalBatches; batchIndex++) {
+    const processBatch = async (batchIndex: number): Promise<void> => {
+      if (batchIndex >= totalBatches) {
+        return;
+      }
+
       if (signal?.aborted) {
         throw new Error("Generation cancelled");
       }
@@ -279,7 +283,11 @@ export const generateMosaicImage = async (
           setTimeout(resolve, MOSAIC_CONSTANTS.BATCH_DELAY),
         );
       }
-    }
+
+      await processBatch(batchIndex + 1);
+    };
+
+    await processBatch(0);
 
     addWatermarkFooter(ctx, canvasWidth, canvasHeight);
 

@@ -6,7 +6,7 @@ import type { DraggableAttributes } from "@dnd-kit/core";
 import classNames from "classnames";
 import Image from "next/image";
 import type { Ref } from "react";
-import { useCrateDrawerContext } from "src/components/CrateDrawer/CrateDrawer.context";
+import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import { CrateDrawerReleaseActions } from "src/components/CrateDrawerReleaseActions/CrateDrawerReleaseActions.component";
 import styles from "src/components/CrateDrawerReleaseItem/CrateDrawerReleaseItem.module.css";
 import { useReleaseCardOpenHandler } from "src/hooks/useReleaseCardOpenHandler.hook";

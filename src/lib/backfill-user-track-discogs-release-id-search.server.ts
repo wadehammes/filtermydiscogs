@@ -49,7 +49,9 @@ export const backfillDiscogsReleaseIdsFromDiscogsSearch = async ({
 
   const releaseIdByTrackKey = new Map<string, number>();
 
-  for (const query of queries) {
+  await queries.reduce(async (previous, query) => {
+    await previous;
+
     const response = await searchDiscogsDatabase({
       q: query,
       type: "release",
@@ -58,22 +60,22 @@ export const backfillDiscogsReleaseIdsFromDiscogsSearch = async ({
     const releaseId = resolveDiscogsReleaseIdFromSearchResponse(response);
 
     if (releaseId === null) {
-      continue;
+      return;
     }
 
     for (const trackKey of trackKeysByQuery.get(query) ?? []) {
       releaseIdByTrackKey.set(trackKey, releaseId);
     }
-  }
+  }, Promise.resolve());
 
   if (releaseIdByTrackKey.size === 0) {
     return tracks;
   }
 
   const updates = [...releaseIdByTrackKey.entries()].map(
-    ([track_key, discogs_release_id]) => ({
-      track_key,
-      discogs_release_id,
+    ([trackKey, discogsReleaseId]) => ({
+      track_key: trackKey,
+      discogs_release_id: discogsReleaseId,
     }),
   );
 

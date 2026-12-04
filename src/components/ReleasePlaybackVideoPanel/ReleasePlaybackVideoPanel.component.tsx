@@ -2,11 +2,9 @@
 
 import classNames from "classnames";
 import { type ReactNode, useEffect, useRef } from "react";
+import { DESKTOP_VIDEO_RESIZE_CORNERS } from "src/components/ReleasePlaybackVideoPanel/desktopVideoResizeCorners.constants";
 import { ReleasePlaybackVideoPanelChrome } from "src/components/ReleasePlaybackVideoPanel/ReleasePlaybackVideoPanelChrome.component";
-import {
-  DESKTOP_VIDEO_RESIZE_CORNERS,
-  ReleasePlaybackVideoPanelResizeHandle,
-} from "src/components/ReleasePlaybackVideoPanel/ReleasePlaybackVideoPanelResizeHandle.component";
+import { ReleasePlaybackVideoPanelResizeHandle } from "src/components/ReleasePlaybackVideoPanel/ReleasePlaybackVideoPanelResizeHandle.component";
 import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useDraggablePanel } from "src/hooks/useDraggablePanel.hook";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";

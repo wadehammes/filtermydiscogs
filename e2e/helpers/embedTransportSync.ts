@@ -74,7 +74,7 @@ export const simulateE2eYoutubeChromePause = async (page: Page) => {
 
   const maxAttempts = 3;
 
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+  const tryMockPauseUntilHidden = async (attempt: number): Promise<void> => {
     await postE2eYoutubeMockPause(page);
 
     if (attempt < maxAttempts - 1) {
@@ -83,10 +83,12 @@ export const simulateE2eYoutubeChromePause = async (page: Page) => {
         return;
       } catch {
         await page.waitForTimeout(EMBED_TRACK_SWITCH_PAUSE_GRACE_MS + 250);
-        continue;
+        return tryMockPauseUntilHidden(attempt + 1);
       }
     }
 
     await expect(pauseButton).toBeHidden({ timeout: 15_000 });
-  }
+  };
+
+  await tryMockPauseUntilHidden(0);
 };

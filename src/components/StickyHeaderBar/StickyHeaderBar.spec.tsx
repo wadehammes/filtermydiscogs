@@ -123,15 +123,17 @@ describe("StickyHeaderBar", () => {
       ).toBeEnabled();
     });
 
-    for (const name of [
-      "Genre & Style",
-      "Format Type",
-      "Release Year",
-    ] as const) {
-      await openFilterCombobox(name);
+    await (["Genre & Style", "Format Type", "Release Year"] as const).reduce(
+      (chain, name) =>
+        chain.then(async () => {
+          await openFilterCombobox(name);
 
-      expectFilterPopupAbovePlaybackDock(screen.getByRole("dialog", { name }));
-    }
+          expectFilterPopupAbovePlaybackDock(
+            screen.getByRole("dialog", { name }),
+          );
+        }),
+      Promise.resolve(),
+    );
   });
 
   it("portals desktop filter select popups above the playback dock", async () => {
@@ -143,11 +145,17 @@ describe("StickyHeaderBar", () => {
       }),
     });
 
-    for (const name of ["Sort by", "Match"] as const) {
-      await openFilterSelect(name);
+    await (["Sort by", "Match"] as const).reduce(
+      (chain, name) =>
+        chain.then(async () => {
+          await openFilterSelect(name);
 
-      expectFilterPopupAbovePlaybackDock(screen.getByRole("listbox", { name }));
-    }
+          expectFilterPopupAbovePlaybackDock(
+            screen.getByRole("listbox", { name }),
+          );
+        }),
+      Promise.resolve(),
+    );
   });
 
   it("portals the Views menu above the playback dock", async () => {

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { usePlaybackPageScrollToTopRegistration } from "src/components/PlaybackPageShell/PlaybackPageShell.context";
+import { usePlaybackPageScrollToTopRegistration } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
 
 export const useRegisterPlaybackPageNativeScrollToTop = (
   scrollElement: HTMLElement | null,

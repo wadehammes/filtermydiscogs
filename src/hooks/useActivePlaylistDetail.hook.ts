@@ -1,6 +1,6 @@
 "use client";
 
-import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/PlaylistDrawer.context";
+import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/usePlaylistDrawerContext.hook";
 import { useAuth } from "src/context/auth.context";
 import { usePlaylistQuery } from "src/hooks/queries/usePlaylistsQuery";
 

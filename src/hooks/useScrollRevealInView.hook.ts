@@ -1,5 +1,5 @@
 import { useInView } from "react-intersection-observer";
-import { usePlaybackPageScrollElement } from "src/components/PlaybackPageShell/PlaybackPageShell.context";
+import { usePlaybackPageScrollElement } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
 
 export const SCROLL_REVEAL_THRESHOLD = 0.5;
 export const SCROLL_REVEAL_ONCE_THRESHOLD = 0.08;

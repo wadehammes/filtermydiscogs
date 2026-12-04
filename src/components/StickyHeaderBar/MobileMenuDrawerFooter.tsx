@@ -1,11 +1,9 @@
 import classNames from "classnames";
 import { IconButtonLink } from "src/components/IconButton/IconButtonLink.component";
-import {
-  SegmentedControl,
-  segmentedStyles,
-} from "src/components/SegmentedControl/SegmentedControl.component";
+import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
 import { MobileMenuFooterMoreMenu } from "src/components/StickyHeaderBar/MobileMenuFooterMoreMenu.component";
 import GearIcon from "src/styles/icons/gear-thin.svg";
+import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 import menuStyles from "./MobileMenu.module.css";
 import styles from "./MobileMenuDrawerFooter.module.css";
 

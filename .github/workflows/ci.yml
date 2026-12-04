@@ -46,12 +46,20 @@ jobs:
         run: pnpm lint:ci
       - name: Run Stylelint
         run: pnpm lint:css
-      - name: Fetch staging for handbook sync
-        run: git fetch origin staging:refs/remotes/origin/staging
+      - name: Fetch staging and PR base for handbook/spec pair
+        run: |
+          git fetch origin staging:refs/remotes/origin/staging
+          PR_BASE="${{ github.event.pull_request.base.ref }}"
+          if [ -n "$PR_BASE" ] && [ "$PR_BASE" != "staging" ]; then
+            git fetch origin "${PR_BASE}:refs/remotes/origin/${PR_BASE}"
+          fi
       - name: Handbook sync vs staging
         run: bash scripts/handbook-sync-check.sh origin/staging
-      - name: Spec pair vs staging
-        run: bash scripts/spec-pair-check.sh origin/staging
+      - name: Spec pair vs PR base
+        run: |
+          PR_BASE="${{ github.event.pull_request.base.ref }}"
+          SPEC_BASE="${PR_BASE:-staging}"
+          bash scripts/spec-pair-check.sh "origin/${SPEC_BASE}"
       - name: Run Jest
         run: pnpm test:ci
       - name: Run Knip

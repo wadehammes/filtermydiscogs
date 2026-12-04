@@ -7,7 +7,8 @@ import Button from "src/components/Button/Button.component";
 import {
   useOverlayStackPositionerStyle,
   usePortaledOverlayContainer,
-} from "src/components/OverlayStack/OverlayStack.component";
+} from "src/components/OverlayStack/useOverlayStack.hook";
+import { formatSelectStoredCharCount } from "src/components/Select/formatSelectStoredCharCount";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import { ExpandChevronThinIcon } from "src/styles/icons/ExpandChevronThinIcon.component";
 import { definedProps } from "src/utils/definedProps";
@@ -16,10 +17,6 @@ import {
   getFilterControlledValue,
 } from "src/utils/filterControlValue";
 import styles from "./Select.module.css";
-
-export const formatSelectStoredCharCount = (count: number): string => {
-  return `(${count} ${count === 1 ? "char" : "chars"})`;
-};
 
 const hasStoredCharCount = (count: number | undefined): count is number =>
   count !== undefined && count > 0;

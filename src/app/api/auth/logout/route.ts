@@ -9,7 +9,7 @@ import { enforceAuthRouteIpRateLimit } from "src/lib/auth-route-guards";
 import { privateRouteJson } from "src/lib/private-route-response";
 import { clearCachedUserAvatarUrl } from "src/lib/user-profile-cache";
 
-export async function POST(request: NextRequest) {
+export function POST(request: NextRequest) {
   const rateLimitResponse = enforceAuthRouteIpRateLimit(request);
   if (rateLimitResponse) {
     return rateLimitResponse;

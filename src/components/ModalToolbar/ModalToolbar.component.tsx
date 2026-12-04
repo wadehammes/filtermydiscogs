@@ -1,8 +1,8 @@
 import classNames from "classnames";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
-import type { IconButtonVariant } from "src/components/IconButton/IconButton.component";
 import { IconButton } from "src/components/IconButton/IconButton.component";
 import { IconButtonLink } from "src/components/IconButton/IconButtonLink.component";
+import type { IconButtonVariant } from "src/components/IconButton/iconButtonClasses";
 import XIcon from "src/styles/icons/x-thin.svg";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ModalToolbar.module.css";

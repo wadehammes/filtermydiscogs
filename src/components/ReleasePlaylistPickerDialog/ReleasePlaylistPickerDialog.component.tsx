@@ -2,6 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
+import type { ReactNode } from "react";
 import {
   InlinePopoverMenu,
   inlinePopoverMenuStyles,
@@ -35,7 +36,7 @@ export const ReleasePlaylistPickerSubmenuPanel = ({
   onPickPlaylist,
   onOpenCreateDialog,
 }: ReleasePlaylistPickerSubmenuPanelProps) => {
-  let playlistListContent = null;
+  let playlistListContent: ReactNode = null;
 
   if (isLoading) {
     playlistListContent = (

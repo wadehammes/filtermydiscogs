@@ -26,7 +26,7 @@ import { toast } from "src/utils/toast";
 import type { RenderResult } from "test-utils";
 import { render } from "test-utils";
 
-export { COLLECTION_LOADING_TOAST_ID } from "src/components/CollectionLoadingToast/collectionLoadingToast";
+export { COLLECTION_LOADING_TOAST_ID } from "src/components/CollectionLoadingToast/collectionLoadingToast.helpers";
 
 jest.mock("src/components/Dashboard/ArtistLabelCharts.component", () => ({
   ArtistLabelCharts: () => <div data-testid="fmdChartStub" />,

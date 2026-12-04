@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity } from "react";
+import { Activity, type ReactNode } from "react";
 import { CrateDrawer } from "src/components/CrateDrawer/CrateDrawer.component";
 import { PlaylistDrawer } from "src/components/PlaylistDrawer/PlaylistDrawer.component";
 import { CollectionSidePanelPlaceholder } from "src/components/ReleasesClient/CollectionSidePanelPlaceholder.component";
@@ -18,12 +18,6 @@ interface ReleasesCollectionSidePanelProps {
   lastPlayedPlaylistId: string | null;
   onAfterPlaylistCreate: (playlistId: string) => void;
 }
-
-export const showCollectionSideColumn = ({
-  isDrawerOpen,
-  isClient,
-}: Pick<ReleasesCollectionSidePanelProps, "isDrawerOpen" | "isClient">) =>
-  isDrawerOpen && isClient;
 
 export const ReleasesCollectionSidePanel = ({
   isClient,
@@ -49,7 +43,7 @@ export const ReleasesCollectionSidePanel = ({
     );
   }
 
-  let drawer = null;
+  let drawer: ReactNode = null;
 
   if (sidePanel === "crates") {
     drawer = (

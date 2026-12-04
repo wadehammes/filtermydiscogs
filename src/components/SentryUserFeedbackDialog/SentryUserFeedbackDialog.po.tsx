@@ -1,10 +1,8 @@
 import type { Attachment } from "@sentry/core";
 import type { RenderResult } from "@testing-library/react";
 import { useLayoutEffect, useRef } from "react";
-import {
-  PlaybackPageShellProvider,
-  usePlaybackPageShellMountSetters,
-} from "src/components/PlaybackPageShell/PlaybackPageShell.context";
+import { PlaybackPageShellProvider } from "src/components/PlaybackPageShell/PlaybackPageShell.context";
+import { usePlaybackPageShellMountSetters } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
 import type { SentryUserFeedbackFormValues } from "src/lib/validation/sentryUserFeedback.schemas";
 import {
   BasePageObject,

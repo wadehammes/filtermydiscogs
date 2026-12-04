@@ -125,22 +125,23 @@ const fetchReleaseBatchChunkUntilCached = async (
   queryClient: QueryClient,
   chunk: string[],
 ): Promise<void> => {
-  let remaining = chunk;
+  const retryFetch = async (
+    pass: number,
+    remaining: string[],
+  ): Promise<void> => {
+    if (pass >= DISCOGS_TRANSIENT_PROXY_MAX_RETRIES || remaining.length === 0) {
+      return;
+    }
 
-  for (
-    let pass = 0;
-    pass < DISCOGS_TRANSIENT_PROXY_MAX_RETRIES && remaining.length > 0;
-    pass++
-  ) {
     const uncachedBefore = remaining.length;
 
     const batchReleases = await api.discogsReleaseBatch(remaining);
     seedDiscogsReleaseDetailCache(queryClient, batchReleases ?? {});
 
-    remaining = getUncachedDiscogsReleaseIds(queryClient, remaining);
+    const nextRemaining = getUncachedDiscogsReleaseIds(queryClient, remaining);
 
-    if (remaining.length === 0 || remaining.length >= uncachedBefore) {
-      break;
+    if (nextRemaining.length === 0 || nextRemaining.length >= uncachedBefore) {
+      return;
     }
 
     if (pass < DISCOGS_TRANSIENT_PROXY_MAX_RETRIES - 1) {
@@ -151,7 +152,11 @@ const fetchReleaseBatchChunkUntilCached = async (
         );
       });
     }
-  }
+
+    await retryFetch(pass + 1, nextRemaining);
+  };
+
+  await retryFetch(0, chunk);
 };
 
 export const fetchDiscogsReleaseDetailsIntoCache = async (
@@ -165,7 +170,11 @@ export const fetchDiscogsReleaseDetailsIntoCache = async (
     return;
   }
 
-  for (const chunk of chunkDiscogsReleaseIds(idsToFetch)) {
-    await fetchReleaseBatchChunkUntilCached(queryClient, chunk);
-  }
+  await chunkDiscogsReleaseIds(idsToFetch).reduce(
+    (previous, chunk) =>
+      previous.then(() =>
+        fetchReleaseBatchChunkUntilCached(queryClient, chunk),
+      ),
+    Promise.resolve(),
+  );
 };

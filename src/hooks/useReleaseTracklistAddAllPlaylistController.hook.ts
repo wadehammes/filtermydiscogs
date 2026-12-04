@@ -49,9 +49,13 @@ export const useReleaseTracklistAddAllPlaylistController = ({
         return;
       }
 
-      for (const metadata of trackMetadataList) {
-        await addTrackMutation.mutateAsync({ playlistId, metadata });
-      }
+      await trackMetadataList.reduce<Promise<void>>(
+        (previous, metadata) =>
+          previous.then(async () => {
+            await addTrackMutation.mutateAsync({ playlistId, metadata });
+          }),
+        Promise.resolve(),
+      );
 
       showPlaylistTracksAddedToast(trackMetadataList.length, playlistName);
     },

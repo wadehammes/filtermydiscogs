@@ -72,7 +72,7 @@
     "rules": {
       "preset": "recommended",
       "a11y": {
-        "noNoninteractiveElementInteractions": "warn",
+        "noNoninteractiveElementInteractions": "error",
         "noSvgWithoutTitle": "off",
         "noStaticElementInteractions": "error",
         "useSemanticElements": "error",
@@ -108,7 +108,7 @@
         "useSimplifiedLogicExpression": "error"
       },
       "correctness": {
-        "noGlobalDirnameFilename": "warn",
+        "noGlobalDirnameFilename": "error",
         "noNestedComponentDefinitions": "error",
         "noReactPropAssignments": "error",
         "noRenderReturnValue": "error",
@@ -136,7 +136,7 @@
         "noTanstackQueryVoidQueryFn": "error"
       },
       "performance": {
-        "noAwaitInLoops": "warn",
+        "noAwaitInLoops": "error",
         "noBarrelFile": "error",
         "noDelete": "error",
         "noImgElement": "error",
@@ -190,10 +190,10 @@
             }
           }
         },
-        "useComponentExportOnlyModules": "warn",
+        "useComponentExportOnlyModules": "error",
         "useConst": "error",
         "useDefaultParameterLast": "error",
-        "useDefaultSwitchClause": "warn",
+        "useDefaultSwitchClause": "error",
         "useExplicitLengthCheck": "error",
         "useExportType": "error",
         "useImportType": "error",
@@ -225,7 +225,7 @@
         "noConstEnum": "error",
         "noDocumentCookie": "error",
         "noDuplicateTestHooks": "error",
-        "noEvolvingTypes": "warn",
+        "noEvolvingTypes": "error",
         "noExplicitAny": "error",
         "noExportsInTest": "error",
         "noExtraNonNullAssertion": "error",
@@ -242,7 +242,7 @@
         "noUnknownAtRules": "warn",
         "noUnnecessaryConditions": "off",
         "noVar": "error",
-        "useAwait": "warn",
+        "useAwait": "error",
         "useDefaultSwitchClauseLast": "error",
         "useErrorMessage": "error",
         "useExpect": "off",
@@ -330,6 +330,9 @@
       "includes": ["**/*.spec.ts", "**/*.spec.tsx", "**/*.po.tsx"],
       "linter": {
         "rules": {
+          "performance": {
+            "noAwaitInLoops": "off"
+          },
           "correctness": {
             "noGlobalDirnameFilename": "off",
             "useJsxKeyInIterable": "off",

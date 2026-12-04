@@ -1,13 +1,13 @@
 "use client";
 
 import classNames from "classnames";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { BottomDrawerCloseButton } from "src/components/BottomDrawer/BottomDrawerCloseButton.component";
 import { BottomDrawerOverlay } from "src/components/BottomDrawer/BottomDrawerOverlay.component";
 import { BottomDrawerPanel } from "src/components/BottomDrawer/BottomDrawerPanel.component";
 import { BrowserOnly } from "src/components/BrowserOnly/BrowserOnly.component";
-import { usePlaybackPageScrollLock } from "src/components/PlaybackPageShell/PlaybackPageShell.context";
+import { usePlaybackPageScrollLock } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
 import { ViewTransitionShell } from "src/components/ViewTransitionShell/ViewTransitionShell.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./BottomDrawer.module.css";
@@ -63,6 +63,26 @@ export const BottomDrawer = ({
   inlineAlignEnd = false,
 }: BottomDrawerProps) => {
   usePlaybackPageScrollLock(isOpen && !hideOverlay && !inline);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen, onClose]);
+
   const resolvedClosePlacement =
     closeButtonPlacement ?? (chrome ? "header" : "floating");
   const hasHeader = Boolean(title || headerContent);
@@ -103,15 +123,6 @@ export const BottomDrawer = ({
         {...((hideOverlay || inline) && dataAttribute
           ? { [dataAttribute]: "true" }
           : {})}
-        onClick={(e) => {
-          e.stopPropagation();
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            e.preventDefault();
-            onClose();
-          }
-        }}
         role="dialog"
         aria-modal={hideOverlay || inline ? "false" : "true"}
         tabIndex={-1}

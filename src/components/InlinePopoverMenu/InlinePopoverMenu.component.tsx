@@ -11,7 +11,7 @@ import type {
 import {
   useOverlayStackPositionerStyle,
   usePortaledOverlayContainer,
-} from "src/components/OverlayStack/OverlayStack.component";
+} from "src/components/OverlayStack/useOverlayStack.hook";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./InlinePopoverMenu.module.css";
 

@@ -2,6 +2,7 @@
 
 import classNames from "classnames";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PERSISTENT_YOUTUBE_IFRAME_ID } from "src/components/PersistentYoutubeIframe/persistentYoutubeIframe.constants";
 import { imperativelySyncPersistentYoutubeIframeToVideoId } from "src/components/PersistentYoutubeIframe/persistentYoutubeIframeVideoSwitch";
 import { GTM_YOUTUBE_IFRAME_INSPECTED_ATTR } from "src/constants/analytics";
 import { useReleasePlaybackIframeActions } from "src/context/releasePlayback.context";
@@ -21,8 +22,6 @@ interface PersistentYoutubeIframeProps {
   isPlaybackVideoLoading?: boolean;
   variant?: "hidden" | "visible";
 }
-
-export const PERSISTENT_YOUTUBE_IFRAME_ID = "fmdPersistentYoutubeEmbed";
 
 export const PersistentYoutubeIframe = ({
   videoId,
@@ -99,6 +98,20 @@ export const PersistentYoutubeIframe = ({
   }, [deferVideoLoad, syncIframeToVideoId, videoId]);
 
   useEffect(() => {
+    const iframe = iframeRef.current;
+
+    if (!iframe) {
+      return undefined;
+    }
+
+    iframe.addEventListener("load", handleIframeLoad);
+
+    return () => {
+      iframe.removeEventListener("load", handleIframeLoad);
+    };
+  }, [handleIframeLoad]);
+
+  useEffect(() => {
     if (variant !== "visible") {
       return;
     }
@@ -141,7 +154,6 @@ export const PersistentYoutubeIframe = ({
     <iframe
       ref={setIframeRef}
       id={PERSISTENT_YOUTUBE_IFRAME_ID}
-      onLoad={handleIframeLoad}
       src={embedUrl}
       title={videoTitle}
       {...{ [GTM_YOUTUBE_IFRAME_INSPECTED_ATTR]: "true" }}

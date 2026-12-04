@@ -97,7 +97,8 @@ const loadImageWithRetry = async (
   retryDelay: number = 1000,
 ): Promise<ImageLoadResult> => {
   let lastError: string = "";
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+
+  const loadWithAttempt = async (attempt: number): Promise<ImageLoadResult> => {
     try {
       const result = await loadSingleImage(
         url,
@@ -114,26 +115,25 @@ const loadImageWithRetry = async (
         };
       }
       lastError = result.error || "Unknown error";
-
-      // Don't retry on the last attempt
-      if (attempt < maxRetries) {
-        const delay = retryDelay * 2 ** attempt; // Exponential backoff
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Unknown error";
-      if (attempt < maxRetries) {
-        const delay = retryDelay * 2 ** attempt;
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
     }
-  }
-  recordFailure();
-  return {
-    success: false,
-    error: `Failed after ${maxRetries + 1} attempts: ${lastError}`,
-    retryCount: maxRetries,
+
+    if (attempt < maxRetries) {
+      const delay = retryDelay * 2 ** attempt;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      return loadWithAttempt(attempt + 1);
+    }
+
+    recordFailure();
+    return {
+      success: false,
+      error: `Failed after ${maxRetries + 1} attempts: ${lastError}`,
+      retryCount: maxRetries,
+    };
   };
+
+  return loadWithAttempt(0);
 }; // Single image load function
 const loadSingleImage = (
   url: string,

@@ -4,8 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import Button from "src/components/Button/Button.component";
-import { FormDialog } from "src/components/FormDialog/FormDialog.component";
 import { FormDialogRadioCategoryFieldset } from "src/components/FormDialog/FormDialogRadioCategoryFieldset.component";
+import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import {
   PLAYBACK_SKIP_USER_REPORT_NOTE_MAX_LENGTH,
   type PlaybackSkipUserReportFormInput,

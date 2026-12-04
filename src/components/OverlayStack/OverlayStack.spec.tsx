@@ -1,9 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { render, screen } from "test-utils";
-import {
-  OverlayStack,
-  usePortaledOverlayContainer,
-} from "./OverlayStack.component";
+import { OverlayStack } from "./OverlayStack.component";
+import { usePortaledOverlayContainer } from "./useOverlayStack.hook";
 
 const PortalConsumer = () => {
   const container = usePortaledOverlayContainer();

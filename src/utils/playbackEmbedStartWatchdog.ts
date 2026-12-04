@@ -105,6 +105,10 @@ export const resolvePlaybackEmbedUnavailableWatchdogMsForQuality = (
       return isCoarsePointer
         ? PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_SLOW_MS
         : PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS;
+    default: {
+      const exhaustiveQuality: never = quality;
+      return exhaustiveQuality;
+    }
   }
 };
 

@@ -65,12 +65,3 @@ export const UserEmailVerificationEmailTemplate = ({
     </EmailLayout>
   );
 };
-
-UserEmailVerificationEmailTemplate.PreviewProps = {
-  baseUrl: "https://www.filtermydisco.gs",
-  confirmUrl:
-    "https://www.filtermydisco.gs/api/user/email-verification/confirm?token=preview",
-  contactEmail: "noise@filtermydiscogs",
-};
-
-export default UserEmailVerificationEmailTemplate;

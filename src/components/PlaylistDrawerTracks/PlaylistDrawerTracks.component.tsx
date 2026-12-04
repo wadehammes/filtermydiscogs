@@ -27,7 +27,7 @@ import {
 import { flushSync } from "react-dom";
 import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { PageLoader } from "src/components/PageLoader/PageLoader.component";
-import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/PlaylistDrawer.context";
+import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/usePlaylistDrawerContext.hook";
 import { PlaylistDrawerSortableTrackRow } from "src/components/PlaylistDrawerTracks/PlaylistDrawerSortableTrackRow.component";
 import { useAuth } from "src/context/auth.context";
 import {

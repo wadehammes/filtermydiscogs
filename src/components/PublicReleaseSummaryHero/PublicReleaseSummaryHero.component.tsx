@@ -3,10 +3,8 @@
 import classNames from "classnames";
 import Image from "next/image";
 import { useMemo } from "react";
-import {
-  DiscogsReleaseExternalLink,
-  getDiscogsReleaseUrl,
-} from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
+import { DiscogsReleaseExternalLink } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
+import { getDiscogsReleaseUrl } from "src/components/DiscogsExternalLink/getDiscogsReleaseUrl";
 import { HorizontalScrollRow } from "src/components/HorizontalScrollRow/HorizontalScrollRow.component";
 import { ModalToolbar } from "src/components/ModalToolbar/ModalToolbar.component";
 import { ReleaseCardMeta } from "src/components/ReleaseCard/ReleaseCardMeta.component";

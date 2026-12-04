@@ -2,10 +2,8 @@ import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import {
-  PERSISTENT_YOUTUBE_IFRAME_ID,
-  PersistentYoutubeIframe,
-} from "src/components/PersistentYoutubeIframe/PersistentYoutubeIframe.component";
+import { PersistentYoutubeIframe } from "src/components/PersistentYoutubeIframe/PersistentYoutubeIframe.component";
+import { PERSISTENT_YOUTUBE_IFRAME_ID } from "src/components/PersistentYoutubeIframe/persistentYoutubeIframe.constants";
 import { GTM_YOUTUBE_IFRAME_INSPECTED_ATTR } from "src/constants/analytics";
 import { ReleasePlaybackProvider } from "src/context/releasePlayback.context";
 import { getMockedExport } from "src/tests/mocks/getMockedExport";

@@ -41,14 +41,21 @@ export const fetchDiscogsReleaseRecordsSequential = async ({
   let incomplete = false;
   let retryAfterSeconds: number | undefined;
 
-  for (const releaseId of uniqueIds) {
-    if (Date.now() >= deadlineAt) {
-      incomplete = true;
-      break;
+  const fetchAtIndex = async (index: number): Promise<void> => {
+    if (index >= uniqueIds.length) {
+      return;
     }
 
-    if (!isValidDiscogsReleaseIdParam(releaseId)) {
-      continue;
+    if (Date.now() >= deadlineAt) {
+      incomplete = true;
+      return;
+    }
+
+    const releaseId = uniqueIds[index];
+
+    if (!(releaseId && isValidDiscogsReleaseIdParam(releaseId))) {
+      await fetchAtIndex(index + 1);
+      return;
     }
 
     const releaseUrl = `https://api.discogs.com/releases/${releaseId}`;
@@ -65,7 +72,7 @@ export const fetchDiscogsReleaseRecordsSequential = async ({
       if (isDiscogsThrottleQueueError(error)) {
         incomplete = true;
         retryAfterSeconds = error.retryAfterSeconds;
-        break;
+        return;
       }
 
       if (getDiscogsApiErrorStatus(error) === 429) {
@@ -73,7 +80,11 @@ export const fetchDiscogsReleaseRecordsSequential = async ({
         retryAfterSeconds = DISCOGS_THROTTLE_QUEUE_RETRY_AFTER_SECONDS;
       }
     }
-  }
+
+    await fetchAtIndex(index + 1);
+  };
+
+  await fetchAtIndex(0);
 
   return definedProps({
     releases,
