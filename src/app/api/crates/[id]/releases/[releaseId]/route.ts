@@ -4,7 +4,7 @@ import {
   createErrorResponse,
   getVerifiedUserFromRequestWithRateLimit,
 } from "src/lib/api-helpers";
-import { orm } from "src/lib/db";
+import { orm, ormTimestamp } from "src/lib/db";
 import { privateRouteJson } from "src/lib/private-route-response";
 import { revalidatePublicCrateShareWhenPublic } from "src/lib/public-share-cache.server";
 
@@ -58,13 +58,13 @@ export async function PATCH(
       return privateRouteJson({ error: "Crate not found" }, { status: 404 });
     }
 
-    const foundAt = found ? new Date() : null;
+    const foundAt = found ? ormTimestamp(new Date()) : null;
 
     const updated = await orm.CrateReleases.where({
       userId: userIdNum,
       crateId: id,
       instanceId: releaseId,
-    }).update({ foundAt: foundAt as never });
+    }).update({ foundAt });
 
     if (!updated) {
       return privateRouteJson(
@@ -80,9 +80,7 @@ export async function PATCH(
 
     return privateRouteJson({
       success: true,
-      found_at: updated.foundAt
-        ? new Date(updated.foundAt as unknown as string).toISOString()
-        : null,
+      found_at: updated.foundAt ?? null,
     });
   } catch (error) {
     console.error("Error updating crate release found status:", error);

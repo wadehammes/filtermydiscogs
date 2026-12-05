@@ -51,8 +51,8 @@ See [`prisma-next.md`](../../prisma-next.md) for more examples.
 | `preferences` | JSON blob for account settings (see below) |
 | `login_count` | Completed OAuth logins (incremented in [`recordDiscogsLogin`](../../src/lib/user.server.ts)) |
 | `support_toast_dismissed` | When `true`, the support-project action toast is never shown again |
-| `support_toast_pending` | One-shot flag set on login when `login_count` reaches the threshold and the toast was not dismissed; consumed by **`GET /api/auth/check`** |
-| `last_seen_at` | Last authenticated activity timestamp; set on every login and throttled updates from **`GET /api/auth/check`** ([`touchUserLastSeen`](../../src/lib/user.server.ts), 15-minute interval) |
+| `support_toast_pending` | One-shot flag set on login when `login_count` reaches the threshold and the toast was not dismissed; eligibility read on **`GET /api/auth/check`** via [`readSupportProjectToastEligibleBestEffort`](../../src/lib/user.server.ts) (DB failures log and return `false`; auth check still succeeds) |
+| `last_seen_at` | Last authenticated activity timestamp; set on every login and throttled updates from **`GET /api/auth/check`** via [`touchUserLastSeenBestEffort`](../../src/lib/user.server.ts) (wraps [`touchUserLastSeen`](../../src/lib/user.server.ts), 15-minute interval; fire-and-forget, failures logged only) |
 | `created_at` / `updated_at` | Row timestamps |
 
 One row per Discogs account. **`Crate.user_id`** references **`User.discogs_user_id`** with **`ON DELETE CASCADE`**. Rows are created/updated on OAuth login via [`recordDiscogsLogin`](../../src/lib/user.server.ts) in the auth callback and token-reuse paths.
