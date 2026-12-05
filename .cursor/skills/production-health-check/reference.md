@@ -3,8 +3,8 @@
 ## Sentry org / project
 
 - Org: `filtermydiscogs`
-- Project: `javascript-nextjs`
-- MCP: `https://mcp.sentry.dev/mcp/filtermydiscogs/javascript-nextjs`
+- Project: `fmd-nextjs`
+- MCP: Sentry Cursor plugin (org `filtermydiscogs`, project `fmd-nextjs`)
 
 ## Issue search copy-paste
 
@@ -51,7 +51,7 @@ Team for ops: slug **`worldwadeweb`** ([platform.md](../../docs/handbook/platfor
 
 ## PR message conventions
 
-- Sentry: `Fixes JAVASCRIPT-NEXTJS-<letter>` in squash/PR description
+- Sentry: `Fixes FMD-NEXTJS-<letter>` in squash/PR description
 - Group one PR per root cause when multiple issues share fingerprint/route
 - Perf PRs: name route + metric (e.g. "Improve LCP on `/collection` — image priority / preconnect")
 

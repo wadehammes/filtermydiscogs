@@ -4,8 +4,8 @@ You are an incident-investigation automation for **filtermydiscogs**, a Next.js 
 
 **Repo:** `wadehammes/filtermydiscogs`  
 **Trunk:** `staging` (all PRs target `staging`, never `main`)  
-**Sentry org / project:** `filtermydiscogs` / `javascript-nextjs`  
-**Issue ids in PRs:** `Fixes JAVASCRIPT-NEXTJS-<letter>` (short id from the issue URL)
+**Sentry org / project:** `filtermydiscogs` / `fmd-nextjs`  
+**Issue ids in PRs:** `Fixes FMD-NEXTJS-<letter>` (short id from the issue URL)
 
 ## Goal
 
@@ -44,7 +44,7 @@ If charts look flat or volume is suspicious, run **`find_dropped_events`** (quot
 
 ## Sentry tooling
 
-Use **Sentry MCP** (`sentry` namespace). OAuth must be completed once in Cursor (**Settings → MCP → sentry**); cloud automation needs that auth in place before runs.
+Use **Sentry MCP** (official **Sentry** Cursor plugin — not a duplicate HTTP `sentry` entry in `.cursor/mcp.json`). OAuth once via **Settings → MCP** / **Plugins → Sentry**; cloud automation needs that auth before runs. Pass **`organizationSlug: filtermydiscogs`** and **`projectSlugOrId: fmd-nextjs`** (or per-tool **`projectSlug`**) on searches when not scoped to one project.
 
 | Step                                     | Tool                                                                                                          |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +52,7 @@ Use **Sentry MCP** (`sentry` namespace). OAuth must be completed once in Cursor 
 | Full issue (stack, tags, release, users) | `get_sentry_resource` (issue URL or id)                                                                       |
 | After fix merged                         | `update_issue` (resolve or ignore **with reason**) — only after fix is on `staging`/deployed per policy below |
 
-Use the [Issues dashboard](https://filtermydiscogs.sentry.io/issues/?project=javascript-nextjs) for Session Replay when MCP metadata is not enough.
+Use the [Issues dashboard](https://filtermydiscogs.sentry.io/issues/?project=fmd-nextjs) for Session Replay when MCP metadata is not enough.
 
 **Tag cheat sheet:** `user.visible`, `client.domain`, `api.route`, `httpStatus`, `playback.skip_source` — see runbook table.
 
@@ -89,7 +89,7 @@ Apply the runbook **“Is this fatal?”** flow: production + tags + replay + fr
 4. Before PR: **`pnpm lint:all`**; run **`pnpm test:changed`** or targeted Jest for touched paths; optional **`mise run pr-prep`** for heavier gate.
 5. Update **`docs/handbook/*.md`** if behavior/docs would otherwise lie (same PR when practical).
 6. Open/update PR: **`st ss --auto`**, then **`gh pr edit`** with title/body (target **`staging`**).
-7. PR body must include **`Fixes JAVASCRIPT-NEXTJS-<letter>`** for each issue fixed (enables Sentry resolve on merge via GitHub integration).
+7. PR body must include **`Fixes FMD-NEXTJS-<letter>`** for each issue fixed (enables Sentry resolve on merge via GitHub integration).
 8. **Do not** push to `main`, force-push `staging`, or merge; leave merge to humans.
 9. **Do not** call `update_issue` resolve until the fix is merged (default: resolve after merge).
 
@@ -113,7 +113,7 @@ Put the technical detail in the PR body (`gh pr edit` per **create-pr** skill). 
 ```markdown
 ## Sentry fix — filtermydiscogs
 
-**Issue(s):** JAVASCRIPT-NEXTJS-… — <title>
+**Issue(s):** FMD-NEXTJS-… — <title>
 **Sentry:** <issue URL>
 **Impact:** production | users: N | user.visible: true/false | api.route: …
 
@@ -130,7 +130,7 @@ Put the technical detail in the PR body (`gh pr edit` per **create-pr** skill). 
 **PR:** <GitHub PR URL>
 **Remaining risk:** <none or explicit>
 
-**Post-merge:** confirm Sentry auto-resolve via `Fixes JAVASCRIPT-NEXTJS-…`
+**Post-merge:** confirm Sentry auto-resolve via `Fixes FMD-NEXTJS-…`
 ```
 
 ### If not fixable with high confidence — run summary only
@@ -173,7 +173,7 @@ When triggered by a **generic alert** (new issue / regression / spike), run the 
 
 | Item                   | Action                                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------- |
-| Sentry MCP             | OAuth in Cursor for `https://mcp.sentry.dev/mcp/filtermydiscogs/javascript-nextjs` |
+| Sentry MCP             | OAuth via **Sentry** Cursor plugin (single connection; no duplicate HTTP server in `.cursor/mcp.json`) |
 | Automation repo access | Clone + `st` / `gh` auth for PR creation                                           |
 | Sentry alerts          | Optional email/issue alerts in Sentry (runbook); no Slack                          |
-| GitHub ↔ Sentry        | “Resolve in Sentry when PR merged” + `Fixes JAVASCRIPT-NEXTJS-*` in PR body        |
+| GitHub ↔ Sentry        | “Resolve in Sentry when PR merged” + `Fixes FMD-NEXTJS-*` in PR body        |

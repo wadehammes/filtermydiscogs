@@ -20,7 +20,7 @@ Operational **product** health — errors, latency, traffic, and Core Web Vitals
 
 | Integration      | Setup                                                                                                                                                                                                                                                                                                                                                                                           |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sentry MCP**   | OAuth: Cursor **Settings → MCP → sentry**. Endpoint: [`.cursor/mcp.json`](../../.cursor/mcp.json) → `filtermydiscogs` / `javascript-nextjs`.                                                                                                                                                                                                                                                    |
+| **Sentry MCP**   | OAuth: **Sentry** plugin in Cursor **Settings → MCP** (not a duplicate HTTP `sentry` in [`.cursor/mcp.json`](../../.cursor/mcp.json)). Org **`filtermydiscogs`**, project **`fmd-nextjs`**.                                                                                                                                                                                            |
 | **Vercel MCP**   | Repo [`.cursor/mcp.json`](../../.cursor/mcp.json) → **`vercel`** (`https://mcp.vercel.com`). CLI/agent: **`agent mcp login vercel`**. IDE: **Settings → MCP → vercel** (or Vercel plugin). If **403** on team scope, call **`authorize_team_access`** for **`worldwadeweb`** and retry; set Vercel **default team** to **worldwadeweb** for **`get_observability_schema`** (no `teamId` param). |
 | **Vercel scope** | Team **`worldwadeweb`** (release gate in [platform.md](../../docs/handbook/platform.md)); project **`filtermydiscogs`** unless `.vercel/project.json` says otherwise. Discover ids: **`list_projects`** (filter by name), or read **`.vercel/project.json`** (`projectId`, `orgId`).                                                                                                            |
 
@@ -111,7 +111,7 @@ PR candidate: CWV **poor** on high-traffic routes ([analytics top routes](#5--ve
 
 | Tier   | Label         | Criteria                                                               | Typical action                            |
 | ------ | ------------- | ---------------------------------------------------------------------- | ----------------------------------------- |
-| **P0** | `fix-now`     | Prod + `user.visible:true` or error_boundary + multiple users / rising | Stack layer + `Fixes JAVASCRIPT-NEXTJS-*` |
+| **P0** | `fix-now`     | Prod + `user.visible:true` or error_boundary + multiple users / rising | Stack layer + `Fixes FMD-NEXTJS-*` |
 | **P1** | `fix-soon`    | API **5xx**, runtime error cluster, slow owned span p95                | Targeted handler/SSR perf PR              |
 | **P2** | `perf`        | CWV poor on top routes; throttle misconfig per runbook                 | Perf PR (measure before/after)            |
 | **P3** | `investigate` | Feedback, single-user, ambiguous upstream                              | Monitor or product triage                 |
@@ -134,9 +134,9 @@ Before suggesting implementation: **`grep`** / [handbook-routing](../handbook-ro
 
 | Issue               | Users / events | Verdict                    | Proposed PR |
 | ------------------- | -------------- | -------------------------- | ----------- |
-| JAVASCRIPT-NEXTJS-* | …              | fix-now / ignore / monitor | <one line>  |
+| FMD-NEXTJS-* | …              | fix-now / ignore / monitor | <one line>  |
 
-Dashboard: https://filtermydiscogs.sentry.io/issues/?project=javascript-nextjs&query=is%3Aunresolved+environment%3Aproduction
+Dashboard: https://filtermydiscogs.sentry.io/issues/?project=fmd-nextjs&query=is%3Aunresolved+environment%3Aproduction
 
 ### Sentry — slow traces (7d)
 
@@ -159,7 +159,7 @@ Dashboard: https://filtermydiscogs.sentry.io/issues/?project=javascript-nextjs&q
 
 ### Recommended PRs (stack on `staging`)
 
-1. **<title>** — Fixes JAVASCRIPT-NEXTJS-* — <scope / files hint>
+1. **<title>** — Fixes FMD-NEXTJS-* — <scope / files hint>
 2. …
 
 ### Not for code (document only)

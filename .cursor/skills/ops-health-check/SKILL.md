@@ -14,11 +14,11 @@ Combines **automated snapshots** (shell) with **agent triage** (Sentry MCP) and 
 ## Quick start (user says “run ops health”)
 
 1. **Snapshot** (required): `mise run ops-health` or `bash scripts/ops-health-check.sh`
-2. **Sentry** (required when MCP authenticated): load [sentry/SKILL.md](../sentry/SKILL.md), then `search_issues` with  
+2. **Sentry** (required when MCP authenticated via **Sentry plugin**): load [sentry/SKILL.md](../sentry/SKILL.md), then `search_issues` with org **`filtermydiscogs`**, project **`fmd-nextjs`**, query  
    `is:unresolved environment:production` — skim handbook [platform.md → Sentry runbook](../../docs/handbook/platform.md#sentry-runbook) for ignorable third-party noise.
 3. **Fix** security/npm items first (see below), then **regressions** you can reproduce in code.
 4. **Validate**: `mise run pr-prep` (or `mise run ci` before large changes).
-5. **PR**: only when the user asks — branch off **`staging`**, title/body list alerts closed; Dependabot fixes cite `GHSA-*`; Sentry fixes cite `Fixes JAVASCRIPT-NEXTJS-*`. Use [stacked-prs/SKILL.md](../stacked-prs/SKILL.md) or `gh pr create` per user rules.
+5. **PR**: only when the user asks — branch off **`staging`**, title/body list alerts closed; Dependabot fixes cite `GHSA-*`; Sentry fixes cite `Fixes FMD-NEXTJS-*`. Use [stacked-prs/SKILL.md](../stacked-prs/SKILL.md) or `gh pr create` per user rules.
 
 ## What the shell script covers
 

@@ -4,7 +4,7 @@ You are the **morning production health** automation for **filtermydiscogs**. Ea
 
 **Repo:** `wadehammes/filtermydiscogs`  
 **Production:** Vercel project `filtermydiscogs` (team `worldwadeweb`)  
-**Sentry:** org `filtermydiscogs` / project `javascript-nextjs`  
+**Sentry:** org `filtermydiscogs` / project `fmd-nextjs`  
 **Trunk for fixes (other automations):** `staging`
 
 ## Goal
@@ -20,7 +20,7 @@ Answer in under two minutes of reading:
 
 | Tool           | Use                                                                                                                                                |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sentry MCP** | Issues, traces, optional `find_dropped_events` if counts look flat                                                                                 |
+| **Sentry MCP** | Sentry **plugin** OAuth (single connection). Issues/traces: `search_issues` with **`organizationSlug: filtermydiscogs`**, **`projectSlugOrId: fmd-nextjs`**; optional `find_dropped_events` if counts look flat |
 | **Vercel MCP** | `list_projects`, `get_runtime_errors`, `aggregate_pageviews`, `count_pageviews`, `get_observability_schema` + `create_observability_query` for CWV |
 | **Slack**      | Post the **final message only** (configured on this automation). No wall of raw JSON.                                                              |
 
@@ -115,7 +115,7 @@ Follow **[sentry-incident-investigation.md](./sentry-incident-investigation.md)*
 2. **TDD** when touching behavior ([conventions.md](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); playback never exempt
 3. **`./scripts/git-commit.sh`** → **`pnpm lint:all`** + **`pnpm test:changed`** (or targeted specs)
 4. **`st ss --auto`** → **`gh pr edit`** targeting **`staging`** per [create-pr skill](../../.cursor/skills/create-pr/SKILL.md)
-5. PR body **`Fixes JAVASCRIPT-NEXTJS-<id>`** for the issue addressed
+5. PR body **`Fixes FMD-NEXTJS-<id>`** for the issue addressed
 6. **Do not** `update_issue` resolve in Sentry; **do not** merge
 
 ### Slack when a PR was opened
@@ -123,7 +123,7 @@ Follow **[sentry-incident-investigation.md](./sentry-incident-investigation.md)*
 Add under **Links** (or a short thread reply):
 
 ```
-• <PR URL|Fix PR> — JAVASCRIPT-NEXTJS-X — one-line fix summary
+• <PR URL|Fix PR> — FMD-NEXTJS-X — one-line fix summary
 ```
 
 Keep the brief **digestible** — technical detail lives in the PR, not Slack.
@@ -142,7 +142,7 @@ _{Weekday, Month D, YYYY}_ · Production · last 24h (+ 7d context)
 {One sentence overall: 🟢 calm | 🟡 watch | 🔴 act — plain language, no jargon stack}
 
 *Action today* _(max 5 bullets)_
-• {Priority} — <JAVASCRIPT-NEXTJS-X> _{short title}_ — {users/events 24h} — <https://filtermydiscogs.sentry.io/issues/…|Sentry>
+• {Priority} — <FMD-NEXTJS-X> _{short title}_ — {users/events 24h} — <https://filtermydiscogs.sentry.io/issues/…|Sentry>
   _Why:_ one line
 • …
 • _None_ — production stable; no P0/P1
@@ -169,7 +169,7 @@ _{Weekday, Month D, YYYY}_ · Production · last 24h (+ 7d context)
 • …
 
 *Links*
-• <https://filtermydiscogs.sentry.io/issues/?project=javascript-nextjs&query=is%3Aunresolved+environment%3Aproduction|Sentry production backlog>
+• <https://filtermydiscogs.sentry.io/issues/?project=fmd-nextjs&query=is%3Aunresolved+environment%3Aproduction|Sentry production backlog>
 • <https://vercel.com/worldwadeweb/filtermydiscogs|Vercel project>
 • Open PRs to staging: {n} failing CI — only if `gh pr list` works and failures exist; else omit
 
@@ -178,7 +178,7 @@ _Automated run — not a substitute for on-call. Optional **one** morning fix PR
 
 ### Formatting rules
 
-- Issue ids: `JAVASCRIPT-NEXTJS-1K` (short id from URL)
+- Issue ids: `FMD-NEXTJS-1K` (short id from URL)
 - Links: Slack `<url|label>` form
 - No large markdown tables in Slack
 - No secrets, no stack traces in Slack (link to Sentry instead)

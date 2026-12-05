@@ -8,9 +8,10 @@ dropped events). Use when investigating Sentry issues, regressions, or alert spi
 
 # Sentry MCP (this repo)
 
-- **MCP:** [`.cursor/mcp.json`](../../.cursor/mcp.json) — **`sentry`** namespace (HTTP). Endpoint: **`https://mcp.sentry.dev/mcp/filtermydiscogs/javascript-nextjs`** (same slugs as **`SENTRY_ORG`** / **`SENTRY_PROJECT`**).
-- **Auth:** OAuth on first use in **Cursor desktop** — **Settings → MCP** → **sentry** → connect / sign in. Cloud agents cannot complete OAuth; authenticate locally, then retry.
-- **Runbook:** [platform.md → Sentry runbook](../../docs/handbook/platform.md#sentry-runbook) (saved searches, tags, **`Fixes JAVASCRIPT-NEXTJS-*`** in PRs).
+- **MCP:** Official **Sentry** Cursor plugin (HTTP to `https://mcp.sentry.dev/mcp`) — not a second HTTP entry in [`.cursor/mcp.json`](../../.cursor/mcp.json). Duplicate **`sentry`** servers in MCP settings fight OAuth and show **0 tools** / **not connected**.
+- **Auth:** **Settings → MCP** (or **Plugins → Sentry**) → **Connect** / sign in with your Sentry account. Org **`filtermydiscogs`**, project **`fmd-nextjs`** — pass **`organizationSlug`** / **`projectSlug`** on tools when needed (plugin session is org-wide).
+- **Optional HTTP-only config:** If you must add a manual server, use one URL only — e.g. `https://mcp.sentry.dev/mcp/filtermydiscogs/fmd-nextjs` — and **disable** the plugin MCP so only one Sentry connection exists.
+- **Runbook:** [platform.md → Sentry runbook](../../docs/handbook/platform.md#sentry-runbook) (saved searches, tags, **`Fixes FMD-NEXTJS-*`** in PRs).
 
 ## When to use MCP vs the UI
 
@@ -21,10 +22,10 @@ dropped events). Use when investigating Sentry issues, regressions, or alert spi
 | Flat charts / quota              | **`find_dropped_events`**                                                               |
 | Triage after fix shipped         | **`update_issue`** (resolve / ignore with reason)                                       |
 
-Prefer MCP for agent-driven triage; use the [issue dashboard](https://filtermydiscogs.sentry.io/issues/?project=javascript-nextjs) for Session Replay and deep event UI.
+Prefer MCP for agent-driven triage; use the [issue dashboard](https://filtermydiscogs.sentry.io/issues/?project=fmd-nextjs) for Session Replay and deep event UI.
 
 ## Conventions
 
-- Issue short ids in commits/PRs: **`Fixes JAVASCRIPT-NEXTJS-<letter>`** (from the issue URL).
+- Issue short ids in commits/PRs: **`Fixes FMD-NEXTJS-<letter>`** (from the issue URL; pre-rename issues keep **`JAVASCRIPT-NEXTJS-*`**).
 - **`user.visible:true`** and **`client.domain:error_boundary`** = user-facing priority (see runbook tag table).
 - Do not confuse Sentry (ops errors) with GTM/product analytics.

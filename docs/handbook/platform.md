@@ -209,10 +209,24 @@ Wire-up: **`pnpm exec fallow agent install --harness cursor --without hooks --wi
 | `IMAGE_PROXY_RATE_LIMIT_MAX` / `IMAGE_PROXY_RATE_LIMIT_WINDOW` | Higher limit for [`/api/image-proxy`](../../src/app/api/image-proxy/route.ts) (default **2500** / 60s) so mosaic export can load one tile per release |
 | `DB_RATE_LIMIT_MAX` / `DB_RATE_LIMIT_WINDOW` / `DB_RATE_LIMIT_MAX_WRITES` | Per-user verified-OAuth limit for authenticated data routes via [`checkRateLimit`](../../src/lib/rate-limit.ts) (default **100** reads / **60** writes per **60s**, separate counters) |
 | `STRIPE_API_KEY` | Stripe secret key for **`POST /api/donate/checkout`** (About page donations). When unset, the donate buttons return **503**. Use test keys locally; set the live secret in production. |
+| `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_DSN` | Sentry ingest DSN (unchanged when renaming the project **slug** in Sentry). |
+| `SENTRY_ORG` / `SENTRY_PROJECT` | Org **`filtermydiscogs`**, project slug **`fmd-nextjs`** — used by [`@sentry/nextjs`](../../next.config.ts) for release + source map upload (`SENTRY_AUTH_TOKEN`). Keep **Vercel** env in sync when the slug changes. |
+| `SENTRY_ENVIRONMENT` | Tags events (`production`, `preview`, `development`). Set locally so preview env vars do not label dev as preview. |
+| `SENTRY_ENABLE_DEV` / `NEXT_PUBLIC_SENTRY_ENABLE_DEV` | Opt-in Sentry while running **`next dev`**. |
 
 [`next.config.ts`](../../next.config.ts) **`env`** block exposes only **`DISCOGS_CONSUMER_KEY`** and **`DISCOGS_CALLBACK_URL`** to the Next bundle. **`DISCOGS_CONSUMER_SECRET`** stays a runtime server env var (used by [`discogs-oauth.service.ts`](../../src/services/discogs-oauth.service.ts) only). Do not add server-only secrets to **`env`**.
 
 Local values: **`.env.local`** (gitignored). See root [README.md](../../README.md) for setup steps.
+
+## Error monitoring (Sentry)
+
+### Sentry runbook
+
+- **Project:** [`filtermydiscogs` / `fmd-nextjs`](https://filtermydiscogs.sentry.io/issues/?project=fmd-nextjs) — use the **Sentry Cursor plugin** MCP for agents; do not duplicate an HTTP `sentry` entry in [`.cursor/mcp.json`](../../.cursor/mcp.json) (two Sentry MCP servers break OAuth). **`SENTRY_PROJECT`** in Vercel must stay **`fmd-nextjs`**.
+- **Production triage:** `is:unresolved environment:production` (Sentry MCP **`search_issues`** or the issues UI). Session Replay: issues UI on the same project.
+- **PR resolve:** Squash/PR description **`Fixes FMD-NEXTJS-<id>`** per fixed issue (short id from the issue URL). Issues opened before a project slug rename may still show **`JAVASCRIPT-NEXTJS-*`** — use that literal id. See [`.cursor/skills/sentry/SKILL.md`](../../.cursor/skills/sentry/SKILL.md).
+- **User-visible priority:** tags **`user.visible:true`** and **`client.domain:error_boundary`** (see conventions in the sentry skill).
+- **Collection Ask feedback triage:** filter User Feedback / tags documented in [collection-command-palette.md](feature-guides/collection-command-palette.md) → set-list triage; cross-link Sentry before Postgres when **`Feedback id`** is present.
 
 ## `next.config.ts` highlights
 
