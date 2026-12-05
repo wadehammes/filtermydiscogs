@@ -79,6 +79,84 @@ describe("fetchDiscogsReleaseRecord", () => {
     );
   });
 
+  it("when authenticated Discogs returns 401, falls back to consumer credentials", async () => {
+    const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 7564990,
+    });
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+    mockDiscogsOAuthService.makeConsumerRequest.mockResolvedValue(
+      releaseDetail,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecord({
+        releaseUrl: RELEASE_URL,
+        useAuthenticatedSession: true,
+        ...TOKENS,
+      }),
+    ).resolves.toEqual(releaseDetail);
+
+    expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
+      RELEASE_URL,
+      "GET",
+    );
+  });
+
+  it("when authenticated Discogs returns 403, falls back to consumer credentials", async () => {
+    const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 7564990,
+    });
+    const forbiddenError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    forbiddenError.status = 403;
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockRejectedValue(
+      forbiddenError,
+    );
+    mockDiscogsOAuthService.makeConsumerRequest.mockResolvedValue(
+      releaseDetail,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecord({
+        releaseUrl: RELEASE_URL,
+        useAuthenticatedSession: true,
+        ...TOKENS,
+      }),
+    ).resolves.toEqual(releaseDetail);
+
+    expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
+      RELEASE_URL,
+      "GET",
+    );
+  });
+
+  it("when authenticated Discogs returns 500, does not fall back to consumer credentials", async () => {
+    const upstreamError = new Error("Discogs API error: 500") as Error & {
+      status: number;
+    };
+    upstreamError.status = 500;
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockRejectedValue(
+      upstreamError,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecord({
+        releaseUrl: RELEASE_URL,
+        useAuthenticatedSession: true,
+        ...TOKENS,
+      }),
+    ).rejects.toMatchObject({ status: 500 });
+
+    expect(mockDiscogsOAuthService.makeConsumerRequest).not.toHaveBeenCalled();
+  });
+
   it("when authenticated Discogs returns 404 and consumer also fails, rethrows consumer error", async () => {
     const notFoundError = new Error(
       "That release does not exist or may have been deleted.",

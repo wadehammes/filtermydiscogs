@@ -21,7 +21,7 @@ jest.mock("src/lib/ip-rate-limit", () => ({
 type RouteModule = typeof import("src/app/api/public/community-stats/route");
 type PublicStatsModule = typeof import("src/lib/public-stats.server");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockGetPublicCommunityStats: jest.MockedFunction<
   PublicStatsModule["getPublicCommunityStats"]
 >;
@@ -39,7 +39,7 @@ const sampleStats = publicCommunityStatsFactory.build({
 
 beforeAll(async () => {
   const routeModule = await import("src/app/api/public/community-stats/route");
-  GET = routeModule.GET;
+  Get = routeModule.GET;
 });
 
 beforeEach(async () => {
@@ -56,7 +56,7 @@ describe("GET /api/public/community-stats", () => {
   it("when stats are available, returns JSON with public cache headers", async () => {
     mockGetPublicCommunityStats.mockResolvedValue(sampleStats);
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest("http://localhost/api/public/community-stats"),
     );
     const body = await response.json();
@@ -69,10 +69,28 @@ describe("GET /api/public/community-stats", () => {
   it("when stats are unavailable, returns 503", async () => {
     mockGetPublicCommunityStats.mockResolvedValue(null);
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest("http://localhost/api/public/community-stats"),
     );
 
     expect(response.status).toBe(503);
+  });
+
+  it("when the IP rate limit responds, returns that response without loading stats", async () => {
+    const { getIpRateLimitResponse } = await import("src/lib/ip-rate-limit");
+    const rateLimited = NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429 },
+    );
+
+    jest.mocked(getIpRateLimitResponse).mockReturnValueOnce(rateLimited);
+    mockGetPublicCommunityStats.mockClear();
+
+    const response = await Get(
+      new NextRequest("http://localhost/api/public/community-stats"),
+    );
+
+    expect(response.status).toBe(429);
+    expect(mockGetPublicCommunityStats).not.toHaveBeenCalled();
   });
 });

@@ -38,6 +38,13 @@ describe("discogsOAuthService", () => {
       message: "Discogs API error: 502",
       status: 502,
     });
+    expect(console.error).toHaveBeenCalledWith(
+      "Discogs API non-OK response:",
+      expect.objectContaining({
+        status: 502,
+        url: "https://api.discogs.com/oauth/identity",
+      }),
+    );
   });
 
   it("uses crypto.randomInt for OAuth nonces instead of Math.random", async () => {
@@ -75,6 +82,24 @@ describe("discogsOAuthService", () => {
       message: "You must authenticate.",
       status: 401,
     });
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it("does not log a Discogs 403 invalid-token response", async () => {
+    mockDiscogsFetch.mockResolvedValue(
+      new Response(JSON.stringify({ message: "You are not allowed." }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    await expect(
+      discogsOAuthService.getIdentity("token", "secret"),
+    ).rejects.toMatchObject({
+      message: "You are not allowed.",
+      status: 403,
+    });
+    expect(console.error).not.toHaveBeenCalled();
   });
 
   it("uses a short plain-text error body as the message", async () => {
