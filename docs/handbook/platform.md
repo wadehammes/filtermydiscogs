@@ -222,7 +222,7 @@ Local values: **`.env.local`** (gitignored). See root [README.md](../../README.m
 
 ### Sentry runbook
 
-- **Project:** [`filtermydiscogs` / `fmd-nextjs`](https://filtermydiscogs.sentry.io/issues/?project=fmd-nextjs) — MCP endpoint in [`.cursor/mcp.json`](../../.cursor/mcp.json) must use the same slug as **`SENTRY_PROJECT`**.
+- **Project:** [`filtermydiscogs` / `fmd-nextjs`](https://filtermydiscogs.sentry.io/issues/?project=fmd-nextjs) — use the **Sentry Cursor plugin** MCP for agents; do not duplicate an HTTP `sentry` entry in [`.cursor/mcp.json`](../../.cursor/mcp.json) (two Sentry MCP servers break OAuth). **`SENTRY_PROJECT`** in Vercel must stay **`fmd-nextjs`**.
 - **Production triage:** `is:unresolved environment:production` (Sentry MCP **`search_issues`** or the issues UI). Session Replay: issues UI on the same project.
 - **PR resolve:** Squash/PR description **`Fixes FMD-NEXTJS-<id>`** per fixed issue (short id from the issue URL). Issues opened before a project slug rename may still show **`JAVASCRIPT-NEXTJS-*`** — use that literal id. See [`.cursor/skills/sentry/SKILL.md`](../../.cursor/skills/sentry/SKILL.md).
 - **User-visible priority:** tags **`user.visible:true`** and **`client.domain:error_boundary`** (see conventions in the sentry skill).

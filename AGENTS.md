@@ -26,7 +26,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Sentry MCP (issue triage)
 
-Use [`.cursor/skills/sentry/SKILL.md`](./.cursor/skills/sentry/SKILL.md) and [platform.md → Sentry runbook](docs/handbook/platform.md#sentry-runbook). OAuth once in Cursor desktop (**Settings → MCP → sentry**).
+Use [`.cursor/skills/sentry/SKILL.md`](./.cursor/skills/sentry/SKILL.md) and [platform.md → Sentry runbook](docs/handbook/platform.md#sentry-runbook). OAuth once in Cursor desktop via the **Sentry** plugin (**Settings → MCP** — do not add a duplicate HTTP `sentry` server in [`.cursor/mcp.json`](./.cursor/mcp.json)).
 
 ## Resend MCP (email / deliverability)
 

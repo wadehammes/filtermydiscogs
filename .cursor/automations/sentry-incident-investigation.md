@@ -44,7 +44,7 @@ If charts look flat or volume is suspicious, run **`find_dropped_events`** (quot
 
 ## Sentry tooling
 
-Use **Sentry MCP** (`sentry` namespace). OAuth must be completed once in Cursor (**Settings → MCP → sentry**); cloud automation needs that auth in place before runs.
+Use **Sentry MCP** (official **Sentry** Cursor plugin — not a duplicate HTTP `sentry` entry in `.cursor/mcp.json`). OAuth once via **Settings → MCP** / **Plugins → Sentry**; cloud automation needs that auth before runs. Pass **`organizationSlug: filtermydiscogs`** and **`projectSlugOrId: fmd-nextjs`** (or per-tool **`projectSlug`**) on searches when not scoped to one project.
 
 | Step                                     | Tool                                                                                                          |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -173,7 +173,7 @@ When triggered by a **generic alert** (new issue / regression / spike), run the 
 
 | Item                   | Action                                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------- |
-| Sentry MCP             | OAuth in Cursor for `https://mcp.sentry.dev/mcp/filtermydiscogs/fmd-nextjs` |
+| Sentry MCP             | OAuth via **Sentry** Cursor plugin (single connection; no duplicate HTTP server in `.cursor/mcp.json`) |
 | Automation repo access | Clone + `st` / `gh` auth for PR creation                                           |
 | Sentry alerts          | Optional email/issue alerts in Sentry (runbook); no Slack                          |
 | GitHub ↔ Sentry        | “Resolve in Sentry when PR merged” + `Fixes FMD-NEXTJS-*` in PR body        |

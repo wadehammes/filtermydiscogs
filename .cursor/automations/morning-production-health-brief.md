@@ -20,7 +20,7 @@ Answer in under two minutes of reading:
 
 | Tool           | Use                                                                                                                                                |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sentry MCP** | Issues, traces, optional `find_dropped_events` if counts look flat                                                                                 |
+| **Sentry MCP** | Sentry **plugin** OAuth (single connection). Issues/traces: `search_issues` with **`organizationSlug: filtermydiscogs`**, **`projectSlugOrId: fmd-nextjs`**; optional `find_dropped_events` if counts look flat |
 | **Vercel MCP** | `list_projects`, `get_runtime_errors`, `aggregate_pageviews`, `count_pageviews`, `get_observability_schema` + `create_observability_query` for CWV |
 | **Slack**      | Post the **final message only** (configured on this automation). No wall of raw JSON.                                                              |
 

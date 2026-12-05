@@ -4,7 +4,7 @@
 
 - Org: `filtermydiscogs`
 - Project: `fmd-nextjs`
-- MCP: `https://mcp.sentry.dev/mcp/filtermydiscogs/fmd-nextjs`
+- MCP: Sentry Cursor plugin (org `filtermydiscogs`, project `fmd-nextjs`)
 
 ## Issue search copy-paste
 

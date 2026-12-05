@@ -8,8 +8,9 @@ dropped events). Use when investigating Sentry issues, regressions, or alert spi
 
 # Sentry MCP (this repo)
 
-- **MCP:** [`.cursor/mcp.json`](../../.cursor/mcp.json) — **`sentry`** namespace (HTTP). Endpoint: **`https://mcp.sentry.dev/mcp/filtermydiscogs/fmd-nextjs`** (same slugs as **`SENTRY_ORG`** / **`SENTRY_PROJECT`**).
-- **Auth:** OAuth on first use in **Cursor desktop** — **Settings → MCP** → **sentry** → connect / sign in. Cloud agents cannot complete OAuth; authenticate locally, then retry.
+- **MCP:** Official **Sentry** Cursor plugin (HTTP to `https://mcp.sentry.dev/mcp`) — not a second HTTP entry in [`.cursor/mcp.json`](../../.cursor/mcp.json). Duplicate **`sentry`** servers in MCP settings fight OAuth and show **0 tools** / **not connected**.
+- **Auth:** **Settings → MCP** (or **Plugins → Sentry**) → **Connect** / sign in with your Sentry account. Org **`filtermydiscogs`**, project **`fmd-nextjs`** — pass **`organizationSlug`** / **`projectSlug`** on tools when needed (plugin session is org-wide).
+- **Optional HTTP-only config:** If you must add a manual server, use one URL only — e.g. `https://mcp.sentry.dev/mcp/filtermydiscogs/fmd-nextjs` — and **disable** the plugin MCP so only one Sentry connection exists.
 - **Runbook:** [platform.md → Sentry runbook](../../docs/handbook/platform.md#sentry-runbook) (saved searches, tags, **`Fixes FMD-NEXTJS-*`** in PRs).
 
 ## When to use MCP vs the UI
