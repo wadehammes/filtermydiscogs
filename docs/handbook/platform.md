@@ -182,7 +182,7 @@ Wire-up: **`pnpm exec fallow agent install --harness cursor --without hooks --wi
 
 [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) **`catalog`** pins **`pg`** and **`@types/pg`** together; **`package.json`** references both via **`catalog:`**. When bumping Postgres client deps, edit the catalog entries only, run **`pnpm install`**, then **`pnpm tsc:ci`**.
 
-**Peer dependencies:** After **`pnpm install`**, run **`pnpm peers check`**. The workspace **`overrides`** keep **`@babel/*`** on the 7.29 line ( **`@svgr/webpack`** ), dedupe Prisma composer’s **`effect`** / **`@effect/*`** to one RC, and **`peerDependencyRules.allowedVersions`** documents intentional **`typescript@7`** and **`vitest@5`** vs nested Prisma/alchemy peers. Extend those blocks when a new install warning is real (not optional composer tooling you do not run).
+**Peer dependencies:** After **`pnpm install`**, run **`pnpm peers check`**. The workspace **`overrides`** keep **`@babel/*`** on the 7.29 line ( **`@svgr/webpack`** ), dedupe Prisma composer’s **`effect`** / **`@effect/*`** to one RC, and **`peerDependencyRules.allowedVersions`** documents intentional **`typescript@7`** and **`vitest@5`** vs nested Prisma/alchemy peers, plus **`stylelint-value-no-unknown-custom-properties@7`**’s erroneous **`> 18`** peer vs **`stylelint@18.2.x`**. **`permissions`** in [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) approves **`skills`** installs for **`prisma`**, **`@prisma/orm-postgres`**, and other agent-skill packages so **`pnpm install`** does not stop for interactive **`pnpm approve`**. Extend those blocks when a new install warning is real (not optional composer tooling you do not run).
 
 ## Environment variables
 

@@ -14,6 +14,8 @@
 /migrate-v8-to-v9
 /pnpm-fallow-fallow
 /prepare-chart-data
+/prisma-8
+/prisma-platform-core-concepts
 /ship-accessible-charts
 /table-state
 /update-and-animate-charts
