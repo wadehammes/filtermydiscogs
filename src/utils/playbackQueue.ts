@@ -88,6 +88,38 @@ export const buildCurrentQueueItem = ({
   });
 };
 
+export const resolveListenRecordingPreviewVideo = ({
+  isReleasePreview,
+  activeVideoId,
+  activeTrackPosition,
+  videos,
+}: {
+  isReleasePreview: boolean;
+  activeVideoId: string | null;
+  activeTrackPosition: string | null;
+  videos: readonly DiscogsVideo[];
+}): DiscogsVideo | null => {
+  if (isReleasePreview) {
+    if (!activeVideoId) {
+      return null;
+    }
+
+    return (
+      videos.find(
+        (video) => parseYoutubeVideoId(video.uri) === activeVideoId,
+      ) ?? null
+    );
+  }
+
+  if (!(activeTrackPosition && isPreviewTrackPosition(activeTrackPosition))) {
+    return null;
+  }
+
+  return (
+    videos.find((video) => activeTrackPosition.endsWith(video.uri)) ?? null
+  );
+};
+
 export const resolveListenRecordingQueueItem = ({
   isReleasePreview,
   activeTrackPosition,
