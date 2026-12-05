@@ -69,7 +69,8 @@ export const ReleaseCardCoverMedia = ({
           ? { priority: true, loading: "eager" as const }
           : { loading: "lazy" as const })}
         className={classNames(styles.coverImage, imageClassName, {
-          [styles.loaded]: isLoaded,
+          [styles.immediate]: priority,
+          [styles.pending]: !(priority || isLoaded),
         })}
         {...(imageStyle ? { style: imageStyle } : {})}
         sizes={sizes}

@@ -77,6 +77,46 @@ describe("ReleasesGrid", () => {
     );
   });
 
+  it("prioritizes the first three mobile release covers", () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 390,
+    });
+
+    po.renderReleasesGrid({
+      releases: releaseFactory.buildList(6),
+      isMobile: true,
+      view: "card",
+      sidebarOpen: false,
+    });
+
+    const eagerCovers = screen
+      .getAllByRole("img")
+      .filter((image) => image.getAttribute("loading") === "eager");
+
+    expect(eagerCovers).toHaveLength(3);
+  });
+
+  it("prioritizes the first two desktop rows when the side panel is closed", () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 1280,
+    });
+
+    po.renderReleasesGrid({
+      releases: releaseFactory.buildList(12),
+      isMobile: false,
+      view: "card",
+      sidebarOpen: false,
+    });
+
+    const eagerCovers = screen
+      .getAllByRole("img")
+      .filter((image) => image.getAttribute("loading") === "eager");
+
+    expect(eagerCovers).toHaveLength(8);
+  });
+
   it("calls onReleaseClick when a card is activated", async () => {
     const release = releaseFactory.withEmptyNotes();
     const onReleaseClick = jest.fn();

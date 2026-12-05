@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import { ReleaseCardPageObject } from "src/components/ReleaseCard/ReleaseCard.po";
+import coverStyles from "src/components/ReleaseCard/ReleaseCardCoverMedia.module.css";
 import { crateWithCountFactory } from "src/tests/factories/CrateWithCount.factory";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
@@ -432,6 +433,34 @@ describe("ReleaseCard", () => {
     );
     expect(titleLink).toHaveAttribute("target", "_blank");
     expect(titleLink).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("paints an above-the-fold cover without waiting for the image load event", () => {
+    const release = releaseFactory.withCoverImage(
+      "https://example.com/cover.jpg",
+      "https://example.com/thumb.jpg",
+    );
+
+    po.renderReleaseCard({ release, priority: true });
+
+    const image = screen.getByAltText(release.basic_information.title);
+    expect(image).toHaveClass(coverStyles.immediate);
+    expect(image).not.toHaveClass(coverStyles.pending);
+    expect(image).toHaveAttribute("loading", "eager");
+  });
+
+  it("hides a below-the-fold cover until the image loads", () => {
+    const release = releaseFactory.withCoverImage(
+      "https://example.com/cover.jpg",
+      "https://example.com/thumb.jpg",
+    );
+
+    po.renderReleaseCard({ release, priority: false });
+
+    const image = screen.getByAltText(release.basic_information.title);
+    expect(image).toHaveClass(coverStyles.pending);
+    expect(image).not.toHaveClass(coverStyles.immediate);
+    expect(image).toHaveAttribute("loading", "lazy");
   });
 
   it("uses cover_image when available", () => {
