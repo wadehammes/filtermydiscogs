@@ -226,6 +226,7 @@ const ReleasesClientContent = () => {
           onReleaseClick={handleReleaseClick}
           randomRelease={randomRelease}
           gridRemountKey={visibleCountResetKey}
+          sidebarOpen={showSidePanel}
         />
       </div>
     );

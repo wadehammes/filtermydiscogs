@@ -26,6 +26,7 @@ export type ReleasesGridRenderProps = {
   onReleaseClick?: (instanceId: string) => void;
   randomRelease?: DiscogsRelease | null;
   gridRemountKey?: string;
+  sidebarOpen?: boolean;
 };
 
 export class ReleasesGridPageObject extends BasePageObject {
@@ -52,6 +53,7 @@ export class ReleasesGridPageObject extends BasePageObject {
       onReleaseClick,
       randomRelease = null,
       gridRemountKey = "po",
+      sidebarOpen = false,
     } = overrides;
 
     return (
@@ -66,6 +68,7 @@ export class ReleasesGridPageObject extends BasePageObject {
           onReleaseClick={onReleaseClick ?? this.onReleaseClick}
           randomRelease={randomRelease}
           gridRemountKey={gridRemountKey}
+          sidebarOpen={sidebarOpen}
         />
       </ReleasePlaybackTestTree>
     );

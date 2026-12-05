@@ -1,4 +1,11 @@
-import { type CSSProperties, memo, type ReactNode, useMemo } from "react";
+import {
+  type CSSProperties,
+  memo,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { MobileReleaseCard } from "src/components/ReleaseCard/MobileReleaseCard.component";
 import { ReleaseCard } from "src/components/ReleaseCard/ReleaseCard.component";
 import { ReleaseListItem } from "src/components/ReleaseListItem/ReleaseListItem.component";
@@ -7,6 +14,7 @@ import { useCrateState } from "src/context/crate.context";
 import { DiceThinIcon } from "src/styles/icons/DiceThinIcon.component";
 import textActionStyles from "src/styles/modules/text-action.module.css";
 import type { DiscogsRelease } from "src/types";
+import { resolveCollectionPriorityCoverCount } from "src/utils/collectionPriorityCovers";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleasesGrid.module.css";
 
@@ -20,6 +28,7 @@ interface ReleasesGridProps {
   onReleaseClick: (instanceId: string) => void;
   randomRelease?: DiscogsRelease | null;
   gridRemountKey: string;
+  sidebarOpen: boolean;
 }
 
 const ReleasesGridComponent = ({
@@ -32,9 +41,26 @@ const ReleasesGridComponent = ({
   onReleaseClick,
   randomRelease,
   gridRemountKey,
+  sidebarOpen,
 }: ReleasesGridProps) => {
   "use memo";
   const { activeCrateInstanceIds } = useCrateState();
+  const [viewportWidthPx, setViewportWidthPx] = useState(() =>
+    typeof window === "undefined" ? 1280 : window.innerWidth,
+  );
+
+  useEffect(() => {
+    const updateViewportWidth = () => {
+      setViewportWidthPx(window.innerWidth);
+    };
+
+    updateViewportWidth();
+    window.addEventListener("resize", updateViewportWidth);
+
+    return () => {
+      window.removeEventListener("resize", updateViewportWidth);
+    };
+  }, []);
   const isActuallyRandomMode = isRandomMode && view === "random";
   const isCardView = view === "card" || isActuallyRandomMode;
   const isListView = view === "list" && !isActuallyRandomMode;
@@ -76,6 +102,12 @@ const ReleasesGridComponent = ({
   const fixedLaneStyle: CSSProperties | undefined = useFixedLanes
     ? ({ "--grid-lane-count": releasesToShow.length } as CSSProperties)
     : undefined;
+  const priorityCoverCount = resolveCollectionPriorityCoverCount({
+    isMobile,
+    releaseCount: releasesToShow.length,
+    viewportWidthPx,
+    sidebarOpen,
+  });
 
   return (
     <div
@@ -93,10 +125,7 @@ const ReleasesGridComponent = ({
         const inActiveCrate = activeCrateInstanceIds.has(
           String(release.instance_id),
         );
-        const aboveFoldImageLimit = isMobile
-          ? 1
-          : Math.min(releasesToShow.length, 4);
-        const imagePriority = index < aboveFoldImageLimit;
+        const imagePriority = index < priorityCoverCount;
 
         let releaseGridItem: ReactNode;
         if (isCardView && useDesktopCard) {
@@ -178,7 +207,8 @@ export const ReleasesGrid = memo(
       prevProps.gridRemountKey === nextProps.gridRemountKey &&
       prevProps.onExitRandomMode === nextProps.onExitRandomMode &&
       prevProps.onRandomClick === nextProps.onRandomClick &&
-      prevProps.onReleaseClick === nextProps.onReleaseClick
+      prevProps.onReleaseClick === nextProps.onReleaseClick &&
+      prevProps.sidebarOpen === nextProps.sidebarOpen
     );
   },
 );
