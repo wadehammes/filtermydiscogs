@@ -143,10 +143,12 @@ Full variable list: [`docs/handbook/platform.md`](./docs/handbook/platform.md).
 ```bash
 pnpm install          # or: mise bootstrap (runs contract:emit via postinstall)
 pnpm contract:emit    # regenerate src/prisma/contract.{json,d.ts} from contract.prisma
-pnpm db:migrate       # local migrate; or pnpm db:push for prototype
+pnpm db:push          # apply contract to the DB (local prototype; prisma db update)
+pnpm migration:plan   # plan graph migrations when the contract changes
+pnpm db:migrate:deploy  # apply pending graph migrations (.env.local)
 ```
 
-Helpers: `pnpm db:pull:dev` / `db:pull:staging` / `db:pull:prod` pull env from Vercel into `.env.local`. Use **`db:pull:staging`** or **`db:pull:dev`** for local work — **`db:pull:prod`** only when you intentionally need production. Local **`next dev`** can use a direct **`DATABASE_URL`** alone (the app rewrites `db.prisma.io` → pooled at runtime) or an explicit **`DATABASE_URL_POOLED`** for prod parity. `pnpm db:studio` opens Prisma Studio.
+Helpers: `pnpm db:pull:dev` / `db:pull:staging` / `db:pull:prod` pull env from Vercel into `.env.local`. Use **`db:pull:staging`** or **`db:pull:dev`** for local work — **`db:pull:prod`** only when you intentionally need production. Local **`next dev`** can use a direct **`DATABASE_URL`** alone (the app rewrites `db.prisma.io` → pooled at runtime) or an explicit **`DATABASE_URL_POOLED`** for prod parity. After contract changes: **`pnpm db:sign`** / **`pnpm db:verify`**. Full CLI map: [database.md → Prisma 8 workflow](./docs/handbook/database.md#prisma-8-workflow).
 
 ### Installation
 
@@ -250,9 +252,11 @@ pnpm analyze          # bundle analyzer (ANALYZE=true, webpack build — e.g. af
 pnpm scaffold         # new component scaffold
 
 pnpm contract:emit    # emit contract types (also runs before build/tsc)
-pnpm db:migrate       # migrate dev
-pnpm db:push          # push schema (prototype)
-pnpm db:studio        # Prisma Studio
+pnpm db:push          # apply contract to DB (prisma db update)
+pnpm migration:plan   # plan graph migrations
+pnpm db:migrate:deploy  # apply pending migrations (.env.local)
+pnpm db:sign          # sign DB after contract changes
+pnpm db:verify        # verify marker + schema
 pnpm db:pull:dev      # Vercel Development env → .env.local
 pnpm db:pull:staging  # Vercel Preview env → .env.local
 # Repair (env drift): pnpm db:sync-pooled-url | pnpm db:apply-vercel-database-env <target>

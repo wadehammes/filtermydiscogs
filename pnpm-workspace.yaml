@@ -42,6 +42,7 @@ catalog:
 peerDependencyRules:
   allowedVersions:
     "stylelint-config-css-modules>stylelint": "18"
+    "stylelint-value-no-unknown-custom-properties>stylelint": "18"
 overrides:
   svgo: ">=3.3.3"
   picomatch: ">=4.0.4"
@@ -59,6 +60,8 @@ publicHoistPattern:
   - "*jest*"
   - "*@jest/*"
 permissions:
+  "@prisma/orm-postgres":
+    skills: true
   "@tanstack/charts":
     skills: true
   "@tanstack/react-table":
@@ -67,4 +70,6 @@ permissions:
     build: true
     skills: true
   fallow:
+    skills: true
+  prisma:
     skills: true

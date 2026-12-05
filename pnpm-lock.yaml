@@ -390,8 +390,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
       dotenv:
-        specifier: ^17.4.2
-        version: 17.4.2
+        specifier: ^18.0.10
+        version: 18.0.10
       dotenv-cli:
         specifier: ^11.1.0
         version: 11.1.0
@@ -438,8 +438,8 @@ importers:
         specifier: ^1.13.0
         version: 1.13.0(stylelint@18.2.0)
       stylelint-value-no-unknown-custom-properties:
-        specifier: ^6.1.1
-        version: 6.1.1(stylelint@18.2.0)
+        specifier: ^7.0.0
+        version: 7.0.0(stylelint@18.2.0)
       tslib:
         specifier: ^2.9.1
         version: 2.9.1
@@ -5112,6 +5112,11 @@ packages:
     resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
     engines: {node: '>=12'}
 
+  dotenv@18.0.10:
+    resolution: {integrity: sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==}
+    engines: {node: '>=12'}
+    hasBin: true
+
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
@@ -7065,11 +7070,11 @@ packages:
     peerDependencies:
       stylelint: ^16.8.2 || ^17.0.0 || ^18.0.0
 
-  stylelint-value-no-unknown-custom-properties@6.1.1:
-    resolution: {integrity: sha512-eQ1zidKD5t9zMEaskjGUY4W47lH76qMlmsDSmCAPEwtaGzB4Ls7ORTfysC1D6hamp2zFC+vN1vpQ+GFz3Tw3lw==}
-    engines: {node: '>=18.12.0'}
+  stylelint-value-no-unknown-custom-properties@7.0.0:
+    resolution: {integrity: sha512-NsIGc722cDcDQVEMRJECcDs01usPvOY0/maQAC/S6iymU13WK8AFfygwSTw42BYqwK6tGBBYuR2j0cCqbDskbw==}
+    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     peerDependencies:
-      stylelint: '>=16'
+      stylelint: '> 18'
 
   stylelint@18.2.0:
     resolution: {integrity: sha512-QTXlfi4m+jnei3ZgWOk4NqtLdCXEGNaM8MYAu9mCx+f+WrXJXL6qZiM9mA/GU8ZFZLZry/8vxFwPJTBVcy5MfQ==}
@@ -11765,6 +11770,8 @@ snapshots:
 
   dotenv@17.4.2: {}
 
+  dotenv@18.0.10: {}
+
   dts-resolver@3.0.0(oxc-resolver@11.24.2):
     optionalDependencies:
       oxc-resolver: 11.24.2
@@ -14158,7 +14165,7 @@ snapshots:
       stylelint: 18.2.0
     optional: true
 
-  stylelint-value-no-unknown-custom-properties@6.1.1(stylelint@18.2.0):
+  stylelint-value-no-unknown-custom-properties@7.0.0(stylelint@18.2.0):
     dependencies:
       postcss-value-parser: 4.2.0
       resolve: 1.22.14
