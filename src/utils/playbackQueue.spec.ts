@@ -21,6 +21,7 @@ import {
   prependQueueItem,
   removeQueueItemAtIndex,
   reorderQueueItems,
+  resolveListenRecordingPreviewVideo,
   resolveListenRecordingQueueItem,
   resolveSimilarTailExtensionContext,
   shuffleQueueItems,
@@ -284,6 +285,74 @@ describe("playbackQueue", () => {
         release,
         previewVideo: null,
         activeTrack: track,
+      }),
+    ).toBeNull();
+  });
+
+  it("when release preview is playing, resolves the listen video from activeVideoId", () => {
+    const matched = videos[1];
+
+    if (!matched) {
+      throw new Error("Expected fixture video");
+    }
+
+    expect(
+      resolveListenRecordingPreviewVideo({
+        isReleasePreview: true,
+        activeVideoId: "def98765432",
+        activeTrackPosition: null,
+        videos,
+      })?.uri,
+    ).toBe(matched.uri);
+  });
+
+  it("when release preview has no activeVideoId, does not fall back to a preview position", () => {
+    expect(
+      resolveListenRecordingPreviewVideo({
+        isReleasePreview: true,
+        activeVideoId: null,
+        activeTrackPosition:
+          "preview:https://www.youtube.com/watch?v=abc12345678",
+        videos,
+      }),
+    ).toBeNull();
+  });
+
+  it("when release preview activeVideoId does not match a video, returns null", () => {
+    expect(
+      resolveListenRecordingPreviewVideo({
+        isReleasePreview: true,
+        activeVideoId: "missingvideo",
+        activeTrackPosition: null,
+        videos,
+      }),
+    ).toBeNull();
+  });
+
+  it("when playback is not a release preview, resolves a preview-position video by uri", () => {
+    const matched = videos[0];
+
+    if (!matched) {
+      throw new Error("Expected fixture video");
+    }
+
+    expect(
+      resolveListenRecordingPreviewVideo({
+        isReleasePreview: false,
+        activeVideoId: "def98765432",
+        activeTrackPosition: `preview:${matched.uri}`,
+        videos,
+      })?.uri,
+    ).toBe(matched.uri);
+  });
+
+  it("when playback is not a release preview, ignores album track positions", () => {
+    expect(
+      resolveListenRecordingPreviewVideo({
+        isReleasePreview: false,
+        activeVideoId: "abc12345678",
+        activeTrackPosition: "A1",
+        videos,
       }),
     ).toBeNull();
   });

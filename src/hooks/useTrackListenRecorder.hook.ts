@@ -3,11 +3,10 @@
 import { useEffect } from "react";
 import { useAuth } from "src/context/auth.context";
 import { useReleasePlaybackState } from "src/context/useReleasePlaybackState.hook";
-import { resolveListenRecordingQueueItem } from "src/utils/playbackQueue";
 import {
-  PREVIEW_TRACK_POSITION_PREFIX,
-  parseYoutubeVideoId,
-} from "src/utils/releasePlayback";
+  resolveListenRecordingPreviewVideo,
+  resolveListenRecordingQueueItem,
+} from "src/utils/playbackQueue";
 import {
   resetUserTrackRecordingSession,
   setActiveListenQueueItem,
@@ -41,27 +40,12 @@ export const useTrackListenRecorder = (): void => {
       return;
     }
 
-    const previewVideo = (() => {
-      if (isReleasePreview) {
-        if (!activeVideoId) {
-          return null;
-        }
-
-        return (
-          videos.find(
-            (video) => parseYoutubeVideoId(video.uri) === activeVideoId,
-          ) ?? null
-        );
-      }
-
-      if (!activeTrackPosition?.startsWith(PREVIEW_TRACK_POSITION_PREFIX)) {
-        return null;
-      }
-
-      return (
-        videos.find((video) => activeTrackPosition.endsWith(video.uri)) ?? null
-      );
-    })();
+    const previewVideo = resolveListenRecordingPreviewVideo({
+      isReleasePreview,
+      activeVideoId,
+      activeTrackPosition,
+      videos,
+    });
 
     const item = resolveListenRecordingQueueItem({
       isReleasePreview,
