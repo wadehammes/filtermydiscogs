@@ -5,7 +5,6 @@ import {
 } from "./e2eProjectTags.constants";
 import { test } from "./fixtures/msw.fixture";
 import {
-  openCollectionCommandPalette,
   openCollectionCommandPaletteDesktop,
   openCollectionCommandPaletteMobile,
   runCollectionCommandFilterPreview,
@@ -23,7 +22,7 @@ test.describe("authenticated collection ask (MSW)", () => {
     ).toBeVisible();
   });
 
-  test("mobile opens the Collection Ask palette from the app menu", {
+  test("mobile opens the Collection Ask palette from the header", {
     tag: E2E_TAG_MOBILE_ONLY,
   }, async ({ page }) => {
     await gotoReleasesWorkspace(page);
@@ -33,11 +32,31 @@ test.describe("authenticated collection ask (MSW)", () => {
     ).toBeVisible();
   });
 
-  test("runs a filter interpret and shows apply filters", {
+  test("desktop runs a filter interpret and shows apply filters", {
     tag: E2E_TAG_DESKTOP_ONLY,
   }, async ({ page }) => {
     await gotoReleasesWorkspace(page);
-    await openCollectionCommandPalette(page);
+    await openCollectionCommandPaletteDesktop(page);
+    await runCollectionCommandFilterPreview(
+      page,
+      "electronic records for tonight",
+    );
+    await page
+      .getByTestId("fmdCollectionCommandPalette")
+      .getByRole("option", { name: "Apply filters" })
+      .click();
+    await expect(
+      page.getByTestId("fmdCollectionCommandPalette"),
+    ).not.toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
+  test("mobile runs a filter interpret and shows apply filters", {
+    tag: E2E_TAG_MOBILE_ONLY,
+  }, async ({ page }) => {
+    await gotoReleasesWorkspace(page);
+    await openCollectionCommandPaletteMobile(page);
     await runCollectionCommandFilterPreview(
       page,
       "electronic records for tonight",
