@@ -18,7 +18,7 @@ Combines **automated snapshots** (shell) with **agent triage** (Sentry MCP) and 
    `is:unresolved environment:production` — skim handbook [platform.md → Sentry runbook](../../docs/handbook/platform.md#sentry-runbook) for ignorable third-party noise.
 3. **Fix** security/npm items first (see below), then **regressions** you can reproduce in code.
 4. **Validate**: `mise run pr-prep` (or `mise run ci` before large changes).
-5. **PR**: only when the user asks — branch off **`staging`**, title/body list alerts closed; Dependabot fixes cite `GHSA-*`; Sentry fixes cite `Fixes JAVASCRIPT-NEXTJS-*`. Use [stacked-prs/SKILL.md](../stacked-prs/SKILL.md) or `gh pr create` per user rules.
+5. **PR**: only when the user asks — branch off **`staging`**, title/body list alerts closed; Dependabot fixes cite `GHSA-*`; Sentry fixes cite `Fixes FMD-NEXTJS-*`. Use [stacked-prs/SKILL.md](../stacked-prs/SKILL.md) or `gh pr create` per user rules.
 
 ## What the shell script covers
 
