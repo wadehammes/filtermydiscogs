@@ -34,6 +34,7 @@ import {
   patchReleaseCrateMembershipCache,
   setReleaseCrateMembershipCache,
 } from "src/utils/releaseCrateMembershipCache";
+import { syncAuthQueryCacheOnUnauthorized } from "src/utils/syncAuthQueryCache";
 import { toast } from "src/utils/toast";
 
 interface CreateCrateRequest {
@@ -101,7 +102,12 @@ const crateWriteMutationRetryDelay = (
   error: Error,
 ): number => getRateLimitedRetryDelayMs(error, attemptIndex);
 
-const showCrateMutationError = (title: string, error: Error) => {
+const showCrateMutationError = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  title: string,
+  error: Error,
+) => {
+  void syncAuthQueryCacheOnUnauthorized(queryClient, error);
   toast.error(title, { description: error.message });
 };
 
@@ -302,7 +308,7 @@ export const useCreateCrateMutation = (userId: string | null) => {
       });
     },
     onError: (error) => {
-      showCrateMutationError("Failed to create crate", error);
+      showCrateMutationError(queryClient, "Failed to create crate", error);
     },
   });
 };
@@ -351,6 +357,7 @@ export const useUpdateCrateMutation = (userId: string | null) => {
     onError: (error, variables, context) => {
       rollbackOptimisticUpdate(queryClient, userId, context, variables.crateId);
       showCrateMutationError(
+        queryClient,
         getUpdateCrateErrorTitle(variables.updates),
         error,
       );
@@ -401,7 +408,7 @@ export const useDeleteCrateMutation = (userId: string | null) => {
       invalidateCrateQueries(queryClient, userId);
     },
     onError: async (error) => {
-      showCrateMutationError("Failed to delete crate", error);
+      showCrateMutationError(queryClient, "Failed to delete crate", error);
       await queryClient.refetchQueries({
         queryKey: CratesQueryKeys.byUserId(userId),
       });
@@ -788,7 +795,11 @@ export const useSetReleasePackedInCrateMutation = (userId: string | null) => {
     },
     onError: (error, variables, context) => {
       rollbackOptimisticUpdate(queryClient, userId, context, variables.crateId);
-      showCrateMutationError("Failed to update packed status", error);
+      showCrateMutationError(
+        queryClient,
+        "Failed to update packed status",
+        error,
+      );
     },
     onSuccess: (data, { crateId, releaseId }) => {
       applyFoundAtToCrateRelease(
@@ -830,7 +841,11 @@ export const useClearAllPackedInCrateMutation = (userId: string | null) => {
     },
     onError: (error, variables, context) => {
       rollbackOptimisticUpdate(queryClient, userId, context, variables.crateId);
-      showCrateMutationError("Failed to clear packed items", error);
+      showCrateMutationError(
+        queryClient,
+        "Failed to clear packed items",
+        error,
+      );
     },
   });
 };
@@ -892,7 +907,11 @@ export const useUpdateCrateLayoutMutation = (userId: string | null) => {
     },
     onError: (error, variables, context) => {
       rollbackOptimisticUpdate(queryClient, userId, context, variables.crateId);
-      showCrateMutationError("Failed to update crate layout", error);
+      showCrateMutationError(
+        queryClient,
+        "Failed to update crate layout",
+        error,
+      );
     },
     onSuccess: (data, { crateId }) => {
       trackCrateLayoutUpdated(crateId);

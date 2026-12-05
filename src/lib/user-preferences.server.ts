@@ -1,5 +1,5 @@
-import type { Prisma } from "@prisma/client";
 import { DEFAULT_COLLECTION_COMMAND_SHORTCUT } from "src/constants/collectionCommand.constants";
+import type { JsonValue } from "src/lib/db";
 import {
   type CollectionSidePanelPreference,
   DEFAULT_AUTO_PLAY_ON_QUEUE_ADD,
@@ -42,17 +42,19 @@ export const defaultUserPreferences = (): UserPreferences => ({
   collectionCommandPaletteShortcut: DEFAULT_COLLECTION_COMMAND_SHORTCUT,
 });
 
-const isJsonObject = (value: Prisma.JsonValue): value is Prisma.JsonObject =>
+type JsonObject = { [key: string]: JsonValue };
+
+const isJsonObject = (value: JsonValue): value is JsonObject =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 export { isValidStoredTheme };
 
 export const isValidStoredViewPatch = (
-  value: Prisma.JsonValue | StoredViewState,
+  value: JsonValue | StoredViewState,
 ): value is StoredViewState =>
   isJsonObject(value) && isValidViewState(value as ViewState);
 
-const parseViewPreference = (value: Prisma.JsonValue): StoredViewState => {
+const parseViewPreference = (value: JsonValue): StoredViewState => {
   if (!isValidStoredViewPatch(value)) {
     return defaultViewPreference;
   }
@@ -61,12 +63,12 @@ const parseViewPreference = (value: Prisma.JsonValue): StoredViewState => {
 };
 
 const parseBooleanField = (
-  value: Prisma.JsonValue | undefined,
+  value: JsonValue | undefined,
   fallback: boolean,
 ): boolean => (typeof value === "boolean" ? value : fallback);
 
 const parseShortcutField = (
-  value: Prisma.JsonValue | undefined,
+  value: JsonValue | undefined,
   fallback: string,
 ): string =>
   typeof value === "string" && value.trim().length > 0
@@ -74,7 +76,7 @@ const parseShortcutField = (
     : fallback;
 
 const parseCollectionSidePanelField = (
-  value: Prisma.JsonValue | undefined,
+  value: JsonValue | undefined,
   fallback: CollectionSidePanelPreference,
 ): CollectionSidePanelPreference => {
   if (value === "crates" || value === "playlists") {
@@ -85,7 +87,7 @@ const parseCollectionSidePanelField = (
 };
 
 const parseThemeField = (
-  value: Prisma.JsonValue | undefined,
+  value: JsonValue | undefined,
   fallback: StoredTheme,
 ): StoredTheme => {
   if (value === undefined) {
@@ -96,7 +98,7 @@ const parseThemeField = (
 };
 
 export const parseUserPreferences = (
-  storedPreferences: Prisma.JsonValue | UserPreferencesJson,
+  storedPreferences: JsonValue | UserPreferencesJson,
 ): UserPreferences => {
   if (!isJsonObject(storedPreferences)) {
     return defaultUserPreferences();

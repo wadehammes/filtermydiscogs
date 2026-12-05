@@ -9,7 +9,7 @@ describe("crateSyncServer", () => {
     const collection = new Set(["1", "2", "10"]);
     expect(
       resolveOrphanedInstanceIds(
-        [{ instance_id: "1" }, { instance_id: "3" }, { instance_id: "10" }],
+        [{ instanceId: "1" }, { instanceId: "3" }, { instanceId: "10" }],
         collection,
       ),
     ).toEqual(["3"]);

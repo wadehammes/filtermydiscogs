@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
-import type { Prisma } from "@prisma/client";
 import { DEFAULT_COLLECTION_COMMAND_SHORTCUT } from "src/constants/collectionCommand.constants";
 import { SortSecondaryValues, SortValues } from "src/constants/sortValues";
+import type { Models } from "src/prisma/contract.d";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import type { DiscogsRelease } from "src/types";
 import type {
@@ -23,9 +23,7 @@ import type { AppliedFilterCountInput } from "src/utils/getAppliedFilterCount";
 import { STORED_THEMES } from "src/utils/themeAppearance";
 import { toPrismaJsonValue } from "src/utils/toPrismaJsonValue";
 
-export type UserPreferencesSelectRow = Prisma.UserGetPayload<{
-  select: { preferences: true };
-}>;
+export type UserPreferencesSelectRow = Pick<Models.public_Users, "preferences">;
 
 type PersistedFiltersFactoryOptions = Record<string, never>;
 

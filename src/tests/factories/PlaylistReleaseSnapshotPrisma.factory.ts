@@ -1,15 +1,21 @@
 import { faker } from "@faker-js/faker";
-import type { PlaylistReleaseSnapshot, Prisma } from "@prisma/client";
+import { ormTimestamp } from "src/lib/db";
+import type { Models } from "src/prisma/contract.d";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttributes";
 import type { DiscogsRelease } from "src/types";
 import type { KeysMatch } from "src/types/KeysMatch";
 import { toPrismaJsonValue } from "src/utils/toPrismaJsonValue";
 
-export type PlaylistReleaseSnapshotFindManyRow =
-  Prisma.PlaylistReleaseSnapshotGetPayload<{
-    select: { instance_id: true; release_data: true };
-  }>;
+export type PlaylistReleaseSnapshotFindManyRow = Pick<
+  Models.public_PlaylistReleaseSnapshots,
+  "instanceId" | "releaseData"
+>;
+
+export type PlaylistReleaseSnapshotUpsertResult = Pick<
+  Models.public_PlaylistReleaseSnapshots,
+  "userId" | "playlistId" | "instanceId" | "releaseData" | "updatedAt"
+>;
 
 type PlaylistReleaseSnapshotPrismaFactoryOptions = Record<string, never>;
 
@@ -22,8 +28,8 @@ class PlaylistReleaseSnapshotFindManyRowFactory extends BaseFactory<
     _options?: PlaylistReleaseSnapshotPrismaFactoryOptions,
   ): PlaylistReleaseSnapshotFindManyRow {
     const instance: PlaylistReleaseSnapshotFindManyRow = {
-      instance_id: faker.string.numeric(4),
-      release_data: toPrismaJsonValue({}),
+      instanceId: faker.string.numeric(4),
+      releaseData: toPrismaJsonValue({}),
     };
 
     const factoryBuilt = mergeFactoryAttributes(instance, attributes);
@@ -41,33 +47,33 @@ class PlaylistReleaseSnapshotFindManyRowFactory extends BaseFactory<
     attributes?: Partial<PlaylistReleaseSnapshotFindManyRow>,
   ): PlaylistReleaseSnapshotFindManyRow {
     return this.build({
-      instance_id: String(release.instance_id),
-      release_data: toPrismaJsonValue(release),
+      instanceId: String(release.instance_id),
+      releaseData: toPrismaJsonValue(release),
       ...attributes,
     });
   }
 }
 
 class PlaylistReleaseSnapshotUpsertResultFactory extends BaseFactory<
-  PlaylistReleaseSnapshot,
+  PlaylistReleaseSnapshotUpsertResult,
   PlaylistReleaseSnapshotPrismaFactoryOptions
 > {
   build(
-    attributes?: Partial<PlaylistReleaseSnapshot>,
+    attributes?: Partial<PlaylistReleaseSnapshotUpsertResult>,
     _options?: PlaylistReleaseSnapshotPrismaFactoryOptions,
-  ): PlaylistReleaseSnapshot {
-    const instance: PlaylistReleaseSnapshot = {
-      user_id: faker.number.int({ min: 1, max: 9999 }),
-      playlist_id: faker.string.uuid(),
-      instance_id: faker.string.numeric(4),
-      release_data: toPrismaJsonValue({}),
-      updated_at: faker.date.recent(),
+  ): PlaylistReleaseSnapshotUpsertResult {
+    const instance: PlaylistReleaseSnapshotUpsertResult = {
+      userId: faker.number.int({ min: 1, max: 9999 }),
+      playlistId: faker.string.uuid(),
+      instanceId: faker.string.numeric(4),
+      releaseData: toPrismaJsonValue({}),
+      updatedAt: ormTimestamp(faker.date.recent()),
     };
 
     const factoryBuilt = mergeFactoryAttributes(instance, attributes);
 
     const _allKeysMustBeInTheInstance: KeysMatch<
-      PlaylistReleaseSnapshot,
+      PlaylistReleaseSnapshotUpsertResult,
       typeof instance
     > = undefined;
 

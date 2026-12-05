@@ -1,53 +1,61 @@
 import "server-only";
 
+import { and } from "@prisma/orm-postgres/orm-client";
 import {
   hasTrimmedUserEmail,
   isWelcomeSignupEmailEligibleAccount,
-  welcomeSignupEmailEligibilityWhere,
+  welcomeSignupEmailMinCreatedAtOrm,
 } from "src/constants/welcomeSignupEmail.constants";
-import { prisma } from "src/lib/db";
+import { orm } from "src/lib/db";
 import { sendWelcomeSignupEmailIfEligible } from "src/lib/welcomeSignupEmail.server";
 import type { AdminWelcomeEmailPendingUser } from "src/types/adminWelcomeEmail.types";
 
 const mapPendingUser = (user: {
-  discogs_user_id: number;
+  discogsUserId: number;
   username: string;
   email: string | null;
-  created_at: Date;
-  login_count: number;
+  createdAt: string;
+  loginCount: number;
 }): AdminWelcomeEmailPendingUser => ({
-  discogsUserId: user.discogs_user_id,
+  discogsUserId: user.discogsUserId,
   username: user.username,
   email: user.email?.trim() ?? "",
-  createdAt: user.created_at.toISOString(),
-  loginCount: user.login_count,
+  createdAt: user.createdAt,
+  loginCount: user.loginCount,
 });
 
 export const listAdminWelcomeEmailPendingUsers = async (): Promise<
   AdminWelcomeEmailPendingUser[]
 > => {
-  const users = await prisma.user.findMany({
-    where: {
-      ...welcomeSignupEmailEligibilityWhere,
-      email: { not: null },
-    },
-    select: {
-      discogs_user_id: true,
-      username: true,
-      email: true,
-      email_verified_at: true,
-      welcome_email_sent: true,
-      created_at: true,
-      login_count: true,
-    },
-    orderBy: { created_at: "desc" },
-  });
+  const users = await orm.Users.where((user) =>
+    and(
+      user.welcomeEmailSent.eq(false),
+      user.createdAt.gte(welcomeSignupEmailMinCreatedAtOrm),
+      user.email.isNotNull(),
+    ),
+  )
+    .select(
+      "discogsUserId",
+      "username",
+      "email",
+      "emailVerifiedAt",
+      "welcomeEmailSent",
+      "createdAt",
+      "loginCount",
+    )
+    .orderBy((user) => user.createdAt.desc())
+    .all();
 
   return users
     .filter(
       (user) =>
         hasTrimmedUserEmail(user.email) &&
-        isWelcomeSignupEmailEligibleAccount(user),
+        isWelcomeSignupEmailEligibleAccount({
+          createdAt: user.createdAt,
+          welcomeEmailSent: user.welcomeEmailSent,
+          email: user.email,
+          emailVerifiedAt: user.emailVerifiedAt,
+        }),
     )
     .map(mapPendingUser);
 };
@@ -62,23 +70,17 @@ export class AdminWelcomeEmailSendFailedError extends Error {
 export const sendAdminWelcomeEmailForUser = async (
   discogsUserId: number,
 ): Promise<void> => {
-  const before = await prisma.user.findUnique({
-    where: { discogs_user_id: discogsUserId },
-    select: {
-      email: true,
-      email_verified_at: true,
-      welcome_email_sent: true,
-      created_at: true,
-    },
-  });
+  const before = await orm.Users.where({ discogsUserId })
+    .select("email", "emailVerifiedAt", "welcomeEmailSent", "createdAt")
+    .first();
 
   if (
     before == null ||
     !isWelcomeSignupEmailEligibleAccount({
       email: before.email,
-      email_verified_at: before.email_verified_at,
-      welcome_email_sent: before.welcome_email_sent,
-      created_at: before.created_at,
+      emailVerifiedAt: before.emailVerifiedAt,
+      welcomeEmailSent: before.welcomeEmailSent,
+      createdAt: before.createdAt,
     })
   ) {
     throw new AdminWelcomeEmailSendFailedError(
@@ -96,12 +98,11 @@ export const sendAdminWelcomeEmailForUser = async (
     throw new AdminWelcomeEmailSendFailedError(message);
   }
 
-  const after = await prisma.user.findUnique({
-    where: { discogs_user_id: discogsUserId },
-    select: { welcome_email_sent: true },
-  });
+  const after = await orm.Users.where({ discogsUserId })
+    .select("welcomeEmailSent")
+    .first();
 
-  if (!after?.welcome_email_sent) {
+  if (!after?.welcomeEmailSent) {
     throw new AdminWelcomeEmailSendFailedError(
       "Welcome email was not sent — check Resend configuration",
     );

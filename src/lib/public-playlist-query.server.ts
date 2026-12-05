@@ -1,17 +1,5 @@
-import { prisma } from "src/lib/db";
-
-const PUBLIC_PLAYLIST_SELECT = {
-  user_id: true,
-  id: true,
-  name: true,
-  username: true,
-  private: true,
-  public_view_count: true,
-  public_play_count: true,
-  public_description: true,
-  created_at: true,
-  updated_at: true,
-} as const;
+import { and } from "@prisma/orm-postgres/orm-client";
+import { countRows, orm } from "src/lib/db";
 
 export type PublicPlaylistRow = {
   user_id: number;
@@ -26,18 +14,51 @@ export type PublicPlaylistRow = {
   updated_at: Date;
 };
 
+const mapPublicPlaylistRow = (row: {
+  userId: number;
+  id: string;
+  name: string;
+  username: string | null;
+  private: boolean;
+  publicViewCount: number;
+  publicPlayCount: number;
+  publicDescription: string | null;
+  createdAt: string;
+  updatedAt: string;
+}): PublicPlaylistRow => ({
+  user_id: row.userId,
+  id: row.id,
+  name: row.name,
+  username: row.username,
+  private: row.private,
+  public_view_count: row.publicViewCount,
+  public_play_count: row.publicPlayCount,
+  public_description: row.publicDescription,
+  created_at: new Date(row.createdAt),
+  updated_at: new Date(row.updatedAt),
+});
+
 export const findPublicPlaylistById = async (
   playlistId: string,
 ): Promise<PublicPlaylistRow | null> => {
-  const playlists = await prisma.playlist.findMany({
-    where: {
-      id: playlistId,
-      private: false,
-    },
-    select: PUBLIC_PLAYLIST_SELECT,
-    take: 2,
-    orderBy: { updated_at: "desc" },
-  });
+  const playlists = await orm.Playlists.where((playlist) =>
+    and(playlist.id.eq(playlistId), playlist.private.eq(false)),
+  )
+    .select(
+      "userId",
+      "id",
+      "name",
+      "username",
+      "private",
+      "publicViewCount",
+      "publicPlayCount",
+      "publicDescription",
+      "createdAt",
+      "updatedAt",
+    )
+    .orderBy((playlist) => playlist.updatedAt.desc())
+    .limit(2)
+    .all();
 
   if (playlists.length > 1) {
     console.warn(
@@ -49,7 +70,9 @@ export const findPublicPlaylistById = async (
     );
   }
 
-  return playlists[0] ?? null;
+  const playlist = playlists[0];
+
+  return playlist ? mapPublicPlaylistRow(playlist) : null;
 };
 
 export const findPublicPlaylistSummaryById = async (
@@ -66,12 +89,12 @@ export const findPublicPlaylistSummaryById = async (
     return null;
   }
 
-  const trackCount = await prisma.playlistTrack.count({
-    where: {
-      user_id: playlist.user_id,
-      playlist_id: playlist.id,
-    },
-  });
+  const trackCount = await countRows(
+    orm.PlaylistTracks.where({
+      userId: playlist.user_id,
+      playlistId: playlist.id,
+    }),
+  );
 
   return {
     name: playlist.name,

@@ -1,63 +1,19 @@
-import { defineConfig } from "prisma/config";
-import { readMainDatabaseUrlFromEnv } from "./src/lib/databaseUrlEnv";
+import "dotenv/config";
+import { definePrismaConfig } from "@prisma/cli-engine";
+import {
+  defineConfig as ormConfig,
+  postgres18,
+  postgresDriver,
+} from "@prisma/orm-postgres/config";
 
-const appendConnectTimeout = (url: string): string => {
-  try {
-    const parsed = new URL(url);
-    if (!parsed.searchParams.has("connect_timeout")) {
-      parsed.searchParams.set("connect_timeout", "30");
-    }
-    return parsed.toString();
-  } catch {
-    return url;
-  }
-};
+const databaseUrl = process.env.DATABASE_URL;
 
-const resolveMigrateDatabaseUrl = (): string => {
-  const url = readMainDatabaseUrlFromEnv();
-  if (!url) {
-    return "";
-  }
-
-  return appendConnectTimeout(url);
-};
-
-const resolveShadowDatabaseUrl = (): string | undefined => {
-  const explicit = process.env.SHADOW_DATABASE_URL?.trim();
-  if (explicit) {
-    return appendConnectTimeout(explicit);
-  }
-
-  const main = readMainDatabaseUrlFromEnv();
-  if (!main) {
-    return undefined;
-  }
-
-  try {
-    const parsed = new URL(main);
-    const host = parsed.hostname;
-    if (host !== "localhost" && host !== "127.0.0.1") {
-      return undefined;
-    }
-
-    const dbName = parsed.pathname.replace(/^\//, "").replace(/\/$/, "");
-    if (!dbName || dbName.endsWith("_shadow")) {
-      return undefined;
-    }
-
-    parsed.pathname = `/${dbName}_shadow`;
-    return appendConnectTimeout(parsed.toString());
-  } catch {
-    return undefined;
-  }
-};
-
-const shadowDatabaseUrl = resolveShadowDatabaseUrl();
-
-export default defineConfig({
-  schema: "./prisma/schema.prisma",
-  datasource: {
-    url: resolveMigrateDatabaseUrl(),
-    ...(shadowDatabaseUrl ? { shadowDatabaseUrl } : {}),
-  },
+export default definePrismaConfig({
+  orm: ormConfig({
+    contract: {
+      path: "./src/prisma/contract.prisma",
+      requiredCapabilities: [...postgres18, ...postgresDriver],
+    },
+    ...(databaseUrl ? { db: { connection: databaseUrl } } : {}),
+  }),
 });

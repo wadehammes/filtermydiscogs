@@ -28,12 +28,12 @@ jest.mock("src/lib/auth-request", () => {
 });
 
 jest.mock("src/lib/user.server", () => ({
-  readSupportProjectToastEligible: jest.fn(),
-  touchUserLastSeen: jest.fn(),
+  readSupportProjectToastEligibleBestEffort: jest.fn(),
+  touchUserLastSeenBestEffort: jest.fn(),
 }));
 
 jest.mock("src/lib/user-profile.server", () => ({
-  resolveDiscogsAvatarUrl: jest.fn(),
+  resolveDiscogsAvatarUrlBestEffort: jest.fn(),
 }));
 
 type RouteModule = typeof import("src/app/api/auth/check/route");
@@ -41,7 +41,7 @@ type AuthRequestModule = typeof import("src/lib/auth-request");
 type UserServerModule = typeof import("src/lib/user.server");
 type UserProfileModule = typeof import("src/lib/user-profile.server");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockGetVerifiedUserFromRequest: jest.MockedFunction<
   AuthRequestModule["getVerifiedUserFromRequest"]
 >;
@@ -54,14 +54,14 @@ let mockGetStoredReconnectUsername: jest.MockedFunction<
 let mockGetVerifiedUserFromStoredTokens: jest.MockedFunction<
   AuthRequestModule["getVerifiedUserFromStoredTokens"]
 >;
-let mockReadSupportProjectToastEligible: jest.MockedFunction<
-  UserServerModule["readSupportProjectToastEligible"]
+let mockReadSupportProjectToastEligibleBestEffort: jest.MockedFunction<
+  UserServerModule["readSupportProjectToastEligibleBestEffort"]
 >;
-let mockTouchUserLastSeen: jest.MockedFunction<
-  UserServerModule["touchUserLastSeen"]
+let mockTouchUserLastSeenBestEffort: jest.MockedFunction<
+  UserServerModule["touchUserLastSeenBestEffort"]
 >;
-let mockResolveDiscogsAvatarUrl: jest.MockedFunction<
-  UserProfileModule["resolveDiscogsAvatarUrl"]
+let mockResolveDiscogsAvatarUrlBestEffort: jest.MockedFunction<
+  UserProfileModule["resolveDiscogsAvatarUrlBestEffort"]
 >;
 
 const createRequest = () => new NextRequest("http://localhost/api/auth/check");
@@ -89,7 +89,7 @@ beforeAll(async () => {
     ],
   );
 
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   mockGetVerifiedUserFromRequest = jest.mocked(
     authRequest.getVerifiedUserFromRequest,
   );
@@ -102,21 +102,22 @@ beforeAll(async () => {
   mockGetVerifiedUserFromStoredTokens = jest.mocked(
     authRequest.getVerifiedUserFromStoredTokens,
   );
-  mockReadSupportProjectToastEligible = jest.mocked(
-    userServer.readSupportProjectToastEligible,
+  mockReadSupportProjectToastEligibleBestEffort = jest.mocked(
+    userServer.readSupportProjectToastEligibleBestEffort,
   );
-  mockTouchUserLastSeen = jest.mocked(userServer.touchUserLastSeen);
-  mockResolveDiscogsAvatarUrl = jest.mocked(
-    userProfile.resolveDiscogsAvatarUrl,
+  mockTouchUserLastSeenBestEffort = jest.mocked(
+    userServer.touchUserLastSeenBestEffort,
+  );
+  mockResolveDiscogsAvatarUrlBestEffort = jest.mocked(
+    userProfile.resolveDiscogsAvatarUrlBestEffort,
   );
 });
 
 describe("GET /api/auth/check", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockReadSupportProjectToastEligible.mockResolvedValue(false);
-    mockTouchUserLastSeen.mockResolvedValue(undefined);
-    mockResolveDiscogsAvatarUrl.mockResolvedValue(null);
+    mockReadSupportProjectToastEligibleBestEffort.mockResolvedValue(false);
+    mockResolveDiscogsAvatarUrlBestEffort.mockResolvedValue(null);
     jest.spyOn(NextResponse, "json").mockImplementation((body, init) => {
       return new NextResponse(JSON.stringify(body), init);
     });
@@ -129,17 +130,19 @@ describe("GET /api/auth/check", () => {
         username: "crate-digger",
       }),
     );
-    mockReadSupportProjectToastEligible.mockResolvedValue(true);
-    mockResolveDiscogsAvatarUrl.mockResolvedValue(
+    mockReadSupportProjectToastEligibleBestEffort.mockResolvedValue(true);
+    mockResolveDiscogsAvatarUrlBestEffort.mockResolvedValue(
       "https://i.discogs.com/avatar.jpeg",
     );
 
-    const response = await GET(createRequest());
+    const response = await Get(createRequest());
 
     expect(response.status).toBe(200);
-    expect(mockReadSupportProjectToastEligible).toHaveBeenCalledWith(42);
-    expect(mockTouchUserLastSeen).toHaveBeenCalledWith(42);
-    expect(mockResolveDiscogsAvatarUrl).toHaveBeenCalled();
+    expect(mockReadSupportProjectToastEligibleBestEffort).toHaveBeenCalledWith(
+      42,
+    );
+    expect(mockTouchUserLastSeenBestEffort).toHaveBeenCalledWith(42);
+    expect(mockResolveDiscogsAvatarUrlBestEffort).toHaveBeenCalled();
     await expect(response.json()).resolves.toEqual({
       isAuthenticated: true,
       username: "crate-digger",
@@ -162,13 +165,15 @@ describe("GET /api/auth/check", () => {
         username: "crate-digger",
       }),
     );
-    mockReadSupportProjectToastEligible.mockResolvedValue(true);
+    mockReadSupportProjectToastEligibleBestEffort.mockResolvedValue(true);
 
-    const response = await GET(createRequest());
+    const response = await Get(createRequest());
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Retry-After")).toBe("60");
-    expect(mockReadSupportProjectToastEligible).toHaveBeenCalledWith(42);
+    expect(mockReadSupportProjectToastEligibleBestEffort).toHaveBeenCalledWith(
+      42,
+    );
     await expect(response.json()).resolves.toEqual({
       isAuthenticated: true,
       username: "crate-digger",
@@ -195,7 +200,7 @@ describe("GET /api/auth/check", () => {
       }),
     );
 
-    const response = await GET(createRequest());
+    const response = await Get(createRequest());
 
     expect(response.status).toBe(200);
     expect(mockGetVerifiedUserFromStoredTokens).not.toHaveBeenCalled();
@@ -211,6 +216,32 @@ describe("GET /api/auth/check", () => {
     });
   });
 
+  it("keeps cookie-based identity when auth check throws unexpectedly", async () => {
+    mockGetVerifiedUserFromRequest.mockRejectedValue(
+      new Error("Failed to connect to upstream database"),
+    );
+    mockGetDisplayIdentityFromCookies.mockReturnValue(
+      verifiedDiscogsUserFactory.build({
+        userId: 42,
+        username: "crate-digger",
+      }),
+    );
+
+    const response = await Get(createRequest());
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      isAuthenticated: true,
+      username: "crate-digger",
+      userId: "42",
+      avatarUrl: null,
+      rateLimited: false,
+      discogsUnavailable: false,
+      reconnectUsername: null,
+      showSupportProjectToast: false,
+    });
+  });
+
   it("returns unauthenticated when verification fails", async () => {
     mockGetVerifiedUserFromRequest.mockResolvedValue({
       error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
@@ -220,7 +251,7 @@ describe("GET /api/auth/check", () => {
       error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
     });
 
-    const response = await GET(createRequest());
+    const response = await Get(createRequest());
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
@@ -247,7 +278,7 @@ describe("GET /api/auth/check", () => {
       }),
     );
 
-    const response = await GET(createRequest());
+    const response = await Get(createRequest());
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
@@ -268,7 +299,7 @@ describe("GET /api/auth/check", () => {
     });
     mockGetStoredReconnectUsername.mockReturnValue("saved-account");
 
-    const response = await GET(createRequest());
+    const response = await Get(createRequest());
 
     expect(mockGetVerifiedUserFromStoredTokens).not.toHaveBeenCalled();
     await expect(response.json()).resolves.toEqual({

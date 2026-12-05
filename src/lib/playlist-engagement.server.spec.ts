@@ -1,21 +1,16 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import type { PlaylistEngagementSelectRow } from "src/tests/factories/PlaylistQueryPrisma.factory";
-import { playlistEngagementSelectRowFactory } from "src/tests/factories/PlaylistQueryPrisma.factory";
 import { publicPlaylistRowFactory } from "src/tests/factories/PublicPlaylistRow.factory";
-import { mockPrismaDelegate } from "src/tests/helpers/mockPrismaDelegate";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
+
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/public-playlist-query.server", () => ({
   findPublicPlaylistById: jest.fn(),
 }));
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    playlist: {
-      update: jest.fn(),
-    },
-  },
-}));
-
+type DbModule = typeof import("src/lib/db");
 type QueryModule = typeof import("src/lib/public-playlist-query.server");
 
 let mockFindPublicPlaylistById: jest.MockedFunction<
@@ -23,8 +18,8 @@ let mockFindPublicPlaylistById: jest.MockedFunction<
 >;
 let recordPublicPlaylistView: typeof import("src/lib/playlist-engagement.server")["recordPublicPlaylistView"];
 let recordPublicPlaylistPlay: typeof import("src/lib/playlist-engagement.server")["recordPublicPlaylistPlay"];
-let mockPlaylistUpdate: jest.Mock<
-  (...args: unknown[]) => Promise<PlaylistEngagementSelectRow>
+let mockPlaylistsUpdate: jest.MockedFunction<
+  DbModule["orm"]["Playlists"]["update"]
 >;
 
 beforeEach(async () => {
@@ -34,10 +29,8 @@ beforeEach(async () => {
   recordPublicPlaylistPlay = engagement.recordPublicPlaylistPlay;
   const query = await import("src/lib/public-playlist-query.server");
   mockFindPublicPlaylistById = jest.mocked(query.findPublicPlaylistById);
-  const { prisma } = await import("src/lib/db");
-  mockPlaylistUpdate = mockPrismaDelegate<PlaylistEngagementSelectRow>(
-    jest.mocked(prisma.playlist.update),
-  );
+  const db = await import("src/lib/db");
+  mockPlaylistsUpdate = jest.mocked(db.orm.Playlists.update);
 });
 
 describe("playlist-engagement.server", () => {
@@ -48,19 +41,14 @@ describe("playlist-engagement.server", () => {
       public_play_count: 1,
     });
     mockFindPublicPlaylistById.mockResolvedValue(row);
-    mockPlaylistUpdate.mockResolvedValue(
-      playlistEngagementSelectRowFactory.build({
-        public_view_count: 3,
-        public_play_count: 1,
-      }),
-    );
 
     const stats = await recordPublicPlaylistView(row.id, 200);
 
     expect(stats).toEqual({ publicViewCount: 3, publicPlayCount: 1 });
-    expect(mockPlaylistUpdate).toHaveBeenCalledWith(
+    expect(mockPlaylistsUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: { public_view_count: { increment: 1 } },
+        publicViewCount: 3,
+        publicPlayCount: 1,
       }),
     );
   });
@@ -76,7 +64,7 @@ describe("playlist-engagement.server", () => {
     const stats = await recordPublicPlaylistView(row.id, 100);
 
     expect(stats).toEqual({ publicViewCount: 4, publicPlayCount: 2 });
-    expect(mockPlaylistUpdate).not.toHaveBeenCalled();
+    expect(mockPlaylistsUpdate).not.toHaveBeenCalled();
   });
 
   it("returns current stats without incrementing play count for the playlist owner", async () => {
@@ -92,25 +80,23 @@ describe("playlist-engagement.server", () => {
       publicViewCount: row.public_view_count,
       publicPlayCount: 2,
     });
-    expect(mockPlaylistUpdate).not.toHaveBeenCalled();
+    expect(mockPlaylistsUpdate).not.toHaveBeenCalled();
   });
 
   it("increments public play count for anonymous listeners", async () => {
     const row = publicPlaylistRowFactory.build({ user_id: 55 });
     mockFindPublicPlaylistById.mockResolvedValue(row);
-    mockPlaylistUpdate.mockResolvedValue(
-      playlistEngagementSelectRowFactory.build({
-        public_view_count: 0,
-        public_play_count: 1,
-      }),
-    );
 
     const stats = await recordPublicPlaylistPlay(row.id, null);
 
-    expect(stats).toEqual({ publicViewCount: 0, publicPlayCount: 1 });
-    expect(mockPlaylistUpdate).toHaveBeenCalledWith(
+    expect(stats).toEqual({
+      publicViewCount: row.public_view_count,
+      publicPlayCount: 1,
+    });
+    expect(mockPlaylistsUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: { public_play_count: { increment: 1 } },
+        publicViewCount: row.public_view_count,
+        publicPlayCount: 1,
       }),
     );
   });

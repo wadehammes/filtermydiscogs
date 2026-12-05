@@ -1,13 +1,13 @@
 import "server-only";
 
-import { prisma } from "src/lib/db";
+import { orm } from "src/lib/db";
 import { validateReleaseDataForStorage } from "src/lib/release-data-validation";
 import type { MostCratedRelease } from "src/types/dashboard.types";
 
-type CrateMembershipPair = { instance_id: string; crate_id: string };
+type CrateMembershipPair = { instanceId: string; crateId: string };
 
 export const rankMostCratedInstances = (
-  crateMembershipPairs: CrateMembershipPair[],
+  crateMembershipPairs: Array<{ instance_id: string; crate_id: string }>,
   limit: number,
 ): Array<{ instance_id: string; crate_count: number }> => {
   const cratesByInstance = new Map<string, Set<string>>();
@@ -21,8 +21,8 @@ export const rankMostCratedInstances = (
   }
 
   return [...cratesByInstance.entries()]
-    .map(([instance_id, crateIds]) => ({
-      instance_id,
+    .map(([instanceId, crateIds]) => ({
+      instance_id: instanceId,
       crate_count: crateIds.size,
     }))
     .filter((row) => row.crate_count > 1)
@@ -34,34 +34,36 @@ export const fetchMostCratedReleasesForUser = async (
   userId: number,
   limit: number,
 ): Promise<MostCratedRelease[]> => {
-  const crateMembershipPairs = await prisma.crateRelease.groupBy({
-    by: ["instance_id", "crate_id"],
-    where: { user_id: userId },
-  });
+  const crateMembershipPairs = await orm.CrateReleases.where({ userId })
+    .select("instanceId", "crateId")
+    .all();
 
-  const ranked = rankMostCratedInstances(crateMembershipPairs, limit);
+  const ranked = rankMostCratedInstances(
+    crateMembershipPairs.map((pair: CrateMembershipPair) => ({
+      instance_id: pair.instanceId,
+      crate_id: pair.crateId,
+    })),
+    limit,
+  );
   if (ranked.length === 0) {
     return [];
   }
 
   const instanceIds = ranked.map((row) => row.instance_id);
-  const releaseRows = await prisma.crateRelease.findMany({
-    where: {
-      user_id: userId,
-      instance_id: { in: instanceIds },
-    },
-    select: {
-      instance_id: true,
-      release_data: true,
-    },
-    distinct: ["instance_id"],
-  });
+  const releaseRows = await orm.CrateReleases.where({ userId })
+    .where((release) => release.instanceId.in(instanceIds))
+    .select("instanceId", "releaseData", "addedAt")
+    .orderBy((release) => release.addedAt.desc())
+    .all();
 
   const releaseByInstanceId = new Map<string, MostCratedRelease["release"]>();
   for (const row of releaseRows) {
-    const validation = validateReleaseDataForStorage(row.release_data);
+    if (releaseByInstanceId.has(row.instanceId)) {
+      continue;
+    }
+    const validation = validateReleaseDataForStorage(row.releaseData);
     if (validation.release) {
-      releaseByInstanceId.set(String(row.instance_id), validation.release);
+      releaseByInstanceId.set(String(row.instanceId), validation.release);
     }
   }
 

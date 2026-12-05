@@ -7,29 +7,44 @@ import {
   jest,
 } from "@jest/globals";
 import { NextRequest, NextResponse } from "next/server";
+import { validateReleaseDataForStorage } from "src/lib/release-data-validation";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
+import type { DiscogsRelease } from "src/types";
 
-jest.mock("src/lib/dashboard-most-crated.server", () => ({
-  fetchMostCratedReleasesForUser: jest.fn(),
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
+
+jest.mock("src/lib/api-helpers", () => ({
+  getVerifiedUserFromRequestWithRateLimit: jest.fn(),
+  sanitizeError: jest.fn((error: unknown) => ({
+    status: error instanceof Error ? 500 : 500,
+  })),
 }));
-
-jest.mock("src/lib/api-helpers");
 
 type RouteModule = typeof import("src/app/api/dashboard/most-crated/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
-type DashboardMostCratedModule =
-  typeof import("src/lib/dashboard-most-crated.server");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
-let mockFetchMostCrated: jest.MockedFunction<
-  DashboardMostCratedModule["fetchMostCratedReleasesForUser"]
->;
+let mockCrateReleasesAll: typeof dbMock.orm.CrateReleases.all;
 
 const USER_ID = 42;
+
+const buildCrateReleaseRow = (release: DiscogsRelease, crateId: string) => ({
+  userId: USER_ID,
+  crateId,
+  instanceId: String(release.instance_id),
+  releaseData: release,
+  addedAt: new Date("2024-01-01T00:00:00.000Z"),
+  foundAt: null,
+  sortOrder: 0,
+  sectionId: null,
+});
 
 const createRequest = (limit?: number) => {
   const params = limit !== undefined ? `?limit=${limit}` : "";
@@ -38,19 +53,16 @@ const createRequest = (limit?: number) => {
 };
 
 beforeAll(async () => {
-  const [routeModule, apiHelpers, dashboardMostCrated] = await Promise.all([
+  const [routeModule, apiHelpers] = await Promise.all([
     import("src/app/api/dashboard/most-crated/route"),
     import("src/lib/api-helpers"),
-    import("src/lib/dashboard-most-crated.server"),
   ]);
 
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   mockGetVerifiedUser = jest.mocked(
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
-  mockFetchMostCrated = jest.mocked(
-    dashboardMostCrated.fetchMostCratedReleasesForUser,
-  );
+  mockCrateReleasesAll = dbMock.orm.CrateReleases.all;
 });
 
 describe("GET /api/dashboard/most-crated", () => {
@@ -69,30 +81,45 @@ describe("GET /api/dashboard/most-crated", () => {
 
   it("returns releases that appear in multiple crates sorted by count", async () => {
     const release = releaseFactory.withDisplayDefaults();
-    const payload = [
-      {
-        instance_id: String(release.instance_id),
-        crate_count: 2,
-        release,
-      },
-    ];
+    const validatedRelease = validateReleaseDataForStorage(release);
+    if (!("release" in validatedRelease)) {
+      throw new Error("expected valid release fixture");
+    }
 
-    mockFetchMostCrated.mockResolvedValue(payload);
+    mockCrateReleasesAll.mockResolvedValueOnce([
+      { instanceId: String(release.instance_id), crateId: "crate-a" },
+      { instanceId: String(release.instance_id), crateId: "crate-b" },
+      { instanceId: "999", crateId: "crate-a" },
+    ]);
+    mockCrateReleasesAll.mockResolvedValueOnce([
+      buildCrateReleaseRow(release, "crate-a"),
+      buildCrateReleaseRow(release, "crate-b"),
+    ]);
 
-    const response = await GET(createRequest(10));
+    const response = await Get(createRequest(10));
 
     expect(response.status).toBe(200);
-    expect(mockFetchMostCrated).toHaveBeenCalledWith(USER_ID, 10);
-    await expect(response.json()).resolves.toEqual({ releases: payload });
+    await expect(response.json()).resolves.toEqual({
+      releases: [
+        {
+          instance_id: String(release.instance_id),
+          crate_count: 2,
+          release: validatedRelease.release,
+        },
+      ],
+    });
   });
 
   it("returns an empty list when no releases appear in multiple crates", async () => {
-    mockFetchMostCrated.mockResolvedValue([]);
+    const release = releaseFactory.withDisplayDefaults();
 
-    const response = await GET(createRequest());
+    mockCrateReleasesAll.mockResolvedValue([
+      buildCrateReleaseRow(release, "crate-a"),
+    ]);
+
+    const response = await Get(createRequest());
 
     expect(response.status).toBe(200);
-    expect(mockFetchMostCrated).toHaveBeenCalledWith(USER_ID, 10);
     await expect(response.json()).resolves.toEqual({ releases: [] });
   });
 
@@ -101,12 +128,11 @@ describe("GET /api/dashboard/most-crated", () => {
       error: NextResponse.json({ error: "Not authenticated" }, { status: 401 }),
     });
 
-    const response = await GET(createRequest());
+    const response = await Get(createRequest());
 
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toEqual({
       error: "Not authenticated",
     });
-    expect(mockFetchMostCrated).not.toHaveBeenCalled();
   });
 });

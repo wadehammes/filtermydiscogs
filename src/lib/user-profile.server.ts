@@ -48,3 +48,9 @@ const fetchDiscogsAvatarUrl = async (
     return null;
   }
 };
+
+export const resolveDiscogsAvatarUrlBestEffort = (
+  request: NextRequest,
+  user: VerifiedDiscogsUser,
+): Promise<string | null> =>
+  resolveDiscogsAvatarUrl(request, user).catch(() => null);

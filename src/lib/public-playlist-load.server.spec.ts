@@ -1,35 +1,19 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { crateReleaseFactory } from "src/tests/factories/CrateRelease.factory";
 import {
-  type CrateReleaseReleaseDataFindManyRow,
-  crateReleaseFactory,
-} from "src/tests/factories/CrateRelease.factory";
-import {
-  type PlaylistReleaseSnapshotFindManyRow,
   playlistReleaseSnapshotFindManyRowFactory,
   playlistReleaseSnapshotUpsertResultFactory,
 } from "src/tests/factories/PlaylistReleaseSnapshotPrisma.factory";
-import {
-  type PlaylistDetailTrackJoinRow,
-  playlistDetailTrackJoinRowFactory,
-} from "src/tests/factories/PlaylistTrackPrisma.factory";
+import { playlistDetailTrackJoinRowFactory } from "src/tests/factories/PlaylistTrackPrisma.factory";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { publicPlaylistRowFactory } from "src/tests/factories/PublicPlaylistRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { prismaUserFactory } from "src/tests/factories/User.factory";
-import { mockPrismaDelegate } from "src/tests/helpers/mockPrismaDelegate";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    playlistTrack: { findMany: jest.fn() },
-    crateRelease: { findMany: jest.fn() },
-    playlistReleaseSnapshot: { findMany: jest.fn(), upsert: jest.fn() },
-    userTrack: { update: jest.fn() },
-    user: { findUnique: jest.fn() },
-    $transaction: jest.fn((operations: Promise<unknown>[]) =>
-      Promise.all(operations),
-    ),
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/public-playlist-query.server", () => ({
   findPublicPlaylistById: jest.fn(),
@@ -88,24 +72,23 @@ let loadPublicPlaylist: typeof import("src/lib/public-playlist-load.server")["lo
 let mockFindPublicPlaylistById: jest.MockedFunction<
   QueryModule["findPublicPlaylistById"]
 >;
-let mockPlaylistTrackFindMany: jest.Mock<
-  (...args: unknown[]) => Promise<PlaylistDetailTrackJoinRow[]>
+type DbModule = typeof import("src/lib/db");
+
+let mockPlaylistTracksAll: jest.MockedFunction<
+  DbModule["orm"]["PlaylistTracks"]["all"]
 >;
-let mockCrateReleaseFindMany: jest.Mock<
-  (...args: unknown[]) => Promise<CrateReleaseReleaseDataFindManyRow[]>
+let mockCrateReleasesAll: jest.MockedFunction<
+  DbModule["orm"]["CrateReleases"]["all"]
 >;
-let mockPlaylistReleaseSnapshotFindMany: jest.Mock<
-  (...args: unknown[]) => Promise<PlaylistReleaseSnapshotFindManyRow[]>
+let mockPlaylistReleaseSnapshotsAll: jest.MockedFunction<
+  DbModule["orm"]["PlaylistReleaseSnapshots"]["all"]
 >;
-let mockPlaylistReleaseSnapshotUpsert: jest.Mock<
-  (
-    ...args: unknown[]
-  ) => Promise<
-    ReturnType<typeof playlistReleaseSnapshotUpsertResultFactory.build>
-  >
+let mockPlaylistReleaseSnapshotUpsert: jest.MockedFunction<
+  DbModule["orm"]["PlaylistReleaseSnapshots"]["upsert"]
 >;
-let mockUserFindUnique: jest.Mock<
-  (...args: unknown[]) => Promise<import("@prisma/client").User | null>
+let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
+let mockUserTracksUpdate: jest.MockedFunction<
+  DbModule["orm"]["UserTracks"]["update"]
 >;
 let mockHydratePublicPlaylistReleases: jest.MockedFunction<
   DiscogsModule["hydratePublicPlaylistReleases"]
@@ -138,22 +121,21 @@ describe("loadPublicPlaylist", () => {
     mockFindPublicPlaylistById = jest.mocked(
       queryModule.findPublicPlaylistById,
     );
-    mockPlaylistTrackFindMany = mockPrismaDelegate<
-      PlaylistDetailTrackJoinRow[]
-    >(jest.mocked(db.prisma.playlistTrack.findMany));
-    mockCrateReleaseFindMany = mockPrismaDelegate<
-      CrateReleaseReleaseDataFindManyRow[]
-    >(jest.mocked(db.prisma.crateRelease.findMany));
-    mockPlaylistReleaseSnapshotFindMany = mockPrismaDelegate<
-      PlaylistReleaseSnapshotFindManyRow[]
-    >(jest.mocked(db.prisma.playlistReleaseSnapshot.findMany));
-    mockPlaylistReleaseSnapshotUpsert = mockPrismaDelegate<
-      ReturnType<typeof playlistReleaseSnapshotUpsertResultFactory.build>
-    >(jest.mocked(db.prisma.playlistReleaseSnapshot.upsert));
-    mockUserFindUnique = mockPrismaDelegate<
-      import("@prisma/client").User | null
-    >(jest.mocked(db.prisma.user.findUnique));
-    mockPlaylistReleaseSnapshotFindMany.mockResolvedValue([]);
+    mockPlaylistTracksAll = jest.mocked(db.orm.PlaylistTracks.all);
+    mockCrateReleasesAll = jest.mocked(db.orm.CrateReleases.all);
+    mockPlaylistReleaseSnapshotsAll = jest.mocked(
+      db.orm.PlaylistReleaseSnapshots.all,
+    );
+    mockPlaylistReleaseSnapshotUpsert = jest.mocked(
+      db.orm.PlaylistReleaseSnapshots.upsert,
+    );
+    mockUsersFirst = jest.mocked(db.orm.Users.first);
+    mockUserTracksUpdate = jest.mocked(db.orm.UserTracks.update);
+    mockPlaylistReleaseSnapshotsAll.mockResolvedValue([] as never);
+    mockUsersFirst.mockResolvedValue(
+      prismaUserFactory.build({ username: "crate-owner" }),
+    );
+    mockUserTracksUpdate.mockResolvedValue(null as never);
     mockPlaylistReleaseSnapshotUpsert.mockResolvedValue(
       playlistReleaseSnapshotUpsertResultFactory.build(),
     );
@@ -178,7 +160,7 @@ describe("loadPublicPlaylist", () => {
       }),
     );
 
-    mockPlaylistTrackFindMany.mockResolvedValue([
+    mockPlaylistTracksAll.mockResolvedValue([
       playlistDetailTrackJoinRowFactory.fromTrackRow(
         playlistTrackRowFactory.build({
           track_key: "instance-9001:A1",
@@ -189,11 +171,11 @@ describe("loadPublicPlaylist", () => {
           discogs_release_id: null,
         }),
       ),
-    ]);
+    ] as never);
 
-    mockCrateReleaseFindMany.mockResolvedValue([
+    mockCrateReleasesAll.mockResolvedValue([
       crateReleaseFactory.releaseDataFindManyRow(release),
-    ]);
+    ] as never);
 
     const payload = await loadPublicPlaylist(PLAYLIST_ID, {
       discogsHydration: "full",
@@ -240,7 +222,7 @@ describe("loadPublicPlaylist", () => {
         id: PLAYLIST_ID,
       }),
     );
-    mockPlaylistTrackFindMany.mockResolvedValue([
+    mockPlaylistTracksAll.mockResolvedValue([
       playlistDetailTrackJoinRowFactory.fromTrackRow(
         playlistTrackRowFactory.build({
           track_key: "instance-9001:A1",
@@ -251,15 +233,15 @@ describe("loadPublicPlaylist", () => {
           discogs_release_id: 249504,
         }),
       ),
-    ]);
-    mockCrateReleaseFindMany.mockResolvedValue([
+    ] as never);
+    mockCrateReleasesAll.mockResolvedValue([
       crateReleaseFactory.releaseDataFindManyRow(crateRelease),
-    ]);
-    mockPlaylistReleaseSnapshotFindMany.mockResolvedValue([
+    ] as never);
+    mockPlaylistReleaseSnapshotsAll.mockResolvedValue([
       playlistReleaseSnapshotFindManyRowFactory.fromDiscogsRelease(
         emptyPlaylistSnapshot,
       ),
-    ]);
+    ] as never);
 
     const payload = await loadPublicPlaylist(PLAYLIST_ID, {
       discogsHydration: "snapshotsOnly",
@@ -281,7 +263,7 @@ describe("loadPublicPlaylist", () => {
         id: PLAYLIST_ID,
       }),
     );
-    mockPlaylistTrackFindMany.mockResolvedValue([
+    mockPlaylistTracksAll.mockResolvedValue([
       playlistDetailTrackJoinRowFactory.fromTrackRow(
         playlistTrackRowFactory.build({
           track_key: "instance-9001:A1",
@@ -289,9 +271,9 @@ describe("loadPublicPlaylist", () => {
           discogs_release_id: 249504,
         }),
       ),
-    ]);
-    mockCrateReleaseFindMany.mockResolvedValue([]);
-    mockPlaylistReleaseSnapshotFindMany.mockResolvedValue([]);
+    ] as never);
+    mockCrateReleasesAll.mockResolvedValue([] as never);
+    mockPlaylistReleaseSnapshotsAll.mockResolvedValue([] as never);
 
     await loadPublicPlaylist(PLAYLIST_ID, {
       discogsHydration: "snapshotsOnly",
@@ -308,7 +290,7 @@ describe("loadPublicPlaylist", () => {
         id: PLAYLIST_ID,
       }),
     );
-    mockPlaylistTrackFindMany.mockResolvedValue([
+    mockPlaylistTracksAll.mockResolvedValue([
       playlistDetailTrackJoinRowFactory.fromTrackRow(
         playlistTrackRowFactory.build({
           track_key: "instance-9001:A1",
@@ -319,9 +301,9 @@ describe("loadPublicPlaylist", () => {
           discogs_release_id: null,
         }),
       ),
-    ]);
-    mockCrateReleaseFindMany.mockResolvedValue([]);
-    mockPlaylistReleaseSnapshotFindMany.mockResolvedValue([]);
+    ] as never);
+    mockCrateReleasesAll.mockResolvedValue([] as never);
+    mockPlaylistReleaseSnapshotsAll.mockResolvedValue([] as never);
 
     await loadPublicPlaylist(PLAYLIST_ID, {
       discogsHydration: "snapshotsOnly",
@@ -339,11 +321,11 @@ describe("loadPublicPlaylist", () => {
         username: null,
       }),
     );
-    mockUserFindUnique.mockResolvedValue(
+    mockUsersFirst.mockResolvedValue(
       prismaUserFactory.build({ username: "collector" }),
     );
-    mockPlaylistTrackFindMany.mockResolvedValue([]);
-    mockCrateReleaseFindMany.mockResolvedValue([]);
+    mockPlaylistTracksAll.mockResolvedValue([] as never);
+    mockCrateReleasesAll.mockResolvedValue([] as never);
 
     const payload = await loadPublicPlaylist(PLAYLIST_ID);
 
@@ -352,8 +334,8 @@ describe("loadPublicPlaylist", () => {
 
   it("when a public playlist row is provided, skips findPublicPlaylistById", async () => {
     mockFindPublicPlaylistById.mockResolvedValue(null);
-    mockPlaylistTrackFindMany.mockResolvedValue([]);
-    mockCrateReleaseFindMany.mockResolvedValue([]);
+    mockPlaylistTracksAll.mockResolvedValue([] as never);
+    mockCrateReleasesAll.mockResolvedValue([] as never);
 
     const payload = await loadPublicPlaylist(PLAYLIST_ID, {
       playlist: publicPlaylistRowFactory.forSharedLoadTest({

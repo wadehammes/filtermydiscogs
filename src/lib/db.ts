@@ -1,41 +1,47 @@
-import "server-only";
-
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
+import type {
+  JsonValue,
+  TimestampString,
+} from "@prisma/orm-postgres/target/codec-types";
 import { Pool, type PoolConfig } from "pg";
 import {
   isPrismaPostgresPooledConnectionString,
   readRuntimeDatabaseUrlFromEnv,
   sanitizePostgresConnectionStringForPg,
 } from "src/lib/databaseUrlEnv";
-import { extendPrismaClientWithConnectionRetry } from "src/lib/prismaConnectionRetryExtension.server";
 import { reportInfrastructureFailure } from "src/lib/sentry/reportInfrastructureFailure";
+import type { CodecTypes, Contract } from "src/prisma/contract.d";
+import contractJson from "src/prisma/contract.json" with { type: "json" };
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
+const contract = contractFromJson<Contract>(contractJson);
+
+export type { JsonValue };
+
+export type OrmTimestamp = TimestampString<3>;
+export type OrmDate = CodecTypes["pg/date-string@1"]["input"];
+
+export const ormTimestamp = (value: Date): OrmTimestamp =>
+  value.toISOString() as OrmTimestamp;
+
+export const ormDate = (value: Date): OrmDate =>
+  value.toISOString().slice(0, 10) as OrmDate;
+
+export type DbClient = ReturnType<typeof postgres<Contract>>;
+export type DbTransaction = Parameters<
+  Parameters<DbClient["transaction"]>[0]
+>[0];
+
+const globalForDb = globalThis as unknown as {
   pool: Pool | undefined;
-};
-
-const sanitizeConnectionStringForLogging = (
-  connectionString: string,
-): string => {
-  try {
-    const url = new URL(connectionString);
-    if (url.password) {
-      url.password = "***";
-    }
-    if (url.username) {
-      url.username = "***";
-    }
-    return url.toString();
-  } catch {
-    return "***";
-  }
+  db: DbClient | undefined;
 };
 
 const getPoolConfig = (connectionString: string): PoolConfig => {
   const isProduction = process.env.NODE_ENV === "production";
   const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+  const isPooledHost = isPrismaPostgresPooledConnectionString(connectionString);
+  const defaultIdleTimeoutMs = isPooledHost ? 10_000 : 30_000;
 
   let maxConnections = isProduction
     ? Number.parseInt(process.env.DB_POOL_MAX || "10", 10)
@@ -50,15 +56,12 @@ const getPoolConfig = (connectionString: string): PoolConfig => {
     minConnections = 0;
   }
 
-  const isPooledHost = isPrismaPostgresPooledConnectionString(connectionString);
-  const defaultIdleTimeoutMs = isPooledHost ? "10000" : "30000";
-
   const poolConfig: PoolConfig = {
     connectionString,
     max: maxConnections,
     min: minConnections,
     idleTimeoutMillis: Number.parseInt(
-      process.env.DB_POOL_IDLE_TIMEOUT || defaultIdleTimeoutMs,
+      process.env.DB_POOL_IDLE_TIMEOUT || String(defaultIdleTimeoutMs),
       10,
     ),
     connectionTimeoutMillis: Number.parseInt(
@@ -79,9 +82,7 @@ const getPoolConfig = (connectionString: string): PoolConfig => {
       process.env.DB_POOL_MAX_LIFETIME_SEC || "1800",
       10,
     );
-  }
-
-  if (!isPooledHost) {
+  } else {
     poolConfig.statement_timeout = Number.parseInt(
       process.env.DB_STATEMENT_TIMEOUT || "30000",
       10,
@@ -91,188 +92,82 @@ const getPoolConfig = (connectionString: string): PoolConfig => {
   return poolConfig;
 };
 
-const PRISMA_MODEL_DELEGATES = [
-  "user",
-  "userTrack",
-  "crate",
-  "crateRelease",
-  "crateSetMarker",
-] as const;
-
-const isCachedPrismaClientCurrent = (client: PrismaClient): boolean =>
-  PRISMA_MODEL_DELEGATES.every((delegate) => delegate in client);
-
-const createPrismaInitializationError = (error: unknown): Error => {
-  const sanitizedError =
-    error instanceof Error
-      ? error.message.replace(/DATABASE_URL[^;]*/gi, "DATABASE_URL=***")
-      : "Unknown error";
-
-  return new Error(
-    `Prisma Client not initialized: ${sanitizedError}. Please run 'pnpm db:generate' and ensure DATABASE_URL is set.`,
-  );
-};
-
-const initializePrismaClient = (): PrismaClient => {
+const createDb = (): DbClient => {
   const rawConnectionString = readRuntimeDatabaseUrlFromEnv();
   if (!rawConnectionString) {
     throw new Error(
-      "DATABASE_URL or DATABASE_URL_POOLED environment variable is not set",
+      "Runtime database URL is not configured (DATABASE_URL, DATABASE_URL_POOLED, or POSTGRES_URL)",
     );
   }
 
   const connectionString =
     sanitizePostgresConnectionStringForPg(rawConnectionString);
-  const isPooledHost = isPrismaPostgresPooledConnectionString(connectionString);
+  const pool = globalForDb.pool ?? new Pool(getPoolConfig(connectionString));
 
-  if (process.env.NODE_ENV === "development") {
-    console.log(
-      `[DB] Connecting with config: ${sanitizeConnectionStringForLogging(connectionString)}`,
-    );
-  }
+  if (!globalForDb.pool) {
+    globalForDb.pool = pool;
 
-  const poolConfig = getPoolConfig(connectionString);
-  const pool = globalForPrisma.pool ?? new Pool(poolConfig);
-
-  if (!globalForPrisma.pool) {
-    globalForPrisma.pool = pool;
-
-    pool.on("connect", () => {
-      if (process.env.NODE_ENV === "development") {
-        console.log("[DB] New connection established");
-      }
+    pool.on("error", (error) => {
+      console.error("[DB] Pool error:", error);
+      reportInfrastructureFailure("database", error, { source: "pg_pool" });
     });
 
-    pool.on("error", (err) => {
-      console.error("[DB] Pool error:", err);
-      reportInfrastructureFailure(
-        "database",
-        err,
-        { source: "pool" },
-        { throttleKey: "db-pool-error", throttleMs: 60_000 },
-      );
-    });
-
-    pool.on("acquire", () => {
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          `[DB] Connection acquired. Pool size: ${pool.totalCount}, idle: ${pool.idleCount}, waiting: ${pool.waitingCount}`,
-        );
-      }
-    });
-  }
-
-  const adapter = new PrismaPg(pool);
-
-  let prismaClientLog: readonly ("error" | "warn" | "query")[] = ["error"];
-  if (
-    process.env.NODE_ENV === "development" ||
-    process.env.DB_LOG_QUERIES === "true"
-  ) {
-    prismaClientLog = ["error", "warn", "query"];
-  }
-
-  if (
-    globalForPrisma.prisma &&
-    !isCachedPrismaClientCurrent(globalForPrisma.prisma)
-  ) {
     if (process.env.NODE_ENV === "development") {
-      console.warn(
-        "[DB] Cached Prisma client is missing new models; recreating client.",
-      );
+      pool.on("connect", () => {
+        console.log("[DB] New connection established");
+      });
     }
-
-    void globalForPrisma.prisma.$disconnect().catch(() => {});
-    globalForPrisma.prisma = undefined;
   }
 
-  let prismaInstance: PrismaClient;
-
-  if (globalForPrisma.prisma) {
-    prismaInstance = globalForPrisma.prisma;
-  } else {
-    const basePrisma = new PrismaClient({
-      adapter,
-      log: [...prismaClientLog],
-    });
-
-    prismaInstance = isPooledHost
-      ? extendPrismaClientWithConnectionRetry(basePrisma)
-      : basePrisma;
-  }
-
-  let healthCheckAttempts = 0;
-  const maxHealthCheckAttempts = 3;
-
-  const performHealthCheck = async (): Promise<void> => {
-    try {
-      await prismaInstance.$queryRaw`SELECT 1`;
-      healthCheckAttempts = 0;
-    } catch (error) {
-      healthCheckAttempts += 1;
-      if (healthCheckAttempts < maxHealthCheckAttempts) {
-        const backoffDelay = 2 ** healthCheckAttempts * 1000;
-        console.warn(
-          `[DB] Health check failed (attempt ${healthCheckAttempts}/${maxHealthCheckAttempts}). Retrying in ${backoffDelay}ms...`,
-        );
-        await new Promise((resolve) => setTimeout(resolve, backoffDelay));
-        await performHealthCheck();
-        return;
-      }
-      console.error("[DB] Health check failed after max attempts");
-      throw error;
-    }
-  };
-
-  performHealthCheck().catch((error) => {
-    console.error("[DB] Initial health check failed:", error);
-    reportInfrastructureFailure("database", error, {
-      source: "initial_health_check",
-    });
+  return postgres<Contract>({
+    contract,
+    pg: pool as never,
   });
-
-  globalForPrisma.prisma = prismaInstance;
-  return prismaInstance;
 };
 
-const getPrismaClient = (): PrismaClient => {
-  if (
-    globalForPrisma.prisma &&
-    isCachedPrismaClientCurrent(globalForPrisma.prisma)
-  ) {
-    return globalForPrisma.prisma;
+const getDb = (): DbClient => {
+  if (!globalForDb.db) {
+    globalForDb.db = createDb();
   }
 
-  try {
-    return initializePrismaClient();
-  } catch (error) {
-    console.error("Failed to initialize Prisma Client:", error);
-    reportInfrastructureFailure("database", error, {
-      source: "prisma_init",
-    });
-    throw createPrismaInitializationError(error);
-  }
+  return globalForDb.db;
 };
 
-export const prisma = new Proxy({} as PrismaClient, {
+type PublicOrm = DbClient["orm"]["public"];
+
+const bindClientValue = <TTarget extends object>(
+  target: TTarget,
+  value: unknown,
+): unknown => {
+  if (typeof value === "function") {
+    return value.bind(target);
+  }
+
+  return value;
+};
+
+export const db = new Proxy({} as DbClient, {
   get(_target, prop, receiver) {
-    const client = getPrismaClient();
-    const value = Reflect.get(client, prop, receiver);
-
-    if (typeof value === "function") {
-      return value.bind(client);
-    }
-
-    return value;
+    const client = getDb();
+    return bindClientValue(client, Reflect.get(client, prop, receiver));
   },
   has(_target, prop) {
-    const client = getPrismaClient();
-    return prop in client;
+    return prop in getDb();
+  },
+});
+
+export const orm = new Proxy({} as PublicOrm, {
+  get(_target, prop, receiver) {
+    const publicOrm = getDb().orm.public;
+    return bindClientValue(publicOrm, Reflect.get(publicOrm, prop, receiver));
+  },
+  has(_target, prop) {
+    return prop in getDb().orm.public;
   },
 });
 
 export const getPoolMetrics = () => {
-  const pool = globalForPrisma.pool;
+  const pool = globalForDb.pool;
   if (!pool) {
     return null;
   }
@@ -283,3 +178,33 @@ export const getPoolMetrics = () => {
     waitingCount: pool.waitingCount,
   };
 };
+
+export const countRows = async (query: unknown): Promise<number> => {
+  const { n } = await (
+    query as {
+      aggregate: (
+        fn: (aggregate: { count: () => unknown }) => { n: unknown },
+      ) => Promise<{ n: number }>;
+    }
+  ).aggregate((aggregate) => ({
+    n: aggregate.count(),
+  }));
+
+  return n;
+};
+
+export const queryRawRows = async <TRow>(
+  plan: Parameters<ReturnType<DbClient["runtime"]>["query"]>[0],
+): Promise<TRow[]> => {
+  const rows = await getDb().runtime().query(plan);
+  return rows as TRow[];
+};
+
+export const sqlTimestamp = (value: Date): string => value.toISOString();
+export const sqlDate = (value: Date): string =>
+  value.toISOString().slice(0, 10);
+
+export const toOrmDate = (value: unknown): Date =>
+  new Date(value as string | Date);
+
+export const toOrmJson = (value: unknown): JsonValue => value as JsonValue;

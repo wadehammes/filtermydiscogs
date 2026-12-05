@@ -1,9 +1,29 @@
 import { faker } from "@faker-js/faker";
-import type { UserTrack } from "@prisma/client";
+import { ormTimestamp } from "src/lib/db";
+import type { Models } from "src/prisma/contract.d";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttributes";
 import type { KeysMatch } from "src/types/KeysMatch";
 import { nullish } from "src/utils/factory.helpers";
+
+export type UserTrack = Pick<
+  Models.public_UserTracks,
+  | "userId"
+  | "trackKey"
+  | "youtubeId"
+  | "trackTitle"
+  | "trackPosition"
+  | "releaseTitle"
+  | "artist"
+  | "instanceId"
+  | "discogsReleaseId"
+  | "playCount"
+  | "listenCount"
+  | "lastPlayedAt"
+  | "lastListenedAt"
+  | "firstPlayedAt"
+  | "updatedAt"
+>;
 
 type UserTrackPrismaFactoryOptions = {
   userId?: number;
@@ -21,23 +41,22 @@ class UserTrackPrismaFactory extends BaseFactory<
     const instanceId = faker.string.numeric(4);
 
     const instance: UserTrack = {
-      user_id: userId,
-      track_key: `${instanceId}:A1`,
-      youtube_id: nullish([faker.string.alphanumeric(11)]),
-      track_title: faker.music.songName(),
-      track_position: "A1",
-      release_title: nullish([faker.music.album()]),
-      artist: nullish([faker.person.fullName()]),
-      instance_id: instanceId,
-      discogs_release_id: nullish([
-        faker.number.int({ min: 1, max: 9_999_999 }),
-      ]),
-      play_count: 0,
-      listen_count: 0,
-      last_played_at: nullish([faker.date.recent()]),
-      last_listened_at: nullish([faker.date.recent()]),
-      first_played_at: faker.date.past(),
-      updated_at: faker.date.recent(),
+      userId,
+      trackKey: `${instanceId}:A1`,
+      youtubeId: nullish([faker.string.alphanumeric(11)]) ?? null,
+      trackTitle: faker.music.songName(),
+      trackPosition: "A1",
+      releaseTitle: nullish([faker.music.album()]) ?? null,
+      artist: nullish([faker.person.fullName()]) ?? null,
+      instanceId,
+      discogsReleaseId:
+        nullish([faker.number.int({ min: 1, max: 9_999_999 })]) ?? null,
+      playCount: 0,
+      listenCount: 0,
+      lastPlayedAt: nullish([ormTimestamp(faker.date.recent())]) ?? null,
+      lastListenedAt: nullish([ormTimestamp(faker.date.recent())]) ?? null,
+      firstPlayedAt: ormTimestamp(faker.date.past()),
+      updatedAt: ormTimestamp(faker.date.recent()),
     };
 
     const factoryBuilt = mergeFactoryAttributes(instance, attributes);

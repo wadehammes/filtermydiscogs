@@ -6,15 +6,11 @@ import {
   it,
   jest,
 } from "@jest/globals";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    user: {
-      findFirst: jest.fn(),
-      update: jest.fn(),
-    },
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/welcomeSignupEmail.server", () => ({
   sendWelcomeSignupEmailIfEligible: jest.fn(async () => undefined),
@@ -26,8 +22,8 @@ jest.mock("src/lib/api-helpers", () => ({
 
 type DbModule = typeof import("src/lib/db");
 
-let mockFindFirst: jest.MockedFunction<DbModule["prisma"]["user"]["findFirst"]>;
-let mockUpdate: jest.MockedFunction<DbModule["prisma"]["user"]["update"]>;
+let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
+let mockUsersUpdate: jest.MockedFunction<DbModule["orm"]["Users"]["update"]>;
 let mockSendWelcomeSignupEmailIfEligible: jest.MockedFunction<
   typeof import("src/lib/welcomeSignupEmail.server")["sendWelcomeSignupEmailIfEligible"]
 >;
@@ -35,8 +31,8 @@ let applyUserEmailVerificationToken: typeof import("src/lib/applyUserEmailVerifi
 
 beforeAll(async () => {
   const db = await import("src/lib/db");
-  mockFindFirst = jest.mocked(db.prisma.user.findFirst);
-  mockUpdate = jest.mocked(db.prisma.user.update);
+  mockUsersFirst = jest.mocked(db.orm.Users.first);
+  mockUsersUpdate = jest.mocked(db.orm.Users.update);
   const welcomeEmail = await import("src/lib/welcomeSignupEmail.server");
   mockSendWelcomeSignupEmailIfEligible = jest.mocked(
     welcomeEmail.sendWelcomeSignupEmailIfEligible,
@@ -48,42 +44,43 @@ beforeAll(async () => {
 describe("applyUserEmailVerificationToken", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockUpdate.mockResolvedValue({} as never);
+    mockUsersUpdate.mockResolvedValue(
+      null as Awaited<ReturnType<typeof mockUsersUpdate>>,
+    );
     mockSendWelcomeSignupEmailIfEligible.mockResolvedValue(undefined);
   });
 
   it("promotes the pending address and clears the challenge", async () => {
-    mockFindFirst.mockResolvedValue({
-      discogs_user_id: 42,
-      email_pending: "new@example.com",
-      email_verification_expires_at: new Date("2099-01-01T00:00:00.000Z"),
-    } as never);
+    mockUsersFirst.mockResolvedValue({
+      discogsUserId: 42,
+      emailPending: "new@example.com",
+      emailVerificationExpiresAt: "2099-01-01T00:00:00.000Z",
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     const result = await applyUserEmailVerificationToken("hash");
 
     expect(result).toEqual({ ok: true });
-    expect(mockUpdate).toHaveBeenCalledWith({
-      where: { discogs_user_id: 42 },
-      data: {
+    expect(mockUsersUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
         email: "new@example.com",
-        email_pending: null,
-        email_verified_at: expect.any(Date),
-        email_verification_token_hash: null,
-        email_verification_expires_at: null,
-      },
-    });
+        emailPending: null,
+        emailVerifiedAt: expect.any(String),
+        emailVerificationTokenHash: null,
+        emailVerificationExpiresAt: null,
+      }),
+    );
   });
 
   it("returns expired when the challenge is past its window", async () => {
-    mockFindFirst.mockResolvedValue({
-      discogs_user_id: 42,
-      email_pending: "new@example.com",
-      email_verification_expires_at: new Date("2000-01-01T00:00:00.000Z"),
-    } as never);
+    mockUsersFirst.mockResolvedValue({
+      discogsUserId: 42,
+      emailPending: "new@example.com",
+      emailVerificationExpiresAt: "2000-01-01T00:00:00.000Z",
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     const result = await applyUserEmailVerificationToken("hash");
 
     expect(result).toEqual({ ok: false, reason: "expired" });
-    expect(mockUpdate).not.toHaveBeenCalled();
+    expect(mockUsersUpdate).not.toHaveBeenCalled();
   });
 });

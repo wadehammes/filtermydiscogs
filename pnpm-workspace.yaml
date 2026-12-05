@@ -29,6 +29,13 @@ minimumReleaseAgeExclude:
   - "@fallow-cli/win32-x64-msvc@3.26.0"
   - fallow-type-aware@3.26.0
   - fallow@3.26.0
+  - "@prisma/orm-family-sql@8.0.0-rc.28"
+  - "@prisma/orm-framework@8.0.0-rc.28"
+  - "@prisma/orm-postgres@8.0.0-rc.28"
+  - "@prisma/orm-target-postgres@8.0.0-rc.28"
+  - "@prisma/orm-toolchain@8.0.0-rc.28"
+  - "@prisma/cli-engine@0.10.4"
+  - prisma@8.0.0-rc.40
 catalog:
   pg: ^8.23.1
   "@types/pg": 8.23.1
@@ -60,6 +67,4 @@ permissions:
     build: true
     skills: true
   fallow:
-    skills: true
-  prisma-json-types-generator:
     skills: true

@@ -10,25 +10,18 @@ import {
   LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
   PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
 } from "src/constants/publicPlaylist.constants";
-import {
-  type PlaylistIdRow,
-  playlistIdRowFactory,
-} from "src/tests/factories/PlaylistQueryPrisma.factory";
+import { playlistIdRowFactory } from "src/tests/factories/PlaylistQueryPrisma.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
-import { mockPrismaDelegate } from "src/tests/helpers/mockPrismaDelegate";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
 jest.mock("next/cache", () => ({
   cacheLife: jest.fn(),
   cacheTag: jest.fn(),
 }));
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    playlist: {
-      findMany: jest.fn(),
-    },
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/sentry/reportInfrastructureFailure", () => ({
   reportInfrastructureFailure: jest.fn(),
@@ -41,7 +34,9 @@ jest.mock("src/lib/public-playlist-load.server", () => ({
 let getPublicPlaylistIdsForStaticGeneration: typeof import("src/lib/public-playlist.server")["getPublicPlaylistIdsForStaticGeneration"];
 let getPublicPlaylistForPage: typeof import("src/lib/public-playlist.server")["getPublicPlaylistForPage"];
 let getPublicPlaylistForOg: typeof import("src/lib/public-playlist.server")["getPublicPlaylistForOg"];
-let mockFindMany: jest.Mock<(...args: unknown[]) => Promise<PlaylistIdRow[]>>;
+type DbModule = typeof import("src/lib/db");
+
+let mockPlaylistsAll: jest.MockedFunction<DbModule["orm"]["Playlists"]["all"]>;
 let mockLoadPublicPlaylist: jest.MockedFunction<
   typeof import("src/lib/public-playlist-load.server")["loadPublicPlaylist"]
 >;
@@ -60,12 +55,10 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
     getPublicPlaylistIdsForStaticGeneration =
       serverModule.getPublicPlaylistIdsForStaticGeneration;
     getPublicPlaylistForPage = serverModule.getPublicPlaylistForPage;
-    mockFindMany = mockPrismaDelegate<PlaylistIdRow[]>(
-      jest.mocked(db.prisma.playlist.findMany),
-    );
+    mockPlaylistsAll = jest.mocked(db.orm.Playlists.all);
     mockLoadPublicPlaylist = jest.mocked(loadModule.loadPublicPlaylist);
-    mockFindMany.mockReset();
-    mockFindMany.mockResolvedValue([]);
+    mockPlaylistsAll.mockReset();
+    mockPlaylistsAll.mockResolvedValue([]);
     mockLoadPublicPlaylist.mockReset();
   });
 
@@ -84,11 +77,11 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
     ]);
-    expect(mockFindMany).not.toHaveBeenCalled();
+    expect(mockPlaylistsAll).not.toHaveBeenCalled();
   });
 
   it("when query returns no public playlists, returns placeholder id", async () => {
-    mockFindMany.mockResolvedValue([]);
+    mockPlaylistsAll.mockResolvedValue([]);
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
@@ -97,7 +90,7 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
 
   it("when build query returns no public playlists, returns demo playlist id", async () => {
     process.env.NEXT_PHASE = "phase-production-build";
-    mockFindMany.mockResolvedValue([]);
+    mockPlaylistsAll.mockResolvedValue([]);
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
@@ -110,7 +103,7 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
       "src/lib/sentry/reportInfrastructureFailure"
     );
     const reportFailure = jest.mocked(reportInfrastructureFailure);
-    mockFindMany.mockRejectedValue(new Error("too many connections"));
+    mockPlaylistsAll.mockRejectedValue(new Error("too many connections"));
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
@@ -129,7 +122,7 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
     );
     const reportFailure = jest.mocked(reportInfrastructureFailure);
     process.env.NEXT_PHASE = "phase-production-build";
-    mockFindMany.mockRejectedValue(new Error("too many connections"));
+    mockPlaylistsAll.mockRejectedValue(new Error("too many connections"));
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
@@ -144,10 +137,10 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
   });
 
   it("when public playlists exist, returns fallback ids plus playlist ids", async () => {
-    mockFindMany.mockResolvedValue([
+    mockPlaylistsAll.mockResolvedValue([
       playlistIdRowFactory.build({ id: "playlist-a" }),
       playlistIdRowFactory.build({ id: "playlist-b" }),
-    ]);
+    ] as Awaited<ReturnType<typeof mockPlaylistsAll>>);
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
@@ -158,9 +151,9 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
 
   it("when public playlists exist during E2E build, returns demo id first", async () => {
     process.env.NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED = "1";
-    mockFindMany.mockResolvedValue([
+    mockPlaylistsAll.mockResolvedValue([
       playlistIdRowFactory.build({ id: "playlist-a" }),
-    ]);
+    ] as Awaited<ReturnType<typeof mockPlaylistsAll>>);
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       LOGIN_DEMO_PUBLIC_PLAYLIST_ID,

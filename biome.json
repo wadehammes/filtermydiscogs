@@ -18,12 +18,19 @@
       "**",
       "!**/*.svg",
       "!!**/node_modules",
+      "!!**/node_modules/@prisma/management-api-sdk",
+      "!!**/.pnpm/@prisma+management-api-sdk@*",
+      "!!**/@prisma/management-api-sdk@*",
+      "!!**/management-api-sdk/dist",
+      "!!prisma.config.ts",
       "!!public/mockServiceWorker.js",
       "!!**/.cursor",
       "!!DESIGN.md",
       "!!PRODUCT.md",
       "!!src/styles/global/prose-scope.css",
-      "!!src/styles/global/theming.css"
+      "!!src/styles/global/theming.css",
+      "!src/prisma/contract.d.ts",
+      "!src/prisma/contract.json"
     ]
   },
   "formatter": {
@@ -483,7 +490,11 @@
       "linter": {
         "rules": {
           "style": {
-            "noRestrictedImports": "off"
+            "noRestrictedImports": "off",
+            "noNonNullAssertion": "off"
+          },
+          "suspicious": {
+            "noDocumentCookie": "off"
           }
         }
       }

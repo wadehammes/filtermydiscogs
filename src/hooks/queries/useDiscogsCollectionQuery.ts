@@ -14,7 +14,6 @@ import {
   COLLECTION_CACHE_STALE_MS,
   COLLECTION_FIRST_PAGE_SIZE,
 } from "src/constants/collection";
-import { normalizeAuthStatus } from "src/services/auth.service";
 import type { DiscogsCollection } from "src/types";
 import { persistCollectionItemCount } from "src/utils/collectionItemCountStorage";
 import {
@@ -24,20 +23,13 @@ import {
   getNextCollectionPageParam,
   shouldSkipCollectionBootstrap,
 } from "src/utils/collectionPagination";
-import {
-  AuthQueryKeys,
-  DiscogsCollectionQueryKeys,
-} from "./querykeys.constants";
+import { syncAuthQueryCache } from "src/utils/syncAuthQueryCache";
+import { DiscogsCollectionQueryKeys } from "./querykeys.constants";
 export interface UseDiscogsCollectionQueryParams {
   username: string;
   enabled?: boolean;
 }
 const COLLECTION_RATE_LIMIT_MAX_RETRIES = 3;
-const syncAuthQueryCache = async (queryClient: QueryClient) => {
-  const authStatus = normalizeAuthStatus(await api.checkAuth());
-  queryClient.setQueryData(AuthQueryKeys.all(), authStatus);
-  return authStatus;
-};
 const fetchCollectionPage = async ({
   username,
   pageParam,

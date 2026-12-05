@@ -14,7 +14,6 @@
 /migrate-v8-to-v9
 /pnpm-fallow-fallow
 /prepare-chart-data
-/prisma-json-types-generator
 /ship-accessible-charts
 /table-state
 /update-and-animate-charts

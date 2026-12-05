@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { ormTimestamp } from "src/lib/db";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttributes";
 import type {
@@ -28,11 +29,13 @@ class PlaylistListRowFactory extends BaseFactory<
         faker.word.noun(),
       ]),
       private: true,
-      public_view_count: 0,
-      public_play_count: 0,
-      created_at: created,
-      updated_at: faker.date.between({ from: created, to: new Date() }),
-      _count: { tracks: faker.number.int({ min: 0, max: 40 }) },
+      publicViewCount: 0,
+      publicPlayCount: 0,
+      createdAt: ormTimestamp(created),
+      updatedAt: ormTimestamp(
+        faker.date.between({ from: created, to: new Date() }),
+      ),
+      playlistTracks: faker.number.int({ min: 0, max: 40 }),
     };
 
     return mergeFactoryAttributes(instance, attributes);
@@ -60,9 +63,9 @@ class PlaylistListRowFactory extends BaseFactory<
     return this.build({
       id: "playlist-uuid",
       name: "Sunday",
-      created_at: new Date("2026-10-01T00:00:00.000Z"),
-      updated_at: new Date("2026-10-02T00:00:00.000Z"),
-      _count: { tracks: 2 },
+      createdAt: ormTimestamp(new Date("2026-10-01T00:00:00.000Z")),
+      updatedAt: ormTimestamp(new Date("2026-10-02T00:00:00.000Z")),
+      playlistTracks: 2,
       ...attributes,
     });
   }

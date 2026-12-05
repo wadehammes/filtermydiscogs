@@ -1,7 +1,7 @@
 import "server-only";
 
 import { backfillDiscogsReleaseIdsForPlaylistTracks } from "src/lib/backfill-user-track-discogs-release-id.server";
-import { prisma } from "src/lib/db";
+import { db } from "src/lib/db";
 import { searchDiscogsDatabase } from "src/lib/discogs-consumer-search.server";
 import type { DiscogsRelease } from "src/types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
@@ -79,16 +79,17 @@ export const backfillDiscogsReleaseIdsFromDiscogsSearch = async ({
     }),
   );
 
-  await prisma.$transaction(
-    updates.map(({ track_key, discogs_release_id }) =>
-      prisma.userTrack.update({
-        where: {
-          user_id_track_key: { user_id: userId, track_key },
-        },
-        data: { discogs_release_id },
-      }),
-    ),
-  );
+  await db.transaction(async (tx) => {
+    const txOrm = tx.orm.public;
+
+    await Promise.all(
+      updates.map(({ track_key, discogs_release_id }) =>
+        txOrm.UserTracks.where({ userId, trackKey: track_key }).update({
+          discogsReleaseId: discogs_release_id,
+        }),
+      ),
+    );
+  });
 
   return tracks.map((track) => {
     const releaseId = releaseIdByTrackKey.get(track.track_key);

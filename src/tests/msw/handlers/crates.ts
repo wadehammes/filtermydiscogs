@@ -12,7 +12,8 @@ export function createDefaultCrateApiHandlers(options?: {
   releases?: DiscogsRelease[];
 }) {
   const fixtures = buildDefaultCrateApiFixtures(options);
-  const { defaultCrate, defaultCrateWithCount, crateDetail } = fixtures;
+  const { defaultCrate, defaultCrateWithCount } = fixtures;
+  const crateDetail = fixtures.crateDetail;
   const collectionReleases = options?.releases ?? [];
   const crates: CrateWithCount[] = [defaultCrateWithCount];
 
@@ -135,6 +136,98 @@ export function createDefaultCrateApiHandlers(options?: {
 
       return HttpResponse.json({ success: true });
     }),
+    http.put("/api/crates/:crateId", async ({ params, request }) => {
+      const crateId = String(params.crateId);
+
+      if (crateId !== defaultCrate.id) {
+        return HttpResponse.json({ error: "Crate not found" }, { status: 404 });
+      }
+
+      const body = (await request.json()) as {
+        name?: string;
+        is_default?: boolean;
+        private?: boolean;
+        packed_enabled?: boolean;
+        notes?: string | null;
+      };
+
+      if (body.name !== undefined) {
+        crateDetail.crate.name = body.name;
+      }
+      if (body.is_default !== undefined) {
+        crateDetail.crate.is_default = body.is_default;
+      }
+      if (body.private !== undefined) {
+        crateDetail.crate.private = body.private;
+      }
+      if (body.packed_enabled !== undefined) {
+        crateDetail.crate.packed_enabled = body.packed_enabled;
+      }
+      if (body.notes !== undefined) {
+        crateDetail.crate.notes = body.notes;
+      }
+
+      const listCrate = crates.find((crate) => crate.id === crateId);
+      if (listCrate) {
+        if (body.name !== undefined) {
+          listCrate.name = body.name;
+        }
+        if (body.is_default !== undefined) {
+          listCrate.is_default = body.is_default;
+        }
+        if (body.private !== undefined) {
+          listCrate.private = body.private;
+        }
+        if (body.packed_enabled !== undefined) {
+          listCrate.packed_enabled = body.packed_enabled;
+        }
+      }
+
+      crateDetail.crate.updated_at = new Date();
+
+      return HttpResponse.json({ crate: crateDetail.crate });
+    }),
+    http.patch(
+      "/api/crates/:crateId/releases/:releaseId",
+      async ({ params, request }) => {
+        const crateId = String(params.crateId);
+        const releaseId = String(params.releaseId);
+
+        if (crateId !== defaultCrate.id) {
+          return HttpResponse.json(
+            { error: "Crate not found" },
+            { status: 404 },
+          );
+        }
+
+        const body = (await request.json()) as { found?: boolean };
+        if (typeof body.found !== "boolean") {
+          return HttpResponse.json(
+            { error: "found must be a boolean" },
+            { status: 400 },
+          );
+        }
+
+        const releaseItem = crateDetail.releases.find(
+          (item) => String(item.release.instance_id) === releaseId,
+        );
+
+        if (!releaseItem) {
+          return HttpResponse.json(
+            { error: "Release not found in crate" },
+            { status: 404 },
+          );
+        }
+
+        const foundAt = body.found ? new Date().toISOString() : null;
+        releaseItem.found_at = foundAt;
+
+        return HttpResponse.json({
+          success: true,
+          found_at: foundAt,
+        });
+      },
+    ),
     http.put("/api/crates/:crateId/layout", async ({ params, request }) => {
       const crateId = String(params.crateId);
 

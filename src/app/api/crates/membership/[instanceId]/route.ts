@@ -5,13 +5,11 @@ import {
   getVerifiedUserFromRequestWithRateLimit,
 } from "src/lib/api-helpers";
 import { getPrependCrateLayoutSortOrderForCrate } from "src/lib/crate-layout.server";
-import { prisma } from "src/lib/db";
+import { db, orm, toOrmJson } from "src/lib/db";
 import { privateRouteJson } from "src/lib/private-route-response";
-import { revalidatePublicCrateSharesWhenPublic } from "src/lib/public-share-cache.server";
 import { validateReleaseDataForStorage } from "src/lib/release-data-validation";
 import { setReleaseCrateMembershipBodySchema } from "src/lib/validation/crate.schemas";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
-import { toPrismaInputJsonValue } from "src/utils/toPrismaJsonValue";
 
 export async function GET(
   request: NextRequest,
@@ -29,23 +27,19 @@ export async function GET(
     const { userId: userIdNum } = verified.user;
     const { instanceId } = await params;
 
-    const rows = await prisma.crateRelease.findMany({
-      where: {
-        user_id: userIdNum,
-        instance_id: String(instanceId),
-      },
-      select: {
-        crate_id: true,
-      },
-    });
+    const rows = await orm.CrateReleases.where({
+      userId: userIdNum,
+      instanceId: String(instanceId),
+    })
+      .select("crateId")
+      .all();
 
     return privateRouteJson({
-      crateIds: rows.map((row) => row.crate_id),
+      crateIds: rows.map((row) => row.crateId),
     });
   } catch (error) {
-    return createErrorResponse(error, {
-      route: "/api/crates/membership/[instanceId]",
-    });
+    console.error("Error fetching release crate membership:", error);
+    return createErrorResponse(error);
   }
 }
 
@@ -98,13 +92,10 @@ export async function PUT(
     const targetCrateIds = [...new Set(parsedBody.data.crateIds)];
 
     if (targetCrateIds.length > 0) {
-      const ownedCrates = await prisma.crate.findMany({
-        where: {
-          user_id: userIdNum,
-          id: { in: targetCrateIds },
-        },
-        select: { id: true },
-      });
+      const ownedCrates = await orm.Crates.where({ userId: userIdNum })
+        .where((crate) => crate.id.in(targetCrateIds))
+        .select("id")
+        .all();
 
       if (ownedCrates.length !== targetCrateIds.length) {
         return privateRouteJson(
@@ -114,15 +105,14 @@ export async function PUT(
       }
     }
 
-    const currentRows = await prisma.crateRelease.findMany({
-      where: {
-        user_id: userIdNum,
-        instance_id: instanceId,
-      },
-      select: { crate_id: true },
-    });
+    const currentRows = await orm.CrateReleases.where({
+      userId: userIdNum,
+      instanceId,
+    })
+      .select("crateId")
+      .all();
 
-    const currentCrateIds = new Set(currentRows.map((row) => row.crate_id));
+    const currentCrateIds = new Set(currentRows.map((row) => row.crateId));
     const targetCrateIdSet = new Set(targetCrateIds);
     const crateIdsToAdd = targetCrateIds.filter(
       (crateId) => !currentCrateIds.has(crateId),
@@ -136,36 +126,33 @@ export async function PUT(
       instance_id: instanceId,
     };
 
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       if (crateIdsToRemove.length > 0) {
-        await tx.crateRelease.deleteMany({
-          where: {
-            user_id: userIdNum,
-            instance_id: instanceId,
-            crate_id: { in: crateIdsToRemove },
-          },
-        });
+        await tx.orm.public.CrateReleases.where({
+          userId: userIdNum,
+          instanceId,
+        })
+          .where((row) => row.crateId.in(crateIdsToRemove))
+          .deleteAndCount();
       }
 
-      await crateIdsToAdd.reduce(async (previous, crateId) => {
-        await previous;
+      await Promise.all(
+        crateIdsToAdd.map(async (crateId) => {
+          const sortOrder = await getPrependCrateLayoutSortOrderForCrate({
+            userId: userIdNum,
+            crateId,
+            tx,
+          });
 
-        const sortOrder = await getPrependCrateLayoutSortOrderForCrate({
-          userId: userIdNum,
-          crateId,
-          tx,
-        });
-
-        await tx.crateRelease.create({
-          data: {
-            user_id: userIdNum,
-            crate_id: crateId,
-            instance_id: instanceId,
-            release_data: toPrismaInputJsonValue(normalizedRelease),
-            sort_order: sortOrder,
-          },
-        });
-      }, Promise.resolve());
+          await tx.orm.public.CrateReleases.create({
+            userId: userIdNum,
+            crateId,
+            instanceId,
+            releaseData: toOrmJson(normalizedRelease),
+            sortOrder,
+          });
+        }),
+      );
     });
 
     auditDatabaseOperation(userIdNum, "CrateRelease", "update", instanceId, {
@@ -174,18 +161,12 @@ export async function PUT(
       removed: crateIdsToRemove,
     });
 
-    await revalidatePublicCrateSharesWhenPublic([
-      ...crateIdsToAdd,
-      ...crateIdsToRemove,
-    ]);
-
     return privateRouteJson({
       success: true,
       crateIds: targetCrateIds,
     });
   } catch (error) {
-    return createErrorResponse(error, {
-      route: "/api/crates/membership/[instanceId]",
-    });
+    console.error("Error updating release crate membership:", error);
+    return createErrorResponse(error);
   }
 }

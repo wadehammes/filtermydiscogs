@@ -1,14 +1,21 @@
 import "server-only";
 
-import { prisma } from "src/lib/db";
+import { orm, ormTimestamp, toOrmJson } from "src/lib/db";
 import type { UserContactDbRow } from "src/types/userContact.types";
 
-export const USER_CONTACT_SELECT = {
-  email: true,
-  email_verified_at: true,
-  email_pending: true,
-  marketing_emails_opt_in: true,
-} as const;
+type UserContactOrmRow = {
+  email: string | null;
+  emailVerifiedAt: string | null;
+  emailPending: string | null;
+  marketingEmailsOptIn: boolean;
+};
+
+const mapUserContactOrmRow = (row: UserContactOrmRow): UserContactDbRow => ({
+  email: row.email,
+  email_verified_at: row.emailVerifiedAt ? new Date(row.emailVerifiedAt) : null,
+  email_pending: row.emailPending,
+  marketing_emails_opt_in: row.marketingEmailsOptIn,
+});
 
 export type UserContactRowWrite = {
   email: string | null;
@@ -19,21 +26,46 @@ export type UserContactRowWrite = {
   marketing_emails_opt_in: boolean;
 };
 
+const rowWriteToOrm = (row: UserContactRowWrite) => ({
+  email: row.email,
+  emailPending: row.email_pending,
+  emailVerifiedAt: row.email_verified_at
+    ? ormTimestamp(row.email_verified_at)
+    : null,
+  emailVerificationTokenHash: row.email_verification_token_hash,
+  emailVerificationExpiresAt: row.email_verification_expires_at
+    ? ormTimestamp(row.email_verification_expires_at)
+    : null,
+  marketingEmailsOptIn: row.marketing_emails_opt_in,
+});
+
 export const upsertUserContactRow = async (
   identity: { discogsUserId: number; username: string },
   row: UserContactRowWrite,
 ): Promise<UserContactDbRow> => {
-  return prisma.user.upsert({
-    where: { discogs_user_id: identity.discogsUserId },
+  const now = ormTimestamp(new Date());
+  const ormRow = rowWriteToOrm(row);
+
+  const updated = await orm.Users.upsert({
     create: {
-      discogs_user_id: identity.discogsUserId,
+      discogsUserId: identity.discogsUserId,
       username: identity.username,
-      ...row,
+      preferences: toOrmJson({}),
+      ...ormRow,
+      updatedAt: now,
     },
     update: {
       username: identity.username,
-      ...row,
+      ...ormRow,
+      updatedAt: now,
     },
-    select: USER_CONTACT_SELECT,
+    conflictOn: { discogsUserId: identity.discogsUserId },
+  });
+
+  return mapUserContactOrmRow({
+    email: updated.email,
+    emailVerifiedAt: updated.emailVerifiedAt,
+    emailPending: updated.emailPending,
+    marketingEmailsOptIn: updated.marketingEmailsOptIn,
   });
 };

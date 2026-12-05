@@ -1,17 +1,20 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import {
+  toPublicPlaylistReleaseSnapshot,
+  validateReleaseDataForStorage,
+} from "src/lib/release-data-validation";
 import { releaseFactory } from "src/tests/factories/Release.factory";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    crateRelease: {
-      findFirst: jest.fn(),
-    },
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/playlist-release-snapshot.server", () => ({
   persistPlaylistReleaseSnapshots: jest.fn(),
 }));
+
+type DbModule = typeof import("src/lib/db");
 
 const USER_ID = 42;
 const PLAYLIST_ID = "playlist-1";
@@ -21,8 +24,8 @@ let ensurePlaylistReleaseSnapshotOnTrackAdd: typeof import("src/lib/ensure-playl
 let persistPlaylistReleaseSnapshots: jest.MockedFunction<
   typeof import("src/lib/playlist-release-snapshot.server")["persistPlaylistReleaseSnapshots"]
 >;
-let mockCrateReleaseFindFirst: jest.MockedFunction<
-  (args: unknown) => Promise<{ release_data: unknown } | null>
+let mockCrateReleasesFirst: jest.MockedFunction<
+  DbModule["orm"]["CrateReleases"]["first"]
 >;
 
 describe("ensurePlaylistReleaseSnapshotOnTrackAdd", () => {
@@ -38,13 +41,9 @@ describe("ensurePlaylistReleaseSnapshotOnTrackAdd", () => {
     persistPlaylistReleaseSnapshots = jest.mocked(
       snapshotModule.persistPlaylistReleaseSnapshots,
     );
-    mockCrateReleaseFindFirst = jest.mocked(
-      db.prisma.crateRelease.findFirst,
-    ) as jest.MockedFunction<
-      (args: unknown) => Promise<{ release_data: unknown } | null>
-    >;
+    mockCrateReleasesFirst = jest.mocked(db.orm.CrateReleases.first);
     persistPlaylistReleaseSnapshots.mockResolvedValue(undefined);
-    mockCrateReleaseFindFirst.mockResolvedValue(null);
+    mockCrateReleasesFirst.mockResolvedValue(null);
   });
 
   it("persists a validated release snapshot from the request body", async () => {
@@ -53,7 +52,6 @@ describe("ensurePlaylistReleaseSnapshotOnTrackAdd", () => {
       basic_information: {
         ...releaseFactory.build().basic_information,
         thumb: "https://i.discogs.com/thumb.jpg",
-        cover_image: "https://i.discogs.com/cover.jpg",
       },
     });
 
@@ -64,59 +62,60 @@ describe("ensurePlaylistReleaseSnapshotOnTrackAdd", () => {
       releaseFromRequest: release,
     });
 
+    const validated = validateReleaseDataForStorage(release);
+    if (!("release" in validated)) {
+      throw new Error("expected valid release fixture");
+    }
+
     expect(persistPlaylistReleaseSnapshots).toHaveBeenCalledWith({
       userId: USER_ID,
       playlistId: PLAYLIST_ID,
-      releases: [expect.objectContaining({ instance_id: INSTANCE_ID })],
+      releases: [toPublicPlaylistReleaseSnapshot(validated.release)],
     });
-    expect(mockCrateReleaseFindFirst).not.toHaveBeenCalled();
+    expect(mockCrateReleasesFirst).not.toHaveBeenCalled();
   });
 
-  it("falls back to owner crate release_data when the request snapshot has no art", async () => {
-    const releaseFromRequest = releaseFactory.build({
+  it("falls back to the owner crate row when the request omits release data", async () => {
+    const release = releaseFactory.build({
       instance_id: INSTANCE_ID,
       basic_information: {
         ...releaseFactory.build().basic_information,
-        thumb: "",
-        cover_image: "",
+        thumb: "https://i.discogs.com/thumb.jpg",
       },
     });
-    const fromCrate = releaseFactory.build({
-      instance_id: INSTANCE_ID,
-      basic_information: {
-        ...releaseFactory.build().basic_information,
-        thumb: "https://i.discogs.com/crate-thumb.jpg",
-        cover_image: "https://i.discogs.com/crate-cover.jpg",
-      },
-    });
-    mockCrateReleaseFindFirst.mockResolvedValue({ release_data: fromCrate });
+    mockCrateReleasesFirst.mockResolvedValue({
+      releaseData: release,
+    } as unknown as Awaited<ReturnType<typeof mockCrateReleasesFirst>>);
 
     await ensurePlaylistReleaseSnapshotOnTrackAdd({
       userId: USER_ID,
       playlistId: PLAYLIST_ID,
       instanceId: INSTANCE_ID,
-      releaseFromRequest: releaseFromRequest,
+      releaseFromRequest: undefined,
     });
 
-    expect(mockCrateReleaseFindFirst).toHaveBeenCalled();
-    expect(persistPlaylistReleaseSnapshots).toHaveBeenCalled();
+    expect(mockCrateReleasesFirst).toHaveBeenCalled();
+    const validated = validateReleaseDataForStorage(release);
+    if (!("release" in validated)) {
+      throw new Error("expected valid release fixture");
+    }
+    expect(persistPlaylistReleaseSnapshots).toHaveBeenCalledWith({
+      userId: USER_ID,
+      playlistId: PLAYLIST_ID,
+      releases: [toPublicPlaylistReleaseSnapshot(validated.release)],
+    });
   });
 
-  it("does not persist when no art is available from request or crate", async () => {
-    const releaseFromRequest = releaseFactory.build({
-      instance_id: INSTANCE_ID,
-      basic_information: {
-        ...releaseFactory.build().basic_information,
-        thumb: "",
-        cover_image: "",
-      },
-    });
+  it("skips persistence when neither request nor crate data validates", async () => {
+    mockCrateReleasesFirst.mockResolvedValue({
+      releaseData: { invalid: true },
+    } as unknown as Awaited<ReturnType<typeof mockCrateReleasesFirst>>);
 
     await ensurePlaylistReleaseSnapshotOnTrackAdd({
       userId: USER_ID,
       playlistId: PLAYLIST_ID,
       instanceId: INSTANCE_ID,
-      releaseFromRequest: releaseFromRequest,
+      releaseFromRequest: undefined,
     });
 
     expect(persistPlaylistReleaseSnapshots).not.toHaveBeenCalled();

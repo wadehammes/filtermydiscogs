@@ -6,6 +6,7 @@ import { buildE2eCollectionReleases } from "src/tests/msw/e2eCollectionData";
 import { createDefaultAuthHandlers } from "src/tests/msw/handlers/auth";
 import { createDefaultBuildVersionApiHandlers } from "src/tests/msw/handlers/buildVersion";
 import { createDefaultCollectionApiHandlers } from "src/tests/msw/handlers/collection";
+import { createDefaultCollectionCommandApiHandlers } from "src/tests/msw/handlers/collectionCommand";
 import { createDefaultCrateApiHandlers } from "src/tests/msw/handlers/crates";
 import { createDefaultDashboardApiHandlers } from "src/tests/msw/handlers/dashboard";
 import { createDefaultPlaylistApiHandlers } from "src/tests/msw/handlers/playlists";
@@ -29,6 +30,7 @@ export function createAuthenticatedE2eHandlers(options?: {
     ...createDefaultPublicCommunityStatsApiHandlers(),
     ...createDefaultCrateApiHandlers({ releases }),
     ...createDefaultCollectionApiHandlers({ releases }),
+    ...createDefaultCollectionCommandApiHandlers(),
     ...createDefaultDashboardApiHandlers({ releases }),
     ...createDefaultReleaseApiHandlers(),
     ...createDefaultUserApiHandlers(),

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
-import { prisma } from "src/lib/db";
+import { orm, ormTimestamp } from "src/lib/db";
 import { isEmailVerificationExpired } from "src/lib/user-email-verification.server";
 import { sendWelcomeSignupEmailIfEligible } from "src/lib/welcomeSignupEmail.server";
 
@@ -12,41 +12,44 @@ export type ApplyEmailVerificationResult =
 export const applyUserEmailVerificationToken = async (
   tokenHash: string,
 ): Promise<ApplyEmailVerificationResult> => {
-  const user = await prisma.user.findFirst({
-    where: { email_verification_token_hash: tokenHash },
-    select: {
-      discogs_user_id: true,
-      email_pending: true,
-      email_verification_expires_at: true,
-    },
-  });
+  const user = await orm.Users.where({
+    emailVerificationTokenHash: tokenHash,
+  })
+    .select("discogsUserId", "emailPending", "emailVerificationExpiresAt")
+    .first();
 
   if (user == null) {
     return { ok: false, reason: "invalid" };
   }
 
-  const pendingEmail = user.email_pending?.trim() ?? "";
+  const pendingEmail = user.emailPending?.trim() ?? "";
 
   if (pendingEmail === "") {
     return { ok: false, reason: "invalid" };
   }
 
-  if (isEmailVerificationExpired(user.email_verification_expires_at)) {
+  if (
+    isEmailVerificationExpired(
+      user.emailVerificationExpiresAt
+        ? new Date(user.emailVerificationExpiresAt)
+        : null,
+    )
+  ) {
     return { ok: false, reason: "expired" };
   }
 
-  await prisma.user.update({
-    where: { discogs_user_id: user.discogs_user_id },
-    data: {
-      email: pendingEmail,
-      email_pending: null,
-      email_verified_at: new Date(),
-      email_verification_token_hash: null,
-      email_verification_expires_at: null,
-    },
+  const now = ormTimestamp(new Date());
+
+  await orm.Users.where({ discogsUserId: user.discogsUserId }).update({
+    email: pendingEmail,
+    emailPending: null,
+    emailVerifiedAt: now,
+    emailVerificationTokenHash: null,
+    emailVerificationExpiresAt: null,
+    updatedAt: now,
   });
 
-  const discogsUserId = user.discogs_user_id;
+  const discogsUserId = user.discogsUserId;
   void sendWelcomeSignupEmailIfEligible(discogsUserId).catch((error) =>
     logSanitizedApiRouteFailure(
       "/api/user/email-verification/confirm",

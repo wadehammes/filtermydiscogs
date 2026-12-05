@@ -1,36 +1,26 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import {
-  type PlaylistReleaseSnapshotFindManyRow,
   playlistReleaseSnapshotFindManyRowFactory,
   playlistReleaseSnapshotUpsertResultFactory,
 } from "src/tests/factories/PlaylistReleaseSnapshotPrisma.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
-import { mockPrismaDelegate } from "src/tests/helpers/mockPrismaDelegate";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
-jest.mock("src/lib/db", () => ({
-  prisma: {
-    playlistReleaseSnapshot: {
-      findMany: jest.fn(),
-      upsert: jest.fn(),
-    },
-    $transaction: jest.fn((operations: Promise<unknown>[]) =>
-      Promise.all(operations),
-    ),
-  },
-}));
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
+
+type DbModule = typeof import("src/lib/db");
 
 let loadPlaylistReleaseSnapshots: typeof import("src/lib/playlist-release-snapshot.server")["loadPlaylistReleaseSnapshots"];
 let persistPlaylistReleaseSnapshots: typeof import("src/lib/playlist-release-snapshot.server")["persistPlaylistReleaseSnapshots"];
-let mockFindMany: jest.Mock<
-  (...args: unknown[]) => Promise<PlaylistReleaseSnapshotFindManyRow[]>
+let mockSnapshotsAll: jest.MockedFunction<
+  DbModule["orm"]["PlaylistReleaseSnapshots"]["all"]
 >;
-let mockUpsert: jest.Mock<
-  (
-    ...args: unknown[]
-  ) => Promise<
-    ReturnType<typeof playlistReleaseSnapshotUpsertResultFactory.build>
-  >
+let mockSnapshotsUpsert: jest.MockedFunction<
+  DbModule["orm"]["PlaylistReleaseSnapshots"]["upsert"]
 >;
+let mockTransaction: jest.MockedFunction<DbModule["db"]["transaction"]>;
 
 const USER_ID = 42;
 const PLAYLIST_ID = "playlist-uuid";
@@ -48,12 +38,9 @@ describe("playlist-release-snapshot.server", () => {
     loadPlaylistReleaseSnapshots = snapshotModule.loadPlaylistReleaseSnapshots;
     persistPlaylistReleaseSnapshots =
       snapshotModule.persistPlaylistReleaseSnapshots;
-    mockFindMany = mockPrismaDelegate<PlaylistReleaseSnapshotFindManyRow[]>(
-      jest.mocked(db.prisma.playlistReleaseSnapshot.findMany),
-    );
-    mockUpsert = mockPrismaDelegate<
-      ReturnType<typeof playlistReleaseSnapshotUpsertResultFactory.build>
-    >(jest.mocked(db.prisma.playlistReleaseSnapshot.upsert));
+    mockSnapshotsAll = jest.mocked(db.orm.PlaylistReleaseSnapshots.all);
+    mockSnapshotsUpsert = jest.mocked(db.orm.PlaylistReleaseSnapshots.upsert);
+    mockTransaction = jest.mocked(db.db.transaction);
   });
 
   it("loads validated snapshots keyed by instance id", async () => {
@@ -61,9 +48,9 @@ describe("playlist-release-snapshot.server", () => {
       instance_id: INSTANCE_ID,
     });
 
-    mockFindMany.mockResolvedValue([
+    mockSnapshotsAll.mockResolvedValue([
       playlistReleaseSnapshotFindManyRowFactory.fromDiscogsRelease(release),
-    ]);
+    ] as Awaited<ReturnType<typeof mockSnapshotsAll>>);
 
     const snapshots = await loadPlaylistReleaseSnapshots({
       userId: USER_ID,
@@ -72,16 +59,9 @@ describe("playlist-release-snapshot.server", () => {
     });
 
     expect(snapshots.get(INSTANCE_ID)?.instance_id).toBe(INSTANCE_ID);
-    expect(mockFindMany).toHaveBeenCalledWith({
-      where: {
-        user_id: USER_ID,
-        playlist_id: PLAYLIST_ID,
-        instance_id: { in: [INSTANCE_ID] },
-      },
-      select: {
-        instance_id: true,
-        release_data: true,
-      },
+    expect(dbMock.orm.PlaylistReleaseSnapshots.where).toHaveBeenCalledWith({
+      userId: USER_ID,
+      playlistId: PLAYLIST_ID,
     });
   });
 
@@ -90,11 +70,11 @@ describe("playlist-release-snapshot.server", () => {
       instance_id: INSTANCE_ID,
     });
 
-    mockUpsert.mockResolvedValue(
+    mockSnapshotsUpsert.mockResolvedValue(
       playlistReleaseSnapshotUpsertResultFactory.build({
-        user_id: USER_ID,
-        playlist_id: PLAYLIST_ID,
-        instance_id: INSTANCE_ID,
+        userId: USER_ID,
+        playlistId: PLAYLIST_ID,
+        instanceId: INSTANCE_ID,
       }),
     );
 
@@ -104,27 +84,20 @@ describe("playlist-release-snapshot.server", () => {
       releases: [release],
     });
 
-    expect(mockUpsert).toHaveBeenCalledWith({
-      where: {
-        user_id_playlist_id_instance_id: {
-          user_id: USER_ID,
-          playlist_id: PLAYLIST_ID,
-          instance_id: INSTANCE_ID,
+    expect(mockTransaction).toHaveBeenCalledTimes(1);
+    expect(mockSnapshotsUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          userId: USER_ID,
+          playlistId: PLAYLIST_ID,
+          instanceId: INSTANCE_ID,
+        }),
+        conflictOn: {
+          userId: USER_ID,
+          playlistId: PLAYLIST_ID,
+          instanceId: INSTANCE_ID,
         },
-      },
-      create: {
-        user_id: USER_ID,
-        playlist_id: PLAYLIST_ID,
-        instance_id: INSTANCE_ID,
-        release_data: expect.objectContaining({
-          instance_id: INSTANCE_ID,
-        }),
-      },
-      update: {
-        release_data: expect.objectContaining({
-          instance_id: INSTANCE_ID,
-        }),
-      },
-    });
+      }),
+    );
   });
 });

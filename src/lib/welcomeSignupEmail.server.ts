@@ -1,10 +1,11 @@
 import "server-only";
 
+import { and } from "@prisma/orm-postgres/orm-client";
 import {
-  buildWelcomeSignupEmailClaimWhere,
   isWelcomeSignupEmailEligibleAccount,
+  welcomeSignupEmailMinCreatedAtOrm,
 } from "src/constants/welcomeSignupEmail.constants";
-import { prisma } from "src/lib/db";
+import { orm } from "src/lib/db";
 import { renderWelcomeSignupEmail } from "src/lib/renderWelcomeSignupEmail.server";
 import {
   getResendClient,
@@ -16,18 +17,25 @@ import {
 export const sendWelcomeSignupEmailIfEligible = async (
   discogsUserId: number,
 ): Promise<void> => {
-  const user = await prisma.user.findUnique({
-    where: { discogs_user_id: discogsUserId },
-    select: {
-      email: true,
-      email_verified_at: true,
-      username: true,
-      welcome_email_sent: true,
-      created_at: true,
-    },
-  });
+  const user = await orm.Users.where({ discogsUserId })
+    .select(
+      "email",
+      "emailVerifiedAt",
+      "username",
+      "welcomeEmailSent",
+      "createdAt",
+    )
+    .first();
 
-  if (user == null || !isWelcomeSignupEmailEligibleAccount(user)) {
+  if (
+    user == null ||
+    !isWelcomeSignupEmailEligibleAccount({
+      createdAt: user.createdAt,
+      welcomeEmailSent: user.welcomeEmailSent,
+      email: user.email,
+      emailVerifiedAt: user.emailVerifiedAt,
+    })
+  ) {
     return;
   }
 
@@ -46,14 +54,19 @@ export const sendWelcomeSignupEmailIfEligible = async (
 
   const trimmedEmail = user.email?.trim() ?? "";
 
-  const claimed = await prisma.user.updateMany({
-    where: buildWelcomeSignupEmailClaimWhere(discogsUserId),
-    data: {
-      welcome_email_sent: true,
-    },
+  const claimed = await orm.Users.where((userRow) =>
+    and(
+      userRow.discogsUserId.eq(discogsUserId),
+      userRow.welcomeEmailSent.eq(false),
+      userRow.createdAt.gte(welcomeSignupEmailMinCreatedAtOrm),
+      userRow.email.isNotNull(),
+      userRow.emailVerifiedAt.isNotNull(),
+    ),
+  ).updateAndCount({
+    welcomeEmailSent: true,
   });
 
-  if (claimed.count === 0) {
+  if (claimed === 0) {
     return;
   }
 
@@ -70,9 +83,8 @@ export const sendWelcomeSignupEmailIfEligible = async (
       html,
     });
   } catch (error) {
-    await prisma.user.update({
-      where: { discogs_user_id: discogsUserId },
-      data: { welcome_email_sent: false },
+    await orm.Users.where({ discogsUserId }).update({
+      welcomeEmailSent: false,
     });
     throw error;
   }
