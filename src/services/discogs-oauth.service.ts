@@ -1,7 +1,10 @@
 import crypto from "node:crypto";
 import OAuth from "oauth-1.0a";
 import { parseRetryAfterMs } from "src/api/apiFetchError";
-import type { DiscogsApiError } from "src/lib/discogs-api-error";
+import {
+  type DiscogsApiError,
+  isDiscogsInvalidTokenStatus,
+} from "src/lib/discogs-api-error";
 import { discogsFetch } from "src/lib/discogs-fetch";
 import { recordDiscogsRateLimitHeaders } from "src/lib/discogs-rate-limit";
 import { runThrottledDiscogsRequest } from "src/lib/discogs-request-throttle";
@@ -242,11 +245,13 @@ class DiscogsOAuthService {
     if (!response.ok) {
       const bodyText = await response.text();
       const bodyPreview = bodyText.slice(0, 2000);
-      console.error("Discogs API non-OK response:", {
-        body: bodyPreview,
-        status: response.status,
-        url: requestUrl,
-      });
+      if (!isDiscogsInvalidTokenStatus(response.status)) {
+        console.error("Discogs API non-OK response:", {
+          body: bodyPreview,
+          status: response.status,
+          url: requestUrl,
+        });
+      }
       let errorMessage = `Discogs API error: ${response.status}`;
       try {
         const errorData = JSON.parse(bodyText) as {

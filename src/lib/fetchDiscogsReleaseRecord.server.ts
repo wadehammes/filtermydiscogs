@@ -1,7 +1,10 @@
 import "server-only";
 
 import type { DiscogsThrottleCaller } from "src/constants/discogsThrottleCaller.constants";
-import { getDiscogsApiErrorStatus } from "src/lib/discogs-api-error";
+import {
+  getDiscogsApiErrorStatus,
+  isDiscogsInvalidTokenStatus,
+} from "src/lib/discogs-api-error";
 import { runWithDiscogsThrottleCaller } from "src/lib/discogs-throttle-caller";
 import { discogsOAuthService } from "src/services/discogs-oauth.service";
 
@@ -41,7 +44,10 @@ const fetchDiscogsReleaseRecordInner = async ({
             accessTokenSecret,
           );
     } catch (error) {
-      if (getDiscogsApiErrorStatus(error) !== 404) {
+      const status = getDiscogsApiErrorStatus(error);
+      const releaseMissingOrRejectedToken =
+        status === 404 || isDiscogsInvalidTokenStatus(status);
+      if (!releaseMissingOrRejectedToken) {
         throw error;
       }
     }

@@ -206,6 +206,35 @@ describe("GET /api/release/[id]", () => {
     });
   });
 
+  it("when OAuth returns 401 but consumer credentials resolve the release, returns 200", async () => {
+    jest
+      .spyOn(discogsOAuthService, "getIdentity")
+      .mockResolvedValue(
+        discogsIdentityFactory.forUser({ id: 42, username: "crate-digger" }),
+      );
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    jest
+      .spyOn(discogsOAuthService, "makeAuthenticatedRequest")
+      .mockRejectedValue(unauthorizedError);
+    jest
+      .spyOn(discogsOAuthService, "makeConsumerRequest")
+      .mockResolvedValue(releaseDetail);
+
+    const response = await GET(createRequest("7564990", authenticatedCookies), {
+      params: Promise.resolve({ id: "7564990" }),
+    });
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual(releaseDetail);
+    expect(discogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
+      "https://api.discogs.com/releases/7564990",
+      "GET",
+    );
+  });
+
   it("when OAuth returns 404 but consumer credentials resolve the release, returns 200", async () => {
     jest
       .spyOn(discogsOAuthService, "getIdentity")
