@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import type { DomChartDefinition } from "@tanstack/charts";
 import { TanstackChartPageObject } from "src/components/TanstackChart/TanstackChart.po";
+import { distributionDataFactory } from "src/tests/factories/DistributionData.factory";
 import {
   createVerticalBarChartDefinition,
   withBarColors,
@@ -56,7 +57,16 @@ describe("TanstackChart", () => {
   it("wires onBarLabelSelect through chart onSelect", async () => {
     const onBarLabelSelect = jest.fn();
     const definition = createVerticalBarChartDefinition({
-      data: withBarColors([{ label: "Techno", value: 3, count: 3 }], ["#111"]),
+      data: withBarColors(
+        [
+          distributionDataFactory.build({
+            label: "Techno",
+            value: 3,
+            count: 3,
+          }),
+        ],
+        ["#111"],
+      ),
     });
     const { findByTestId, getByTestId } = po.renderChart(definition, {
       onBarLabelSelect,

@@ -2,7 +2,9 @@ import { describe, expect, it } from "@jest/globals";
 import { useSetAtom } from "jotai";
 import { type ReactNode, useEffect } from "react";
 import { allReleasesAtom } from "src/atoms/filters.atoms";
+import { artistFactory } from "src/tests/factories/Artist.factory";
 import { basicInformationFactory } from "src/tests/factories/BasicInformation.factory";
+import { formatFactory } from "src/tests/factories/Format.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import type { DiscogsRelease } from "src/types";
 import { act, renderFeatureHook } from "test-utils";
@@ -14,8 +16,8 @@ const buildFixtureReleases = (): DiscogsRelease[] => [
     basic_information: basicInformationFactory.build({
       styles: ["Techno", "House"],
       genres: ["Electronic"],
-      artists: [{ name: "Artist A" }],
-      formats: [{ name: "Vinyl", descriptions: ["LP"] }],
+      artists: [artistFactory.build({ name: "Artist A" })],
+      formats: [formatFactory.build({ name: "Vinyl", descriptions: ["LP"] })],
     }),
   }),
   releaseFactory.build({
@@ -23,8 +25,8 @@ const buildFixtureReleases = (): DiscogsRelease[] => [
     basic_information: basicInformationFactory.build({
       styles: ["Techno"],
       genres: ["Electronic", "Rock"],
-      artists: [{ name: "Artist B" }],
-      formats: [{ name: "CD", descriptions: ["Album"] }],
+      artists: [artistFactory.build({ name: "Artist B" })],
+      formats: [formatFactory.build({ name: "CD", descriptions: ["Album"] })],
     }),
   }),
   releaseFactory.build({
@@ -32,8 +34,8 @@ const buildFixtureReleases = (): DiscogsRelease[] => [
     basic_information: basicInformationFactory.build({
       styles: ["House"],
       genres: ["Rock"],
-      artists: [{ name: "Artist A" }],
-      formats: [{ name: "Vinyl", descriptions: ["LP"] }],
+      artists: [artistFactory.build({ name: "Artist A" })],
+      formats: [formatFactory.build({ name: "Vinyl", descriptions: ["LP"] })],
     }),
   }),
 ];

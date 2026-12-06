@@ -11,12 +11,12 @@ type ChartDefinitionUnderTest = {
 const asChartDef = (definition: DomChartDefinition): ChartDefinitionUnderTest =>
   definition as unknown as ChartDefinitionUnderTest;
 
-const distributionRow = (label: string, count: number) => ({
-  label,
-  value: count,
-  count,
-});
-
+import { adminStatsDailyCountPointFactory } from "src/tests/factories/AdminStatsDailyCountPoint.factory";
+import { adminStatsGrowthDataPointFactory } from "src/tests/factories/AdminStatsGrowthDataPoint.factory";
+import { distributionDataFactory } from "src/tests/factories/DistributionData.factory";
+import { dualSeriesPointFactory } from "src/tests/factories/DualSeriesPoint.factory";
+import { growthDataPointFactory } from "src/tests/factories/GrowthDataPoint.factory";
+import { pieDatumFactory } from "src/tests/factories/PieDatum.factory";
 import type { GrowthDataPoint } from "src/types/dashboard.types";
 import type { DualSeriesPoint } from "src/utils/tagGrowthTracker";
 import {
@@ -32,31 +32,11 @@ import {
   getPieLegendPercent,
   HORIZONTAL_BAR_ASSUMED_WIDTH,
   isGrowthTooltipContent,
-  type PieDatum,
   withBarColors,
 } from "src/utils/tanstackCharts";
 
-const growthFixture: GrowthDataPoint[] = [
-  { date: "2024-01", count: 2, cumulative: 2 },
-  { date: "2024-02", count: 3, cumulative: 5 },
-  { date: "2024-03", count: 1, cumulative: 6 },
-  { date: "2024-04", count: 4, cumulative: 10 },
-  { date: "2024-05", count: 2, cumulative: 12 },
-  { date: "2024-06", count: 5, cumulative: 17 },
-];
-
-const dualSeriesFixture: DualSeriesPoint[] = [
-  {
-    date: "2024-01",
-    primaryValue: 2,
-    secondaryValue: 5,
-  },
-  {
-    date: "2024-02",
-    primaryValue: 4,
-    secondaryValue: 8,
-  },
-];
+const growthFixture = growthDataPointFactory.tanstackCollectionGrowthSeries();
+const dualSeriesFixture = dualSeriesPointFactory.tanstackComparativeSeries();
 
 const barColors = ["#111111", "#222222", "#333333"];
 
@@ -81,15 +61,18 @@ describe("tanstackCharts", () => {
 
   it("assigns bar colors and pie legend percents", () => {
     const bars = withBarColors(
-      [distributionRow("A", 1), distributionRow("B", 2)],
+      [
+        distributionDataFactory.build({ label: "A", value: 1, count: 1 }),
+        distributionDataFactory.build({ label: "B", value: 2, count: 2 }),
+      ],
       barColors,
     );
     expect(bars[0]?.fill).toBe(barColors[0]);
     expect(bars[1]?.fill).toBe(barColors[1]);
 
-    const pie: PieDatum[] = [
-      { label: "X", count: 25 },
-      { label: "Y", count: 75, percentage: 99 },
+    const pie = [
+      pieDatumFactory.build({ label: "X", count: 25 }),
+      pieDatumFactory.build({ label: "Y", count: 75, percentage: 99 }),
     ];
     expect(getPieLegendPercent(pie, pie[0]!)).toBe("25.0");
     expect(getPieLegendPercent(pie, pie[1]!)).toBe("99");
@@ -189,37 +172,45 @@ describe("tanstackCharts", () => {
   });
 
   it("builds daily and admin growth charts with format tooltips", () => {
+    const dailySeries =
+      adminStatsDailyCountPointFactory.tanstackSignupsSeries();
     const daily = asChartDef(
-      createDailyCountAreaChartDefinition(
-        [
-          { date: "2024-01-01", count: 3 },
-          { date: "2024-01-02", count: 1 },
-        ],
-        {
-          color: "#0af",
-          formatX: formatChartDay,
-          tooltipValueLabel: "signups",
-        },
-      ),
+      createDailyCountAreaChartDefinition(dailySeries, {
+        color: "#0af",
+        formatX: formatChartDay,
+        tooltipValueLabel: "signups",
+      }),
     );
     const dailyTooltip = daily.tooltip;
     if (!(dailyTooltip && "format" in dailyTooltip)) {
       throw new Error("Expected daily tooltip");
     }
     const dailyFormat = dailyTooltip.format as (point: ChartPoint) => string;
+    const firstDailyPoint = dailySeries[0];
+    if (!firstDailyPoint) {
+      throw new Error("Expected daily series point");
+    }
     expect(
       dailyFormat({
-        xValue: "2024-01-01",
-        yValue: 3,
-        datum: { date: "2024-01-01", count: 3 },
+        xValue: firstDailyPoint.date,
+        yValue: firstDailyPoint.count,
+        datum: firstDailyPoint,
       } as ChartPoint),
     ).toContain("signups");
 
     const admin = asChartDef(
-      createAdminGrowthAreaChartDefinition([{ month: "2024-01", count: 9 }], {
-        color: "#f0a",
-        formatX: formatMonthYear,
-      }),
+      createAdminGrowthAreaChartDefinition(
+        [
+          adminStatsGrowthDataPointFactory.build({
+            month: "2024-01",
+            count: 9,
+          }),
+        ],
+        {
+          color: "#f0a",
+          formatX: formatMonthYear,
+        },
+      ),
     );
     const adminTooltip = admin.tooltip;
     if (!(adminTooltip && "format" in adminTooltip)) {
@@ -234,11 +225,12 @@ describe("tanstackCharts", () => {
   it("builds vertical and horizontal bar charts with truncated labels", () => {
     const data = withBarColors(
       [
-        distributionRow("Short", 4),
-        distributionRow(
-          "Very long category label that should truncate on narrow axes",
-          9,
-        ),
+        distributionDataFactory.build({ label: "Short", value: 4, count: 4 }),
+        distributionDataFactory.build({
+          label: "Very long category label that should truncate on narrow axes",
+          value: 9,
+          count: 9,
+        }),
       ],
       barColors,
     );
@@ -269,9 +261,9 @@ describe("tanstackCharts", () => {
   });
 
   it("builds distribution pie chart tooltips from slice data", () => {
-    const pieData: PieDatum[] = [
-      { label: "Vinyl", count: 30 },
-      { label: "CD", count: 70 },
+    const pieData = [
+      pieDatumFactory.build({ label: "Vinyl", count: 30 }),
+      pieDatumFactory.build({ label: "CD", count: 70 }),
     ];
     const pie = asChartDef(
       createDistributionPieChartDefinition({
