@@ -1,5 +1,6 @@
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
 import { generateCollectionCommandStructuredOutput } from "src/lib/collection-command-gateway.server";
+import { recordCollectionCommandModeClassifyFallback } from "src/lib/collection-command-gateway-telemetry.server";
 import { resolveCollectionCommandModelId } from "src/lib/collection-command-model-id.server";
 import {
   type CollectionCommandMode,
@@ -34,16 +35,24 @@ const classifyCollectionCommandModeWithGateway = async (
     });
 
     if (!output) {
+      recordCollectionCommandModeClassifyFallback({ reason: "empty_output" });
       return null;
     }
 
-    return parseCollectionCommandModeFromLlm(output);
+    const parsed = parseCollectionCommandModeFromLlm(output);
+    if (!parsed) {
+      recordCollectionCommandModeClassifyFallback({ reason: "parse_failed" });
+      return null;
+    }
+
+    return parsed;
   } catch (error) {
     logSanitizedApiRouteFailure(
       "collection-command-mode",
       error,
       "Collection command mode classify failed",
     );
+    recordCollectionCommandModeClassifyFallback({ reason: "gateway_error" });
     return null;
   }
 };

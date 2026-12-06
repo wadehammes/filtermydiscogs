@@ -4,6 +4,11 @@ import type { z } from "zod";
 
 type GenerateTextResult = {
   output: z.infer<typeof collectionCommandModeGenerationSchema>;
+  usage?: {
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+  };
 };
 
 const mockGenerateText =
@@ -45,6 +50,7 @@ describe("resolveCollectionCommandInterpretMode", () => {
   it("when heuristics are ambiguous, uses gateway classification", async () => {
     mockGenerateText.mockResolvedValue({
       output: collectionCommandModeGenerationFactory.asSetList(),
+      usage: { inputTokens: 1, outputTokens: 2, totalTokens: 3 },
     });
 
     const mode = await resolveCollectionCommandInterpretMode(
@@ -53,5 +59,17 @@ describe("resolveCollectionCommandInterpretMode", () => {
 
     expect(mode).toBe("setList");
     expect(mockGenerateText).toHaveBeenCalledTimes(1);
+    expect(mockGenerateText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        telemetry: expect.objectContaining({
+          functionId: "collection-command-mode-classify",
+        }),
+        providerOptions: expect.objectContaining({
+          gateway: expect.objectContaining({
+            tags: expect.arrayContaining(["feature:collection-ask"]),
+          }),
+        }),
+      }),
+    );
   });
 });

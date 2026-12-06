@@ -6,12 +6,13 @@ import {
   COLLECTION_COMMAND_AI_MODEL_FALLBACKS_ENV,
   COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS_ENV,
 } from "src/constants/collectionCommand.constants";
+import type { CollectionCommandGatewayOperation } from "src/constants/collectionCommandGatewayOperation.constants";
+import {
+  buildCollectionCommandGatewaySafetyIdentifier,
+  type CollectionCommandGatewayUsageSnapshot,
+  recordCollectionCommandGatewayTelemetry,
+} from "src/lib/collection-command-gateway-telemetry.server";
 import type { z } from "zod";
-
-export type CollectionCommandGatewayOperation =
-  | "mode-classify"
-  | "filter-interpret"
-  | "set-list";
 
 const GATEWAY_OPERATION_TAG: Record<CollectionCommandGatewayOperation, string> =
   {
@@ -26,8 +27,6 @@ const TELEMETRY_FUNCTION_ID: Record<CollectionCommandGatewayOperation, string> =
     "filter-interpret": "collection-command-filter-interpret",
     "set-list": "collection-command-set-list",
   };
-
-const GATEWAY_SAFETY_IDENTIFIER_MAX = 64;
 
 export const parseCollectionCommandModelFallbackList = (
   configuredFallbacks: string | undefined,
@@ -88,10 +87,8 @@ export const buildCollectionCommandGatewayGenerateOptions = ({
   const trimmedUserId = reportingUserId?.trim();
   if (trimmedUserId) {
     gatewayReporting.user = trimmedUserId;
-    gatewayReporting.safetyIdentifier = trimmedUserId.slice(
-      0,
-      GATEWAY_SAFETY_IDENTIFIER_MAX,
-    );
+    gatewayReporting.safetyIdentifier =
+      buildCollectionCommandGatewaySafetyIdentifier(trimmedUserId);
   }
 
   const fallbacks = resolveCollectionCommandModelFallbacks(operation);
@@ -132,14 +129,45 @@ export const generateCollectionCommandStructuredOutput = async <
     ...(reportingUserId ? { reportingUserId } : {}),
   });
 
-  const { output } = await generateText({
-    ...gatewayOptions,
-    system,
-    prompt,
-    output: Output.object({
-      schema,
-    }),
-  });
+  const startedAt = Date.now();
 
-  return { output: output as z.infer<TSchema> | undefined };
+  try {
+    const result = await generateText({
+      ...gatewayOptions,
+      system,
+      prompt,
+      output: Output.object({
+        schema,
+      }),
+    });
+
+    const usage: CollectionCommandGatewayUsageSnapshot = {
+      ...(result.usage?.inputTokens != null
+        ? { inputTokens: result.usage.inputTokens }
+        : {}),
+      ...(result.usage?.outputTokens != null
+        ? { outputTokens: result.usage.outputTokens }
+        : {}),
+      ...(result.usage?.totalTokens != null
+        ? { totalTokens: result.usage.totalTokens }
+        : {}),
+    };
+
+    recordCollectionCommandGatewayTelemetry({
+      operation,
+      modelId,
+      durationMs: Date.now() - startedAt,
+      usage,
+    });
+
+    return { output: result.output as z.infer<TSchema> | undefined };
+  } catch (error) {
+    recordCollectionCommandGatewayTelemetry({
+      operation,
+      modelId,
+      durationMs: Date.now() - startedAt,
+      failed: true,
+    });
+    throw error;
+  }
 };

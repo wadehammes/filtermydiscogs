@@ -218,6 +218,7 @@ Wire-up: **`pnpm exec fallow agent install --harness cursor --without hooks --wi
 | `COLLECTION_COMMAND_SET_LIST_AI_MODEL` | Gateway model for set-list generate (default **`openai/gpt-4.1-mini`**; falls back to **`COLLECTION_COMMAND_AI_MODEL`**). |
 | `COLLECTION_COMMAND_AI_MODEL_FALLBACKS` | Optional comma-separated gateway model IDs tried after the primary when filter/classify providers fail ([`collection-command-gateway.server.ts`](../../src/lib/collection-command-gateway.server.ts)). |
 | `COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS` | Optional comma-separated fallbacks for set-list generate only. |
+| `COLLECTION_COMMAND_GATEWAY_DEBUG` | Set to **`1`** for JSON **`console.info`** on gateway token usage and mode-classify fallbacks (also on in **`next dev`**). |
 
 [`next.config.ts`](../../next.config.ts) **`env`** block exposes only **`DISCOGS_CONSUMER_KEY`** and **`DISCOGS_CALLBACK_URL`** to the Next bundle. **`DISCOGS_CONSUMER_SECRET`** stays a runtime server env var (used by [`discogs-oauth.service.ts`](../../src/services/discogs-oauth.service.ts) only). Do not add server-only secrets to **`env`**.
 
