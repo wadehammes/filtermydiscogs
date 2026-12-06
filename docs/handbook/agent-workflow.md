@@ -75,7 +75,7 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 | [`.cursor/automations/post-merge-staging-smoke.md`](../../.cursor/automations/post-merge-staging-smoke.md) | After risky **`staging`** merges (48h) | Slack advisor; no e2e unless env supports |
 | [`.cursor/automations/pr-stack-hygiene.md`](../../.cursor/automations/pr-stack-hygiene.md) | Open PRs → **`staging`**, CI rollup, stale stacks, trivial fixes | Run summary / comment |
 | [`.cursor/automations/test-coverage.md`](../../.cursor/automations/test-coverage.md) | Backfill tests on recent **`staging`** merges (characterization; up to N PRs/run) | Slack + PRs to **`staging`** |
-| [`.cursor/automations/handbook-fallow-drift.md`](../../.cursor/automations/handbook-fallow-drift.md) | **`/handbook-review full staging snapshot`** + Fallow on trunk | Slack + optional one doc PR |
+| [`.cursor/automations/handbook-fallow-drift.md`](../../.cursor/automations/handbook-fallow-drift.md) | **`/handbook-review full staging snapshot`** + Fallow on trunk | Slack first; optional one fix PR (`staging`) |
 
 **Suggested schedule (ET, [maintainer-locale.md](../../.cursor/automations/maintainer-locale.md)):** daily 7:00 morning brief; daily off-peak Sentry investigation (if enabled); daily post-merge smoke advisor; weekly Sunday ops health + PR hygiene + test coverage; weekly Monday feedback digest; optional Friday release readiness; monthly handbook/Fallow drift.
 

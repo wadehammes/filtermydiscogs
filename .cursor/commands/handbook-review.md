@@ -30,7 +30,7 @@ For **monthly trunk hygiene** and other automation that must prove **`staging`**
 5. **Pass** = no non-negotiable violations, no **`handbook:check`** / **`lint:all`** failures, and no PR-worthy handbook findings on scoped production/test paths. **Process-only** findings (handbook prose stale but `src/` OK) are 🟡, not a silent pass.
 6. **Budget:** Prefer **`git diff -U20`** only where you spot-check; for snapshot runs, sample high-blast-radius areas (new files since last tag, `src/app/api/`, playback hooks, Collection Ask) when the full tree cannot be line-reviewed in one turn — but **do not skip** machine gates or spec-pair / handbook CI scripts.
 
-Automation **Slack** should cite **`STAGING_SHA`** and link this command; fixes that need code stay out of [handbook-fallow-drift.md](../automations/handbook-fallow-drift.md) optional PR scope unless the maintainer follows up interactively.
+Automation **Slack** should cite **`STAGING_SHA`** and link this command. [handbook-fallow-drift.md](../automations/handbook-fallow-drift.md) may open **one** fix PR on **`staging`** after Slack when its optional-PR gates pass (minimal handbook/spec/convention fixes — not broad Fallow refactors).
 
 Resolve the base ref: use the local branch when it exists, otherwise **`origin/<base>`**. Run **`git fetch origin <base>`** when needed.
 

@@ -22,7 +22,7 @@ Cron runs should **`git fetch origin staging`** and compare against **`origin/st
 
 ---
 
-Monthly (or post-busy-week) prove **`origin/staging`** at run time passes **`/handbook-review full staging snapshot`**, plus **Fallow new-only** on trunk. Optional **one doc-only PR** when drift is trivial to fix.
+Monthly (or post-busy-week) prove **`origin/staging`** at run time passes **`/handbook-review full staging snapshot`**, plus **Fallow new-only** on trunk. Post **Slack first**, then open **at most one** fix PR on **`staging`** when snapshot findings meet the [**optional PR**](#optional-pr-for-fixable-findings) gates.
 
 **Trunk:** `staging`  
 **Dates/times:** [maintainer-locale.md](./maintainer-locale.md)
@@ -60,28 +60,55 @@ pnpm fallow:audit
 
 Writable checkout may use **`git checkout staging && git pull --ff-only origin staging`** instead of detached **`origin/staging`**.
 
-## Optional PR gates (all required)
-
-| Gate        | Rule                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| **Trigger** | Monthly schedule **`open_pr: true`**; manual default **`open_pr: false`**                |
-| **Scope**   | **Handbook / README / automation markdown only** — no `src/` behavior changes              |
-| **Cap**     | **One PR** — sync docs to match `staging` reality or fix spec-pair listing in handbook   |
-| **Not here**| Fallow refactors, knip deletes, feature work                                               |
-
-### PR workflow
-
-1. **`st create fix/handbook-drift-<short-slug>`** on **`staging`**
-2. **`./scripts/git-commit.sh`** → **`pnpm handbook:check`** → **`pnpm lint:all`** if any non-markdown touched
-3. **`st ss --auto`**
-
 ## Workflow
 
 ```
 1. git fetch origin staging → checkout origin/staging; record STAGING_SHA
 2. /handbook-review full staging snapshot (policy in commands/handbook-review.md) — capture pass | findings
-3. Slack digest (include SHA + handbook-review verdict)
-4. Optional doc-only PR if only mechanical handbook/automation markdown drift (never src/ fixes)
+3. Compose and post Slack digest (include SHA + handbook-review verdict) — **Slack before any PR**
+4. Optional PR — only if [gates](#optional-pr-for-fixable-findings) pass (step 5)
+5. Append PR link to Slack (edit message or thread reply if the platform allows)
+```
+
+## Optional PR for fixable findings
+
+Open a PR **only after** the Slack digest is posted. **Do not** skip Slack to fix first.
+
+### When to open a PR (all required)
+
+| Gate           | Rule                                                                                                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Trigger**    | Scheduled default **`open_pr: true`**; manual dry run **`open_pr: false`** unless trigger says otherwise                                                                                           |
+| **Finding**    | Snapshot **failed** a machine gate (`handbook:check`, `lint:all`) **or** handbook-review reports a **fixable** non-negotiable / spec-pair / handbook-sync issue with **one clear root cause**   |
+| **Confidence** | High-confidence, **minimal** fix — no product behavior change unless a **failing test** or **`handbook:check`** proves defect                                                                        |
+| **Scope**      | **One cluster per PR**: e.g. missing spec pair for one module, one handbook chapter sync, one Biome/handbook guard violation in touched files, one mechanical test convention fix                  |
+| **Cap**        | **One PR per run** — remaining findings stay in Slack for maintainer or a later run                                                                                                                  |
+
+### When not to open a PR
+
+- TL;DR 🟢 (snapshot pass)
+- **`fallow:audit`** complexity-only findings without a paired handbook violation (report in Slack; use interactive Fallow work later)
+- Knip / dead-code deletes, broad refactors, playback/Ask/oauth behavior, Prisma migrations
+- Fix needs ambiguous product judgment or would violate TDD without time for a proper spec
+- **`open_pr: false`** in trigger
+
+### How to implement the PR (mandatory)
+
+Before editing **`src/`**, read **`docs/handbook/non-negotiables.md`** and route via **`docs/handbook/llms.md`**.
+
+1. **`st view --json`** → **`st checkout staging`** → **`st create fix/handbook-drift-<short-slug>`** (never **`git checkout -b`**)
+2. **TDD** when fixing behavior ([conventions.md](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); add/update specs for spec-pair or convention fixes
+3. Re-run snapshot machine gates on the branch: **`pnpm handbook:check`**, **`pnpm lint:all`**, **`pnpm fallow:audit`**
+4. **`./scripts/git-commit.sh`** → **`pnpm test:changed`** (or targeted **`pnpm test -- …`**); **`pnpm test:e2e`** when playback, Collection Ask, or client **`/api/*`** behavior changes
+5. **`st ss --auto`** → PR targets **`staging`**; body lists resolved handbook-review findings (paths + handbook links)
+6. **Do not** merge
+
+### Slack when a PR was opened
+
+Under **Action**:
+
+```
+• <PR URL|Fix PR> — one-line summary (e.g. spec pair for Foo, handbook:check path fix)
 ```
 
 ## Slack message format
@@ -105,17 +132,24 @@ _{Weekday, Month D, YYYY}_ · `staging` @ `{STAGING_SHA}`
 • {PR url if opened}
 • _None_
 
-_Automated. Full refactor triage: interactive agent + fallow skill._
+_Automated — optional **one** fix PR/run when gates pass; large Fallow refactors: interactive agent._
 ```
+
+## Safety
+
+- **`st`** only for branches; **`./scripts/git-commit.sh`**
+- No merge, no push to **`main`**
+- No secrets in Slack
 
 ## Maintainer setup
 
 | Item     | Action                                                    |
 | -------- | --------------------------------------------------------- |
-| Schedule | Monthly — e.g. first Sunday 5:00 PM ET                   |
-| Slack    | Automation delivery                                       |
+| Schedule | Monthly — e.g. first Sunday 5:00 PM ET (`0 17 1-7 * 0` cron) |
+| Slack    | Automation delivery — post digest before optional PR          |
+| GitHub   | Automation **open PR** action when **`open_pr: true`**        |
 
 ## Trigger context
 
-- **Scheduled:** monthly + optional one doc PR
+- **Scheduled:** monthly Slack + optional one fix PR when gates pass (`open_pr: true` default)
 - **Manual:** after a large doc/automation sprint
