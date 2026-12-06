@@ -7,6 +7,11 @@ import type { KeysMatch } from "src/types/KeysMatch";
 
 type MostCratedReleaseFactoryOptions = Record<string, never>;
 
+type MostCratedReleaseCountFields = {
+  instance_id?: MostCratedRelease["instance_id"];
+  crate_count?: MostCratedRelease["crate_count"];
+};
+
 class MostCratedReleaseFactory extends BaseFactory<
   MostCratedRelease,
   MostCratedReleaseFactoryOptions
@@ -38,7 +43,7 @@ class MostCratedReleaseFactory extends BaseFactory<
 
   fromRelease(
     release: DiscogsRelease,
-    attributes: Partial<Omit<MostCratedRelease, "release">> = {},
+    attributes: MostCratedReleaseCountFields = {},
   ): MostCratedRelease {
     return {
       instance_id: String(release.instance_id),

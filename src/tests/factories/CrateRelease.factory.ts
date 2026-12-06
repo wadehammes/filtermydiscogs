@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { type JsonValue, ormTimestamp } from "src/lib/db";
+import { ormTimestamp } from "src/lib/db";
 import type { Models } from "src/prisma/contract.d";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
@@ -8,34 +8,35 @@ import type { KeysMatch } from "src/types/KeysMatch";
 import { nullish } from "src/utils/factory.helpers";
 import { toPrismaJsonValue } from "src/utils/toPrismaJsonValue";
 
-export type CrateRelease = Pick<
-  Models.public_CrateReleases,
-  | "userId"
-  | "crateId"
-  | "instanceId"
-  | "releaseData"
-  | "addedAt"
-  | "foundAt"
-  | "sortOrder"
-  | "sectionId"
->;
+type CrateReleaseRow = Models.public_CrateReleases;
+
+export type CrateRelease = {
+  userId: CrateReleaseRow["userId"];
+  crateId: CrateReleaseRow["crateId"];
+  instanceId: CrateReleaseRow["instanceId"];
+  releaseData: CrateReleaseRow["releaseData"];
+  addedAt: CrateReleaseRow["addedAt"];
+  foundAt: CrateReleaseRow["foundAt"];
+  sortOrder: CrateReleaseRow["sortOrder"];
+  sectionId: CrateReleaseRow["sectionId"];
+};
 
 export type CrateReleaseReleaseDataFindManyRow = {
-  instanceId: string;
-  releaseData: JsonValue;
+  instanceId: CrateReleaseRow["instanceId"];
+  releaseData: CrateReleaseRow["releaseData"];
 };
 
 export type CrateReleaseCrateIdRow = {
-  crateId: string;
+  crateId: CrateReleaseRow["crateId"];
 };
 
 export type CrateReleaseReleaseDataOnlyRow = {
-  releaseData: JsonValue;
+  releaseData: CrateReleaseRow["releaseData"];
 };
 
 export type CrateReleasePreviewQueryRow = {
-  crateId: string;
-  releaseData: JsonValue;
+  crateId: CrateReleaseRow["crateId"];
+  releaseData: CrateReleaseRow["releaseData"];
 };
 
 type CrateReleaseFactoryOptions = {
@@ -133,6 +134,22 @@ class CrateReleaseFactory extends BaseFactory<
   ): CrateReleaseReleaseDataOnlyRow {
     return {
       releaseData: toPrismaJsonValue(release),
+      ...attributes,
+    };
+  }
+
+  releaseDataFirstRow(
+    release: DiscogsRelease,
+    attributes?: Partial<CrateReleaseReleaseDataOnlyRow>,
+  ): CrateReleaseReleaseDataOnlyRow {
+    return this.releaseDataOnlyFindManyRow(release, attributes);
+  }
+
+  invalidReleaseDataFirstRow(
+    attributes?: Partial<CrateReleaseReleaseDataOnlyRow>,
+  ): CrateReleaseReleaseDataOnlyRow {
+    return {
+      releaseData: toPrismaJsonValue({ invalid: true }),
       ...attributes,
     };
   }

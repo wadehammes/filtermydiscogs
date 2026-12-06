@@ -1,4 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
+import { collectionReleaseRatingResponseFactory } from "src/tests/factories/CollectionReleaseRatingResponse.factory";
 import { crateMutationSuccessFactory } from "src/tests/factories/CrateMutationSuccess.factory";
 import {
   expectLastFetchCalledWith,
@@ -9,11 +10,12 @@ import { clearReleaseRating, updateReleaseRating } from "./collection";
 
 describe("updateReleaseRating", () => {
   it("updates a release rating", async () => {
-    mockFetchJsonOnce("put", "/api/collection/releases/249504/rating", {
-      username: "testuser",
-      release_id: 249504,
-      rating: 5,
-    });
+    const ratingPayload = collectionReleaseRatingResponseFactory.build();
+    mockFetchJsonOnce(
+      "put",
+      "/api/collection/releases/249504/rating",
+      ratingPayload,
+    );
 
     const result = await updateReleaseRating({
       username: "testuser",
@@ -21,11 +23,7 @@ describe("updateReleaseRating", () => {
       rating: 5,
     });
 
-    expect(result).toEqual({
-      username: "testuser",
-      release_id: 249504,
-      rating: 5,
-    });
+    expect(result).toEqual(ratingPayload);
     await expectLastFetchCalledWithBody(
       "/api/collection/releases/249504/rating",
       {

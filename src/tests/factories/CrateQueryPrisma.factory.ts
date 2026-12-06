@@ -4,7 +4,11 @@ import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttributes";
 import type { KeysMatch } from "src/types/KeysMatch";
 
-export type CrateIdRow = Pick<Models.public_Crates, "id">;
+type CrateRow = Models.public_Crates;
+
+export type CrateIdRow = {
+  id: CrateRow["id"];
+};
 
 type CrateQueryPrismaFactoryOptions = Record<string, never>;
 

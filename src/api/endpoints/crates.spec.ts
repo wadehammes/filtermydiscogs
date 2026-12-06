@@ -1,8 +1,11 @@
 import { describe, expect, it } from "@jest/globals";
-import { crateMutationSuccessFactory } from "src/tests/factories/CrateMutationSuccess.factory";
 import { crateWithCountFactory } from "src/tests/factories/CrateWithCount.factory";
 import { crateWithReleasesResponseFactory } from "src/tests/factories/CrateWithReleasesResponse.factory";
+import { createCrateResponseFactory } from "src/tests/factories/CreateCrateResponse.factory";
+import { fetchCratesWireResponseFactory } from "src/tests/factories/FetchCratesWireResponse.factory";
+import { publicCrateFlatApiResponseFactory } from "src/tests/factories/PublicCrateFlatApiResponse.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
+import { releaseCrateMembershipPutResponseFactory } from "src/tests/factories/ReleaseCrateMembershipPutResponse.factory";
 import { releaseCrateMembershipResponseFactory } from "src/tests/factories/ReleaseCrateMembershipResponse.factory";
 import {
   jsonRoundTrip,
@@ -21,7 +24,11 @@ import {
 describe("fetchCrates", () => {
   it("returns crates from the data field", async () => {
     const crates = [crateWithCountFactory.build()];
-    mockFetchJsonOnce("get", "/api/crates?all=true", { data: crates });
+    mockFetchJsonOnce(
+      "get",
+      "/api/crates?all=true",
+      fetchCratesWireResponseFactory.withDataField(crates),
+    );
 
     await expect(fetchCrates()).resolves.toEqual({
       crates: jsonRoundTrip(crates),
@@ -30,7 +37,11 @@ describe("fetchCrates", () => {
 
   it("falls back to the crates field", async () => {
     const crates = [crateWithCountFactory.build()];
-    mockFetchJsonOnce("get", "/api/crates?all=true", { crates });
+    mockFetchJsonOnce(
+      "get",
+      "/api/crates?all=true",
+      fetchCratesWireResponseFactory.withCratesField(crates),
+    );
 
     await expect(fetchCrates()).resolves.toEqual({
       crates: jsonRoundTrip(crates),
@@ -41,11 +52,10 @@ describe("fetchCrates", () => {
 describe("fetchPublicCrate", () => {
   it("wraps flat releases with sort order", async () => {
     const release = releaseFactory.build();
-    const crate = crateWithReleasesResponseFactory.build().crate;
-    mockFetchJsonOnce("get", "/api/crates/public/crate-1?all=true", {
-      crate,
+    const wire = publicCrateFlatApiResponseFactory.build({
       releases: [release],
     });
+    mockFetchJsonOnce("get", "/api/crates/public/crate-1?all=true", wire);
 
     const result = await fetchPublicCrate("crate-1");
 
@@ -80,10 +90,9 @@ describe("fetchReleaseCrateMembership", () => {
 describe("setReleaseCrateMembership", () => {
   it("puts membership for a release", async () => {
     const release = releaseFactory.build();
-    const body = {
-      ...crateMutationSuccessFactory.build(),
-      ...releaseCrateMembershipResponseFactory.build({ crateIds: ["crate-1"] }),
-    };
+    const body = releaseCrateMembershipPutResponseFactory.forCrateIds([
+      "crate-1",
+    ]);
     mockFetchJsonOnce("put", "/api/crates/membership/instance-1", body);
 
     await expect(
@@ -121,11 +130,11 @@ describe("fetchCrate", () => {
 
 describe("createCrate", () => {
   it("creates a crate", async () => {
-    const crate = crateWithReleasesResponseFactory.build().crate;
-    mockFetchJsonOnce("post", "/api/crates", { crate });
+    const createResponse = createCrateResponseFactory.build();
+    mockFetchJsonOnce("post", "/api/crates", createResponse);
 
     await expect(createCrate("New crate")).resolves.toEqual({
-      crate: jsonRoundTrip(crate),
+      crate: jsonRoundTrip(createResponse.crate),
     });
   });
 });

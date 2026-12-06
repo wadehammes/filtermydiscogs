@@ -100,7 +100,7 @@ CRON_SECRET=
 ```bash
 pnpm dev:webpack     # if Turbopack lazy-chunk issues
 pnpm lint:all        # Biome (changed vs staging), Stylelint, tsc, Knip
-pnpm handbook:check  # handbook sync + spec-pair + audit
+pnpm handbook:check  # handbook sync + spec-pair + endpoint MSW factory gate + audit
 pnpm test            # Jest — CI: pnpm test:ci:coverage
 pnpm test:coverage   # local coverage; pnpm coverage:gap — lines still below 90%
 pnpm test:e2e        # full Playwright (local); smoke: pnpm test:e2e:smoke:ci

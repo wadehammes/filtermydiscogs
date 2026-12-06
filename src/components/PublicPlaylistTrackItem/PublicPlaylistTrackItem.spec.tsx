@@ -44,7 +44,7 @@ describe("PublicPlaylistTrackItem", () => {
   });
 
   it("shows a playing indicator on the active row while playback is running", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     po.mockPlaybackState({
       release,
       activeTrackPosition: "A1",
@@ -64,7 +64,7 @@ describe("PublicPlaylistTrackItem", () => {
   });
 
   it("shows a pause icon on the active row when playback is paused", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     po.mockPlaybackState({
       release,
       activeTrackPosition: "A1",
@@ -82,7 +82,7 @@ describe("PublicPlaylistTrackItem", () => {
 
   it("toggles playback from the trailing control when the row is active", async () => {
     const user = userEvent.setup();
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     po.mockPlaybackState({
       release,
       activeTrackPosition: "A1",

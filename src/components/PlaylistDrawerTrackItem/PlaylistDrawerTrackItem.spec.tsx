@@ -12,7 +12,7 @@ describe("PlaylistDrawerTrackItem", () => {
   });
 
   it("shows a playing indicator when the track matches active playback", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const track = playlistTrackRowFactory.opening();
 
     po.mockPlaybackState({
@@ -44,7 +44,7 @@ describe("PlaylistDrawerTrackItem", () => {
   });
 
   it("does not show a playing indicator for a different track", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
 
     po.mockPlaybackState({
       release,

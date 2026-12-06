@@ -10,6 +10,10 @@ import { definedProps } from "src/utils/definedProps";
 
 type DiscogsTrackFactoryOptions = Record<string, never>;
 
+type DiscogsTrackUntitledAttributes = FactoryOverrides<DiscogsTrack> & {
+  position: DiscogsTrack["position"];
+};
+
 class DiscogsTrackFactory extends BaseFactory<
   DiscogsTrack,
   DiscogsTrackFactoryOptions
@@ -49,9 +53,7 @@ class DiscogsTrackFactory extends BaseFactory<
     return mergeFactoryAttributes(instance, attributes);
   }
 
-  untitled(
-    attributes: FactoryOverrides<DiscogsTrack> & Pick<DiscogsTrack, "position">,
-  ): DiscogsTrack {
+  untitled(attributes: DiscogsTrackUntitledAttributes): DiscogsTrack {
     return this.build({
       title: "Untitled",
       type_: "track",

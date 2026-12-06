@@ -7,15 +7,20 @@ import type { DiscogsRelease } from "src/types";
 import type { KeysMatch } from "src/types/KeysMatch";
 import { toPrismaJsonValue } from "src/utils/toPrismaJsonValue";
 
-export type PlaylistReleaseSnapshotFindManyRow = Pick<
-  Models.public_PlaylistReleaseSnapshots,
-  "instanceId" | "releaseData"
->;
+type PlaylistReleaseSnapshotRow = Models.public_PlaylistReleaseSnapshots;
 
-export type PlaylistReleaseSnapshotUpsertResult = Pick<
-  Models.public_PlaylistReleaseSnapshots,
-  "userId" | "playlistId" | "instanceId" | "releaseData" | "updatedAt"
->;
+export type PlaylistReleaseSnapshotFindManyRow = {
+  instanceId: PlaylistReleaseSnapshotRow["instanceId"];
+  releaseData: PlaylistReleaseSnapshotRow["releaseData"];
+};
+
+export type PlaylistReleaseSnapshotUpsertResult = {
+  userId: PlaylistReleaseSnapshotRow["userId"];
+  playlistId: PlaylistReleaseSnapshotRow["playlistId"];
+  instanceId: PlaylistReleaseSnapshotRow["instanceId"];
+  releaseData: PlaylistReleaseSnapshotRow["releaseData"];
+  updatedAt: PlaylistReleaseSnapshotRow["updatedAt"];
+};
 
 type PlaylistReleaseSnapshotPrismaFactoryOptions = Record<string, never>;
 

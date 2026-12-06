@@ -6,6 +6,14 @@ import type { PlaylistSummary } from "src/types/playlist.types";
 
 type PlaylistSummaryFactoryOptions = Record<string, never>;
 
+type PlaylistSummaryFactoryBase = {
+  id: PlaylistSummary["id"];
+  name: PlaylistSummary["name"];
+  trackCount: PlaylistSummary["trackCount"];
+  created_at: PlaylistSummary["created_at"];
+  updated_at: PlaylistSummary["updated_at"];
+};
+
 class PlaylistSummaryFactory extends BaseFactory<
   PlaylistSummary,
   PlaylistSummaryFactoryOptions
@@ -28,16 +36,10 @@ class PlaylistSummaryFactory extends BaseFactory<
       trackCount: faker.number.int({ min: 0, max: 40 }),
       created_at: created.toISOString(),
       updated_at: updated.toISOString(),
-    } satisfies Omit<
-      PlaylistSummary,
-      "containsTrack" | "private" | "publicViewCount" | "publicPlayCount"
-    >;
+    } satisfies PlaylistSummaryFactoryBase;
 
     const _allKeysMustBeInTheInstance: KeysMatch<
-      Omit<
-        PlaylistSummary,
-        "containsTrack" | "private" | "publicViewCount" | "publicPlayCount"
-      >,
+      PlaylistSummaryFactoryBase,
       typeof base
     > = undefined;
 

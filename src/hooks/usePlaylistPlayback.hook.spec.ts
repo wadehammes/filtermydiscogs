@@ -37,7 +37,7 @@ jest.mock("src/context/releasePlayback.context", () => ({
 
 jest.mock("src/hooks/useFilterAtoms.hook", () => ({
   useAllReleases: () => [
-    releaseFactory.withDisplayDefaults({ instance_id: 9001 }),
+    releaseFactory.withDisplayDefaults({ instance_id: "9001" }),
   ],
 }));
 
@@ -184,7 +184,7 @@ describe("usePlaylistPlayback", () => {
   });
 
   it("syncPlaylistQueueToTrackOrder replaces the upcoming queue when it no longer matches playlist order", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const tracks = [
       playlistTrackRowFactory.opening(),
       playlistTrackRowFactory.opening({
@@ -224,7 +224,7 @@ describe("usePlaylistPlayback", () => {
   });
 
   it("addPlaylistToQueue appends playable rows without clearing or replacing the queue when transport is active", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const tracks = [
       playlistTrackRowFactory.opening(),
       playlistTrackRowFactory.opening({

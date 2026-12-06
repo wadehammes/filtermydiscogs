@@ -41,7 +41,7 @@ const defaultTrack = playlistTrackRowFactory.opening();
 
 const defaultProps: PlaylistDrawerTrackItemProps = {
   track: defaultTrack,
-  release: releaseFactory.withDisplayDefaults({ instance_id: 9001 }),
+  release: releaseFactory.withDisplayDefaults({ instance_id: "9001" }),
   onPlayTrack: () => {},
   onRemove: () => {},
 };

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "@jest/globals";
-import { adminStatsTopUserFactory } from "src/tests/factories/AdminStatsTopUser.factory";
+import { adminStatsFactory } from "src/tests/factories/AdminStats.factory";
+import { adminUserLookupStatsFactory } from "src/tests/factories/AdminUserLookupStats.factory";
+import { adminWelcomeEmailPendingResponseFactory } from "src/tests/factories/AdminWelcomeEmailPendingResponse.factory";
+import { adminWelcomeEmailSendResponseFactory } from "src/tests/factories/AdminWelcomeEmailSendResponse.factory";
+import { mostCratedReleaseFactory } from "src/tests/factories/MostCratedRelease.factory";
+import { mostCratedReleasesApiResponseFactory } from "src/tests/factories/MostCratedReleasesApiResponse.factory";
+import { topUserTracksResponseFactory } from "src/tests/factories/TopUserTracksResponse.factory";
 import {
   mockFetchErrorOnce,
   mockFetchJsonOnce,
@@ -15,19 +21,21 @@ import {
 
 describe("fetchMostCratedReleases", () => {
   it("returns releases from the API", async () => {
-    const releases = [{ releaseId: 1, crateCount: 3 }];
-    mockFetchJsonOnce("get", "/api/dashboard/most-crated", { releases });
+    const release = mostCratedReleaseFactory.build({ crate_count: 3 });
+    const payload = mostCratedReleasesApiResponseFactory.build({
+      releases: [release],
+    });
+    mockFetchJsonOnce("get", "/api/dashboard/most-crated", payload);
 
-    await expect(fetchMostCratedReleases(5)).resolves.toEqual(releases);
+    await expect(fetchMostCratedReleases(5)).resolves.toEqual(payload.releases);
   });
 });
 
 describe("fetchTopUserTracks", () => {
   it("returns top tracks payload", async () => {
-    const body = {
-      byPlays: [adminStatsTopUserFactory.build()],
-      byListens: [],
-    };
+    const body = topUserTracksResponseFactory.build({
+      most_listened: [],
+    });
     mockFetchJsonOnce("get", "/api/dashboard/top-tracks", body);
 
     await expect(fetchTopUserTracks(10)).resolves.toEqual(body);
@@ -36,7 +44,7 @@ describe("fetchTopUserTracks", () => {
 
 describe("fetchAdminStats", () => {
   it("returns admin stats", async () => {
-    const stats = { users: { total: 1 } };
+    const stats = adminStatsFactory.build();
     mockFetchJsonOnce("get", "/api/admin/stats", stats);
 
     await expect(fetchAdminStats()).resolves.toEqual(stats);
@@ -61,7 +69,7 @@ describe("fetchAdminStats", () => {
 
 describe("fetchAdminUserLookup", () => {
   it("returns user lookup stats", async () => {
-    const lookup = { user: { username: "djwade" } };
+    const lookup = adminUserLookupStatsFactory.forUsername("djwade");
     mockFetchJsonOnce("get", "/api/admin/users/djwade", lookup);
 
     await expect(fetchAdminUserLookup("djwade")).resolves.toEqual(lookup);
@@ -88,7 +96,7 @@ describe("fetchAdminUserLookup", () => {
 
 describe("fetchAdminWelcomeEmailPending", () => {
   it("returns the pending welcome email queue", async () => {
-    const pending = { users: [] };
+    const pending = adminWelcomeEmailPendingResponseFactory.empty();
     mockFetchJsonOnce("get", "/api/admin/welcome-email/pending", pending);
 
     await expect(fetchAdminWelcomeEmailPending()).resolves.toEqual(pending);
@@ -97,7 +105,7 @@ describe("fetchAdminWelcomeEmailPending", () => {
 
 describe("sendAdminWelcomeEmail", () => {
   it("posts welcome email send", async () => {
-    const result = { sent: true };
+    const result = adminWelcomeEmailSendResponseFactory.forUserId(42);
     mockFetchJsonOnce("post", "/api/admin/welcome-email/send", result);
 
     await expect(sendAdminWelcomeEmail(42)).resolves.toEqual(result);

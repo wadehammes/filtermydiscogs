@@ -6,24 +6,25 @@ import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttribut
 import type { KeysMatch } from "src/types/KeysMatch";
 import { nullish } from "src/utils/factory.helpers";
 
-export type UserTrack = Pick<
-  Models.public_UserTracks,
-  | "userId"
-  | "trackKey"
-  | "youtubeId"
-  | "trackTitle"
-  | "trackPosition"
-  | "releaseTitle"
-  | "artist"
-  | "instanceId"
-  | "discogsReleaseId"
-  | "playCount"
-  | "listenCount"
-  | "lastPlayedAt"
-  | "lastListenedAt"
-  | "firstPlayedAt"
-  | "updatedAt"
->;
+type UserTrackRow = Models.public_UserTracks;
+
+export type UserTrack = {
+  userId: UserTrackRow["userId"];
+  trackKey: UserTrackRow["trackKey"];
+  youtubeId: UserTrackRow["youtubeId"];
+  trackTitle: UserTrackRow["trackTitle"];
+  trackPosition: UserTrackRow["trackPosition"];
+  releaseTitle: UserTrackRow["releaseTitle"];
+  artist: UserTrackRow["artist"];
+  instanceId: UserTrackRow["instanceId"];
+  discogsReleaseId: UserTrackRow["discogsReleaseId"];
+  playCount: UserTrackRow["playCount"];
+  listenCount: UserTrackRow["listenCount"];
+  lastPlayedAt: UserTrackRow["lastPlayedAt"];
+  lastListenedAt: UserTrackRow["lastListenedAt"];
+  firstPlayedAt: UserTrackRow["firstPlayedAt"];
+  updatedAt: UserTrackRow["updatedAt"];
+};
 
 type UserTrackPrismaFactoryOptions = {
   userId?: number;

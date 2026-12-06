@@ -6,25 +6,26 @@ import { userPreferencesFactory } from "src/tests/factories/UserPreferences.fact
 import type { KeysMatch } from "src/types/KeysMatch";
 import { toPrismaJsonValue } from "src/utils/toPrismaJsonValue";
 
-export type PrismaUser = Pick<
-  Models.public_Users,
-  | "discogsUserId"
-  | "username"
-  | "preferences"
-  | "loginCount"
-  | "supportToastDismissed"
-  | "supportToastPending"
-  | "email"
-  | "emailVerifiedAt"
-  | "emailPending"
-  | "emailVerificationTokenHash"
-  | "emailVerificationExpiresAt"
-  | "marketingEmailsOptIn"
-  | "welcomeEmailSent"
-  | "lastSeenAt"
-  | "createdAt"
-  | "updatedAt"
->;
+type UserRow = Models.public_Users;
+
+export type PrismaUser = {
+  discogsUserId: UserRow["discogsUserId"];
+  username: UserRow["username"];
+  preferences: UserRow["preferences"];
+  loginCount: UserRow["loginCount"];
+  supportToastDismissed: UserRow["supportToastDismissed"];
+  supportToastPending: UserRow["supportToastPending"];
+  email: UserRow["email"];
+  emailVerifiedAt: UserRow["emailVerifiedAt"];
+  emailPending: UserRow["emailPending"];
+  emailVerificationTokenHash: UserRow["emailVerificationTokenHash"];
+  emailVerificationExpiresAt: UserRow["emailVerificationExpiresAt"];
+  marketingEmailsOptIn: UserRow["marketingEmailsOptIn"];
+  welcomeEmailSent: UserRow["welcomeEmailSent"];
+  lastSeenAt: UserRow["lastSeenAt"];
+  createdAt: UserRow["createdAt"];
+  updatedAt: UserRow["updatedAt"];
+};
 
 type PrismaUserFactoryOptions = {
   userId?: number;

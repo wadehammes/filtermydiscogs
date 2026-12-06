@@ -7,15 +7,17 @@ import {
   playlistIdRowFactory,
   playlistTrackKeyOnlyRowFactory,
   playlistTrackMaxSortOrderAggregateFactory,
+  playlistTrackPlaylistIdRowFactory,
 } from "src/tests/factories/PlaylistQueryPrisma.factory";
 import { playlistSummaryFactory } from "src/tests/factories/PlaylistSummary.factory";
 import {
-  playlistDetailTrackJoinRowFromDomain,
+  playlistDetailTrackJoinRowFactory,
   playlistTrackCreateResultRowFactory,
 } from "src/tests/factories/PlaylistTrackPrisma.factory";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { trackMetadataBodyFactory } from "src/tests/factories/TrackMetadataBody.factory";
+import { ormSelectRow } from "src/tests/helpers/ormSelectRow";
 import { PrismaClientKnownRequestError } from "src/tests/helpers/prismaKnownRequestError";
 import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
@@ -214,12 +216,9 @@ describe("listPlaylistsForUser", () => {
     const listRow = playlistListRowFactory.forListTest({
       id: PLAYLIST_ID,
     });
-    mockPlaylistsAll.mockResolvedValue([
-      {
-        ...listRow,
-        playlistTracks: listRow.playlistTracks,
-      },
-    ] as unknown as Awaited<ReturnType<typeof mockPlaylistsAll>>);
+    mockPlaylistsAll.mockResolvedValue(
+      ormSelectRow<Awaited<ReturnType<typeof mockPlaylistsAll>>>([listRow]),
+    );
 
     const rows = await listPlaylistsForUser(USER_ID);
 
@@ -240,15 +239,14 @@ describe("listPlaylistsForUser", () => {
   it("returns containsTrack when listing with a trackKey", async () => {
     const trackKey = "instance-1:A1";
     const listRow = playlistListRowFactory.forListTest({ id: PLAYLIST_ID });
-    mockPlaylistsAll.mockResolvedValue([
-      {
-        ...listRow,
-        playlistTracks: listRow.playlistTracks,
-      },
-    ] as unknown as Awaited<ReturnType<typeof mockPlaylistsAll>>);
-    mockPlaylistTracksAll.mockResolvedValue([
-      { playlistId: PLAYLIST_ID },
-    ] as Awaited<ReturnType<typeof mockPlaylistTracksAll>>);
+    mockPlaylistsAll.mockResolvedValue(
+      ormSelectRow<Awaited<ReturnType<typeof mockPlaylistsAll>>>([listRow]),
+    );
+    mockPlaylistTracksAll.mockResolvedValue(
+      ormSelectRow<Awaited<ReturnType<typeof mockPlaylistTracksAll>>>([
+        playlistTrackPlaylistIdRowFactory.build({ playlistId: PLAYLIST_ID }),
+      ]),
+    );
 
     const rows = await listPlaylistsForUser(USER_ID, { trackKey });
 
@@ -276,19 +274,23 @@ describe("getPlaylistDetail", () => {
   it("maps playlist tracks from joined UserTrack rows", async () => {
     const trackRow = playlistTrackRowFactory.opening();
     mockPlaylistsFirst.mockResolvedValue(
-      playlistDetailFindUniqueRowFactory.build({
-        id: PLAYLIST_ID,
-        name: "Sunday",
-        private: false,
-        publicViewCount: 0,
-        publicPlayCount: 0,
-        createdAt: ormTimestamp(new Date("2026-10-01T00:00:00.000Z")),
-        updatedAt: ormTimestamp(new Date("2026-10-02T00:00:00.000Z")),
-      }) as unknown as Awaited<ReturnType<typeof mockPlaylistsFirst>>,
+      ormSelectRow<Awaited<ReturnType<typeof mockPlaylistsFirst>>>(
+        playlistDetailFindUniqueRowFactory.forFirstQuery({
+          id: PLAYLIST_ID,
+          name: "Sunday",
+          private: false,
+          publicViewCount: 0,
+          publicPlayCount: 0,
+          createdAt: ormTimestamp(new Date("2026-10-01T00:00:00.000Z")),
+          updatedAt: ormTimestamp(new Date("2026-10-02T00:00:00.000Z")),
+        }),
+      ),
     );
-    mockPlaylistTracksAll.mockResolvedValue([
-      playlistDetailTrackJoinRowFromDomain(trackRow),
-    ] as unknown as Awaited<ReturnType<typeof mockPlaylistTracksAll>>);
+    mockPlaylistTracksAll.mockResolvedValue(
+      ormSelectRow<Awaited<ReturnType<typeof mockPlaylistTracksAll>>>([
+        playlistDetailTrackJoinRowFactory.fromTrackRow(trackRow),
+      ]),
+    );
 
     const detail = await getPlaylistDetail(USER_ID, PLAYLIST_ID);
 
@@ -310,10 +312,12 @@ describe("reorderPlaylistTracks", () => {
         ReturnType<typeof mockPlaylistsFirst>
       >,
     );
-    mockPlaylistTracksAll.mockResolvedValue([
-      playlistTrackKeyOnlyRowFactory.build({ trackKey: "9001:A1" }),
-      playlistTrackKeyOnlyRowFactory.build({ trackKey: "9001:A2" }),
-    ] as Awaited<ReturnType<typeof mockPlaylistTracksAll>>);
+    mockPlaylistTracksAll.mockResolvedValue(
+      ormSelectRow<Awaited<ReturnType<typeof mockPlaylistTracksAll>>>([
+        playlistTrackKeyOnlyRowFactory.build({ trackKey: "9001:A1" }),
+        playlistTrackKeyOnlyRowFactory.build({ trackKey: "9001:A2" }),
+      ]),
+    );
 
     const reordered = await reorderPlaylistTracks(USER_ID, PLAYLIST_ID, [
       "9001:A1",
