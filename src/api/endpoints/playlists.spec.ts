@@ -175,9 +175,10 @@ describe("addTrackToPlaylist", () => {
     await expect(
       addTrackToPlaylist("playlist-id", {
         track_key: "9:A1",
-        release_id: 9,
-        position: "A1",
-        title: "Track",
+        discogs_release_id: 9,
+        track_position: "A1",
+        track_title: "Track",
+        instance_id: "instance-1",
       }),
     ).resolves.toEqual({ sort_order: 1000 });
   });
