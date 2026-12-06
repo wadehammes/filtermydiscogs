@@ -60,11 +60,14 @@ Index: [agent-workflow.md → Cursor automations](agent-workflow.md#cursor-autom
 
 ## Client state and data
 
+**Three layers (not interchangeable):** **Jotai** or **Context/`useState`** for client UI; **React Query** only for **server-backed** data from our API. The usual mistake is a new **context** or **`useState`** tree for filters—not “Jotai instead of Query.”
+
 | If you need… | Use | Not |
 | ------------ | --- | --- |
-| Filters, view mode, derived release lists on the client | **Jotai** ([`src/atoms/`](../../src/atoms/), [`useFilterAtoms`](../../src/hooks/useFilterAtoms.hook.ts) / [`useViewAtoms`](../../src/hooks/useViewAtoms.hook.ts)) | Duplicating filter state in context |
+| Filters, view mode, derived release lists on the client | **Jotai** ([`src/atoms/`](../../src/atoms/), [`useFilterAtoms`](../../src/hooks/useFilterAtoms.hook.ts) / [`useViewAtoms`](../../src/hooks/useViewAtoms.hook.ts)) | **Context** / prop drilling for high-churn collection UI |
 | OAuth session, theme, collection **pagination metadata** | **Context + `useReducer`** | Jotai for session lifecycle |
-| Crates/playlists/prefs/release detail from the server | **React Query** hooks in [`src/hooks/queries/`](../../src/hooks/queries/) + mutations in [`src/hooks/mutations/`](../../src/hooks/mutations/) | Raw `fetch` in components |
+| One-off local UI (single component, not shared) | **`useState`** in the component | Global atom or provider |
+| Crates/playlists/prefs/release detail from the server | **React Query** hooks in [`src/hooks/queries/`](../../src/hooks/queries/) + mutations in [`src/hooks/mutations/`](../../src/hooks/mutations/) | Jotai or context holding server payloads |
 | Crate drawer, active crate, layout mutations | **`CrateProvider`** + React Query | Local crate copies without invalidation |
 | Many subscribers to UI-only derived state | **Jotai atoms** | New context for every toggle |
 | Persisted filter/view prefs on the client | **`atomWithStorage`** + keys in [`storageKeys.ts`](../../src/constants/storageKeys.ts) | Ad-hoc `localStorage` keys |

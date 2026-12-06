@@ -15,7 +15,7 @@ They complement—not replace—the reference chapters:
 
 | Guide | Audience question |
 | ----- | ----------------- |
-| [Client state](client-state.md) | Why Jotai for filters but React Query for crates? |
+| [Client state](client-state.md) | Why Jotai for filters (not context), and React Query for server data? |
 | [Collection browsing](collection-browsing.md) | How does the full Discogs collection get to the grid without refetching every page? |
 | [Public sharing](public-sharing.md) | Why don’t we hydrate every release on the server for `/playlist/[id]`? |
 | [Playback](playback.md) | Where does the YouTube queue live, and why two playback shells? |
