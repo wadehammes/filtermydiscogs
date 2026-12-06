@@ -18,8 +18,8 @@ export const ABOUT_GITHUB_LICENSE_URL = `${SITE_GITHUB_URL}/blob/staging/LICENSE
 export const ABOUT_WHY_HEADING = "Why";
 
 export const ABOUT_WHY_PARAGRAPHS = [
-  "I stepped away from DJing and collecting for a while. When I came back, Discogs had every release cataloged, but opening my collection felt overwhelming. It is not built for the digging I wanted, and I'd scroll past records I forgot I owned without playing them.",
-  "I built FilterMyDisco.gs for that. I wanted to narrow my collection with more granular filtering controls into a short list worth listening to, surface records I'd forgotten I owned, and keep listening from a queue while I browse. I hope it helps you too.",
+  "I took a break from DJing and collecting for a few years. When I came back, my collection felt overwhelming before I even put on a record. It has always lived in Discogs, but using it there for filtering and discovering hit a wall fast: it lacked the basic features I needed to dig deep and find the releases I had long forgotten about.",
+  "I built FilterMyDisco.gs for that. Same Discogs collection underneath, but the point is the listening session: narrow what you have, ask in your own words when that is faster than clicking around, and stay with the music while you keep exploring. If you have ever opened your collection and still not known what to play, I built this for you. Happy digging.",
 ] as const;
 
 export const ABOUT_WHY_SIGNOFF = `-- Wade, Creator of ${SITE_NAME}`;
