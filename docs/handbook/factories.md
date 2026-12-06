@@ -142,6 +142,12 @@ Use **`options`** for **build-time knobs** that are not part of the domain type�
 | [`DiscogsReleaseJson.factory.ts`](../../src/tests/factories/DiscogsReleaseJson.factory.ts) | `discogsReleaseJsonFactory` | `DiscogsReleaseJson` |
 | [`DiscogsTrack.factory.ts`](../../src/tests/factories/DiscogsTrack.factory.ts) | `discogsTrackFactory` | `DiscogsTrack` (release tracklist rows) |
 | [`DiscogsVideo.factory.ts`](../../src/tests/factories/DiscogsVideo.factory.ts) | `discogsVideoFactory` | `DiscogsVideo` (release video links) |
+| [`PlaylistDetail.factory.ts`](../../src/tests/factories/PlaylistDetail.factory.ts) | `playlistDetailFactory` | Owner **`PlaylistDetail`** |
+| [`PlaylistSummary.factory.ts`](../../src/tests/factories/PlaylistSummary.factory.ts) | `playlistSummaryFactory` | **`PlaylistSummary`** list rows |
+| [`PlaylistTrackRow.factory.ts`](../../src/tests/factories/PlaylistTrackRow.factory.ts) | `playlistTrackRowFactory` | **`PlaylistTrackRow`** (public + owner track rows) |
+| [`PlaylistTrackVoteResponse.factory.ts`](../../src/tests/factories/PlaylistTrackVoteResponse.factory.ts) | `playlistTrackVoteResponseFactory` | **`PlaylistTrackVoteResponse`** (`ok: true`, vote counts) |
+| [`PublicPlaylistResponse.factory.ts`](../../src/tests/factories/PublicPlaylistResponse.factory.ts) | `publicPlaylistResponseFactory` | **`PublicPlaylistResponse`** (hydrated public page / query cache) |
+| [`PublicPlaylistEngagementResponse.factory.ts`](../../src/tests/factories/PublicPlaylistEngagementResponse.factory.ts) | `publicPlaylistEngagementResponseFactory` | **`PublicPlaylistEngagementResponse`** (view/play POST JSON) |
 
 ### Preset methods
 
@@ -189,6 +195,9 @@ Some factories expose **preset methods** for repeated test scenarios (still back
 | `discogsCollectionFieldsResponseFactory` | `forReleaseNotes()` | Collection fields API for notes editor |
 | `collectionFactory` | `empty()`, `forReleasesPage()` | Empty collection pages; MSW **`/api/collection`** pagination aligned with client helpers |
 | `releaseFactory` | `forNotesEditor()` | ReleaseNotes PO default release |
+| `playlistTrackRowFactory` | `opening()`, `unvoted()`, `viewerUpVote()`, `viewerDownVote()` | Stable track rows; vote count / **`viewerVote`** presets for [`publicPlaylistTrackVoteQueryCache.spec.ts`](../../src/utils/publicPlaylistTrackVoteQueryCache.spec.ts) and public playlist UI — do not hand-roll **`{ upCount, downCount, viewerVote }`** blobs in specs |
+| `playlistTrackVoteResponseFactory` | `afterUpVote()`, `afterDownVote()` | Vote POST response for **`src/api/endpoints/playlists.spec.ts`** and cache patch tests (**`patchPlaylistTrackVoteInQueryCaches`**) |
+| `publicPlaylistResponseFactory` | `build({ … })` only (omit optional SSR keys) | **`viewerIsOwner`** / partial SSR tracks — see [`publicPlaylistViewerAccess.spec.ts`](../../src/utils/publicPlaylistViewerAccess.spec.ts) |
 
 ## Adding a new factory
 
