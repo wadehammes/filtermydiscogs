@@ -22,18 +22,29 @@ jest.mock("src/lib/user-track.server", () => ({
   recordUserTrackEvent: jest.fn(),
 }));
 
-jest.mock("src/lib/api-helpers");
+jest.mock("src/lib/api-helpers", () => ({
+  createErrorResponse: jest.fn((error: unknown) =>
+    NextResponse.json(
+      { error: error instanceof Error ? error.message : "Unknown error" },
+      { status: 500 },
+    ),
+  ),
+  getVerifiedUserFromRequestWithRateLimit: jest.fn(),
+}));
 
 type RouteModule = typeof import("src/app/api/tracks/record/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
 type UserTrackServerModule = typeof import("src/lib/user-track.server");
 
-let POST: RouteModule["POST"];
+let Post: RouteModule["POST"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
 let mockRecordUserTrackEvent: jest.MockedFunction<
   UserTrackServerModule["recordUserTrackEvent"]
+>;
+let mockCreateErrorResponse: jest.MockedFunction<
+  ApiHelpersModule["createErrorResponse"]
 >;
 
 const verifiedUser = verifiedDiscogsUserFactory.asVerifiedResult({
@@ -47,11 +58,12 @@ beforeAll(async () => {
     import("src/lib/user-track.server"),
   ]);
 
-  POST = routeModule.POST;
+  Post = routeModule.POST;
   mockGetVerifiedUser = jest.mocked(
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
   mockRecordUserTrackEvent = jest.mocked(userTrackServer.recordUserTrackEvent);
+  mockCreateErrorResponse = jest.mocked(apiHelpers.createErrorResponse);
 });
 
 describe("/api/tracks/record", () => {
@@ -71,11 +83,32 @@ describe("/api/tracks/record", () => {
       body: JSON.stringify(body),
     });
 
-    const response = await POST(request);
+    const response = await Post(request);
     const json = await response.json();
 
     expect(response.status).toBe(200);
     expect(json).toEqual({ ok: true });
+    expect(mockGetVerifiedUser).toHaveBeenCalledWith(
+      expect.any(NextRequest),
+      true,
+    );
+    expect(mockRecordUserTrackEvent).toHaveBeenCalledWith(
+      verifiedUser.user.userId,
+      body,
+    );
+  });
+
+  it("records a listen event for the verified user", async () => {
+    const body = userTrackRecordBodyFactory.listen();
+    const response = await Post(
+      new NextRequest("http://localhost/api/tracks/record", {
+        method: "POST",
+        body: JSON.stringify(body),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    expect(response.status).toBe(200);
     expect(mockRecordUserTrackEvent).toHaveBeenCalledWith(
       verifiedUser.user.userId,
       body,
@@ -88,9 +121,46 @@ describe("/api/tracks/record", () => {
       body: JSON.stringify({ event: "play" }),
     });
 
-    const response = await POST(request);
+    const response = await Post(request);
 
     expect(response.status).toBe(400);
     expect(mockRecordUserTrackEvent).not.toHaveBeenCalled();
+  });
+
+  it("returns auth error when verification fails", async () => {
+    const authError = NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 },
+    );
+    mockGetVerifiedUser.mockResolvedValue({ error: authError });
+
+    const response = await Post(
+      new NextRequest("http://localhost/api/tracks/record", {
+        method: "POST",
+        body: JSON.stringify(userTrackRecordBodyFactory.play()),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    expect(response.status).toBe(401);
+    expect(mockRecordUserTrackEvent).not.toHaveBeenCalled();
+  });
+
+  it("maps recordUserTrackEvent failures through createErrorResponse", async () => {
+    const failure = new Error("record failed");
+    mockRecordUserTrackEvent.mockRejectedValue(failure);
+
+    const response = await Post(
+      new NextRequest("http://localhost/api/tracks/record", {
+        method: "POST",
+        body: JSON.stringify(userTrackRecordBodyFactory.play()),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    expect(mockCreateErrorResponse).toHaveBeenCalledWith(failure, {
+      route: "/api/tracks/record",
+    });
+    expect(response.status).toBe(500);
   });
 });
