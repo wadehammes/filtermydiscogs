@@ -1,4 +1,11 @@
 # Project target 90% (Codecov informational until Jest thresholds catch up).
+ignore:
+  - src/proxy.ts
+  - src/instrumentation.ts
+  - src/instrumentation-client.ts
+  - sentry.server.config.ts
+  - sentry.edge.config.ts
+
 coverage:
   status:
     project:
