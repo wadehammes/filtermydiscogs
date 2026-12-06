@@ -9,7 +9,7 @@ Skim the index, bookmark what you need, and come back when you touch that area. 
 ## How to read this handbook
 
 1. **Orientation** — [architecture.md](architecture.md): stack, folders, and how data gets from Discogs and Postgres to the screen.
-2. **Feature areas (why we built it this way)** — [feature-guides/README.md](feature-guides/README.md): human-readable breakdowns, decisions, and code snapshots per product area.
+2. **Feature areas** — [feature-guides/README.md](feature-guides/README.md): user-visible behavior, wiring, and decisions per product area.
 3. **Day-to-day coding** — [conventions.md](conventions.md): TypeScript, React, CSS (Biome + Stylelint), tests (**TDD**, **factories**, flat hook **`describe`** — [Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents)).
 4. **Discogs integration** — [discogs.md](discogs.md): OAuth, API service, username validation, cookies.
 5. **Database** — [database.md](database.md): Prisma schema, crates, route handlers.
@@ -25,7 +25,7 @@ Skim the index, bookmark what you need, and come back when you touch that area. 
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | [glossary.md](glossary.md)                                           | Domain terms: instance vs release, `track_key`, crates vs playlists, auth/session vocabulary.                    |
 | [decisions.md](decisions.md)                                         | **X vs Y** plus **feature playbooks** (filter, API, hook, component, analytics, playback, storage).            |
-| [feature-guides/](feature-guides/README.md)                          | **Narrative feature areas**: rationale, tradeoffs, and code examples ([public sharing](feature-guides/public-sharing.md), [client state](feature-guides/client-state.md), …). |
+| [feature-guides/](feature-guides/README.md)                          | Feature-area essays ([public sharing](feature-guides/public-sharing.md), [client state](feature-guides/client-state.md), …). |
 | [non-negotiables.md](non-negotiables.md)                             | **Agents:** rules digest + context/token efficiency — read before the first edit.                             |
 | [agent-workflow.md](agent-workflow.md)                               | Agent finish checklist, `pr-prep`, stop hooks, handbook sync, diff-first review.                            |
 | [architecture.md](architecture.md)                                   | Tech stack, directory map, data flow, key config. Orientation after decisions.                             |
