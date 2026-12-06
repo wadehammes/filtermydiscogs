@@ -217,8 +217,8 @@ describe("PATCH /api/crates/[id]/releases", () => {
 });
 
 describe("POST /api/crates/[id]/releases", () => {
-  const release = releaseFactory.withRuntimeNumericInstanceId(9001);
-  const instanceId = release.instance_id as number;
+  const instanceId = 9001;
+  const release = releaseFactory.withRuntimeNumericInstanceId(instanceId);
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -334,7 +334,7 @@ describe("POST /api/crates/[id]/releases", () => {
       USER_ID,
       "CrateRelease",
       "create",
-      instanceId,
+      String(instanceId),
       { crate_id: CRATE_ID },
     );
   });
