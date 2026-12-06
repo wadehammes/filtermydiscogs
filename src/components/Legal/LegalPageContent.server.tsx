@@ -339,9 +339,10 @@ export const LegalPageContent = () => {
               summary.
             </li>
             <li>
-              <strong>{SITE_NAME}</strong> and related branding are not licensed
-              for use with third-party products or services except as allowed by
-              applicable law.
+              The <strong>{SITE_NAME}</strong> brand name and related branding
+              are reserved (I have not registered them as trademarks). They are
+              not licensed for use with third-party products or services except
+              as allowed by applicable law.
             </li>
             <li>
               Discogs is a trademark of its respective owners. This app is not
