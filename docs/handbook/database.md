@@ -157,7 +157,7 @@ CI runs **`pnpm tsc:ci`** ( **`contract:emit`** + strict **`tsc`**) before tests
 | `/api/tracks/stats` | GET | Batch stats for **`?keys=`** (comma-separated **`track_key`**) |
 | `/api/tracks/youtube` | PATCH | Per-track YouTube embed override (**`userTrackYoutubeOverrideBodySchema`**) |
 | `/api/youtube/oembed` | GET | YouTube oEmbed title + channel for **`?video_id=`** (verified session; query Zod in [`youtube.schemas.ts`](../../src/lib/validation/youtube.schemas.ts); server fetch [`fetchYoutubeOembedMetadata`](../../src/lib/youtube-oembed.server.ts); **`404`** when oEmbed has no row). Powers **`TrackYoutubeOverrideVideoMeta`** via **`useYoutubeOembedQuery`**. Co-located [`route.spec.ts`](../../src/app/api/youtube/oembed/route.spec.ts) mocks **`fetchYoutubeOembedMetadata`**. |
-| `/api/crates/health` | GET | Admin-only DB diagnostics (connection, **`databaseHost`**, **`crateTableAccessible`** / **`crateCount`**, pool/query stats) |
+| `/api/crates/health` | GET | Admin-only DB diagnostics (connection, **`databaseHost`**, **`crateTableAccessible`** / **`crateCount`**, pool/query stats). Contract: [`route.spec.ts`](../../src/app/api/crates/health/route.spec.ts) |
 | `/api/dashboard/most-crated` | GET | Aggregated stats |
 | `/api/admin/stats` | GET | Admin-only aggregates (users, crates, releases, crate feature adoption, **engagement**, **account preferences** (filter persistence, analytics consent, themes, default view, saved filter views)) |
 | `/api/admin/users/[username]` | GET | Admin-only lookup for a Discogs username: account metadata, preferences summary, crate totals, activity, analytics counts, and recent crates |
@@ -172,7 +172,7 @@ All mutating crate routes require a verified OAuth session via **`getVerifiedUse
 
 Authenticated crate handlers return **`privateRouteJson`** / **`createErrorResponse`** ([`src/lib/private-route-response.ts`](../../src/lib/private-route-response.ts), [`src/lib/api-helpers.ts`](../../src/lib/api-helpers.ts)). With **`cacheComponents`**, do **not** add **`export const dynamic = "force-dynamic"`** — cookie/session access keeps handlers dynamic automatically. See [platform.md](platform.md) (**Private session API responses**).
 
-**`/api/crates/health`** is admin-only ([`verifyAdminFromRequest`](../../src/lib/admin-helpers.ts), same OAuth verification as **`/api/admin/stats`**). Returns JSON diagnostics: Prisma connectivity, sanitized **`databaseHost`** (from **`DATABASE_URL`**), **`crateTableAccessible`** / **`crateCount`**, optional pool/query/audit stats when **`DB_ENABLE_DIAGNOSTICS=true`**. Use after deploy or migration issues — Production and Preview use separate Postgres instances.
+**`/api/crates/health`** is admin-only ([`verifyAdminFromRequest`](../../src/lib/admin-helpers.ts), same OAuth verification as **`/api/admin/stats`**). Returns JSON diagnostics: Prisma connectivity, sanitized **`databaseHost`** (from **`DATABASE_URL`**), **`crateTableAccessible`** / **`crateCount`**, optional pool/query/audit stats when **`DB_ENABLE_DIAGNOSTICS=true`**. Query failures return **500** and redact **`password`** / **`DATABASE_URL`** in **`error`** ([`route.spec.ts`](../../src/app/api/crates/health/route.spec.ts)). A failed crate count stays **200** with **`crateTableAccessible: false`**. Use after deploy or migration issues — Production and Preview use separate Postgres instances.
 
 ## Public community stats
 
