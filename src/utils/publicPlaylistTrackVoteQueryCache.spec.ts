@@ -212,6 +212,7 @@ describe("patchPlaylistTrackVoteInQueryCaches", () => {
       queryClient,
       playlistId,
       {
+        ok: true,
         track_key: trackKey,
         upCount: 3,
         downCount: 0,
