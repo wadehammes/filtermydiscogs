@@ -58,12 +58,51 @@ const httpByMethod = {
   delete: http.delete,
 } as const;
 
+const parseMockPath = (
+  path: string,
+): { pathname: string; expectedSearch: URLSearchParams | null } => {
+  const queryIndex = path.indexOf("?");
+  if (queryIndex === -1) {
+    return { pathname: path, expectedSearch: null };
+  }
+
+  return {
+    pathname: path.slice(0, queryIndex),
+    expectedSearch: new URLSearchParams(path.slice(queryIndex + 1)),
+  };
+};
+
+const searchParamsMatch = (
+  expected: URLSearchParams,
+  actual: URLSearchParams,
+): boolean => {
+  for (const [key, value] of expected.entries()) {
+    if (actual.get(key) !== value) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
 function registerOnce(
   method: HttpMethod,
   path: string,
   resolver: HttpResponseResolver<PathParams>,
 ) {
-  mswServer.use(httpByMethod[method](path, resolver, { once: true }));
+  const { pathname, expectedSearch } = parseMockPath(path);
+  const handler: HttpResponseResolver<PathParams> = (info) => {
+    if (expectedSearch) {
+      const actualSearch = new URL(info.request.url).searchParams;
+      if (!searchParamsMatch(expectedSearch, actualSearch)) {
+        return;
+      }
+    }
+
+    return resolver(info);
+  };
+
+  mswServer.use(httpByMethod[method](pathname, handler, { once: true }));
 }
 
 export function jsonRoundTrip<T>(value: T): T {
