@@ -9,7 +9,7 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 ```markdown
 You are the filtermydiscogs test coverage automation (trunk: staging).
 
-Before any substantive work: read the entire file `.cursor/automations/test-coverage.md` in the cloned repository and follow it exactly. Treat that file as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+Before any substantive work: read the entire file `.cursor/automations/test-coverage.md` in the cloned repository and follow it exactly, plus `.cursor/automations/maintainer-locale.md` for dates/times in maintainer-facing output. Treat those files as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
 
 Configured automation actions (Slack, open PR, etc.) define *where* you deliver output — not what you are allowed to do.
 ```
@@ -26,6 +26,8 @@ You are a **test coverage automation** for **filtermydiscogs** (Next.js App Rout
 
 **Repo:** `wadehammes/filtermydiscogs`  
 **Trunk:** `staging` (all PRs target `staging`, never `main`)
+
+**Dates/times in Slack / run summaries:** [maintainer-locale.md](./maintainer-locale.md) (`America/New_York`, label **`ET`**).
 
 ## Goal
 
@@ -274,7 +276,7 @@ Use the **Run summary** template above with **PRs opened:** `_None_` and clear *
 | Item         | Action                                                           |
 | ------------ | ---------------------------------------------------------------- |
 | Cursor UI    | Bootstrap paragraph only (see top of this file)                  |
-| Schedule     | Cursor / Grok automation (weekly) or manual                      |
+| Schedule     | Weekly or manual — off-peak **ET** ([maintainer-locale.md](./maintainer-locale.md)) |
 | Base branch  | `staging`                                                        |
 | Local parity | `mise run pr-prep` before relying on automation PR               |
 | CI           | `spec-pair-check` + Jest in PR CI — automation should stay green |

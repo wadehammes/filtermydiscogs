@@ -9,7 +9,7 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 ```markdown
 You are the filtermydiscogs morning production health brief automation.
 
-Before any substantive work: read the entire file `.cursor/automations/morning-production-health-brief.md` in the cloned repository and follow it exactly. Treat that file as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+Before any substantive work: read the entire file `.cursor/automations/morning-production-health-brief.md` in the cloned repository and follow it exactly, plus `.cursor/automations/maintainer-locale.md` for dates/times in maintainer-facing output. Treat those files as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
 
 Configured automation actions (Slack, open PR, etc.) define *where* you deliver output — not what you are allowed to do.
 ```
@@ -54,11 +54,11 @@ Load workflows and ignore rules from:
 - [platform.md → Sentry runbook](../../docs/handbook/platform.md#sentry-runbook)
 - [sentry/SKILL.md](../../.cursor/skills/sentry/SKILL.md)
 
-**Out of scope for this brief:** full `pnpm audit` / Dependabot fixes ([ops-health-check](../../.cursor/skills/ops-health-check/SKILL.md) — weekly). Optional **one line**: open Dependabot count via `gh api` if `gh` is available (`N open Dependabot alerts`).
+**Out of scope for this brief:** full `pnpm audit` / Dependabot fixes — [weekly-ops-health.md](./weekly-ops-health.md). Optional **one line**: open Dependabot count via `gh api` if `gh` is available (`N open Dependabot alerts`).
 
 ## Time windows
 
-Use the maintainer’s **local morning** date in the title (America/Chicago unless the automation schedule says otherwise).
+Use [maintainer-locale.md](./maintainer-locale.md) for title date, day-boundary notes (traffic “Saturday vs Sunday”), and all clock times in the brief.
 
 | Signal                | Primary window                                  | Compare / context                                    |
 | --------------------- | ----------------------------------------------- | ---------------------------------------------------- |
@@ -204,6 +204,7 @@ _Automated run — not a substitute for on-call. Optional **one** morning fix PR
 
 - Issue ids: `FMD-NEXTJS-1K` (short id from URL)
 - Links: Slack `<url|label>` form
+- **Times:** [maintainer-locale.md](./maintainer-locale.md) (`ET`, `America/New_York`)
 - No large markdown tables in Slack
 - No secrets, no stack traces in Slack (link to Sentry instead)
 - If everything is green: TL;DR 🟢 and Action “None” — still send the brief (confirms the job ran)
@@ -229,7 +230,7 @@ _Automated run — not a substitute for on-call. Optional **one** morning fix PR
 | Item      | Action                                                                                                                                                                                                                                                                                                                                       |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cursor UI | Bootstrap paragraph only (see top of this file)                                                                                                                                                                                                                                                                                              |
-| Schedule  | Daily morning (e.g. 7:00 AM America/Chicago)                                                                                                                                                                                                                                                                                                 |
+| Schedule  | Daily morning (e.g. 7:00 AM ET — [maintainer-locale.md](./maintainer-locale.md))                                                                                                                                                                                                                                                           |
 | Slack     | Automation **Actions** or delivery: same integration as Sentry automation (channel you chose)                                                                                                                                                                                                                                                |
 | MCP       | Sentry + Vercel OAuth in the automation environment. Repo CLI: [`.cursor/mcp.json`](../../.cursor/mcp.json) **`vercel`** → **`agent mcp login vercel`**; team grant **`authorize_team_access`** for **`worldwadeweb`**; observability tools pass **`teamId`** / **`projectId`** from step 1 (resolved at runtime, not from committed files). |
 | Companion | [Sentry incident investigation](./sentry-incident-investigation.md) — full fix policy; morning brief may open **one** PR/run when gates pass, else hand off here                                                                                                                                                                             |

@@ -63,12 +63,21 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 
 Long runbooks live in git — **not** in the Cursor automation **Instructions** UI. Each file starts with a **Maintainer — Cursor automation prompt** block: paste only that bootstrap into Cursor; edit policy in the repo and merge to **`staging`**.
 
+**Maintainer locale (dates/times):** All automations read [`.cursor/automations/maintainer-locale.md`](../../.cursor/automations/maintainer-locale.md) — `America/New_York` (Wilmington, NC), label times **`ET`**. Do not use Chicago/Central in Slack, run summaries, or hygiene digests.
+
 | File | Role | Typical output |
 | ---- | ---- | ---------------- |
-| [`.cursor/automations/test-coverage.md`](../../.cursor/automations/test-coverage.md) | Backfill tests on recent **`staging`** merges (characterization; up to N PRs/run) | Slack + PRs to **`staging`** |
-| [`.cursor/automations/sentry-incident-investigation.md`](../../.cursor/automations/sentry-incident-investigation.md) | Production Sentry triage + minimal fixes (TDD) | PR + run summary (no Slack) |
 | [`.cursor/automations/morning-production-health-brief.md`](../../.cursor/automations/morning-production-health-brief.md) | Overnight production digest | Slack always; optional one fix PR |
-| [`.cursor/automations/pr-stack-hygiene.md`](../../.cursor/automations/pr-stack-hygiene.md) | Open PRs → **`staging`**, CI rollup, trivial fixes | Run summary / comment |
+| [`.cursor/automations/sentry-incident-investigation.md`](../../.cursor/automations/sentry-incident-investigation.md) | Production Sentry triage + minimal fixes (TDD) | PR + run summary (no Slack) |
+| [`.cursor/automations/weekly-ops-health.md`](../../.cursor/automations/weekly-ops-health.md) | Dependabot / `pnpm audit` + Sentry skim | Slack + optional one dep PR |
+| [`.cursor/automations/sentry-feedback-digest.md`](../../.cursor/automations/sentry-feedback-digest.md) | User feedback triage (Ask, playback) | Slack only |
+| [`.cursor/automations/release-readiness-brief.md`](../../.cursor/automations/release-readiness-brief.md) | Pre-`make release` checklist | Slack only (read-only) |
+| [`.cursor/automations/post-merge-staging-smoke.md`](../../.cursor/automations/post-merge-staging-smoke.md) | After risky **`staging`** merges (48h) | Slack advisor; no e2e unless env supports |
+| [`.cursor/automations/pr-stack-hygiene.md`](../../.cursor/automations/pr-stack-hygiene.md) | Open PRs → **`staging`**, CI rollup, stale stacks, trivial fixes | Run summary / comment |
+| [`.cursor/automations/test-coverage.md`](../../.cursor/automations/test-coverage.md) | Backfill tests on recent **`staging`** merges (characterization; up to N PRs/run) | Slack + PRs to **`staging`** |
+| [`.cursor/automations/handbook-fallow-drift.md`](../../.cursor/automations/handbook-fallow-drift.md) | `handbook:check` + Fallow new-only on trunk | Slack + optional one doc PR |
+
+**Suggested schedule (ET, [maintainer-locale.md](../../.cursor/automations/maintainer-locale.md)):** daily 7:00 morning brief; daily off-peak Sentry investigation (if enabled); daily post-merge smoke advisor; weekly Sunday ops health + PR hygiene + test coverage; weekly Monday feedback digest; optional Friday release readiness; monthly handbook/Fallow drift.
 
 Automations follow the same gates as interactive agents where they touch code: **`st`** (never **`git checkout -b`** for feature work), **`./scripts/git-commit.sh`**, **`pnpm lint:all`**, **`pnpm handbook:check`** when `src/` or pairing changes, **`pnpm test:e2e`** for substantive playback / Collection Ask / client API work ([conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents)). Cron runs should **`git fetch origin staging`** when the checkout may be stale.
 
