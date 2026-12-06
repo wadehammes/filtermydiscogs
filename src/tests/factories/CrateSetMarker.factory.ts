@@ -6,18 +6,19 @@ import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttribut
 import type { KeysMatch } from "src/types/KeysMatch";
 import { nullish } from "src/utils/factory.helpers";
 
-export type CrateSetMarker = Pick<
-  Models.public_CrateSetMarkers,
-  | "userId"
-  | "crateId"
-  | "id"
-  | "label"
-  | "sortOrder"
-  | "parentId"
-  | "accentKey"
-  | "createdAt"
-  | "updatedAt"
->;
+type CrateSetMarkerRow = Models.public_CrateSetMarkers;
+
+export type CrateSetMarker = {
+  userId: CrateSetMarkerRow["userId"];
+  crateId: CrateSetMarkerRow["crateId"];
+  id: CrateSetMarkerRow["id"];
+  label: CrateSetMarkerRow["label"];
+  sortOrder: CrateSetMarkerRow["sortOrder"];
+  parentId: CrateSetMarkerRow["parentId"];
+  accentKey: CrateSetMarkerRow["accentKey"];
+  createdAt: CrateSetMarkerRow["createdAt"];
+  updatedAt: CrateSetMarkerRow["updatedAt"];
+};
 
 type CrateSetMarkerFactoryOptions = {
   userId?: number;

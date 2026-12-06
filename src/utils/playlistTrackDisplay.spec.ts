@@ -6,7 +6,7 @@ import { resolvePlaylistTrackReleaseMetaLine } from "src/utils/playlistTrackDisp
 describe("resolvePlaylistTrackReleaseMetaLine", () => {
   it("prefers catalog number from the release when present", () => {
     const release = releaseFactory.withDisplayDefaults({
-      instance_id: 9001,
+      instance_id: "9001",
       basic_information: {
         title: "Moodita EP",
         labels: [labelFactory.build({ name: "HSBRGV", catno: "HSBRGV015" })],

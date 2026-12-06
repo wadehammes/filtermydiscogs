@@ -23,7 +23,11 @@ import type { AppliedFilterCountInput } from "src/utils/getAppliedFilterCount";
 import { STORED_THEMES } from "src/utils/themeAppearance";
 import { toPrismaJsonValue } from "src/utils/toPrismaJsonValue";
 
-export type UserPreferencesSelectRow = Pick<Models.public_Users, "preferences">;
+type UserRow = Models.public_Users;
+
+export type UserPreferencesSelectRow = {
+  preferences: UserRow["preferences"];
+};
 
 type PersistedFiltersFactoryOptions = Record<string, never>;
 

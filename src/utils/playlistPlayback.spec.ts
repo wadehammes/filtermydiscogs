@@ -29,7 +29,7 @@ const playbackStateWithRelease = (
 
 describe("resolvePlaylistTrackToQueueItem", () => {
   it("builds a queue item when the release is in the collection", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const trackRow = playlistTrackRowFactory.opening();
 
     const item = resolvePlaylistTrackToQueueItem(trackRow, [release]);
@@ -72,7 +72,7 @@ describe("resolvePlaylistTrackToQueueItem", () => {
 
 describe("resolvePlaylistTracksToQueueItems", () => {
   it("preserves playlist order and skips missing releases", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const playable = playlistTrackRowFactory.opening();
     const missing = playlistTrackRowFactory.opening({
       instance_id: "4040",
@@ -93,7 +93,7 @@ describe("resolvePlaylistTracksToQueueItems", () => {
 
 describe("planPlaylistPlaybackStart", () => {
   it("returns start row, queue item, and upcoming rows from the start key", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const tracks = [
       playlistTrackRowFactory.opening(),
       playlistTrackRowFactory.opening({
@@ -119,7 +119,7 @@ describe("planPlaylistPlaybackStart", () => {
 
 describe("buildPlaylistUpcomingAfterTrackKey", () => {
   it("returns playable rows after the start key in playlist order", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const tracks = [
       playlistTrackRowFactory.opening(),
       playlistTrackRowFactory.opening({
@@ -143,7 +143,7 @@ describe("shouldSyncUpcomingQueueToPlaylistOrder", () => {
     const orderedKeys = ["9001:A1", "9001:A2", "9001:A3"];
     const upcoming = [
       createQueueItem({
-        release: releaseFactory.withDisplayDefaults({ instance_id: 9001 }),
+        release: releaseFactory.withDisplayDefaults({ instance_id: "9001" }),
         trackPosition: "A2",
         trackTitle: "Second",
       }),
@@ -158,7 +158,7 @@ describe("shouldSyncUpcomingQueueToPlaylistOrder", () => {
     const orderedKeys = ["9001:A1", "9001:A2", "9001:A3"];
     const upcoming = [
       createQueueItem({
-        release: releaseFactory.withDisplayDefaults({ instance_id: 9001 }),
+        release: releaseFactory.withDisplayDefaults({ instance_id: "9001" }),
         trackPosition: "A1",
         trackTitle: "Opening",
       }),
@@ -172,7 +172,7 @@ describe("shouldSyncUpcomingQueueToPlaylistOrder", () => {
 
 describe("isPlaylistTrackActiveInPlayback", () => {
   it("returns true when instance and track position match the active session", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const trackRow = playlistTrackRowFactory.opening();
     const playback = playbackStateWithRelease(release, "A1");
 
@@ -180,7 +180,7 @@ describe("isPlaylistTrackActiveInPlayback", () => {
   });
 
   it("returns false when the position differs", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const trackRow = playlistTrackRowFactory.opening();
     const playback = playbackStateWithRelease(release, "B1");
 
@@ -188,7 +188,7 @@ describe("isPlaylistTrackActiveInPlayback", () => {
   });
 
   it("returns false during release preview playback", () => {
-    const release = releaseFactory.withDisplayDefaults({ instance_id: 9001 });
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const trackRow = playlistTrackRowFactory.opening();
     const playback = playbackStateWithRelease(release, "A1", {
       isReleasePreview: true,

@@ -4,6 +4,10 @@ import { crateFactory } from "src/tests/factories/Crate.factory";
 import type { Crate, CrateWithCount } from "src/types/crate.types";
 import type { KeysMatch } from "src/types/KeysMatch";
 
+type CrateWithCountBuildCore = Crate & {
+  releaseCount: number;
+};
+
 type CrateWithCountFactoryOptions = {
   releaseCount?: number;
 };
@@ -34,7 +38,7 @@ class CrateWithCountFactory extends BaseFactory<
     };
 
     const _allKeysMustBeInTheInstance: KeysMatch<
-      Omit<CrateWithCount, "previewThumbs">,
+      CrateWithCountBuildCore,
       typeof instance
     > = undefined;
 

@@ -12,6 +12,11 @@ export type SelectOptionFactoryType = {
   separatorBefore?: boolean;
 };
 
+type SelectOptionFactoryRequiredFields = {
+  value: SelectOptionFactoryType["value"];
+  label: SelectOptionFactoryType["label"];
+};
+
 type SelectOptionFactoryOptions = Record<string, never>;
 
 class SelectOptionFactory extends BaseFactory<
@@ -34,7 +39,7 @@ class SelectOptionFactory extends BaseFactory<
     };
 
     const _allKeysMustBeInTheInstance: KeysMatch<
-      Pick<SelectOptionFactoryType, "value" | "label">,
+      SelectOptionFactoryRequiredFields,
       typeof instance
     > = undefined;
 

@@ -6,15 +6,22 @@ import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.fa
 import type { KeysMatch } from "src/types/KeysMatch";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
 
-export type PlaylistTrackVoteCountsRow = Pick<
-  Models.public_PlaylistTracks,
-  "upCount" | "downCount"
->;
+type PlaylistTrackOrmRow = Models.public_PlaylistTracks;
+type UserTrackOrmRow = Models.public_UserTracks;
 
-export type PlaylistTrackCreateResultRow = Pick<
-  Models.public_PlaylistTracks,
-  "userId" | "playlistId" | "trackKey" | "sortOrder" | "upCount" | "downCount"
->;
+export type PlaylistTrackVoteCountsRow = {
+  upCount: PlaylistTrackOrmRow["upCount"];
+  downCount: PlaylistTrackOrmRow["downCount"];
+};
+
+export type PlaylistTrackCreateResultRow = {
+  userId: PlaylistTrackOrmRow["userId"];
+  playlistId: PlaylistTrackOrmRow["playlistId"];
+  trackKey: PlaylistTrackOrmRow["trackKey"];
+  sortOrder: PlaylistTrackOrmRow["sortOrder"];
+  upCount: PlaylistTrackOrmRow["upCount"];
+  downCount: PlaylistTrackOrmRow["downCount"];
+};
 
 type PlaylistTrackPrismaFactoryOptions = Record<string, never>;
 
@@ -86,21 +93,22 @@ class PlaylistTrackCreateResultRowFactory extends BaseFactory<
   }
 }
 
+export type PlaylistDetailTrackJoinUserTrackRow = {
+  trackTitle: UserTrackOrmRow["trackTitle"];
+  trackPosition: UserTrackOrmRow["trackPosition"];
+  instanceId: UserTrackOrmRow["instanceId"];
+  artist: UserTrackOrmRow["artist"];
+  releaseTitle: UserTrackOrmRow["releaseTitle"];
+  youtubeId: UserTrackOrmRow["youtubeId"];
+  discogsReleaseId: UserTrackOrmRow["discogsReleaseId"];
+};
+
 export type PlaylistDetailTrackJoinRow = {
-  sortOrder: number;
-  trackKey: string;
-  upCount: number;
-  downCount: number;
-  userTrack: Pick<
-    Models.public_UserTracks,
-    | "trackTitle"
-    | "trackPosition"
-    | "instanceId"
-    | "artist"
-    | "releaseTitle"
-    | "youtubeId"
-    | "discogsReleaseId"
-  > | null;
+  sortOrder: PlaylistTrackOrmRow["sortOrder"];
+  trackKey: PlaylistTrackOrmRow["trackKey"];
+  upCount: PlaylistTrackOrmRow["upCount"];
+  downCount: PlaylistTrackOrmRow["downCount"];
+  userTrack: PlaylistDetailTrackJoinUserTrackRow | null;
 };
 
 export const playlistTrackVoteCountsRowFactory =

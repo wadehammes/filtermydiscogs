@@ -5,6 +5,14 @@ import type {
   CrateLayoutReleaseItem,
 } from "src/types/crate.types";
 
+type CrateLayoutReleaseItemOverrides = {
+  instance_id?: CrateLayoutReleaseItem["instance_id"];
+  sort_order?: CrateLayoutReleaseItem["sort_order"];
+  release?: CrateLayoutReleaseItem["release"];
+  found_at?: CrateLayoutReleaseItem["found_at"];
+  section_id?: CrateLayoutReleaseItem["section_id"];
+};
+
 export const crateLayoutMarkerItemFactory = {
   build(
     id: string,
@@ -28,7 +36,7 @@ export const crateLayoutReleaseItemFactory = {
     instanceId: string,
     sortOrder: number,
     sectionId: string | null = null,
-    attributes: Partial<Omit<CrateLayoutReleaseItem, "kind">> = {},
+    attributes: CrateLayoutReleaseItemOverrides = {},
   ): CrateLayoutReleaseItem {
     return {
       kind: "release",

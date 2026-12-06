@@ -3,7 +3,9 @@ import {
   toPublicPlaylistReleaseSnapshot,
   validateReleaseDataForStorage,
 } from "src/lib/release-data-validation";
+import { crateReleaseFactory } from "src/tests/factories/CrateRelease.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
+import { ormSelectRow } from "src/tests/helpers/ormSelectRow";
 import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
 const dbMock = createDbModuleMock();
@@ -83,9 +85,11 @@ describe("ensurePlaylistReleaseSnapshotOnTrackAdd", () => {
         thumb: "https://i.discogs.com/thumb.jpg",
       },
     });
-    mockCrateReleasesFirst.mockResolvedValue({
-      releaseData: release,
-    } as unknown as Awaited<ReturnType<typeof mockCrateReleasesFirst>>);
+    mockCrateReleasesFirst.mockResolvedValue(
+      ormSelectRow<Awaited<ReturnType<typeof mockCrateReleasesFirst>>>(
+        crateReleaseFactory.releaseDataFirstRow(release),
+      ),
+    );
 
     await ensurePlaylistReleaseSnapshotOnTrackAdd({
       userId: USER_ID,
@@ -107,9 +111,11 @@ describe("ensurePlaylistReleaseSnapshotOnTrackAdd", () => {
   });
 
   it("skips persistence when neither request nor crate data validates", async () => {
-    mockCrateReleasesFirst.mockResolvedValue({
-      releaseData: { invalid: true },
-    } as unknown as Awaited<ReturnType<typeof mockCrateReleasesFirst>>);
+    mockCrateReleasesFirst.mockResolvedValue(
+      ormSelectRow<Awaited<ReturnType<typeof mockCrateReleasesFirst>>>(
+        crateReleaseFactory.invalidReleaseDataFirstRow(),
+      ),
+    );
 
     await ensurePlaylistReleaseSnapshotOnTrackAdd({
       userId: USER_ID,

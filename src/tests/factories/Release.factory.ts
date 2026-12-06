@@ -4,6 +4,10 @@ import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { basicInformationFactory } from "src/tests/factories/BasicInformation.factory";
 import { formatFactory } from "src/tests/factories/Format.factory";
 import { labelFactory } from "src/tests/factories/Label.factory";
+import {
+  type FactoryOverrides,
+  mergeFactoryAttributes,
+} from "src/tests/factories/mergeFactoryAttributes";
 import { releaseNoteFactory } from "src/tests/factories/ReleaseNote.factory";
 import type {
   DiscogsBasicInformation,
@@ -11,11 +15,15 @@ import type {
   ReleaseNote,
 } from "src/types";
 
-export type ReleaseFactoryAttributes = Omit<
-  Partial<DiscogsRelease>,
-  "basic_information"
-> & {
+export type ReleaseFactoryAttributes = {
+  id?: DiscogsRelease["id"];
+  folder_id?: DiscogsRelease["folder_id"];
+  instance_id?: DiscogsRelease["instance_id"];
+  date_added?: DiscogsRelease["date_added"];
+  rating?: DiscogsRelease["rating"];
+  notes?: DiscogsRelease["notes"];
   basic_information?: Partial<DiscogsBasicInformation>;
+  [key: string]: unknown;
 };
 
 type ReleaseFactoryOptions = {
@@ -48,18 +56,19 @@ class ReleaseFactory extends BaseFactory<
       ...releaseOverrides
     } = attributes ?? {};
 
-    const factoryBuilt: DiscogsRelease = {
-      ...instance,
-      ...releaseOverrides,
-      ...(basicInformationOverrides !== undefined
-        ? {
-            basic_information: basicInformationFactory.build(
-              basicInformationOverrides,
-              options,
-            ),
-          }
-        : {}),
-    };
+    let factoryBuilt = mergeFactoryAttributes(
+      instance,
+      releaseOverrides as FactoryOverrides<DiscogsRelease>,
+    );
+
+    if (basicInformationOverrides !== undefined) {
+      factoryBuilt = mergeFactoryAttributes(factoryBuilt, {
+        basic_information: basicInformationFactory.build(
+          basicInformationOverrides,
+          options,
+        ),
+      });
+    }
 
     return factoryBuilt;
   }
@@ -206,6 +215,18 @@ class ReleaseFactory extends BaseFactory<
       notes: [],
       ...attributes,
     });
+  }
+
+  withRuntimeNumericInstanceId(
+    numericInstanceId: number,
+    attributes: ReleaseFactoryAttributes = {},
+  ): DiscogsRelease {
+    const release = this.build(attributes);
+
+    return {
+      ...release,
+      instance_id: numericInstanceId,
+    } as unknown as DiscogsRelease;
   }
 
   forNotesEditor(

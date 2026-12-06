@@ -86,14 +86,16 @@ describe("milestones", () => {
 
   it("keeps nth-release milestones stable when instance_id is numeric at runtime", () => {
     const sameDay = "2019-06-15T12:00:00.000Z";
-    const releases = releaseFactory.buildList(15, {}, { artistCount: 1 }).map(
-      (release, index) =>
-        ({
-          ...release,
-          date_added: sameDay,
-          instance_id: 1000 + index,
-        }) as unknown as DiscogsRelease,
-    );
+    const releases = releaseFactory
+      .buildList(15, { date_added: sameDay }, { artistCount: 1 })
+      .map((release, index) =>
+        releaseFactory.withRuntimeNumericInstanceId(1000 + index, {
+          date_added: release.date_added,
+          basic_information: release.basic_information,
+          notes: release.notes,
+          rating: release.rating,
+        }),
+      );
 
     const milestones = calculateMilestones([...releases].reverse());
 

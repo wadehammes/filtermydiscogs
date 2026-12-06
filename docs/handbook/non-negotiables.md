@@ -1,12 +1,12 @@
 # Non-negotiables
 
-One-page digest for substantive work and agents. [conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents) is authoritative; this page is the fast path. Read **before** the first edit, then only matching [llms.md](llms.md) rows.
+Digest for substantive work and agents; [conventions → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents) is authoritative. Read **before** the first edit, then [llms.md](llms.md) rows only.
 
-Applies to new or rewritten code; leave legacy alone until you change behavior there.
+Applies to new/rewritten code unless noted.
 
 ## Branches and PRs
 
-**Session gate (agents):** **`st view --json`** before the first file read/edit or branch switch. New layer → **`st add`**. New stack → **`st init`** / **`st create`**. Never **`git checkout -b`** for feature work.
+**Agents:** **`st view --json`** before edits; **`st add`** / **`st init`** / **`st create`** — never **`git checkout -b`**.
 
 | Always | Never | Details |
 | ------ | ----- | ------- |
@@ -18,7 +18,8 @@ Applies to new or rewritten code; leave legacy alone until you change behavior t
 
 | Always | Never | Details |
 | ------ | ----- | ------- |
-| Failing spec first, then minimal production code | Production first, specs backfilled | [conventions → TDD](conventions.md#test-driven-development-tdd) |
+| TDD for new behavior; **`route.spec.ts`** per **`src/app/api/**`** handler | Prod-first; MSW-only server coverage | [TDD](conventions.md#test-driven-development-tdd), [api-routes#testing-routes](api-routes.md#testing-routes) |
+| Prisma mocks: factories + **`ormSelectRow`**; explicit **`Models.*`** row types | **`as unknown as`** in specs; **`Pick`/`Omit`** row types | [factories#prisma--orm-row-factories](factories.md#prisma--orm-row-factories) |
 | **`src/tests/factories/`** + MSW builders (`releaseFactory`, `buildE2e…`, …) | Inline `{ id: 1, title: "…" }` domain objects | [factories.md](factories.md), [conventions §2](conventions.md#non-negotiables-substantive-work-and-agents) |
 | One top-level **`describe`** per hook spec; outcome-focused **`it`** strings | Nested **`describe`** | [Hook checklist](conventions.md#hook-and-feature-spec-checklist) |
 | **`api.*`** mocks in **`.po.tsx`** (`setupMocks()`, **`mockApiResponse`**) | **`mockApiResponse`** / **`jest.mocked(api.*)`** in **`.spec.tsx`** | [Page object pattern](conventions.md#page-object-pattern) |
@@ -44,20 +45,19 @@ Applies to new or rewritten code; leave legacy alone until you change behavior t
 
 | Always | Never | Details |
 | ------ | ----- | ------- |
-| Update matching **`docs/handbook/*.md`** in the same turn when **`src/`** or test conventions change | Shipping behavior with a stale handbook | [conventions §5](conventions.md#non-negotiables-substantive-work-and-agents) |
-| **`pnpm lint:all`** + **`pnpm test:e2e`** (§9) before substantive PR | CSS lint or Jest/smoke-only when E2E may apply | [AGENTS.md](../../AGENTS.md), **`mise run ci-full`** |
-| Root **README** when user-facing features, routes, setup, or stack listed there change | Leaving README wrong after product/setup shifts | [agent-workflow.md](agent-workflow.md) |
+| Handbook + **`pnpm lint:all`** + **`pnpm test:e2e`** (§9) when **`src/`** changes | Stale docs; red tree at PR | [conventions §5–9](conventions.md#non-negotiables-substantive-work-and-agents), [AGENTS.md](../../AGENTS.md) |
+| **README** when user-facing setup/stack/routes change | Wrong root README | [agent-workflow.md](agent-workflow.md) |
 
 ## Context efficiency (agents)
 
-Keep handbook context small — same discipline as our rhythm-app frontend handbook:
+Keep handbook context small:
 
-1. **This page first**, then **only** the rows you need from [llms.md](llms.md) — not every chapter, not a full copy of the handbook into the chat.
-2. **Read each routed chapter once** per task, even when many changed files map to the same chapter.
-3. **Locate before you open** — search (**Grep**, **Glob**) for symbols and filenames; open full files only when the diff or the task requires surrounding context.
-4. **Review and blame with diffs** — prefer **`git diff -U20 $(git merge-base HEAD <base>) -- <file>`** over reading entire files; open the whole file only for new files, renames, or cross-file behavior ([handbook-review command](../../.cursor/commands/handbook-review.md)).
-5. **Skills on demand** — load **`.cursor/skills/<name>/SKILL.md`** only when **llms.md** or the task routes there; skills point at handbook sections instead of duplicating them.
-6. **Stack inspection** — **`st view --json`** and **`git log --oneline <parent>..HEAD`** for layer scope; do not dump full **`git log`** / multi-branch history unless debugging.
-7. **Stop-hook dedupe** — [`.cursor/hooks/session-stop-checks.sh`](../../.cursor/hooks/session-stop-checks.sh) nags once per conversation fingerprint; finish handbook sync + **`lint:all`** + **`test:changed`** in the same turn as the last code change when applicable.
+1. **This page first**, then needed [llms.md](llms.md) rows—not whole chapters in chat.
+2. **Read each routed chapter once** per task.
+3. **Grep/Glob** before opening large files.
+4. **Review with diffs** — **`git diff -U20 $(git merge-base HEAD <base>) -- <file>`** ([handbook-review](../../.cursor/commands/handbook-review.md)).
+5. **Skills** only when **llms.md** routes there.
+6. **`st view --json`** + **`git log --oneline <parent>..HEAD`** for stack scope.
+7. **Stop hook** — handbook sync + **`lint:all`** + **`test:changed`** same turn as last code change ([session-stop-checks.sh](../../.cursor/hooks/session-stop-checks.sh)).
 
 Uncertain → [decisions.md](decisions.md) first, then **llms.md**. Bots: [agent-workflow.md](agent-workflow.md) table only.
