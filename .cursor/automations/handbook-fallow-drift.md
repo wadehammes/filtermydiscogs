@@ -22,25 +22,43 @@ Cron runs should **`git fetch origin staging`** and compare against **`origin/st
 
 ---
 
-Monthly (or post-busy-week) check that **handbook CI** and **Fallow new-only audit** would pass on current trunk. Optional **one doc-only PR** when drift is trivial to fix.
+Monthly (or post-busy-week) prove **`origin/staging`** at run time passes **`/handbook-review full staging snapshot`**, plus **Fallow new-only** on trunk. Optional **one doc-only PR** when drift is trivial to fix.
 
 **Trunk:** `staging`  
 **Dates/times:** [maintainer-locale.md](./maintainer-locale.md)
 
 ## Goal
 
-Trunk can drift when small automation PRs land without a full `mise run pr-prep`. Surface handbook/spec-pair and newly introduced Fallow findings before they block the next human PR.
+Trunk can drift when small automation PRs land without a full `mise run pr-prep`. Surface handbook/spec-pair, convention drift on the **full `staging` tree**, and newly introduced Fallow findings before they block the next human PR.
 
-## Commands (run in repo root)
+## Handbook-review (required)
+
+Each run **must** follow [handbook-review.md](../commands/handbook-review.md) with arguments:
+
+```text
+full staging snapshot
+```
+
+That mode checks out **`origin/staging`**, runs **`pnpm handbook:check`**, **`pnpm lint:all`**, and **`pnpm fallow:audit`**, then performs the handbook-review workflow on the §1 **Keep** trees at that SHA (see command file — **Full staging snapshot**).
+
+**Pass for this automation:** handbook-review reports **clean** (machine gates green; no non-negotiable violations on scoped `src/` / test paths). 🟡 is allowed only for **process** findings (handbook prose stale, no `src/` defect).
+
+Do **not** substitute a feature-branch **`/handbook-review`** with no arguments — that diffs a stack layer and is **out of scope** for this job.
+
+If checkout is read-only, run machine gates and review against the fetched **`origin/staging`** tree; note limitation in **Gaps**.
+
+## Commands (snapshot SHA)
 
 ```bash
 git fetch origin staging
-git checkout staging && git pull --ff-only origin staging   # when automation has writable checkout
+git checkout origin/staging    # detached OK; record STAGING_SHA=$(git rev-parse --short HEAD)
 pnpm handbook:check
-pnpm fallow:audit    # fallow audit --changed-since origin/staging — new-only locally
+pnpm lint:all
+pnpm fallow:audit
+# Then complete handbook-review §2–§5 per "full staging snapshot"
 ```
 
-If checkout is read-only, run checks against **`origin/staging`** merge-base as CI does; note limitation in **Gaps**.
+Writable checkout may use **`git checkout staging && git pull --ff-only origin staging`** instead of detached **`origin/staging`**.
 
 ## Optional PR gates (all required)
 
@@ -60,27 +78,28 @@ If checkout is read-only, run checks against **`origin/staging`** merge-base as 
 ## Workflow
 
 ```
-1. fetch staging
-2. pnpm handbook:check — capture failures
-3. pnpm fallow:audit — capture new-only failures (summary, not full dump)
-4. Slack digest
-5. Optional doc-only PR if gates pass and failure is mechanical (stale path in handbook, missing automation row)
+1. git fetch origin staging → checkout origin/staging; record STAGING_SHA
+2. /handbook-review full staging snapshot (policy in commands/handbook-review.md) — capture pass | findings
+3. Slack digest (include SHA + handbook-review verdict)
+4. Optional doc-only PR if only mechanical handbook/automation markdown drift (never src/ fixes)
 ```
 
 ## Slack message format
 
 ```
 *FilterMyDiscogs — handbook / Fallow drift*
-_{Weekday, Month D, YYYY}_ · `origin/staging`
+_{Weekday, Month D, YYYY}_ · `staging` @ `{STAGING_SHA}`
 
 *TL;DR*
-{🟢 clean | 🟡 advisory | 🔴 fix docs} — one sentence
+{🟢 clean | 🟡 advisory | 🔴 act} — one sentence (includes `/handbook-review full staging snapshot`)
 
-*handbook:check*
-• {pass | fail — first 5 lines of errors}
+*Machine gates*
+• `handbook:check`: {pass | fail — first 5 lines}
+• `lint:all`: {pass | fail — first line}
+• Fallow new-only: {pass | N — top 3 file:line}
 
-*Fallow (new-only vs origin/staging)*
-• {pass | N findings — top 3 with file:line, no essay}
+*Handbook-review (full staging snapshot)*
+• {pass | N findings — top 5 with path:line + handbook link; no stack traces}
 
 *Action*
 • {PR url if opened}

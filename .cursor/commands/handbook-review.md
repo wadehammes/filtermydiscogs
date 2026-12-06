@@ -10,9 +10,27 @@ Review the code this branch changes against the handbooks, and report where it d
 
 Arguments: **$ARGUMENTS**
 
+- If the arguments are **`full staging snapshot`** (exact phrase, optional trailing notes ignored), run a **trunk-wide** review — see [Full staging snapshot](#full-staging-snapshot) below (used by [handbook-fallow-drift.md](../automations/handbook-fallow-drift.md); **not** a merge-base diff of a feature branch).
 - If the arguments are **paths that exist**, review those files and their usual pairs (`.po.tsx`, `.spec.ts(x)`, util extracted from a hook, matching **`docs/handbook/*.md`** section if the path is under `docs/`).
 - If the argument is a **branch name**, diff against it.
 - With **no arguments**, use the PR base branch (`gh pr view --json baseRefName -q .baseRefName`) so a **stacked** layer diffs against its parent; if there is no PR or **`gh` fails**, use **`staging`**.
+
+### Full staging snapshot
+
+For **monthly trunk hygiene** and other automation that must prove **`staging`** at a fixed SHA follows handbook conventions (not “what changed on this PR”):
+
+1. **`git fetch origin staging`** then check out **`origin/staging`** (detached HEAD is fine). Record **`STAGING_SHA`** for the report.
+2. **Machine gates (must pass for automation “clean”):**
+   - **`pnpm handbook:check`**
+   - **`pnpm lint:all`**
+   - **`pnpm fallow:audit`** (new-only vs `origin/staging`; advisory findings summarized, not silently dropped)
+3. **Review scope** — every tracked path under the §1 **Keep** trees at this SHA (use **`git ls-files`**):
+   - **`src/`**, **`.jest/`**, **`e2e/`**, **`jest.config.ts`**, **`playwright.config.ts`**, **`next.config.ts`**, **`docs/handbook/`**, **`prisma/`** when migrations exist on this SHA
+4. Follow **§2–§5** for that scope: route through **`llms.md`**, non-negotiables, edit-guard classes, spawn matching **`.cursor/agents/`** reviewers when paths warrant (same table as §3).
+5. **Pass** = no non-negotiable violations, no **`handbook:check`** / **`lint:all`** failures, and no PR-worthy handbook findings on scoped production/test paths. **Process-only** findings (handbook prose stale but `src/` OK) are 🟡, not a silent pass.
+6. **Budget:** Prefer **`git diff -U20`** only where you spot-check; for snapshot runs, sample high-blast-radius areas (new files since last tag, `src/app/api/`, playback hooks, Collection Ask) when the full tree cannot be line-reviewed in one turn — but **do not skip** machine gates or spec-pair / handbook CI scripts.
+
+Automation **Slack** should cite **`STAGING_SHA`** and link this command; fixes that need code stay out of [handbook-fallow-drift.md](../automations/handbook-fallow-drift.md) optional PR scope unless the maintainer follows up interactively.
 
 Resolve the base ref: use the local branch when it exists, otherwise **`origin/<base>`**. Run **`git fetch origin <base>`** when needed.
 
