@@ -3,7 +3,10 @@
 import classNames from "classnames";
 import Link from "next/link";
 import {
+  ABOUT_GITHUB_LICENSE_URL,
   ABOUT_GITHUB_LINKS,
+  ABOUT_GITHUB_TILE_BODY,
+  ABOUT_GITHUB_TILE_TITLE,
   ABOUT_LEGAL_TILE_BODY,
   ABOUT_PAGE_BODY,
   ABOUT_SUPPORT_EMAIL,
@@ -67,10 +70,8 @@ export const AboutClient = () => {
         <div className={styles.utilityRow}>
           <article className={classNames(styles.tile, styles.tileGithub)}>
             <p className={typography.sectionEyebrow}>Code</p>
-            <h2 className={styles.tileTitle}>Open source</h2>
-            <p className={styles.tileBody}>
-              Fork it, fix it, or send a PR. MIT licensed.
-            </p>
+            <h2 className={styles.tileTitle}>{ABOUT_GITHUB_TILE_TITLE}</h2>
+            <p className={styles.tileBody}>{ABOUT_GITHUB_TILE_BODY}</p>
             <a
               href={ABOUT_GITHUB_LINKS.repo}
               target="_blank"
@@ -78,6 +79,14 @@ export const AboutClient = () => {
               className={classNames(styles.link, styles.tileLink)}
             >
               View on GitHub
+            </a>
+            <a
+              href={ABOUT_GITHUB_LICENSE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={classNames(styles.link, styles.tileLink)}
+            >
+              License on GitHub
             </a>
           </article>
 
@@ -133,6 +142,11 @@ export const AboutClient = () => {
               <li>
                 <Link href="/legal" className={styles.link}>
                   Terms & Privacy
+                </Link>
+              </li>
+              <li>
+                <Link href="/legal#software" className={styles.link}>
+                  Software license
                 </Link>
               </li>
               <li>

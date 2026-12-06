@@ -1,5 +1,7 @@
 import {
   ABOUT_DONATION_BODY,
+  ABOUT_GITHUB_TILE_BODY,
+  ABOUT_GITHUB_TILE_TITLE,
   ABOUT_LEGAL_TILE_BODY,
   ABOUT_PAGE_BODY,
   ABOUT_WHY_HEADING,
@@ -183,6 +185,16 @@ export const getUserFacingCopyEntries = (
     {
       id: "about.legalTileBody",
       text: ABOUT_LEGAL_TILE_BODY,
+      source: "about.constants.ts",
+    },
+    {
+      id: "about.githubTileTitle",
+      text: ABOUT_GITHUB_TILE_TITLE,
+      source: "about.constants.ts",
+    },
+    {
+      id: "about.githubTileBody",
+      text: ABOUT_GITHUB_TILE_BODY,
       source: "about.constants.ts",
     },
     {

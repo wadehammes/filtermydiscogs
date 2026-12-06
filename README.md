@@ -10,7 +10,6 @@
   <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/ci.yml"><img src="https://github.com/wadehammes/filtermydiscogs/actions/workflows/ci.yml/badge.svg?branch=staging" alt="CI" /></a>
   <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml"><img src="https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml/badge.svg?branch=staging" alt="E2E full" /></a>
   <a href="https://codecov.io/gh/wadehammes/filtermydiscogs"><img src="https://codecov.io/gh/wadehammes/filtermydiscogs/branch/staging/graph/badge.svg" alt="Jest coverage" /></a>
-  <a href="https://github.com/wadehammes/filtermydiscogs/blob/staging/LICENSE"><img src="https://img.shields.io/github/license/wadehammes/filtermydiscogs" alt="MIT license" /></a>
 </p>
 
 <p align="center">
@@ -120,6 +119,6 @@ Handbook: [`docs/handbook/`](./docs/handbook/) — start at [README](./docs/hand
 
 **Agents:** [llms.txt](./llms.txt), [AGENTS.md](./AGENTS.md), [llms.md](./docs/handbook/llms.md).
 
-## License
+---
 
-MIT
+Source available under the [Elastic License 2.0](./LICENSE) (not OSI open source): you may use, study, and contribute; you may not offer this software as a hosted or managed service to others. © Wade Hammes. FilterMyDisco.gs branding is reserved.

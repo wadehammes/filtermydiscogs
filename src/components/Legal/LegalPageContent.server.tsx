@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import pageStyles from "src/components/Page/Page.module.css";
 import {
   ABOUT_DATA_DELETION_ITEMS,
+  ABOUT_ELASTIC_LICENSE_URL,
+  ABOUT_GITHUB_LICENSE_URL,
   ABOUT_GITHUB_LINKS,
   ABOUT_SUPPORT_EMAIL,
 } from "src/constants/about.constants";
@@ -89,6 +91,12 @@ export const LegalPageContent = () => {
               Optional one-time donations on the About page are processed by
               Stripe. I do not store your card details; Stripe handles payment
               under its own terms.
+            </li>
+            <li>
+              Source for {SITE_NAME} is available under the Elastic License 2.0.
+              You may contribute on GitHub, but you may not offer substantially
+              the same product as a hosted or managed service to others. See{" "}
+              <a href="#software">Software &amp; intellectual property</a>.
             </li>
           </ul>
         </section>
@@ -295,6 +303,49 @@ export const LegalPageContent = () => {
                 Resend&apos;s privacy policy
               </a>{" "}
               applies.
+            </li>
+          </ul>
+        </section>
+
+        <section id="software" data-prose-section>
+          <h2>Software &amp; intellectual property</h2>
+          <p>
+            The {SITE_NAME} source is published on GitHub under the Elastic
+            License 2.0. That is source available licensing: you can use, study,
+            modify, and contribute, but this is not OSI open source (for
+            example, MIT).
+          </p>
+          <ul>
+            <li>
+              You may not provide the software to third parties as a hosted or
+              managed service where they get a substantial set of its features.
+              Personal or internal use, forks, and pull requests are fine within
+              the license. Full terms:{" "}
+              <a
+                href={ABOUT_GITHUB_LICENSE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LICENSE
+              </a>{" "}
+              in the repository and the{" "}
+              <a
+                href={ABOUT_ELASTIC_LICENSE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Elastic License 2.0
+              </a>{" "}
+              summary.
+            </li>
+            <li>
+              <strong>{SITE_NAME}</strong> and related branding are not licensed
+              for use with third-party products or services except as allowed by
+              applicable law.
+            </li>
+            <li>
+              Discogs is a trademark of its respective owners. This app is not
+              affiliated with or endorsed by Discogs.
             </li>
           </ul>
         </section>

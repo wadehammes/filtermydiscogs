@@ -3,7 +3,17 @@ import { SITE_GITHUB_URL, SITE_NAME } from "src/constants/siteMetadata";
 export const ABOUT_SUPPORT_EMAIL = "noise@filtermydisco.gs";
 
 export const ABOUT_PAGE_BODY =
-  "FilterMyDisco.gs is a free, open-source companion to Discogs. Your collection stays yours; we sync what you need to search, filter, play, and share crates or playlists.";
+  "FilterMyDisco.gs is a free companion to Discogs. Your collection stays yours; we sync what you need to search, filter, play, and share crates or playlists.";
+
+export const ABOUT_GITHUB_TILE_TITLE = "Source code";
+
+export const ABOUT_GITHUB_TILE_BODY =
+  "Source is public under the Elastic License 2.0. You can read the code, open issues, and send pull requests. You may not offer this app as a hosted or managed service to others.";
+
+export const ABOUT_ELASTIC_LICENSE_URL =
+  "https://www.elastic.co/licensing/elastic-license";
+
+export const ABOUT_GITHUB_LICENSE_URL = `${SITE_GITHUB_URL}/blob/staging/LICENSE`;
 
 export const ABOUT_WHY_HEADING = "Why";
 
@@ -15,7 +25,7 @@ export const ABOUT_WHY_PARAGRAPHS = [
 export const ABOUT_WHY_SIGNOFF = `-- Wade, Creator of ${SITE_NAME}`;
 
 export const ABOUT_LEGAL_TILE_BODY =
-  "Terms, privacy, cookies, and delete account.";
+  "Terms, privacy, software license, cookies, and delete account.";
 
 export const ABOUT_DONATION_BODY =
   "The app is free. One-time donations cover hosting and ongoing development.";

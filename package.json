@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "packageManager": "pnpm@12.26.0",
   "private": true,
+  "license": "Elastic-2.0",
   "scripts": {
     "predev": "pnpm contract:emit",
     "dev": "next dev -p 6767",
