@@ -1,4 +1,8 @@
 import { faker } from "@faker-js/faker";
+import {
+  PLAYLIST_TRACK_VOTE_DOWN,
+  PLAYLIST_TRACK_VOTE_UP,
+} from "src/constants/playlistTrackVote.constants";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttributes";
 import type { KeysMatch } from "src/types/KeysMatch";
@@ -52,6 +56,33 @@ class PlaylistTrackRowFactory extends BaseFactory<
       artist: "Test Artist",
       release_title: "Test Album",
       youtube_id: "dQw4w9WgXcQ",
+      ...attributes,
+    });
+  }
+
+  unvoted(attributes: Partial<PlaylistTrackRow> = {}): PlaylistTrackRow {
+    return this.opening({
+      upCount: 0,
+      downCount: 0,
+      viewerVote: null,
+      ...attributes,
+    });
+  }
+
+  viewerUpVote(attributes: Partial<PlaylistTrackRow> = {}): PlaylistTrackRow {
+    return this.opening({
+      upCount: 1,
+      downCount: 0,
+      viewerVote: PLAYLIST_TRACK_VOTE_UP,
+      ...attributes,
+    });
+  }
+
+  viewerDownVote(attributes: Partial<PlaylistTrackRow> = {}): PlaylistTrackRow {
+    return this.opening({
+      upCount: 0,
+      downCount: 1,
+      viewerVote: PLAYLIST_TRACK_VOTE_DOWN,
       ...attributes,
     });
   }

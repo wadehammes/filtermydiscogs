@@ -1,8 +1,12 @@
 import { describe, expect, it } from "@jest/globals";
 import { ApiFetchError } from "src/api/apiFetchError";
 import { PLAYLIST_TRACK_VOTE_UP } from "src/constants/playlistTrackVote.constants";
+import { addPlaylistTrackBodyFactory } from "src/tests/factories/AddPlaylistTrackBody.factory";
 import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
 import { playlistSummaryFactory } from "src/tests/factories/PlaylistSummary.factory";
+import { playlistTrackVoteResponseFactory } from "src/tests/factories/PlaylistTrackVoteResponse.factory";
+import { publicPlaylistEngagementResponseFactory } from "src/tests/factories/PublicPlaylistEngagementResponse.factory";
+import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
 import {
   mockFetchErrorOnce,
   mockFetchJsonOnce,
@@ -70,10 +74,10 @@ describe("fetchPlaylist", () => {
 
 describe("fetchPublicPlaylist", () => {
   it("returns the public payload", async () => {
-    const body = { playlist: playlistSummaryFactory.build(), tracks: [] };
-    mockFetchJsonOnce("get", "/api/playlists/public/pub-id", body);
+    const body = publicPlaylistResponseFactory.build();
+    mockFetchJsonOnce("get", `/api/playlists/public/${body.playlist.id}`, body);
 
-    await expect(fetchPublicPlaylist("pub-id")).resolves.toEqual(body);
+    await expect(fetchPublicPlaylist(body.playlist.id)).resolves.toEqual(body);
   });
 
   it("throws when the playlist is missing or private", async () => {
@@ -87,7 +91,7 @@ describe("fetchPublicPlaylist", () => {
 
 describe("recordPublicPlaylistView", () => {
   it("records a view", async () => {
-    const body = { publicViewCount: 1, publicPlayCount: 0 };
+    const body = publicPlaylistEngagementResponseFactory.build();
     mockFetchJsonOnce("post", "/api/playlists/public/pub-id/view", body);
 
     await expect(recordPublicPlaylistView("pub-id")).resolves.toEqual(body);
@@ -115,17 +119,14 @@ describe("recordPublicPlaylistPlay", () => {
 
 describe("votePublicPlaylistTrack", () => {
   it("submits a vote", async () => {
-    const vote = {
+    const vote = playlistTrackVoteResponseFactory.afterUpVote({
       track_key: "1:A1",
-      upCount: 1,
-      downCount: 0,
-      viewerVote: PLAYLIST_TRACK_VOTE_UP,
-    };
+    });
     mockFetchJsonOnce("post", "/api/playlists/public/pub-id/tracks/vote", vote);
 
     await expect(
       votePublicPlaylistTrack("pub-id", {
-        track_key: "1:A1",
+        track_key: vote.track_key,
         vote: PLAYLIST_TRACK_VOTE_UP,
       }),
     ).resolves.toEqual(vote);
@@ -168,19 +169,18 @@ describe("deletePlaylist", () => {
 
 describe("addTrackToPlaylist", () => {
   it("returns the new sort order", async () => {
+    const body = addPlaylistTrackBodyFactory.opening({
+      track_key: "9:A1",
+      discogs_release_id: 9,
+      instance_id: "9",
+    });
     mockFetchJsonOnce("post", "/api/playlists/playlist-id/tracks", {
       sort_order: 1000,
     });
 
-    await expect(
-      addTrackToPlaylist("playlist-id", {
-        track_key: "9:A1",
-        discogs_release_id: 9,
-        track_position: "A1",
-        track_title: "Track",
-        instance_id: "instance-1",
-      }),
-    ).resolves.toEqual({ sort_order: 1000 });
+    await expect(addTrackToPlaylist("playlist-id", body)).resolves.toEqual({
+      sort_order: 1000,
+    });
   });
 });
 
