@@ -116,11 +116,13 @@ describe("generateMosaicImage", () => {
         basic_information: basicInformationFactory.build({
           title: "Bad URL",
           thumb: "ftp://bad.example/a.jpg",
+          cover_image: "",
         }),
       }),
     ];
 
     const onImageResult = jest.fn();
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
 
     await generateMosaicImage(canvas, {
       releases,
@@ -132,6 +134,10 @@ describe("generateMosaicImage", () => {
     expect(mockTrackMosaicDownload).toHaveBeenCalledWith(2);
     expect(ctx.fillRect).toHaveBeenCalled();
     expect(onImageResult).toHaveBeenCalledWith({ successful: false });
+    expect(warnSpy).toHaveBeenCalledWith(
+      "Invalid image URL for Bad URL: ftp://bad.example/a.jpg",
+    );
+    warnSpy.mockRestore();
   });
 
   it("when the loader succeeds, draws tiles and completes download", async () => {
