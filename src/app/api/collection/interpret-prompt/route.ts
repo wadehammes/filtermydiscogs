@@ -28,6 +28,7 @@ export async function POST(request: NextRequest) {
 
     const result = await interpretCollectionCommand({
       prompt: parsedBody.data.prompt,
+      reportingUserId: String(verified.user.userId),
       ...(parsedBody.data.candidates
         ? { candidates: parsedBody.data.candidates }
         : {}),

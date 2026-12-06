@@ -22,7 +22,7 @@ type ApiHelpersModule = typeof import("src/lib/api-helpers");
 type InterpretModule =
   typeof import("src/lib/collection-command-interpret.server");
 
-let POST: RouteModule["POST"];
+let Post: RouteModule["POST"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
@@ -36,7 +36,7 @@ const verifiedUser = verifiedDiscogsUserFactory.asVerifiedResult({
 
 beforeAll(async () => {
   const route = await import("src/app/api/collection/interpret-prompt/route");
-  POST = route.POST;
+  Post = route.POST;
 });
 
 beforeEach(async () => {
@@ -57,7 +57,7 @@ describe("POST /api/collection/interpret-prompt", () => {
       error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
     });
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api/collection/interpret-prompt", {
         method: "POST",
         body: JSON.stringify({ prompt: "techno vinyl" }),
@@ -77,7 +77,7 @@ describe("POST /api/collection/interpret-prompt", () => {
     const collectionStyleTags = ["Techno", "Deep House"];
     const collectionFormatTags = ["Vinyl"];
 
-    await POST(
+    await Post(
       new NextRequest("http://localhost/api/collection/interpret-prompt", {
         method: "POST",
         body: JSON.stringify({
@@ -90,6 +90,7 @@ describe("POST /api/collection/interpret-prompt", () => {
 
     expect(mockInterpret).toHaveBeenCalledWith({
       prompt: "techno on vinyl",
+      reportingUserId: "42",
       collectionStyleTags,
       collectionFormatTags,
     });
@@ -104,7 +105,7 @@ describe("POST /api/collection/interpret-prompt", () => {
       }),
     });
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api/collection/interpret-prompt", {
         method: "POST",
         body: JSON.stringify({ prompt: "techno on vinyl" }),
@@ -125,7 +126,7 @@ describe("POST /api/collection/interpret-prompt", () => {
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
     mockInterpret.mockResolvedValue({ mode: "setList", setList });
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api/collection/interpret-prompt", {
         method: "POST",
         body: JSON.stringify({ prompt: "90 min DJ set for a basement bar" }),

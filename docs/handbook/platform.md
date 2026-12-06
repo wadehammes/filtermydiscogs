@@ -213,6 +213,11 @@ Wire-up: **`pnpm exec fallow agent install --harness cursor --without hooks --wi
 | `SENTRY_ORG` / `SENTRY_PROJECT` | Org **`filtermydiscogs`**, project slug **`fmd-nextjs`** — used by [`@sentry/nextjs`](../../next.config.ts) for release + source map upload (`SENTRY_AUTH_TOKEN`). Keep **Vercel** env in sync when the slug changes. |
 | `SENTRY_ENVIRONMENT` | Tags events (`production`, `preview`, `development`). Set locally so preview env vars do not label dev as preview. |
 | `SENTRY_ENABLE_DEV` / `NEXT_PUBLIC_SENTRY_ENABLE_DEV` | Opt-in Sentry while running **`next dev`**. |
+| `AI_GATEWAY_API_KEY` | Vercel AI Gateway key for Collection Ask (**`VERCEL_OIDC_TOKEN`** on Vercel deployments is enough when the key is unset). |
+| `COLLECTION_COMMAND_AI_MODEL` | Gateway model for filter interpret + mode classify (default **`openai/gpt-4o-mini`**). |
+| `COLLECTION_COMMAND_SET_LIST_AI_MODEL` | Gateway model for set-list generate (default **`openai/gpt-4.1-mini`**; falls back to **`COLLECTION_COMMAND_AI_MODEL`**). |
+| `COLLECTION_COMMAND_AI_MODEL_FALLBACKS` | Optional comma-separated gateway model IDs tried after the primary when filter/classify providers fail ([`collection-command-gateway.server.ts`](../../src/lib/collection-command-gateway.server.ts)). |
+| `COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS` | Optional comma-separated fallbacks for set-list generate only. |
 
 [`next.config.ts`](../../next.config.ts) **`env`** block exposes only **`DISCOGS_CONSUMER_KEY`** and **`DISCOGS_CALLBACK_URL`** to the Next bundle. **`DISCOGS_CONSUMER_SECRET`** stays a runtime server env var (used by [`discogs-oauth.service.ts`](../../src/services/discogs-oauth.service.ts) only). Do not add server-only secrets to **`env`**.
 

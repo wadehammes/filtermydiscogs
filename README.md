@@ -130,6 +130,8 @@ STRIPE_API_KEY=sk_test_your_stripe_secret_key_here
 # AI_GATEWAY_API_KEY=your_vercel_ai_gateway_key
 # COLLECTION_COMMAND_AI_MODEL=openai/gpt-4o-mini
 # COLLECTION_COMMAND_SET_LIST_AI_MODEL=openai/gpt-4.1-mini
+# COLLECTION_COMMAND_AI_MODEL_FALLBACKS=google/gemini-2.5-flash
+# COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS=anthropic/claude-sonnet-4.5
 
 ```
 
