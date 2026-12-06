@@ -24,6 +24,7 @@ Handbook: [patterns.md → Filtering and sorting](../../docs/handbook/patterns.m
 
 ## Rules
 
+- **Client filters only** — Jotai runs over the cached collection; **React Query** loads collection/crates from the API ([decisions.md → Client state](../../docs/handbook/decisions.md#client-state-and-data)), not a substitute for filter atoms.
 - Add dimensions in **atoms + utils** (`filterReleases`, `computeFilterDerivedState`) — not ad hoc filtering in leaf components.
 - Prefer **`useFilterAtoms`** / **`useViewAtoms`** — avoid **`useFilters`** / **`useView`** in app code (Biome restricted imports).
 - **`collectionFiltersActiveAtom`** — session filters apply only after full collection load.
