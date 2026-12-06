@@ -122,6 +122,7 @@ Use **`options`** for **build-time knobs** that are not part of the domain type�
 | [`Crate.factory.ts`](../../src/tests/factories/Crate.factory.ts) | `crateFactory` | Prisma `Crate` |
 | [`CrateLayoutItem.factory.ts`](../../src/tests/factories/CrateLayoutItem.factory.ts) | `crateLayoutItemFactory` | Owner **`CrateLayoutItem[]`** rows (`marker` / `release`) for layout + section DnD lib specs |
 | [`CrateWithCount.factory.ts`](../../src/tests/factories/CrateWithCount.factory.ts) | `crateWithCountFactory` | `Crate` + `releaseCount` (UI list shape) |
+| [`ReleaseCrateMembershipResponse.factory.ts`](../../src/tests/factories/ReleaseCrateMembershipResponse.factory.ts) | `releaseCrateMembershipResponseFactory` | **`ReleaseCrateMembershipResponse`** (`crateIds`); compose with **`crateMutationSuccessFactory`** for PUT membership in [`crates.spec.ts`](../../src/api/endpoints/crates.spec.ts) |
 | [`SelectOption.factory.ts`](../../src/tests/factories/SelectOption.factory.ts) | `selectOptionFactory` | Select dropdown option |
 | [`ReleaseNote.factory.ts`](../../src/tests/factories/ReleaseNote.factory.ts) | `releaseNoteFactory` | `ReleaseNote` |
 | [`DiscogsCollectionField.factory.ts`](../../src/tests/factories/DiscogsCollectionField.factory.ts) | `discogsCollectionFieldFactory` | `DiscogsCollectionField` |
@@ -196,8 +197,9 @@ Some factories expose **preset methods** for repeated test scenarios (still back
 | `collectionFactory` | `empty()`, `forReleasesPage()` | Empty collection pages; MSW **`/api/collection`** pagination aligned with client helpers |
 | `releaseFactory` | `forNotesEditor()` | ReleaseNotes PO default release |
 | `playlistTrackRowFactory` | `opening()`, `unvoted()`, `viewerUpVote()`, `viewerDownVote()` | Stable track rows; vote count / **`viewerVote`** presets for [`publicPlaylistTrackVoteQueryCache.spec.ts`](../../src/utils/publicPlaylistTrackVoteQueryCache.spec.ts) and public playlist UI — do not hand-roll **`{ upCount, downCount, viewerVote }`** blobs in specs |
-| `playlistTrackVoteResponseFactory` | `afterUpVote()`, `afterDownVote()` | Vote POST response for **`src/api/endpoints/playlists.spec.ts`** and cache patch tests (**`patchPlaylistTrackVoteInQueryCaches`**) |
-| `publicPlaylistResponseFactory` | `build({ … })` only (omit optional SSR keys) | **`viewerIsOwner`** / partial SSR tracks — see [`publicPlaylistViewerAccess.spec.ts`](../../src/utils/publicPlaylistViewerAccess.spec.ts) |
+| `playlistTrackVoteResponseFactory` | `afterUpVote()`, `afterDownVote()` | Vote POST response for [`playlists.spec.ts`](../../src/api/endpoints/playlists.spec.ts) (**`votePublicPlaylistTrack`**) and cache patch tests (**`patchPlaylistTrackVoteInQueryCaches`**) |
+| `publicPlaylistResponseFactory` | `build({ … })` only (omit optional SSR keys) | Public GET payload in [`playlists.spec.ts`](../../src/api/endpoints/playlists.spec.ts) (**`fetchPublicPlaylist`**) and SSR hydration — omit optional **`viewerIsOwner`** per [`publicPlaylistViewerAccess.spec.ts`](../../src/utils/publicPlaylistViewerAccess.spec.ts) |
+| `publicPlaylistEngagementResponseFactory` | `build()` | View/play POST JSON in [`playlists.spec.ts`](../../src/api/endpoints/playlists.spec.ts) (**`recordPublicPlaylistView`**) — **`{ ok: true, shareStats: { … } }`**, not legacy top-level **`publicViewCount`** / **`publicPlayCount`** fields |
 
 ## Adding a new factory
 

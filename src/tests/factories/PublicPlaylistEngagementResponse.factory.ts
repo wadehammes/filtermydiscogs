@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttributes";
 import type { KeysMatch } from "src/types/KeysMatch";
@@ -16,8 +17,8 @@ class PublicPlaylistEngagementResponseFactory extends BaseFactory<
     const instance: PublicPlaylistEngagementResponse = {
       ok: true,
       shareStats: {
-        publicViewCount: 1,
-        publicPlayCount: 0,
+        publicViewCount: faker.number.int({ min: 0, max: 10_000 }),
+        publicPlayCount: faker.number.int({ min: 0, max: 10_000 }),
       },
     };
 

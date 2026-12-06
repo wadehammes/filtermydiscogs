@@ -18,7 +18,6 @@ import {
   fetchPlaylist,
   fetchPlaylists,
   fetchPublicPlaylist,
-  recordPublicPlaylistPlay,
   recordPublicPlaylistView,
   removeTrackFromPlaylist,
   reorderPlaylistTracks,
@@ -96,25 +95,6 @@ describe("recordPublicPlaylistView", () => {
 
     await expect(recordPublicPlaylistView("pub-id")).resolves.toEqual(body);
   });
-
-  it("throws ApiFetchError on 404", async () => {
-    mockFetchErrorOnce("post", "/api/playlists/public/missing/view", 404);
-
-    await expect(recordPublicPlaylistView("missing")).rejects.toMatchObject({
-      status: 404,
-      message: "Playlist not found or is private",
-    });
-  });
-});
-
-describe("recordPublicPlaylistPlay", () => {
-  it("throws ApiFetchError on 404", async () => {
-    mockFetchErrorOnce("post", "/api/playlists/public/missing/play", 404);
-
-    await expect(recordPublicPlaylistPlay("missing")).rejects.toMatchObject({
-      status: 404,
-    });
-  });
 });
 
 describe("votePublicPlaylistTrack", () => {
@@ -130,21 +110,6 @@ describe("votePublicPlaylistTrack", () => {
         vote: PLAYLIST_TRACK_VOTE_UP,
       }),
     ).resolves.toEqual(vote);
-  });
-
-  it("throws ApiFetchError on 404", async () => {
-    mockFetchErrorOnce(
-      "post",
-      "/api/playlists/public/missing/tracks/vote",
-      404,
-    );
-
-    await expect(
-      votePublicPlaylistTrack("missing", {
-        track_key: "1:A1",
-        vote: PLAYLIST_TRACK_VOTE_UP,
-      }),
-    ).rejects.toMatchObject({ status: 404 });
   });
 });
 

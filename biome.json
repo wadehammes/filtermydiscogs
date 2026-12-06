@@ -348,7 +348,21 @@
           "style": {
             "noCommonJs": "off",
             "useComponentExportOnlyModules": "off",
-            "noRestrictedGlobals": "off"
+            "noRestrictedGlobals": "off",
+            "useNamingConvention": {
+              "level": "warn",
+              "options": {
+                "strictCase": false,
+                "conventions": [
+                  {
+                    "selector": {
+                      "kind": "objectLiteralProperty"
+                    },
+                    "formats": ["camelCase", "snake_case"]
+                  }
+                ]
+              }
+            }
           },
           "suspicious": {
             "noConsole": "off",
@@ -369,6 +383,22 @@
           },
           "correctness": {
             "noUnusedFunctionParameters": "off"
+          },
+          "style": {
+            "useNamingConvention": {
+              "level": "warn",
+              "options": {
+                "strictCase": false,
+                "conventions": [
+                  {
+                    "selector": {
+                      "kind": "objectLiteralProperty"
+                    },
+                    "formats": ["camelCase", "snake_case"]
+                  }
+                ]
+              }
+            }
           }
         }
       }

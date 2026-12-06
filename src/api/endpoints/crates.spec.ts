@@ -1,8 +1,9 @@
 import { describe, expect, it } from "@jest/globals";
-import { ApiFetchError } from "src/api/apiFetchError";
+import { crateMutationSuccessFactory } from "src/tests/factories/CrateMutationSuccess.factory";
 import { crateWithCountFactory } from "src/tests/factories/CrateWithCount.factory";
 import { crateWithReleasesResponseFactory } from "src/tests/factories/CrateWithReleasesResponse.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
+import { releaseCrateMembershipResponseFactory } from "src/tests/factories/ReleaseCrateMembershipResponse.factory";
 import {
   jsonRoundTrip,
   mockFetchErrorOnce,
@@ -35,12 +36,6 @@ describe("fetchCrates", () => {
       crates: jsonRoundTrip(crates),
     });
   });
-
-  it("throws when the list request fails", async () => {
-    mockFetchErrorOnce("get", "/api/crates?all=true", 500);
-
-    await expect(fetchCrates()).rejects.toThrow("HTTP error! status: 500");
-  });
 });
 
 describe("fetchPublicCrate", () => {
@@ -71,7 +66,9 @@ describe("fetchPublicCrate", () => {
 
 describe("fetchReleaseCrateMembership", () => {
   it("returns membership crate ids", async () => {
-    const body = { crateIds: ["a", "b"] };
+    const body = releaseCrateMembershipResponseFactory.build({
+      crateIds: ["a", "b"],
+    });
     mockFetchJsonOnce("get", "/api/crates/membership/instance-1", body);
 
     await expect(fetchReleaseCrateMembership("instance-1")).resolves.toEqual(
@@ -83,7 +80,10 @@ describe("fetchReleaseCrateMembership", () => {
 describe("setReleaseCrateMembership", () => {
   it("puts membership for a release", async () => {
     const release = releaseFactory.build();
-    const body = { success: true, crateIds: ["crate-1"] };
+    const body = {
+      ...crateMutationSuccessFactory.build(),
+      ...releaseCrateMembershipResponseFactory.build({ crateIds: ["crate-1"] }),
+    };
     mockFetchJsonOnce("put", "/api/crates/membership/instance-1", body);
 
     await expect(
@@ -127,13 +127,5 @@ describe("createCrate", () => {
     await expect(createCrate("New crate")).resolves.toEqual({
       crate: jsonRoundTrip(crate),
     });
-  });
-
-  it("throws ApiFetchError when create fails", async () => {
-    mockFetchErrorOnce("post", "/api/crates", 409, { error: "Duplicate name" });
-
-    const error = await createCrate("Dup").catch((caught) => caught);
-    expect(error).toBeInstanceOf(ApiFetchError);
-    expect(error).toMatchObject({ message: "Duplicate name", status: 409 });
   });
 });

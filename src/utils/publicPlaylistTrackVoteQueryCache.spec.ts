@@ -191,11 +191,9 @@ describe("publicPlaylistTrackVoteQueryCache", () => {
       publicResponse,
     });
 
-    const serverVote = playlistTrackVoteResponseFactory.build({
+    const serverVote = playlistTrackVoteResponseFactory.afterUpVote({
       track_key: trackKey,
       upCount: 3,
-      downCount: 0,
-      viewerVote: PLAYLIST_TRACK_VOTE_UP,
     });
 
     patchPlaylistTrackVoteInQueryCaches(
