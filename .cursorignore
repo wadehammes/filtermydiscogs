@@ -1,0 +1,30 @@
+# Cursor codebase index — keep semantic search focused on app source.
+# See docs/handbook/platform.md → Cursor (agents) → Codebase indexing.
+
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+.next/
+out/
+build/
+.swc/
+
+# Test and CI artifacts (large, churny; often present locally)
+coverage/
+playwright-report/
+test-results/
+
+# Static assets (binary; not useful for code semantics)
+public/images/
+
+# Generated Prisma contract (edit prisma/schema.prisma instead)
+src/prisma/contract.json
+
+# Fallow local dumps
+.fallow-health-snapshot.json
+.fallow-*.json
+
+# Cursor / agent runtime (gitignored; listed for open worktrees)
+.cursor/hooks-state/
+.cursor/worktrees/
+.cursor/checkpoints/

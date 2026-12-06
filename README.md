@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/ci.yml"><img src="https://github.com/wadehammes/filtermydiscogs/actions/workflows/ci.yml/badge.svg?branch=staging" alt="CI" /></a>
   <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml"><img src="https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml/badge.svg?branch=staging" alt="E2E full" /></a>
-  <a href="https://codecov.io/gh/wadehammes/filtermydiscogs"><img src="https://codecov.io/gh/wadehammes/filtermydiscogs/branch/staging/graph/badge.svg" alt="Jest coverage" /></a>
+  <a href="https://codecov.io/gh/wadehammes/filtermydiscogs"><img src="https://img.shields.io/codecov/c/github/wadehammes/filtermydiscogs/staging?logo=codecov&label=jest%20coverage" alt="Jest line coverage on staging" /></a>
 </p>
 
 <p align="center">
@@ -99,7 +99,7 @@ pnpm dev:webpack     # if Turbopack lazy-chunk issues
 pnpm lint:all        # Biome (changed vs staging), Stylelint, tsc, Knip
 pnpm handbook:check  # handbook sync, spec-pair, endpoint MSW factory gate, audit
 pnpm test            # Jest; CI uses pnpm test:ci:coverage
-pnpm test:coverage   # local coverage; pnpm coverage:gap for sub-90% lines
+pnpm test:coverage   # local coverage; pnpm coverage:gap for sub-90% lines (readable table; --full-paths for copy/paste)
 pnpm test:e2e        # full Playwright locally; smoke: pnpm test:e2e:smoke:ci
 pnpm build && pnpm start
 pnpm scaffold <Name>
