@@ -1,14 +1,12 @@
 import { describe, expect, it } from "@jest/globals";
-import {
-  PLAYLIST_TRACK_VOTE_DOWN,
-  PLAYLIST_TRACK_VOTE_UP,
-} from "src/constants/playlistTrackVote.constants";
+import { PLAYLIST_TRACK_VOTE_UP } from "src/constants/playlistTrackVote.constants";
 import {
   PlaylistQueryKeys,
   PublicPlaylistQueryKeys,
 } from "src/hooks/queries/querykeys.constants";
 import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
+import { playlistTrackVoteResponseFactory } from "src/tests/factories/PlaylistTrackVoteResponse.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
 import { createTestQueryClient } from "src/tests/utils/testQueryClient";
 import type {
@@ -24,8 +22,35 @@ import {
   rollbackOptimisticPlaylistTrackVoteInQueryCaches,
 } from "src/utils/publicPlaylistTrackVoteQueryCache";
 
-describe("publicPlaylistQueryDataEqualsForRender", () => {
-  it("when viewer votes and ownership match, reports no render change", () => {
+const seedOwnerAndPublicPlaylistCaches = ({
+  ownerUserId,
+  playlistId,
+  publicResponse,
+}: {
+  ownerUserId: number;
+  playlistId: string;
+  publicResponse: PublicPlaylistResponse;
+}) => {
+  const queryClient = createTestQueryClient();
+  const ownerDetail = playlistDetailFactory.build({
+    id: playlistId,
+    tracks: publicResponse.tracks,
+  });
+
+  queryClient.setQueryData(
+    PublicPlaylistQueryKeys.byId(playlistId),
+    publicResponse,
+  );
+  queryClient.setQueryData(
+    PlaylistQueryKeys.byUserAndId(ownerUserId, playlistId),
+    ownerDetail,
+  );
+
+  return queryClient;
+};
+
+describe("publicPlaylistTrackVoteQueryCache", () => {
+  it("when viewer votes and ownership match, publicPlaylistQueryDataEqualsForRender reports no render change", () => {
     const response = publicPlaylistResponseFactory.build({
       viewerIsOwner: false,
     });
@@ -38,14 +63,14 @@ describe("publicPlaylistQueryDataEqualsForRender", () => {
     ).toBe(true);
   });
 
-  it("when viewerIsOwner differs, reports a render change", () => {
+  it("when viewerIsOwner differs, publicPlaylistQueryDataEqualsForRender reports a render change", () => {
     const base = publicPlaylistResponseFactory.build({ viewerIsOwner: false });
     const next = { ...base, viewerIsOwner: true as const };
 
     expect(publicPlaylistQueryDataEqualsForRender(base, next)).toBe(false);
   });
 
-  it("when SSR omits viewerIsOwner and API returns false, reports no render change", () => {
+  it("when SSR omits viewerIsOwner and API returns false, publicPlaylistQueryDataEqualsForRender reports no render change", () => {
     const base = publicPlaylistResponseFactory.build({ viewerIsOwner: false });
     const { viewerIsOwner: _removed, ...ssr } = base;
     const api = base;
@@ -53,7 +78,7 @@ describe("publicPlaylistQueryDataEqualsForRender", () => {
     expect(publicPlaylistQueryDataEqualsForRender(ssr, api)).toBe(true);
   });
 
-  it("when SSR omits viewerVote and API returns null, reports no render change", () => {
+  it("when SSR omits viewerVote and API returns null, publicPlaylistQueryDataEqualsForRender reports no render change", () => {
     const track = playlistTrackRowFactory.opening({
       track_key: "9001:A1",
     });
@@ -73,28 +98,22 @@ describe("publicPlaylistQueryDataEqualsForRender", () => {
 
     expect(publicPlaylistQueryDataEqualsForRender(ssr, api)).toBe(true);
   });
-});
 
-describe("mergePublicPlaylistResponsePreservingLocalVotes", () => {
-  it("keeps local vote fields when hydration returns stale counts", () => {
+  it("when hydration returns stale counts, mergePublicPlaylistResponsePreservingLocalVotes keeps local vote fields", () => {
     const trackKey = "9001:A1";
     const local = publicPlaylistResponseFactory.build({
       tracks: [
-        playlistTrackRowFactory.opening({
+        playlistTrackRowFactory.viewerUpVote({
           track_key: trackKey,
           upCount: 2,
-          downCount: 0,
-          viewerVote: PLAYLIST_TRACK_VOTE_UP,
         }),
       ],
     });
     const server = publicPlaylistResponseFactory.build({
       tracks: [
-        playlistTrackRowFactory.opening({
+        playlistTrackRowFactory.unvoted({
           track_key: trackKey,
           upCount: 1,
-          downCount: 0,
-          viewerVote: null,
         }),
       ],
     });
@@ -107,10 +126,8 @@ describe("mergePublicPlaylistResponsePreservingLocalVotes", () => {
     expect(merged.tracks[0]?.upCount).toBe(2);
     expect(merged.tracks[0]?.viewerVote).toBe(PLAYLIST_TRACK_VOTE_UP);
   });
-});
 
-describe("publicPlaylistViewerContextIsHydrated", () => {
-  it("is false when viewerIsOwner is omitted", () => {
+  it("when viewerIsOwner is omitted, publicPlaylistViewerContextIsHydrated is false", () => {
     const response = publicPlaylistResponseFactory.build({
       viewerIsOwner: false,
     });
@@ -119,43 +136,26 @@ describe("publicPlaylistViewerContextIsHydrated", () => {
     expect(publicPlaylistViewerContextIsHydrated(partial)).toBe(false);
   });
 
-  it("is true when viewerIsOwner is present", () => {
+  it("when viewerIsOwner is present, publicPlaylistViewerContextIsHydrated is true", () => {
     const response = publicPlaylistResponseFactory.build({
       viewerIsOwner: true,
     });
 
     expect(publicPlaylistViewerContextIsHydrated(response)).toBe(true);
   });
-});
 
-describe("applyOptimisticPlaylistTrackVoteInQueryCaches", () => {
-  it("updates public and owner caches for a new up vote", () => {
+  it("when applying an up vote, applyOptimisticPlaylistTrackVoteInQueryCaches updates caches and rollback restores prior data", () => {
     const trackKey = "42:A1";
     const ownerUserId = 7;
     const playlistId = "playlist-1";
     const publicResponse = publicPlaylistResponseFactory.build({
-      tracks: [
-        playlistTrackRowFactory.opening({
-          track_key: trackKey,
-          upCount: 0,
-          downCount: 0,
-          viewerVote: null,
-        }),
-      ],
+      tracks: [playlistTrackRowFactory.unvoted({ track_key: trackKey })],
     });
-    const ownerDetail = playlistDetailFactory.build({
-      id: playlistId,
-      tracks: publicResponse.tracks,
-    });
-    const queryClient = createTestQueryClient();
-    queryClient.setQueryData(
-      PublicPlaylistQueryKeys.byId(playlistId),
+    const queryClient = seedOwnerAndPublicPlaylistCaches({
+      ownerUserId,
+      playlistId,
       publicResponse,
-    );
-    queryClient.setQueryData(
-      PlaylistQueryKeys.byUserAndId(ownerUserId, playlistId),
-      ownerDetail,
-    );
+    });
 
     const context = applyOptimisticPlaylistTrackVoteInQueryCaches(
       queryClient,
@@ -177,47 +177,31 @@ describe("applyOptimisticPlaylistTrackVoteInQueryCaches", () => {
       queryClient.getQueryData(PublicPlaylistQueryKeys.byId(playlistId)),
     ).toEqual(publicResponse);
   });
-});
 
-describe("patchPlaylistTrackVoteInQueryCaches", () => {
-  it("writes server vote counts into cached playlists", () => {
+  it("when the server confirms a vote, patchPlaylistTrackVoteInQueryCaches writes counts into cached playlists", () => {
     const trackKey = "42:A1";
     const playlistId = "playlist-1";
     const ownerUserId = 9;
     const publicResponse = publicPlaylistResponseFactory.build({
-      tracks: [
-        playlistTrackRowFactory.opening({
-          track_key: trackKey,
-          upCount: 0,
-          downCount: 1,
-          viewerVote: PLAYLIST_TRACK_VOTE_DOWN,
-        }),
-      ],
+      tracks: [playlistTrackRowFactory.viewerDownVote({ track_key: trackKey })],
     });
-    const ownerDetail = playlistDetailFactory.build({
-      id: playlistId,
-      tracks: publicResponse.tracks,
-    });
-    const queryClient = createTestQueryClient();
-    queryClient.setQueryData(
-      PublicPlaylistQueryKeys.byId(playlistId),
+    const queryClient = seedOwnerAndPublicPlaylistCaches({
+      ownerUserId,
+      playlistId,
       publicResponse,
-    );
-    queryClient.setQueryData(
-      PlaylistQueryKeys.byUserAndId(ownerUserId, playlistId),
-      ownerDetail,
-    );
+    });
+
+    const serverVote = playlistTrackVoteResponseFactory.build({
+      track_key: trackKey,
+      upCount: 3,
+      downCount: 0,
+      viewerVote: PLAYLIST_TRACK_VOTE_UP,
+    });
 
     patchPlaylistTrackVoteInQueryCaches(
       queryClient,
       playlistId,
-      {
-        ok: true,
-        track_key: trackKey,
-        upCount: 3,
-        downCount: 0,
-        viewerVote: PLAYLIST_TRACK_VOTE_UP,
-      },
+      serverVote,
       ownerUserId,
     );
 
@@ -225,9 +209,9 @@ describe("patchPlaylistTrackVoteInQueryCaches", () => {
       PublicPlaylistQueryKeys.byId(playlistId),
     );
     expect(patchedPublic?.tracks[0]).toMatchObject({
-      upCount: 3,
-      downCount: 0,
-      viewerVote: PLAYLIST_TRACK_VOTE_UP,
+      upCount: serverVote.upCount,
+      downCount: serverVote.downCount,
+      viewerVote: serverVote.viewerVote,
     });
   });
 });
