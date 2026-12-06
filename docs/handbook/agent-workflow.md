@@ -16,6 +16,8 @@ External tools may discover [llms.txt](../../llms.txt) at the repo root ([llmstx
 
 **Do not** load every file under [`.cursor/automations/`](../../.cursor/automations/) or [`.cursor/skills/`](../../.cursor/skills/) unless you are editing that automation/skill or debugging a scheduled run.
 
+**Cursor codebase index:** [`.cursorignore`](../../.cursorignore) and [platform.md → Codebase indexing](platform.md#codebase-indexing) — team reuse, first-index onboarding, and what stays out of semantic search.
+
 ## Before the first edit
 
 1. Read [non-negotiables.md](non-negotiables.md) (rules + **context efficiency** — do not load the full handbook up front).
