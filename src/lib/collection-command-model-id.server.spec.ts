@@ -8,7 +8,9 @@ import {
 } from "@jest/globals";
 import {
   COLLECTION_COMMAND_AI_MODEL_ENV,
+  COLLECTION_COMMAND_AI_MODEL_FALLBACKS_ENV,
   COLLECTION_COMMAND_SET_LIST_AI_MODEL_ENV,
+  COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS_ENV,
   DEFAULT_COLLECTION_COMMAND_AI_MODEL,
   DEFAULT_COLLECTION_COMMAND_SET_LIST_AI_MODEL,
 } from "src/constants/collectionCommand.constants";
@@ -80,5 +82,35 @@ describe("collection-command-model-id.server", () => {
     expect(resolveCollectionCommandSetListModelId()).toBe(
       DEFAULT_COLLECTION_COMMAND_SET_LIST_AI_MODEL,
     );
+  });
+
+  it("when set-list fallback env is set, resolves comma-separated gateway model fallbacks", async () => {
+    process.env[COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS_ENV] =
+      "google/gemini-2.5-flash, anthropic/claude-sonnet-4.6";
+
+    const { resolveCollectionCommandGatewayModelFallbacks } = await import(
+      "src/lib/collection-command-model-id.server"
+    );
+
+    expect(resolveCollectionCommandGatewayModelFallbacks("set-list")).toEqual([
+      "google/gemini-2.5-flash",
+      "anthropic/claude-sonnet-4.6",
+    ]);
+    expect(
+      resolveCollectionCommandGatewayModelFallbacks("filter-interpret"),
+    ).toEqual([]);
+  });
+
+  it("when shared fallback env is set, resolves filter and mode classify fallbacks", async () => {
+    process.env[COLLECTION_COMMAND_AI_MODEL_FALLBACKS_ENV] =
+      "google/gemini-2.5-flash";
+
+    const { resolveCollectionCommandGatewayModelFallbacks } = await import(
+      "src/lib/collection-command-model-id.server"
+    );
+
+    expect(
+      resolveCollectionCommandGatewayModelFallbacks("mode-classify"),
+    ).toEqual(["google/gemini-2.5-flash"]);
   });
 });

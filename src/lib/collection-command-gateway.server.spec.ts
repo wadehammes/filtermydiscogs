@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   afterEach,
   beforeEach,
@@ -15,22 +16,44 @@ jest.mock("@ai-sdk/gateway", () => ({
   gateway: (modelId: string) => `gateway:${modelId}`,
 }));
 
+type MockGenerateTextResult = {
+  output: unknown;
+  usage: { inputTokens: number; outputTokens: number; totalTokens: number };
+};
+
+const mockGenerateText =
+  jest.fn<(options?: unknown) => Promise<MockGenerateTextResult>>();
+
 jest.mock("ai", () => ({
-  generateText: jest.fn(),
+  generateText: (options: unknown) => mockGenerateText(options),
   Output: {
     object: (config: unknown) => config,
   },
+}));
+
+const mockRecordGatewayTelemetry = jest.fn();
+
+jest.mock("src/lib/collection-command-gateway-telemetry.server", () => ({
+  buildCollectionCommandGatewaySafetyIdentifier: (reportingUserId: string) =>
+    createHash("sha256").update(reportingUserId, "utf8").digest("hex"),
+  recordCollectionCommandGatewayTelemetry: (...args: unknown[]) =>
+    mockRecordGatewayTelemetry(...args),
 }));
 
 const originalEnv = { ...process.env };
 
 beforeEach(() => {
   jest.resetModules();
+  mockGenerateText.mockReset();
+  mockRecordGatewayTelemetry.mockReset();
 });
 
 afterEach(() => {
   process.env = { ...originalEnv };
 });
+
+const expectedSafetyIdentifier = (reportingUserId: string): string =>
+  createHash("sha256").update(reportingUserId, "utf8").digest("hex");
 
 describe("collection-command-gateway.server", () => {
   it("when fallback env is unset, returns telemetry and reporting tags without model fallbacks", async () => {
@@ -53,7 +76,7 @@ describe("collection-command-gateway.server", () => {
     expect(options.providerOptions?.gateway).toEqual({
       tags: ["feature:collection-ask", "collection-ask:filter"],
       user: "42",
-      safetyIdentifier: "42",
+      safetyIdentifier: expectedSafetyIdentifier("42"),
     });
     expect(options.providerOptions?.gateway).not.toHaveProperty("models");
   });
@@ -78,21 +101,41 @@ describe("collection-command-gateway.server", () => {
     expect(options.telemetry.functionId).toBe("collection-command-set-list");
   });
 
-  it("when reporting user id exceeds 64 chars, truncates safetyIdentifier", async () => {
-    const { buildCollectionCommandGatewayGenerateOptions } = await import(
+  it("when generateStructuredOutput succeeds, records gateway telemetry with usage", async () => {
+    mockGenerateText.mockResolvedValue({
+      output: { mode: "filter" },
+      usage: { inputTokens: 5, outputTokens: 15, totalTokens: 20 },
+    });
+
+    const { generateCollectionCommandStructuredOutput } = await import(
       "src/lib/collection-command-gateway.server"
     );
 
-    const longId = "x".repeat(80);
-    const options = buildCollectionCommandGatewayGenerateOptions({
+    await generateCollectionCommandStructuredOutput({
       operation: "mode-classify",
       modelId: "openai/gpt-4o-mini",
-      reportingUserId: longId,
+      system: "sys",
+      prompt: "prompt",
+      schema: {} as never,
     });
 
-    expect(options.providerOptions?.gateway.user).toBe(longId);
-    expect(options.providerOptions?.gateway.safetyIdentifier).toBe(
-      "x".repeat(64),
+    expect(mockGenerateText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        telemetry: expect.objectContaining({
+          functionId: "collection-command-mode-classify",
+        }),
+        providerOptions: expect.objectContaining({
+          gateway: expect.objectContaining({
+            tags: ["feature:collection-ask", "collection-ask:mode-classify"],
+          }),
+        }),
+      }),
+    );
+    expect(mockRecordGatewayTelemetry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        operation: "mode-classify",
+        usage: { inputTokens: 5, outputTokens: 15, totalTokens: 20 },
+      }),
     );
   });
 });

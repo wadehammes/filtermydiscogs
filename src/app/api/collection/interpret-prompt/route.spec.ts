@@ -113,6 +113,12 @@ describe("POST /api/collection/interpret-prompt", () => {
     );
 
     expect(response.status).toBe(200);
+    expect(mockInterpret).toHaveBeenCalledWith(
+      expect.objectContaining({
+        prompt: "techno on vinyl",
+        reportingUserId: "42",
+      }),
+    );
     const body = (await response.json()) as {
       mode: string;
       intent: { selectedStyles: string[] };
