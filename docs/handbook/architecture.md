@@ -6,7 +6,7 @@ Map of FilterMyDisco.gs: technologies, top-level folders, and how Discogs collec
 
 Skim in order when you need a mental model before editing:
 
-1. [Tech stack](#tech-stack) — what runs where (Next, Jotai, Query, Prisma, Base UI).
+1. [Tech stack](#tech-stack) — what runs where (Next; Jotai/context for client UI; Query for server data; Prisma; Base UI).
 2. [Directory map](#directory-map) — `src/app`, `components`, `hooks`, `api`, `lib`.
 3. [Data flow → Authenticated collection](#authenticated-collection-browsing) and [Crates](#crates).
 4. [Config and quality gates](#config-and-quality-gates).

@@ -14,7 +14,7 @@ Skim the index, bookmark what you need, and come back when you touch that area. 
 4. **Discogs integration** — [discogs.md](discogs.md): OAuth, API service, username validation, cookies.
 5. **Database** — [database.md](database.md): Prisma schema, crates, route handlers.
 6. **UI structure** — [components.md](components.md): folders, naming, tests.
-7. **App patterns** — [patterns.md](patterns.md): Jotai (filters/view), context providers, React Query, auth flow, public crates.
+7. **App patterns** — [patterns.md](patterns.md): three layers—Jotai/context/`useState` (client UI), React Query (server data), context reducers (session); plus auth and public crates ([decisions.md](decisions.md)).
 8. **Operations** — [platform.md](platform.md): CI, env, `next.config`, security headers.
 9. **Test data** — [factories.md](factories.md): Faker factories for releases, collections, crates.
 10. **Where things live** — [source-layout.md](source-layout.md): `src/app`, `src/components`, hooks, API routes.

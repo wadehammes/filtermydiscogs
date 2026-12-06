@@ -8,7 +8,7 @@ Short **choose-the-right-tool** guide for agents and contributors. When a row po
 
 If you only have a few minutes:
 
-1. [State and data](#client-state-and-data)
+1. [State and data](#client-state-and-data) — [false choices](#false-choices-agents) if you framed “Jotai vs Query”
 2. [Tests](#testing-which-layer)
 3. [API and auth](#api-and-server)
 4. [Branches and review](#branches-and-handbook-review)
@@ -72,7 +72,22 @@ Index: [agent-workflow.md → Cursor automations](agent-workflow.md#cursor-autom
 | Many subscribers to UI-only derived state | **Jotai atoms** | New context for every toggle |
 | Persisted filter/view prefs on the client | **`atomWithStorage`** + keys in [`storageKeys.ts`](../../src/constants/storageKeys.ts) | Ad-hoc `localStorage` keys |
 
-Details: [patterns.md → Provider stack](patterns.md#provider-stack), [architecture.md → Client state](architecture.md#tech-stack).
+Details: [patterns.md → Provider stack](patterns.md#provider-stack), [architecture.md → Client state](architecture.md#tech-stack), [feature-guides/client-state.md](feature-guides/client-state.md).
+
+## False choices (agents)
+
+Common **either/or** misreads—both sides are often correct for **different** layers.
+
+| If you assumed… | Correct split |
+| --------------- | ------------- |
+| **Jotai *or* React Query** for collection filters / view | **Jotai *or* context/`useState`** on the client ([above](#client-state-and-data)); **React Query** only for server-backed API data—not an alternative to Jotai for filters |
+| Mock **`useQuery`** / files under `src/hooks/queries/` in feature specs | Mock **`api.*`**; let query hooks run in **`TestProviders`** ([Testing](#testing-which-layer)) |
+| New **`useFooQuery.hook.spec.ts`** under `queries/` | **`src/hooks/useFoo.hook.spec.ts`** (call site) or **`route.spec.ts`** (HTTP contract)—not thin wrapper specs in `queries/` |
+| **`mockApiResponse`** inside **`.spec.tsx`** | Mocks in **`<Name>.po.tsx`** **`setupMocks()`** only |
+| **Fallow *or* Knip** for dead code | **Knip** = CI gate (`pnpm knip:ci`); **Fallow** = optional cycles/complexity/audit ([platform.md → Fallow vs Knip](platform.md#fallow-vs-knip)) |
+| Trust **cookie** user id on private routes | **Verified OAuth identity** via route helpers—not display cookies alone ([api-routes.md](api-routes.md)) |
+| **MSW** in Jest component tests for `/api/*` | **`api.*`** stubs in POs/hooks; **Playwright + MSW** for E2E ([platform.md → E2E MSW](platform.md#e2e-msw-register-new-client-api-fetches)) |
+| **Context + reducer *or* React Query** for every new global concern | **Context + reducer** for session lifecycle / pagination metadata; **React Query** for server payloads; **Jotai** for high-churn derived UI—often **all three** in one flow, not one winner |
 
 ## App Router and components
 

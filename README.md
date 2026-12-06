@@ -310,7 +310,7 @@ Agent wiring for this repo (also documented in [`docs/handbook/platform.md` → 
 - **Crates, playlists, or database:** [database.md](./docs/handbook/database.md).
 - **Test factories / Faker data:** [factories.md](./docs/handbook/factories.md).
 - **Adding or changing UI:** [components.md](./docs/handbook/components.md) and [conventions.md](./docs/handbook/conventions.md).
-- **Filters, Jotai atoms, contexts, React Query:** [patterns.md](./docs/handbook/patterns.md).
+- **Client state (Jotai/context vs React Query layers):** [decisions.md](./docs/handbook/decisions.md) · [patterns.md](./docs/handbook/patterns.md).
 - **CI, mise, Knip, env, security headers:** [platform.md](./docs/handbook/platform.md).
 - **Finding a file:** [source-layout.md](./docs/handbook/source-layout.md).
 
