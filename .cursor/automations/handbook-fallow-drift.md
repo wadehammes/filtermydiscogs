@@ -22,81 +22,134 @@ Cron runs should **`git fetch origin staging`** and compare against **`origin/st
 
 ---
 
-Monthly (or post-busy-week) check that **handbook CI** and **Fallow new-only audit** would pass on current trunk. Optional **one doc-only PR** when drift is trivial to fix.
+Monthly (or post-busy-week) prove **`origin/staging`** at run time passes **`/handbook-review full staging snapshot`**, plus **Fallow new-only** on trunk. Post **Slack first**, then open **at most one** fix PR on **`staging`** when snapshot findings meet the [**optional PR**](#optional-pr-for-fixable-findings) gates.
 
 **Trunk:** `staging`  
 **Dates/times:** [maintainer-locale.md](./maintainer-locale.md)
 
 ## Goal
 
-Trunk can drift when small automation PRs land without a full `mise run pr-prep`. Surface handbook/spec-pair and newly introduced Fallow findings before they block the next human PR.
+Trunk can drift when small automation PRs land without a full `mise run pr-prep`. Surface handbook/spec-pair, convention drift on the **full `staging` tree**, and newly introduced Fallow findings before they block the next human PR.
 
-## Commands (run in repo root)
+## Handbook-review (required)
+
+Each run **must** follow [handbook-review.md](../commands/handbook-review.md) with arguments:
+
+```text
+full staging snapshot
+```
+
+That mode checks out **`origin/staging`**, runs **`pnpm handbook:check`**, **`pnpm lint:all`**, and **`pnpm fallow:audit`**, then performs the handbook-review workflow on the §1 **Keep** trees at that SHA (see command file — **Full staging snapshot**).
+
+**Pass for this automation:** handbook-review reports **clean** (machine gates green; no non-negotiable violations on scoped `src/` / test paths). 🟡 is allowed only for **process** findings (handbook prose stale, no `src/` defect).
+
+Do **not** substitute a feature-branch **`/handbook-review`** with no arguments — that diffs a stack layer and is **out of scope** for this job.
+
+If checkout is read-only, run machine gates and review against the fetched **`origin/staging`** tree; note limitation in **Gaps**.
+
+## Commands (snapshot SHA)
 
 ```bash
 git fetch origin staging
-git checkout staging && git pull --ff-only origin staging   # when automation has writable checkout
+git checkout origin/staging    # detached OK; record STAGING_SHA=$(git rev-parse --short HEAD)
 pnpm handbook:check
-pnpm fallow:audit    # fallow audit --changed-since origin/staging — new-only locally
+pnpm lint:all
+pnpm fallow:audit
+# Then complete handbook-review §2–§5 per "full staging snapshot"
 ```
 
-If checkout is read-only, run checks against **`origin/staging`** merge-base as CI does; note limitation in **Gaps**.
-
-## Optional PR gates (all required)
-
-| Gate        | Rule                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| **Trigger** | Monthly schedule **`open_pr: true`**; manual default **`open_pr: false`**                |
-| **Scope**   | **Handbook / README / automation markdown only** — no `src/` behavior changes              |
-| **Cap**     | **One PR** — sync docs to match `staging` reality or fix spec-pair listing in handbook   |
-| **Not here**| Fallow refactors, knip deletes, feature work                                               |
-
-### PR workflow
-
-1. **`st create fix/handbook-drift-<short-slug>`** on **`staging`**
-2. **`./scripts/git-commit.sh`** → **`pnpm handbook:check`** → **`pnpm lint:all`** if any non-markdown touched
-3. **`st ss --auto`**
+Writable checkout may use **`git checkout staging && git pull --ff-only origin staging`** instead of detached **`origin/staging`**.
 
 ## Workflow
 
 ```
-1. fetch staging
-2. pnpm handbook:check — capture failures
-3. pnpm fallow:audit — capture new-only failures (summary, not full dump)
-4. Slack digest
-5. Optional doc-only PR if gates pass and failure is mechanical (stale path in handbook, missing automation row)
+1. git fetch origin staging → checkout origin/staging; record STAGING_SHA
+2. /handbook-review full staging snapshot (policy in commands/handbook-review.md) — capture pass | findings
+3. Compose and post Slack digest (include SHA + handbook-review verdict) — **Slack before any PR**
+4. Optional PR — only if [gates](#optional-pr-for-fixable-findings) pass (step 5)
+5. Append PR link to Slack (edit message or thread reply if the platform allows)
+```
+
+## Optional PR for fixable findings
+
+Open a PR **only after** the Slack digest is posted. **Do not** skip Slack to fix first.
+
+### When to open a PR (all required)
+
+| Gate           | Rule                                                                                                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Trigger**    | Scheduled default **`open_pr: true`**; manual dry run **`open_pr: false`** unless trigger says otherwise                                                                                           |
+| **Finding**    | Snapshot **failed** a machine gate (`handbook:check`, `lint:all`) **or** handbook-review reports a **fixable** non-negotiable / spec-pair / handbook-sync issue with **one clear root cause**   |
+| **Confidence** | High-confidence, **minimal** fix — no product behavior change unless a **failing test** or **`handbook:check`** proves defect                                                                        |
+| **Scope**      | **One cluster per PR**: e.g. missing spec pair for one module, one handbook chapter sync, one Biome/handbook guard violation in touched files, one mechanical test convention fix                  |
+| **Cap**        | **One PR per run** — remaining findings stay in Slack for maintainer or a later run                                                                                                                  |
+
+### When not to open a PR
+
+- TL;DR 🟢 (snapshot pass)
+- **`fallow:audit`** complexity-only findings without a paired handbook violation (report in Slack; use interactive Fallow work later)
+- Knip / dead-code deletes, broad refactors, playback/Ask/oauth behavior, Prisma migrations
+- Fix needs ambiguous product judgment or would violate TDD without time for a proper spec
+- **`open_pr: false`** in trigger
+
+### How to implement the PR (mandatory)
+
+Before editing **`src/`**, read **`docs/handbook/non-negotiables.md`** and route via **`docs/handbook/llms.md`**.
+
+1. **`st view --json`** → **`st checkout staging`** → **`st create fix/handbook-drift-<short-slug>`** (never **`git checkout -b`**)
+2. **TDD** when fixing behavior ([conventions.md](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); add/update specs for spec-pair or convention fixes
+3. Re-run snapshot machine gates on the branch: **`pnpm handbook:check`**, **`pnpm lint:all`**, **`pnpm fallow:audit`**
+4. **`./scripts/git-commit.sh`** → **`pnpm test:changed`** (or targeted **`pnpm test -- …`**); **`pnpm test:e2e`** when playback, Collection Ask, or client **`/api/*`** behavior changes
+5. **`st ss --auto`** → PR targets **`staging`**; body lists resolved handbook-review findings (paths + handbook links)
+6. **Do not** merge
+
+### Slack when a PR was opened
+
+Under **Action**:
+
+```
+• <PR URL|Fix PR> — one-line summary (e.g. spec pair for Foo, handbook:check path fix)
 ```
 
 ## Slack message format
 
 ```
 *FilterMyDiscogs — handbook / Fallow drift*
-_{Weekday, Month D, YYYY}_ · `origin/staging`
+_{Weekday, Month D, YYYY}_ · `staging` @ `{STAGING_SHA}`
 
 *TL;DR*
-{🟢 clean | 🟡 advisory | 🔴 fix docs} — one sentence
+{🟢 clean | 🟡 advisory | 🔴 act} — one sentence (includes `/handbook-review full staging snapshot`)
 
-*handbook:check*
-• {pass | fail — first 5 lines of errors}
+*Machine gates*
+• `handbook:check`: {pass | fail — first 5 lines}
+• `lint:all`: {pass | fail — first line}
+• Fallow new-only: {pass | N — top 3 file:line}
 
-*Fallow (new-only vs origin/staging)*
-• {pass | N findings — top 3 with file:line, no essay}
+*Handbook-review (full staging snapshot)*
+• {pass | N findings — top 5 with path:line + handbook link; no stack traces}
 
 *Action*
 • {PR url if opened}
 • _None_
 
-_Automated. Full refactor triage: interactive agent + fallow skill._
+_Automated — optional **one** fix PR/run when gates pass; large Fallow refactors: interactive agent._
 ```
+
+## Safety
+
+- **`st`** only for branches; **`./scripts/git-commit.sh`**
+- No merge, no push to **`main`**
+- No secrets in Slack
 
 ## Maintainer setup
 
 | Item     | Action                                                    |
 | -------- | --------------------------------------------------------- |
-| Schedule | Monthly — e.g. first Sunday 5:00 PM ET                   |
-| Slack    | Automation delivery                                       |
+| Schedule | Monthly — e.g. first Sunday 5:00 PM ET (`0 17 1-7 * 0` cron) |
+| Slack    | Automation delivery — post digest before optional PR          |
+| GitHub   | Automation **open PR** action when **`open_pr: true`**        |
 
 ## Trigger context
 
-- **Scheduled:** monthly + optional one doc PR
+- **Scheduled:** monthly Slack + optional one fix PR when gates pass (`open_pr: true` default)
 - **Manual:** after a large doc/automation sprint
