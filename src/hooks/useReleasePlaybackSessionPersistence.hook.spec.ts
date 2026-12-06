@@ -97,6 +97,24 @@ describe("useReleasePlaybackSessionPersistence", () => {
     expect(persistPlaybackSession).toHaveBeenCalledTimes(1);
   });
 
+  it("usePersistPlaybackSessionWhilePlaying does not persist when transport is idle", () => {
+    const persistPlaybackSession = jest.fn();
+    const release = releaseFactory.withDisplayDefaults();
+
+    renderHook(() =>
+      usePersistPlaybackSessionWhilePlaying({
+        isPlaying: false,
+        release,
+        pendingTrackPosition: null,
+        activeTrackPosition: "A1",
+        isReleasePreview: false,
+        persistPlaybackSession,
+      }),
+    );
+
+    expect(persistPlaybackSession).not.toHaveBeenCalled();
+  });
+
   it("usePersistPlaybackSessionWhilePlaying skips persist while a pending track position is resolving", () => {
     const persistPlaybackSession = jest.fn();
     const release = releaseFactory.withDisplayDefaults();
