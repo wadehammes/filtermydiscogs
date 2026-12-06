@@ -40,13 +40,20 @@ export default async () => {
     "^@prisma/orm-postgres/static$":
       "<rootDir>/.jest/__mocks__/prismaOrmPostgresStatic.js",
     ...jestConfig.moduleNameMapper,
-    "^@tanstack/charts/react/tooltip$": "<rootDir>/.jest/__mocks__/tanstackChartsReactTooltip.js",
-    "^@tanstack/charts/motion$": "<rootDir>/.jest/__mocks__/tanstackChartsMotion.js",
-    "^@tanstack/charts/polar$": "<rootDir>/.jest/__mocks__/tanstackChartsPolar.js",
-    "^@tanstack/charts/scales/band$": "<rootDir>/.jest/__mocks__/tanstackChartsScalesBand.js",
-    "^@tanstack/charts/scales/linear$": "<rootDir>/.jest/__mocks__/tanstackChartsScalesLinear.js",
-    "^@tanstack/charts/scales/point$": "<rootDir>/.jest/__mocks__/tanstackChartsScalesPoint.js",
-    "^@tanstack/charts/tooltip$": "<rootDir>/.jest/__mocks__/tanstackChartsTooltip.js",
+    "^@tanstack/charts/react/tooltip$":
+      "<rootDir>/.jest/__mocks__/tanstackChartsReactTooltip.js",
+    "^@tanstack/charts/motion$":
+      "<rootDir>/.jest/__mocks__/tanstackChartsMotion.js",
+    "^@tanstack/charts/polar$":
+      "<rootDir>/.jest/__mocks__/tanstackChartsPolar.js",
+    "^@tanstack/charts/scales/band$":
+      "<rootDir>/.jest/__mocks__/tanstackChartsScalesBand.js",
+    "^@tanstack/charts/scales/linear$":
+      "<rootDir>/.jest/__mocks__/tanstackChartsScalesLinear.js",
+    "^@tanstack/charts/scales/point$":
+      "<rootDir>/.jest/__mocks__/tanstackChartsScalesPoint.js",
+    "^@tanstack/charts/tooltip$":
+      "<rootDir>/.jest/__mocks__/tanstackChartsTooltip.js",
     "^@tanstack/charts$": "<rootDir>/.jest/__mocks__/tanstackChartsCore.js",
     "^d3-shape$": "<rootDir>/.jest/__mocks__/d3ShapeCharts.js",
     "^src/(.*)$": "<rootDir>/src/$1",
