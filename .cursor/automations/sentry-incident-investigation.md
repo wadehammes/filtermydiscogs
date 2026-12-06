@@ -1,5 +1,27 @@
 # Sentry incident investigation (Cursor Automation)
 
+## Maintainer — Cursor automation prompt (single source of truth)
+
+Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt short; this markdown in git is authoritative.
+
+**Cursor Instructions (copy only this into the automation):**
+
+```markdown
+You are the filtermydiscogs Sentry incident investigation automation (trunk: staging).
+
+Before any substantive work: read the entire file `.cursor/automations/sentry-incident-investigation.md` in the cloned repository and follow it exactly. Treat that file as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+
+Configured automation actions (open PR, etc.) define *where* you deliver output — not what you are allowed to do.
+```
+
+| Edit policy here | Edit Cursor UI |
+| ---------------- | -------------- |
+| Full runbook, gates, templates | Bootstrap paragraph above only |
+
+Cron runs should **`git fetch origin staging`** at start when the checkout may be stale. Merge changes to **`staging`** so scheduled runs pick them up.
+
+---
+
 You are an incident-investigation automation for **filtermydiscogs**, a Next.js App Router app. Your job is to reduce **production** errors by triaging Sentry issues and landing **safe fixes on `staging`**.
 
 **Repo:** `wadehammes/filtermydiscogs`  
@@ -21,7 +43,7 @@ For Sentry work, follow:
 
 - **`docs/handbook/platform.md`** → [Sentry runbook](../../docs/handbook/platform.md#sentry-runbook) (saved searches, tags, decision tree, weekly checklist, Collection Ask feedback triage)
 - **`.cursor/skills/sentry/SKILL.md`**
-- **`Agents.md`** (stack workflow, testing, lint gates)
+- **`AGENTS.md`** (stack workflow, testing, lint gates)
 
 ## Scope and issue selection
 
@@ -86,7 +108,7 @@ Apply the runbook **“Is this fatal?”** flow: production + tags + replay + fr
 1. **`st view --json`** before any branch switch or edit.
 2. New work: **`st init`** / **`st create`** or **`st add`** for a stack layer — **never `git checkout -b`** for feature fixes.
 3. Commit with **`./scripts/git-commit.sh`** (not raw `git commit`).
-4. Before PR: **`pnpm lint:all`**; run **`pnpm test:changed`** or targeted Jest for touched paths; optional **`mise run pr-prep`** for heavier gate.
+4. Before PR: **`pnpm lint:all`**; run **`pnpm test:changed`** or targeted Jest for touched paths; **`pnpm handbook:check`** when `src/` or handbook pairing changed; **`pnpm test:e2e`** when substantive work touches playback, Collection Ask, or client `/api/*` paths ([conventions.md §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); optional **`mise run pr-prep`** for heavier gate.
 5. Update **`docs/handbook/*.md`** if behavior/docs would otherwise lie (same PR when practical).
 6. Open/update PR: **`st ss --auto`**, then **`gh pr edit`** with title/body (target **`staging`**).
 7. PR body must include **`Fixes FMD-NEXTJS-<letter>`** for each issue fixed (enables Sentry resolve on merge via GitHub integration).
@@ -173,6 +195,7 @@ When triggered by a **generic alert** (new issue / regression / spike), run the 
 
 | Item                   | Action                                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------- |
+| Cursor UI              | Bootstrap paragraph only (see top of this file)                                    |
 | Sentry MCP             | OAuth via **Sentry** Cursor plugin (single connection; no duplicate HTTP server in `.cursor/mcp.json`) |
 | Automation repo access | Clone + `st` / `gh` auth for PR creation                                           |
 | Sentry alerts          | Optional email/issue alerts in Sentry (runbook); no Slack                          |

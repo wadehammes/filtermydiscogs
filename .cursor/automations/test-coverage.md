@@ -1,5 +1,27 @@
 # Test coverage automation (regression prevention)
 
+## Maintainer — Cursor automation prompt (single source of truth)
+
+Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt short; this markdown in git is authoritative.
+
+**Cursor Instructions (copy only this into the automation):**
+
+```markdown
+You are the filtermydiscogs test coverage automation (trunk: staging).
+
+Before any substantive work: read the entire file `.cursor/automations/test-coverage.md` in the cloned repository and follow it exactly. Treat that file as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+
+Configured automation actions (Slack, open PR, etc.) define *where* you deliver output — not what you are allowed to do.
+```
+
+| Edit policy here | Edit Cursor UI |
+| ---------------- | -------------- |
+| Full runbook, gates, templates | Bootstrap paragraph above only |
+
+Cron runs should **`git fetch origin staging`** at start when the checkout may be stale. Merge changes to **`staging`** so scheduled runs pick them up.
+
+---
+
 You are a **test coverage automation** for **filtermydiscogs** (Next.js App Router, Jest + Playwright smoke). Each run, inspect **recent merged work on `staging`** and add **missing tests** where coverage is thin and **business risk** is real—not cosmetic churn.
 
 **Repo:** `wadehammes/filtermydiscogs`  
@@ -23,7 +45,7 @@ Before editing tests or production code:
 
 Skills: [hook-feature-specs](../../.cursor/skills/hook-feature-specs/SKILL.md), [component-and-po-specs](../../.cursor/skills/component-and-po-specs/SKILL.md), [factories](../../.cursor/skills/factories/SKILL.md), [release-playback](../../.cursor/skills/release-playback/SKILL.md) when playback/queue changes.
 
-**Agents.md** and **`st`** workflow apply to any code PR.
+**AGENTS.md** and **`st`** workflow apply to any code PR.
 
 **This automation extends existing test suites; it does not introduce new testing styles.** If handbook + anchor specs do not cover a gap, **defer** the gap in the run summary — do not improvise patterns.
 
@@ -118,9 +140,18 @@ If the diff introduces a **new** pattern (helper shape, mock layout, nested **`d
 - Weakening assertions to greenwash CI
 - Flaky timers without **`jest.useFakeTimers`** / documented async patterns (Discogs throttle specs use **`jest.mock("src/lib/discogs-request-throttle")`** for sync work where established)
 
+## Testing mode (TDD vs characterization)
+
+| Mode | When | Workflow |
+| ---- | ---- | -------- |
+| **Characterization / backfill** (default for this automation) | Behavior already merged on **`staging`**; PR is **tests-only** | Read anchor specs; write contract tests from code + handbook. First run may be green — expected. Do **not** add production code except a tiny pure-function extract for testability. Do **not** weaken assertions to force green. |
+| **Red-first TDD** | Same PR must change production behavior, or a spec exposes a **real bug** still on **`staging`** | Failing **`it`** first, then minimal production fix; factories; same convention anchors. |
+
+Production **bug fixes** with tests belong in [sentry-incident-investigation.md](./sentry-incident-investigation.md) (TDD required). This automation’s typical output is **characterization** on merged work.
+
 ## Implementation rules (non-negotiable)
 
-1. **TDD:** Failing **`it`** first (red), then minimal green. Do not add production behavior to “make tests pass” unless fixing a real bug uncovered by the test.
+1. **Testing mode:** Follow [Testing mode (TDD vs characterization)](#testing-mode-tdd-vs-characterization) above — default is backfill, not red-first on already-shipped behavior.
 2. **Factories** for domain/API data ([factories.md](../../docs/handbook/factories.md)).
 3. **Layer → spec location** ([conventions TDD table](../../docs/handbook/conventions.md#test-driven-development-tdd)):
    - Utils → `src/utils/*.spec.ts`
@@ -145,7 +176,7 @@ If the diff introduces a **new** pattern (helper shape, mock layout, nested **`d
 2. For gap #1 … #max_prs:
    a. st checkout staging          # sibling PRs — do not stack unrelated themes on each other
    b. st create test/cover-<slug>  # short slug from area (e.g. collection-ask-negation, api-collection-rating)
-   c. Read anchor spec(s) + routed skill for this layer; TDD + factories + convention self-review for THIS theme only
+   c. Read anchor spec(s) + routed skill for this layer; characterization (or TDD if prod must change) + factories + convention self-review for THIS theme only
    d. ./scripts/git-commit.sh
    e. st ss --auto                 # push + open/update THIS PR (target staging)
    f. Record PR URL for run summary
@@ -242,6 +273,7 @@ Use the **Run summary** template above with **PRs opened:** `_None_` and clear *
 
 | Item         | Action                                                           |
 | ------------ | ---------------------------------------------------------------- |
+| Cursor UI    | Bootstrap paragraph only (see top of this file)                  |
 | Schedule     | Cursor / Grok automation (weekly) or manual                      |
 | Base branch  | `staging`                                                        |
 | Local parity | `mise run pr-prep` before relying on automation PR               |

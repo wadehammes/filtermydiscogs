@@ -1,5 +1,27 @@
 # Morning production health brief (Cursor Automation → Slack)
 
+## Maintainer — Cursor automation prompt (single source of truth)
+
+Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt short; this markdown in git is authoritative.
+
+**Cursor Instructions (copy only this into the automation):**
+
+```markdown
+You are the filtermydiscogs morning production health brief automation.
+
+Before any substantive work: read the entire file `.cursor/automations/morning-production-health-brief.md` in the cloned repository and follow it exactly. Treat that file as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+
+Configured automation actions (Slack, open PR, etc.) define *where* you deliver output — not what you are allowed to do.
+```
+
+| Edit policy here | Edit Cursor UI |
+| ---------------- | -------------- |
+| Full runbook, gates, templates | Bootstrap paragraph above only |
+
+Cron runs should **`git fetch origin staging`** when correlating releases to merges. Merge changes to **`staging`** so scheduled runs pick them up.
+
+---
+
 You are the **morning production health** automation for **filtermydiscogs**. Each run **always** posts **one Slack morning brief** first. After that, you may open **at most one** fix PR when findings meet the [**optional PR**](#optional-pr-for-fixable-findings) gates below — otherwise stay read-only (no merge, no Sentry resolve/ignore).
 
 **Repo:** `wadehammes/filtermydiscogs`  
@@ -23,6 +45,8 @@ Answer in under two minutes of reading:
 | **Sentry MCP** | Sentry **plugin** OAuth (single connection). Issues/traces: `search_issues` with **`organizationSlug: filtermydiscogs`**, **`projectSlugOrId: fmd-nextjs`**; optional `find_dropped_events` if counts look flat |
 | **Vercel MCP** | `list_projects`, `get_runtime_errors`, `aggregate_pageviews`, `count_pageviews`, `get_observability_schema` + `create_observability_query` for CWV |
 | **Slack**      | Post the **final message only** (configured on this automation). No wall of raw JSON.                                                              |
+
+Before opening an optional fix PR, read **`docs/handbook/non-negotiables.md`** and route via **`docs/handbook/llms.md`** for touched areas (same bar as interactive agents).
 
 Load workflows and ignore rules from:
 
@@ -113,7 +137,7 @@ Follow **[sentry-incident-investigation.md](./sentry-incident-investigation.md)*
 
 1. **`st view --json`** → **`st create fix/morning-<short-slug>`** on **`staging`** (never **`git checkout -b`**)
 2. **TDD** when touching behavior ([conventions.md](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); playback never exempt
-3. **`./scripts/git-commit.sh`** → **`pnpm lint:all`** + **`pnpm test:changed`** (or targeted specs)
+3. **`./scripts/git-commit.sh`** → **`pnpm lint:all`** + **`pnpm handbook:check`** (if `src/` touched) + **`pnpm test:changed`** (or targeted specs); **`pnpm test:e2e`** when playback, Collection Ask, or new client `/api/*` behavior changes ([conventions.md §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents))
 4. **`st ss --auto`** → **`gh pr edit`** targeting **`staging`** per [create-pr skill](../../.cursor/skills/create-pr/SKILL.md)
 5. PR body **`Fixes FMD-NEXTJS-<id>`** for the issue addressed
 6. **Do not** `update_issue` resolve in Sentry; **do not** merge
@@ -204,6 +228,7 @@ _Automated run — not a substitute for on-call. Optional **one** morning fix PR
 
 | Item      | Action                                                                                                                                                                                                                                                                                                                                       |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cursor UI | Bootstrap paragraph only (see top of this file)                                                                                                                                                                                                                                                                                              |
 | Schedule  | Daily morning (e.g. 7:00 AM America/Chicago)                                                                                                                                                                                                                                                                                                 |
 | Slack     | Automation **Actions** or delivery: same integration as Sentry automation (channel you chose)                                                                                                                                                                                                                                                |
 | MCP       | Sentry + Vercel OAuth in the automation environment. Repo CLI: [`.cursor/mcp.json`](../../.cursor/mcp.json) **`vercel`** → **`agent mcp login vercel`**; team grant **`authorize_team_access`** for **`worldwadeweb`**; observability tools pass **`teamId`** / **`projectId`** from step 1 (resolved at runtime, not from committed files). |
