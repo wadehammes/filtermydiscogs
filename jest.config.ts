@@ -62,5 +62,13 @@ export default async () => {
     ],
     coverageDirectory: "coverage",
     coverageReporters: ["text-summary", "lcov", "json-summary"],
+    coverageThreshold: {
+      global: {
+        statements: 81,
+        branches: 70,
+        functions: 77,
+        lines: 80,
+      },
+    },
   };
 };

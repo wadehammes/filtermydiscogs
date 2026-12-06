@@ -1,7 +1,15 @@
+# Project target 90% (Codecov informational until Jest thresholds catch up).
 coverage:
   status:
-    project: false
-    patch: false
+    project:
+      default:
+        target: 90%
+        threshold: 0%
+        informational: true
+    patch:
+      default:
+        target: 90%
+        informational: true
 comment:
   require_changes: true
   layout: diff, files
