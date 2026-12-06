@@ -7,6 +7,13 @@
 <h1 align="center">FilterMyDisco.gs</h1>
 
 <p align="center">
+  <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/ci.yml"><img src="https://github.com/wadehammes/filtermydiscogs/actions/workflows/ci.yml/badge.svg?branch=staging" alt="CI" /></a>
+  <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml"><img src="https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml/badge.svg?branch=staging" alt="E2E full" /></a>
+  <a href="https://codecov.io/gh/wadehammes/filtermydiscogs"><img src="https://codecov.io/gh/wadehammes/filtermydiscogs/branch/staging/graph/badge.svg" alt="Jest coverage" /></a>
+  <a href="https://github.com/wadehammes/filtermydiscogs/blob/staging/LICENSE"><img src="https://img.shields.io/github/license/wadehammes/filtermydiscogs" alt="MIT license" /></a>
+</p>
+
+<p align="center">
   <a href="https://www.filtermydisco.gs"><strong>Live app</strong></a>
   ·
   <a href="https://youtu.be/8g-4ydF1A7U"><strong>Demo</strong></a>
@@ -105,7 +112,7 @@ pnpm scaffold <Name>
 
 ## Contributing
 
-PRs target **`staging`**. CI runs unit gates + Playwright smoke; push to **`staging`** runs the full E2E matrix. Releases and **`main`**: [platform.md → Branching](./docs/handbook/platform.md#branching-and-github-rulesets).
+PRs target **`staging`**. CI runs unit gates (Jest + coverage report), Playwright smoke, and quality gates; push to **`staging`** runs the full E2E matrix. README badges: **CI** / **E2E full** (GitHub Actions), **Jest coverage** ([Codecov](https://codecov.io/gh/wadehammes/filtermydiscogs) — enable the [Codecov GitHub app](https://github.com/apps/codecov) or add **`CODECOV_TOKEN`**). Releases and **`main`**: [platform.md → Branching](./docs/handbook/platform.md#branching-and-github-rulesets).
 
 ## Docs
 

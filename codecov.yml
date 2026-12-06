@@ -1,0 +1,7 @@
+coverage:
+  status:
+    project: false
+    patch: false
+comment:
+  require_changes: true
+  layout: diff, files
