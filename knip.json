@@ -5,7 +5,6 @@
     ".cursor/hooks/lint-handbook-edit.mjs",
     "tools/biome/handbookBuiltinRules.mjs",
     "prisma/schema.prisma",
-    "src/tests/factories/CrateSetMarker.factory.ts",
     "src/tests/factories/ReleaseValidationResult.factory.ts",
     "src/tests/helpers/crateLayoutPrismaTransaction.ts",
     "src/tests/helpers/mockPrismaDelegate.ts"

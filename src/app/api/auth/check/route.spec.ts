@@ -36,6 +36,10 @@ jest.mock("src/lib/user-profile.server", () => ({
   resolveDiscogsAvatarUrlBestEffort: jest.fn(),
 }));
 
+jest.mock("src/lib/api-helpers", () => ({
+  logSanitizedApiRouteFailure: jest.fn(),
+}));
+
 type RouteModule = typeof import("src/app/api/auth/check/route");
 type AuthRequestModule = typeof import("src/lib/auth-request");
 type UserServerModule = typeof import("src/lib/user.server");
@@ -217,6 +221,7 @@ describe("GET /api/auth/check", () => {
   });
 
   it("keeps cookie-based identity when auth check throws unexpectedly", async () => {
+    const { logSanitizedApiRouteFailure } = await import("src/lib/api-helpers");
     mockGetVerifiedUserFromRequest.mockRejectedValue(
       new Error("Failed to connect to upstream database"),
     );
@@ -240,6 +245,11 @@ describe("GET /api/auth/check", () => {
       reconnectUsername: null,
       showSupportProjectToast: false,
     });
+    expect(logSanitizedApiRouteFailure).toHaveBeenCalledWith(
+      "/api/auth/check",
+      expect.any(Error),
+      "Auth check error:",
+    );
   });
 
   it("returns unauthenticated when verification fails", async () => {

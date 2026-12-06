@@ -8,7 +8,7 @@ Pull requests targeting **`staging`** run [`.github/workflows/ci.yml`](../../.gi
 
 | Job | Steps |
 |-----|--------|
-| **Unit gates** | Checkout, **`pnpm install`**, **`pnpm tsc:ci`** (runs **`contract:emit`** first), **`pnpm lint:ci`**, **`pnpm lint:css`**, **`bash scripts/handbook-sync-check.sh origin/staging`**, **`bash scripts/spec-pair-check.sh origin/staging`**, **`pnpm test:ci`**, **`pnpm knip:ci`** |
+| **Unit gates** | Checkout, **`pnpm install`**, **`pnpm tsc:ci`** (runs **`contract:emit`** first), **`pnpm lint:ci`**, **`pnpm lint:css`**, **`bash scripts/handbook-sync-check.sh origin/staging`**, **`bash scripts/spec-pair-check.sh origin/staging`**, **`pnpm test:ci:coverage`** (upload **`coverage/lcov.info`** to [Codecov](https://codecov.io/gh/wadehammes/filtermydiscogs) via **`codecov/codecov-action`** — **`CODECOV_TOKEN`** or OIDC when the app is linked), **`pnpm knip:ci`** |
 | **E2E smoke** | Checkout, **`pnpm install`**, cached Playwright Chromium, **`pnpm build:e2e`**, **`pnpm test:e2e:smoke`** — **`E2E_SMOKE=1`** runs only the specs listed in [`e2e/smokeSpecs.constants.ts`](../../e2e/smokeSpecs.constants.ts) on the **chromium** project against **`next start`** (see [Playwright](#playwright-instant-navigation-tests)) |
 
 Pushes to **`staging`** also run [`.github/workflows/e2e-full.yml`](../../.github/workflows/e2e-full.yml): **`pnpm build:e2e`**, then full **`pnpm test:e2e:run`** (every spec × **chromium**, **phone**, **tablet**).
@@ -16,6 +16,14 @@ Pushes to **`staging`** also run [`.github/workflows/e2e-full.yml`](../../.githu
 GitHub Actions are **pinned to commit SHAs** with version comments (see workflow files). Workflows set **`permissions: contents: read`** (least privilege for checkout and tests only).
 
 Run the same locally before pushing when possible — with [mise](https://mise.jdx.dev/), prefer **`mise run ci`** (unit + smoke). Before merging playback/responsive work, run **`mise run ci-full`** or wait for **E2E full** on **`staging`**. For a lighter pre-PR pass: **`mise run pr-prep`** (**`pnpm lint:all`**, **`pnpm handbook:check`**, **`pnpm fallow:audit`**).
+
+### Codecov (Jest coverage badge)
+
+CI uploads **`coverage/lcov.info`** after **`pnpm test:ci:coverage`**. Upload is **non-blocking** (**`continue-on-error`**, **`fail_ci_if_error: false`**).
+
+1. **Preferred:** Install the [Codecov GitHub app](https://github.com/apps/codecov) on **`wadehammes/filtermydiscogs`** — Actions uses **OIDC** (**`id-token: write`** in [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)).
+2. **Optional token:** Repo secret **`CODECOV_TOKEN`** = the **short upload token** from [codecov.io](https://codecov.io/gh/wadehammes/filtermydiscogs) → **Settings** (roughly UUID length). **Do not** store a PAT, `.env` blob, or other long secret — CI clears **`CODECOV_TOKEN`** when length **> 64** and falls back to OIDC.
+3. **`Repository not found`** on upload → repo not linked on Codecov **or** **`CODECOV_TOKEN`** is wrong — fix (1) and/or delete the bad secret.
 
 ### Handbook sync and spec pairing
 
@@ -154,9 +162,9 @@ First time in a clone: `mise trust` if prompted, then `mise bootstrap`.
 | `pnpm build` | `contract:emit` + production build (Turbopack; default in Next.js 16.3). Root [`global-error.tsx`](../../src/app/global-error.tsx) stays provider-free so `/_global-error` prerender succeeds. |
 | `pnpm start` | Serve production build on port 6767. |
 | `pnpm tsc:ci` | `contract:emit` + strict TypeScript (`tsc --strict`). |
-| `pnpm lint:ci` / `pnpm test:ci` / `pnpm test:ci:shard` / `pnpm knip:ci` | Quality gates. **`test:ci`** runs Jest in parallel (**`--maxWorkers=50%`**). Local **`pnpm test`** uses **`--runInBand --detectOpenHandles`**. Optional local sharding: **`JEST_SHARD=2/3 pnpm test:ci:shard`**. |
+| `pnpm lint:ci` / `pnpm test:ci` / `pnpm test:ci:coverage` / `pnpm test:ci:shard` / `pnpm knip:ci` | Quality gates. **`test:ci`** runs Jest in parallel (**`--maxWorkers=50%`**). **`test:ci:coverage`** is what Actions runs (same parallelism + **`coverage/`** output). Local **`pnpm test`** uses **`--runInBand --detectOpenHandles`**. Optional local sharding: **`JEST_SHARD=2/3 pnpm test:ci:shard`**. |
 | `pnpm generate:theme-init` | Regenerates **`public/theme-init.js`** from [`themeAppearance.ts`](../../src/utils/themeAppearance.ts) (also runs on **`postinstall`**). |
-| `pnpm test:coverage` | Jest coverage report (`jest --coverage`). |
+| `pnpm test:coverage` | Local Jest coverage (`jest --coverage --runInBand`). CI uses **`test:ci:coverage`**. Collect rules: [`jest.config.ts`](../../jest.config.ts). Reports are advisory (**[`codecov.yml`](../../codecov.yml)** — no coverage gates). |
 | `pnpm knip` | CI dead-code gate — unused exports/files/deps ([`knip.json`](../../knip.json)); **`pnpm knip:ci`** in Actions. |
 | `pnpm fallow` / `pnpm fallow:dead-code` / `pnpm fallow:health` / `pnpm fallow:health:full` / `pnpm fallow:dupes` | Optional **Fallow** codebase intelligence for agents and local deep dives ([`.fallowrc.jsonc`](../../.fallowrc.jsonc)) — cycles, dupes, complexity, unresolved imports; **not** a CI gate. **`pnpm fallow:health`** prints the project **health score** (`--score`, no git-churn hotspot penalty). **`pnpm fallow:health:full`** adds complexity findings, large-function lists, and hotspot deductions. **`pnpm fallow:audit`** scopes to changes since **`origin/staging`**. **Cursor:** [`.cursor/mcp.json`](../../.cursor/mcp.json) (MCP) + task map in [`AGENTS.md`](../../AGENTS.md); no committed `.agents/skills` stub (see [Fallow vs Knip](#fallow-vs-knip)). |
 | `pnpm lint:css` | Stylelint over `src/**/*.css`. |

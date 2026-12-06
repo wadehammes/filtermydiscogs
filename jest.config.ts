@@ -52,5 +52,15 @@ export default async () => {
       "<rootDir>/scripts/.*\\.(test|spec)\\.mjs$",
     ],
     testTimeout: 20000,
+    collectCoverageFrom: ["src/**/*.ts", "src/**/*.tsx"],
+    coveragePathIgnorePatterns: [
+      "\\.d\\.ts$",
+      "\\.spec\\.tsx?$",
+      "\\.po\\.tsx$",
+      "__mocks__",
+      "src/tests/",
+    ],
+    coverageDirectory: "coverage",
+    coverageReporters: ["text-summary", "lcov", "json-summary"],
   };
 };

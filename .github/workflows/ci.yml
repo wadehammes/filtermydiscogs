@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -60,8 +61,25 @@ jobs:
           PR_BASE="${{ github.event.pull_request.base.ref }}"
           SPEC_BASE="${PR_BASE:-staging}"
           bash scripts/spec-pair-check.sh "origin/${SPEC_BASE}"
-      - name: Run Jest
-        run: pnpm test:ci
+      - name: Run Jest (with coverage)
+        run: pnpm test:ci:coverage
+      - name: Normalize Codecov auth
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        run: |
+          if [ -n "$CODECOV_TOKEN" ] && [ "${#CODECOV_TOKEN}" -gt 64 ]; then
+            echo "::warning::CODECOV_TOKEN is ${#CODECOV_TOKEN} characters (upload tokens are short UUIDs). Clearing env so the upload step can use OIDC — delete or fix the secret under GitHub → Settings → Secrets (or install the Codecov GitHub app)."
+            echo "CODECOV_TOKEN=" >> "$GITHUB_ENV"
+          fi
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@4650159d642e33fdc30954ca22638caf0df6cac8 # v5.4.3
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        with:
+          files: coverage/lcov.info
+          fail_ci_if_error: false
+          use_oidc: true
+          slug: wadehammes/filtermydiscogs
       - name: Run Knip
         run: pnpm knip:ci
       - name: Fallow audit (worsened-only)
