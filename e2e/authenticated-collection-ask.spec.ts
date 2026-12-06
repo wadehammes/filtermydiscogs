@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { COLLECTION_COMMAND_EXAMPLE_SET_LIST_STYLE_FALLBACK } from "src/constants/collectionCommand.constants";
 import {
   E2E_TAG_DESKTOP_ONLY,
   E2E_TAG_MOBILE_ONLY,
@@ -8,6 +9,7 @@ import {
   openCollectionCommandPaletteDesktop,
   openCollectionCommandPaletteMobile,
   runCollectionCommandFilterPreview,
+  runCollectionCommandSetListPreview,
 } from "./helpers/collectionCommand";
 import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
@@ -50,6 +52,20 @@ test.describe("authenticated collection ask (MSW)", () => {
     ).not.toBeVisible({
       timeout: 15_000,
     });
+  });
+
+  test("desktop runs a set-list interpret and shows create set crate", {
+    tag: E2E_TAG_DESKTOP_ONLY,
+  }, async ({ page }) => {
+    await gotoReleasesWorkspace(page);
+    await openCollectionCommandPaletteDesktop(page);
+    await runCollectionCommandSetListPreview(
+      page,
+      `I'm DJing a club, I want ${COLLECTION_COMMAND_EXAMPLE_SET_LIST_STYLE_FALLBACK}, dark and groovy`,
+    );
+    await expect(
+      page.getByTestId("fmdCollectionCommandPalette").getByText("E2E club set"),
+    ).toBeVisible();
   });
 
   test("mobile runs a filter interpret and shows apply filters", {

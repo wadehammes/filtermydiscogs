@@ -1,5 +1,7 @@
 import { HttpResponse, http } from "msw";
 import { collectionCommandIntentFactory } from "src/tests/factories/CollectionCommandIntent.factory";
+import { buildE2eCollectionCommandSetListResponse } from "src/tests/msw/e2eCollectionCommandSetListData";
+import { isCollectionCommandSetListPrompt } from "src/utils/collectionCommandSetListPrompt";
 
 export const createDefaultCollectionCommandApiHandlers = () => [
   http.post("/api/collection/interpret-prompt", async ({ request }) => {
@@ -11,6 +13,10 @@ export const createDefaultCollectionCommandApiHandlers = () => [
         { error: "Prompt is required" },
         { status: 400 },
       );
+    }
+
+    if (isCollectionCommandSetListPrompt(prompt)) {
+      return HttpResponse.json(buildE2eCollectionCommandSetListResponse());
     }
 
     return HttpResponse.json({

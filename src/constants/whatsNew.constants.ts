@@ -45,6 +45,16 @@ export const resolveWhatsNewBulletText = (
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "v2026.12.05",
+    highlights: [
+      {
+        id: "collection-ask-reliability",
+        badge: "improved",
+        text: `Ask (${WHATS_NEW_SHORTCUT_PLACEHOLDER}): fewer failed interprets when the primary AI model is unavailable; filter and set-list requests can fall back automatically.`,
+      },
+    ],
+  },
+  {
     version: "v2026.12.04",
     highlights: [
       {
