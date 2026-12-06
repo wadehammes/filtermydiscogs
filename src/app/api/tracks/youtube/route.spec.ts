@@ -7,24 +7,36 @@ import {
   jest,
 } from "@jest/globals";
 import { NextRequest, NextResponse } from "next/server";
+import { userTrackYoutubeOverrideBodyFactory } from "src/tests/factories/UserTrackYoutubeOverrideBody.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
 
 jest.mock("src/lib/user-track.server", () => ({
   saveUserTrackYoutubeOverride: jest.fn(),
 }));
 
-jest.mock("src/lib/api-helpers");
+jest.mock("src/lib/api-helpers", () => ({
+  createErrorResponse: jest.fn((error: unknown) =>
+    NextResponse.json(
+      { error: error instanceof Error ? error.message : "Unknown error" },
+      { status: 500 },
+    ),
+  ),
+  getVerifiedUserFromRequestWithRateLimit: jest.fn(),
+}));
 
 type RouteModule = typeof import("src/app/api/tracks/youtube/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
 type UserTrackServerModule = typeof import("src/lib/user-track.server");
 
-let PATCH: RouteModule["PATCH"];
+let Patch: RouteModule["PATCH"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
 let mockSaveOverride: jest.MockedFunction<
   UserTrackServerModule["saveUserTrackYoutubeOverride"]
+>;
+let mockCreateErrorResponse: jest.MockedFunction<
+  ApiHelpersModule["createErrorResponse"]
 >;
 
 const verifiedUser = verifiedDiscogsUserFactory.asVerifiedResult({
@@ -38,11 +50,12 @@ beforeAll(async () => {
     import("src/lib/user-track.server"),
   ]);
 
-  PATCH = routeModule.PATCH;
+  Patch = routeModule.PATCH;
   mockGetVerifiedUser = jest.mocked(
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
   mockSaveOverride = jest.mocked(userTrackServer.saveUserTrackYoutubeOverride);
+  mockCreateErrorResponse = jest.mocked(apiHelpers.createErrorResponse);
 });
 
 describe("/api/tracks/youtube", () => {
@@ -69,7 +82,7 @@ describe("/api/tracks/youtube", () => {
       }),
     });
 
-    const response = await PATCH(request);
+    const response = await Patch(request);
     const json = await response.json();
 
     expect(response.status).toBe(200);
@@ -99,7 +112,7 @@ describe("/api/tracks/youtube", () => {
       }),
     });
 
-    const response = await PATCH(request);
+    const response = await Patch(request);
     const json = await response.json();
 
     expect(response.status).toBe(200);
@@ -127,7 +140,7 @@ describe("/api/tracks/youtube", () => {
       }),
     });
 
-    const response = await PATCH(request);
+    const response = await Patch(request);
 
     expect(response.status).toBe(200);
     expect(mockSaveOverride).toHaveBeenCalledWith(verifiedUser.user.userId, {
@@ -151,9 +164,67 @@ describe("/api/tracks/youtube", () => {
       }),
     });
 
-    const response = await PATCH(request);
+    const response = await Patch(request);
 
     expect(response.status).toBe(400);
     expect(mockSaveOverride).not.toHaveBeenCalled();
+  });
+
+  it("returns auth error when verification fails", async () => {
+    const authError = NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 },
+    );
+    mockGetVerifiedUser.mockResolvedValue({ error: authError });
+
+    const response = await Patch(
+      new NextRequest("http://localhost/api/tracks/youtube", {
+        method: "PATCH",
+        body: JSON.stringify(userTrackYoutubeOverrideBodyFactory.build()),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    expect(response.status).toBe(401);
+    expect(mockSaveOverride).not.toHaveBeenCalled();
+  });
+
+  it("requests write rate limiting when saving an override", async () => {
+    const body = userTrackYoutubeOverrideBodyFactory.build();
+    const response = await Patch(
+      new NextRequest("http://localhost/api/tracks/youtube", {
+        method: "PATCH",
+        body: JSON.stringify(body),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockGetVerifiedUser).toHaveBeenCalledWith(
+      expect.any(NextRequest),
+      true,
+    );
+    expect(mockSaveOverride).toHaveBeenCalledWith(
+      verifiedUser.user.userId,
+      body,
+    );
+  });
+
+  it("maps saveUserTrackYoutubeOverride failures through createErrorResponse", async () => {
+    const failure = new Error("save failed");
+    mockSaveOverride.mockRejectedValue(failure);
+
+    const response = await Patch(
+      new NextRequest("http://localhost/api/tracks/youtube", {
+        method: "PATCH",
+        body: JSON.stringify(userTrackYoutubeOverrideBodyFactory.build()),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    expect(mockCreateErrorResponse).toHaveBeenCalledWith(failure, {
+      route: "/api/tracks/youtube",
+    });
+    expect(response.status).toBe(500);
   });
 });

@@ -9,6 +9,7 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
+import { suppressConsoleError } from "src/tests/utils/suppressConsoleError";
 
 jest.mock("src/lib/playlist.server", () => ({
   deletePlaylist: jest.fn(),
@@ -46,6 +47,9 @@ let mockDeletePlaylist: jest.MockedFunction<
 let mockRevalidatePublicShareSeo: jest.MockedFunction<
   PublicShareCacheModule["revalidatePublicShareSeo"]
 >;
+let mockCreateErrorResponse: jest.MockedFunction<
+  ApiHelpersModule["createErrorResponse"]
+>;
 
 const playlistId = "11111111-2222-3333-4444-555555555555";
 const verifiedUser = verifiedDiscogsUserFactory.asVerifiedResult({
@@ -74,6 +78,7 @@ beforeAll(async () => {
   mockRevalidatePublicShareSeo = jest.mocked(
     publicShareCache.revalidatePublicShareSeo,
   );
+  mockCreateErrorResponse = jest.mocked(apiHelpers.createErrorResponse);
 });
 
 describe("/api/playlists/[id]", () => {
@@ -112,6 +117,37 @@ describe("/api/playlists/[id]", () => {
     expect(response.status).toBe(404);
   });
 
+  it("GET returns auth error when user is not verified", async () => {
+    mockGetVerifiedUser.mockResolvedValue({
+      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    });
+
+    const response = await Get(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`),
+      { params },
+    );
+
+    expect(response.status).toBe(401);
+    expect(mockGetPlaylistDetail).not.toHaveBeenCalled();
+  });
+
+  it("GET maps failures through createErrorResponse", async () => {
+    const consoleSpy = suppressConsoleError();
+    const failure = new Error("load failed");
+    mockGetPlaylistDetail.mockRejectedValue(failure);
+
+    const response = await Get(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`),
+      { params },
+    );
+
+    expect(mockCreateErrorResponse).toHaveBeenCalledWith(failure, {
+      route: "/api/playlists/[id]",
+    });
+    expect(response.status).toBe(500);
+    consoleSpy.mockRestore();
+  });
+
   it("PATCH updates playlist fields and revalidates public share metadata", async () => {
     const updatedDetail = playlistDetailFactory.build({
       id: playlistId,
@@ -140,6 +176,103 @@ describe("/api/playlists/[id]", () => {
     });
   });
 
+  it("PATCH returns auth error when user is not verified", async () => {
+    mockGetVerifiedUser.mockResolvedValue({
+      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    });
+
+    const response = await Patch(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ private: false }),
+      }),
+      { params },
+    );
+
+    expect(response.status).toBe(401);
+    expect(mockUpdatePlaylistFields).not.toHaveBeenCalled();
+  });
+
+  it("PATCH returns 400 when the body fails validation", async () => {
+    const response = await Patch(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "" }),
+      }),
+      { params },
+    );
+
+    expect(response.status).toBe(400);
+    expect(mockUpdatePlaylistFields).not.toHaveBeenCalled();
+  });
+
+  it("PATCH returns 404 when updatePlaylistFields reports missing playlist", async () => {
+    mockUpdatePlaylistFields.mockResolvedValue(false);
+
+    const response = await Patch(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ private: false }),
+      }),
+      { params },
+    );
+
+    expect(response.status).toBe(404);
+    expect(mockRevalidatePublicShareSeo).not.toHaveBeenCalled();
+  });
+
+  it("PATCH updates name and public description with share revalidation", async () => {
+    const updatedDetail = playlistDetailFactory.build({ id: playlistId });
+    mockUpdatePlaylistFields.mockResolvedValue(true);
+    mockGetPlaylistDetail.mockResolvedValue(updatedDetail);
+
+    const response = await Patch(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Renamed set",
+          publicDescription: "For the crate page",
+        }),
+      }),
+      { params },
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockUpdatePlaylistFields).toHaveBeenCalledWith(42, playlistId, {
+      name: "Renamed set",
+      publicDescription: "For the crate page",
+    });
+    expect(mockRevalidatePublicShareSeo).toHaveBeenCalledWith({
+      kind: "playlist",
+      id: playlistId,
+    });
+  });
+
+  it("PATCH maps failures through createErrorResponse", async () => {
+    const consoleSpy = suppressConsoleError();
+    const failure = new Error("patch failed");
+    mockUpdatePlaylistFields.mockRejectedValue(failure);
+
+    const response = await Patch(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ private: false }),
+      }),
+      { params },
+    );
+
+    expect(mockCreateErrorResponse).toHaveBeenCalledWith(failure, {
+      route: "/api/playlists/[id]",
+    });
+    expect(response.status).toBe(500);
+    consoleSpy.mockRestore();
+  });
+
   it("DELETE removes the playlist", async () => {
     mockDeletePlaylist.mockResolvedValue(true);
 
@@ -166,5 +299,40 @@ describe("/api/playlists/[id]", () => {
     );
 
     expect(response.status).toBe(404);
+  });
+
+  it("DELETE returns auth error when user is not verified", async () => {
+    mockGetVerifiedUser.mockResolvedValue({
+      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    });
+
+    const response = await Delete(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`, {
+        method: "DELETE",
+      }),
+      { params },
+    );
+
+    expect(response.status).toBe(401);
+    expect(mockDeletePlaylist).not.toHaveBeenCalled();
+  });
+
+  it("DELETE maps failures through createErrorResponse", async () => {
+    const consoleSpy = suppressConsoleError();
+    const failure = new Error("delete failed");
+    mockDeletePlaylist.mockRejectedValue(failure);
+
+    const response = await Delete(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`, {
+        method: "DELETE",
+      }),
+      { params },
+    );
+
+    expect(mockCreateErrorResponse).toHaveBeenCalledWith(failure, {
+      route: "/api/playlists/[id]",
+    });
+    expect(response.status).toBe(500);
+    consoleSpy.mockRestore();
   });
 });
