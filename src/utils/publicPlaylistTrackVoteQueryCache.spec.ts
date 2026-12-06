@@ -1,14 +1,27 @@
 import { describe, expect, it } from "@jest/globals";
-import { PLAYLIST_TRACK_VOTE_UP } from "src/constants/playlistTrackVote.constants";
+import {
+  PLAYLIST_TRACK_VOTE_DOWN,
+  PLAYLIST_TRACK_VOTE_UP,
+} from "src/constants/playlistTrackVote.constants";
+import {
+  PlaylistQueryKeys,
+  PublicPlaylistQueryKeys,
+} from "src/hooks/queries/querykeys.constants";
+import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
+import { createTestQueryClient } from "src/tests/utils/testQueryClient";
 import type {
   PlaylistTrackRow,
   PublicPlaylistResponse,
 } from "src/types/playlist.types";
 import {
+  applyOptimisticPlaylistTrackVoteInQueryCaches,
   mergePublicPlaylistResponsePreservingLocalVotes,
+  patchPlaylistTrackVoteInQueryCaches,
   publicPlaylistQueryDataEqualsForRender,
+  publicPlaylistViewerContextIsHydrated,
+  rollbackOptimisticPlaylistTrackVoteInQueryCaches,
 } from "src/utils/publicPlaylistTrackVoteQueryCache";
 
 describe("publicPlaylistQueryDataEqualsForRender", () => {
@@ -93,5 +106,127 @@ describe("mergePublicPlaylistResponsePreservingLocalVotes", () => {
 
     expect(merged.tracks[0]?.upCount).toBe(2);
     expect(merged.tracks[0]?.viewerVote).toBe(PLAYLIST_TRACK_VOTE_UP);
+  });
+});
+
+describe("publicPlaylistViewerContextIsHydrated", () => {
+  it("is false when viewerIsOwner is omitted", () => {
+    const response = publicPlaylistResponseFactory.build({
+      viewerIsOwner: false,
+    });
+    const { viewerIsOwner: _removed, ...partial } = response;
+
+    expect(publicPlaylistViewerContextIsHydrated(partial)).toBe(false);
+  });
+
+  it("is true when viewerIsOwner is present", () => {
+    const response = publicPlaylistResponseFactory.build({
+      viewerIsOwner: true,
+    });
+
+    expect(publicPlaylistViewerContextIsHydrated(response)).toBe(true);
+  });
+});
+
+describe("applyOptimisticPlaylistTrackVoteInQueryCaches", () => {
+  it("updates public and owner caches for a new up vote", () => {
+    const trackKey = "42:A1";
+    const ownerUserId = 7;
+    const playlistId = "playlist-1";
+    const publicResponse = publicPlaylistResponseFactory.build({
+      tracks: [
+        playlistTrackRowFactory.opening({
+          track_key: trackKey,
+          upCount: 0,
+          downCount: 0,
+          viewerVote: null,
+        }),
+      ],
+    });
+    const ownerDetail = playlistDetailFactory.build({
+      id: playlistId,
+      tracks: publicResponse.tracks,
+    });
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(
+      PublicPlaylistQueryKeys.byId(playlistId),
+      publicResponse,
+    );
+    queryClient.setQueryData(
+      PlaylistQueryKeys.byUserAndId(ownerUserId, playlistId),
+      ownerDetail,
+    );
+
+    const context = applyOptimisticPlaylistTrackVoteInQueryCaches(
+      queryClient,
+      playlistId,
+      trackKey,
+      PLAYLIST_TRACK_VOTE_UP,
+      ownerUserId,
+    );
+
+    const updatedPublic = queryClient.getQueryData<PublicPlaylistResponse>(
+      PublicPlaylistQueryKeys.byId(playlistId),
+    );
+    expect(updatedPublic?.tracks[0]?.upCount).toBe(1);
+    expect(updatedPublic?.tracks[0]?.viewerVote).toBe(PLAYLIST_TRACK_VOTE_UP);
+
+    rollbackOptimisticPlaylistTrackVoteInQueryCaches(queryClient, context);
+
+    expect(
+      queryClient.getQueryData(PublicPlaylistQueryKeys.byId(playlistId)),
+    ).toEqual(publicResponse);
+  });
+});
+
+describe("patchPlaylistTrackVoteInQueryCaches", () => {
+  it("writes server vote counts into cached playlists", () => {
+    const trackKey = "42:A1";
+    const playlistId = "playlist-1";
+    const ownerUserId = 9;
+    const publicResponse = publicPlaylistResponseFactory.build({
+      tracks: [
+        playlistTrackRowFactory.opening({
+          track_key: trackKey,
+          upCount: 0,
+          downCount: 1,
+          viewerVote: PLAYLIST_TRACK_VOTE_DOWN,
+        }),
+      ],
+    });
+    const ownerDetail = playlistDetailFactory.build({
+      id: playlistId,
+      tracks: publicResponse.tracks,
+    });
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(
+      PublicPlaylistQueryKeys.byId(playlistId),
+      publicResponse,
+    );
+    queryClient.setQueryData(
+      PlaylistQueryKeys.byUserAndId(ownerUserId, playlistId),
+      ownerDetail,
+    );
+
+    patchPlaylistTrackVoteInQueryCaches(
+      queryClient,
+      playlistId,
+      {
+        track_key: trackKey,
+        upCount: 3,
+        downCount: 0,
+        viewerVote: PLAYLIST_TRACK_VOTE_UP,
+      },
+      ownerUserId,
+    );
+
+    const patchedPublic = queryClient.getQueryData<PublicPlaylistResponse>(
+      PublicPlaylistQueryKeys.byId(playlistId),
+    );
+    expect(patchedPublic?.tracks[0]).toMatchObject({
+      upCount: 3,
+      downCount: 0,
+      viewerVote: PLAYLIST_TRACK_VOTE_UP,
+    });
   });
 });
