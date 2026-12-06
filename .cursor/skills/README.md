@@ -1,6 +1,8 @@
 # Project skills (Cursor)
 
-Short task checklists; **`docs/handbook/`** stays canonical. Load via `@` skill name or matching description.
+Short task checklists; **`docs/handbook/`** stays canonical. Load **one** skill when **`docs/handbook/llms.md`** routes there — not the whole table every session.
+
+**Session start:** [handbook-routing](./handbook-routing/SKILL.md) → **llms.md** rows → optional skill below.
 
 | Skill                                                                 | When                                                       |
 | --------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -18,8 +20,8 @@ Short task checklists; **`docs/handbook/`** stays canonical. Load via `@` skill 
 | [create-pr](./create-pr/SKILL.md)                                     | Handbook review + `st ss --auto` + `gh pr edit` title/body |
 | [fallow](./fallow/SKILL.md)                                           | Fallow MCP / CLI                                           |
 | [sentry](./sentry/SKILL.md)                                           | Sentry MCP — issue search, triage, resolve                 |
-| [ops-health-check](./ops-health-check/SKILL.md)                       | Dependabot, `pnpm audit`, Sentry sweep + fix PR            |
-| [production-health-check](./production-health-check/SKILL.md)         | Sentry + Vercel analytics/speed/runtime → PR ideas         |
+| [ops-health-check](./ops-health-check/SKILL.md)                       | **npm/Dependabot** — `mise run ops-health`; not daily prod digest |
+| [production-health-check](./production-health-check/SKILL.md)         | **Prod** Sentry + Vercel traffic/CWV — not `pnpm audit`         |
 | [filters-and-jotai](./filters-and-jotai/SKILL.md)                     | Filters, saved views, facet UI                             |
 | [overlays-and-base-ui](./overlays-and-base-ui/SKILL.md)               | Dialogs, Select, menus, portals                            |
 | [crates-and-membership](./crates-and-membership/SKILL.md)             | Crates, drawer, public crate                               |

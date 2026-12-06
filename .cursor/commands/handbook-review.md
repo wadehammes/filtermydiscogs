@@ -32,7 +32,9 @@ For **monthly trunk hygiene** and other automation that must prove **`staging`**
 
 Automation **Slack** should cite **`STAGING_SHA`** and link this command. [handbook-fallow-drift.md](../automations/handbook-fallow-drift.md) may open **one** fix PR on **`staging`** after Slack when its optional-PR gates pass (minimal handbook/spec/convention fixes — not broad Fallow refactors).
 
-Resolve the base ref: use the local branch when it exists, otherwise **`origin/<base>`**. Run **`git fetch origin <base>`** when needed.
+When **`full staging snapshot`** is active, **skip** the merge-base diff steps below (§1 diff bullets); scope is the §3 file trees at **`STAGING_SHA`**.
+
+Resolve the base ref (feature-branch / path reviews only — not **`full staging snapshot`**): use the local branch when it exists, otherwise **`origin/<base>`**. Run **`git fetch origin <base>`** when needed.
 
 Diff from the merge base and include uncommitted work:
 

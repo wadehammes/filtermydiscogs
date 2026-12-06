@@ -2,6 +2,8 @@
 
 Single source of truth for **human-facing dates and times** in automation output (Slack, run summaries, GitHub comments when pasted for the maintainer).
 
+**LLMs:** Interactive agents use this file only when formatting maintainer-facing times or editing automations. For bot policy, read [agent-workflow.md → Cursor automations](../../docs/handbook/agent-workflow.md#cursor-automations-scheduled-agents) — not every runbook under `.cursor/automations/`.
+
 ## Locale
 
 | Field | Value |

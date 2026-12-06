@@ -37,4 +37,6 @@ When the session changed **`src/`**, **`.jest/`**, **`jest.config.ts`**, **`e2e/
 ## Agent entry points
 
 - **[AGENTS.md](../../AGENTS.md)** — repo agent instructions; align with the handbook.
-- **Cursor** — sessionStart brief handbook pointer; always-on rule in [`.cursor/rules/filtermydiscogs-handbook.mdc`](../../.cursor/rules/filtermydiscogs-handbook.mdc); task skills under [`.cursor/skills/`](../).
+- **[agent-workflow.md](../../docs/handbook/agent-workflow.md)** — session start, slash commands, automations table (do not load every runbook).
+- **Slash commands** — [`.cursor/commands/handbook-review.md`](../commands/handbook-review.md), [`.cursor/commands/create-pr.md`](../commands/create-pr.md).
+- **Cursor** — sessionStart brief handbook pointer; always-on rule in [`.cursor/rules/filtermydiscogs-handbook.mdc`](../../.cursor/rules/filtermydiscogs-handbook.mdc); task skills under [`.cursor/skills/`](../) **on demand** via **llms.md**.
