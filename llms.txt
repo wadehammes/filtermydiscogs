@@ -1,0 +1,24 @@
+# FilterMyDisco.gs (filtermydiscogs)
+
+> Repository handbook and agent instructions. Resolve paths from the **repo root**. Do not paste the whole handbook into one context—use the routing table and open only matching chapters.
+
+Trunk branch: **staging**. Stack work: **`st`** / gh-stack ([docs/handbook/platform.md](docs/handbook/platform.md)).
+
+## Read first (agents)
+
+- [AGENTS.md](AGENTS.md): Session gate, handbook-first workflow, testing and stack rules.
+- [docs/handbook/non-negotiables.md](docs/handbook/non-negotiables.md): One-page digest before the first edit.
+- [docs/handbook/llms.md](docs/handbook/llms.md): Task → chapter map (**table rows for this task only**).
+- [docs/handbook/decisions.md](docs/handbook/decisions.md): X vs Y and [false choices](docs/handbook/decisions.md#false-choices-agents) (e.g. client state: Jotai vs context, not vs React Query).
+
+## Handbook index
+
+- [docs/handbook/README.md](docs/handbook/README.md): Chapter index.
+- [docs/handbook/agent-workflow.md](docs/handbook/agent-workflow.md): Finish checklist, token budgets, slash commands.
+- [docs/handbook/architecture.md](docs/handbook/architecture.md): Five-minute orientation.
+- [docs/handbook/conventions.md](docs/handbook/conventions.md): TypeScript, React, CSS, testing (authoritative detail).
+- [docs/handbook/api-routes.md](docs/handbook/api-routes.md): Auth tiers and `api.*` → routes.
+
+## Humans
+
+- [README.md](README.md): Local setup, features, tech stack.

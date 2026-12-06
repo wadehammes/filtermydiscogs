@@ -4,6 +4,8 @@ Checklist for **tools and LLMs** working in this repo—complements [AGENTS.md](
 
 ## LLM session start (read once)
 
+External tools may discover [llms.txt](../../llms.txt) at the repo root ([llmstxt.org](https://llmstxt.org/) index); Cursor sessions still follow **AGENTS.md** + the table below.
+
 | Step | Action |
 | ---- | ------ |
 | 1 | [non-negotiables.md](non-negotiables.md) |

@@ -1,6 +1,6 @@
 # Handbook routing (for tools and LLMs)
 
-Choose **which markdown file to read first**. Paths below are relative to **`docs/handbook/`**.
+Choose **which markdown file to read first**. Paths below are relative to **`docs/handbook/`**. Repo-root **[llms.txt](../../llms.txt)** is a small curated index for tools that look for that filename ([agent-workflow → LLM session start](agent-workflow.md#llm-session-start-read-once)).
 
 ## Task → chapter
 
@@ -59,7 +59,7 @@ Choose **which markdown file to read first**. Paths below are relative to **`doc
 | Test factories, Faker, `build()` / `buildList()`                                               | [factories.md](factories.md)                                                                                                                                                                                                                       |
 | Jest setup, PO mocks, `TestProviders`, API route tests, TDD workflow                           | [conventions.md](conventions.md) (Testing)                                                                                                                                                                                                         |
 | MSW 3, `jest-fixed-jsdom`, Playwright `msw.fixture`, new client `/api/*` E2E stubs            | [conventions.md](conventions.md) (MSW) + [platform.md](platform.md#e2e-msw-register-new-client-api-fetches) + [factories.md](factories.md)                                                                                                         |
-| Agent / LLM workflow, keeping docs in sync                                                     | [handbook-routing skill](../../.cursor/skills/handbook-routing/SKILL.md) → [agent-workflow.md](agent-workflow.md) |
+| Agent / LLM workflow, keeping docs in sync, repo **`llms.txt`** index                             | [llms.txt](../../llms.txt) · [handbook-routing skill](../../.cursor/skills/handbook-routing/SKILL.md) → [agent-workflow.md](agent-workflow.md) |
 | Fix failing CI / interpret `handbook:check` / spec-pair                                          | [platform.md](platform.md) (CI, scripts) + [agent-workflow.md](agent-workflow.md)                                                                                                                                                                    |
 | Debug OAuth or session locally                                                                   | [discogs.md](discogs.md) + [api-routes.md](api-routes.md) (auth tiers)                                                                                                                                                                             |
 | Sentry / production errors, Vercel traffic & CWV (not npm audit)                                 | [platform.md#error-monitoring-sentry](platform.md#error-monitoring-sentry) + [sentry/SKILL.md](../../.cursor/skills/sentry/SKILL.md) + [production-health-check/SKILL.md](../../.cursor/skills/production-health-check/SKILL.md)                  |
