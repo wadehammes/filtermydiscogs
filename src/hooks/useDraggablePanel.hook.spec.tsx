@@ -63,6 +63,19 @@ describe("useDraggablePanel", () => {
       };
     });
   });
+  it("when disabled, keeps position null and does not attach drag behavior", () => {
+    const { result } = renderHook(() =>
+      useDraggablePanel({
+        enabled: false,
+        storageKey: "disabled-panel",
+      }),
+    );
+
+    expect(result.current.position).toBeNull();
+    expect(result.current.isDragging).toBe(false);
+    expect(result.current.isResizing).toBe(false);
+  });
+
   it("returns a null position and the default initial scale by default", () => {
     const { result } = renderHook(() =>
       useDraggablePanel({
