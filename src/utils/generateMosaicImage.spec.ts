@@ -29,7 +29,7 @@ const { generateMosaicImage } = jest.requireActual<
 >("src/utils/generateMosaicImage");
 
 const buildCanvas = () => {
-  const calls: Array<Record<string, unknown>> = [];
+  const calls: Record<string, unknown>[] = [];
   const ctx = {
     fillStyle: "",
     fillRect: jest.fn(),
