@@ -16,7 +16,7 @@ pr_rc="${pr_rc:-0}"
 
 echo ""
 echo "=== optional ==="
-echo "  Sentry: Cursor automation or production-health-check skill"
+echo "  Cursor: weekly-ops-health.md, morning brief, sentry-feedback-digest (see docs/handbook/agent-workflow.md)"
 echo "  Full gates: mise run ci   |   smoke e2e: mise run ci-smoke"
 
 if [ "$ops_rc" -ne 0 ]; then

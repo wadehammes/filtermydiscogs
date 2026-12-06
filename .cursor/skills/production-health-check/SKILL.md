@@ -12,7 +12,7 @@ report, or ideas for fix PRs from observability data.
 
 Operational **product** health — errors, latency, traffic, and Core Web Vitals — not dependency security. For Dependabot / `pnpm audit`, use [ops-health-check](../ops-health-check/SKILL.md). For deep Sentry conventions, use [sentry](../sentry/SKILL.md) and [platform.md → Sentry runbook](../../docs/handbook/platform.md#sentry-runbook).
 
-**Output:** A dated report with **PR candidates** (actionable fixes in `src/`), **monitor** items, and **ignore** items (documented noise). Open stacks/PRs only when the user asks; default is recommend + cite issue ids.
+**Output:** A dated report with **PR candidates** (actionable fixes in `src/`), **monitor** items, and **ignore** items (documented noise). Open stacks/PRs only when the user asks; default is recommend + cite issue ids. Human-facing dates/times: [maintainer-locale.md](../../.cursor/automations/maintainer-locale.md) (`America/New_York`, **`ET`**).
 
 **Scheduled Slack brief:** Daily digest in [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) — Slack first, then **optional one** P0/P1 fix PR/run when triggers/gates pass ([sentry-incident-investigation.md](../../.cursor/automations/sentry-incident-investigation.md) workflow).
 
