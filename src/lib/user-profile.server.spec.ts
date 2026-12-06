@@ -26,6 +26,9 @@ describe("resolveDiscogsAvatarUrlBestEffort", () => {
   });
 
   it("when the avatar resolver throws, returns null", async () => {
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
     const oauth = await import("src/services/discogs-oauth.service");
     jest
       .mocked(oauth.discogsOAuthService.getUserProfile)
@@ -41,8 +44,16 @@ describe("resolveDiscogsAvatarUrlBestEffort", () => {
     } as unknown as NextRequest;
     const user = verifiedDiscogsUserFactory.build();
 
-    await expect(
-      resolveDiscogsAvatarUrlBestEffort(request, user),
-    ).resolves.toBeNull();
+    try {
+      await expect(
+        resolveDiscogsAvatarUrlBestEffort(request, user),
+      ).resolves.toBeNull();
+      expect(consoleError).toHaveBeenCalledWith(
+        "Discogs user profile fetch failed:",
+        expect.any(Error),
+      );
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 });
