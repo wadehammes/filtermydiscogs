@@ -397,7 +397,9 @@ Manual follow-up (out of repo): configure **Google Consent Mode v2** in the GTM 
 | Hooks | [`.cursor/hooks.json`](../../.cursor/hooks.json), [`.cursor/hooks/README.md`](../../.cursor/hooks/README.md) |
 | Always-on rule | [`.cursor/rules/filtermydiscogs-handbook.mdc`](../../.cursor/rules/filtermydiscogs-handbook.mdc) |
 | Glob rules | [`.cursor/rules/css-modules.mdc`](../../.cursor/rules/css-modules.mdc), [`api-routes.mdc`](../../.cursor/rules/api-routes.mdc), [`hook-specs.mdc`](../../.cursor/rules/hook-specs.mdc), [`msw-jest.mdc`](../../.cursor/rules/msw-jest.mdc) |
-| Project skills | [`.cursor/skills/README.md`](../../.cursor/skills/README.md) — routing, TS/React, tests, API, Prisma, React Query, filters, overlays, crates, playback, OAuth, stacked PRs, Fallow |
+| Slash commands | [`.cursor/commands/`](../../.cursor/commands/) — **`/handbook-review`**, **`/create-pr`** ([agent-workflow.md](agent-workflow.md)) |
+| Scheduled automations | [`.cursor/automations/`](../../.cursor/automations/) — policy in git; index [agent-workflow.md → Cursor automations](agent-workflow.md#cursor-automations-scheduled-agents) (read **one** runbook at a time) |
+| Project skills | [`.cursor/skills/README.md`](../../.cursor/skills/README.md) — load **one** skill when **llms.md** routes there |
 | Fallow MCP | [`.cursor/mcp.json`](../../.cursor/mcp.json) — wire-up under [Fallow vs Knip](#fallow-vs-knip) |
 | Zed (human editor) | [`.zed/settings.json`](../../.zed/settings.json) — vtsls **`tsdk`**, CSS **`composes`** custom data |
 

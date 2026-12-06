@@ -60,4 +60,4 @@ Keep handbook context small — same discipline as our rhythm-app frontend handb
 6. **Stack inspection** — **`st view --json`** and **`git log --oneline <parent>..HEAD`** for layer scope; do not dump full **`git log`** / multi-branch history unless debugging.
 7. **Stop-hook dedupe** — [`.cursor/hooks/session-stop-checks.sh`](../../.cursor/hooks/session-stop-checks.sh) nags once per conversation fingerprint; finish handbook sync + **`lint:all`** + **`test:changed`** in the same turn as the last code change when applicable.
 
-Uncertain between two patterns → [decisions.md](decisions.md) first (one page), then back to **llms.md** for depth.
+Uncertain → [decisions.md](decisions.md) first, then **llms.md**. Bots: [agent-workflow.md](agent-workflow.md) table only.

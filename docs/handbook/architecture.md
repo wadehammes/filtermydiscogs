@@ -10,7 +10,7 @@ Skim in order when you need a mental model before editing:
 2. [Directory map](#directory-map) — `src/app`, `components`, `hooks`, `api`, `lib`.
 3. [Data flow → Authenticated collection](#authenticated-collection-browsing) and [Crates](#crates).
 4. [Config and quality gates](#config-and-quality-gates).
-5. Unfamiliar term? [glossary.md](glossary.md). Unsure which pattern? [decisions.md](decisions.md) → [llms.md](llms.md).
+5. Unfamiliar term? [glossary.md](glossary.md). Unsure which pattern? [decisions.md](decisions.md) → [llms.md](llms.md). Agent session checklist: [agent-workflow.md → LLM session start](agent-workflow.md#llm-session-start-read-once).
 
 ## Tech stack
 

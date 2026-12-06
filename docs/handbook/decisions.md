@@ -14,6 +14,16 @@ If you only have a few minutes:
 4. Glossary: [glossary.md](glossary.md)
 5. Full task map: [llms.md](llms.md) — playbooks below for repeatable tasks
 
+## Monitoring and ops (agents)
+
+| If you need… | Use | Not |
+| ------------ | --- | --- |
+| Overnight prod errors, traffic, CWV | [production-health-check skill](../../.cursor/skills/production-health-check/SKILL.md) / [morning brief automation](../../.cursor/automations/morning-production-health-brief.md) | `pnpm audit` alone |
+| Dependabot / npm advisories | [ops-health-check skill](../../.cursor/skills/ops-health-check/SKILL.md) / `mise run ops-health` | Sentry issue sweep as security fix |
+| Trunk handbook + Fallow drift | **`/handbook-review full staging snapshot`** — [handbook-fallow-drift automation](../../.cursor/automations/handbook-fallow-drift.md) | Feature-branch **`/handbook-review`** with no args |
+
+Index: [agent-workflow.md → Cursor automations](agent-workflow.md#cursor-automations-scheduled-agents).
+
 ## Client state and data
 
 | If you need… | Use | Not |
