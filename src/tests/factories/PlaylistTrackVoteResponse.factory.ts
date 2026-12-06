@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import {
   PLAYLIST_TRACK_VOTE_DOWN,
   PLAYLIST_TRACK_VOTE_UP,
@@ -17,12 +18,18 @@ class PlaylistTrackVoteResponseFactory extends BaseFactory<
     attributes?: Partial<PlaylistTrackVoteResponse>,
     _options?: PlaylistTrackVoteResponseFactoryOptions,
   ): PlaylistTrackVoteResponse {
+    const instanceId = faker.string.numeric({ length: 4 });
+    const position = faker.helpers.arrayElement(["A1", "A2", "B1"]);
+
     const instance: PlaylistTrackVoteResponse = {
       ok: true,
-      track_key: "9001:A1",
-      upCount: 1,
-      downCount: 0,
-      viewerVote: PLAYLIST_TRACK_VOTE_UP,
+      track_key: `${instanceId}:${position}`,
+      upCount: faker.number.int({ min: 0, max: 20 }),
+      downCount: faker.number.int({ min: 0, max: 20 }),
+      viewerVote: faker.helpers.arrayElement([
+        PLAYLIST_TRACK_VOTE_UP,
+        PLAYLIST_TRACK_VOTE_DOWN,
+      ]),
     };
 
     const factoryBuilt = mergeFactoryAttributes(instance, attributes);

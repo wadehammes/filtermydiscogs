@@ -1,7 +1,9 @@
 import { describe, expect, it } from "@jest/globals";
+import { crateMutationSuccessFactory } from "src/tests/factories/CrateMutationSuccess.factory";
 import { crateWithCountFactory } from "src/tests/factories/CrateWithCount.factory";
 import { crateWithReleasesResponseFactory } from "src/tests/factories/CrateWithReleasesResponse.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
+import { releaseCrateMembershipResponseFactory } from "src/tests/factories/ReleaseCrateMembershipResponse.factory";
 import {
   jsonRoundTrip,
   mockFetchErrorOnce,
@@ -64,7 +66,9 @@ describe("fetchPublicCrate", () => {
 
 describe("fetchReleaseCrateMembership", () => {
   it("returns membership crate ids", async () => {
-    const body = { crateIds: ["a", "b"] };
+    const body = releaseCrateMembershipResponseFactory.build({
+      crateIds: ["a", "b"],
+    });
     mockFetchJsonOnce("get", "/api/crates/membership/instance-1", body);
 
     await expect(fetchReleaseCrateMembership("instance-1")).resolves.toEqual(
@@ -76,7 +80,10 @@ describe("fetchReleaseCrateMembership", () => {
 describe("setReleaseCrateMembership", () => {
   it("puts membership for a release", async () => {
     const release = releaseFactory.build();
-    const body = { success: true, crateIds: ["crate-1"] };
+    const body = {
+      ...crateMutationSuccessFactory.build(),
+      ...releaseCrateMembershipResponseFactory.build({ crateIds: ["crate-1"] }),
+    };
     mockFetchJsonOnce("put", "/api/crates/membership/instance-1", body);
 
     await expect(
