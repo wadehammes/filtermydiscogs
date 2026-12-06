@@ -112,7 +112,7 @@ pnpm scaffold <Name>
 
 ## Contributing
 
-PRs target **`staging`**. CI runs unit gates (Jest + coverage report), Playwright smoke, and quality gates; push to **`staging`** runs the full E2E matrix. README badges: **CI** / **E2E full** (GitHub Actions), **Jest coverage** ([Codecov](https://codecov.io/gh/wadehammes/filtermydiscogs) — enable the [Codecov GitHub app](https://github.com/apps/codecov) or add **`CODECOV_TOKEN`**). Releases and **`main`**: [platform.md → Branching](./docs/handbook/platform.md#branching-and-github-rulesets).
+PRs target **`staging`**. CI runs unit gates (Jest + Codecov upload), Playwright smoke, and quality gates; push to **`staging`** runs the full E2E matrix. Link the repo at [codecov.io](https://codecov.io/gh/wadehammes/filtermydiscogs) (GitHub app or **`CODECOV_TOKEN`**) so the coverage badge populates. Releases and **`main`**: [platform.md → Branching](./docs/handbook/platform.md#branching-and-github-rulesets).
 
 ## Docs
 
