@@ -1,8 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
 import { mergeFactoryAttributes } from "src/tests/factories/mergeFactoryAttributes";
-import type { KeysMatch } from "src/types/KeysMatch";
-import { definedProps } from "src/utils/definedProps";
 import type { PieDatum } from "src/utils/tanstackCharts";
 
 type PieDatumFactoryOptions = Record<string, never>;
@@ -17,19 +15,9 @@ class PieDatumFactory extends BaseFactory<PieDatum, PieDatumFactoryOptions> {
     const instance = {
       label: faker.music.genre(),
       count,
-      ...definedProps({
-        percentage: faker.helpers.maybe(() =>
-          faker.number.float({ min: 0, max: 100, fractionDigits: 1 }),
-        ),
-      }),
     } satisfies PieDatum;
 
-    const factoryBuilt = mergeFactoryAttributes(instance, attributes);
-
-    const _allKeysMustBeInTheInstance: KeysMatch<PieDatum, typeof instance> =
-      undefined;
-
-    return factoryBuilt;
+    return mergeFactoryAttributes(instance, attributes);
   }
 }
 
