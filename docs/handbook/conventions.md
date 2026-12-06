@@ -461,6 +461,22 @@ React Query is an implementation detail between **`src/api/urls`** and UI/featur
 - Assert **outcomes**: DOM, **`localStorage`**, Jotai atoms, context state, and **`api.*`** calls—not query observer state.
 - Cover HTTP contracts in **`src/app/api/**/route.spec.ts`** (mock Prisma/services) and client **`fetch`** wiring in **`src/api/helpers.spec.ts`** / **`src/api/endpoints/`** with MSW (global [`.jest/setupMswForApiSpecs.ts`](../../.jest/setupMswForApiSpecs.ts), [`mswFetchTestHelpers`](../../src/tests/msw/mswFetchTestHelpers.ts)).
 
+#### API endpoint client specs (`src/api/endpoints/`)
+
+Thin **`fetch`** wrappers get MSW specs colocated with the module (one top-level **`describe` per export**, same layout as [`dashboard.spec.ts`](../../src/api/endpoints/dashboard.spec.ts)). **Do not mirror route specs:** `src/app/api/**/route.spec.ts` already owns auth, Prisma/service failures, and response contracts.
+
+**Assert here only what routes omit:**
+
+- Query strings, **`encodeURIComponent`**, and optional body fields on the wire.
+- Client-side response shaping (unwrap `{ playlists }` → array; **`jsonRoundTrip`** when **`Date`** fields deserialize).
+- **Status → message / error type** mappings **unique to this client** (e.g. public playlist GET 404 → plain **`Error`**; engagement POST 404 → **`ApiFetchError`** with a fixed message).
+
+**Avoid duplicate failure coverage:**
+
+- When every export funnels through one helper (e.g. **`throwPlaylistApiError`** in [`playlists.ts`](../../src/api/endpoints/playlists.ts)), keep **at most one** generic non-OK test per file—not the same 404/`ApiFetchError` case on each public action.
+- When several admin helpers share identical 401/403 copy ([`dashboard.ts`](../../src/api/endpoints/dashboard.ts)), test that mapping **once** (e.g. on **`fetchAdminStats`**) plus any export-specific status branches (404 user lookup, 400 username validation).
+- Shared **`ApiFetchError`** / retry parsing: [`apiFetchError.spec.ts`](../../src/api/apiFetchError.spec.ts)—not every endpoint client.
+
 **Mock `src/api/urls` (always this pattern):** List only the **`api`** methods the test needs as **`jest.fn()`** in the mock factory—do **not** spread **`jest.requireActual`**. Import **`api`**, then **`jest.mocked`**:
 
 ```ts

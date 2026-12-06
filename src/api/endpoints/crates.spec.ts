@@ -1,5 +1,4 @@
 import { describe, expect, it } from "@jest/globals";
-import { ApiFetchError } from "src/api/apiFetchError";
 import { crateWithCountFactory } from "src/tests/factories/CrateWithCount.factory";
 import { crateWithReleasesResponseFactory } from "src/tests/factories/CrateWithReleasesResponse.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
@@ -34,12 +33,6 @@ describe("fetchCrates", () => {
     await expect(fetchCrates()).resolves.toEqual({
       crates: jsonRoundTrip(crates),
     });
-  });
-
-  it("throws when the list request fails", async () => {
-    mockFetchErrorOnce("get", "/api/crates?all=true", 500);
-
-    await expect(fetchCrates()).rejects.toThrow("HTTP error! status: 500");
   });
 });
 
@@ -127,13 +120,5 @@ describe("createCrate", () => {
     await expect(createCrate("New crate")).resolves.toEqual({
       crate: jsonRoundTrip(crate),
     });
-  });
-
-  it("throws ApiFetchError when create fails", async () => {
-    mockFetchErrorOnce("post", "/api/crates", 409, { error: "Duplicate name" });
-
-    const error = await createCrate("Dup").catch((caught) => caught);
-    expect(error).toBeInstanceOf(ApiFetchError);
-    expect(error).toMatchObject({ message: "Duplicate name", status: 409 });
   });
 });

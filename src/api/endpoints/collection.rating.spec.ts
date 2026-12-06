@@ -3,7 +3,6 @@ import { crateMutationSuccessFactory } from "src/tests/factories/CrateMutationSu
 import {
   expectLastFetchCalledWith,
   expectLastFetchCalledWithBody,
-  mockFetchErrorOnce,
   mockFetchJsonOnce,
 } from "src/tests/msw/mswFetchTestHelpers";
 import { clearReleaseRating, updateReleaseRating } from "./collection";
@@ -41,18 +40,6 @@ describe("updateReleaseRating", () => {
         }),
       },
     );
-  });
-
-  it("throws when the response is not ok", async () => {
-    mockFetchErrorOnce("put", "/api/collection/releases/249504/rating", 500);
-
-    await expect(
-      updateReleaseRating({
-        username: "testuser",
-        releaseId: 249504,
-        rating: 5,
-      }),
-    ).rejects.toThrow();
   });
 });
 

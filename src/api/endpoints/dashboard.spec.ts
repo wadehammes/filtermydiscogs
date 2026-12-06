@@ -20,14 +20,6 @@ describe("fetchMostCratedReleases", () => {
 
     await expect(fetchMostCratedReleases(5)).resolves.toEqual(releases);
   });
-
-  it("throws when the response is not ok", async () => {
-    mockFetchErrorOnce("get", "/api/dashboard/most-crated", 500, {
-      error: "Server error",
-    });
-
-    await expect(fetchMostCratedReleases()).rejects.toThrow("Server error");
-  });
 });
 
 describe("fetchTopUserTracks", () => {
@@ -39,14 +31,6 @@ describe("fetchTopUserTracks", () => {
     mockFetchJsonOnce("get", "/api/dashboard/top-tracks", body);
 
     await expect(fetchTopUserTracks(10)).resolves.toEqual(body);
-  });
-
-  it("throws when the response is not ok", async () => {
-    mockFetchErrorOnce("get", "/api/dashboard/top-tracks", 503);
-
-    await expect(fetchTopUserTracks()).rejects.toThrow(
-      "Failed to fetch top tracks",
-    );
   });
 });
 
@@ -108,14 +92,6 @@ describe("fetchAdminWelcomeEmailPending", () => {
     mockFetchJsonOnce("get", "/api/admin/welcome-email/pending", pending);
 
     await expect(fetchAdminWelcomeEmailPending()).resolves.toEqual(pending);
-  });
-
-  it("throws forbidden for non-admin", async () => {
-    mockFetchErrorOnce("get", "/api/admin/welcome-email/pending", 403);
-
-    await expect(fetchAdminWelcomeEmailPending()).rejects.toThrow(
-      "Forbidden: Admin access required",
-    );
   });
 });
 
