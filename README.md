@@ -116,7 +116,7 @@ PRs target **`staging`**. CI runs unit gates (**`pnpm test:ci:coverage`** + Code
 
 ## Docs
 
-Handbook: [`docs/handbook/`](./docs/handbook/) — start at [README](./docs/handbook/README.md). Product narratives: [feature-guides](./docs/handbook/feature-guides/README.md).
+Handbook: [`docs/handbook/`](./docs/handbook/) — start at [README](./docs/handbook/README.md). Feature-area essays: [feature-guides](./docs/handbook/feature-guides/README.md).
 
 **Agents:** [llms.txt](./llms.txt), [AGENTS.md](./AGENTS.md), [llms.md](./docs/handbook/llms.md).
 

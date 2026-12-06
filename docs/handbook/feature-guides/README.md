@@ -1,33 +1,38 @@
-# Feature guides (decisions + examples)
+# Feature guides
 
-These guides explain **what each product area does**, **how the code is wired**, and **why we chose one approach over another**—in plain language, with small code excerpts.
+Essays on product areas: what users see, how the code is wired, and why we chose one design over another. Add a code excerpt only when it saves someone a grep.
 
-They complement—not replace—the reference chapters:
+Reference chapters hold inventories, route maps, and test matrices. Start there when you need a lookup table:
 
-| If you need… | Read |
-| ------------ | ---- |
-| Quick “use X not Y” tables and touch-order playbooks | [decisions.md](../decisions.md) |
-| Route maps, provider order, long tables | [patterns.md](../patterns.md) |
-| Prisma fields and API route inventory | [database.md](../database.md) |
-| File naming and tests | [conventions.md](../conventions.md) |
+| You need | Chapter |
+| -------- | ------- |
+| “Use X, not Y” and step-by-step playbooks | [decisions.md](../decisions.md) |
+| Provider order, long route tables | [patterns.md](../patterns.md) |
+| Prisma fields, API inventory | [database.md](../database.md) |
+| Naming, tests, lint rules | [conventions.md](../conventions.md) |
 
-## Guides
+## Index
 
-| Guide | Audience question |
-| ----- | ----------------- |
-| [Client state](client-state.md) | Why Jotai for filters (not context/`useState`); React Query for server data (separate layer)? |
-| [Collection browsing](collection-browsing.md) | How does the full Discogs collection get to the grid without refetching every page? |
-| [Public sharing](public-sharing.md) | Why don’t we hydrate every release on the server for `/playlist/[id]`? |
+| Guide | Question |
+| ----- | -------- |
+| [Client state](client-state.md) | Why are filters in Jotai while crates and playlists use React Query? |
+| [Collection browsing](collection-browsing.md) | How does the full collection reach the grid without reloading every page? |
+| [Public sharing](public-sharing.md) | Why doesn't `/playlist/[id]` hydrate every release on the server? |
 | [Playback](playback.md) | Where does the YouTube queue live, and why two playback shells? |
 | [Crates & playlists (Postgres)](crates-and-playlists.md) | What is an `instance_id`, and where do cover snapshots live? |
-| [Collection command palette](collection-command-palette.md) | How does Ask route filter vs set-list, and what does the gateway see? |
+| [Collection command palette](collection-command-palette.md) | How does Ask choose filter vs set-list, and what does the gateway see? |
 | [API layer & Discogs](api-and-discogs.md) | Why `api.*`, throttling, and batch release fetch? |
 
-## How each guide is structured
+## Writing a guide
 
-1. **User-visible behavior** — what people see on the site.
-2. **Moving parts** — modules and data flow (with links into `src/`).
-3. **Decisions & rationale** — tradeoffs we accepted on purpose.
-4. **Code snapshots** — minimal examples copied from production patterns.
+Read the opening sections like a short memo, not a paste of implementation notes.
 
-When you change behavior in one of these areas, update the matching guide **and** the reference chapter listed in [llms.md](../llms.md).
+1. What users experience (plain language; no long runs of `` `symbols` `` in the intro).
+2. Moving parts (one small table, then links into `src/`).
+3. Decisions and rationale (state the decision, then why; mention tradeoffs when they matter).
+4. Optional code snapshots.
+5. Maintainer-only depth at the end, or in a linked scenario catalog.
+
+Keep paragraphs to a few sentences. Put paths and hook names in tables or bullet lists, not chained inline. CSS and layout notes belong in [components.md](../components.md). Filter and set-list regression matrices stay in [collection-command-prompt-scenarios.md](collection-command-prompt-scenarios.md) and [collection-command-set-list-prompt-scenarios.md](collection-command-set-list-prompt-scenarios.md).
+
+When you change behavior in one of these areas, update the matching guide and the row in [llms.md](../llms.md) for that feature.
