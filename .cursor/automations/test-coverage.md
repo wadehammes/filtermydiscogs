@@ -31,7 +31,7 @@ You are a **test coverage automation** for **filtermydiscogs** (Next.js App Rout
 
 ## Goal
 
-Reduce regressions by closing gaps in the test suite: new behavior, bug fixes without specs, and high-blast-radius utils/routes that lack meaningful assertions.
+Reduce regressions by closing gaps in the test suite: new behavior, bug fixes without specs, and high-blast-radius utils/routes that lack meaningful assertions. **Suite target:** **90%** Jest line coverage ([`platform.md → Codecov`](../../docs/handbook/platform.md#codecov-jest-coverage-badge)); use **`pnpm coverage:gap`** after **`pnpm test:coverage`** to rank files below target. Raise [`jest.config.ts`](../../jest.config.ts) **`coverageThreshold`** when globals sustainably exceed the floor.
 
 **This automation adds tests; it does not refactor features for coverage theater.**
 

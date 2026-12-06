@@ -101,7 +101,8 @@ CRON_SECRET=
 pnpm dev:webpack     # if Turbopack lazy-chunk issues
 pnpm lint:all        # Biome (changed vs staging), Stylelint, tsc, Knip
 pnpm handbook:check  # handbook sync + spec-pair + audit
-pnpm test            # Jest — CI: pnpm test:ci
+pnpm test            # Jest — CI: pnpm test:ci:coverage
+pnpm test:coverage   # local coverage; pnpm coverage:gap — lines still below 90%
 pnpm test:e2e        # full Playwright (local); smoke: pnpm test:e2e:smoke:ci
 pnpm build && pnpm start
 pnpm scaffold <Name>
@@ -111,7 +112,7 @@ pnpm scaffold <Name>
 
 ## Contributing
 
-PRs target **`staging`**. CI runs unit gates (Jest + Codecov upload), Playwright smoke, and quality gates; push to **`staging`** runs the full E2E matrix. Install the [Codecov GitHub app](https://github.com/apps/codecov) (OIDC upload). If you use **`CODECOV_TOKEN`**, it must be the short upload token from codecov.io — not a long PAT (see [platform.md → Codecov](./docs/handbook/platform.md#codecov-jest-coverage-badge)). Releases and **`main`**: [platform.md → Branching](./docs/handbook/platform.md#branching-and-github-rulesets).
+PRs target **`staging`**. CI runs unit gates (**`pnpm test:ci:coverage`** + Codecov upload; **90%** line coverage goal, regression floor in Jest), Playwright smoke, and quality gates; push to **`staging`** runs the full E2E matrix. Install the [Codecov GitHub app](https://github.com/apps/codecov) (OIDC upload). If you use **`CODECOV_TOKEN`**, it must be the short upload token from codecov.io — not a long PAT (see [platform.md → Codecov](./docs/handbook/platform.md#codecov-jest-coverage-badge)). Releases and **`main`**: [platform.md → Branching](./docs/handbook/platform.md#branching-and-github-rulesets).
 
 ## Docs
 

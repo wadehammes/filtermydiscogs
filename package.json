@@ -47,6 +47,7 @@
     "test:e2e:smoke:ci": "bash scripts/install-playwright-chromium-ci.sh && pnpm build:e2e && E2E_SMOKE=1 playwright test",
     "test:e2e:ci": "bash scripts/install-playwright-chromium-ci.sh && pnpm build:e2e && playwright test",
     "test:coverage": "NODE_OPTIONS='--max-old-space-size=4096' jest --coverage --runInBand --detectOpenHandles",
+    "coverage:gap": "node scripts/coverage-gap-to-target.mjs",
     "test:file": "jest --runInBand --detectOpenHandles --watch --",
     "scaffold": "scripts/scaffold.sh",
     "db:push": "dotenv -e .env.local -- prisma db update",
