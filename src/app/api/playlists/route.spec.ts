@@ -15,14 +15,22 @@ jest.mock("src/lib/playlist.server", () => ({
   createPlaylist: jest.fn(),
 }));
 
-jest.mock("src/lib/api-helpers");
+jest.mock("src/lib/api-helpers", () => ({
+  createErrorResponse: jest.fn((error: unknown) =>
+    NextResponse.json(
+      { error: error instanceof Error ? error.message : "Unknown error" },
+      { status: 500 },
+    ),
+  ),
+  getVerifiedUserFromRequestWithRateLimit: jest.fn(),
+}));
 
 type RouteModule = typeof import("src/app/api/playlists/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
 type PlaylistServerModule = typeof import("src/lib/playlist.server");
 
-let GET: RouteModule["GET"];
-let POST: RouteModule["POST"];
+let Get: RouteModule["GET"];
+let Post: RouteModule["POST"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
@@ -31,6 +39,9 @@ let mockListPlaylistsForUser: jest.MockedFunction<
 >;
 let mockCreatePlaylist: jest.MockedFunction<
   PlaylistServerModule["createPlaylist"]
+>;
+let mockCreateErrorResponse: jest.MockedFunction<
+  ApiHelpersModule["createErrorResponse"]
 >;
 
 const verifiedUser = verifiedDiscogsUserFactory.asVerifiedResult({
@@ -44,13 +55,14 @@ beforeAll(async () => {
     import("src/lib/playlist.server"),
   ]);
 
-  GET = routeModule.GET;
-  POST = routeModule.POST;
+  Get = routeModule.GET;
+  Post = routeModule.POST;
   mockGetVerifiedUser = jest.mocked(
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
   mockListPlaylistsForUser = jest.mocked(playlistServer.listPlaylistsForUser);
   mockCreatePlaylist = jest.mocked(playlistServer.createPlaylist);
+  mockCreateErrorResponse = jest.mocked(apiHelpers.createErrorResponse);
 });
 
 describe("/api/playlists", () => {
@@ -66,7 +78,7 @@ describe("/api/playlists", () => {
     const playlists = [playlistSummaryFactory.empty()];
     mockListPlaylistsForUser.mockResolvedValue(playlists);
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest("http://localhost/api/playlists"),
     );
     const json = await response.json();
@@ -83,7 +95,7 @@ describe("/api/playlists", () => {
     const playlists = [playlistSummaryFactory.empty({ containsTrack: true })];
     mockListPlaylistsForUser.mockResolvedValue(playlists);
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest(
         "http://localhost/api/playlists?trackKey=instance-1%3AA1",
       ),
@@ -102,7 +114,7 @@ describe("/api/playlists", () => {
     const created = playlistSummaryFactory.empty({ name: "Sunday" });
     mockCreatePlaylist.mockResolvedValue(created);
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api/playlists", {
         method: "POST",
         body: JSON.stringify({
@@ -121,18 +133,117 @@ describe("/api/playlists", () => {
     );
   });
 
-  it("returns auth error when verification fails", async () => {
+  it("GET returns auth error when verification fails", async () => {
     const authError = NextResponse.json(
       { error: "Unauthorized" },
       { status: 401 },
     );
     mockGetVerifiedUser.mockResolvedValue({ error: authError });
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest("http://localhost/api/playlists"),
     );
 
     expect(response.status).toBe(401);
     expect(mockListPlaylistsForUser).not.toHaveBeenCalled();
+  });
+
+  it("GET returns 400 when trackKey query is empty", async () => {
+    const response = await Get(
+      new NextRequest("http://localhost/api/playlists?trackKey="),
+    );
+
+    expect(response.status).toBe(400);
+    expect(mockListPlaylistsForUser).not.toHaveBeenCalled();
+  });
+
+  it("GET maps listPlaylistsForUser failures through createErrorResponse", async () => {
+    const failure = new Error("list failed");
+    mockListPlaylistsForUser.mockRejectedValue(failure);
+
+    const response = await Get(
+      new NextRequest("http://localhost/api/playlists"),
+    );
+
+    expect(mockCreateErrorResponse).toHaveBeenCalledWith(failure, {
+      route: "/api/playlists",
+    });
+    expect(response.status).toBe(500);
+  });
+
+  it("POST requests write rate limiting and returns created playlist JSON", async () => {
+    const created = playlistSummaryFactory.empty({ name: "Deep cuts" });
+    mockCreatePlaylist.mockResolvedValue(created);
+
+    const response = await Post(
+      new NextRequest("http://localhost/api/playlists", {
+        method: "POST",
+        body: JSON.stringify({ name: "Deep cuts" }),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    const json = await response.json();
+
+    expect(response.status).toBe(201);
+    expect(json).toEqual({ playlist: created });
+    expect(mockGetVerifiedUser).toHaveBeenCalledWith(
+      expect.any(NextRequest),
+      true,
+    );
+    expect(mockCreatePlaylist).toHaveBeenCalledWith(
+      verifiedUser.user.userId,
+      "Deep cuts",
+      undefined,
+    );
+  });
+
+  it("POST returns auth error when verification fails", async () => {
+    const authError = NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 },
+    );
+    mockGetVerifiedUser.mockResolvedValue({ error: authError });
+
+    const response = await Post(
+      new NextRequest("http://localhost/api/playlists", {
+        method: "POST",
+        body: JSON.stringify({ name: "Sunday" }),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    expect(response.status).toBe(401);
+    expect(mockCreatePlaylist).not.toHaveBeenCalled();
+  });
+
+  it("POST returns 400 when the body fails validation", async () => {
+    const response = await Post(
+      new NextRequest("http://localhost/api/playlists", {
+        method: "POST",
+        body: JSON.stringify({ name: "   " }),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(mockCreatePlaylist).not.toHaveBeenCalled();
+  });
+
+  it("POST maps createPlaylist failures through createErrorResponse", async () => {
+    const failure = new Error("create failed");
+    mockCreatePlaylist.mockRejectedValue(failure);
+
+    const response = await Post(
+      new NextRequest("http://localhost/api/playlists", {
+        method: "POST",
+        body: JSON.stringify({ name: "Sunday" }),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    expect(mockCreateErrorResponse).toHaveBeenCalledWith(failure, {
+      route: "/api/playlists",
+    });
+    expect(response.status).toBe(500);
   });
 });
