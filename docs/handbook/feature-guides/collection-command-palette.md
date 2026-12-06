@@ -62,7 +62,7 @@
 
 **Env:** `AI_GATEWAY_API_KEY`, `COLLECTION_COMMAND_AI_MODEL`, `COLLECTION_COMMAND_SET_LIST_AI_MODEL` — [platform.md → Environment variables](../platform.md#environment-variables).
 
-**Filter POST (client):** When heuristics say filter, the hook omits `candidates` and sends facet tags only. Set-list and ambiguous prompts send the full catalog payload.
+**Filter POST (client):** When heuristics say filter, the hook omits `candidates` and sends facet tags only. Set-list and ambiguous prompts send the full catalog payload. Facet lines in the gateway system prompt come from [`formatCollectionCommandFilterFacetSystemLines`](../../src/utils/collectionCommandFilterInterpretFacets.ts).
 
 **Server tests:** [`collection-command-interpret.server.spec.ts`](../../src/lib/collection-command-interpret.server.spec.ts), [`interpret-prompt/route.spec.ts`](../../src/app/api/collection/interpret-prompt/route.spec.ts).
 
