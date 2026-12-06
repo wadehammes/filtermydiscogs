@@ -59,6 +59,19 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 | Unsure which chapter applies | [decisions.md](decisions.md) → [llms.md](llms.md) |
 | Production errors | [platform.md → Sentry runbook](platform.md#error-monitoring-sentry), Sentry MCP skill |
 
+## Cursor automations (scheduled agents)
+
+Long runbooks live in git — **not** in the Cursor automation **Instructions** UI. Each file starts with a **Maintainer — Cursor automation prompt** block: paste only that bootstrap into Cursor; edit policy in the repo and merge to **`staging`**.
+
+| File | Role | Typical output |
+| ---- | ---- | ---------------- |
+| [`.cursor/automations/test-coverage.md`](../../.cursor/automations/test-coverage.md) | Backfill tests on recent **`staging`** merges (characterization; up to N PRs/run) | Slack + PRs to **`staging`** |
+| [`.cursor/automations/sentry-incident-investigation.md`](../../.cursor/automations/sentry-incident-investigation.md) | Production Sentry triage + minimal fixes (TDD) | PR + run summary (no Slack) |
+| [`.cursor/automations/morning-production-health-brief.md`](../../.cursor/automations/morning-production-health-brief.md) | Overnight production digest | Slack always; optional one fix PR |
+| [`.cursor/automations/pr-stack-hygiene.md`](../../.cursor/automations/pr-stack-hygiene.md) | Open PRs → **`staging`**, CI rollup, trivial fixes | Run summary / comment |
+
+Automations follow the same gates as interactive agents where they touch code: **`st`** (never **`git checkout -b`** for feature work), **`./scripts/git-commit.sh`**, **`pnpm lint:all`**, **`pnpm handbook:check`** when `src/` or pairing changes, **`pnpm test:e2e`** for substantive playback / Collection Ask / client API work ([conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents)). Cron runs should **`git fetch origin staging`** when the checkout may be stale.
+
 ## Stacked PRs
 
 Trunk **`staging`**. All substantive work: **gh-stack** via **`st`** — [non-negotiables.md → Branches](non-negotiables.md#branches-and-prs), [platform.md → Stacked pull requests](platform.md#stacked-pull-requests-st).
