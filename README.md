@@ -108,7 +108,7 @@ pnpm build && pnpm start
 pnpm scaffold <Name>
 ```
 
-**Stacked PRs:** trunk **`staging`** — **`st`** / gh-stack ([platform.md](./docs/handbook/platform.md#stacked-pull-requests-st)). Substantive work: **`mise run pr-prep`**, then **`st ss --auto`**. Tests: [conventions.md](./docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents), [platform.md → Playwright](./docs/handbook/platform.md#playwright-instant-navigation-tests).
+**Stacked PRs:** trunk **`staging`**. Use the maintainer **[`st` wrapper](https://gist.github.com/wadehammes/1bcc3aad88f876e3ac68e642df2899b5)** around the [**`github/gh-stack`**](https://github.com/github/gh-stack) **`gh`** extension — not an npm/pnpm package. Install once: **`gh extension install github/gh-stack`**, then source **`~/.gh-stack.zsh`** (or run **`st upgrade`** to refresh from the gist); more in [platform.md → Stacked pull requests](./docs/handbook/platform.md#stacked-pull-requests-st). Substantive work: **`mise run pr-prep`**, then **`st ss --auto`**. Tests: [conventions.md](./docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents), [platform.md → Playwright](./docs/handbook/platform.md#playwright-instant-navigation-tests).
 
 ## Contributing
 
