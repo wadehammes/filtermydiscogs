@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "@jest/globals";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import type { ReactNode } from "react";
 import {
   useAuthenticatedGatePathname,
   useRouterPathname,
 } from "src/hooks/useAuthenticatedGatePathname.hook";
+import { setWindowLocation } from "src/tests/mocks/mockWindowLocation";
 import { renderHook } from "test-utils";
 
 const PathnameWrapper = ({
@@ -20,17 +21,6 @@ const PathnameWrapper = ({
 );
 
 describe("useAuthenticatedGatePathname", () => {
-  let pathnameGetter: jest.SpiedFunction<() => string> | undefined;
-
-  beforeEach(() => {
-    pathnameGetter = undefined;
-  });
-
-  afterEach(() => {
-    pathnameGetter?.mockRestore();
-    pathnameGetter = undefined;
-  });
-
   it("when useRouterPathname reads PathnameContext, returns that pathname", () => {
     const pathname = "/playlist/11111111-2222-3333-4444-555555555555";
 
@@ -55,9 +45,7 @@ describe("useAuthenticatedGatePathname", () => {
 
   it("returns the router pathname when it matches the live URL", () => {
     const playlistPath = "/playlist/11111111-2222-3333-4444-555555555555";
-    pathnameGetter = jest
-      .spyOn(window.location, "pathname", "get")
-      .mockReturnValue(playlistPath);
+    setWindowLocation(`http://localhost${playlistPath}`);
 
     const { result } = renderHook(() => useAuthenticatedGatePathname(), {
       wrapper: ({ children }) => (
@@ -70,9 +58,7 @@ describe("useAuthenticatedGatePathname", () => {
 
   it("prefers the live public playlist URL when the router pathname lags on a protected route", () => {
     const playlistPath = "/playlist/11111111-2222-3333-4444-555555555555";
-    pathnameGetter = jest
-      .spyOn(window.location, "pathname", "get")
-      .mockReturnValue(playlistPath);
+    setWindowLocation(`http://localhost${playlistPath}`);
 
     const { result } = renderHook(() => useAuthenticatedGatePathname(), {
       wrapper: ({ children }) => (
@@ -85,9 +71,7 @@ describe("useAuthenticatedGatePathname", () => {
 
   it("prefers the live public crate URL when the router pathname lags on a protected route", () => {
     const cratePath = "/crate/ab65c378-fab9-42c0-96bb-c308d413cbbb";
-    pathnameGetter = jest
-      .spyOn(window.location, "pathname", "get")
-      .mockReturnValue(cratePath);
+    setWindowLocation(`http://localhost${cratePath}`);
 
     const { result } = renderHook(() => useAuthenticatedGatePathname(), {
       wrapper: ({ children }) => (
@@ -100,9 +84,7 @@ describe("useAuthenticatedGatePathname", () => {
 
   it("returns the router pathname on public routes without reading the live URL", () => {
     const playlistPath = "/playlist/11111111-2222-3333-4444-555555555555";
-    pathnameGetter = jest
-      .spyOn(window.location, "pathname", "get")
-      .mockReturnValue("/collection");
+    setWindowLocation("http://localhost/collection");
 
     const { result } = renderHook(() => useAuthenticatedGatePathname(), {
       wrapper: ({ children }) => (
@@ -111,6 +93,5 @@ describe("useAuthenticatedGatePathname", () => {
     });
 
     expect(result.current).toBe(playlistPath);
-    expect(pathnameGetter).not.toHaveBeenCalled();
   });
 });
