@@ -122,4 +122,4 @@ Handbook: [`docs/handbook/`](./docs/handbook/) — start at [README](./docs/hand
 
 ---
 
-Source available under the [Elastic License 2.0](./LICENSE) (not OSI open source): you may use, study, and contribute; you may not offer this software as a hosted or managed service to others. © Wade Hammes. FilterMyDisco.gs branding is reserved.
+Source available under the [Elastic License 2.0](./LICENSE) (not OSI open source): you may use, study, and contribute; you may not offer this software as a hosted or managed service to others. © Wade Hammes. The FilterMyDisco.gs name and branding are reserved, not registered trademarks.
