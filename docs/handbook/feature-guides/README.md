@@ -6,7 +6,7 @@ They complement—not replace—the reference chapters:
 
 | If you need… | Read |
 | ------------ | ---- |
-| Quick “use X not Y” tables | [decisions.md](../decisions.md) |
+| Quick “use X not Y” tables and touch-order playbooks | [decisions.md](../decisions.md) |
 | Route maps, provider order, long tables | [patterns.md](../patterns.md) |
 | Prisma fields and API route inventory | [database.md](../database.md) |
 | File naming and tests | [conventions.md](../conventions.md) |

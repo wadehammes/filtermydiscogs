@@ -11,8 +11,42 @@ If you only have a few minutes:
 1. [State and data](#client-state-and-data)
 2. [Tests](#testing-which-layer)
 3. [API and auth](#api-and-server)
-4. Glossary: [glossary.md](glossary.md)
-5. Full task map: [llms.md](llms.md) — playbooks below for repeatable tasks
+4. [Branches and review](#branches-and-handbook-review)
+5. [Public vs authenticated](#public-vs-authenticated-surfaces)
+6. [Monitoring and ops](#monitoring-and-ops-agents)
+7. Feature *why*: [feature-guides/README.md](feature-guides/README.md) — task map: [llms.md](llms.md); playbooks below
+
+## Monitoring and ops (agents)
+
+| If you need… | Use | Not |
+| ------------ | --- | --- |
+| Overnight prod errors, traffic, CWV | [production-health-check skill](../../.cursor/skills/production-health-check/SKILL.md) / [morning brief automation](../../.cursor/automations/morning-production-health-brief.md) | `pnpm audit` alone |
+| Dependabot / npm advisories | [ops-health-check skill](../../.cursor/skills/ops-health-check/SKILL.md) / `mise run ops-health` | Sentry issue sweep as security fix |
+| Trunk handbook + Fallow drift | **`/handbook-review full staging snapshot`** — [handbook-fallow-drift automation](../../.cursor/automations/handbook-fallow-drift.md) | Feature-branch **`/handbook-review`** with no args |
+
+Index: [agent-workflow.md → Cursor automations](agent-workflow.md#cursor-automations-scheduled-agents).
+
+## Branches and handbook review
+
+| If you need… | Use | Not |
+| ------------ | --- | --- |
+| New feature or fix branch | **`st view --json`** → **`st create`** / **`st add`** on **`staging`** | **`git checkout -b`** for stack work |
+| Push + open/update PR | **`./scripts/git-commit.sh`**, **`st ss --auto`**, **`gh pr edit`** | Raw **`git commit`** in agent sessions |
+| Review **this PR layer** vs parent | **`/handbook-review`** (no args) — base = PR parent from **`gh pr view`** | Diffing only against **`staging`** when stacked |
+| Prove **trunk** at a SHA | **`/handbook-review full staging snapshot`** | No-arg review while on **`origin/staging`** expecting a layer diff |
+
+Details: [conventions.md §8](conventions.md#non-negotiables-substantive-work-and-agents), [stacked-prs skill](../../.cursor/skills/stacked-prs/SKILL.md), [handbook-review command](../../.cursor/commands/handbook-review.md).
+
+## Sentry (production)
+
+| Signal | Action | Not |
+| ------ | ------ | --- |
+| **`user.visible:true`** or **error_boundary**, rising users | Fix in **`src/`** on **`staging`** — PR **`Fixes FMD-NEXTJS-*`** | Ignoring without triage |
+| Stack under **`src/`**, new/regressed API **5xx** | TDD fix ([sentry-incident investigation](../../.cursor/automations/sentry-incident-investigation.md)) | “Fix” handbook **`beforeSend`** drops in app code |
+| Expected noise (GTM YouTube, extensions, pool blip, OAuth 401 identity) | Monitor or **ignore with reason** ([platform.md → Sentry runbook](platform.md#sentry-runbook)) | Drive-by PR |
+| **`issue.category:feedback`** (Collection Ask / playback skip) | Product triage — [feedback digest](../../.cursor/automations/sentry-feedback-digest.md), feature guide | Auto-merge prompt edits without review |
+
+Details: [sentry skill](../../.cursor/skills/sentry/SKILL.md).
 
 ## Monitoring and ops (agents)
 
@@ -71,6 +105,7 @@ Details: [api-routes.md](api-routes.md), [database.md → API routes](database.m
 | App Route Handler | Co-located **`route.spec.ts`** | Component test as API substitute |
 | Playback queue / embed contract | Themed **`releasePlayback.context.*.spec.tsx`** + [playback-embed-invariants.md](playback-embed-invariants.md) | One giant playback spec |
 | Full browser journey | **Playwright** under `e2e/` with MSW fixture | Duplicating E2E logic in Jest |
+| New client **`/api/*`** used from UI, playback, or Collection Ask | Add/update **`e2e/`** smoke + MSW handlers ([platform.md → E2E MSW](platform.md#e2e-msw-register-new-client-api-fetches)) | Jest-only when §9 applies |
 
 Details: [conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents) (including **`st`** / gh-stack §8), [conventions.md → Testing](conventions.md#testing).
 
@@ -149,3 +184,20 @@ Ordered checklists for common changes—extend, do not fork, existing modules.
 1. [data-storage.md](data-storage.md) — keys in [`storageKeys.ts`](../../src/constants/storageKeys.ts).
 2. Server: [`user/preferences`](../../src/app/api/user/preferences/route.ts) or Prisma schema ([database.md](database.md)).
 3. About/Legal/Settings copy if user-visible policy changes ([data-storage.md](data-storage.md) checklist).
+
+### Collection Command palette (Ask)
+
+1. Read [feature-guides/collection-command-palette.md](feature-guides/collection-command-palette.md) — filter vs set-list routing, gateway, feedback tags.
+2. **Server** — [`interpret-prompt` route](../../src/app/api/collection/interpret-prompt/route.ts) + [`collection-command-interpret.server.ts`](../../src/lib/collection-command-interpret.server.ts); auth + rate limit per [api-routes.md](api-routes.md).
+3. **Client** — [`useCollectionCommandPalette`](../../src/hooks/useCollectionCommandPalette.hook.ts); **`api.interpretCollectionCommand`** only (no raw `fetch`).
+4. **Prompt rules / sanitize** — utils under [`collectionCommand*`](../../src/utils/); scenario matrix spec before changing deterministic merges.
+5. **Tests** — hook spec (flat **`describe`**, mock **`api.*`**); route spec via server module mocks; component **`CollectionCommandPalette.po.tsx`** for API wiring — not in **`.spec.tsx`**.
+6. **E2E** when interpret or apply changes client **`/api/*`** behavior ([conventions.md §9](conventions.md#non-negotiables-substantive-work-and-agents)).
+
+### Prisma schema or crate persistence
+
+1. [database.md](database.md) + [prisma-and-migrations skill](../../.cursor/skills/prisma-and-migrations/SKILL.md).
+2. Edit contract/schema → **`pnpm db:migrate`** locally → **`pnpm db:generate`** (client must match).
+3. Factories in [`src/tests/factories/`](../../src/tests/factories/) for new shapes; **`route.spec.ts`** for API routes that query new fields.
+4. Never scope crates or user rows by cookie-only id — verified OAuth identity ([api-routes.md](api-routes.md)).
+5. Update [database.md](database.md) models/API table in the same PR when behavior is user-visible.
