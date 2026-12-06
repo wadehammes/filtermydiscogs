@@ -10,7 +10,7 @@ Prisma schema, crate persistence, and related API routes.
 
 **Contract** (source of truth): [`src/prisma/contract.prisma`](../../src/prisma/contract.prisma). Emitted artifacts: [`src/prisma/contract.json`](../../src/prisma/contract.json), [`src/prisma/contract.d.ts`](../../src/prisma/contract.d.ts). CLI config: [`prisma.config.ts`](../../prisma.config.ts). After **`pnpm contract:emit`** on the rc.10+ toolchain, **`contract.d.ts`** exports a **`Models`** namespace (and related **`RelationKeys`** wiring) for typed row shapes — regenerate and commit both emitted files when upgrading Prisma; do not edit them by hand.
 
-Domain models use **PascalCase** plural names (`Users`, `Crates`, `CrateReleases`, …) with **camelCase** fields in queries (`userId`, `discogsUserId`, `releaseData`). API responses still expose **snake_case** via [`src/lib/db-mappers.ts`](../../src/lib/db-mappers.ts) (crate + layout slices) and [`src/lib/crate-release-mapper.ts`](../../src/lib/crate-release-mapper.ts) (full release/marker rows).
+Domain models use **PascalCase** plural names (`Users`, `Crates`, `CrateReleases`, …) with **camelCase** fields in queries (`userId`, `discogsUserId`, `releaseData`). API responses still expose **snake_case** via [`src/lib/db-mappers.ts`](../../src/lib/db-mappers.ts) (crate + layout slices; [`db-mappers.spec.ts`](../../src/lib/db-mappers.spec.ts) — Date and ISO **`updatedAt`**, null **`foundAt`** / omitted **`sectionId`**, omitted marker **`parentId`** / **`accentKey`**) and [`src/lib/crate-release-mapper.ts`](../../src/lib/crate-release-mapper.ts) (full release/marker rows; [`crate-release-mapper.spec.ts`](../../src/lib/crate-release-mapper.spec.ts)).
 
 ## Prisma 8 workflow
 
