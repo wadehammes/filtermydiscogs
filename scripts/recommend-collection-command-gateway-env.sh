@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Prints recommended Vercel AI Gateway env for Collection Ask fallbacks.
-# Model ids from https://ai-gateway.vercel.sh/v1/models — re-run and edit before production.
 cat <<'EOF'
 # Collection Ask — recommended AI Gateway env (copy to Vercel project settings)
 COLLECTION_COMMAND_AI_MODEL_FALLBACKS=google/gemini-2.5-flash

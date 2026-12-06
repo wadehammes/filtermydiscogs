@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { describe, expect, it, jest } from "@jest/globals";
+import { describe, expect, it } from "@jest/globals";
 
 jest.mock("@sentry/nextjs", () => ({
   getActiveSpan: jest.fn(() => ({
@@ -8,15 +8,12 @@ jest.mock("@sentry/nextjs", () => ({
 }));
 
 describe("collection-command-gateway-telemetry.server", () => {
-  it("when building safety identifier, returns stable sha256 hex prefix", async () => {
+  it("when building safety identifier, returns sha256 hex digest", async () => {
     const { buildCollectionCommandGatewaySafetyIdentifier } = await import(
       "src/lib/collection-command-gateway-telemetry.server"
     );
 
-    const expected = createHash("sha256")
-      .update("42", "utf8")
-      .digest("hex")
-      .slice(0, 64);
+    const expected = createHash("sha256").update("42", "utf8").digest("hex");
 
     expect(buildCollectionCommandGatewaySafetyIdentifier("42")).toBe(expected);
     expect(buildCollectionCommandGatewaySafetyIdentifier("42")).toHaveLength(
@@ -49,8 +46,37 @@ describe("collection-command-gateway-telemetry.server", () => {
       "filter-interpret",
     );
     expect(mockSpan.setAttribute).toHaveBeenCalledWith(
+      "collection_command.gateway.duration_ms",
+      120,
+    );
+    expect(mockSpan.setAttribute).toHaveBeenCalledWith(
       "collection_command.gateway.total_tokens",
       30,
+    );
+  });
+
+  it("when mode classify falls back, sets classify_fallback span attributes", async () => {
+    const Sentry = await import("@sentry/nextjs");
+    const mockSpan = { setAttribute: jest.fn() };
+    jest
+      .mocked(Sentry.getActiveSpan)
+      .mockReturnValue(
+        mockSpan as unknown as ReturnType<typeof Sentry.getActiveSpan>,
+      );
+
+    const { recordCollectionCommandModeClassifyFallback } = await import(
+      "src/lib/collection-command-gateway-telemetry.server"
+    );
+
+    recordCollectionCommandModeClassifyFallback({ reason: "empty_output" });
+
+    expect(mockSpan.setAttribute).toHaveBeenCalledWith(
+      "collection_command.mode.classify_fallback",
+      true,
+    );
+    expect(mockSpan.setAttribute).toHaveBeenCalledWith(
+      "collection_command.mode.classify_fallback_reason",
+      "empty_output",
     );
   });
 });

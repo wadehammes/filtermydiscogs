@@ -1,6 +1,7 @@
 import "server-only";
 
 import { COLLECTION_COMMAND_SET_LIST_DEBUG_ENV } from "src/constants/collectionCommandSetList.constants";
+import { isCollectionCommandEnvDebugEnabled } from "src/lib/collection-command-env-debug.server";
 
 export type CollectionCommandSetListGatewayContextLog = {
   catalogRowCount: number;
@@ -11,14 +12,12 @@ export type CollectionCommandSetListGatewayContextLog = {
   styleRuleCharCount: number;
 };
 
-const isSetListDebugLoggingEnabled = (): boolean =>
-  process.env[COLLECTION_COMMAND_SET_LIST_DEBUG_ENV] === "1" ||
-  process.env.NODE_ENV === "development";
-
 export const logCollectionCommandSetListGatewayContext = (
   context: CollectionCommandSetListGatewayContextLog,
 ): void => {
-  if (!isSetListDebugLoggingEnabled()) {
+  if (
+    !isCollectionCommandEnvDebugEnabled(COLLECTION_COMMAND_SET_LIST_DEBUG_ENV)
+  ) {
     return;
   }
 

@@ -16,13 +16,13 @@ jest.mock("@ai-sdk/gateway", () => ({
   gateway: (modelId: string) => `gateway:${modelId}`,
 }));
 
+type MockGenerateTextResult = {
+  output: unknown;
+  usage: { inputTokens: number; outputTokens: number; totalTokens: number };
+};
+
 const mockGenerateText =
-  jest.fn<
-    (options?: unknown) => Promise<{
-      output: unknown;
-      usage: { inputTokens: number; outputTokens: number; totalTokens: number };
-    }>
-  >();
+  jest.fn<(options?: unknown) => Promise<MockGenerateTextResult>>();
 
 jest.mock("ai", () => ({
   generateText: (options: unknown) => mockGenerateText(options),
@@ -31,13 +31,13 @@ jest.mock("ai", () => ({
   },
 }));
 
+const mockRecordGatewayTelemetry = jest.fn();
+
 jest.mock("src/lib/collection-command-gateway-telemetry.server", () => ({
   buildCollectionCommandGatewaySafetyIdentifier: (reportingUserId: string) =>
-    createHash("sha256")
-      .update(reportingUserId, "utf8")
-      .digest("hex")
-      .slice(0, 64),
-  recordCollectionCommandGatewayTelemetry: jest.fn(),
+    createHash("sha256").update(reportingUserId, "utf8").digest("hex"),
+  recordCollectionCommandGatewayTelemetry: (...args: unknown[]) =>
+    mockRecordGatewayTelemetry(...args),
 }));
 
 const originalEnv = { ...process.env };
@@ -45,11 +45,15 @@ const originalEnv = { ...process.env };
 beforeEach(() => {
   jest.resetModules();
   mockGenerateText.mockReset();
+  mockRecordGatewayTelemetry.mockReset();
 });
 
 afterEach(() => {
   process.env = { ...originalEnv };
 });
+
+const expectedSafetyIdentifier = (reportingUserId: string): string =>
+  createHash("sha256").update(reportingUserId, "utf8").digest("hex");
 
 describe("collection-command-gateway.server", () => {
   it("when fallback env is unset, returns telemetry and reporting tags without model fallbacks", async () => {
@@ -69,15 +73,10 @@ describe("collection-command-gateway.server", () => {
     expect(options.telemetry.functionId).toBe(
       "collection-command-filter-interpret",
     );
-    const expectedSafetyId = createHash("sha256")
-      .update("42", "utf8")
-      .digest("hex")
-      .slice(0, 64);
-
     expect(options.providerOptions?.gateway).toEqual({
       tags: ["feature:collection-ask", "collection-ask:filter"],
       user: "42",
-      safetyIdentifier: expectedSafetyId,
+      safetyIdentifier: expectedSafetyIdentifier("42"),
     });
     expect(options.providerOptions?.gateway).not.toHaveProperty("models");
   });
@@ -111,9 +110,6 @@ describe("collection-command-gateway.server", () => {
     const { generateCollectionCommandStructuredOutput } = await import(
       "src/lib/collection-command-gateway.server"
     );
-    const { recordCollectionCommandGatewayTelemetry } = await import(
-      "src/lib/collection-command-gateway-telemetry.server"
-    );
 
     await generateCollectionCommandStructuredOutput({
       operation: "mode-classify",
@@ -135,7 +131,7 @@ describe("collection-command-gateway.server", () => {
         }),
       }),
     );
-    expect(recordCollectionCommandGatewayTelemetry).toHaveBeenCalledWith(
+    expect(mockRecordGatewayTelemetry).toHaveBeenCalledWith(
       expect.objectContaining({
         operation: "mode-classify",
         usage: { inputTokens: 5, outputTokens: 15, totalTokens: 20 },

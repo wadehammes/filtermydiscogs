@@ -2,57 +2,45 @@ import "server-only";
 
 import { gateway } from "@ai-sdk/gateway";
 import { generateText, Output } from "ai";
-import {
-  COLLECTION_COMMAND_AI_MODEL_FALLBACKS_ENV,
-  COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS_ENV,
-} from "src/constants/collectionCommand.constants";
-import type { CollectionCommandGatewayOperation } from "src/constants/collectionCommandGatewayOperation.constants";
+import type { CollectionCommandGatewayOperation } from "src/constants/collectionCommand.constants";
 import {
   buildCollectionCommandGatewaySafetyIdentifier,
   type CollectionCommandGatewayUsageSnapshot,
   recordCollectionCommandGatewayTelemetry,
 } from "src/lib/collection-command-gateway-telemetry.server";
+import { resolveCollectionCommandGatewayModelFallbacks } from "src/lib/collection-command-model-id.server";
 import type { z } from "zod";
 
-const GATEWAY_OPERATION_TAG: Record<CollectionCommandGatewayOperation, string> =
-  {
-    "mode-classify": "collection-ask:mode-classify",
-    "filter-interpret": "collection-ask:filter",
-    "set-list": "collection-ask:set-list",
-  };
-
-const TELEMETRY_FUNCTION_ID: Record<CollectionCommandGatewayOperation, string> =
-  {
-    "mode-classify": "collection-command-mode-classify",
-    "filter-interpret": "collection-command-filter-interpret",
-    "set-list": "collection-command-set-list",
-  };
-
-export const parseCollectionCommandModelFallbackList = (
-  configuredFallbacks: string | undefined,
-): readonly string[] => {
-  if (!configuredFallbacks?.trim()) {
-    return [];
-  }
-
-  return configuredFallbacks
-    .split(",")
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
+const GATEWAY_OPERATION_CONFIG: Record<
+  CollectionCommandGatewayOperation,
+  { gatewayTag: string; telemetryFunctionId: string }
+> = {
+  "mode-classify": {
+    gatewayTag: "collection-ask:mode-classify",
+    telemetryFunctionId: "collection-command-mode-classify",
+  },
+  "filter-interpret": {
+    gatewayTag: "collection-ask:filter",
+    telemetryFunctionId: "collection-command-filter-interpret",
+  },
+  "set-list": {
+    gatewayTag: "collection-ask:set-list",
+    telemetryFunctionId: "collection-command-set-list",
+  },
 };
 
-const resolveCollectionCommandModelFallbacks = (
-  operation: CollectionCommandGatewayOperation,
-): readonly string[] => {
-  if (operation === "set-list") {
-    return parseCollectionCommandModelFallbackList(
-      process.env[COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS_ENV],
-    );
+const snapshotGatewayUsage = (
+  usage: Awaited<ReturnType<typeof generateText>>["usage"] | undefined,
+): CollectionCommandGatewayUsageSnapshot | undefined => {
+  if (!usage) {
+    return undefined;
   }
 
-  return parseCollectionCommandModelFallbackList(
-    process.env[COLLECTION_COMMAND_AI_MODEL_FALLBACKS_ENV],
-  );
+  return {
+    ...(usage.inputTokens != null ? { inputTokens: usage.inputTokens } : {}),
+    ...(usage.outputTokens != null ? { outputTokens: usage.outputTokens } : {}),
+    ...(usage.totalTokens != null ? { totalTokens: usage.totalTokens } : {}),
+  };
 };
 
 export const buildCollectionCommandGatewayGenerateOptions = ({
@@ -75,33 +63,34 @@ export const buildCollectionCommandGatewayGenerateOptions = ({
   };
   telemetry: { isEnabled: boolean; functionId: string };
 } => {
-  const gatewayReporting: {
+  const { gatewayTag, telemetryFunctionId } =
+    GATEWAY_OPERATION_CONFIG[operation];
+  const tags = ["feature:collection-ask", gatewayTag];
+  const trimmedUserId = reportingUserId?.trim();
+  const fallbacks = resolveCollectionCommandGatewayModelFallbacks(operation);
+  const providerGateway: {
     tags: string[];
     user?: string;
     safetyIdentifier?: string;
     models?: string[];
   } = {
-    tags: ["feature:collection-ask", GATEWAY_OPERATION_TAG[operation]],
+    tags,
+    ...(trimmedUserId
+      ? {
+          user: trimmedUserId,
+          safetyIdentifier:
+            buildCollectionCommandGatewaySafetyIdentifier(trimmedUserId),
+        }
+      : {}),
+    ...(fallbacks.length > 0 ? { models: [...fallbacks] } : {}),
   };
-
-  const trimmedUserId = reportingUserId?.trim();
-  if (trimmedUserId) {
-    gatewayReporting.user = trimmedUserId;
-    gatewayReporting.safetyIdentifier =
-      buildCollectionCommandGatewaySafetyIdentifier(trimmedUserId);
-  }
-
-  const fallbacks = resolveCollectionCommandModelFallbacks(operation);
-  if (fallbacks.length > 0) {
-    gatewayReporting.models = [...fallbacks];
-  }
 
   return {
     model: gateway(modelId),
-    providerOptions: { gateway: gatewayReporting },
+    providerOptions: { gateway: providerGateway },
     telemetry: {
       isEnabled: true,
-      functionId: TELEMETRY_FUNCTION_ID[operation],
+      functionId: telemetryFunctionId,
     },
   };
 };
@@ -141,23 +130,12 @@ export const generateCollectionCommandStructuredOutput = async <
       }),
     });
 
-    const usage: CollectionCommandGatewayUsageSnapshot = {
-      ...(result.usage?.inputTokens != null
-        ? { inputTokens: result.usage.inputTokens }
-        : {}),
-      ...(result.usage?.outputTokens != null
-        ? { outputTokens: result.usage.outputTokens }
-        : {}),
-      ...(result.usage?.totalTokens != null
-        ? { totalTokens: result.usage.totalTokens }
-        : {}),
-    };
-
+    const usage = snapshotGatewayUsage(result.usage);
     recordCollectionCommandGatewayTelemetry({
       operation,
       modelId,
       durationMs: Date.now() - startedAt,
-      usage,
+      ...(usage ? { usage } : {}),
     });
 
     return { output: result.output as z.infer<TSchema> | undefined };

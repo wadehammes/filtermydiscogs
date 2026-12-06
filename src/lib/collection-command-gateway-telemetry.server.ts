@@ -2,28 +2,58 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import * as Sentry from "@sentry/nextjs";
-import { COLLECTION_COMMAND_GATEWAY_DEBUG_ENV } from "src/constants/collectionCommand.constants";
-import type { CollectionCommandGatewayOperation } from "src/constants/collectionCommandGatewayOperation.constants";
-
-const GATEWAY_SAFETY_IDENTIFIER_HEX_LENGTH = 64;
+import {
+  COLLECTION_COMMAND_GATEWAY_DEBUG_ENV,
+  type CollectionCommandGatewayOperation,
+} from "src/constants/collectionCommand.constants";
+import { isCollectionCommandEnvDebugEnabled } from "src/lib/collection-command-env-debug.server";
 
 export type CollectionCommandGatewayUsageSnapshot = {
-  inputTokens?: number | undefined;
-  outputTokens?: number | undefined;
-  totalTokens?: number | undefined;
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
 };
 
 export const buildCollectionCommandGatewaySafetyIdentifier = (
   reportingUserId: string,
-): string =>
-  createHash("sha256")
-    .update(reportingUserId, "utf8")
-    .digest("hex")
-    .slice(0, GATEWAY_SAFETY_IDENTIFIER_HEX_LENGTH);
+): string => createHash("sha256").update(reportingUserId, "utf8").digest("hex");
 
-const isGatewayDebugLoggingEnabled = (): boolean =>
-  process.env[COLLECTION_COMMAND_GATEWAY_DEBUG_ENV] === "1" ||
-  process.env.NODE_ENV === "development";
+const logCollectionCommandGatewayDebug = (
+  channel: string,
+  payload: Record<string, unknown>,
+): void => {
+  if (
+    !isCollectionCommandEnvDebugEnabled(COLLECTION_COMMAND_GATEWAY_DEBUG_ENV)
+  ) {
+    return;
+  }
+
+  console.info(channel, JSON.stringify(payload));
+};
+
+const applyGatewayUsageSpanAttributes = (
+  span: NonNullable<ReturnType<typeof Sentry.getActiveSpan>>,
+  usage: CollectionCommandGatewayUsageSnapshot | undefined,
+): void => {
+  if (usage?.inputTokens != null) {
+    span.setAttribute(
+      "collection_command.gateway.input_tokens",
+      usage.inputTokens,
+    );
+  }
+  if (usage?.outputTokens != null) {
+    span.setAttribute(
+      "collection_command.gateway.output_tokens",
+      usage.outputTokens,
+    );
+  }
+  if (usage?.totalTokens != null) {
+    span.setAttribute(
+      "collection_command.gateway.total_tokens",
+      usage.totalTokens,
+    );
+  }
+};
 
 export const recordCollectionCommandGatewayTelemetry = ({
   operation,
@@ -43,47 +73,19 @@ export const recordCollectionCommandGatewayTelemetry = ({
     span.setAttribute("collection_command.gateway.operation", operation);
     span.setAttribute("collection_command.gateway.model_id", modelId);
     span.setAttribute("collection_command.gateway.duration_ms", durationMs);
-    if (usage?.inputTokens != null) {
-      span.setAttribute(
-        "collection_command.gateway.input_tokens",
-        usage.inputTokens,
-      );
-    }
-    if (usage?.outputTokens != null) {
-      span.setAttribute(
-        "collection_command.gateway.output_tokens",
-        usage.outputTokens,
-      );
-    }
-    if (usage?.totalTokens != null) {
-      span.setAttribute(
-        "collection_command.gateway.total_tokens",
-        usage.totalTokens,
-      );
-    }
+    applyGatewayUsageSpanAttributes(span, usage);
     if (failed) {
       span.setAttribute("collection_command.gateway.failed", true);
     }
   }
 
-  if (!isGatewayDebugLoggingEnabled()) {
-    return;
-  }
-
-  console.info(
-    "[collection-command-gateway]",
-    JSON.stringify({
-      type: failed ? "gateway_failure" : "gateway_success",
-      operation,
-      modelId,
-      durationMs,
-      ...(usage?.inputTokens != null ? { inputTokens: usage.inputTokens } : {}),
-      ...(usage?.outputTokens != null
-        ? { outputTokens: usage.outputTokens }
-        : {}),
-      ...(usage?.totalTokens != null ? { totalTokens: usage.totalTokens } : {}),
-    }),
-  );
+  logCollectionCommandGatewayDebug("[collection-command-gateway]", {
+    type: failed ? "gateway_failure" : "gateway_success",
+    operation,
+    modelId,
+    durationMs,
+    ...(usage ?? {}),
+  });
 };
 
 export const recordCollectionCommandModeClassifyFallback = ({
@@ -100,12 +102,8 @@ export const recordCollectionCommandModeClassifyFallback = ({
     );
   }
 
-  if (!isGatewayDebugLoggingEnabled()) {
-    return;
-  }
-
-  console.info(
-    "[collection-command-mode]",
-    JSON.stringify({ type: "classify_fallback", reason }),
-  );
+  logCollectionCommandGatewayDebug("[collection-command-mode]", {
+    type: "classify_fallback",
+    reason,
+  });
 };

@@ -93,9 +93,9 @@ const interpretFilterCollectionCommand = async ({
   reportingUserId,
 }: {
   prompt: string;
+  reportingUserId: string;
   collectionStyleTags?: readonly string[];
   collectionFormatTags?: readonly string[];
-  reportingUserId?: string;
 }): Promise<
   | InterpretCollectionCommandFilterSuccess
   | { error: "not_configured" | "interpret_failed" }
@@ -120,7 +120,7 @@ const interpretFilterCollectionCommand = async ({
       system: buildSystemPrompt(referenceDate, facetContext),
       prompt,
       schema: collectionCommandIntentGenerationSchema,
-      ...(reportingUserId ? { reportingUserId } : {}),
+      reportingUserId,
     });
 
     if (!output) {
@@ -157,10 +157,10 @@ export const interpretCollectionCommand = async ({
   reportingUserId,
 }: {
   prompt: string;
+  reportingUserId: string;
   candidates?: readonly CollectionCommandSetListCandidate[];
   collectionStyleTags?: readonly string[];
   collectionFormatTags?: readonly string[];
-  reportingUserId?: string;
 }): Promise<InterpretCollectionCommandResult> => {
   if (!hasGatewayCredentials()) {
     return { error: "not_configured" };
@@ -181,7 +181,7 @@ export const interpretCollectionCommand = async ({
       prompt,
       candidates,
       ...(collectionStyleTags?.length ? { collectionStyleTags } : {}),
-      ...(reportingUserId ? { reportingUserId } : {}),
+      reportingUserId,
     });
 
     if (!setList) {
@@ -193,8 +193,8 @@ export const interpretCollectionCommand = async ({
 
   return interpretFilterCollectionCommand({
     prompt,
+    reportingUserId,
     ...(collectionStyleTags?.length ? { collectionStyleTags } : {}),
     ...(collectionFormatTags?.length ? { collectionFormatTags } : {}),
-    ...(reportingUserId ? { reportingUserId } : {}),
   });
 };
