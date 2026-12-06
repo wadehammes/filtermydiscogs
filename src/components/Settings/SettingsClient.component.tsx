@@ -65,6 +65,7 @@ import {
 } from "./SettingsSectionPanels.component";
 import {
   DEFAULT_SETTINGS_SECTION,
+  getSettingsSectionAccessibleName,
   SETTINGS_PLAYBACK_EXTEND_QUEUE_SIMILAR_SETTING_ID,
   SETTINGS_SECTIONS,
   type SettingsSectionId,
@@ -505,6 +506,9 @@ const SettingsClient = () => {
                         <li key={section.id}>
                           <button
                             type="button"
+                            aria-label={getSettingsSectionAccessibleName(
+                              section,
+                            )}
                             className={classNames(styles.sidebarButton, {
                               [styles.sidebarButtonActive]: isActive,
                             })}

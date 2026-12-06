@@ -6,7 +6,6 @@
     "@react-email/ui",
     "@svgr/webpack",
     "jest-fixed-jsdom",
-    "jest-location-mock",
     "typescript-langservice",
     "tslib"
   ],

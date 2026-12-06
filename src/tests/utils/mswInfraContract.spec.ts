@@ -11,7 +11,10 @@ function readRepoFile(relativePath: string): string {
 describe("mswInfraContract", () => {
   it("uses jest-fixed-jsdom for MSW 3 fetch streams", () => {
     expect(readRepoFile("jest.config.ts")).toContain(
-      'testEnvironment: "jest-fixed-jsdom"',
+      "fixedJsdomEnvironment.cjs",
+    );
+    expect(readRepoFile(".jest/fixedJsdomEnvironment.cjs")).toContain(
+      "jest-fixed-jsdom",
     );
   });
 
