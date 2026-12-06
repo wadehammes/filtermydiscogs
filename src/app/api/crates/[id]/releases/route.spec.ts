@@ -10,6 +10,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
 import { createDbModuleMock } from "src/tests/mocks/mockDb";
+import { suppressConsoleError } from "src/tests/utils/suppressConsoleError";
 
 const dbMock = createDbModuleMock();
 
@@ -204,6 +205,7 @@ describe("PATCH /api/crates/[id]/releases", () => {
   });
 
   it("maps unexpected failures through createErrorResponse", async () => {
+    const consoleSpy = suppressConsoleError();
     const failure = new Error("update failed");
     mockCratesFirst.mockRejectedValue(failure);
 
@@ -213,6 +215,7 @@ describe("PATCH /api/crates/[id]/releases", () => {
 
     expect(mockCreateErrorResponse).toHaveBeenCalledWith(failure);
     expect(response.status).toBe(500);
+    consoleSpy.mockRestore();
   });
 });
 
@@ -233,7 +236,9 @@ describe("POST /api/crates/[id]/releases", () => {
     });
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
     mockCratesFirst.mockResolvedValue({ id: CRATE_ID });
-    mockValidateRelease.mockReturnValue({ release });
+    mockValidateRelease.mockReturnValue({
+      release: { ...release, instance_id: String(instanceId) },
+    });
     mockCrateReleasesFirst.mockResolvedValue(null);
     mockCrateReleasesCreate.mockResolvedValue({});
   });
@@ -266,6 +271,7 @@ describe("POST /api/crates/[id]/releases", () => {
   });
 
   it("returns 400 when request body is not valid JSON", async () => {
+    const consoleSpy = suppressConsoleError();
     const response = await Post(createPostRequest("{"), {
       params: routeParams,
     });
@@ -275,6 +281,7 @@ describe("POST /api/crates/[id]/releases", () => {
       error: "Invalid request body",
     });
     expect(mockValidateRelease).not.toHaveBeenCalled();
+    consoleSpy.mockRestore();
   });
 
   it("returns 400 when release data fails validation", async () => {
@@ -292,7 +299,9 @@ describe("POST /api/crates/[id]/releases", () => {
   });
 
   it("returns 409 when the release is already in the crate", async () => {
-    mockCrateReleasesFirst.mockResolvedValue({ instanceId });
+    mockCrateReleasesFirst.mockResolvedValue({
+      instanceId: String(instanceId),
+    });
 
     const response = await Post(createPostRequest(release), {
       params: routeParams,
@@ -324,9 +333,9 @@ describe("POST /api/crates/[id]/releases", () => {
     expect(mockCrateReleasesCreate).toHaveBeenCalledWith({
       userId: USER_ID,
       crateId: CRATE_ID,
-      instanceId,
+      instanceId: String(instanceId),
       releaseData: expect.objectContaining({
-        instance_id: instanceId,
+        instance_id: String(instanceId),
       }),
       sortOrder: 1000,
     });
@@ -340,6 +349,7 @@ describe("POST /api/crates/[id]/releases", () => {
   });
 
   it("maps unexpected failures through createErrorResponse", async () => {
+    const consoleSpy = suppressConsoleError();
     const failure = new Error("create failed");
     mockCrateReleasesCreate.mockRejectedValue(failure);
 
@@ -349,5 +359,6 @@ describe("POST /api/crates/[id]/releases", () => {
 
     expect(mockCreateErrorResponse).toHaveBeenCalledWith(failure);
     expect(response.status).toBe(500);
+    consoleSpy.mockRestore();
   });
 });
