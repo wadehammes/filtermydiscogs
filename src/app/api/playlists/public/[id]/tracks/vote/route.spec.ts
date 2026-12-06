@@ -6,13 +6,25 @@ import {
   it,
   jest,
 } from "@jest/globals";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { PLAYLIST_TRACK_VOTE_UP } from "src/constants/playlistTrackVote.constants";
+import { suppressConsoleError } from "src/tests/utils/suppressConsoleError";
 
 jest.mock("src/lib/ip-rate-limit", () => ({
   getIpRateLimitResponse: jest.fn(() => null),
   PUBLIC_PLAYLIST_ENGAGEMENT_RATE_LIMIT_CONFIG: {},
 }));
+
+jest.mock("src/lib/api-helpers", () => {
+  const actual = jest.requireActual("src/lib/api-helpers") as Record<
+    string,
+    unknown
+  >;
+  return {
+    ...actual,
+    logSanitizedApiRouteFailure: jest.fn(),
+  };
+});
 
 jest.mock("src/lib/auth-request", () => ({
   getOptionalVerifiedUserFromRequest: jest.fn(),
@@ -26,30 +38,38 @@ type RouteModule =
   typeof import("src/app/api/playlists/public/[id]/tracks/vote/route");
 type AuthModule = typeof import("src/lib/auth-request");
 type VoteModule = typeof import("src/lib/playlist-track-vote.server");
+type ApiHelpersModule = typeof import("src/lib/api-helpers");
 
 const PUBLIC_PLAYLIST_ID = "11111111-2222-3333-4444-555555555555";
 
-let POST: RouteModule["POST"];
+let Post: RouteModule["POST"];
 let mockGetOptionalVerifiedUser: jest.MockedFunction<
   AuthModule["getOptionalVerifiedUserFromRequest"]
 >;
 let mockRecordPublicPlaylistTrackVote: jest.MockedFunction<
   VoteModule["recordPublicPlaylistTrackVote"]
 >;
+let mockLogSanitizedApiRouteFailure: jest.MockedFunction<
+  ApiHelpersModule["logSanitizedApiRouteFailure"]
+>;
 
 beforeAll(async () => {
-  const [routeModule, authModule, voteModule] = await Promise.all([
+  const [routeModule, authModule, voteModule, apiHelpers] = await Promise.all([
     import("src/app/api/playlists/public/[id]/tracks/vote/route"),
     import("src/lib/auth-request"),
     import("src/lib/playlist-track-vote.server"),
+    import("src/lib/api-helpers"),
   ]);
 
-  POST = routeModule.POST;
+  Post = routeModule.POST;
   mockGetOptionalVerifiedUser = jest.mocked(
     authModule.getOptionalVerifiedUserFromRequest,
   );
   mockRecordPublicPlaylistTrackVote = jest.mocked(
     voteModule.recordPublicPlaylistTrackVote,
+  );
+  mockLogSanitizedApiRouteFailure = jest.mocked(
+    apiHelpers.logSanitizedApiRouteFailure,
   );
 });
 
@@ -79,7 +99,7 @@ describe("POST /api/playlists/public/[id]/tracks/vote", () => {
       },
     );
 
-    const response = await POST(request, {
+    const response = await Post(request, {
       params: Promise.resolve({ id: PUBLIC_PLAYLIST_ID }),
     });
     const json = await response.json();
@@ -116,10 +136,111 @@ describe("POST /api/playlists/public/[id]/tracks/vote", () => {
       },
     );
 
-    const response = await POST(request, {
+    const response = await Post(request, {
       params: Promise.resolve({ id: PUBLIC_PLAYLIST_ID }),
     });
 
     expect(response.status).toBe(404);
+  });
+
+  it("returns 400 for an invalid playlist id", async () => {
+    const request = new NextRequest(
+      "http://localhost/api/playlists/public/not-a-uuid/tracks/vote",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          track_key: "9001:A1",
+          vote: PLAYLIST_TRACK_VOTE_UP,
+        }),
+      },
+    );
+
+    const response = await Post(request, {
+      params: Promise.resolve({ id: "not-a-uuid" }),
+    });
+
+    expect(response.status).toBe(400);
+    expect(mockRecordPublicPlaylistTrackVote).not.toHaveBeenCalled();
+  });
+
+  it("returns 400 when the body fails validation", async () => {
+    const request = new NextRequest(
+      `http://localhost/api/playlists/public/${PUBLIC_PLAYLIST_ID}/tracks/vote`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ track_key: "" }),
+      },
+    );
+
+    const response = await Post(request, {
+      params: Promise.resolve({ id: PUBLIC_PLAYLIST_ID }),
+    });
+
+    expect(response.status).toBe(400);
+    expect(mockRecordPublicPlaylistTrackVote).not.toHaveBeenCalled();
+  });
+
+  it("when the IP rate limit responds, returns that response without recording a vote", async () => {
+    const { getIpRateLimitResponse } = await import("src/lib/ip-rate-limit");
+    const rateLimited = NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429 },
+    );
+    jest.mocked(getIpRateLimitResponse).mockReturnValueOnce(rateLimited);
+
+    const request = new NextRequest(
+      `http://localhost/api/playlists/public/${PUBLIC_PLAYLIST_ID}/tracks/vote`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          track_key: "9001:A1",
+          vote: PLAYLIST_TRACK_VOTE_UP,
+        }),
+      },
+    );
+
+    const response = await Post(request, {
+      params: Promise.resolve({ id: PUBLIC_PLAYLIST_ID }),
+    });
+
+    expect(response.status).toBe(429);
+    expect(mockRecordPublicPlaylistTrackVote).not.toHaveBeenCalled();
+  });
+
+  it("maps unexpected failures through logSanitizedApiRouteFailure", async () => {
+    const consoleSpy = suppressConsoleError();
+    const failure = new Error("vote failed");
+    mockRecordPublicPlaylistTrackVote.mockRejectedValue(failure);
+    mockLogSanitizedApiRouteFailure.mockReturnValue({
+      message: "Service unavailable",
+      status: 503,
+    });
+
+    const request = new NextRequest(
+      `http://localhost/api/playlists/public/${PUBLIC_PLAYLIST_ID}/tracks/vote`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          track_key: "9001:A1",
+          vote: PLAYLIST_TRACK_VOTE_UP,
+        }),
+      },
+    );
+
+    const response = await Post(request, {
+      params: Promise.resolve({ id: PUBLIC_PLAYLIST_ID }),
+    });
+
+    expect(mockLogSanitizedApiRouteFailure).toHaveBeenCalledWith(
+      "/api/playlists/public/[id]/tracks/vote",
+      failure,
+      "Error recording playlist track vote:",
+    );
+    expect(response.status).toBe(503);
+    consoleSpy.mockRestore();
   });
 });
