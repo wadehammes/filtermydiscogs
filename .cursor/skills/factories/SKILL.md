@@ -22,6 +22,7 @@ Full guide: [factories.md](../../docs/handbook/factories.md). Non-negotiable wit
 | Need                          | Factory                                                                                                                                       |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Release / collection row      | `releaseFactory`, `collectionFactory`                                                                                                         |
+| Charts / dashboard series     | `growthDataPointFactory`, `dualSeriesPointFactory`, `distributionDataFactory`, `pieDatumFactory`, `adminStatsDailyCountPointFactory`, `adminStatsGrowthDataPointFactory` |
 | Discogs API JSON              | `discogsReleaseJsonFactory`, `discogsTrackFactory`                                                                                            |
 | Track YouTube override dialog | `trackYoutubeOverrideTargetFactory` (`unplayable()`)                                                                                          |
 | Playback skip toast / report  | `playbackSkipLogEntryFactory` (`embedDisabledReport()`, …)                                                                                    |
