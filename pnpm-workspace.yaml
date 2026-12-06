@@ -57,6 +57,9 @@ overrides:
   minimatch: ">=11.0.1"
   tar: ">=8.0.0"
   vitest: "4.1.12"
+  # Prisma composer → tsdown still resolves rolldown-plugin-dts@0.27 (deprecated yuku-codegen bindings).
+  rolldown-plugin-dts: ">=0.30.4"
+  jsdom: ">=31.0.1"
 publicHoistPattern:
   - "*jest*"
   - "*@jest/*"

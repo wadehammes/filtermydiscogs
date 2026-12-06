@@ -2,6 +2,10 @@ import {
   hasWhatsNewOpenAfterReloadIntent,
   markWhatsNewOpenAfterReload,
 } from "src/utils/whatsNewDeployIntent";
+import {
+  reloadWindowLocation,
+  replaceWindowLocation,
+} from "src/utils/windowLocationNavigation";
 
 export const DEPLOY_REFRESH_RECOVERY_SESSION_KEY =
   "fmd:deploy-refresh-recovery";
@@ -131,7 +135,7 @@ export const installChunkLoadRecoveryReload = (): void => {
       }
 
       sessionStorage.setItem(CHUNK_LOAD_RELOAD_ONCE_SESSION_KEY, "1");
-      window.location.reload();
+      reloadWindowLocation();
     } catch {}
   });
 };
@@ -153,7 +157,7 @@ export const navigateForDeploymentUpdate = (): void => {
   );
 
   const go = () => {
-    window.location.replace(url.toString());
+    replaceWindowLocation(url.toString());
   };
 
   const doc = document as DocumentWithActiveViewTransition;

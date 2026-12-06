@@ -8,7 +8,16 @@ import {
 } from "@jest/globals";
 import { WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY } from "src/constants/whatsNew.constants";
 import { setWindowLocation } from "src/tests/mocks/mockWindowLocation";
-import {
+
+jest.mock("src/utils/windowLocationNavigation");
+
+type DeployRefreshRecoveryModule =
+  typeof import("src/utils/deployRefreshRecovery");
+
+const deployRefreshRecovery =
+  require("src/utils/deployRefreshRecovery") as DeployRefreshRecoveryModule;
+
+const {
   armDeployRefreshRecoverySession,
   DEPLOY_REFRESH_CACHE_BUST_QUERY_PARAM,
   DEPLOY_REFRESH_RECOVERY_SESSION_KEY,
@@ -17,7 +26,13 @@ import {
   shouldSkipDomViewTransitionForDeployRecovery,
   skipActiveDocumentViewTransition,
   stripDeployRefreshCacheBustQueryParam,
-} from "src/utils/deployRefreshRecovery";
+} = deployRefreshRecovery;
+
+const { replaceWindowLocation: replaceWindowLocationMock } = jest.requireMock(
+  "src/utils/windowLocationNavigation",
+) as {
+  replaceWindowLocation: jest.Mock;
+};
 
 describe("navigateForDeploymentUpdate", () => {
   beforeEach(() => {
@@ -26,10 +41,6 @@ describe("navigateForDeploymentUpdate", () => {
   });
 
   it("replaces the location with a cache-bust param and arms recovery", () => {
-    const replaceSpy = jest
-      .spyOn(window.location, "replace")
-      .mockImplementation(() => {});
-
     navigateForDeploymentUpdate();
 
     expect(
@@ -38,13 +49,11 @@ describe("navigateForDeploymentUpdate", () => {
     expect(sessionStorage.getItem(DEPLOY_REFRESH_RECOVERY_SESSION_KEY)).toBe(
       "1",
     );
-    expect(replaceSpy).toHaveBeenCalledWith(
+    expect(replaceWindowLocationMock).toHaveBeenCalledWith(
       expect.stringMatching(
         new RegExp(`[?&]${DEPLOY_REFRESH_CACHE_BUST_QUERY_PARAM}=\\d+`),
       ),
     );
-
-    replaceSpy.mockRestore();
   });
 });
 

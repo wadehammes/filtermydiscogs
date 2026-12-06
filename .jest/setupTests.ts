@@ -7,11 +7,7 @@ import "@testing-library/jest-dom/jest-globals";
 import "./suppressActWarnings";
 import { TextEncoder } from "node:util";
 import fetchMock from "jest-fetch-mock";
-import {
-  replaceHistory,
-  replaceLocation,
-  reset as resetWindowLocation,
-} from "jest-location-mock/hooks/jest";
+import { resetWindowLocation } from "src/tests/mocks/mockWindowLocation";
 import "src/tests/mocks/mockCanvas.mock";
 import React from "react";
 import { ANALYTICS_CONSENT_STORAGE_KEY } from "src/constants/storageKeys";
@@ -136,8 +132,6 @@ const mockLayoutRect = {
 } as DOMRect;
 
 beforeAll(() => {
-  replaceLocation();
-  replaceHistory();
   setupIntersectionObserverMock();
   setupMockMatchMedia();
   jest
