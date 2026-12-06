@@ -145,6 +145,15 @@ Use **`options`** for **build-time knobs** that are not part of the domain type�
 | [`CrateRelease.factory.ts`](../../src/tests/factories/CrateRelease.factory.ts) | `crateReleaseFactory` | ORM / layout crate release rows; **`releaseDataFirstRow()`**, **`invalidReleaseDataFirstRow()`** for **`release_data`** validation in route and server specs |
 | [`PlaylistQueryPrisma.factory.ts`](../../src/tests/factories/PlaylistQueryPrisma.factory.ts) | `playlistListRowFactory`, `playlistDetailFindUniqueRowFactory`, … | Explicit **`Models.public_*["column"]`** row types for playlist list/detail Prisma **`select`** shapes — **`forFirstQuery()`**, **`buildPlaylistDetailFirstRow`**; widen with **`ormSelectRow`** in specs ([Prisma / ORM row factories](#prisma--orm-row-factories)) |
 | [`UserPreferences.factory.ts`](../../src/tests/factories/UserPreferences.factory.ts) | `userPreferencesFactory`, `persistedFiltersFactory` | `UserPreferences`, `PersistedFiltersState` (uses [`SortValues`](../../src/constants/sortValues.ts)) |
+| [`UserContact.factory.ts`](../../src/tests/factories/UserContact.factory.ts) | `userContactFactory` | `UserContact` / PATCH presets for [`userContact.spec.ts`](../../src/api/endpoints/userContact.spec.ts) |
+| [`UserTrackRecordBody.factory.ts`](../../src/tests/factories/UserTrackRecordBody.factory.ts) | `userTrackRecordBodyFactory` | `UserTrackRecordBody` (**`play()`**, **`listen()`**) |
+| [`UserTrackYoutubeOverrideBody.factory.ts`](../../src/tests/factories/UserTrackYoutubeOverrideBody.factory.ts) | `userTrackYoutubeOverrideBodyFactory` | `UserTrackYoutubeOverrideBody` for [`tracks.spec.ts`](../../src/api/endpoints/tracks.spec.ts) |
+| [`UserBugReportNotificationBody.factory.ts`](../../src/tests/factories/UserBugReportNotificationBody.factory.ts) | `userBugReportNotificationBodyFactory` | Bug-report receipt POST body |
+| [`CollectionCommandFeedbackBody.factory.ts`](../../src/tests/factories/CollectionCommandFeedbackBody.factory.ts) | `collectionCommandFeedbackBodyFactory` | `CollectionCommandFeedbackBody` filter feedback |
+| [`CollectionCommandFeedbackResponse.factory.ts`](../../src/tests/factories/CollectionCommandFeedbackResponse.factory.ts) | `collectionCommandFeedbackResponseFactory` | `{ id }` from **`submitCollectionCommandFeedback`** |
+| [`BuildVersionResponse.factory.ts`](../../src/tests/factories/BuildVersionResponse.factory.ts) | `buildVersionResponseFactory` | **`fetchBuildVersion`** JSON |
+| [`DonateCheckoutResponse.factory.ts`](../../src/tests/factories/DonateCheckoutResponse.factory.ts) | `donateCheckoutResponseFactory` | Stripe checkout **`url`** |
+| [`YoutubeOembedResponse.factory.ts`](../../src/tests/factories/YoutubeOembedResponse.factory.ts) | `youtubeOembedResponseFactory` | Client **`fetchYoutubeOembed`** payload |
 | [`DiscogsReleaseJson.factory.ts`](../../src/tests/factories/DiscogsReleaseJson.factory.ts) | `discogsReleaseJsonFactory` | `DiscogsReleaseJson` |
 | [`DiscogsTrack.factory.ts`](../../src/tests/factories/DiscogsTrack.factory.ts) | `discogsTrackFactory` | `DiscogsTrack` (release tracklist rows) |
 | [`DiscogsVideo.factory.ts`](../../src/tests/factories/DiscogsVideo.factory.ts) | `discogsVideoFactory` | `DiscogsVideo` (release video links) |
@@ -169,6 +178,11 @@ Some factories expose **preset methods** for repeated test scenarios (still back
 | `cratesResponseFactory` | `empty()`, `withCrates()`, `withCrate()` | `fetchCrates` API response |
 | `crateWithReleasesResponseFactory` | `empty()`, `withReleases()` | `fetchCrate` API response |
 | `userTrackStatsResponseFactory` | `build()` | **`fetchTrackStats`** / **`GET /api/tracks/stats`** mocks (empty **`stats`** by default) |
+| `userContactFactory` | `defaults()`, `verifiedEmail()`, `pendingEmailChange()`, `emailPatch()` | User contact GET/PATCH MSW specs |
+| `userTrackRecordBodyFactory` | `play()`, `listen()` | **`recordTrackEvent`** POST bodies |
+| `userTrackYoutubeOverrideBodyFactory` | `build()`, `cleared()` | **`saveTrackYoutubeOverride`** |
+| `collectionCommandFeedbackBodyFactory` | `filterPreviewWrong()` | **`submitCollectionCommandFeedback`** |
+| `youtubeOembedResponseFactory` | `rickRoll()` | Stable oEmbed title/author in endpoint specs |
 | [`setupDefaultTrackStatsApiMock`](../../src/tests/mocks/setupDefaultTrackStatsApiMock.ts) | (helper, not a factory) | Stubs **`api.fetchTrackStats`** with empty **`stats`** for **`useTrackStatsQuery`** |
 | [`setupFetchDiscogsReleaseMock`](../../src/tests/mocks/setupFetchDiscogsReleaseMock.ts) | (helper, not a factory) | Release-detail **`discogsRelease`** / batch mocks; also calls **`setupDefaultTrackStatsApiMock`** |
 | [`setupDefaultCrateApiMocks`](../../src/tests/mocks/setupDefaultCrateApiMocks.ts) | (helper, not a factory) | PO / hook tests that mock **`src/api/urls`** and mount authenticated **`TestProviders`** without custom crate data—uses **`defaultTestCrate()`** presets above (includes track stats) |
@@ -216,6 +230,31 @@ Use this when server or route specs mock **`orm.*`**, **`prisma.*`**, or partial
 4. **Runtime quirks** — When production accepts a shape that disagrees with the Discogs type (e.g. numeric **`instance_id`** in milestones), add a **factory preset** with a single documented cast inside the factory (**`releaseFactory.withRuntimeNumericInstanceId()`**), not per-test casts.
 
 Admin/dashboard aggregates: **`adminStatsFactory.routeDefaults()`**, not partial inline objects forced with casts.
+
+## Client API endpoints (`src/api/endpoints`)
+
+**Non-negotiable:** Every colocated MSW spec **`src/api/endpoints/*.spec.ts`** (except **`http.spec.ts`**) must **`import`** from **`src/tests/factories/`** for mocked request/response JSON. New wire shapes → new or extended factory in the same PR. CI: [`endpoint-factory-check.sh`](../../scripts/endpoint-factory-check.sh) (part of **`pnpm handbook:check`**).
+
+| Module | Spec | Primary factories |
+|--------|------|-------------------|
+| `auth.ts` | `auth.spec.ts` | `authStatusFactory`, `mutationSuccessFactory` |
+| `buildVersion.ts` | `buildVersion.spec.ts` | `buildVersionResponseFactory` |
+| `collection.ts` | `collection.spec.ts`, `collection.rating.spec.ts` | `collectionFactory`, `collectionReleaseRatingResponseFactory`, … |
+| `collectionCommand.ts` | `collectionCommand.spec.ts` | `interpretCollectionCommandResponseFactory` |
+| `collectionCommandFeedback.ts` | `collectionCommandFeedback.spec.ts` | `collectionCommandFeedbackBodyFactory`, `collectionCommandFeedbackResponseFactory` |
+| `crates.ts` | `crates.spec.ts` | `fetchCratesWireResponseFactory`, `releaseCrateMembershipPutResponseFactory`, `createCrateResponseFactory`, … |
+| `dashboard.ts` | `dashboard.spec.ts` | `adminStatsFactory`, `mostCratedReleasesApiResponseFactory`, `topUserTracksResponseFactory`, … |
+| `donate.ts` | `donate.spec.ts` | `donateCheckoutBodyFactory`, `donateCheckoutResponseFactory` |
+| `playlists.ts` | `playlists.spec.ts` | `playlistsListApiResponseFactory`, `playlistSummaryApiResponseFactory`, `publicPlaylistResponseFactory`, … |
+| `release.ts` | `release.spec.ts` | `discogsReleaseJsonFactory`, `discogsReleaseBatchResponseFactory`, `discogsSearchResponseFactory` |
+| `tracks.ts` | `tracks.spec.ts` | `userTrackRecordBodyFactory`, `apiOkResponseFactory`, `userTrackStatsResponseFactory` |
+| `userBugReport.ts` | `userBugReport.spec.ts` | `userBugReportNotificationBodyFactory`, `apiOkResponseFactory` |
+| `userContact.ts` | `userContact.spec.ts` | `userContactFactory` |
+| `userPreferences.ts` | `userPreferences.spec.ts` | `userPreferencesFactory` |
+| `userSupportToast.ts` | `userSupportToast.spec.ts` | `mutationSuccessFactory` |
+| `youtube.ts` | `youtube.spec.ts` | `youtubeOembedResponseFactory` |
+
+Shared **`apiOkResponseFactory`** covers **`{ ok: true }`** track/bug-report responses. **`emptyJsonResponseFactory`** covers void-success **`{}`** playlist deletes/reorders.
 
 ## Adding a new factory
 

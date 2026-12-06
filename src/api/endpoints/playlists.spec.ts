@@ -1,9 +1,14 @@
 import { describe, expect, it } from "@jest/globals";
 import { ApiFetchError } from "src/api/apiFetchError";
 import { PLAYLIST_TRACK_VOTE_UP } from "src/constants/playlistTrackVote.constants";
+import { addPlaylistTrackApiResponseFactory } from "src/tests/factories/AddPlaylistTrackApiResponse.factory";
 import { addPlaylistTrackBodyFactory } from "src/tests/factories/AddPlaylistTrackBody.factory";
+import { emptyJsonResponseFactory } from "src/tests/factories/EmptyJsonResponse.factory";
 import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
+import { playlistDetailApiResponseFactory } from "src/tests/factories/PlaylistDetailApiResponse.factory";
 import { playlistSummaryFactory } from "src/tests/factories/PlaylistSummary.factory";
+import { playlistSummaryApiResponseFactory } from "src/tests/factories/PlaylistSummaryApiResponse.factory";
+import { playlistsListApiResponseFactory } from "src/tests/factories/PlaylistsListApiResponse.factory";
 import { playlistTrackVoteResponseFactory } from "src/tests/factories/PlaylistTrackVoteResponse.factory";
 import { publicPlaylistEngagementResponseFactory } from "src/tests/factories/PublicPlaylistEngagementResponse.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
@@ -28,14 +33,22 @@ import {
 describe("fetchPlaylists", () => {
   it("returns playlists from the API", async () => {
     const playlists = [playlistSummaryFactory.build()];
-    mockFetchJsonOnce("get", "/api/playlists", { playlists });
+    mockFetchJsonOnce(
+      "get",
+      "/api/playlists",
+      playlistsListApiResponseFactory.withPlaylists(playlists),
+    );
 
     await expect(fetchPlaylists()).resolves.toEqual(playlists);
   });
 
   it("passes trackKey when filtering membership", async () => {
     const playlists = [playlistSummaryFactory.build({ containsTrack: true })];
-    mockFetchJsonOnce("get", "/api/playlists?trackKey=123%3AA1", { playlists });
+    mockFetchJsonOnce(
+      "get",
+      "/api/playlists?trackKey=123%3AA1",
+      playlistsListApiResponseFactory.withPlaylists(playlists),
+    );
 
     await expect(fetchPlaylists({ trackKey: "123:A1" })).resolves.toEqual(
       playlists,
@@ -54,7 +67,11 @@ describe("fetchPlaylists", () => {
 describe("createPlaylist", () => {
   it("creates a playlist", async () => {
     const playlist = playlistSummaryFactory.build({ name: "Morning" });
-    mockFetchJsonOnce("post", "/api/playlists", { playlist });
+    mockFetchJsonOnce(
+      "post",
+      "/api/playlists",
+      playlistSummaryApiResponseFactory.wrap(playlist),
+    );
 
     await expect(
       createPlaylist({ name: "Morning", publicDescription: "test" }),
@@ -65,7 +82,11 @@ describe("createPlaylist", () => {
 describe("fetchPlaylist", () => {
   it("returns playlist detail", async () => {
     const playlist = playlistDetailFactory.build();
-    mockFetchJsonOnce("get", `/api/playlists/${playlist.id}`, { playlist });
+    mockFetchJsonOnce(
+      "get",
+      `/api/playlists/${playlist.id}`,
+      playlistDetailApiResponseFactory.wrap(playlist),
+    );
 
     await expect(fetchPlaylist(playlist.id)).resolves.toEqual(playlist);
   });
@@ -116,7 +137,11 @@ describe("votePublicPlaylistTrack", () => {
 describe("updatePlaylist", () => {
   it("patches playlist fields", async () => {
     const playlist = playlistDetailFactory.build({ name: "Renamed" });
-    mockFetchJsonOnce("patch", `/api/playlists/${playlist.id}`, { playlist });
+    mockFetchJsonOnce(
+      "patch",
+      `/api/playlists/${playlist.id}`,
+      playlistDetailApiResponseFactory.wrap(playlist),
+    );
 
     await expect(
       updatePlaylist(playlist.id, { name: "Renamed" }),
@@ -126,7 +151,11 @@ describe("updatePlaylist", () => {
 
 describe("deletePlaylist", () => {
   it("deletes without a body on success", async () => {
-    mockFetchJsonOnce("delete", "/api/playlists/playlist-id", {});
+    mockFetchJsonOnce(
+      "delete",
+      "/api/playlists/playlist-id",
+      emptyJsonResponseFactory.build(),
+    );
 
     await expect(deletePlaylist("playlist-id")).resolves.toBeUndefined();
   });
@@ -139,19 +168,22 @@ describe("addTrackToPlaylist", () => {
       discogs_release_id: 9,
       instance_id: "9",
     });
-    mockFetchJsonOnce("post", "/api/playlists/playlist-id/tracks", {
-      sort_order: 1000,
-    });
+    const added = addPlaylistTrackApiResponseFactory.build();
+    mockFetchJsonOnce("post", "/api/playlists/playlist-id/tracks", added);
 
-    await expect(addTrackToPlaylist("playlist-id", body)).resolves.toEqual({
-      sort_order: 1000,
-    });
+    await expect(addTrackToPlaylist("playlist-id", body)).resolves.toEqual(
+      added,
+    );
   });
 });
 
 describe("removeTrackFromPlaylist", () => {
   it("deletes a track row", async () => {
-    mockFetchJsonOnce("delete", "/api/playlists/playlist-id/tracks", {});
+    mockFetchJsonOnce(
+      "delete",
+      "/api/playlists/playlist-id/tracks",
+      emptyJsonResponseFactory.build(),
+    );
 
     await expect(
       removeTrackFromPlaylist("playlist-id", "9:A1"),
@@ -161,7 +193,11 @@ describe("removeTrackFromPlaylist", () => {
 
 describe("reorderPlaylistTracks", () => {
   it("puts track key order", async () => {
-    mockFetchJsonOnce("put", "/api/playlists/playlist-id/tracks", {});
+    mockFetchJsonOnce(
+      "put",
+      "/api/playlists/playlist-id/tracks",
+      emptyJsonResponseFactory.build(),
+    );
 
     await expect(
       reorderPlaylistTracks("playlist-id", ["b", "a"]),
