@@ -112,7 +112,7 @@ pnpm scaffold <Name>
 
 ## Contributing
 
-PRs target **`staging`**. CI runs unit gates (Jest + Codecov upload), Playwright smoke, and quality gates; push to **`staging`** runs the full E2E matrix. Link the repo at [codecov.io](https://codecov.io/gh/wadehammes/filtermydiscogs) (GitHub app or **`CODECOV_TOKEN`**) so the coverage badge populates. Releases and **`main`**: [platform.md → Branching](./docs/handbook/platform.md#branching-and-github-rulesets).
+PRs target **`staging`**. CI runs unit gates (Jest + Codecov upload), Playwright smoke, and quality gates; push to **`staging`** runs the full E2E matrix. Install the [Codecov GitHub app](https://github.com/apps/codecov) (OIDC upload). If you use **`CODECOV_TOKEN`**, it must be the short upload token from codecov.io — not a long PAT (see [platform.md → Codecov](./docs/handbook/platform.md#codecov-jest-coverage-badge)). Releases and **`main`**: [platform.md → Branching](./docs/handbook/platform.md#branching-and-github-rulesets).
 
 ## Docs
 

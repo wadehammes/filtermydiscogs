@@ -17,6 +17,14 @@ GitHub Actions are **pinned to commit SHAs** with version comments (see workflow
 
 Run the same locally before pushing when possible — with [mise](https://mise.jdx.dev/), prefer **`mise run ci`** (unit + smoke). Before merging playback/responsive work, run **`mise run ci-full`** or wait for **E2E full** on **`staging`**. For a lighter pre-PR pass: **`mise run pr-prep`** (**`pnpm lint:all`**, **`pnpm handbook:check`**, **`pnpm fallow:audit`**).
 
+### Codecov (Jest coverage badge)
+
+CI uploads **`coverage/lcov.info`** after **`pnpm test:ci:coverage`**. Upload is **non-blocking** (**`continue-on-error`**, **`fail_ci_if_error: false`**).
+
+1. **Preferred:** Install the [Codecov GitHub app](https://github.com/apps/codecov) on **`wadehammes/filtermydiscogs`** — Actions uses **OIDC** (**`id-token: write`** in [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)).
+2. **Optional token:** Repo secret **`CODECOV_TOKEN`** = the **short upload token** from [codecov.io](https://codecov.io/gh/wadehammes/filtermydiscogs) → **Settings** (roughly UUID length). **Do not** store a PAT, `.env` blob, or other long secret — CI clears **`CODECOV_TOKEN`** when length **> 64** and falls back to OIDC.
+3. **`Repository not found`** on upload → repo not linked on Codecov **or** **`CODECOV_TOKEN`** is wrong — fix (1) and/or delete the bad secret.
+
 ### Handbook sync and spec pairing
 
 | Script | When it fails |
