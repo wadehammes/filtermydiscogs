@@ -4,7 +4,7 @@ CI, scripts, environment variables, security headers, and Jest/Next integration.
 
 ## Continuous integration
 
-Pull requests targeting **`staging`** run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) as **two parallel jobs**:
+Pull requests targeting **`staging`**, and **pushes to `staging`**, run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) as **two parallel jobs** (push keeps the **CI** README badge in sync after merge):
 
 | Job | Steps |
 |-----|--------|
