@@ -6,7 +6,11 @@ import { releaseFactory } from "src/tests/factories/Release.factory";
 const mockTrackMosaicDownload = jest.fn();
 const mockTrackMosaicError = jest.fn();
 const mockReportMosaicFailureToSentry = jest.fn();
-const mockImageLoader = jest.fn();
+type OptimizedImageLoader = ReturnType<
+  typeof import("src/utils/imageLoader")["createOptimizedImageLoader"]
+>;
+
+const mockImageLoader = jest.fn<OptimizedImageLoader>();
 
 jest.mock("src/analytics/productAnalyticsEvents", () => ({
   trackMosaicDownload: (...args: unknown[]) => mockTrackMosaicDownload(...args),
@@ -65,7 +69,7 @@ describe("generateMosaicImage", () => {
     jest.clearAllMocks();
     mockImageLoader.mockResolvedValue({
       success: true,
-      image: {},
+      image: {} as HTMLImageElement,
     });
     jest.spyOn(URL, "createObjectURL").mockReturnValue("blob:mosaic");
     jest.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
