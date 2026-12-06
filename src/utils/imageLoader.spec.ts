@@ -62,7 +62,7 @@ describe("imageLoader", () => {
     restoreImage?.();
   });
 
-  it("exposes circuit breaker status", () => {
+  it("when queried, getCircuitBreakerStatus exposes circuit breaker fields", () => {
     expect(imageLoader.getCircuitBreakerStatus()).toEqual(
       expect.objectContaining({
         isOpen: expect.any(Boolean),
@@ -72,11 +72,11 @@ describe("imageLoader", () => {
     );
   });
 
-  it("reports zero approximate cache memory when empty", () => {
+  it("when the cache is empty, getCacheMemoryUsage reports zero", () => {
     expect(imageLoader.getCacheMemoryUsage()).toBe(0);
   });
 
-  it("rejects URLs that are not http or https", async () => {
+  it("when the URL is not http or https, createOptimizedImageLoader rejects it", async () => {
     const load = imageLoader.createOptimizedImageLoader();
 
     await expect(
@@ -90,7 +90,7 @@ describe("imageLoader", () => {
     });
   });
 
-  it("rejects Discogs CDN URLs that cannot be proxied", async () => {
+  it("when the URL cannot be proxied, createOptimizedImageLoader fails after retries", async () => {
     const load = imageLoader.createOptimizedImageLoader();
 
     await expect(
@@ -106,7 +106,7 @@ describe("imageLoader", () => {
     });
   });
 
-  it("loads a proxied image and serves subsequent requests from cache", async () => {
+  it("when a proxied image loads, createOptimizedImageLoader caches it for reuse", async () => {
     const { getSrcSetCount, restore } = installImageConstructorMock("load");
     restoreImage = restore;
 
@@ -128,7 +128,7 @@ describe("imageLoader", () => {
     expect(imageLoader.getCacheMemoryUsage()).toBeGreaterThan(0);
   });
 
-  it("records failures and opens the circuit after repeated load errors", async () => {
+  it("when load errors repeat, createOptimizedImageLoader opens the circuit breaker", async () => {
     const { restore } = installImageConstructorMock("error");
     restoreImage = restore;
 
