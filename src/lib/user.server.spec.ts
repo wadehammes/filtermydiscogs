@@ -5,6 +5,10 @@ const dbMock = createDbModuleMock();
 
 jest.mock("src/lib/db", () => dbMock);
 
+jest.mock("src/lib/api-helpers", () => ({
+  logSanitizedApiRouteFailure: jest.fn(),
+}));
+
 type DbModule = typeof import("src/lib/db");
 
 let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
@@ -65,12 +69,18 @@ describe("readSupportProjectToastEligible", () => {
 
 describe("readSupportProjectToastEligibleBestEffort", () => {
   it("when the eligibility query fails, returns false", async () => {
+    const { logSanitizedApiRouteFailure } = await import("src/lib/api-helpers");
     mockUsersFirst.mockRejectedValue(
       new Error("Failed to connect to upstream database"),
     );
 
     await expect(readSupportProjectToastEligibleBestEffort(42)).resolves.toBe(
       false,
+    );
+    expect(logSanitizedApiRouteFailure).toHaveBeenCalledWith(
+      "/api/auth/check",
+      expect.any(Error),
+      "Support toast eligibility read failed:",
     );
   });
 });
