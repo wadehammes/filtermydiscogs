@@ -8,7 +8,7 @@ tasks (features, refactors, API, CSS, tests).
 
 # Handbook routing
 
-Source of truth: **`docs/handbook/`**. Task map: **[`llms.md`](../../docs/handbook/llms.md)**.
+Source of truth: **`docs/handbook/`**. Task map: **[`llms.md`](../../docs/handbook/llms.md)**. Repo index: **[`llms.txt`](../../llms.txt)** (optional for external crawlers; same entry paths as step 1–2).
 
 ## Workflow
 

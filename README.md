@@ -299,7 +299,7 @@ Agent wiring for this repo (also documented in [`docs/handbook/platform.md` → 
 
 [Feature guides](./docs/handbook/feature-guides/README.md) cover product areas (collection, playback, public sharing, radio, crates/playlists, client state, API) with rationale and short code excerpts. Tables and route maps stay in [patterns.md](./docs/handbook/patterns.md) and [database.md](./docs/handbook/database.md).
 
-**Agents:** [AGENTS.md](./AGENTS.md), [llms.md](./docs/handbook/llms.md) (task → chapter map).
+**Agents:** [llms.txt](./llms.txt) (index), [AGENTS.md](./AGENTS.md), [llms.md](./docs/handbook/llms.md) (task → chapter map).
 
 **Suggested reading order**
 
