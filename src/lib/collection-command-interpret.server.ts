@@ -1,7 +1,6 @@
-import { gateway } from "@ai-sdk/gateway";
-import { generateText, Output } from "ai";
 import { COLLECTION_COMMAND_GATEWAY_KEY_ENV } from "src/constants/collectionCommand.constants";
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
+import { generateCollectionCommandStructuredOutput } from "src/lib/collection-command-gateway.server";
 import { resolveCollectionCommandInterpretMode } from "src/lib/collection-command-mode.server";
 import { resolveCollectionCommandModelId } from "src/lib/collection-command-model-id.server";
 import { recommendCollectionCommandSetList } from "src/lib/collection-command-set-list.server";
@@ -91,10 +90,12 @@ const interpretFilterCollectionCommand = async ({
   prompt,
   collectionStyleTags,
   collectionFormatTags,
+  reportingUserId,
 }: {
   prompt: string;
   collectionStyleTags?: readonly string[];
   collectionFormatTags?: readonly string[];
+  reportingUserId?: string;
 }): Promise<
   | InterpretCollectionCommandFilterSuccess
   | { error: "not_configured" | "interpret_failed" }
@@ -113,13 +114,13 @@ const interpretFilterCollectionCommand = async ({
             collectionFormatTags: collectionFormatTags ?? [],
           }
         : undefined;
-    const { output } = await generateText({
-      model: gateway(modelId),
+    const { output } = await generateCollectionCommandStructuredOutput({
+      operation: "filter-interpret",
+      modelId,
       system: buildSystemPrompt(referenceDate, facetContext),
       prompt,
-      output: Output.object({
-        schema: collectionCommandIntentGenerationSchema,
-      }),
+      schema: collectionCommandIntentGenerationSchema,
+      ...(reportingUserId ? { reportingUserId } : {}),
     });
 
     if (!output) {
@@ -153,17 +154,22 @@ export const interpretCollectionCommand = async ({
   candidates,
   collectionStyleTags,
   collectionFormatTags,
+  reportingUserId,
 }: {
   prompt: string;
   candidates?: readonly CollectionCommandSetListCandidate[];
   collectionStyleTags?: readonly string[];
   collectionFormatTags?: readonly string[];
+  reportingUserId?: string;
 }): Promise<InterpretCollectionCommandResult> => {
   if (!hasGatewayCredentials()) {
     return { error: "not_configured" };
   }
 
-  const interpretMode = await resolveCollectionCommandInterpretMode(prompt);
+  const interpretMode = await resolveCollectionCommandInterpretMode(
+    prompt,
+    reportingUserId,
+  );
 
   if (interpretMode === "setList") {
     const setListPickBounds = resolveCollectionCommandSetListPickBounds(prompt);
@@ -175,6 +181,7 @@ export const interpretCollectionCommand = async ({
       prompt,
       candidates,
       ...(collectionStyleTags?.length ? { collectionStyleTags } : {}),
+      ...(reportingUserId ? { reportingUserId } : {}),
     });
 
     if (!setList) {
@@ -188,5 +195,6 @@ export const interpretCollectionCommand = async ({
     prompt,
     ...(collectionStyleTags?.length ? { collectionStyleTags } : {}),
     ...(collectionFormatTags?.length ? { collectionFormatTags } : {}),
+    ...(reportingUserId ? { reportingUserId } : {}),
   });
 };

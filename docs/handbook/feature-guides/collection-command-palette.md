@@ -49,6 +49,8 @@ flowchart TD
 
 **Model split (key decision):** Filter and mode classify default to **`openai/gpt-4o-mini`** (`COLLECTION_COMMAND_AI_MODEL`). Set-list defaults to **`openai/gpt-4.1-mini`** (`COLLECTION_COMMAND_SET_LIST_AI_MODEL`), with fallback order **set-list env → shared env → default**. Set-list needs stronger instruction-following on long catalog + JSON; filter input is smaller and heavily post-processed. See [platform.md → Environment variables](../platform.md#environment-variables).
 
+**AI SDK pattern (key decision):** Collection Ask stays on one-shot **`generateText`** + **`Output.object()`** structured output — not **`ToolLoopAgent`** or **`useChat`** — because interpret is a single JSON payload with no tool loop ([`collection-command-gateway.server.ts`](../../src/lib/collection-command-gateway.server.ts)). That module centralizes AI Gateway **`providerOptions`**: **`tags`** (`feature:collection-ask` + operation), optional **`user`** / **`safetyIdentifier`** from the verified session, optional **`models`** fallbacks from env, and AI SDK **`telemetry.functionId`** per operation. Ops can add **`COLLECTION_COMMAND_AI_MODEL_FALLBACKS`** / **`COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS`** (comma-separated `provider/model` ids) for gateway failover without code changes.
+
 ### Set-list user message composition
 
 Built in **`recommendCollectionCommandSetList`**; copy uses **collection** wording (**`Collection:`** block), not “shelf” or “catalog”, so the model aligns with user-facing Ask language.

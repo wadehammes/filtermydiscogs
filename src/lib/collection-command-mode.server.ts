@@ -1,6 +1,5 @@
-import { gateway } from "@ai-sdk/gateway";
-import { generateText, Output } from "ai";
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
+import { generateCollectionCommandStructuredOutput } from "src/lib/collection-command-gateway.server";
 import { resolveCollectionCommandModelId } from "src/lib/collection-command-model-id.server";
 import {
   type CollectionCommandMode,
@@ -20,17 +19,18 @@ const buildModeClassifierSystemPrompt = (): string =>
 
 const classifyCollectionCommandModeWithGateway = async (
   prompt: string,
+  reportingUserId?: string,
 ): Promise<CollectionCommandMode | null> => {
   const modelId = resolveCollectionCommandModelId();
 
   try {
-    const { output } = await generateText({
-      model: gateway(modelId),
+    const { output } = await generateCollectionCommandStructuredOutput({
+      operation: "mode-classify",
+      modelId,
       system: buildModeClassifierSystemPrompt(),
       prompt,
-      output: Output.object({
-        schema: collectionCommandModeGenerationSchema,
-      }),
+      schema: collectionCommandModeGenerationSchema,
+      ...(reportingUserId ? { reportingUserId } : {}),
     });
 
     if (!output) {
@@ -50,13 +50,17 @@ const classifyCollectionCommandModeWithGateway = async (
 
 export const resolveCollectionCommandInterpretMode = async (
   prompt: string,
+  reportingUserId?: string,
 ): Promise<CollectionCommandMode> => {
   const heuristicMode = resolveCollectionCommandHeuristicMode(prompt);
   if (heuristicMode) {
     return heuristicMode;
   }
 
-  const classifiedMode = await classifyCollectionCommandModeWithGateway(prompt);
+  const classifiedMode = await classifyCollectionCommandModeWithGateway(
+    prompt,
+    reportingUserId,
+  );
   if (classifiedMode) {
     return classifiedMode;
   }

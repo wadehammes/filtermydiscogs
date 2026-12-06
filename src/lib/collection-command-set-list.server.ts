@@ -1,6 +1,5 @@
-import { gateway } from "@ai-sdk/gateway";
-import { generateText, Output } from "ai";
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
+import { generateCollectionCommandStructuredOutput } from "src/lib/collection-command-gateway.server";
 import { resolveCollectionCommandSetListModelId } from "src/lib/collection-command-model-id.server";
 import { logCollectionCommandSetListGatewayContext } from "src/lib/logCollectionCommandSetListGatewayContext.server";
 import type { CollectionCommandSetListCandidate } from "src/lib/validation/collectionCommandSetList.schemas";
@@ -47,10 +46,12 @@ export const recommendCollectionCommandSetList = async ({
   prompt,
   candidates,
   collectionStyleTags,
+  reportingUserId,
 }: {
   prompt: string;
   candidates: readonly CollectionCommandSetListCandidate[];
   collectionStyleTags?: readonly string[];
+  reportingUserId?: string;
 }): Promise<CollectionCommandSetListRecommendation | null> => {
   const modelId = resolveCollectionCommandSetListModelId();
 
@@ -90,8 +91,9 @@ export const recommendCollectionCommandSetList = async ({
     });
 
     const runGeneration = async (extraPrompt = "") => {
-      const { output } = await generateText({
-        model: gateway(modelId),
+      const { output } = await generateCollectionCommandStructuredOutput({
+        operation: "set-list",
+        modelId,
         system: buildSetListSystemPrompt(
           pickBounds.pickMin,
           pickBounds.pickMax,
@@ -103,9 +105,8 @@ export const recommendCollectionCommandSetList = async ({
           styleRules.length > 0 ? `\nStyle rules:\n${styleRules}` : "",
           `\nCollection:\n${catalogText}`,
         ].join(""),
-        output: Output.object({
-          schema: generationSchema,
-        }),
+        schema: generationSchema,
+        ...(reportingUserId ? { reportingUserId } : {}),
       });
 
       if (!output) {
