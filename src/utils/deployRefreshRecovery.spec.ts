@@ -36,6 +36,7 @@ const { replaceWindowLocation: replaceWindowLocationMock } = jest.requireMock(
 
 describe("navigateForDeploymentUpdate", () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     setWindowLocation("http://localhost/collection");
     sessionStorage.clear();
   });

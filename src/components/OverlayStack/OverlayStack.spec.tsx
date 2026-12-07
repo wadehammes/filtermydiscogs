@@ -78,6 +78,10 @@ describe("OverlayStack", () => {
       </OverlayStack>,
     );
 
+    expect(await screen.findByTestId("portal-consumer")).toHaveTextContent(
+      "has-portal",
+    );
+
     const escapedPortal = await waitFor(() => {
       const node = document.body.querySelector("[data-overlay-stack-escape]");
       expect(node).toBeInTheDocument();

@@ -12,7 +12,7 @@ const customJestConfig: Config.InitialOptions = {
     "<rootDir>/.jest/setupTests.ts",
     "<rootDir>/.jest/setupMswForApiSpecs.ts",
   ],
-  testEnvironment: "<rootDir>/.jest/fixedJsdomEnvironment.cjs",
+  testEnvironment: "jest-fixed-jsdom",
   testEnvironmentOptions: {
     url: "http://localhost/",
   },

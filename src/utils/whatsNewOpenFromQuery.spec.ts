@@ -45,6 +45,7 @@ describe("buildUrlWithWhatsNewOpenQuery", () => {
 
 describe("navigateToSamePageWithWhatsNewQuery", () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     sessionStorage.removeItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY);
   });
 
