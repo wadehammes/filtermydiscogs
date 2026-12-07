@@ -6,6 +6,14 @@ const mockGetReadOnlyVerifiedUserFromRequest =
     typeof import("src/lib/auth-request").getReadOnlyVerifiedUserFromRequest
   >();
 
+const mockCookiesGetAll = jest.fn<() => { name: string; value: string }[]>();
+
+jest.mock("next/headers", () => ({
+  cookies: jest.fn(async () => ({
+    getAll: () => mockCookiesGetAll(),
+  })),
+}));
+
 jest.mock("src/lib/auth-request", () => ({
   getReadOnlyVerifiedUserFromRequest: (
     ...args: Parameters<typeof mockGetReadOnlyVerifiedUserFromRequest>
@@ -18,6 +26,7 @@ describe("resolveDiscogsReleaseProxyAuthFromRequest", () => {
   beforeEach(async () => {
     jest.resetModules();
     mockGetReadOnlyVerifiedUserFromRequest.mockReset();
+    mockCookiesGetAll.mockReset();
     ({ resolveDiscogsReleaseProxyAuthFromRequest } = await import(
       "src/lib/discogs-release-proxy-auth.server"
     ));
@@ -74,5 +83,49 @@ describe("resolveDiscogsReleaseProxyAuthFromRequest", () => {
       accessToken: "token",
       accessTokenSecret: "secret",
     });
+  });
+});
+
+describe("resolveDiscogsReleaseProxyAuthFromCookies", () => {
+  let resolveDiscogsReleaseProxyAuthFromCookies: typeof import("src/lib/discogs-release-proxy-auth.server").resolveDiscogsReleaseProxyAuthFromCookies;
+
+  beforeEach(async () => {
+    jest.resetModules();
+    mockGetReadOnlyVerifiedUserFromRequest.mockReset();
+    mockCookiesGetAll.mockReset();
+    ({ resolveDiscogsReleaseProxyAuthFromCookies } = await import(
+      "src/lib/discogs-release-proxy-auth.server"
+    ));
+  });
+
+  it("uses consumer credentials when the cookie store is empty", async () => {
+    mockCookiesGetAll.mockReturnValue([]);
+
+    const resolved = await resolveDiscogsReleaseProxyAuthFromCookies();
+
+    expect(resolved).toEqual({ useAuthenticatedSession: false });
+    expect(mockGetReadOnlyVerifiedUserFromRequest).not.toHaveBeenCalled();
+  });
+
+  it("maps stored OAuth cookies through the request resolver", async () => {
+    mockCookiesGetAll.mockReturnValue([
+      { name: "discogs_access_token", value: "token" },
+      { name: "discogs_access_token_secret", value: "secret" },
+    ]);
+    mockGetReadOnlyVerifiedUserFromRequest.mockResolvedValue({
+      user: { userId: 7, username: "dj" },
+    });
+
+    const resolved = await resolveDiscogsReleaseProxyAuthFromCookies();
+
+    expect(resolved).toEqual({
+      useAuthenticatedSession: true,
+      accessToken: "token",
+      accessTokenSecret: "secret",
+    });
+    expect(mockGetReadOnlyVerifiedUserFromRequest).toHaveBeenCalledTimes(1);
+    const requestArg =
+      mockGetReadOnlyVerifiedUserFromRequest.mock.calls[0]?.[0];
+    expect(requestArg?.url).toBe("https://ssr.local/discogs-release-proxy");
   });
 });
