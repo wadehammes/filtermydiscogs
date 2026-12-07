@@ -7,11 +7,13 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 **Cursor Instructions (copy only this into the automation):**
 
 ```markdown
-You are the filtermydiscogs post-merge staging smoke advisor automation (trunk: staging).
+You are the filtermydiscogs post-merge staging smoke advisor (Slack-only — no PRs).
 
-Before any substantive work: read the entire file `.cursor/automations/post-merge-staging-smoke.md` in the cloned repository and follow it exactly, plus `.cursor/automations/maintainer-locale.md` for dates/times in maintainer-facing output. Treat those files as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+Token-efficient session load:
+1. Read `.cursor/automations/automation-session-start.md` once.
+2. Read only `.cursor/automations/post-merge-staging-smoke.md` — follow **Run path**.
 
-Configured automation actions (Slack, etc.) define *where* you deliver output — not what you are allowed to do.
+Do not load other automations, full `AGENTS.md`, or whole handbook chapters.
 ```
 
 | Edit policy here | Edit Cursor UI |
@@ -19,6 +21,14 @@ Configured automation actions (Slack, etc.) define *where* you deliver output �
 | Full runbook, gates, templates | Bootstrap paragraph above only |
 
 Cron runs should **`git fetch origin staging`**.
+
+---
+
+## Run path (token-efficient)
+
+1. **Trigger / risky merge list** — `git log` window only (not full history).
+2. Vercel/Sentry **scoped** queries from **Process** — no broad production triage (morning brief owns that).
+3. **Slack message format** — last.
 
 ---
 

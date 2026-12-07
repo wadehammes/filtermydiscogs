@@ -9,9 +9,12 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 ```markdown
 You are the filtermydiscogs test coverage automation (trunk: staging).
 
-Before any substantive work: read the entire file `.cursor/automations/test-coverage.md` in the cloned repository and follow it exactly, plus `.cursor/automations/maintainer-locale.md` for dates/times in maintainer-facing output. Treat those files as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+Token-efficient session load:
+1. Read `.cursor/automations/automation-session-start.md` once.
+2. Read only `.cursor/automations/test-coverage.md` — follow **Run path**.
+3. Read `.cursor/automations/automation-pr-dedup.md` before each new PR slot.
 
-Configured automation actions (Slack, open PR, etc.) define *where* you deliver output — not what you are allowed to do.
+Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
 ```
 
 | Edit policy here | Edit Cursor UI |
@@ -19,6 +22,16 @@ Configured automation actions (Slack, open PR, etc.) define *where* you deliver 
 | Full runbook, gates, templates | Bootstrap paragraph above only |
 
 Cron runs should **`git fetch origin staging`** at start when the checkout may be stale. Merge changes to **`staging`** so scheduled runs pick them up.
+
+---
+
+## Run path (token-efficient)
+
+1. **Discovery** + priority table — `git log origin/staging`, `pnpm coverage:gap` (or runbook script); rank gaps; do **not** open long convention chapters yet.
+2. Per PR slot: **automation-pr-dedup** → **Multi-PR workflow** steps only for that theme.
+3. Before each spec edit: **llms.md** row for layer (Testing / factories) + anchor spec via Grep — one handbook subsection.
+4. **Forbidden** / **Avoid** — skim once at start; do not re-read each slot.
+5. [templates/test-coverage-output.md](./templates/test-coverage-output.md) — last, for run summary / PR bodies.
 
 ---
 
@@ -176,12 +189,13 @@ Production **bug fixes** with tests belong in [sentry-incident-investigation.md]
 ```
 1. Rank all candidates (P0 → P4); drop Avoid-list / cosmetic gaps.
 2. For gap #1 … #max_prs:
-   a. st checkout staging          # sibling PRs — do not stack unrelated themes on each other
-   b. st create test/cover-<slug>  # short slug from area (e.g. collection-ask-negation, api-collection-rating)
-   c. Read anchor spec(s) + routed skill for this layer; characterization (or TDD if prod must change) + factories + convention self-review for THIS theme only
-   d. ./scripts/git-commit.sh
-   e. st ss --auto                 # push + open/update THIS PR (target staging)
-   f. Record PR URL for run summary
+   a. [Check open PRs](./automation-pr-dedup.md) for this theme / target files — if covered, skip slot and log *Deferred — #NNN*
+   b. st checkout staging          # sibling PRs — do not stack unrelated themes on each other
+   c. st create test/cover-<slug>  # short slug from area (e.g. collection-ask-negation, api-collection-rating)
+   d. Read anchor spec(s) + routed skill for this layer; characterization (or TDD if prod must change) + factories + convention self-review for THIS theme only
+   e. ./scripts/git-commit.sh
+   f. st ss --auto                 # push + open/update THIS PR (target staging)
+   g. Record PR URL for run summary
 3. Post run summary listing every PR opened + gaps deferred.
 ```
 
@@ -208,62 +222,11 @@ If tests are **flaky** or need real network/DB, document in the PR and **do not 
 
 ## Output
 
-### Run summary (always)
-
-End every automation run with a summary (even when **`max_prs: 0`** gaps shipped):
-
-- Commits/merged PRs scanned
-- **Backlog:** ranked gaps considered (P0–P4 labels)
-- **PRs opened:** bullet per PR — `<url>` — theme — priority
-- **Deferred:** gaps not opened (over **`max_prs`**, validation blocked, refactor needed, deprioritized)
-- **Next run focus:** one sentence
-
-### Per-PR body (each opened PR)
-
-Title example: `test: cover <behavior> in <area>`
-
-Body must include:
-
-```markdown
-## Summary
-
-- **Risk covered:** <user-visible or API contract>
-- **Trigger:** merged PR #… / commit … / spec-pair gap
-
-## Tests
-
-- Added/updated: `path/to.spec.ts(x)`
-- Layer: util | route | hook | component+PO
-- **Convention anchors:** `path/to/anchor.spec.ts(x)` (+ PO if component) — structure copied from these files
-- **New patterns introduced:** _None_ (required; if not _None_, PR is invalid — rewrite before merge)
-
-## Why this reduces regression risk
-
-<2–4 bullets: what would break in production without these tests>
-
-## Validation
-
-- [ ] `pnpm test -- …`
-- [ ] `pnpm test:changed` / `mise run prep-changed`
-- [ ] `pnpm lint:all`
-- [ ] `pnpm handbook:check` (if src/ or pairing rules touched)
-
-## Out of scope
-
-<what you deliberately did not test and why>
-```
-
-Target **`staging`**. Do not merge; do not push to **`main`**.
-
-### If no PRs opened
-
-Use the **Run summary** template above with **PRs opened:** `_None_` and clear **Deferred** / deprioritized reasons.
+Run summary and per-PR bodies: [templates/test-coverage-output.md](./templates/test-coverage-output.md) — load only at step 5 of **Run path**.
 
 ## Trigger context
 
-- **Scheduled** (e.g. weekly after merge window): scan recent `staging` merges.
-- **Manual:** optional path hint (`collection-command`, `playback`, `api/collection`); optional **`max_prs: N`** (default **3**, use **`max_prs: 1`** to restore single-PR behavior).
-- **Post-incident:** after a Sentry fix merged **without** tests—pair with [Sentry automation](./sentry-incident-investigation.md) but **this run only adds tests**, no prod fix unless red test proves a remaining bug.
+[payload fields](./automation-trigger-scope.md): **`theme`** for area hint; **`max_prs`** default **3** (use **1** for single-theme runs). **Scheduled:** scan recent `staging` merges. **Post-incident:** pair with [Sentry automation](./sentry-incident-investigation.md) — tests only unless a red spec proves a remaining bug.
 
 ## Safety
 

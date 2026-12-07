@@ -1,0 +1,59 @@
+# Automation trigger scope (token-efficient)
+
+**Applies to:** scheduled and manual Cursor automations. Paste a **JSON body** (or key/value fields your scheduler supports) into the trigger payload so the agent does not re-discover scope every run.
+
+**Cross-run policy:** [automation-session-start.md](./automation-session-start.md). **PR dedup:** [automation-pr-dedup.md](./automation-pr-dedup.md) when `open_pr` is true.
+
+## Payload shape
+
+Use a single JSON object. Unknown keys are ignored; prefer explicit booleans over omission.
+
+```json
+{
+  "runbook": "morning-production-health-brief",
+  "open_pr": true,
+  "max_prs": 1,
+  "test_run": false,
+  "sentry_issue_url": "",
+  "theme": "",
+  "hours_lookback": 24
+}
+```
+
+| Field | Type | When to set |
+| ----- | ---- | ----------- |
+| `runbook` | string | Optional slug matching `.cursor/automations/<slug>.md` when one scheduler drives multiple bots — agent reads **only** that runbook after session-start. |
+| `open_pr` | boolean | **`false`** for Slack-only, digests, and manual smoke tests. **`true`** only when this run may create a PR (respect per-runbook caps). |
+| `max_prs` | number | Cap PRs this run (`test-coverage` default **3**; most bots **1**). Use **`0`** to forbid PRs even if `open_pr` is true. |
+| `test_run` | boolean | **`true`** → prefix titles with `_[test]_`, skip production mutations, prefer `open_pr: false`. |
+| `sentry_issue_url` | string | [sentry-incident-investigation.md](./sentry-incident-investigation.md) — skip backlog search; start with `get_sentry_resource` on this URL. |
+| `sentry_issue_id` | string | Short id e.g. `FMD-NEXTJS-1K` when URL omitted. |
+| `theme` | string | [test-coverage.md](./test-coverage.md) — optional area hint: `playback`, `collection-command`, `api/collection`, etc. |
+| `hours_lookback` | number | Post-merge smoke / brief windows (default per runbook). |
+| `pr_number` | number | [pr-stack-hygiene.md](./pr-stack-hygiene.md) — focus one failing PR instead of full rollup. |
+
+## Per-runbook defaults
+
+| Runbook | Slack | Default `open_pr` | Default `max_prs` | Pin in trigger when… |
+| ------- | ----- | ----------------- | ----------------- | -------------------- |
+| morning-production-health-brief | yes | `true` | `1` | Manual test → `open_pr: false` |
+| sentry-incident-investigation | run summary | `true` | `1` | Pass `sentry_issue_url` from alert |
+| weekly-ops-health | yes | `true` | `1` | — |
+| test-coverage | run summary | `true` | `3` | `max_prs: 1` for single-theme runs |
+| handbook-fallow-drift | yes | `true` | `1` | — |
+| pr-stack-hygiene | summary | `true` | `1` | `pr_number` for one PR |
+| sentry-feedback-digest | yes | `false` | `0` | Always |
+| release-readiness-brief | yes | `false` | `0` | Always |
+| post-merge-staging-smoke | yes | `false` | `0` | `hours_lookback` after big merge |
+
+## Bootstrap hint (Cursor Instructions)
+
+Add one line when your scheduler supports JSON injection:
+
+```markdown
+Trigger JSON (if provided): obey `open_pr`, `max_prs`, `sentry_issue_url`, and `theme` from the run payload before discovery. See `.cursor/automations/automation-trigger-scope.md`.
+```
+
+## Run summary (when deferring via payload)
+
+When `open_pr: false` or dedup defers work, still post Slack/run summary with: **Trigger:** `open_pr`, `max_prs`, pinned issue/theme — **Outcome:** deferred reason.

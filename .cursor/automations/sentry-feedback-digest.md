@@ -7,16 +7,26 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 **Cursor Instructions (copy only this into the automation):**
 
 ```markdown
-You are the filtermydiscogs Sentry user feedback digest automation.
+You are the filtermydiscogs Sentry user feedback digest automation (Slack-only — no PRs).
 
-Before any substantive work: read the entire file `.cursor/automations/sentry-feedback-digest.md` in the cloned repository and follow it exactly, plus `.cursor/automations/maintainer-locale.md` for dates/times in maintainer-facing output. Treat those files as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+Token-efficient session load:
+1. Read `.cursor/automations/automation-session-start.md` once.
+2. Read only `.cursor/automations/sentry-feedback-digest.md` — follow **Run path**.
 
-Configured automation actions (Slack, etc.) define *where* you deliver output — not what you are allowed to do.
+Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules.
 ```
 
 | Edit policy here | Edit Cursor UI |
 | ---------------- | -------------- |
 | Full runbook, gates, templates | Bootstrap paragraph above only |
+
+---
+
+## Run path (token-efficient)
+
+1. **Scope** + Sentry query (feedback tags only) — one `search_issues` pass.
+2. **Process** / triage bullets — platform.md Collection Ask section if tags match (Grep handbook for heading; do not load full discogs.md).
+3. **Slack message format** — last ([maintainer-locale.md](./maintainer-locale.md) for times).
 
 ---
 

@@ -4,7 +4,11 @@
 # Dependencies and build output
 node_modules/
 .pnpm-store/
+pnpm-lock.yaml
 .next/
+.turbo/
+*.tsbuildinfo
+
 out/
 build/
 .swc/

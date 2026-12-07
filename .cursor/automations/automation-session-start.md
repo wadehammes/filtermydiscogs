@@ -1,0 +1,49 @@
+# Automation session start (token-efficient)
+
+**Applies to:** every scheduled Cursor automation in [`.cursor/automations/`](./). Interactive agents doing the same bot work should follow the same rules.
+
+**Goal:** one runbook + small shared satellites per run — not the whole handbook, not every skill, not every automation file.
+
+## Load order (this run only)
+
+| Step | Read | Skip |
+| ---- | ---- | ---- |
+| 1 | **This file** (once per run) | — |
+| 2 | **Assigned runbook only** — the file named in your Cursor bootstrap (e.g. `sentry-incident-investigation.md`). Prefer the runbook’s **## Run path** section; scroll to other sections only when that step needs them (templates at the end, optional PR gates, etc.). | Other files under `.cursor/automations/` except step 3–4 when applicable |
+| 3 | [maintainer-locale.md](./maintainer-locale.md) | Until you write Slack/run-summary times (then read **Locale** + **Rules** only — not the full applies-to list) |
+| 4 | [automation-pr-dedup.md](./automation-pr-dedup.md) | Until you are about to `st create` / `st ss --auto` (Slack-only runs: skip entirely) |
+| 4b | [automation-trigger-scope.md](./automation-trigger-scope.md) | **First turn** when the scheduler passes JSON — apply `open_pr`, `max_prs`, pinned Sentry issue/theme before discovery |
+| 5 | Handbook | **Only** rows listed in the runbook’s **Handbook** / **Handbook routing** bullet — open **that chapter once**, matching section headings only. Start from [non-negotiables.md](../../docs/handbook/non-negotiables.md) **only before the first `src/` edit**. Route via [llms.md](../../docs/handbook/llms.md) **table search** — never load every handbook chapter. |
+| 6 | Skills | **One** skill when the runbook names it (e.g. `sentry`, `ops-health-check`, `stacked-prs`, `create-pr`). Do not read [`.cursor/skills/README.md`](../skills/README.md) or unrelated skills. |
+| 7 | `AGENTS.md` | Rely on runbook + repo workspace rules unless the run explicitly debugs agent config |
+
+**Do not** “read the entire runbook” into context upfront if **Run path** lists section headings — jump to those sections.
+
+## Investigation & repo (low tokens)
+
+- **`git fetch origin staging`** once at start when the checkout may be stale.
+- **`st view --json`** once before branch work — not every tool call.
+- **`gh`** with `--json` and tight limits (`gh pr list --limit 100`, targeted `--search`) — not unpaginated dumps.
+- **Grep / Glob** for symbols and paths before **Read** on large files (`src/hooks/useReleasePlayback*.ts`, `conventions.md`, etc.).
+- **Code:** `git diff -U20` from merge base for the files you will touch — not whole-file reads when the diff is enough.
+- **Sentry MCP:** one backlog query → pick **one** (or runbook cap) issue → `get_sentry_resource` for **that** issue — not full issue dumps or repeated `find_organizations`.
+- **Vercel MCP:** only tools the runbook names for overnight briefs — not the full tool catalog.
+
+## Before code (substantive `src/` only)
+
+Runbook may defer this until optional-PR gates pass (morning brief, weekly ops):
+
+1. [non-negotiables.md](../../docs/handbook/non-negotiables.md) digest
+2. Matching **llms.md** rows → one chapter section each
+3. Failing spec / TDD only for the files you change — do not load the whole Jest tree
+
+## Deliverables (write last)
+
+Open [templates/](./templates/) files or the runbook’s **Slack template** / **Output** section **only when composing** the message — keeps long examples out of early turns.
+
+## Maintainer Cursor UI
+
+- **Model:** [automation-model-tier.md](./automation-model-tier.md) — Digest vs Fix tiers per runbook.
+- **Trigger JSON:** [automation-trigger-scope.md](./automation-trigger-scope.md) — pass `open_pr`, `max_prs`, `sentry_issue_url`, `theme` from the scheduler when possible.
+
+Bootstrap paragraph in each runbook should **not** say “read the entire file …”. Use the shared bootstrap in [maintainer-locale.md](./maintainer-locale.md#automation-bootstrap-blurb) or the runbook’s **Cursor Instructions** block.

@@ -1,0 +1,57 @@
+# Automation: check open PRs before creating one
+
+Shared policy for **every Cursor automation** (and interactive agents doing the same bot work) that might **`st create`**, **`st add`**, or **`st ss --auto`** to open a new pull request.
+
+**Trunk:** `staging`. **Repo:** `wadehammes/filtermydiscogs`.
+
+## When this applies
+
+Run the checklist **after** you have a concrete fix or test plan and **before** `st init` / `st create` / `st add` / the first commit on a new automation branch. Also run it **before** each additional PR in a multi-PR automation run ([test-coverage.md](./test-coverage.md)).
+
+Does **not** apply to updating a PR the **same run** already opened on an earlier step in that run.
+
+## Checklist (mandatory)
+
+1. **`git fetch origin staging`** (if not already fresh).
+2. **List open PRs targeting `staging`:**
+   ```bash
+   gh pr list --base staging --state open --limit 100 \
+     --json number,title,headRefName,url,labels,body
+   ```
+3. **Search by symptom** (use one or more; empty result is fine):
+   - **Sentry:** `gh pr list --base staging --state open --search "FMD-NEXTJS-"` or search the short id / `Fixes FMD-NEXTJS-…` string from your issue.
+   - **Dependabot / audit:** `gh search prs --repo wadehammes/filtermydiscogs --state open "GHSA-"` or the advisory id in title/body.
+   - **Files / area:** `gh pr list --base staging --state open --search "<dirname-or-symbol>"` (e.g. route path, hook name, handbook chapter).
+4. **Scan stacks** when overlap is plausible:
+   ```bash
+   st view --json
+   ```
+   When `st` is unavailable, use PR bodies that link **`github.com/.../stack/`** or dependent PR chains from `gh pr list` titles (“stack”, layer names).
+5. **Decide:**
+   | Situation | Action |
+   | --------- | ------ |
+   | Open PR clearly covers the **same root cause** (same Sentry issue, same GHSA, same handbook/Fallow cluster, same file/route) | **Do not** open a duplicate. Note in Slack/run summary: *Deferred — covered by #NNN* with link. Optionally **`gh pr comment NNN`** with your investigation digest if it adds signal. |
+   | Open PR is **related but incomplete** (same area, different fix) | **Do not** open a parallel PR off `staging`. Comment on #NNN or ask in run summary for human stack coordination (`st add` on existing branch is **human/automation-owner** only — never force-push another author’s branch). |
+   | No matching open PR | Proceed with **`st`** workflow per runbook. |
+   | Uncertain overlap | **Default defer:** no new PR; list candidate PR URLs in the run summary for maintainer review. |
+
+## What counts as “already covered”
+
+- PR title/body mentions the same **`Fixes FMD-NEXTJS-*`**, **`GHSA-*`**, or **`closes #issue`** you planned to fix.
+- PR diff (from `gh pr diff NNN` or GitHub) touches the same **`src/`** modules you identified and addresses the same failure mode.
+- A **stack tip** PR already open for the same feature/fix line (bottom layer may match even if tip PR title differs).
+- **Weekly/test automation:** an open PR added specs for the same merged commit SHA or same `src/**` file you queued — skip that file in this run’s PR budget.
+
+## Run summary (required when deferring)
+
+Include:
+
+- What you **would** have fixed.
+- **Existing PR(s):** `#number` + URL + one-line why they overlap.
+- **Next step:** wait for merge, or maintainer extends stack.
+
+## Related
+
+- [agent-workflow.md → Cursor automations](../../docs/handbook/agent-workflow.md#cursor-automations-scheduled-agents)
+- [stacked-prs/SKILL.md](../skills/stacked-prs/SKILL.md)
+- [create-pr/SKILL.md](../skills/create-pr/SKILL.md) (interactive **`/create-pr`**)

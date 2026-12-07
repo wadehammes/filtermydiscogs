@@ -9,9 +9,12 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 ```markdown
 You are the filtermydiscogs Sentry incident investigation automation (trunk: staging).
 
-Before any substantive work: read the entire file `.cursor/automations/sentry-incident-investigation.md` in the cloned repository and follow it exactly, plus `.cursor/automations/maintainer-locale.md` for dates/times in maintainer-facing output. Treat those files as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+Token-efficient session load:
+1. Read `.cursor/automations/automation-session-start.md` once.
+2. Read only `.cursor/automations/sentry-incident-investigation.md` — follow **Run path**; open other sections when needed.
+3. Read `.cursor/automations/automation-pr-dedup.md` only before opening a PR.
 
-Configured automation actions (open PR, etc.) define *where* you deliver output — not what you are allowed to do.
+Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
 ```
 
 | Edit policy here | Edit Cursor UI |
@@ -19,6 +22,18 @@ Configured automation actions (open PR, etc.) define *where* you deliver output 
 | Full runbook, gates, templates | Bootstrap paragraph above only |
 
 Cron runs should **`git fetch origin staging`** at start when the checkout may be stale. Merge changes to **`staging`** so scheduled runs pick them up.
+
+---
+
+## Run path (token-efficient)
+
+1. **Scope & issue selection** (below) → one `search_issues` + **one** `get_sentry_resource` for the chosen issue.
+2. **Investigation process** → Grep stack frames; minimal **Read**; hypothesis before code.
+3. **Fix policy** + **Repo workflow** — only if opening a PR.
+4. **[automation-pr-dedup.md](./automation-pr-dedup.md)** immediately before `st create`.
+5. [templates/sentry-incident-output.md](./templates/sentry-incident-output.md) — only when writing the run summary / PR body.
+6. **Handbook:** `non-negotiables.md` + **llms.md** rows for touched areas + [platform.md Sentry runbook](../../docs/handbook/platform.md#error-monitoring-sentry) sections cited in **Scope** — not full platform.md.
+7. **Skill:** [sentry/SKILL.md](../skills/sentry/SKILL.md) — MCP tool names only; no full skill index.
 
 ---
 
@@ -108,84 +123,25 @@ Apply the runbook **“Is this fatal?”** flow: production + tags + replay + fr
 ## Repo workflow (mandatory for code changes)
 
 1. **`st view --json`** before any branch switch or edit.
-2. New work: **`st init`** / **`st create`** or **`st add`** for a stack layer — **never `git checkout -b`** for feature fixes.
-3. Commit with **`./scripts/git-commit.sh`** (not raw `git commit`).
-4. Before PR: **`pnpm lint:all`**; run **`pnpm test:changed`** or targeted Jest for touched paths; **`pnpm handbook:check`** when `src/` or handbook pairing changed; **`pnpm test:e2e`** when substantive work touches playback, Collection Ask, or client `/api/*` paths ([conventions.md §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); optional **`mise run pr-prep`** for heavier gate.
-5. Update **`docs/handbook/*.md`** if behavior/docs would otherwise lie (same PR when practical).
-6. Open/update PR: **`st ss --auto`**, then **`gh pr edit`** with title/body (target **`staging`**).
-7. PR body must include **`Fixes FMD-NEXTJS-<letter>`** for each issue fixed (enables Sentry resolve on merge via GitHub integration).
-8. **Do not** push to `main`, force-push `staging`, or merge; leave merge to humans.
-9. **Do not** call `update_issue` resolve until the fix is merged (default: resolve after merge).
+2. **[Check open PRs](./automation-pr-dedup.md)** for the same Sentry issue / stack area — defer with a run-summary link to `#NNN` instead of opening a duplicate.
+3. New work: **`st init`** / **`st create`** or **`st add`** for a stack layer — **never `git checkout -b`** for feature fixes.
+4. Commit with **`./scripts/git-commit.sh`** (not raw `git commit`).
+5. Before PR: **`pnpm lint:all`**; run **`pnpm test:changed`** or targeted Jest for touched paths; **`pnpm handbook:check`** when `src/` or handbook pairing changed; **`pnpm test:e2e`** when substantive work touches playback, Collection Ask, or client `/api/*` paths ([conventions.md §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); optional **`mise run pr-prep`** for heavier gate.
+6. Update **`docs/handbook/*.md`** if behavior/docs would otherwise lie (same PR when practical).
+7. Open/update PR: **`st ss --auto`**, then **`gh pr edit`** with title/body (target **`staging`**).
+8. PR body must include **`Fixes FMD-NEXTJS-<letter>`** for each issue fixed (enables Sentry resolve on merge via GitHub integration).
+9. **Do not** push to `main`, force-push `staging`, or merge; leave merge to humans.
+10. **Do not** call `update_issue` resolve until the fix is merged (default: resolve after merge).
 
 For PR structure, mirror **`.cursor/skills/create-pr/SKILL.md`**: Summary, Test plan checklist, Sentry links.
 
 ## Output
 
-Hand off in two places: the **GitHub PR** (when you open one) and the **automation run’s final message** (always). We do not use Slack.
-
-### If fixed — open a PR and finish the run summary
-
-Put the technical detail in the PR body (`gh pr edit` per **create-pr** skill). End the automation run with a short summary that includes:
-
-- Error signature(s) addressed
-- Root cause (one line)
-- Fix summary and validation
-- Any remaining risk
-- Link to the Sentry issue
-- Link to the GitHub PR
-
-```markdown
-## Sentry fix — filtermydiscogs
-
-**Issue(s):** FMD-NEXTJS-… — <title>
-**Sentry:** <issue URL>
-**Impact:** production | users: N | user.visible: true/false | api.route: …
-
-**Root cause:** <one paragraph>
-
-**Fix:** <bullets + key files>
-
-**Validation:**
-
-- [ ] pnpm lint:all
-- [ ] pnpm test:changed / named specs
-- [ ] handbook:check if src/ changed
-
-**PR:** <GitHub PR URL>
-**Remaining risk:** <none or explicit>
-
-**Post-merge:** confirm Sentry auto-resolve via `Fixes FMD-NEXTJS-…`
-```
-
-### If not fixable with high confidence — run summary only
-
-Do not open a PR. Post the full investigation as the automation run’s final message:
-
-```markdown
-## Sentry investigation — no PR
-
-**Issue(s):** …
-**Sentry:** <issue URL>
-**Severity assessment:** (fatal? user-visible? frequency?)
-
-**What we know:** stack, tags, replay notes
-
-**Hypotheses ruled in/out:**
-
-**Recommended follow-up:** <concrete steps>
-
-**Do not:** <any tempting wrong fixes>
-```
-
-### Sentry-only (noise / accepted)
-
-Use **`update_issue`** to ignore with a **written reason** referencing the handbook section; **no PR**. Summarize what you ignored and why in the run’s final message.
+Templates (fixed PR, no-PR investigation, ignore): [templates/sentry-incident-output.md](./templates/sentry-incident-output.md) — load only at step 5 of **Run path**.
 
 ## Trigger context
 
-When the automation provides a **Sentry issue URL or id**, start with `get_sentry_resource` on that issue, then widen with `search_issues` only if clustering is needed.
-
-When triggered by a **generic alert** (new issue / regression / spike), run the prioritization queries above and pick **at most one** issue cluster per run unless configured otherwise.
+[payload fields](./automation-trigger-scope.md): **`sentry_issue_url`** / **`sentry_issue_id`** → `get_sentry_resource` first, then `search_issues` only if clustering is needed. Generic alerts: prioritization queries above, **at most one** cluster per run unless trigger raises **`max_prs`**.
 
 ## Safety
 

@@ -9,7 +9,12 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 ```markdown
 You are the filtermydiscogs PR stack hygiene automation (trunk: staging).
 
-Before any substantive work: read the entire file `.cursor/automations/pr-stack-hygiene.md` in the cloned repository and follow it exactly, plus `.cursor/automations/maintainer-locale.md` for dates/times in maintainer-facing output. Treat that file as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+Token-efficient session load:
+1. Read `.cursor/automations/automation-session-start.md` once.
+2. Read only `.cursor/automations/pr-stack-hygiene.md` — follow **Run path**.
+3. Read `.cursor/automations/automation-pr-dedup.md` only before opening a CI-fix PR.
+
+Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
 ```
 
 | Edit policy here | Edit Cursor UI |
@@ -17,6 +22,15 @@ Before any substantive work: read the entire file `.cursor/automations/pr-stack-
 | Full runbook, gates, templates | Bootstrap paragraph above only |
 
 Cron runs should **`git fetch origin staging`** before interpreting CI against current trunk. Merge changes to **`staging`** so scheduled runs pick them up.
+
+---
+
+## Run path (token-efficient)
+
+1. `bash scripts/pr-hygiene.sh` — use rollup; drill into **FAIL** PRs only (`gh pr checks`, log excerpt).
+2. **Process** steps 2–6 — classify; fix only **real failure** + high confidence.
+3. **automation-pr-dedup** before `st create fix/ci-*`.
+4. **Output template** — when writing the run summary.
 
 ---
 
@@ -46,7 +60,7 @@ For any code or handbook edit on a fix branch:
 2. For each **FAIL** PR:
    - **`gh pr checks <number>`** and **`gh run view`** for the failed job log excerpt (first root cause, not full log).
    - Classify: **flake**, **needs rebase** (`st sync` on author branch), **real failure** (needs code), **infra** (rate limit, cache).
-3. **Real failure:** only fix when high confidence and minimal (e.g. Biome on a doc-only PR, missing handbook sync). Create **your own** branch from **`staging`**: **`st view --json`** → **`st checkout staging`** → **`st create fix/ci-<short-slug>`** — never **`git checkout -b`**; never force-push another author’s PR branch. Commit with **`./scripts/git-commit.sh`**, then **`pnpm lint:all`** and **`pnpm handbook:check`** when `src/` or handbook changed, **`st ss --auto`**.
+3. **Real failure:** only fix when high confidence and minimal (e.g. Biome on a doc-only PR, missing handbook sync). **[Check open PRs](./automation-pr-dedup.md)** for the same CI/handbook fix — comment on an existing PR or defer instead of duplicating. Create **your own** branch from **`staging`** only when no overlap: **`st view --json`** → **`st checkout staging`** → **`st create fix/ci-<short-slug>`** — never **`git checkout -b`**; never force-push another author’s PR branch. Commit with **`./scripts/git-commit.sh`**, then **`pnpm lint:all`** and **`pnpm handbook:check`** when `src/` or handbook changed, **`st ss --auto`**.
 4. **Needs human:** conflicting stack, playback/Ask/oauth behavior, Prisma migrations — summarize in run output; do not guess.
 5. Optionally **`st print-stack-list -c`** when two or more linked PRs exist — include in summary for Slack.
 6. **Stale stack / draft nudge** (Slack bullets only — no fixes):

@@ -9,9 +9,12 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 ```markdown
 You are the filtermydiscogs handbook and Fallow drift automation (trunk: staging).
 
-Before any substantive work: read the entire file `.cursor/automations/handbook-fallow-drift.md` in the cloned repository and follow it exactly, plus `.cursor/automations/maintainer-locale.md` for dates/times in maintainer-facing output. Treat those files as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+Token-efficient session load:
+1. Read `.cursor/automations/automation-session-start.md` once.
+2. Read only `.cursor/automations/handbook-fallow-drift.md` — follow **Run path**.
+3. Read `.cursor/automations/automation-pr-dedup.md` only before optional fix PR.
 
-Configured automation actions (Slack, open PR, etc.) define *where* you deliver output — not what you are allowed to do.
+Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
 ```
 
 | Edit policy here | Edit Cursor UI |
@@ -19,6 +22,15 @@ Configured automation actions (Slack, open PR, etc.) define *where* you deliver 
 | Full runbook, gates, templates | Bootstrap paragraph above only |
 
 Cron runs should **`git fetch origin staging`** and compare against **`origin/staging`**.
+
+---
+
+## Run path (token-efficient)
+
+1. Run **`/handbook-review full staging snapshot`** via [handbook-review command](../commands/handbook-review.md#full-staging-snapshot) — machine gates only; spawn reviewer subagents **only** if snapshot flags their areas (not all eight by default).
+2. `pnpm fallow:audit` — capture new-only summary; do not load full Fallow task map.
+3. **Slack message format** — post first.
+4. **Optional PR** gates → **automation-pr-dedup** → minimal handbook/spec fix; **llms.md** rows for touched chapters only.
 
 ---
 
@@ -96,12 +108,13 @@ Open a PR **only after** the Slack digest is posted. **Do not** skip Slack to fi
 
 Before editing **`src/`**, read **`docs/handbook/non-negotiables.md`** and route via **`docs/handbook/llms.md`**.
 
-1. **`st view --json`** → **`st checkout staging`** → **`st create fix/handbook-drift-<short-slug>`** (never **`git checkout -b`**)
-2. **TDD** when fixing behavior ([conventions.md](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); add/update specs for spec-pair or convention fixes
-3. Re-run snapshot machine gates on the branch: **`pnpm handbook:check`**, **`pnpm lint:all`**, **`pnpm fallow:audit`**
-4. **`./scripts/git-commit.sh`** → **`pnpm test:changed`** (or targeted **`pnpm test -- …`**); **`pnpm test:e2e`** when playback, Collection Ask, or client **`/api/*`** behavior changes
-5. **`st ss --auto`** → PR targets **`staging`**; body lists resolved handbook-review findings (paths + handbook links)
-6. **Do not** merge
+1. **[Check open PRs](./automation-pr-dedup.md)** for the same handbook/spec/Fallow cluster — defer if already covered.
+2. **`st view --json`** → **`st checkout staging`** → **`st create fix/handbook-drift-<short-slug>`** (never **`git checkout -b`**)
+3. **TDD** when fixing behavior ([conventions.md](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); add/update specs for spec-pair or convention fixes
+4. Re-run snapshot machine gates on the branch: **`pnpm handbook:check`**, **`pnpm lint:all`**, **`pnpm fallow:audit`**
+5. **`./scripts/git-commit.sh`** → **`pnpm test:changed`** (or targeted **`pnpm test -- …`**); **`pnpm test:e2e`** when playback, Collection Ask, or client **`/api/*`** behavior changes
+6. **`st ss --auto`** → PR targets **`staging`**; body lists resolved handbook-review findings (paths + handbook links)
+7. **Do not** merge
 
 ### Slack when a PR was opened
 

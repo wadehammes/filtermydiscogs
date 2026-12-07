@@ -7,11 +7,14 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 **Cursor Instructions (copy only this into the automation):**
 
 ```markdown
-You are the filtermydiscogs morning production health brief automation.
+You are the filtermydiscogs morning production health brief automation (trunk: staging).
 
-Before any substantive work: read the entire file `.cursor/automations/morning-production-health-brief.md` in the cloned repository and follow it exactly, plus `.cursor/automations/maintainer-locale.md` for dates/times in maintainer-facing output. Treat those files as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+Token-efficient session load:
+1. Read `.cursor/automations/automation-session-start.md` once.
+2. Read only `.cursor/automations/morning-production-health-brief.md` — follow **Run path**.
+3. Read `.cursor/automations/automation-pr-dedup.md` only if optional-PR gates pass.
 
-Configured automation actions (Slack, open PR, etc.) define *where* you deliver output — not what you are allowed to do.
+Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
 ```
 
 | Edit policy here | Edit Cursor UI |
@@ -19,6 +22,16 @@ Configured automation actions (Slack, open PR, etc.) define *where* you deliver 
 | Full runbook, gates, templates | Bootstrap paragraph above only |
 
 Cron runs should **`git fetch origin staging`** when correlating releases to merges. Merge changes to **`staging`** so scheduled runs pick them up.
+
+---
+
+## Run path (token-efficient)
+
+1. **Workflow** numbered list (Sentry + Vercel queries only — no MCP catalog crawl).
+2. Compose Slack — read [templates/morning-production-health-brief-slack.md](./templates/morning-production-health-brief-slack.md) and [maintainer-locale.md](./maintainer-locale.md) **Rules** only when writing output.
+3. Post Slack **first**.
+4. **Optional PR for fixable findings** — only if gates pass; then [sentry-incident-investigation.md](./sentry-incident-investigation.md) workflow + **automation-pr-dedup** (no need to load that full runbook until step 4 — use linked **Repo workflow** sections only).
+5. Skip **Handbook before first edit** until optional PR starts.
 
 ---
 
@@ -135,12 +148,13 @@ Open a PR **only after** the Slack brief is posted. **Do not** skip the brief to
 
 Follow **[sentry-incident-investigation.md](./sentry-incident-investigation.md)** end to end — not a lighter shortcut:
 
-1. **`st view --json`** → **`st create fix/morning-<short-slug>`** on **`staging`** (never **`git checkout -b`**)
-2. **TDD** when touching behavior ([conventions.md](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); playback never exempt
-3. **`./scripts/git-commit.sh`** → **`pnpm lint:all`** + **`pnpm handbook:check`** (if `src/` touched) + **`pnpm test:changed`** (or targeted specs); **`pnpm test:e2e`** when playback, Collection Ask, or new client `/api/*` behavior changes ([conventions.md §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents))
-4. **`st ss --auto`** → **`gh pr edit`** targeting **`staging`** per [create-pr skill](../../.cursor/skills/create-pr/SKILL.md)
-5. PR body **`Fixes FMD-NEXTJS-<id>`** for the issue addressed
-6. **Do not** `update_issue` resolve in Sentry; **do not** merge
+1. **[Check open PRs](./automation-pr-dedup.md)** for the same Sentry cluster — if covered, skip the optional PR and note *Deferred — #NNN* in Slack/run log.
+2. **`st view --json`** → **`st create fix/morning-<short-slug>`** on **`staging`** (never **`git checkout -b`**)
+3. **TDD** when touching behavior ([conventions.md](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); playback never exempt
+4. **`./scripts/git-commit.sh`** → **`pnpm lint:all`** + **`pnpm handbook:check`** (if `src/` touched) + **`pnpm test:changed`** (or targeted specs); **`pnpm test:e2e`** when playback, Collection Ask, or new client `/api/*` behavior changes ([conventions.md §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents))
+5. **`st ss --auto`** → **`gh pr edit`** targeting **`staging`** per [create-pr skill](../../.cursor/skills/create-pr/SKILL.md)
+6. PR body **`Fixes FMD-NEXTJS-<id>`** for the issue addressed
+7. **Do not** `update_issue` resolve in Sentry; **do not** merge
 
 ### Slack when a PR was opened
 
@@ -154,60 +168,7 @@ Keep the brief **digestible** — technical detail lives in the PR, not Slack.
 
 ## Slack message format (required)
 
-Post **exactly one** message. Use Slack **mrkdwn** (not GitHub-flavored tables). Keep total length **under ~120 lines**; prefer bullets over tables.
-
-Structure:
-
-```
-*FilterMyDiscogs — morning brief*
-_{Weekday, Month D, YYYY}_ · Production · last 24h (+ 7d context)
-
-*TL;DR*
-{One sentence overall: 🟢 calm | 🟡 watch | 🔴 act — plain language, no jargon stack}
-
-*Action today* _(max 5 bullets)_
-• {Priority} — <FMD-NEXTJS-X> _{short title}_ — {users/events 24h} — <https://filtermydiscogs.sentry.io/issues/…|Sentry>
-  _Why:_ one line
-• …
-• _None_ — production stable; no P0/P1
-
-*Overnight*
-• New unresolved (24h): {n}
-• User-visible open: {n} ({delta phrase if known})
-• Feedback reports: {n}
-
-*Errors worth watching* _(only if not in Action)_
-• …
-
-*Traffic* _(24h)_
-• Pageviews: {total}
-• Top: `/collection` {n}, `/` {n}, …
-• Note: {spike/drop/normal one line, or “—”}
-
-*Speed* _(7d, top routes)_
-• {route}: {metric} {value} — {good|needs attention|unknown}
-• …
-• _Skipped:_ {auth/plan reason} — check Speed Insights in Vercel
-
-*Known noise* _(no action)_
-• …
-
-*Links*
-• <https://filtermydiscogs.sentry.io/issues/?project=fmd-nextjs&query=is%3Aunresolved+environment%3Aproduction|Sentry production backlog>
-• <https://vercel.com/worldwadeweb/filtermydiscogs|Vercel project>
-• Open PRs to staging: {n} failing CI — only if `gh pr list` works and failures exist; else omit
-
-_Automated run — not a substitute for on-call. Optional **one** morning fix PR when gates pass; otherwise use [Sentry automation](./sentry-incident-investigation.md) or manual `staging` PR._
-```
-
-### Formatting rules
-
-- Issue ids: `FMD-NEXTJS-1K` (short id from URL)
-- Links: Slack `<url|label>` form
-- **Times:** [maintainer-locale.md](./maintainer-locale.md) (`ET`, `America/New_York`)
-- No large markdown tables in Slack
-- No secrets, no stack traces in Slack (link to Sentry instead)
-- If everything is green: TL;DR 🟢 and Action “None” — still send the brief (confirms the job ran)
+When posting Slack, use [templates/morning-production-health-brief-slack.md](./templates/morning-production-health-brief-slack.md) — load **only** at compose time (step 2 of **Run path**).
 
 ## Severity → TL;DR mapping
 
@@ -237,5 +198,4 @@ _Automated run — not a substitute for on-call. Optional **one** morning fix PR
 
 ## Trigger context
 
-- **Scheduled:** default **`open_pr: true`** (Slack always; then at most one fix PR if gates pass)
-- **Manual test:** `_[test]_` in title; default **`open_pr: false`** unless trigger says otherwise
+Defaults and JSON fields: [automation-trigger-scope.md](./automation-trigger-scope.md) (`open_pr`, `max_prs`, `test_run`). **Scheduled:** `open_pr: true`, `max_prs: 1`. **Manual test:** `test_run: true`, `open_pr: false`.
