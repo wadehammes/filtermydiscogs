@@ -25,6 +25,7 @@ Trunk is **`staging`**. Stack rules: [stacked-prs](../stacked-prs/SKILL.md), [`.
 2. **`pnpm lint:all`** must pass — fix failures in the **same turn** before push (see [lint-all-before-finish](../../.cursor/rules/lint-all-before-finish.mdc)).
 3. Handbook + README sync if the branch touched **`src/`** (post-work in [handbook-routing](../handbook-routing/SKILL.md)).
 4. **`git status`** — intended files committed (`./scripts/git-commit.sh`; user must ask to commit if still uncommitted).
+5. **Open PR dedup** — before **`st ss --auto`** on a **new** branch, follow [`.cursor/automations/automation-pr-dedup.md`](../../.cursor/automations/automation-pr-dedup.md): search open PRs to **`staging`**; defer or comment instead of duplicating the same fix.
 
 ## Workflow
 

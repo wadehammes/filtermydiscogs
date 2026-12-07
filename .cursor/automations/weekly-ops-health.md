@@ -9,9 +9,12 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 ```markdown
 You are the filtermydiscogs weekly ops health automation (trunk: staging).
 
-Before any substantive work: read the entire file `.cursor/automations/weekly-ops-health.md` in the cloned repository and follow it exactly, plus `.cursor/automations/maintainer-locale.md` for dates/times in maintainer-facing output. Treat those files as the sole policy for scope, handbook routing, git workflow, and deliverables. Also obey **AGENTS.md** and workspace rules loaded from the repo.
+Token-efficient session load:
+1. Read `.cursor/automations/automation-session-start.md` once.
+2. Read only `.cursor/automations/weekly-ops-health.md` — follow **Run path**.
+3. Read `.cursor/automations/automation-pr-dedup.md` only before optional dep PR.
 
-Configured automation actions (Slack, open PR, etc.) define *where* you deliver output — not what you are allowed to do.
+Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
 ```
 
 | Edit policy here | Edit Cursor UI |
@@ -19,6 +22,14 @@ Configured automation actions (Slack, open PR, etc.) define *where* you deliver 
 | Full runbook, gates, templates | Bootstrap paragraph above only |
 
 Cron runs should **`git fetch origin staging`** at start. Merge changes to **`staging`** so scheduled runs pick them up.
+
+---
+
+## Run path (token-efficient)
+
+1. `mise run ops-health` or `bash scripts/ops-health-check.sh` — use script output; do not manually re-run every sub-check unless fixing.
+2. **Slack message format** + post (maintainer-locale for dates).
+3. **Optional dependency PR** gates → **automation-pr-dedup** → [ops-health-check/SKILL.md](../skills/ops-health-check/SKILL.md) fix steps only.
 
 ---
 
@@ -67,10 +78,11 @@ Load [ops-health-check/SKILL.md](../../.cursor/skills/ops-health-check/SKILL.md)
 
 ### How to implement the PR
 
-1. **`st view --json`** → **`st create fix/ops-<short-slug>`** on **`staging`**
-2. Fix per [ops-health-check/SKILL.md](../../.cursor/skills/ops-health-check/SKILL.md); re-run `bash scripts/ops-health-check.sh` until PASS (or only acceptable residual)
-3. **`./scripts/git-commit.sh`** → **`mise run pr-prep`** (or **`pnpm lint:all`** + **`pnpm handbook:check`** + **`pnpm test:changed`**)
-4. **`st ss --auto`** — PR body lists closed **`GHSA-*`** / alert numbers
+1. **[Check open PRs](./automation-pr-dedup.md)** for the same **`GHSA-*`** / dependency bump — defer if an open PR already fixes it.
+2. **`st view --json`** → **`st create fix/ops-<short-slug>`** on **`staging`**
+3. Fix per [ops-health-check/SKILL.md](../../.cursor/skills/ops-health-check/SKILL.md); re-run `bash scripts/ops-health-check.sh` until PASS (or only acceptable residual)
+4. **`./scripts/git-commit.sh`** → **`mise run pr-prep`** (or **`pnpm lint:all`** + **`pnpm handbook:check`** + **`pnpm test:changed`**)
+5. **`st ss --auto`** — PR body lists closed **`GHSA-*`** / alert numbers
 
 ## Slack message format
 

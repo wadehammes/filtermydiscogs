@@ -86,6 +86,8 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 
 Long runbooks live in git — **not** in the Cursor automation **Instructions** UI. Each file starts with a **Maintainer — Cursor automation prompt** block: paste only that bootstrap into Cursor; edit policy in the repo and merge to **`staging`**.
 
+**Token-efficient runs:** [`.cursor/automations/automation-session-start.md`](../../.cursor/automations/automation-session-start.md) — one assigned runbook + **Run path**; [templates/](../../.cursor/automations/templates/) at compose time; [automation-trigger-scope.md](../../.cursor/automations/automation-trigger-scope.md) when the scheduler passes JSON; [automation-model-tier.md](../../.cursor/automations/automation-model-tier.md) for Cloud Agent model choice; [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md) before PRs. See [Context efficiency (tokens)](#context-efficiency-tokens).
+
 **Maintainer locale (dates/times):** [`.cursor/automations/maintainer-locale.md`](../../.cursor/automations/maintainer-locale.md) — `America/New_York` (Wilmington, NC), label **`ET`**.
 
 **LLMs:** Use **this table** for orientation. Open **one** runbook file when editing that automation or when a scheduled run’s policy is ambiguous.
@@ -105,6 +107,8 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 **Ops vs prod:** **npm/Dependabot** → [weekly-ops-health.md](../../.cursor/automations/weekly-ops-health.md) + [ops-health-check skill](../../.cursor/skills/ops-health-check/SKILL.md). **Production errors/traffic/CWV** → [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) + [production-health-check skill](../../.cursor/skills/production-health-check/SKILL.md).
 
 Automations follow the same gates as interactive agents where they touch code: **`st`** (never **`git checkout -b`** for feature work), **`./scripts/git-commit.sh`**, **`pnpm lint:all`**, **`pnpm handbook:check`** when `src/` or pairing changes, **`pnpm test:e2e`** for substantive playback / Collection Ask / client API work ([conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents)). Cron runs should **`git fetch origin staging`** when the checkout may be stale.
+
+**Before opening a PR:** every automation that may create one must read [`.cursor/automations/automation-pr-dedup.md`](../../.cursor/automations/automation-pr-dedup.md) and **defer** when an open PR to **`staging`** already covers the same Sentry issue, advisory, handbook/Fallow cluster, or targeted `src/` fix. Record *Deferred — covered by #NNN* in the Slack/run summary instead of duplicating work.
 
 ## Stacked PRs
 

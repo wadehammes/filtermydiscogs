@@ -1,0 +1,52 @@
+# Test coverage — output templates
+
+**Runbook:** [test-coverage.md](../test-coverage.md)
+
+## Run summary (always)
+
+End every automation run with a summary (even when **`max_prs: 0`** gaps shipped):
+
+- Commits/merged PRs scanned
+- **Backlog:** ranked gaps considered (P0–P4 labels)
+- **PRs opened:** bullet per PR — `<url>` — theme — priority
+- **Deferred:** gaps not opened (over **`max_prs`**, validation blocked, refactor needed, deprioritized)
+- **Next run focus:** one sentence
+
+## Per-PR body (each opened PR)
+
+Title example: `test: cover <behavior> in <area>`
+
+```markdown
+## Summary
+
+- **Risk covered:** <user-visible or API contract>
+- **Trigger:** merged PR #… / commit … / spec-pair gap
+
+## Tests
+
+- Added/updated: `path/to.spec.ts(x)`
+- Layer: util | route | hook | component+PO
+- **Convention anchors:** `path/to/anchor.spec.ts(x)` (+ PO if component) — structure copied from these files
+- **New patterns introduced:** _None_ (required; if not _None_, PR is invalid — rewrite before merge)
+
+## Why this reduces regression risk
+
+<2–4 bullets: what would break in production without these tests>
+
+## Validation
+
+- [ ] `pnpm test -- …`
+- [ ] `pnpm test:changed` / `mise run prep-changed`
+- [ ] `pnpm lint:all`
+- [ ] `pnpm handbook:check` (if src/ or pairing rules touched)
+
+## Out of scope
+
+<what you deliberately did not test and why>
+```
+
+Target **`staging`**. Do not merge; do not push to **`main`**.
+
+## If no PRs opened
+
+Use the **Run summary** template with **PRs opened:** `_None_` and clear **Deferred** / deprioritized reasons.
