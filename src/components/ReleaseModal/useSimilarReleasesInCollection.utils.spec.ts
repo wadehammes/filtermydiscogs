@@ -2,6 +2,7 @@ import { describe, expect, it } from "@jest/globals";
 import {
   getSimilarReleasesSidebarLoading,
   isDeferredSimilarAnchorReady,
+  isSimilarReleasesModalLoading,
   resolveSimilarAnchorRelease,
   resolveStableSimilarModalPool,
 } from "src/components/ReleaseModal/useSimilarReleasesInCollection.utils";
@@ -13,6 +14,23 @@ describe("useSimilarReleasesInCollection.utils", () => {
   });
   const peerRelease = releaseFactory.withStyles(["House"], {
     instance_id: "peer-instance",
+  });
+
+  it("isSimilarReleasesModalLoading stays true until the pool exists", () => {
+    expect(
+      isSimilarReleasesModalLoading({
+        enabled: true,
+        isCollectionLoading: false,
+        isCollectionCacheReady: true,
+        isSimilarPoolPending: false,
+        similarModalPool: null,
+        similarSourceKey: "source-instance",
+        deferredSimilarSourceKey: "source-instance",
+        releasesForSimilar: [sourceRelease],
+        allReleases: [sourceRelease],
+        totalSimilarMatchCount: 0,
+      }),
+    ).toBe(true);
   });
 
   it("isDeferredSimilarAnchorReady is true when the deferred anchor matches the release", () => {

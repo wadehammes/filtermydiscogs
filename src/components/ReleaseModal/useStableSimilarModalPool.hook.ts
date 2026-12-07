@@ -9,15 +9,32 @@ import {
 } from "./similarModalPoolCache";
 import { getModalSimilarReleasesPool } from "./useSimilarReleasesInCollection.utils";
 
-const readPoolForAnchor = (
+const readTrustedSessionPool = (
   similarSourceKey: string | null,
+  collectionRevision: number,
 ): SimilarReleasesModalPool | null => {
   if (!similarSourceKey) {
     return null;
   }
 
-  return readSimilarModalPoolSessionCache(similarSourceKey)?.pool ?? null;
+  const sessionEntry = readSimilarModalPoolSessionCache(similarSourceKey);
+
+  if (
+    !sessionEntry ||
+    sessionEntry.collectionRevision !== collectionRevision ||
+    sessionEntry.pool.totalMatchCount === 0
+  ) {
+    return null;
+  }
+
+  return sessionEntry.pool;
 };
+
+const hasPositiveSessionPoolForRevision = (
+  similarSourceKey: string | null,
+  collectionRevision: number,
+): boolean =>
+  readTrustedSessionPool(similarSourceKey, collectionRevision) !== null;
 
 export const useStableSimilarModalPool = (
   similarSourceKey: string | null,
@@ -27,28 +44,33 @@ export const useStableSimilarModalPool = (
   similarModalPool: SimilarReleasesModalPool | null;
   isSimilarPoolPending: boolean;
 } => {
+  const collectionRevision = releasesForSimilar.length;
+
   const [poolState, setPoolState] = useState<{
     anchorKey: string;
     pool: SimilarReleasesModalPool;
   } | null>(() => {
-    const cachedPool = readPoolForAnchor(similarSourceKey);
+    const trustedPool = readTrustedSessionPool(
+      similarSourceKey,
+      releasesForSimilar.length,
+    );
 
-    return cachedPool && similarSourceKey
-      ? { anchorKey: similarSourceKey, pool: cachedPool }
+    return trustedPool && similarSourceKey
+      ? { anchorKey: similarSourceKey, pool: trustedPool }
       : null;
   });
 
   const shouldBuildPool = Boolean(similarSourceKey && similarAnchorRelease);
-  const sessionCachedPool = readPoolForAnchor(similarSourceKey);
+  const scoredRevisionRef = useRef<number | null>(
+    hasPositiveSessionPoolForRevision(similarSourceKey, collectionRevision)
+      ? collectionRevision
+      : null,
+  );
 
   const similarModalPool =
     similarSourceKey && poolState?.anchorKey === similarSourceKey
       ? poolState.pool
-      : sessionCachedPool;
-
-  const [isSimilarPoolPending, setIsSimilarPoolPending] = useState(
-    () => shouldBuildPool && similarModalPool === null,
-  );
+      : readTrustedSessionPool(similarSourceKey, collectionRevision);
 
   const releasesForSimilarRef = useRef(releasesForSimilar);
   releasesForSimilarRef.current = releasesForSimilar;
@@ -56,12 +78,26 @@ export const useStableSimilarModalPool = (
   const similarAnchorReleaseRef = useRef(similarAnchorRelease);
   similarAnchorReleaseRef.current = similarAnchorRelease;
 
-  const collectionRevision = releasesForSimilar.length;
+  const isSimilarPoolPending = Boolean(
+    shouldBuildPool &&
+      similarSourceKey &&
+      scoredRevisionRef.current !== collectionRevision,
+  );
+
+  const similarSourceKeyRef = useRef(similarSourceKey);
 
   useEffect(() => {
+    const sourceKeyChanged = similarSourceKeyRef.current !== similarSourceKey;
+    similarSourceKeyRef.current = similarSourceKey;
+
     if (!(shouldBuildPool && similarSourceKey)) {
-      setIsSimilarPoolPending(false);
+      scoredRevisionRef.current = null;
       return undefined;
+    }
+
+    if (sourceKeyChanged) {
+      scoredRevisionRef.current = null;
+      setPoolState(null);
     }
 
     const sessionEntry = readSimilarModalPoolSessionCache(similarSourceKey);
@@ -69,20 +105,16 @@ export const useStableSimilarModalPool = (
       similarSourceKey,
       collectionRevision,
     );
+    const canReusePositiveCache =
+      cacheIsFresh && (sessionEntry?.pool.totalMatchCount ?? 0) > 0;
 
-    if (sessionEntry) {
+    if (canReusePositiveCache && sessionEntry) {
+      scoredRevisionRef.current = collectionRevision;
       setPoolState({ anchorKey: similarSourceKey, pool: sessionEntry.pool });
-      setIsSimilarPoolPending(false);
-    }
-
-    if (cacheIsFresh) {
       return undefined;
     }
 
-    if (!sessionEntry) {
-      setPoolState(null);
-      setIsSimilarPoolPending(true);
-    }
+    setPoolState(null);
 
     let cancelled = false;
     const cancelSchedule = scheduleAfterNextPaint(() => {
@@ -106,13 +138,14 @@ export const useStableSimilarModalPool = (
         pool: builtPool,
       });
 
+      scoredRevisionRef.current = collectionRevision;
+
       startTransition(() => {
         if (cancelled) {
           return;
         }
 
         setPoolState({ anchorKey: similarSourceKey, pool: builtPool });
-        setIsSimilarPoolPending(false);
       });
     });
 

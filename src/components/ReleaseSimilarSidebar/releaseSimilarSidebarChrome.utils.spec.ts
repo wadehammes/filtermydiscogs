@@ -5,40 +5,23 @@ import {
 } from "src/components/ReleaseSimilarSidebar/releaseSimilarSidebarChrome.utils";
 
 describe("releaseSimilarSidebarChrome.utils", () => {
-  it("mounts the sidebar while loading or when rows are visible", () => {
+  it("runs similar sidebar scroll helpers while loading, visible rows, or a known pool count", () => {
     expect(shouldMountReleaseSimilarSidebar(false, 0)).toBe(false);
+    expect(shouldMountReleaseSimilarSidebar(false, 0, 12)).toBe(true);
     expect(shouldMountReleaseSimilarSidebar(true, 0)).toBe(true);
     expect(shouldMountReleaseSimilarSidebar(false, 2)).toBe(true);
   });
 
-  it("reserves toolbar chrome while the similar list is loading", () => {
+  it("shows pagination chrome when there is more than one page", () => {
     expect(
       getReleaseSimilarSidebarChrome({
-        isLoading: true,
-        visibleReleaseCount: 0,
-        totalSimilarMatchCount: 0,
-        similarPageCount: 0,
-        hasPaginationHandlers: false,
-      }),
-    ).toEqual({
-      showActionsToolbar: true,
-      showListLoader: true,
-      showSimilarPagination: false,
-    });
-  });
-
-  it("keeps toolbar chrome when only the pool count is known", () => {
-    expect(
-      getReleaseSimilarSidebarChrome({
-        isLoading: true,
-        visibleReleaseCount: 0,
+        isLoading: false,
+        visibleReleaseCount: 12,
         totalSimilarMatchCount: 12,
         similarPageCount: 3,
         hasPaginationHandlers: true,
       }),
     ).toEqual({
-      showActionsToolbar: true,
-      showListLoader: false,
       showSimilarPagination: true,
     });
   });

@@ -7,4 +7,5 @@ export const RELEASE_MODAL_SIMILAR_SHELL_IDLE = {
   similarPageIndex: 0,
   canGoSimilarPagePrev: false,
   canGoSimilarPageNext: false,
+  showSimilarEmpty: false,
 } as const;

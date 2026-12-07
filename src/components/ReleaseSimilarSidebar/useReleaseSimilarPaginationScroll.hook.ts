@@ -10,6 +10,7 @@ export const useReleaseSimilarPaginationScroll = ({
   isLoading,
   similarPageIndex,
   similarReleaseCount,
+  totalSimilarMatchCount,
   sectionRef,
   listRef,
 }: {
@@ -17,13 +18,20 @@ export const useReleaseSimilarPaginationScroll = ({
   isLoading: boolean;
   similarPageIndex: number;
   similarReleaseCount: number;
+  totalSimilarMatchCount: number;
   sectionRef: RefObject<HTMLElement | null>;
   listRef: RefObject<HTMLDivElement | null>;
 }): void => {
   const lastPaginatedScrollIndexRef = useRef(similarPageIndex);
 
   useLayoutEffect(() => {
-    if (!shouldMountReleaseSimilarSidebar(isLoading, similarReleaseCount)) {
+    if (
+      !shouldMountReleaseSimilarSidebar(
+        isLoading,
+        similarReleaseCount,
+        totalSimilarMatchCount,
+      )
+    ) {
       return;
     }
 
@@ -49,6 +57,7 @@ export const useReleaseSimilarPaginationScroll = ({
     sectionRef,
     similarPageIndex,
     similarReleaseCount,
+    totalSimilarMatchCount,
     variant,
   ]);
 };

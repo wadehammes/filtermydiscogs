@@ -343,6 +343,12 @@
   flex: 1 1 0;
 }
 
+.emptyState {
+  composes: panel from "../../styles/modules/empty-state.module.css";
+  flex: 1 1 0;
+  margin: 0;
+}
+
 @container similar-sidebar (max-width: 18rem) {
   .sidebarActions .similarCountSegmentWithPageNav {
     border-inline-end: none;

@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { DESKTOP_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { usePaintDeferredMount } from "src/hooks/usePaintDeferredMount.hook";
@@ -9,7 +8,7 @@ import { releaseHasSimilarMatchTags } from "src/utils/similarReleases";
 import type { ReleaseModalProps } from "./ReleaseModal.types";
 import { ReleaseModalView } from "./ReleaseModalView.component";
 import { RELEASE_MODAL_SIMILAR_SHELL_IDLE } from "./releaseModalSimilarShell.constants";
-import { useReleaseModalSimilarSection } from "./useReleaseModalSimilarSection.hook";
+import { useSimilarReleasesInCollection } from "./useSimilarReleasesInCollection.hook";
 
 export const ReleaseModalContent = ({
   isOpen,
@@ -21,63 +20,36 @@ export const ReleaseModalContent = ({
 }: ReleaseModalProps) => {
   const releaseCanHaveSimilar =
     release !== null && releaseHasSimilarMatchTags(release);
-  const similarDataReady = usePaintDeferredMount(isOpen);
+  const similarScoringReady = usePaintDeferredMount(isOpen);
+  const similarScoringEnabled =
+    isOpen && releaseCanHaveSimilar && similarScoringReady;
   const isDesktop = useMediaQuery(DESKTOP_LAYOUT_MEDIA_QUERY);
-  const similarSectionEnabled =
-    isOpen && similarDataReady && releaseCanHaveSimilar;
 
-  const {
-    showSimilarSection: showSimilarSectionFromData,
-    showAsideSimilar: showAsideSimilarFromData,
-    showInlineSimilar: showInlineSimilarFromData,
-    isSimilarLoading: isSimilarLoadingFromData,
-    similarSidebarShellProps,
-  } = useReleaseModalSimilarSection(
+  const similar = useSimilarReleasesInCollection(
     release,
-    similarSectionEnabled,
-    onReleaseClick,
+    similarScoringEnabled,
   );
 
-  const {
-    showSimilarSection,
-    showAsideSimilar,
-    showInlineSimilar,
-    isSimilarLoading,
-    similarShellProps,
-  } = useMemo(() => {
-    if (!releaseCanHaveSimilar) {
-      return {
-        showSimilarSection: false,
-        showAsideSimilar: false,
-        showInlineSimilar: false,
-        isSimilarLoading: false,
-        similarShellProps: RELEASE_MODAL_SIMILAR_SHELL_IDLE,
-      };
-    }
+  const isSimilarLoading = !similarScoringReady || similar.isSimilarLoading;
+  const showAsideSimilar = releaseCanHaveSimilar && isDesktop;
+  const showInlineSimilar = releaseCanHaveSimilar && !isDesktop;
 
-    const showSimilarSectionForShell =
-      !similarDataReady ||
-      isSimilarLoadingFromData ||
-      showSimilarSectionFromData;
-    const similarShellPropsForView = similarDataReady
-      ? similarSidebarShellProps
-      : RELEASE_MODAL_SIMILAR_SHELL_IDLE;
-
-    return {
-      showSimilarSection: showSimilarSectionForShell,
-      showAsideSimilar: showSimilarSectionForShell && isDesktop,
-      showInlineSimilar: showSimilarSectionForShell && !isDesktop,
-      isSimilarLoading: !similarDataReady || isSimilarLoadingFromData,
-      similarShellProps: similarShellPropsForView,
-    };
-  }, [
-    isDesktop,
-    isSimilarLoadingFromData,
-    releaseCanHaveSimilar,
-    showSimilarSectionFromData,
-    similarDataReady,
-    similarSidebarShellProps,
-  ]);
+  const similarShellProps = similarScoringReady
+    ? {
+        similarReleases: similar.similarReleases,
+        totalSimilarMatchCount: similar.totalSimilarMatchCount,
+        similarPageCount: similar.similarPageCount,
+        similarPageIndex: similar.similarPageIndex,
+        canGoSimilarPagePrev: similar.canGoSimilarPagePrev,
+        canGoSimilarPageNext: similar.canGoSimilarPageNext,
+        showSimilarEmpty: similar.showSimilarEmpty,
+        ...definedProps({
+          onReleaseClick,
+          onSimilarPagePrev: similar.goSimilarPagePrev,
+          onSimilarPageNext: similar.goSimilarPageNext,
+        }),
+      }
+    : RELEASE_MODAL_SIMILAR_SHELL_IDLE;
 
   if (!(isOpen && release)) {
     return null;
@@ -90,7 +62,7 @@ export const ReleaseModalContent = ({
       onClose={onClose}
       aboveBottomDrawer={aboveBottomDrawer}
       aboveCollectionCommandPalette={aboveCollectionCommandPalette}
-      showSimilarSection={showSimilarSection}
+      showSimilarSection={releaseCanHaveSimilar}
       showAsideSimilar={showAsideSimilar}
       showInlineSimilar={showInlineSimilar}
       isSimilarLoading={isSimilarLoading}

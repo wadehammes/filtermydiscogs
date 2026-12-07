@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
-import { clearSimilarModalPoolSessionCache } from "src/components/ReleaseModal/similarModalPoolCache";
+import {
+  clearSimilarModalPoolSessionCache,
+  writeSimilarModalPoolSessionCache,
+} from "src/components/ReleaseModal/similarModalPoolCache";
+import { getModalSimilarReleasesPool } from "src/components/ReleaseModal/useSimilarReleasesInCollection.utils";
 import { useStableSimilarModalPool } from "src/components/ReleaseModal/useStableSimilarModalPool.hook";
 import { artistFactory } from "src/tests/factories/Artist.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
@@ -65,6 +69,39 @@ describe("useStableSimilarModalPool", () => {
     clearSimilarModalPoolSessionCache();
   });
 
+  it("reports pool pending on the same render a build becomes required", () => {
+    const collection = [technoSource, technoPeer];
+
+    const { result, rerender } = renderHook(
+      ({
+        sourceKey,
+        anchor,
+        releases,
+      }: {
+        sourceKey: string | null;
+        anchor: DiscogsRelease | null;
+        releases: DiscogsRelease[];
+      }) => useStableSimilarModalPool(sourceKey, anchor, releases),
+      {
+        initialProps: {
+          sourceKey: null as string | null,
+          anchor: null as DiscogsRelease | null,
+          releases: collection,
+        },
+      },
+    );
+
+    expect(result.current.isSimilarPoolPending).toBe(false);
+
+    rerender({
+      sourceKey: String(technoSource.instance_id),
+      anchor: technoSource,
+      releases: collection,
+    });
+
+    expect(result.current.isSimilarPoolPending).toBe(true);
+  });
+
   it("when the collection grows, rebuilds the pool so the new match is included", async () => {
     const initialCollection = [technoSource, technoPeer];
     const grownCollection = [technoSource, technoPeer, addedTechnoPeer];
@@ -88,9 +125,43 @@ describe("useStableSimilarModalPool", () => {
 
     rerender({ releases: grownCollection });
 
+    expect(result.current.isSimilarPoolPending).toBe(true);
+
     await waitFor(() => {
+      expect(result.current.isSimilarPoolPending).toBe(false);
       expect(poolInstanceIds(result.current.similarModalPool).sort()).toEqual([
         "added-techno-peer",
+        "techno-peer",
+      ]);
+    });
+  });
+
+  it("when a stale zero-match session cache exists, rescored before the pool is ready", async () => {
+    const collection = [technoSource, technoPeer];
+    const staleEmptyPool = getModalSimilarReleasesPool({
+      release: technoSource,
+      releasesForSimilar: [technoSource],
+    });
+
+    writeSimilarModalPoolSessionCache(String(technoSource.instance_id), {
+      collectionRevision: collection.length,
+      pool: staleEmptyPool,
+    });
+
+    const { result } = renderHook(() =>
+      useStableSimilarModalPool(
+        String(technoSource.instance_id),
+        technoSource,
+        collection,
+      ),
+    );
+
+    expect(result.current.isSimilarPoolPending).toBe(true);
+    expect(result.current.similarModalPool?.totalMatchCount ?? 0).toBe(0);
+
+    await waitFor(() => {
+      expect(result.current.isSimilarPoolPending).toBe(false);
+      expect(poolInstanceIds(result.current.similarModalPool).sort()).toEqual([
         "techno-peer",
       ]);
     });

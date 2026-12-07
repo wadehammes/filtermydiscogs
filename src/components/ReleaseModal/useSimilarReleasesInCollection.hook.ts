@@ -1,4 +1,6 @@
 import { useDeferredValue, useMemo } from "react";
+import { useAuth } from "src/context/auth.context";
+import { useCollectionCacheReady } from "src/hooks/useCollectionCacheReady.hook";
 import { useCollectionLoadState } from "src/hooks/useCollectionData.hook";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import { useNeedsCollectionLoad } from "src/hooks/useNeedsCollectionLoad.hook";
@@ -6,9 +8,9 @@ import type { DiscogsRelease } from "src/types";
 import { releaseHasSimilarMatchTags } from "src/utils/similarReleases";
 import {
   getModalSimilarReleasesBatch,
-  getSimilarReleasesSidebarLoading,
-  getSimilarReleasesUnsettled,
+  isSimilarReleasesModalLoading,
   resolveSimilarAnchorRelease,
+  shouldShowSimilarReleasesEmpty,
 } from "./useSimilarReleasesInCollection.utils";
 import { useSimilarReleasesPageState } from "./useSimilarReleasesPageState.hook";
 import { useStableSimilarModalPool } from "./useStableSimilarModalPool.hook";
@@ -19,8 +21,14 @@ export const useSimilarReleasesInCollection = (
   release: DiscogsRelease | null,
   enabled = true,
 ) => {
+  const { state: authState } = useAuth();
   const allReleases = useAllReleases();
   const releasesForSimilar = useDeferredValue(allReleases);
+  const collectionUsername = authState.username ?? "";
+  const isCollectionCacheReady = useCollectionCacheReady({
+    username: collectionUsername,
+    enabled: authState.isAuthenticated && collectionUsername.length > 0,
+  }).ready;
   const similarSourceKey =
     enabled && release ? String(release.instance_id) : null;
   const deferredSimilarSourceKey = useDeferredValue(similarSourceKey);
@@ -65,32 +73,29 @@ export const useSimilarReleasesInCollection = (
   const canGoSimilarPagePrev = similarPageIndex > 0;
   const canGoSimilarPageNext = similarPageIndex < similarPageCount - 1;
 
-  const unsettledParams = {
+  const scoringSettledParams = {
     enabled,
-    release,
-    canHaveSimilar,
     isCollectionLoading,
+    isCollectionCacheReady,
+    isSimilarPoolPending,
+    similarModalPool,
     similarSourceKey,
     deferredSimilarSourceKey,
     releasesForSimilar,
     allReleases,
+    totalSimilarMatchCount,
   };
 
-  const isSimilarUnsettled = getSimilarReleasesUnsettled(unsettledParams);
-  const isSimilarLoading =
-    isSimilarPoolPending ||
-    getSimilarReleasesSidebarLoading({
-      ...unsettledParams,
-      similarModalPool,
-    });
+  const isSimilarLoading = isSimilarReleasesModalLoading(scoringSettledParams);
+  const showSimilarEmpty = shouldShowSimilarReleasesEmpty(scoringSettledParams);
 
   return {
     similarReleases,
     totalSimilarMatchCount,
     similarPageCount,
     similarPageIndex,
-    isSimilarUnsettled,
     isSimilarLoading,
+    showSimilarEmpty,
     canHaveSimilar,
     canGoSimilarPagePrev,
     canGoSimilarPageNext,
