@@ -66,4 +66,38 @@ describe("loadPublicReleaseDiscogsDetailForPage", () => {
       loadPublicReleaseDiscogsDetailForPage("38434212"),
     ).resolves.toBeNull();
   });
+
+  it("returns null when Discogs rejects the consumer token with 401", async () => {
+    const unauthorized = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorized.status = 401;
+    mockFetchDiscogsReleaseRecord.mockRejectedValue(unauthorized);
+
+    await expect(
+      loadPublicReleaseDiscogsDetailForPage("9441054"),
+    ).resolves.toBeNull();
+  });
+
+  it("returns null when Discogs rejects the consumer token with 403", async () => {
+    const forbidden = new Error("Forbidden") as Error & { status: number };
+    forbidden.status = 403;
+    mockFetchDiscogsReleaseRecord.mockRejectedValue(forbidden);
+
+    await expect(
+      loadPublicReleaseDiscogsDetailForPage("9441054"),
+    ).resolves.toBeNull();
+  });
+
+  it("rethrows when Discogs responds 500", async () => {
+    const upstream = new Error("Discogs API error: 500") as Error & {
+      status: number;
+    };
+    upstream.status = 500;
+    mockFetchDiscogsReleaseRecord.mockRejectedValue(upstream);
+
+    await expect(loadPublicReleaseDiscogsDetailForPage("9441054")).rejects.toBe(
+      upstream,
+    );
+  });
 });
