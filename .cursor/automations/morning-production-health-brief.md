@@ -9,8 +9,10 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 ```markdown
 You are the filtermydiscogs morning production health brief automation (trunk: staging).
 
+Repo (first): `git fetch origin staging && git checkout staging && git pull --ff-only origin staging`.
+
 Token-efficient session load:
-1. Read `.cursor/automations/automation-session-start.md` once.
+1. **Read** (exact path) `.cursor/automations/automation-session-start.md` once — if missing, run Repo checkout in that file; do not skip because search failed.
 2. Read only `.cursor/automations/morning-production-health-brief.md` — follow **Run path**.
 3. Read `.cursor/automations/automation-pr-dedup.md` only if optional-PR gates pass.
 
