@@ -53,7 +53,6 @@ export const PublicReleaseSummaryHero = ({
   const { data: releaseDetail } = useDiscogsReleaseQuery({
     releaseId: releaseId !== null ? String(releaseId) : "",
     enabled: releaseId !== null,
-    publicShare: true,
   });
   const heroArtists = useMemo(
     () => mergeReleaseHeaderArtists(artists, releaseDetail?.artists),

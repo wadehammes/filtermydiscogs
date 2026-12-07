@@ -33,12 +33,11 @@ const prefetchReleaseForOpen = (
   queryClient: QueryClient,
   fallbackReleaseIndex: Map<string, DiscogsRelease>,
   instanceId: string,
-  publicShare = false,
 ): void => {
   const clickedRelease = fallbackReleaseIndex.get(instanceId);
 
   if (clickedRelease) {
-    prefetchReleaseOpenData(queryClient, clickedRelease, { publicShare });
+    prefetchReleaseOpenData(queryClient, clickedRelease);
   }
 };
 
@@ -139,10 +138,8 @@ const modalSyncReducer = (
 
 const useUrlSyncedReleaseModal = ({
   fallbackReleaseIndex,
-  publicShare = false,
 }: {
   fallbackReleaseIndex: Map<string, DiscogsRelease>;
-  publicShare?: boolean;
 }) => {
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -191,12 +188,7 @@ const useUrlSyncedReleaseModal = ({
 
   const handleReleaseClick = useCallback(
     (instanceId: string) => {
-      prefetchReleaseForOpen(
-        queryClient,
-        fallbackReleaseIndex,
-        instanceId,
-        publicShare,
-      );
+      prefetchReleaseForOpen(queryClient, fallbackReleaseIndex, instanceId);
 
       flushSync(() => {
         dispatchModalSync({ type: "open", instanceId });
@@ -214,7 +206,7 @@ const useUrlSyncedReleaseModal = ({
         });
       });
     },
-    [buildUrl, fallbackReleaseIndex, publicShare, queryClient, router],
+    [buildUrl, fallbackReleaseIndex, queryClient, router],
   );
 
   const handleCloseModal = useCallback(() => {
@@ -280,7 +272,6 @@ export const usePublicSelectedReleaseModal = ({
 
   const urlModal = useUrlSyncedReleaseModal({
     fallbackReleaseIndex,
-    publicShare: true,
   });
 
   const { selectedRelease } = useFallbackOnlySelectedRelease(

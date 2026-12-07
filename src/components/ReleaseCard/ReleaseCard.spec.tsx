@@ -645,9 +645,7 @@ describe("ReleaseCard", () => {
     );
 
     await waitFor(() => {
-      expect(po.mockApiHelpers.discogsRelease).toHaveBeenCalledWith("249504", {
-        publicShare: false,
-      });
+      expect(po.mockApiHelpers.discogsRelease).toHaveBeenCalledWith("249504");
     });
 
     await waitFor(() => {

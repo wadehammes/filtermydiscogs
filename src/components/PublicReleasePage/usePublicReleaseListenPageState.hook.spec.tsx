@@ -122,9 +122,7 @@ describe("usePublicReleaseListenPageState", () => {
       expect(result.current.detail).not.toBeNull();
     });
 
-    expect(mockDiscogsReleaseApi).toHaveBeenCalledWith(releaseId, {
-      publicShare: true,
-    });
+    expect(mockDiscogsReleaseApi).toHaveBeenCalledWith(releaseId);
     expect(result.current.isPendingSkeleton).toBe(false);
   });
 });

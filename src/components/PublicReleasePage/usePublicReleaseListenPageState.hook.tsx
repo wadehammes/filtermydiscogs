@@ -65,7 +65,6 @@ export const usePublicReleaseListenPageState = ({
     useDiscogsReleaseQuery({
       releaseId,
       enabled: true,
-      publicShare: true,
       ...definedProps({ initialDiscogsReleaseDetail }),
     });
 

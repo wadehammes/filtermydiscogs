@@ -29,9 +29,7 @@ describe("PublicReleasePage", () => {
     po.renderPublicReleasePage();
 
     await waitFor(() => {
-      expect(mockDiscogsReleaseApi).toHaveBeenCalledWith(po.releaseId, {
-        publicShare: true,
-      });
+      expect(mockDiscogsReleaseApi).toHaveBeenCalledWith(po.releaseId);
     });
 
     expect(

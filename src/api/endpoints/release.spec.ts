@@ -37,24 +37,6 @@ describe("fetchDiscogsRelease", () => {
     });
   });
 
-  it("requests consumer-only proxy when publicShare is true", async () => {
-    mockFetchJsonOnce(
-      "get",
-      "/api/release/123",
-      discogsReleaseJsonFactory.forReleaseId(123),
-    );
-
-    await fetchDiscogsRelease("123", { publicShare: true });
-
-    expectLastFetchCalledWith("/api/release/123?public=1", {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-    });
-  });
-
   it("bypasses the HTTP cache when bypassCache is true", async () => {
     mockFetchJsonOnce(
       "get",

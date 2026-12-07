@@ -529,9 +529,7 @@ describe("useSelectedReleaseModal", () => {
     });
 
     await waitFor(() => {
-      expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId), {
-        publicShare: false,
-      });
+      expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId));
     });
   });
 
@@ -626,31 +624,6 @@ describe("usePublicSelectedReleaseModal", () => {
     expect(mockApi.discogsCollection).not.toHaveBeenCalled();
   });
 
-  it("prefetches release detail with consumer credentials on click", async () => {
-    const releases = releaseFactory.buildList(1);
-    const release = releases[0];
-    const releaseId = release ? parseReleaseId(release) : null;
-
-    expect(releaseId).not.toBeNull();
-
-    const mockPush = jest.fn();
-    mockUseRouter.mockReturnValue(createMockAppRouter({ push: mockPush }));
-
-    const { result } = renderHookWithTestProviders(() =>
-      usePublicSelectedReleaseModal({ fallbackReleases: releases }),
-    );
-
-    act(() => {
-      result.current.handleReleaseClick(String(release?.instance_id));
-    });
-
-    await waitFor(() => {
-      expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId), {
-        publicShare: true,
-      });
-    });
-  });
-
   it("ignores unknown instance ids without touching the collection API", () => {
     const releases = releaseFactory.buildList(1);
 
@@ -694,9 +667,7 @@ describe("useLocalSelectedReleaseModal", () => {
     });
 
     await waitFor(() => {
-      expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId), {
-        publicShare: false,
-      });
+      expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId));
     });
     expect(mockPush).not.toHaveBeenCalled();
   });

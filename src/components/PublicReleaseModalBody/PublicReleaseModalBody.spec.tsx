@@ -63,9 +63,6 @@ describe("PublicReleaseModalBody tracklist loading", () => {
       screen.queryByLabelText("Loading release details"),
     ).not.toBeInTheDocument();
     expect(po.mockApi.discogsRelease).toHaveBeenCalledTimes(1);
-    expect(po.mockApi.discogsRelease).toHaveBeenCalledWith("249504", {
-      publicShare: true,
-    });
   });
 
   it("does not fetch release detail when the modal body is closed", () => {

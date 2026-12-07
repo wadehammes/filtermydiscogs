@@ -8,13 +8,11 @@ import {
 interface UseReleaseModalReleaseDetailQueryParams {
   releaseIdString: string;
   enabled: boolean;
-  publicShare?: boolean;
 }
 
 export const useReleaseModalReleaseDetailQuery = ({
   releaseIdString,
   enabled,
-  publicShare = false,
 }: UseReleaseModalReleaseDetailQueryParams) => {
   const queryClient = useQueryClient();
 
@@ -27,7 +25,6 @@ export const useReleaseModalReleaseDetailQuery = ({
   } = useDiscogsReleaseQuery({
     releaseId: releaseIdString,
     enabled,
-    publicShare,
   });
 
   useEffect(() => {
@@ -35,9 +32,7 @@ export const useReleaseModalReleaseDetailQuery = ({
       return;
     }
 
-    const releaseQuery = discogsReleaseQueryOptions(releaseIdString, {
-      publicShare,
-    });
+    const releaseQuery = discogsReleaseQueryOptions(releaseIdString);
 
     const ensureReleaseDetail = () => {
       void queryClient.ensureQueryData(releaseQuery).catch(() => undefined);
@@ -61,7 +56,7 @@ export const useReleaseModalReleaseDetailQuery = ({
         ensureReleaseDetail();
       }
     });
-  }, [queryClient, enabled, releaseIdString, publicShare]);
+  }, [queryClient, enabled, releaseIdString]);
 
   const isLoading =
     enabled &&

@@ -411,9 +411,7 @@ describe("useReleaseModalPlayback", () => {
 
     rerender({ isOpen: true });
 
-    expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(RELEASE_ID), {
-      publicShare: false,
-    });
+    expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(RELEASE_ID));
 
     await waitFor(() => {
       expect(result.current.tracks.length).toBeGreaterThan(0);

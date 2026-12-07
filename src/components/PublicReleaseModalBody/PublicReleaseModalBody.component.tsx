@@ -16,11 +16,7 @@ export const PublicReleaseModalBody = ({
   release,
   isOpen,
 }: PublicReleaseModalBodyProps) => {
-  const playback = useReleaseModalPlayback({
-    release,
-    isOpen,
-    publicShare: true,
-  });
+  const playback = useReleaseModalPlayback({ release, isOpen });
   const { isLoading, isError, releaseDetailError, refetch } = playback;
 
   return (

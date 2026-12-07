@@ -30,13 +30,11 @@ import {
 interface UseReleaseModalPlaybackParams {
   release: DiscogsRelease;
   isOpen: boolean;
-  publicShare?: boolean;
 }
 
 export const useReleaseModalPlayback = ({
   release,
   isOpen,
-  publicShare = false,
 }: UseReleaseModalPlaybackParams) => {
   const playback = useReleasePlayback();
   const { state: authState } = useAuth();
@@ -51,7 +49,6 @@ export const useReleaseModalPlayback = ({
     useReleaseModalReleaseDetailQuery({
       releaseIdString,
       enabled: queryEnabled,
-      publicShare,
     });
 
   const { tracks, videos, playbackMatchIndex } = useReleaseDetailPlaybackIndex({
