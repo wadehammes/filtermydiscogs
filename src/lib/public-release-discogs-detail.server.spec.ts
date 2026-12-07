@@ -66,4 +66,28 @@ describe("loadPublicReleaseDiscogsDetailForPage", () => {
       loadPublicReleaseDiscogsDetailForPage("38434212"),
     ).resolves.toBeNull();
   });
+
+  it("returns null when Discogs rejects the public release fetch with 401", async () => {
+    const unauthorized = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorized.status = 401;
+    mockFetchDiscogsReleaseRecord.mockRejectedValue(unauthorized);
+
+    await expect(
+      loadPublicReleaseDiscogsDetailForPage("9441054"),
+    ).resolves.toBeNull();
+  });
+
+  it("returns null when Discogs rejects the public release fetch with 403", async () => {
+    const forbidden = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    forbidden.status = 403;
+    mockFetchDiscogsReleaseRecord.mockRejectedValue(forbidden);
+
+    await expect(
+      loadPublicReleaseDiscogsDetailForPage("9441054"),
+    ).resolves.toBeNull();
+  });
 });

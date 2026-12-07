@@ -6,6 +6,7 @@ import { DISCOGS_THROTTLE_CALLERS } from "src/constants/discogsThrottleCaller.co
 import {
   getDiscogsApiErrorStatus,
   isDiscogsFetchTimeoutError,
+  isDiscogsInvalidTokenStatus,
 } from "src/lib/discogs-api-error";
 import { fetchDiscogsReleaseRecord } from "src/lib/fetchDiscogsReleaseRecord.server";
 import { isValidDiscogsReleaseIdParam } from "src/lib/fetchDiscogsReleaseRecordsSequential.server";
@@ -37,7 +38,9 @@ const loadPublicReleaseDiscogsDetailUncached = async (
 
     return detail;
   } catch (error) {
-    if (getDiscogsApiErrorStatus(error) === 404) {
+    const status = getDiscogsApiErrorStatus(error);
+
+    if (status === 404 || isDiscogsInvalidTokenStatus(status)) {
       return null;
     }
 
