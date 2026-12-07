@@ -59,12 +59,13 @@ const e2eWebServerEnv = {
     DISCOGS_OAUTH_TEST_ENV.DISCOGS_CONSUMER_SECRET,
 };
 
+const ciWorkerCount = Number(process.env.E2E_CI_WORKERS ?? 4);
+
 const workers = (() => {
-  if (isSmokeSuite) {
-    return 4;
-  }
   if (isCi) {
-    return 1;
+    return Number.isFinite(ciWorkerCount) && ciWorkerCount > 0
+      ? ciWorkerCount
+      : 4;
   }
   return undefined;
 })();
