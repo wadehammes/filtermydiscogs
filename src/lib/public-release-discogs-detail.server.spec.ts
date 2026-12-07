@@ -17,6 +17,20 @@ jest.mock("src/lib/fetchDiscogsReleaseRecord.server", () => ({
     mockFetchDiscogsReleaseRecord(...args),
 }));
 
+const mockResolveDiscogsReleaseProxyAuthFromCookies =
+  jest.fn<
+    () => Promise<{
+      useAuthenticatedSession: boolean;
+      accessToken?: string;
+      accessTokenSecret?: string;
+    }>
+  >();
+
+jest.mock("src/lib/discogs-release-proxy-auth.server", () => ({
+  resolveDiscogsReleaseProxyAuthFromCookies: () =>
+    mockResolveDiscogsReleaseProxyAuthFromCookies(),
+}));
+
 describe("loadPublicReleaseDiscogsDetailForPage", () => {
   let loadPublicReleaseDiscogsDetailForPage: typeof import("src/lib/public-release-discogs-detail.server").loadPublicReleaseDiscogsDetailForPage;
 
@@ -24,6 +38,10 @@ describe("loadPublicReleaseDiscogsDetailForPage", () => {
     jest.resetModules();
     mockConnection.mockClear();
     mockFetchDiscogsReleaseRecord.mockReset();
+    mockResolveDiscogsReleaseProxyAuthFromCookies.mockReset();
+    mockResolveDiscogsReleaseProxyAuthFromCookies.mockResolvedValue({
+      useAuthenticatedSession: false,
+    });
     ({ loadPublicReleaseDiscogsDetailForPage } = await import(
       "src/lib/public-release-discogs-detail.server"
     ));
@@ -48,6 +66,12 @@ describe("loadPublicReleaseDiscogsDetailForPage", () => {
 
     expect(mockConnection).toHaveBeenCalledTimes(1);
     expect(mockFetchDiscogsReleaseRecord).toHaveBeenCalledTimes(1);
+    expect(mockFetchDiscogsReleaseRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        releaseUrl: "https://api.discogs.com/releases/12345",
+        useAuthenticatedSession: false,
+      }),
+    );
     const connectionOrder = mockConnection.mock.invocationCallOrder[0];
     const fetchOrder =
       mockFetchDiscogsReleaseRecord.mock.invocationCallOrder[0];
@@ -56,6 +80,63 @@ describe("loadPublicReleaseDiscogsDetailForPage", () => {
     }
     expect(connectionOrder).toBeLessThan(fetchOrder);
     expect(detail?.title).toBe("Test Release");
+  });
+
+  it("passes verified OAuth session cookies through to the release fetch", async () => {
+    mockResolveDiscogsReleaseProxyAuthFromCookies.mockResolvedValue({
+      useAuthenticatedSession: true,
+      accessToken: "token",
+      accessTokenSecret: "secret",
+    });
+    mockFetchDiscogsReleaseRecord.mockResolvedValue({
+      id: 12_345,
+      title: "OAuth Release",
+      artists: [{ name: "Artist" }],
+    });
+
+    await loadPublicReleaseDiscogsDetailForPage("12345");
+
+    expect(mockFetchDiscogsReleaseRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        useAuthenticatedSession: true,
+        accessToken: "token",
+        accessTokenSecret: "secret",
+      }),
+    );
+  });
+
+  it("returns null when Discogs responds with an invalid-token status", async () => {
+    const authError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status?: number };
+    authError.status = 401;
+    mockFetchDiscogsReleaseRecord.mockRejectedValue(authError);
+
+    await expect(
+      loadPublicReleaseDiscogsDetailForPage("9441054"),
+    ).resolves.toBeNull();
+  });
+
+  it("returns null when Discogs responds with 403", async () => {
+    const forbidden = new Error("Forbidden") as Error & { status: number };
+    forbidden.status = 403;
+    mockFetchDiscogsReleaseRecord.mockRejectedValue(forbidden);
+
+    await expect(
+      loadPublicReleaseDiscogsDetailForPage("9441054"),
+    ).resolves.toBeNull();
+  });
+
+  it("rethrows when Discogs responds 500", async () => {
+    const upstream = new Error("Discogs API error: 500") as Error & {
+      status: number;
+    };
+    upstream.status = 500;
+    mockFetchDiscogsReleaseRecord.mockRejectedValue(upstream);
+
+    await expect(loadPublicReleaseDiscogsDetailForPage("9441054")).rejects.toBe(
+      upstream,
+    );
   });
 
   it("returns null when the Discogs fetch times out (AbortError)", async () => {

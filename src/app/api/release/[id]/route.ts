@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { DISCOGS_THROTTLE_CALLERS } from "src/constants/discogsThrottleCaller.constants";
-import { getReadOnlyVerifiedUserFromRequest } from "src/lib/auth-request";
 import { buildDiscogsProxyErrorPayload } from "src/lib/discogs-api-error";
+import { resolveDiscogsReleaseProxyAuthFromRequest } from "src/lib/discogs-release-proxy-auth.server";
 import { fetchDiscogsReleaseRecord } from "src/lib/fetchDiscogsReleaseRecord.server";
 import {
   DISCOGS_RELEASE_PROXY_RATE_LIMIT_CONFIG,
@@ -46,19 +46,11 @@ export async function GET(
       );
     }
 
-    const accessToken = request.cookies.get("discogs_access_token")?.value;
-    const accessTokenSecret = request.cookies.get(
-      "discogs_access_token_secret",
-    )?.value;
     const fresh = request.nextUrl.searchParams.get("fresh") === "1";
     const releaseUrl = `https://api.discogs.com/releases/${releaseId}`;
 
-    let useAuthenticatedSession = false;
-
-    if (accessToken && accessTokenSecret) {
-      const verified = await getReadOnlyVerifiedUserFromRequest(request);
-      useAuthenticatedSession = !("error" in verified);
-    }
+    const { useAuthenticatedSession, accessToken, accessTokenSecret } =
+      await resolveDiscogsReleaseProxyAuthFromRequest(request);
 
     const release = await fetchDiscogsReleaseRecord({
       releaseUrl,
@@ -68,7 +60,9 @@ export async function GET(
     });
 
     const hasAuthenticatedReleaseSession =
-      useAuthenticatedSession && accessToken && accessTokenSecret;
+      useAuthenticatedSession &&
+      accessToken !== undefined &&
+      accessTokenSecret !== undefined;
     let cacheControl = PUBLIC_RELEASE_CACHE;
 
     if (fresh) {

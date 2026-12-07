@@ -6,10 +6,13 @@ import { DISCOGS_THROTTLE_CALLERS } from "src/constants/discogsThrottleCaller.co
 import {
   getDiscogsApiErrorStatus,
   isDiscogsFetchTimeoutError,
+  isDiscogsInvalidTokenStatus,
 } from "src/lib/discogs-api-error";
+import { resolveDiscogsReleaseProxyAuthFromCookies } from "src/lib/discogs-release-proxy-auth.server";
 import { fetchDiscogsReleaseRecord } from "src/lib/fetchDiscogsReleaseRecord.server";
 import { isValidDiscogsReleaseIdParam } from "src/lib/fetchDiscogsReleaseRecordsSequential.server";
 import type { DiscogsReleaseDetail } from "src/types/discogs-release-detail.types";
+import { definedProps } from "src/utils/definedProps";
 
 const loadPublicReleaseDiscogsDetailUncached = async (
   releaseId: string,
@@ -22,11 +25,15 @@ const loadPublicReleaseDiscogsDetailUncached = async (
 
   const releaseUrl = `https://api.discogs.com/releases/${releaseId}`;
 
+  const { useAuthenticatedSession, accessToken, accessTokenSecret } =
+    await resolveDiscogsReleaseProxyAuthFromCookies();
+
   try {
     const payloadUnknown = await fetchDiscogsReleaseRecord({
       releaseUrl,
-      useAuthenticatedSession: false,
+      useAuthenticatedSession,
       throttleCaller: DISCOGS_THROTTLE_CALLERS.publicReleasePage,
+      ...definedProps({ accessToken, accessTokenSecret }),
     });
     const detail = payloadUnknown as DiscogsReleaseDetail;
     const title = typeof detail.title === "string" ? detail.title.trim() : "";
@@ -42,6 +49,11 @@ const loadPublicReleaseDiscogsDetailUncached = async (
     }
 
     if (isDiscogsFetchTimeoutError(error)) {
+      return null;
+    }
+
+    const status = getDiscogsApiErrorStatus(error);
+    if (isDiscogsInvalidTokenStatus(status)) {
       return null;
     }
 
