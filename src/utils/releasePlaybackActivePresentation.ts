@@ -182,6 +182,7 @@ export const shouldAllowAudibleEmbedPlaybackConfirm = ({
   transitionTargetVideoId,
   watchdogVideoId,
   matchedActiveVideoId = null,
+  lastInfoDeliveryCurrentTime,
 }: {
   signalConfirmed: boolean;
   isPlaybackVideoUiLoading: boolean;
@@ -191,12 +192,20 @@ export const shouldAllowAudibleEmbedPlaybackConfirm = ({
   transitionTargetVideoId: string | null;
   watchdogVideoId: string | null;
   matchedActiveVideoId?: string | null;
+  lastInfoDeliveryCurrentTime?: number;
 }): boolean => {
   if (!signalConfirmed) {
     return false;
   }
 
   if (!isPlaybackVideoUiLoading) {
+    return true;
+  }
+
+  if (
+    typeof lastInfoDeliveryCurrentTime === "number" &&
+    lastInfoDeliveryCurrentTime > 0
+  ) {
     return true;
   }
 

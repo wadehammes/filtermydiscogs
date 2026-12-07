@@ -871,6 +871,9 @@ export const useReleasePlaybackProviderImpl = (): {
         embedVideoId: embedVideoIdRef.current,
         transitionTargetVideoId: playbackVideoTransitionTargetIdRef.current,
         watchdogVideoId: embedWatchdogVideoIdRef.current,
+        ...definedProps({
+          lastInfoDeliveryCurrentTime,
+        }),
       })
     ) {
       return false;

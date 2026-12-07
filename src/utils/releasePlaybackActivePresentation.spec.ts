@@ -186,6 +186,21 @@ describe("releasePlaybackActivePresentation", () => {
     ).toBe(true);
   });
 
+  it("shouldAllowAudibleEmbedPlaybackConfirm when infoDelivery shows progress while video UI loading is misaligned", () => {
+    expect(
+      shouldAllowAudibleEmbedPlaybackConfirm({
+        signalConfirmed: true,
+        isPlaybackVideoUiLoading: true,
+        loadingTargetVideoId: "next-id",
+        activeVideoId: "prev-id",
+        embedVideoId: "prev-id",
+        transitionTargetVideoId: null,
+        watchdogVideoId: null,
+        lastInfoDeliveryCurrentTime: 12.4,
+      }),
+    ).toBe(true);
+  });
+
   it("shouldAllowAudibleEmbedPlaybackConfirm aligns via matchedActiveVideoId when presentation activeVideoId is stale", () => {
     expect(
       shouldAllowAudibleEmbedPlaybackConfirm({

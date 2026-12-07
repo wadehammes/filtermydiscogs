@@ -301,6 +301,9 @@ export const useReleasePlaybackYoutubeEmbed = ({
           embedVideoId: embedVideoIdRef.current,
           transitionTargetVideoId: playbackVideoTransitionTargetIdRef.current,
           watchdogVideoId: embedWatchdogVideoIdRef.current,
+          ...definedProps({
+            lastInfoDeliveryCurrentTime: lastInfoDeliveryCurrentTimeRef.current,
+          }),
         })
       ) {
         return false;
