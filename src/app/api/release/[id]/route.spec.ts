@@ -131,6 +131,45 @@ describe("GET /api/release/[id]", () => {
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
   });
 
+  it("uses consumer credentials when public=1 even with an active session", async () => {
+    jest
+      .spyOn(discogsOAuthService, "getIdentity")
+      .mockResolvedValue(
+        discogsIdentityFactory.forUser({ id: 42, username: "crate-digger" }),
+      );
+    const makeAuthenticatedRequest = jest.spyOn(
+      discogsOAuthService,
+      "makeAuthenticatedRequest",
+    );
+    const makeConsumerRequest = jest
+      .spyOn(discogsOAuthService, "makeConsumerRequest")
+      .mockResolvedValue(releaseDetail);
+
+    const response = await GET(
+      new NextRequest(`http://localhost/api/release/${RELEASE_ID}?public=1`, {
+        headers: {
+          cookie: Object.entries(authenticatedCookies)
+            .map(([key, value]) => `${key}=${value}`)
+            .join("; "),
+        },
+      }),
+      {
+        params: Promise.resolve({ id: RELEASE_ID }),
+      },
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual(releaseDetail);
+    expect(makeConsumerRequest).toHaveBeenCalledWith(
+      `https://api.discogs.com/releases/${RELEASE_ID}`,
+      "GET",
+    );
+    expect(makeAuthenticatedRequest).not.toHaveBeenCalled();
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=3600, stale-while-revalidate=7200",
+    );
+  });
+
   it("falls back to consumer credentials when OAuth tokens exist without an active session", async () => {
     const makeAuthenticatedRequest = jest.spyOn(
       discogsOAuthService,

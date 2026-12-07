@@ -1,11 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
+import type { DiscogsReleaseQueryOptionsParams } from "src/hooks/queries/useDiscogsReleaseQuery";
 import type { DiscogsRelease } from "src/types";
 import { prefetchDiscogsReleaseQuery } from "src/utils/prefetchDiscogsReleaseQuery";
 
 export const RELEASE_OPEN_PREFETCH_HOVER_MS = 50;
 
-interface UseReleaseOpenHandlerParams {
+interface UseReleaseOpenHandlerParams extends DiscogsReleaseQueryOptionsParams {
   release: DiscogsRelease | null | undefined;
   onReleaseClick?: ((instanceId: string) => void) | undefined;
 }
@@ -13,6 +14,7 @@ interface UseReleaseOpenHandlerParams {
 export const useReleaseOpenHandler = ({
   release,
   onReleaseClick,
+  publicShare = false,
 }: UseReleaseOpenHandlerParams) => {
   const queryClient = useQueryClient();
   const hoverPrefetchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -31,8 +33,8 @@ export const useReleaseOpenHandler = ({
       return;
     }
 
-    prefetchDiscogsReleaseQuery(queryClient, release);
-  }, [onReleaseClick, queryClient, release]);
+    prefetchDiscogsReleaseQuery(queryClient, release, { publicShare });
+  }, [onReleaseClick, publicShare, queryClient, release]);
 
   const schedulePrefetchReleaseOpen = useCallback(() => {
     if (!(onReleaseClick && release)) {
@@ -42,9 +44,9 @@ export const useReleaseOpenHandler = ({
     clearHoverPrefetch();
     hoverPrefetchTimeoutRef.current = setTimeout(() => {
       hoverPrefetchTimeoutRef.current = null;
-      prefetchDiscogsReleaseQuery(queryClient, release);
+      prefetchDiscogsReleaseQuery(queryClient, release, { publicShare });
     }, RELEASE_OPEN_PREFETCH_HOVER_MS);
-  }, [clearHoverPrefetch, onReleaseClick, queryClient, release]);
+  }, [clearHoverPrefetch, onReleaseClick, publicShare, queryClient, release]);
 
   useEffect(() => clearHoverPrefetch, [clearHoverPrefetch]);
 

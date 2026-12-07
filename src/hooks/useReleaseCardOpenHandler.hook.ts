@@ -1,7 +1,9 @@
+import type { DiscogsReleaseQueryOptionsParams } from "src/hooks/queries/useDiscogsReleaseQuery";
 import { useReleaseOpenHandler } from "src/hooks/useReleaseOpenHandler.hook";
 import type { DiscogsRelease } from "src/types";
 
-interface UseReleaseCardOpenHandlerParams {
+interface UseReleaseCardOpenHandlerParams
+  extends DiscogsReleaseQueryOptionsParams {
   release: DiscogsRelease | null | undefined;
   onReleaseClick?: ((instanceId: string) => void) | undefined;
 }

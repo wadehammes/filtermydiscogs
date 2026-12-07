@@ -76,7 +76,9 @@ describe("useReleasePlaybackReleaseDetail", () => {
       expect(result.current.tracks.length).toBeGreaterThan(0);
     });
 
-    expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(RELEASE_ID));
+    expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(RELEASE_ID), {
+      publicShare: false,
+    });
     expect(result.current.releaseId).toBe(RELEASE_ID);
     expect(result.current.releaseDetailId).toBe(RELEASE_ID);
     expect(tracksRef.current).toEqual(result.current.tracks);

@@ -3,16 +3,33 @@ import type { DiscogsReleaseDetail, DiscogsSearchResponse } from "src/types";
 
 export interface FetchDiscogsReleaseOptions {
   bypassCache?: boolean;
+  publicShare?: boolean;
 }
+
+const buildDiscogsReleaseApiPath = (
+  releaseId: string,
+  { bypassCache = false, publicShare = false }: FetchDiscogsReleaseOptions = {},
+): string => {
+  const params = new URLSearchParams();
+  if (bypassCache) {
+    params.set("fresh", "1");
+  }
+  if (publicShare) {
+    params.set("public", "1");
+  }
+  const query = params.toString();
+  return query
+    ? `/api/release/${releaseId}?${query}`
+    : `/api/release/${releaseId}`;
+};
 
 export const fetchDiscogsRelease = async (
   releaseId: string,
-  { bypassCache = false }: FetchDiscogsReleaseOptions = {},
+  options: FetchDiscogsReleaseOptions = {},
 ): Promise<DiscogsReleaseDetail> => {
+  const { bypassCache = false } = options;
   try {
-    const releasePath = bypassCache
-      ? `/api/release/${releaseId}?fresh=1`
-      : `/api/release/${releaseId}`;
+    const releasePath = buildDiscogsReleaseApiPath(releaseId, options);
     const response = await fetch(releasePath, {
       method: "GET",
       headers: {

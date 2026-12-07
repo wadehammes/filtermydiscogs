@@ -48,6 +48,12 @@ describe("loadPublicReleaseDiscogsDetailForPage", () => {
 
     expect(mockConnection).toHaveBeenCalledTimes(1);
     expect(mockFetchDiscogsReleaseRecord).toHaveBeenCalledTimes(1);
+    expect(mockFetchDiscogsReleaseRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        releaseUrl: "https://api.discogs.com/releases/12345",
+        useAuthenticatedSession: false,
+      }),
+    );
     const connectionOrder = mockConnection.mock.invocationCallOrder[0];
     const fetchOrder =
       mockFetchDiscogsReleaseRecord.mock.invocationCallOrder[0];

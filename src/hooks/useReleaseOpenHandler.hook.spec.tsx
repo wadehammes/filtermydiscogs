@@ -110,7 +110,9 @@ describe("useReleaseOpenHandler", () => {
     });
 
     await waitFor(() => {
-      expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId));
+      expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId), {
+        publicShare: false,
+      });
     });
   });
 

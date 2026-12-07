@@ -51,11 +51,13 @@ export async function GET(
       "discogs_access_token_secret",
     )?.value;
     const fresh = request.nextUrl.searchParams.get("fresh") === "1";
+    const forcePublicDiscogs =
+      request.nextUrl.searchParams.get("public") === "1";
     const releaseUrl = `https://api.discogs.com/releases/${releaseId}`;
 
     let useAuthenticatedSession = false;
 
-    if (accessToken && accessTokenSecret) {
+    if (!forcePublicDiscogs && accessToken && accessTokenSecret) {
       const verified = await getReadOnlyVerifiedUserFromRequest(request);
       useAuthenticatedSession = !("error" in verified);
     }

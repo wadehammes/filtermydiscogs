@@ -43,7 +43,24 @@ describe("prefetchReleaseOpenData", () => {
       queryKey: DiscogsReleaseQueryKeys.byId(String(releaseId)),
     });
 
-    expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId));
+    expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId), {
+      publicShare: false,
+    });
+  });
+
+  it("prefetches with consumer credentials when publicShare is true", async () => {
+    const release = releaseFactory.withDisplayDefaults();
+    const releaseId = parseReleaseId(release);
+
+    prefetchReleaseOpenData(queryClient, release, { publicShare: true });
+
+    await queryClient.fetchQuery({
+      queryKey: DiscogsReleaseQueryKeys.byId(String(releaseId)),
+    });
+
+    expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId), {
+      publicShare: true,
+    });
   });
 
   it("does not prefetch release detail when it is already cached", () => {
