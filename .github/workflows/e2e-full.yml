@@ -3,13 +3,16 @@ on:
   push:
     branches:
       - staging
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# Queue on staging — cancel-in-progress left rapid merges with no completing run
+# (badge stuck on cancelled / empty re-runs). Latest push still runs after prior finishes.
 concurrency:
   group: e2e-full-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   e2e-full:
