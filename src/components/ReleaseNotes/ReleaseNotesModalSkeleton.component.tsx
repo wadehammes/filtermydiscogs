@@ -16,7 +16,13 @@ export const ReleaseNotesModalSkeleton = () => {
       aria-label="Loading release notes"
       data-testid="fmdReleaseNotesModalSkeleton"
     >
-      <div className={formFieldsStyles.modalLayout} aria-hidden>
+      <div
+        className={classNames(
+          formFieldsStyles.formFieldsLayout,
+          formFieldsStyles.modalLayout,
+        )}
+        aria-hidden
+      >
         <div className={styles.fieldGroup}>
           <span className={classNames(styles.labelBar, pulseSurface)} />
           <span className={classNames(styles.textareaBar, pulseSurface)} />

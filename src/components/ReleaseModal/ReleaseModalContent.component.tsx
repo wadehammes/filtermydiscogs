@@ -55,29 +55,25 @@ export const ReleaseModalContent = ({
       };
     }
 
-    if (!similarDataReady) {
-      return {
-        showSimilarSection: true,
-        showAsideSimilar: isDesktop,
-        showInlineSimilar: !isDesktop,
-        isSimilarLoading: true,
-        similarShellProps: RELEASE_MODAL_SIMILAR_SHELL_IDLE,
-      };
-    }
+    const showSimilarSectionForShell =
+      !similarDataReady ||
+      isSimilarLoadingFromData ||
+      showSimilarSectionFromData;
+    const similarShellPropsForView = similarDataReady
+      ? similarSidebarShellProps
+      : RELEASE_MODAL_SIMILAR_SHELL_IDLE;
 
     return {
-      showSimilarSection: showSimilarSectionFromData,
-      showAsideSimilar: showAsideSimilarFromData,
-      showInlineSimilar: showInlineSimilarFromData,
-      isSimilarLoading: isSimilarLoadingFromData,
-      similarShellProps: similarSidebarShellProps,
+      showSimilarSection: showSimilarSectionForShell,
+      showAsideSimilar: showSimilarSectionForShell && isDesktop,
+      showInlineSimilar: showSimilarSectionForShell && !isDesktop,
+      isSimilarLoading: !similarDataReady || isSimilarLoadingFromData,
+      similarShellProps: similarShellPropsForView,
     };
   }, [
     isDesktop,
     isSimilarLoadingFromData,
     releaseCanHaveSimilar,
-    showAsideSimilarFromData,
-    showInlineSimilarFromData,
     showSimilarSectionFromData,
     similarDataReady,
     similarSidebarShellProps,
