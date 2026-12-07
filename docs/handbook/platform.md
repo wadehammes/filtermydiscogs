@@ -4,7 +4,9 @@ CI, scripts, environment variables, security headers, and Jest/Next integration.
 
 ## Continuous integration
 
-Pull requests targeting **`staging`**, and **pushes to `staging`**, run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) as **two parallel jobs** (push keeps the **CI** README badge in sync after merge):
+Pull requests targeting **`staging`**, and **pushes to `staging`**, run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) as **two parallel jobs** (push keeps the **[README CI badge](../../README.md)** in sync — short runs, live pass/fail):
+
+**README badges:** **CI** uses GitHub’s workflow badge (live status). **E2E full** uses a **static** [Shields](https://shields.io) badge linking to Actions — the native `e2e-full.yml` badge would sit on **pending** for ~an hour per run and flip **failing** on superseded **cancelled** merges; full matrix status belongs in [Actions](https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml?query=branch%3Astaging), not the repo header.
 
 | Job | Steps |
 |-----|--------|
