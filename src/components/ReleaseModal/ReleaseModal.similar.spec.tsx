@@ -198,6 +198,17 @@ describe("ReleaseModal similar sidebar", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("when similar scoring waits on the next paint, shows the loading shell", () => {
+    const { sourceRelease, similarRelease } = buildSimilarReleasesFixture();
+
+    po.mockAllReleases([sourceRelease, similarRelease]);
+    po.renderReleaseModal({ release: sourceRelease });
+
+    expect(
+      screen.getByTestId("fmdReleaseSimilarSidebarLoading"),
+    ).toBeInTheDocument();
+  });
+
   it("when collection pagination is still in progress, scores similar matches from the loaded snapshot", async () => {
     const { sourceRelease, similarRelease } = buildSimilarReleasesFixture();
 
