@@ -143,9 +143,20 @@ const DeferredLoadHarness = () => {
   );
 };
 
+const setDocumentVisibilityState = (state: DocumentVisibilityState) => {
+  Object.defineProperty(document, "visibilityState", {
+    configurable: true,
+    get: () => state,
+  });
+};
+
 describe("PersistentYoutubeIframe", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    setDocumentVisibilityState("visible");
   });
 
   it("imperatively loads the initial video instead of assuming the bootstrap src already played it", () => {
@@ -196,6 +207,32 @@ describe("PersistentYoutubeIframe", () => {
     mockRefreshYoutubeEmbedPlayerLayout.mockClear();
 
     await user.click(screen.getByRole("button", { name: "Clear loading" }));
+
+    expect(mockRefreshYoutubeEmbedPlayerLayout).toHaveBeenCalledWith({
+      iframe: expect.any(HTMLIFrameElement),
+    });
+    expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalledWith(
+      expect.any(HTMLIFrameElement),
+    );
+  });
+
+  it("when the document becomes visible while the panel is visible, refreshes embed layout and syncs playback progress", () => {
+    setDocumentVisibilityState("hidden");
+
+    render(
+      <PersistentYoutubeIframe
+        videoId="te2jJncBVG4"
+        videoTitle="Test video"
+        variant="visible"
+      />,
+      { wrapper: createWrapper() },
+    );
+
+    mockRefreshYoutubeEmbedPlayerLayout.mockClear();
+    mockRequestYoutubeEmbedPlaybackSync.mockClear();
+
+    setDocumentVisibilityState("visible");
+    document.dispatchEvent(new Event("visibilitychange"));
 
     expect(mockRefreshYoutubeEmbedPlayerLayout).toHaveBeenCalledWith({
       iframe: expect.any(HTMLIFrameElement),
