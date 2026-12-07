@@ -8,11 +8,12 @@ on:
 permissions:
   contents: read
 
-# Queue on staging — cancel-in-progress left rapid merges with no completing run
-# (badge stuck on cancelled / empty re-runs). Latest push still runs after prior finishes.
+# One active run per staging ref — a new push cancels the in-flight run; only the latest
+# SHA should finish (no backlog of full matrices). Use workflow_dispatch if the newest
+# run was cancelled without a follow-up push (do not “re-run” a cancelled job — start fresh).
 concurrency:
   group: e2e-full-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   e2e-full:
