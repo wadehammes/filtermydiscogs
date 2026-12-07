@@ -117,6 +117,28 @@ describe("loadPublicReleaseDiscogsDetailForPage", () => {
     ).resolves.toBeNull();
   });
 
+  it("returns null when Discogs responds with 403", async () => {
+    const forbidden = new Error("Forbidden") as Error & { status: number };
+    forbidden.status = 403;
+    mockFetchDiscogsReleaseRecord.mockRejectedValue(forbidden);
+
+    await expect(
+      loadPublicReleaseDiscogsDetailForPage("9441054"),
+    ).resolves.toBeNull();
+  });
+
+  it("rethrows when Discogs responds 500", async () => {
+    const upstream = new Error("Discogs API error: 500") as Error & {
+      status: number;
+    };
+    upstream.status = 500;
+    mockFetchDiscogsReleaseRecord.mockRejectedValue(upstream);
+
+    await expect(loadPublicReleaseDiscogsDetailForPage("9441054")).rejects.toBe(
+      upstream,
+    );
+  });
+
   it("returns null when the Discogs fetch times out (AbortError)", async () => {
     const abort = new DOMException("This operation was aborted", "AbortError");
     mockFetchDiscogsReleaseRecord.mockRejectedValue(abort);
