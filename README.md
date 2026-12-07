@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/ci.yml"><img src="https://github.com/wadehammes/filtermydiscogs/actions/workflows/ci.yml/badge.svg?branch=staging" alt="CI" /></a>
-  <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml"><img src="https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml/badge.svg?branch=staging" alt="E2E full" /></a>
+  <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml?query=branch%3Astaging"><img src="https://img.shields.io/badge/E2E%20full-staging%20matrix-2ea043?style=flat-square&logo=githubactions&logoColor=white" alt="E2E full on staging (see Actions for live status)" /></a>
   <a href="https://codecov.io/gh/wadehammes/filtermydiscogs"><img src="https://img.shields.io/codecov/c/github/wadehammes/filtermydiscogs/staging?logo=codecov&label=jest%20coverage" alt="Jest line coverage on staging" /></a>
 </p>
 
