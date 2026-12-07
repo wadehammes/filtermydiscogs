@@ -52,8 +52,10 @@ Copy into each automation’s **Cursor Instructions** (replace `<runbook>.md`):
 ```markdown
 You are the filtermydiscogs <NAME> automation (trunk: staging).
 
+Repo (first): `git fetch origin staging && git checkout staging && git pull --ff-only origin staging`. Cursor automation branch must be **staging**.
+
 Token-efficient session load:
-1. Read `.cursor/automations/automation-session-start.md` once.
+1. **Read** (exact path, not search-only) `.cursor/automations/automation-session-start.md` once.
 2. Read only `.cursor/automations/<runbook>.md` — follow its **Run path** section; open other sections when needed (templates, optional PR).
 3. Read `.cursor/automations/automation-pr-dedup.md` only before opening a PR (skip on Slack-only runs).
 

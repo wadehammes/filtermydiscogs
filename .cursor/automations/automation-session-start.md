@@ -4,6 +4,24 @@
 
 **Goal:** one runbook + small shared satellites per run — not the whole handbook, not every skill, not every automation file.
 
+## Repo checkout (first turn — before Load order)
+
+Policy files live on trunk **`staging`** only (not **`main`** until release promotion). Cloud workspaces can be **stale** after merges.
+
+```bash
+git fetch origin staging
+git checkout staging
+git pull --ff-only origin staging
+```
+
+| If Read fails on `.cursor/automations/…` | Do |
+| ---------------------------------------- | --- |
+| File “not in repo” after search/explore | **Do not** assume absent. Run checkout above, then **`Read`** the exact path (not codebase search only). |
+| Still missing on disk | `git show origin/staging:.cursor/automations/automation-session-start.md` — if that prints content, your checkout is wrong; fix git state before continuing. |
+| Missing on `origin/staging` | Policy PR not merged yet — follow the assigned runbook’s **Run path** and note *session-start pending merge* in the run log. |
+
+Cursor automation settings: **Repository branch = `staging`** (match GitHub default branch for this repo).
+
 ## Load order (this run only)
 
 | Step | Read | Skip |
