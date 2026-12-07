@@ -14,6 +14,7 @@ import {
 import type {
   loadAndPlayYoutubeVideo,
   refreshYoutubeEmbedPlayerLayout,
+  requestYoutubeEmbedPlaybackSync,
 } from "src/utils/postYoutubePlayerCommand";
 import { render, screen } from "test-utils";
 
@@ -25,6 +26,9 @@ const mockLoadAndPlayYoutubeVideo = getMockedExport<
 const mockRefreshYoutubeEmbedPlayerLayout = getMockedExport<
   typeof refreshYoutubeEmbedPlayerLayout
 >("src/utils/postYoutubePlayerCommand", "refreshYoutubeEmbedPlayerLayout");
+const mockRequestYoutubeEmbedPlaybackSync = getMockedExport<
+  typeof requestYoutubeEmbedPlaybackSync
+>("src/utils/postYoutubePlayerCommand", "requestYoutubeEmbedPlaybackSync");
 
 const createWrapper = () => {
   return ({ children }: { children: ReactNode }) => (
@@ -179,6 +183,9 @@ describe("PersistentYoutubeIframe", () => {
     expect(mockRefreshYoutubeEmbedPlayerLayout).toHaveBeenCalledWith({
       iframe: expect.any(HTMLIFrameElement),
     });
+    expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalledWith(
+      expect.any(HTMLIFrameElement),
+    );
   });
 
   it("refreshes embed layout when dock video loading clears while the panel is visible", async () => {
@@ -193,6 +200,9 @@ describe("PersistentYoutubeIframe", () => {
     expect(mockRefreshYoutubeEmbedPlayerLayout).toHaveBeenCalledWith({
       iframe: expect.any(HTMLIFrameElement),
     });
+    expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalledWith(
+      expect.any(HTMLIFrameElement),
+    );
   });
 
   it("does not reload iframe src when opening a hidden panel for the current video", async () => {

@@ -679,6 +679,43 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(onEmbedPlaybackConfirmed).toHaveBeenCalled();
   });
 
+  it("when infoDelivery shows progress while video UI loading ids are misaligned, confirms embed playback", () => {
+    jest.useFakeTimers();
+    const onEmbedPlaybackConfirmed = jest.fn();
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const {
+      activeVideoIdRef,
+      clearPlaybackVideoUiLoading,
+      embedVideoIdRef,
+      embedWatchdogVideoIdRef,
+      isPlaybackVideoUiLoadingRef,
+      playbackIframeRef,
+      playbackVideoUiLoadingTargetVideoIdRef,
+      result,
+    } = buildHarness({
+      onEmbedPlaybackConfirmed,
+    });
+    playbackIframeRef.current = { contentWindow } as HTMLIFrameElement;
+    isPlaybackVideoUiLoadingRef.current = true;
+    playbackVideoUiLoadingTargetVideoIdRef.current = "next-video-id";
+    activeVideoIdRef.current = "prev-video-id";
+    embedVideoIdRef.current = "prev-video-id";
+    embedWatchdogVideoIdRef.current = null;
+
+    result.current.notifyImperativeEmbedLoadStarted();
+
+    act(() => {
+      jest.advanceTimersByTime(EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
+    });
+
+    dispatchYoutubeInfoDelivery({ contentWindow, currentTime: 12.4 });
+
+    expect(clearPlaybackVideoUiLoading).toHaveBeenCalled();
+    expect(onEmbedPlaybackConfirmed).toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
   it("ignores stale PLAYING while video UI loading until imperative embed load starts", () => {
     const postMessage = jest.fn();
     const contentWindow = { postMessage } as unknown as Window;
