@@ -35,6 +35,22 @@ const mockRequestYoutubeEmbedPlaybackSync = jest.mocked(
     "src/utils/postYoutubePlayerCommand",
   ).requestYoutubeEmbedPlaybackSync,
 );
+const expectAudibleConfirmSyncedEmbed = (postMessage: jest.Mock) => {
+  const commands = postMessage.mock.calls.map((call) => {
+    const payload = JSON.parse(String(call[0])) as { func?: string };
+
+    return payload.func;
+  });
+
+  expect(commands).toEqual(
+    expect.arrayContaining([
+      "setSize",
+      "getPlayerState",
+      "getCurrentTime",
+      "getDuration",
+    ]),
+  );
+};
 
 const setDocumentVisibilityState = (state: DocumentVisibilityState) => {
   Object.defineProperty(document, "visibilityState", {
@@ -673,10 +689,13 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
       jest.advanceTimersByTime(EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
     });
 
+    postMessage.mockClear();
+
     dispatchYoutubePlayerState({ contentWindow, playerState: 1 });
 
     expect(clearPlaybackVideoUiLoading).toHaveBeenCalled();
     expect(onEmbedPlaybackConfirmed).toHaveBeenCalled();
+    expectAudibleConfirmSyncedEmbed(postMessage);
   });
 
   it("when infoDelivery shows progress while video UI loading ids are misaligned, confirms embed playback", () => {
@@ -709,10 +728,13 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
       jest.advanceTimersByTime(EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
     });
 
+    postMessage.mockClear();
+
     dispatchYoutubeInfoDelivery({ contentWindow, currentTime: 12.4 });
 
     expect(clearPlaybackVideoUiLoading).toHaveBeenCalled();
     expect(onEmbedPlaybackConfirmed).toHaveBeenCalled();
+    expectAudibleConfirmSyncedEmbed(postMessage);
     jest.useRealTimers();
   });
 
