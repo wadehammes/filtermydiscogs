@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { useSetAtom } from "jotai";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { allReleasesAtom } from "src/atoms/filters.atoms";
 import { clearSimilarModalPoolSessionCache } from "src/components/ReleaseModal/similarModalPoolCache";
 import { useSimilarReleasesInCollection } from "src/components/ReleaseModal/useSimilarReleasesInCollection.hook";
@@ -29,6 +29,13 @@ jest.mock("src/hooks/useCollectionData.hook", () => {
   };
 });
 
+jest.mock("src/hooks/useCollectionCacheReady.hook", () => ({
+  useCollectionCacheReady: () => ({
+    ready: true,
+    hydratedFromCache: true,
+  }),
+}));
+
 const SeedAllReleases = ({
   releases,
   children,
@@ -43,6 +50,25 @@ const SeedAllReleases = ({
   }, [releases, setAllReleases]);
 
   return children;
+};
+
+type GrowCollectionRef = {
+  current: ((next: DiscogsRelease[]) => void) | null;
+};
+
+const GrowableCollectionSeed = ({
+  children,
+  initialReleases,
+  growCollectionRef,
+}: {
+  children: ReactNode;
+  initialReleases: DiscogsRelease[];
+  growCollectionRef: GrowCollectionRef;
+}) => {
+  const [releases, setReleases] = useState(initialReleases);
+  growCollectionRef.current = setReleases;
+
+  return <SeedAllReleases releases={releases}>{children}</SeedAllReleases>;
 };
 
 const renderSimilarReleasesHookWithCollection = (
@@ -81,6 +107,37 @@ describe("useSimilarReleasesInCollection", () => {
         artists: [otherArtist],
       },
     });
+
+  it("when the collection grows after an empty pool, reports similar loading until rescoring finishes", async () => {
+    const peers = Array.from({ length: 12 }, (_, index) =>
+      buildPeer(`peer-${index}`, `Peer ${index}`, 201 + index),
+    );
+    const growCollectionRef: GrowCollectionRef = { current: null };
+
+    const { result } = renderFeatureHook(
+      () => useSimilarReleasesInCollection(sourceRelease, true),
+      {
+        includeCollectionSync: false,
+        wrapper: ({ children }) => (
+          <GrowableCollectionSeed
+            growCollectionRef={growCollectionRef}
+            initialReleases={[sourceRelease]}
+          >
+            {children}
+          </GrowableCollectionSeed>
+        ),
+      },
+    );
+
+    act(() => {
+      growCollectionRef.current?.([sourceRelease, ...peers]);
+    });
+
+    await waitFor(() => {
+      expect(result.current.showSimilarEmpty).toBe(false);
+      expect(result.current.totalSimilarMatchCount).toBeGreaterThan(0);
+    });
+  });
 
   it("when the modal opens, reports similar loading before the pool is ready", async () => {
     const peers = Array.from({ length: 12 }, (_, index) =>

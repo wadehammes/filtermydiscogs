@@ -6,10 +6,6 @@ import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleaseSimilarSidebar.module.css";
 import type { ReleaseSimilarSidebarProps } from "./ReleaseSimilarSidebar.types";
 import { ReleaseSimilarSidebarPanel } from "./ReleaseSimilarSidebarPanel.component";
-import {
-  getReleaseSimilarSidebarChrome,
-  shouldMountReleaseSimilarSidebar,
-} from "./releaseSimilarSidebarChrome.utils";
 import { useReleaseSimilarPaginationScroll } from "./useReleaseSimilarPaginationScroll.hook";
 
 export const ReleaseSimilarSidebar = ({
@@ -18,6 +14,7 @@ export const ReleaseSimilarSidebar = ({
   similarPageCount = 1,
   similarPageIndex = 0,
   isLoading = false,
+  showSimilarEmpty = false,
   canGoSimilarPagePrev = false,
   canGoSimilarPageNext = false,
   onSimilarPagePrev,
@@ -33,20 +30,9 @@ export const ReleaseSimilarSidebar = ({
     isLoading,
     similarPageIndex,
     similarReleaseCount: similarReleases.length,
+    totalSimilarMatchCount,
     sectionRef: rootRef,
     listRef,
-  });
-
-  if (!shouldMountReleaseSimilarSidebar(isLoading, similarReleases.length)) {
-    return null;
-  }
-
-  const chrome = getReleaseSimilarSidebarChrome({
-    isLoading,
-    visibleReleaseCount: similarReleases.length,
-    totalSimilarMatchCount,
-    similarPageCount,
-    hasPaginationHandlers: Boolean(onSimilarPagePrev && onSimilarPageNext),
   });
 
   const Root = variant === "inline" ? "section" : "aside";
@@ -65,7 +51,7 @@ export const ReleaseSimilarSidebar = ({
     >
       <ReleaseSimilarSidebarPanel
         variant={variant}
-        chrome={chrome}
+        showSimilarEmpty={showSimilarEmpty && !isLoading}
         similarReleases={similarReleases}
         totalSimilarMatchCount={totalSimilarMatchCount}
         similarPageCount={similarPageCount}

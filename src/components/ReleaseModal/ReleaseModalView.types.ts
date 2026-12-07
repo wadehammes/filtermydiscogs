@@ -10,6 +10,7 @@ export type ReleaseModalSimilarShellProps = {
   onReleaseClick?: (instanceId: string) => void;
   onSimilarPagePrev?: () => void;
   onSimilarPageNext?: () => void;
+  showSimilarEmpty?: boolean;
 };
 
 export interface ReleaseModalShellProps {

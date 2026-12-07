@@ -34,6 +34,64 @@ export const resolveSimilarAnchorRelease = (
     : null;
 };
 
+export const isSimilarScoringSettled = ({
+  enabled,
+  isCollectionLoading,
+  isCollectionCacheReady,
+  isSimilarPoolPending,
+  similarModalPool,
+  similarSourceKey,
+  deferredSimilarSourceKey,
+  releasesForSimilar,
+  allReleases,
+  totalSimilarMatchCount,
+}: {
+  enabled: boolean;
+  isCollectionLoading: boolean;
+  isCollectionCacheReady: boolean;
+  isSimilarPoolPending: boolean;
+  similarModalPool: SimilarReleasesModalPool | null;
+  similarSourceKey: string | null;
+  deferredSimilarSourceKey: string | null;
+  releasesForSimilar: DiscogsRelease[];
+  allReleases: DiscogsRelease[];
+  totalSimilarMatchCount: number;
+}): boolean => {
+  if (!enabled) {
+    return false;
+  }
+
+  if (
+    isSimilarPoolPending ||
+    similarModalPool == null ||
+    releasesForSimilar !== allReleases ||
+    similarSourceKey !== deferredSimilarSourceKey
+  ) {
+    return false;
+  }
+
+  if (totalSimilarMatchCount === 0) {
+    if (
+      !isCollectionCacheReady ||
+      isCollectionLoading ||
+      allReleases.length === 0
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
+export const isSimilarReleasesModalLoading = (
+  params: Parameters<typeof isSimilarScoringSettled>[0],
+): boolean => !isSimilarScoringSettled(params);
+
+export const shouldShowSimilarReleasesEmpty = (
+  params: Parameters<typeof isSimilarScoringSettled>[0],
+): boolean =>
+  isSimilarScoringSettled(params) && params.totalSimilarMatchCount === 0;
+
 export const getSimilarReleasesUnsettled = ({
   enabled,
   release,

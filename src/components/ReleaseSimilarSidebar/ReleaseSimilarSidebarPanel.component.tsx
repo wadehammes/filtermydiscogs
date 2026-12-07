@@ -12,11 +12,10 @@ import type { DiscogsRelease } from "src/types";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleaseSimilarSidebar.module.css";
 import { ReleaseSimilarSidebarPagination } from "./ReleaseSimilarSidebarPagination.component";
-import type { getReleaseSimilarSidebarChrome } from "./releaseSimilarSidebarChrome.utils";
 
 type ReleaseSimilarSidebarPanelProps = {
   variant: "aside" | "inline";
-  chrome: ReturnType<typeof getReleaseSimilarSidebarChrome>;
+  showSimilarEmpty: boolean;
   similarReleases: DiscogsRelease[];
   totalSimilarMatchCount: number;
   similarPageCount: number;
@@ -31,7 +30,7 @@ type ReleaseSimilarSidebarPanelProps = {
 
 export const ReleaseSimilarSidebarPanel = ({
   variant,
-  chrome,
+  showSimilarEmpty,
   similarReleases,
   totalSimilarMatchCount,
   similarPageCount,
@@ -57,33 +56,31 @@ export const ReleaseSimilarSidebarPanel = ({
         </p>
       </div>
     </div>
-    {chrome.showActionsToolbar ? (
-      <Tooltip.Provider closeDelay={80} delay={250}>
-        <div
-          className={classNames(
-            styles.sidebarActions,
-            classNames({
-              [styles.sidebarActionsInlineSticky]: variant === "inline",
-            }),
-          )}
-        >
-          <ReleaseSimilarSidebarPagination
-            totalSimilarMatchCount={totalSimilarMatchCount}
-            similarPageCount={similarPageCount}
-            similarPageIndex={similarPageIndex}
-            canGoSimilarPagePrev={canGoSimilarPagePrev}
-            canGoSimilarPageNext={canGoSimilarPageNext}
-            {...definedProps({
-              onSimilarPagePrev,
-              onSimilarPageNext,
-            })}
-          />
-        </div>
-      </Tooltip.Provider>
-    ) : null}
+    <Tooltip.Provider closeDelay={80} delay={250}>
+      <div
+        className={classNames(
+          styles.sidebarActions,
+          classNames({
+            [styles.sidebarActionsInlineSticky]: variant === "inline",
+          }),
+        )}
+      >
+        <ReleaseSimilarSidebarPagination
+          totalSimilarMatchCount={totalSimilarMatchCount}
+          similarPageCount={similarPageCount}
+          similarPageIndex={similarPageIndex}
+          canGoSimilarPagePrev={canGoSimilarPagePrev}
+          canGoSimilarPageNext={canGoSimilarPageNext}
+          {...definedProps({
+            onSimilarPagePrev,
+            onSimilarPageNext,
+          })}
+        />
+      </div>
+    </Tooltip.Provider>
     <ReleaseSimilarSidebarReleaseList
       variant={variant}
-      showListLoader={chrome.showListLoader}
+      showSimilarEmpty={showSimilarEmpty}
       similarReleases={similarReleases}
       listRef={listRef}
       {...definedProps({ onReleaseClick })}

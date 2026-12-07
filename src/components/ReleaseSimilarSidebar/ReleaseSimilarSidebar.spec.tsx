@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import { ReleaseSimilarSidebarPageObject } from "src/components/ReleaseSimilarSidebar/ReleaseSimilarSidebar.po";
-import { RELEASE_SIMILAR_SIDEBAR_TITLE } from "src/constants/releaseSimilarSidebar.constants";
+import {
+  RELEASE_SIMILAR_SIDEBAR_EMPTY_MESSAGE,
+  RELEASE_SIMILAR_SIDEBAR_TITLE,
+} from "src/constants/releaseSimilarSidebar.constants";
 import { screen } from "test-utils";
 
 let po: ReleaseSimilarSidebarPageObject;
@@ -39,11 +42,45 @@ describe("ReleaseSimilarSidebar", () => {
     expect(po.onSimilarPageNext).toHaveBeenCalledTimes(1);
   });
 
+  it("when scoring settles with no matches, shows the empty message", () => {
+    po.renderReleaseSimilarSidebar({
+      similarReleases: [],
+      totalSimilarMatchCount: 0,
+      similarPageCount: 0,
+      isLoading: false,
+      showSimilarEmpty: true,
+    });
+
+    expect(
+      screen.getByTestId("fmdReleaseSimilarSidebarEmpty"),
+    ).toHaveTextContent(RELEASE_SIMILAR_SIDEBAR_EMPTY_MESSAGE);
+    expect(
+      screen.getByTestId("fmdReleaseSimilarSidebarCount"),
+    ).toHaveTextContent("0 similar");
+  });
+
+  it("when there are no rows and empty is not settled, keeps the loading state", () => {
+    po.renderReleaseSimilarSidebar({
+      similarReleases: [],
+      totalSimilarMatchCount: 0,
+      isLoading: false,
+      showSimilarEmpty: false,
+    });
+
+    expect(
+      screen.getByTestId("fmdReleaseSimilarSidebarLoading"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("fmdReleaseSimilarSidebarEmpty"),
+    ).not.toBeInTheDocument();
+  });
+
   it("when loading, shows the similar loading state", () => {
     po.renderReleaseSimilarSidebar({
       similarReleases: [],
       totalSimilarMatchCount: 0,
       isLoading: true,
+      showSimilarEmpty: false,
     });
 
     expect(
@@ -63,12 +100,13 @@ describe("ReleaseSimilarSidebar", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("when loading with a known pool count but no visible batch, keeps pagination toolbar chrome", () => {
+  it("when loading with a known pool count but no visible batch, shows the loader", () => {
     po.renderReleaseSimilarSidebar({
       similarReleases: [],
       totalSimilarMatchCount: 12,
       similarPageCount: 3,
       isLoading: true,
+      showSimilarEmpty: false,
     });
 
     expect(
@@ -78,7 +116,7 @@ describe("ReleaseSimilarSidebar", () => {
       screen.getByTestId("fmdReleaseSimilarSidebarPage"),
     ).toHaveTextContent("2 of 3");
     expect(
-      screen.queryByTestId("fmdReleaseSimilarSidebarLoading"),
-    ).not.toBeInTheDocument();
+      screen.getByTestId("fmdReleaseSimilarSidebarLoading"),
+    ).toBeInTheDocument();
   });
 });

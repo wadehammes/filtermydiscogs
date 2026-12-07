@@ -1,11 +1,17 @@
 import { describe, expect, it } from "@jest/globals";
 import {
+  getModalSimilarReleasesBatch,
+  getModalSimilarReleasesPool,
   getSimilarReleasesSidebarLoading,
   isDeferredSimilarAnchorReady,
+  isSimilarReleasesModalLoading,
+  isSimilarScoringSettled,
   resolveSimilarAnchorRelease,
   resolveStableSimilarModalPool,
+  shouldShowSimilarReleasesEmpty,
 } from "src/components/ReleaseModal/useSimilarReleasesInCollection.utils";
 import { releaseFactory } from "src/tests/factories/Release.factory";
+import type { DiscogsRelease } from "src/types";
 
 describe("useSimilarReleasesInCollection.utils", () => {
   const sourceRelease = releaseFactory.withStyles(["Techno"], {
@@ -13,6 +19,148 @@ describe("useSimilarReleasesInCollection.utils", () => {
   });
   const peerRelease = releaseFactory.withStyles(["House"], {
     instance_id: "peer-instance",
+  });
+
+  const scoringSettledCollection = [sourceRelease];
+
+  const scoringSettledBase = {
+    enabled: true,
+    isCollectionLoading: false,
+    isCollectionCacheReady: true,
+    isSimilarPoolPending: false,
+    similarModalPool: {
+      fullPool: [] as DiscogsRelease[],
+      pageCount: 0,
+      totalMatchCount: 0,
+    },
+    similarSourceKey: "source-instance",
+    deferredSimilarSourceKey: "source-instance",
+    releasesForSimilar: scoringSettledCollection,
+    allReleases: scoringSettledCollection,
+    totalSimilarMatchCount: 0,
+  };
+
+  it("isSimilarScoringSettled stays false while deferred collection input lags", () => {
+    const collection = [sourceRelease, peerRelease];
+
+    expect(
+      isSimilarScoringSettled({
+        ...scoringSettledBase,
+        releasesForSimilar: [sourceRelease],
+        allReleases: collection,
+        isSimilarPoolPending: true,
+      }),
+    ).toBe(false);
+
+    expect(
+      isSimilarScoringSettled({
+        ...scoringSettledBase,
+        releasesForSimilar: [sourceRelease],
+        allReleases: collection,
+        similarSourceKey: "source-instance",
+        deferredSimilarSourceKey: "previous-instance",
+      }),
+    ).toBe(false);
+  });
+
+  it("isSimilarScoringSettled is false when similar releases are disabled", () => {
+    expect(
+      isSimilarScoringSettled({
+        ...scoringSettledBase,
+        enabled: false,
+      }),
+    ).toBe(false);
+  });
+
+  it("isSimilarScoringSettled waits for collection cache before showing a zero-match empty state", () => {
+    expect(isSimilarScoringSettled(scoringSettledBase)).toBe(true);
+
+    expect(
+      isSimilarScoringSettled({
+        ...scoringSettledBase,
+        isCollectionCacheReady: false,
+      }),
+    ).toBe(false);
+
+    expect(
+      isSimilarScoringSettled({
+        ...scoringSettledBase,
+        isCollectionLoading: true,
+      }),
+    ).toBe(false);
+
+    expect(
+      isSimilarScoringSettled({
+        ...scoringSettledBase,
+        allReleases: [],
+      }),
+    ).toBe(false);
+  });
+
+  it("shouldShowSimilarReleasesEmpty is true only after scoring settles with zero matches", () => {
+    expect(shouldShowSimilarReleasesEmpty(scoringSettledBase)).toBe(true);
+
+    expect(
+      shouldShowSimilarReleasesEmpty({
+        ...scoringSettledBase,
+        isCollectionCacheReady: true,
+        allReleases: [sourceRelease],
+        totalSimilarMatchCount: 1,
+      }),
+    ).toBe(false);
+  });
+
+  it("getModalSimilarReleasesPool scores once and getModalSimilarReleasesBatch slices by page", () => {
+    const collection = [sourceRelease, peerRelease];
+    const pool = getModalSimilarReleasesPool({
+      release: sourceRelease,
+      releasesForSimilar: collection,
+    });
+
+    expect(pool.totalMatchCount).toBeGreaterThanOrEqual(0);
+    expect(getModalSimilarReleasesBatch(pool, 0).length).toBeLessThanOrEqual(
+      pool.fullPool.length,
+    );
+  });
+
+  it("resolveStableSimilarModalPool drops session cache when the anchor key changes", () => {
+    const pool = {
+      fullPool: [peerRelease],
+      pageCount: 1,
+      totalMatchCount: 1,
+    };
+
+    const forAnchorA = resolveStableSimilarModalPool({
+      similarSourceKey: "source-instance",
+      computedPool: pool,
+      cache: null,
+    });
+
+    const forAnchorB = resolveStableSimilarModalPool({
+      similarSourceKey: "peer-instance",
+      computedPool: null,
+      cache: forAnchorA.cache,
+    });
+
+    expect(forAnchorB.similarModalPool).toBe(null);
+    expect(forAnchorB.cache).toBe(null);
+  });
+
+  it("isSimilarReleasesModalLoading stays true until the pool exists", () => {
+    expect(
+      isSimilarReleasesModalLoading({
+        enabled: true,
+        isCollectionLoading: false,
+        isCollectionCacheReady: true,
+        isSimilarPoolPending: false,
+        similarModalPool: null,
+        similarSourceKey: "source-instance",
+        deferredSimilarSourceKey: "source-instance",
+        releasesForSimilar: [sourceRelease],
+        allReleases: [sourceRelease],
+        totalSimilarMatchCount: 0,
+      }),
+    ).toBe(true);
   });
 
   it("isDeferredSimilarAnchorReady is true when the deferred anchor matches the release", () => {

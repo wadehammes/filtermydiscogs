@@ -6,6 +6,7 @@ export type ReleaseSimilarSidebarProps = {
   similarPageCount?: number;
   similarPageIndex?: number;
   isLoading?: boolean;
+  showSimilarEmpty?: boolean;
   canGoSimilarPagePrev?: boolean;
   canGoSimilarPageNext?: boolean;
   onSimilarPagePrev?: () => void;
