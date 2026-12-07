@@ -9,6 +9,7 @@ import { useReleasePlaybackIframeActions } from "src/context/releasePlayback.con
 import {
   loadAndPlayYoutubeVideo,
   refreshYoutubeEmbedPlayerLayout,
+  syncYoutubeEmbedPlaybackProgress,
 } from "src/utils/postYoutubePlayerCommand";
 import { buildClientYoutubeEmbedUrl } from "src/utils/releasePlayback";
 import { enableYoutubeIframeListening } from "src/utils/youtubeIframeEvents";
@@ -56,6 +57,12 @@ export const PersistentYoutubeIframe = ({
   const setIframeRef = useCallback((node: HTMLIFrameElement | null) => {
     iframeRef.current = node;
     registerPlaybackIframeRef.current(node);
+  }, []);
+
+  const refreshVisibleEmbedPlayback = useCallback(() => {
+    const iframe = iframeRef.current;
+    refreshYoutubeEmbedPlayerLayout({ iframe });
+    syncYoutubeEmbedPlaybackProgress(iframe);
   }, []);
 
   const syncIframeToVideoId = useCallback(
@@ -116,8 +123,8 @@ export const PersistentYoutubeIframe = ({
       return;
     }
 
-    refreshYoutubeEmbedPlayerLayout({ iframe: iframeRef.current });
-  }, [variant]);
+    refreshVisibleEmbedPlayback();
+  }, [refreshVisibleEmbedPlayback, variant]);
 
   useEffect(() => {
     const wasLoading = previousPlaybackVideoLoadingRef.current;
@@ -127,8 +134,8 @@ export const PersistentYoutubeIframe = ({
       return;
     }
 
-    refreshYoutubeEmbedPlayerLayout({ iframe: iframeRef.current });
-  }, [isPlaybackVideoLoading, variant]);
+    refreshVisibleEmbedPlayback();
+  }, [isPlaybackVideoLoading, refreshVisibleEmbedPlayback, variant]);
 
   useEffect(() => {
     if (variant !== "visible") {
@@ -140,7 +147,7 @@ export const PersistentYoutubeIframe = ({
         return;
       }
 
-      refreshYoutubeEmbedPlayerLayout({ iframe: iframeRef.current });
+      refreshVisibleEmbedPlayback();
     };
 
     document.addEventListener("visibilitychange", handleDocumentVisible);
@@ -148,7 +155,7 @@ export const PersistentYoutubeIframe = ({
     return () => {
       document.removeEventListener("visibilitychange", handleDocumentVisible);
     };
-  }, [variant]);
+  }, [refreshVisibleEmbedPlayback, variant]);
 
   return (
     <iframe

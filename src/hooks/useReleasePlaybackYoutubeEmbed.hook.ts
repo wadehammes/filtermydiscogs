@@ -914,6 +914,8 @@ export const useReleasePlaybackYoutubeEmbed = ({
             }),
           })
         ) {
+          refreshEmbedPlayerLayout();
+          syncEmbedPlaybackState();
           return;
         }
 
@@ -949,6 +951,8 @@ export const useReleasePlaybackYoutubeEmbed = ({
     playbackVideoTransitionTargetIdRef,
     scheduleEmbedProgressResync,
     tryConfirmAudibleEmbedPlayback,
+    refreshEmbedPlayerLayout,
+    syncEmbedPlaybackState,
   ]);
 
   const resumePlaybackFromGesture = useCallback(() => {
