@@ -45,22 +45,9 @@ Interactive agents echoing automation-style digests should use the same locale u
 
 Automations that open PRs must follow [automation-pr-dedup.md](./automation-pr-dedup.md) **before** `st create` / `st ss --auto` (search open PRs to `staging`; defer when work is already covered).
 
-## Automation bootstrap blurb
+## Cursor Instructions (immutable)
 
-Copy into each automation’s **Cursor Instructions** (replace `<runbook>.md`):
-
-```markdown
-You are the filtermydiscogs <NAME> automation (trunk: staging).
-
-Token-efficient session load:
-1. Read `.cursor/automations/automation-session-start.md` once.
-2. Read only `.cursor/automations/<runbook>.md` — follow its **Run path** section; open other sections when needed (templates, optional PR).
-3. Read `.cursor/automations/automation-pr-dedup.md` only before opening a PR (skip on Slack-only runs).
-
-Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions (Slack, open PR) set delivery channel only.
-
-If the trigger includes JSON, obey `.cursor/automations/automation-trigger-scope.md` (`open_pr`, `max_prs`, pinned issue/theme) before discovery. Model tier: `.cursor/automations/automation-model-tier.md`.
-```
+Each automation’s **Instructions** field is set **once** — see [README.md](./README.md) and each runbook’s **Maintainer — Cursor UI** section. Policy changes happen **only** in the runbook `.md` on **`staging`**.
 
 ## Token efficiency
 

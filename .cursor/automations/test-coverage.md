@@ -1,27 +1,26 @@
 # Test coverage automation (regression prevention)
 
-## Maintainer — Cursor automation prompt (single source of truth)
+## Maintainer — Cursor UI (set once)
 
-Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt short; this markdown in git is authoritative.
+**Source of truth:** this file on branch **`staging`**. Change policy in git only — **do not** update the Cursor **Instructions** field when this file changes.
 
-**Cursor Instructions (copy only this into the automation):**
+**Instructions** (paste once when creating the automation):
 
 ```markdown
-You are the filtermydiscogs test coverage automation (trunk: staging).
-
-Token-efficient session load:
-1. Read `.cursor/automations/automation-session-start.md` once.
-2. Read only `.cursor/automations/test-coverage.md` — follow **Run path**.
-3. Read `.cursor/automations/automation-pr-dedup.md` before each new PR slot.
-
-Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
+Before any substantive work: read the entire file `.cursor/automations/test-coverage.md` in the cloned repository and follow it exactly. Obey repo workspace rules. Configured actions (Slack, open PR, etc.) set delivery channel only.
 ```
 
-| Edit policy here | Edit Cursor UI |
-| ---------------- | -------------- |
-| Full runbook, gates, templates | Bootstrap paragraph above only |
+| Edit in git | Edit in Cursor UI |
+| ----------- | ----------------- |
+| This runbook + linked files under `.cursor/automations/` | Repo, branch **`staging`**, schedule, tools/actions — not the paragraph above |
 
 Cron runs should **`git fetch origin staging`** at start when the checkout may be stale. Merge changes to **`staging`** so scheduled runs pick them up.
+
+---
+
+## Before you start
+
+Follow [automation-session-start.md](./automation-session-start.md) (checkout **`staging`**, load order), then **Run path** below.
 
 ---
 
@@ -238,7 +237,7 @@ Run summary and per-PR bodies: [templates/test-coverage-output.md](./templates/t
 
 | Item         | Action                                                           |
 | ------------ | ---------------------------------------------------------------- |
-| Cursor UI    | Bootstrap paragraph only (see top of this file)                  |
+| Cursor UI    | One-line Instructions only (see **Maintainer — Cursor UI**); set once |
 | Schedule     | Weekly or manual — off-peak **ET** ([maintainer-locale.md](./maintainer-locale.md)) |
 | Base branch  | `staging`                                                        |
 | Local parity | `mise run pr-prep` before relying on automation PR               |

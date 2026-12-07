@@ -1,27 +1,26 @@
 # Sentry incident investigation (Cursor Automation)
 
-## Maintainer — Cursor automation prompt (single source of truth)
+## Maintainer — Cursor UI (set once)
 
-Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt short; this markdown in git is authoritative.
+**Source of truth:** this file on branch **`staging`**. Change policy in git only — **do not** update the Cursor **Instructions** field when this file changes.
 
-**Cursor Instructions (copy only this into the automation):**
+**Instructions** (paste once when creating the automation):
 
 ```markdown
-You are the filtermydiscogs Sentry incident investigation automation (trunk: staging).
-
-Token-efficient session load:
-1. Read `.cursor/automations/automation-session-start.md` once.
-2. Read only `.cursor/automations/sentry-incident-investigation.md` — follow **Run path**; open other sections when needed.
-3. Read `.cursor/automations/automation-pr-dedup.md` only before opening a PR.
-
-Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
+Before any substantive work: read the entire file `.cursor/automations/sentry-incident-investigation.md` in the cloned repository and follow it exactly. Obey repo workspace rules. Configured actions (Slack, open PR, etc.) set delivery channel only.
 ```
 
-| Edit policy here | Edit Cursor UI |
-| ---------------- | -------------- |
-| Full runbook, gates, templates | Bootstrap paragraph above only |
+| Edit in git | Edit in Cursor UI |
+| ----------- | ----------------- |
+| This runbook + linked files under `.cursor/automations/` | Repo, branch **`staging`**, schedule, tools/actions — not the paragraph above |
 
 Cron runs should **`git fetch origin staging`** at start when the checkout may be stale. Merge changes to **`staging`** so scheduled runs pick them up.
+
+---
+
+## Before you start
+
+Follow [automation-session-start.md](./automation-session-start.md) (checkout **`staging`**, load order), then **Run path** below.
 
 ---
 
@@ -153,7 +152,7 @@ Templates (fixed PR, no-PR investigation, ignore): [templates/sentry-incident-ou
 
 | Item                   | Action                                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------- |
-| Cursor UI              | Bootstrap paragraph only (see top of this file)                                    |
+| Cursor UI              | One-line Instructions only (see **Maintainer — Cursor UI**); set once              |
 | Sentry MCP             | OAuth via **Sentry** Cursor plugin (single connection; no duplicate HTTP server in `.cursor/mcp.json`) |
 | Automation repo access | Clone + `st` / `gh` auth for PR creation                                           |
 | Sentry alerts          | Optional email/issue alerts in Sentry (runbook); no Slack                          |

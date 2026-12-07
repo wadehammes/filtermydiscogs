@@ -84,7 +84,7 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 
 ## Cursor automations (scheduled agents)
 
-Long runbooks live in git — **not** in the Cursor automation **Instructions** UI. Each file starts with a **Maintainer — Cursor automation prompt** block: paste only that bootstrap into Cursor; edit policy in the repo and merge to **`staging`**.
+Long runbooks live in git — **not** in the Cursor **Instructions** UI. Each automation’s Instructions field is a **one-line pointer** set **once** (read entire `.cursor/automations/<runbook>.md`); edit policy only in that runbook on **`staging`**. See [`.cursor/automations/README.md`](../../.cursor/automations/README.md).
 
 **Token-efficient runs:** [`.cursor/automations/automation-session-start.md`](../../.cursor/automations/automation-session-start.md) — one assigned runbook + **Run path**; [templates/](../../.cursor/automations/templates/) at compose time; [automation-trigger-scope.md](../../.cursor/automations/automation-trigger-scope.md) when the scheduler passes JSON; [automation-model-tier.md](../../.cursor/automations/automation-model-tier.md) for Cloud Agent model choice; [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md) before PRs. See [Context efficiency (tokens)](#context-efficiency-tokens).
 

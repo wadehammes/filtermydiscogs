@@ -46,13 +46,9 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | release-readiness-brief | yes | `false` | `0` | Always |
 | post-merge-staging-smoke | yes | `false` | `0` | `hours_lookback` after big merge |
 
-## Bootstrap hint (Cursor Instructions)
+## Trigger JSON (in runbook — not Cursor UI)
 
-Add one line when your scheduler supports JSON injection:
-
-```markdown
-Trigger JSON (if provided): obey `open_pr`, `max_prs`, `sentry_issue_url`, and `theme` from the run payload before discovery. See `.cursor/automations/automation-trigger-scope.md`.
-```
+When the scheduler passes JSON, obey fields here from the assigned runbook’s **Trigger context** — do not add trigger details to the immutable Instructions one-liner ([README.md](./README.md)).
 
 ## Run summary (when deferring via payload)
 

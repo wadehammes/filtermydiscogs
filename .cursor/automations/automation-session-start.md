@@ -46,4 +46,4 @@ Open [templates/](./templates/) files or the runbook’s **Slack template** / **
 - **Model:** [automation-model-tier.md](./automation-model-tier.md) — Digest vs Fix tiers per runbook.
 - **Trigger JSON:** [automation-trigger-scope.md](./automation-trigger-scope.md) — pass `open_pr`, `max_prs`, `sentry_issue_url`, `theme` from the scheduler when possible.
 
-Bootstrap paragraph in each runbook should **not** say “read the entire file …”. Use the shared bootstrap in [maintainer-locale.md](./maintainer-locale.md#automation-bootstrap-blurb) or the runbook’s **Cursor Instructions** block.
+Cursor **Instructions** UI is a **fixed one-liner** per runbook ([README.md](./README.md)) — it always says to read the entire assigned `*.md`. This file is linked from each runbook’s **Before you start** section.
