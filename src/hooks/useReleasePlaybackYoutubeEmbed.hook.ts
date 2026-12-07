@@ -314,6 +314,8 @@ export const useReleasePlaybackYoutubeEmbed = ({
       }
 
       completeEmbedPlaybackHandshake();
+      refreshYoutubeEmbedPlayerLayout({ iframe: playbackIframeRef.current });
+      syncYoutubeEmbedPlaybackProgress(playbackIframeRef.current);
       return true;
     },
     [
@@ -329,6 +331,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
       isPlayingRef,
       lastInfoDeliveryCurrentTimeRef,
       pendingPlayFromGestureRef,
+      playbackIframeRef,
       playbackVideoTransitionTargetIdRef,
       playbackVideoUiLoadingCycleStartedAtMsRef,
       playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
@@ -914,8 +917,6 @@ export const useReleasePlaybackYoutubeEmbed = ({
             }),
           })
         ) {
-          refreshEmbedPlayerLayout();
-          syncEmbedPlaybackState();
           return;
         }
 
@@ -951,8 +952,6 @@ export const useReleasePlaybackYoutubeEmbed = ({
     playbackVideoTransitionTargetIdRef,
     scheduleEmbedProgressResync,
     tryConfirmAudibleEmbedPlayback,
-    refreshEmbedPlayerLayout,
-    syncEmbedPlaybackState,
   ]);
 
   const resumePlaybackFromGesture = useCallback(() => {
