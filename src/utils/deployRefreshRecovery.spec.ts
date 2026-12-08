@@ -8,28 +8,44 @@ import {
 } from "@jest/globals";
 import { WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY } from "src/constants/whatsNew.constants";
 import { setWindowLocation } from "src/tests/mocks/mockWindowLocation";
-import {
+
+jest.mock("src/utils/windowLocationNavigation");
+
+type DeployRefreshRecoveryModule =
+  typeof import("src/utils/deployRefreshRecovery");
+
+const deployRefreshRecovery =
+  require("src/utils/deployRefreshRecovery") as DeployRefreshRecoveryModule;
+
+const {
   armDeployRefreshRecoverySession,
+  CHUNK_LOAD_RELOAD_ONCE_SESSION_KEY,
   DEPLOY_REFRESH_CACHE_BUST_QUERY_PARAM,
   DEPLOY_REFRESH_RECOVERY_SESSION_KEY,
+  installChunkLoadRecoveryReload,
   navigateForDeploymentUpdate,
   runClientBootstrapAfterDeployNavigation,
   shouldSkipDomViewTransitionForDeployRecovery,
   skipActiveDocumentViewTransition,
   stripDeployRefreshCacheBustQueryParam,
-} from "src/utils/deployRefreshRecovery";
+} = deployRefreshRecovery;
+
+const {
+  reloadWindowLocation: reloadWindowLocationMock,
+  replaceWindowLocation: replaceWindowLocationMock,
+} = jest.requireMock("src/utils/windowLocationNavigation") as {
+  reloadWindowLocation: jest.Mock;
+  replaceWindowLocation: jest.Mock;
+};
 
 describe("navigateForDeploymentUpdate", () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     setWindowLocation("http://localhost/collection");
     sessionStorage.clear();
   });
 
   it("replaces the location with a cache-bust param and arms recovery", () => {
-    const replaceSpy = jest
-      .spyOn(window.location, "replace")
-      .mockImplementation(() => {});
-
     navigateForDeploymentUpdate();
 
     expect(
@@ -38,13 +54,11 @@ describe("navigateForDeploymentUpdate", () => {
     expect(sessionStorage.getItem(DEPLOY_REFRESH_RECOVERY_SESSION_KEY)).toBe(
       "1",
     );
-    expect(replaceSpy).toHaveBeenCalledWith(
+    expect(replaceWindowLocationMock).toHaveBeenCalledWith(
       expect.stringMatching(
         new RegExp(`[?&]${DEPLOY_REFRESH_CACHE_BUST_QUERY_PARAM}=\\d+`),
       ),
     );
-
-    replaceSpy.mockRestore();
   });
 });
 
@@ -86,6 +100,32 @@ describe("stripDeployRefreshCacheBustQueryParam", () => {
     stripDeployRefreshCacheBustQueryParam();
 
     expect(window.location.search).toBe("?sort=artist");
+  });
+});
+
+describe("installChunkLoadRecoveryReload", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    sessionStorage.clear();
+  });
+
+  it("reloads once when a chunk load error fires", () => {
+    installChunkLoadRecoveryReload();
+
+    window.dispatchEvent(
+      new ErrorEvent("error", { message: "Loading chunk 9 failed" }),
+    );
+
+    expect(sessionStorage.getItem(CHUNK_LOAD_RELOAD_ONCE_SESSION_KEY)).toBe(
+      "1",
+    );
+    expect(reloadWindowLocationMock).toHaveBeenCalledTimes(1);
+
+    reloadWindowLocationMock.mockClear();
+    window.dispatchEvent(
+      new ErrorEvent("error", { message: "Loading chunk 10 failed" }),
+    );
+    expect(reloadWindowLocationMock).not.toHaveBeenCalled();
   });
 });
 

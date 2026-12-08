@@ -3,6 +3,7 @@ import {
   AuthenticatedProvidersGatePageObject,
   testAuthenticatedAuthState,
 } from "src/components/AuthenticatedProvidersGate.component.po";
+import { setWindowLocation } from "src/tests/mocks/mockWindowLocation";
 import { screen } from "test-utils";
 
 let po: AuthenticatedProvidersGatePageObject;
@@ -81,9 +82,7 @@ describe("AuthenticatedProvidersGate", () => {
 
   it("passes children through when the live URL is a public playlist but the router pathname still points at a protected route", () => {
     const playlistPath = "/playlist/11111111-2222-3333-4444-555555555555";
-    const pathnameGetter = jest
-      .spyOn(window.location, "pathname", "get")
-      .mockReturnValue(playlistPath);
+    setWindowLocation(`http://localhost${playlistPath}`);
 
     po.setPathname("/collection");
     po.renderAuthenticatedProvidersGate({ pathname: "/collection" });
@@ -92,7 +91,5 @@ describe("AuthenticatedProvidersGate", () => {
       screen.queryByTestId(po.playbackShellTestId),
     ).not.toBeInTheDocument();
     expect(screen.getByTestId(po.childProbeTestId)).toBeInTheDocument();
-
-    pathnameGetter.mockRestore();
   });
 });

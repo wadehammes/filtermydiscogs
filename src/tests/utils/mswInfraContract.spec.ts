@@ -13,6 +13,7 @@ describe("mswInfraContract", () => {
     expect(readRepoFile("jest.config.ts")).toContain(
       'testEnvironment: "jest-fixed-jsdom"',
     );
+    expect(readRepoFile("jest.config.ts")).toContain("testEnvironmentOptions");
   });
 
   it("configures MSW 3 onUnhandledFrame in Jest setup", () => {

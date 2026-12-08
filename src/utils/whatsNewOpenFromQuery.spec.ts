@@ -12,12 +12,24 @@ import {
   WHATS_NEW_OPEN_QUERY_VALUE,
 } from "src/constants/whatsNew.constants";
 import { setWindowLocation } from "src/tests/mocks/mockWindowLocation";
-import {
+
+jest.mock("src/utils/windowLocationNavigation");
+
+type WhatsNewOpenFromQueryModule =
+  typeof import("src/utils/whatsNewOpenFromQuery");
+
+const {
   buildUrlWithWhatsNewOpenQuery,
   handleWhatsNewOpenFromQuery,
   markWhatsNewOpenAfterReload,
   navigateToSamePageWithWhatsNewQuery,
-} from "src/utils/whatsNewOpenFromQuery";
+} = require("src/utils/whatsNewOpenFromQuery") as WhatsNewOpenFromQueryModule;
+
+const { replaceWindowLocation: replaceWindowLocationMock } = jest.requireMock(
+  "src/utils/windowLocationNavigation",
+) as {
+  replaceWindowLocation: jest.Mock;
+};
 
 describe("buildUrlWithWhatsNewOpenQuery", () => {
   it("appends the whatsnew query flag to an existing URL", () => {
@@ -33,25 +45,20 @@ describe("buildUrlWithWhatsNewOpenQuery", () => {
 
 describe("navigateToSamePageWithWhatsNewQuery", () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     sessionStorage.removeItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY);
   });
 
   it("marks whats-new intent and navigates with a deploy refresh cache bust", () => {
     setWindowLocation("http://localhost/collection");
-    const replaceSpy = jest
-      .spyOn(window.location, "replace")
-      .mockImplementation(() => {});
-
     navigateToSamePageWithWhatsNewQuery();
 
     expect(
       sessionStorage.getItem(WHATS_NEW_OPEN_AFTER_RELOAD_SESSION_KEY),
     ).toBe("1");
-    expect(replaceSpy).toHaveBeenCalledWith(
+    expect(replaceWindowLocationMock).toHaveBeenCalledWith(
       expect.stringMatching(/fmd_dr=\d+/),
     );
-
-    replaceSpy.mockRestore();
   });
 });
 

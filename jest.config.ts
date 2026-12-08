@@ -13,6 +13,9 @@ const customJestConfig: Config.InitialOptions = {
     "<rootDir>/.jest/setupMswForApiSpecs.ts",
   ],
   testEnvironment: "jest-fixed-jsdom",
+  testEnvironmentOptions: {
+    url: "http://localhost/",
+  },
   testPathIgnorePatterns: [
     "<rootDir>/.next/",
     "<rootDir>/node_modules/",

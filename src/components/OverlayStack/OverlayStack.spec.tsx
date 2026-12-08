@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { render, screen } from "test-utils";
+import { render, screen, waitFor } from "test-utils";
 import { OverlayStack } from "./OverlayStack.component";
 import { usePortaledOverlayContainer } from "./useOverlayStack.hook";
 
@@ -44,7 +44,7 @@ describe("OverlayStack", () => {
     );
   });
 
-  it("mounts an escaped portal on document.body when escapeStackingContext is set", () => {
+  it("mounts an escaped portal on document.body when escapeStackingContext is set", async () => {
     render(
       <OverlayStack
         escapeStackingContext
@@ -54,20 +54,21 @@ describe("OverlayStack", () => {
       </OverlayStack>,
     );
 
-    expect(screen.getByTestId("portal-consumer")).toHaveTextContent(
+    expect(await screen.findByTestId("portal-consumer")).toHaveTextContent(
       "has-portal",
     );
 
-    const escapedPortal = document.body.querySelector(
-      "[data-overlay-stack-escape]",
-    );
-    expect(escapedPortal).toBeInTheDocument();
-    expect(escapedPortal).toHaveStyle({
-      zIndex: "calc(var(--z-9-playback-dock) + 1)",
+    const escapedPortal = await waitFor(() => {
+      const node = document.body.querySelector("[data-overlay-stack-escape]");
+      expect(node).toBeInTheDocument();
+      return node as HTMLElement;
     });
+    expect(
+      escapedPortal.style.getPropertyValue("--overlay-stack-popover-z"),
+    ).toBe("calc(var(--z-9-playback-dock) + 1)");
   });
 
-  it("uses drawer popover z-index when escapeStackingContext targets the bottom drawer", () => {
+  it("uses drawer popover z-index when escapeStackingContext targets the bottom drawer", async () => {
     render(
       <OverlayStack
         escapeStackingContext
@@ -77,11 +78,17 @@ describe("OverlayStack", () => {
       </OverlayStack>,
     );
 
-    const escapedPortal = document.body.querySelector(
-      "[data-overlay-stack-escape]",
+    expect(await screen.findByTestId("portal-consumer")).toHaveTextContent(
+      "has-portal",
     );
-    expect(escapedPortal).toHaveStyle({
-      zIndex: "calc(var(--z-10-bottom-drawer) + 1)",
+
+    const escapedPortal = await waitFor(() => {
+      const node = document.body.querySelector("[data-overlay-stack-escape]");
+      expect(node).toBeInTheDocument();
+      return node as HTMLElement;
     });
+    expect(
+      escapedPortal.style.getPropertyValue("--overlay-stack-popover-z"),
+    ).toBe("calc(var(--z-10-bottom-drawer) + 1)");
   });
 });
