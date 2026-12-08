@@ -19,5 +19,5 @@ Common **either/or** misreads — both sides are often correct for **different**
 | **`createPortal` in `BrowserOnly` children props** | **Nested** component that portals **after** the browser gate ([app-router-and-rendering.md](app-router-and-rendering.md)) |
 | **`usePathname`** for auth/playback gate at render | **`PathnameContext`** / **`useAuthenticatedGatePathname`** during transitions ([app-router-and-rendering.md](app-router-and-rendering.md)) |
 | **`z.coerce`** on RHF fields | Plain **`z.boolean()`** / strings + **`zodResolver`** or **`zodFormResolver`** ([forms.md](forms.md)) |
-| **Raw `fetch('/api/…')`** in a component | **`api.*`** from hooks or endpoints ([api-and-auth.md](api-and-auth.md)) |
+| **Raw `fetch('/api/…')`** in a component | **`api.*`** from hooks or endpoints — except routes listed in [api-routes.md § without `api.*`](../api-routes.md#routes-without-a-api-wrapper) ([api-and-auth.md](api-and-auth.md)) |
 | **Handbook *or* skills** | **Handbook** canonical; **one skill** when [llms.md](../llms.md) routes there |
