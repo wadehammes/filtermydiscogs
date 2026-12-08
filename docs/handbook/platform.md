@@ -6,7 +6,7 @@ CI, scripts, environment variables, security headers, and Jest/Next integration.
 
 Pull requests targeting **`staging`**, and **pushes to `staging`**, run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) as **two parallel jobs** (push keeps the **[README CI badge](../../README.md)** in sync — short runs, live pass/fail):
 
-**README badges:** **CI** uses GitHub’s workflow badge (live status). **E2E full** uses a **static** [Shields](https://shields.io) badge linking to Actions — the native `e2e-full.yml` badge would sit on **pending** for ~an hour per run and flip **failing** on superseded **cancelled** merges; full matrix status belongs in [Actions](https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml?query=branch%3Astaging), not the repo header.
+**README badges:** **CI** uses GitHub’s workflow badge (live status). **E2E full** uses a **static** [Shields](https://shields.io) badge linking to Actions — the native `e2e-full.yml` badge would sit on **pending** for ~an hour per run and flip **failing** on superseded **cancelled** merges; full matrix status belongs in [Actions](https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml?query=branch%3Astaging), not the repo header. **Jest coverage** uses Codecov’s **`branch/staging/graph/badge.svg`** image (not shields.io **`codecov/c/...`** — GitHub’s proxy often leaves a broken image and shows alt text only).
 
 | Job | Steps |
 |-----|--------|
@@ -21,7 +21,7 @@ Run the same locally before pushing when possible — with [mise](https://mise.j
 
 ### Codecov (Jest coverage badge)
 
-CI uploads **`coverage/lcov.info`** after **`pnpm test:ci:coverage`**. Upload is **non-blocking** (**`continue-on-error`**, **`fail_ci_if_error: false`**).
+README embed: **`https://codecov.io/gh/wadehammes/filtermydiscogs/branch/staging/graph/badge.svg`** → **`branch/staging`** on codecov.io. CI uploads **`coverage/lcov.info`** after **`pnpm test:ci:coverage`**. Upload is **non-blocking** (**`continue-on-error`**, **`fail_ci_if_error: false`**).
 
 **Coverage goal:** **90%** line coverage on collected **`src/**`** (see [`jest.config.ts`](../../jest.config.ts)). [`codecov.yml`](../../codecov.yml) targets **90%** on the project (informational on PRs until the suite catches up). Jest **`coverageThreshold`** enforces a **regression floor** (~80% lines, ~70% branches); bump those globals when totals rise—do not lower them. After **`pnpm test:coverage`**, run **`pnpm coverage:gap`** (optional target: **`pnpm coverage:gap 90`**) — tabular output with truncated paths; **`pnpm coverage:gap -- --full-paths`** or **`COVERAGE_GAP_FULL_PATHS=1`** for untruncated paths. Close gaps with meaningful specs ([conventions.md → Jest coverage](conventions.md#jest-coverage-goals)), not coverage theater; use [`.cursor/automations/test-coverage.md`](../../.cursor/automations/test-coverage.md) for themed follow-up PRs.
 
