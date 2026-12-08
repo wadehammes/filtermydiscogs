@@ -19,8 +19,10 @@ const deployRefreshRecovery =
 
 const {
   armDeployRefreshRecoverySession,
+  CHUNK_LOAD_RELOAD_ONCE_SESSION_KEY,
   DEPLOY_REFRESH_CACHE_BUST_QUERY_PARAM,
   DEPLOY_REFRESH_RECOVERY_SESSION_KEY,
+  installChunkLoadRecoveryReload,
   navigateForDeploymentUpdate,
   runClientBootstrapAfterDeployNavigation,
   shouldSkipDomViewTransitionForDeployRecovery,
@@ -28,9 +30,11 @@ const {
   stripDeployRefreshCacheBustQueryParam,
 } = deployRefreshRecovery;
 
-const { replaceWindowLocation: replaceWindowLocationMock } = jest.requireMock(
-  "src/utils/windowLocationNavigation",
-) as {
+const {
+  reloadWindowLocation: reloadWindowLocationMock,
+  replaceWindowLocation: replaceWindowLocationMock,
+} = jest.requireMock("src/utils/windowLocationNavigation") as {
+  reloadWindowLocation: jest.Mock;
   replaceWindowLocation: jest.Mock;
 };
 
@@ -96,6 +100,32 @@ describe("stripDeployRefreshCacheBustQueryParam", () => {
     stripDeployRefreshCacheBustQueryParam();
 
     expect(window.location.search).toBe("?sort=artist");
+  });
+});
+
+describe("installChunkLoadRecoveryReload", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    sessionStorage.clear();
+  });
+
+  it("reloads once when a chunk load error fires", () => {
+    installChunkLoadRecoveryReload();
+
+    window.dispatchEvent(
+      new ErrorEvent("error", { message: "Loading chunk 9 failed" }),
+    );
+
+    expect(sessionStorage.getItem(CHUNK_LOAD_RELOAD_ONCE_SESSION_KEY)).toBe(
+      "1",
+    );
+    expect(reloadWindowLocationMock).toHaveBeenCalledTimes(1);
+
+    reloadWindowLocationMock.mockClear();
+    window.dispatchEvent(
+      new ErrorEvent("error", { message: "Loading chunk 10 failed" }),
+    );
+    expect(reloadWindowLocationMock).not.toHaveBeenCalled();
   });
 });
 
