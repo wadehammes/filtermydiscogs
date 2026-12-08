@@ -31,7 +31,7 @@ Cursor automation settings: **Repository branch = `staging`** (match GitHub defa
 | 3 | [maintainer-locale.md](./maintainer-locale.md) | Until you write Slack/run-summary times (then read **Locale** + **Rules** only — not the full applies-to list) |
 | 4 | [automation-pr-dedup.md](./automation-pr-dedup.md) | Until you are about to `st create` / `st ss --auto` (Slack-only runs: skip entirely) |
 | 4b | [automation-trigger-scope.md](./automation-trigger-scope.md) | **First turn** when the scheduler passes JSON — apply `open_pr`, `max_prs`, pinned Sentry issue/theme before discovery |
-| 5 | Handbook | **Only** rows listed in the runbook’s **Handbook** / **Handbook routing** bullet — open **that chapter once**, matching section headings only. Start from [non-negotiables.md](../../docs/handbook/non-negotiables.md) **only before the first `src/` edit**. Route via [llms.md](../../docs/handbook/llms.md) **table search** — never load every handbook chapter. |
+| 5 | Handbook | **Only** rows listed in the runbook’s **Handbook** / **Handbook routing** bullet — open **that chapter once**, matching section headings only. Start from [non-negotiables.md](../../docs/handbook/non-negotiables.md) **only before the first `src/` edit**. Route via [llms.md](../../docs/handbook/llms.md) core table + [llms-tasks.md](../../docs/handbook/llms-tasks.md) **one section** — never load every handbook chapter. |
 | 6 | Skills | **One** skill when the runbook names it (e.g. `sentry`, `ops-health-check`, `stacked-prs`, `create-pr`). Do not read [`.cursor/skills/README.md`](../skills/README.md) or unrelated skills. |
 | 7 | `AGENTS.md` | Rely on runbook + repo workspace rules unless the run explicitly debugs agent config |
 

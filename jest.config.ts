@@ -75,6 +75,8 @@ export default async () => {
     coveragePathIgnorePatterns: [
       "\\.d\\.ts$",
       "\\.spec\\.tsx?$",
+      "\\.hook\\.spec\\.helpers\\.ts$",
+      "\\.spec\\.harness\\.tsx$",
       "\\.po\\.tsx$",
       "__mocks__",
       "src/tests/",

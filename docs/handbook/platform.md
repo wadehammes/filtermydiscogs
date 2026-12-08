@@ -2,6 +2,19 @@
 
 CI, scripts, environment variables, security headers, and Jest/Next integration.
 
+## At a glance
+
+| Need | Section |
+| ---- | ------- |
+| What CI runs on PRs | [Continuous integration](#continuous-integration) |
+| `staging` vs `main`, rulesets | [Branching and GitHub rulesets](#branching-and-github-rulesets) |
+| Stacked PRs (`st`) | [Stacked pull requests](#stacked-pull-requests-st) |
+| Local commands (`mise`, `pnpm`) | [mise](#mise), [Package scripts](#package-scripts) |
+| Env vars | [Environment variables](#environment-variables) |
+| Sentry / prod health | [Error monitoring (Sentry)](#error-monitoring-sentry) |
+| Next.js config, PPR, Playwright | [`next.config.ts` highlights](#nextconfigts-highlights), [Playwright](#playwright-instant-navigation-tests) |
+| Cursor hooks and agents | [Cursor (agents)](#cursor-agents) |
+
 ## Continuous integration
 
 Pull requests targeting **`staging`**, and **pushes to `staging`**, run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) as **two parallel jobs** (push keeps the **[README CI badge](../../README.md)** in sync — short runs, live pass/fail):
@@ -23,7 +36,7 @@ Run the same locally before pushing when possible — with [mise](https://mise.j
 
 README embed: **`https://codecov.io/gh/wadehammes/filtermydiscogs/branch/staging/graph/badge.svg`** → **`branch/staging`** on codecov.io. CI uploads **`coverage/lcov.info`** after **`pnpm test:ci:coverage`**. Upload is **non-blocking** (**`continue-on-error`**, **`fail_ci_if_error: false`**).
 
-**Coverage goal:** **90%** line coverage on collected **`src/**`** (see [`jest.config.ts`](../../jest.config.ts)). [`codecov.yml`](../../codecov.yml) targets **90%** on the project (informational on PRs until the suite catches up). Jest **`coverageThreshold`** enforces a **regression floor** (~80% lines, ~70% branches); bump those globals when totals rise—do not lower them. After **`pnpm test:coverage`**, run **`pnpm coverage:gap`** (optional target: **`pnpm coverage:gap 90`**) — tabular output with truncated paths; **`pnpm coverage:gap -- --full-paths`** or **`COVERAGE_GAP_FULL_PATHS=1`** for untruncated paths. Close gaps with meaningful specs ([conventions.md → Jest coverage](conventions.md#jest-coverage-goals)), not coverage theater; use [`.cursor/automations/test-coverage.md`](../../.cursor/automations/test-coverage.md) for themed follow-up PRs.
+**Coverage goal:** **90%** line coverage on collected **`src/**`** (see [`jest.config.ts`](../../jest.config.ts)). [`codecov.yml`](../../codecov.yml) uses **`target: auto`** on the project status (informational; compares to base, not the 90% gap goal). Patch status targets **90%** on changed lines (informational). Jest also ignores **`*.hook.spec.helpers.ts`** and **`*.spec.harness.tsx`** (test-only helpers, same role as **`*.spec.*`**). Jest **`coverageThreshold`** enforces a **regression floor** (~80% lines, ~70% branches); bump those globals when totals rise—do not lower them. After **`pnpm test:coverage`**, run **`pnpm coverage:gap`** (optional target: **`pnpm coverage:gap 90`**) — tabular output with truncated paths; **`pnpm coverage:gap -- --full-paths`** or **`COVERAGE_GAP_FULL_PATHS=1`** for untruncated paths. Close gaps with meaningful specs ([conventions.md → Jest coverage](conventions.md#jest-coverage-goals)), not coverage theater; use [`.cursor/automations/test-coverage.md`](../../.cursor/automations/test-coverage.md) for themed follow-up PRs.
 
 **Excluded from metrics (bootstrap only):** [`src/proxy.ts`](../../src/proxy.ts), [`src/instrumentation.ts`](../../src/instrumentation.ts), [`src/instrumentation-client.ts`](../../src/instrumentation-client.ts), and root Sentry config ([`sentry.server.config.ts`](../../sentry.server.config.ts), [`sentry.edge.config.ts`](../../sentry.edge.config.ts)) are listed in Jest **`coveragePathIgnorePatterns`** and Codecov **`ignore`**. Do not add product logic paths to that list—Sentry helpers under **`src/lib/sentry/`** stay in scope and already have colocated specs where behavior matters.
 

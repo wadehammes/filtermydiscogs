@@ -13,7 +13,7 @@ Source of truth: **`docs/handbook/`**. Task map: **[`llms.md`](../../docs/handbo
 ## Workflow
 
 1. Read [`non-negotiables.md`](../../docs/handbook/non-negotiables.md) (rules + context efficiency).
-2. Open **`llms.md`** → read **only matching rows** **before** the first code change (each chapter **once** per task).
+2. Open **`llms.md`** → core table rows **before** the first code change; **`llms-tasks.md`** → **one** matching section when the core row is not enough (each chapter **once** per task).
 3. Reuse documented patterns — extend existing hooks/components; no parallel implementations.
 4. If behavior or conventions change → update the matching **`docs/handbook/*.md`** (and root **README** if Features/Pages/Setup/Tech Stack shift).
 

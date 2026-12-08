@@ -9,7 +9,7 @@ External tools may discover [llms.txt](../../llms.txt) at the repo root ([llmstx
 | Step | Action |
 | ---- | ------ |
 | 1 | [non-negotiables.md](non-negotiables.md) |
-| 2 | [llms.md](llms.md) — **table rows for this task only** (not the whole handbook) |
+| 2 | [llms.md](llms.md) — **core table rows**; [llms-tasks.md](llms-tasks.md) — **one section** when needed |
 | 3 | [decisions.md](decisions.md) when choosing between two patterns |
 | 4 | **Grep/Glob** → open one file or **`git diff -U20`** — not full-tree reads |
 | 5 | One **`.cursor/skills/*/SKILL.md`** when **llms.md** routes there |
@@ -18,14 +18,7 @@ External tools may discover [llms.txt](../../llms.txt) at the repo root ([llmstx
 
 **Cursor codebase index:** [`.cursorignore`](../../.cursorignore) and [platform.md → Codebase indexing](platform.md#codebase-indexing) — team reuse, first-index onboarding, and what stays out of semantic search.
 
-## Before the first edit
-
-1. Read [non-negotiables.md](non-negotiables.md) (rules + **context efficiency** — do not load the full handbook up front).
-2. Open [llms.md](llms.md) → read **only the matching rows** for your task (each linked chapter **once** per task).
-3. For “which pattern?” questions, read [decisions.md](decisions.md) first.
-4. Reuse existing hooks, components, and `api.*`—no parallel implementations.
-
-Unfamiliar with the repo? Skim the [README.md](README.md) index for orientation — not required every session.
+Reuse existing hooks, components, and `api.*`—no parallel implementations. Contributors: [for-humans.md](for-humans.md). Unfamiliar with the repo? Skim [handbook README](README.md) — not required every agent session.
 
 ## While implementing
 
@@ -122,14 +115,14 @@ Same patterns as rhythm-app’s frontend handbook (compact digest, thin routing,
 
 | Do | Avoid |
 | -- | ----- |
-| [non-negotiables.md](non-negotiables.md) + targeted **llms.md** table rows (not the whole file) | Pasting entire **conventions.md** / **patterns.md** when one section link suffices |
+| [non-negotiables.md](non-negotiables.md) + **llms.md** core rows + one **llms-tasks.md** section | Pasting entire **conventions.md** / **patterns.md** when one section link suffices |
 | **Grep** / **Glob** to find symbols, then open one file | Broad directory reads and huge file dumps into the thread |
 | **`git diff -U20 $(git merge-base HEAD <base>) -- path`** for review | Whole-file reads when the diff is enough ([handbook-review](../../.cursor/commands/handbook-review.md)) |
 | **`st view --json`**, short **`git log parent..HEAD`** for stack scope | Full **`git log`**, repeating **`st view`** every turn |
 | Load a **`.cursor/skills/*/SKILL.md`** only when **llms.md** routes there | Pulling every skill into context “just in case” |
 | One handbook chapter per topic **per task** | Re-reading the same chapter for each file in a batch edit |
 
-**Token budgets (CI):** `handbookTokenBudgets.spec.ts` in `pnpm handbook:audit`. **Always loaded** counts `AGENTS.md` (excluding Next.js CLI `nextjs-agent-rules` / `nextjs-agent-upgrade` blocks) plus **`llms.md` table rows only**. Aspirational target ~2k (enforced with headroom until the routing table is shortened); ~1.5k per handbook page with **grandfathered** mega-chapters until topical splits land.
+**Token budgets (CI):** `handbookTokenBudgets.spec.ts` in `pnpm handbook:audit`. **Always loaded** = `AGENTS.md` (excl. Next.js CLI blocks) + **`llms.md` core table rows** (not **llms-tasks.md** prose). Target headroom under **8k** tokens; ~1.5k per handbook page with **grandfathered** mega-chapters (**components** split into hub + catalog / testing / features; **patterns** and **conventions** still large).
 
 **`/handbook-review`:** default base is the PR’s parent branch (`gh pr view --json baseRefName`) so stacked layers compare to the branch below — not always **`staging`**. Monthly trunk hygiene uses **`/handbook-review full staging snapshot`** ([handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md), [command](../../.cursor/commands/handbook-review.md#full-staging-snapshot)).
 
