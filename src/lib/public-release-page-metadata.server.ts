@@ -9,7 +9,9 @@ import {
   siteCanonicalUrl,
   sitePageTitle,
 } from "src/constants/siteMetadata";
+import { isValidDiscogsReleaseIdParam } from "src/lib/fetchDiscogsReleaseRecordsSequential.server";
 import { loadPublicReleaseDiscogsDetailForPage } from "src/lib/public-release-discogs-detail.server";
+import { rethrowNextInternalError } from "src/lib/rethrowNextInternalError";
 import { definedProps } from "src/utils/definedProps";
 import { resolvePublicReleaseCatalogNumbers } from "src/utils/publicReleaseTracks";
 import { formatDiscogsCreditNames } from "src/utils/releaseDisplay";
@@ -94,6 +96,32 @@ export const getPublicReleaseMetadataForPage = async (
       }),
     }),
   };
+};
+
+export const resolvePublicReleasePageMetadata = async (
+  releaseId: string,
+): Promise<Metadata> => {
+  if (!isValidDiscogsReleaseIdParam(releaseId)) {
+    return getPrivateReleaseNotFoundMetadata();
+  }
+
+  try {
+    const resolved = await getPublicReleaseMetadataForPage(releaseId);
+
+    if (resolved === null) {
+      return getPrivateReleaseNotFoundMetadata();
+    }
+
+    return buildPublicReleasePageMetadata({ id: releaseId, resolved });
+  } catch (error) {
+    rethrowNextInternalError(error);
+    console.error(
+      `Failed to load public release metadata for ${releaseId}:`,
+      error,
+    );
+
+    return getPrivateReleaseNotFoundMetadata();
+  }
 };
 
 export const getPrivateReleaseNotFoundMetadata = (): Metadata => {

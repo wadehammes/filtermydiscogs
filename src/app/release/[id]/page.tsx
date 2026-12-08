@@ -5,11 +5,7 @@ import { PublicAuthLayout } from "src/components/PublicAuthLayout/PublicAuthLayo
 import { PublicReleasePage } from "src/components/PublicReleasePage/PublicReleasePage.component";
 import { isValidDiscogsReleaseIdParam } from "src/lib/fetchDiscogsReleaseRecordsSequential.server";
 import { loadPublicReleaseDiscogsDetailForPage } from "src/lib/public-release-discogs-detail.server";
-import {
-  buildPublicReleasePageMetadata,
-  getPrivateReleaseNotFoundMetadata,
-  getPublicReleaseMetadataForPage,
-} from "src/lib/public-release-page-metadata.server";
+import { resolvePublicReleasePageMetadata } from "src/lib/public-release-page-metadata.server";
 import { definedProps } from "src/utils/definedProps";
 
 export async function generateMetadata({
@@ -19,26 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
 
-  if (!isValidDiscogsReleaseIdParam(id)) {
-    return getPrivateReleaseNotFoundMetadata();
-  }
-
-  let resolved: Awaited<ReturnType<typeof getPublicReleaseMetadataForPage>> =
-    null;
-
-  try {
-    resolved = await getPublicReleaseMetadataForPage(id);
-  } catch (error) {
-    console.error(`Failed to load public release metadata for ${id}:`, error);
-
-    return getPrivateReleaseNotFoundMetadata();
-  }
-
-  if (resolved === null) {
-    return getPrivateReleaseNotFoundMetadata();
-  }
-
-  return buildPublicReleasePageMetadata({ id, resolved });
+  return resolvePublicReleasePageMetadata(id);
 }
 
 export default async function PublicReleaseRoute({
