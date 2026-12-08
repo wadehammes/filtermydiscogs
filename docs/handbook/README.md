@@ -10,7 +10,7 @@ How the app is structured, how we write code, how Discogs OAuth and the API feed
 | ------ | ---- |
 | **Contributors (humans)** | **[for-humans.md](for-humans.md)** — five-minute orientation + “when you touch…” |
 | **Agents / automation** | **[non-negotiables.md](non-negotiables.md)** → **[llms.md](llms.md)** (core routes) → **[llms-tasks.md](llms-tasks.md)** (detail) |
-| **“Which pattern?”** | **[decisions.md](decisions.md)** — X vs Y tables and feature playbooks |
+| **“Which pattern?”** | **[decisions.md](decisions.md)** → **[decisions/README.md](decisions/README.md)** (one topic file) |
 | **Local machine setup** | Root **[README.md](../../README.md)** (not duplicated here) |
 
 ## Chapters
@@ -22,7 +22,8 @@ How the app is structured, how we write code, how Discogs OAuth and the API feed
 | [architecture.md](architecture.md) | Stack, folders, data flow |
 | [feature-guides/](feature-guides/README.md) | Product-area essays (playback, sharing, client state, …) |
 | [conventions.md](conventions.md) | TypeScript, React, CSS, testing (authoritative detail) |
-| [decisions.md](decisions.md) | Pattern choice + step-by-step playbooks |
+| [decisions.md](decisions.md) | Decisions hub |
+| [decisions/](decisions/README.md) | Topic X vs Y files + [playbooks.md](decisions/playbooks.md) |
 | [api-routes.md](api-routes.md) | Auth tiers and `api.*` → route map |
 | [discogs.md](discogs.md) | OAuth, API service, cookies |
 | [database.md](database.md) | Prisma, crates, route handlers |

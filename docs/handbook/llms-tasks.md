@@ -4,6 +4,17 @@ Granular **task → chapter** map for agents and search. **Session start:** [non
 
 Paths are relative to **`docs/handbook/`**.
 
+## Pattern choice (X vs Y)
+
+| Task or question | Read first |
+| ---------------- | ---------- |
+| Wrong either/or (Query vs Jotai, MSW vs PO, …) | [decisions/false-choices.md](decisions/false-choices.md) |
+| IndexedDB, optimistic collection saves, prefs | [decisions/data-and-cache.md](decisions/data-and-cache.md) |
+| Portals, `BrowserOnly`, lazy chunks, `page.tsx` | [decisions/app-router-and-rendering.md](decisions/app-router-and-rendering.md) |
+| RHF vs controlled toggle | [decisions/forms.md](decisions/forms.md) |
+| `st`, Sentry, handbook finish | [decisions/ops-and-review.md](decisions/ops-and-review.md) |
+| Step-by-step feature touch order | [decisions/playbooks.md](decisions/playbooks.md) |
+
 ## API, auth, and storage
 
 | Task or question | Read first |
@@ -29,7 +40,7 @@ Paths are relative to **`docs/handbook/`**.
 
 | Task or question | Read first |
 | ---------------- | ---------- |
-| Filters, view mode, Jotai, contexts, React Query, auth, public crates | [decisions.md → Client state](decisions.md#client-state-and-data) · [patterns.md](patterns.md) · [architecture.md](architecture.md) |
+| Filters, view mode, Jotai, contexts, React Query, auth, public crates | [decisions/client-state.md](decisions/client-state.md) · [patterns.md](patterns.md) · [architecture.md](architecture.md) |
 | Public share playback vs authenticated gate | [patterns.md → Public share vs authenticated app](patterns.md#public-share-vs-authenticated-app) + [`PublicSharePlaybackShell`](../../src/components/PublicSharePlaybackShell/PublicSharePlaybackShell.component.tsx) |
 | Crate drawer defaults, login drawer reset | [patterns.md](patterns.md) (Crates) + [conventions.md](conventions.md) (Testing → `setupMockMatchMedia`) |
 | Dashboard / collection analytics | [patterns.md](patterns.md) (Dashboard analytics) + [components.md](components.md) (`Dashboard/`) |

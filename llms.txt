@@ -8,7 +8,7 @@ Trunk branch: **staging**. Stack work: **`st`** / gh-stack ([docs/handbook/platf
 
 - **Humans:** [docs/handbook/for-humans.md](docs/handbook/for-humans.md)
 - **Agents:** [AGENTS.md](AGENTS.md) · [non-negotiables.md](docs/handbook/non-negotiables.md) · [llms.md](docs/handbook/llms.md) (core table) · [llms-tasks.md](docs/handbook/llms-tasks.md) (detail, one section)
-- **Patterns:** [decisions.md](docs/handbook/decisions.md) — X vs Y and [false choices](docs/handbook/decisions.md#false-choices-agents)
+- **Patterns:** [decisions.md](docs/handbook/decisions.md) hub · [decisions/](docs/handbook/decisions/README.md) topic files · [false choices](docs/handbook/decisions/false-choices.md)
 
 ## Handbook index
 

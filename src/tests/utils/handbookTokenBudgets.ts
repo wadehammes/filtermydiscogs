@@ -18,6 +18,8 @@ export const LEGACY_OVERSIZED_PAGES = new Set([
   "docs/handbook/conventions.md",
   "docs/handbook/database.md",
   "docs/handbook/decisions.md",
+  "docs/handbook/decisions/playbooks.md",
+  "docs/handbook/decisions/README.md",
   "docs/handbook/discogs.md",
   "docs/handbook/factories.md",
   "docs/handbook/feature-guides/collection-command-palette.md",

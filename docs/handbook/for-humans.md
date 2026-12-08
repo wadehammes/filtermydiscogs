@@ -6,7 +6,7 @@ How to use **`docs/handbook/`** without reading four thousand lines upfront.
 
 1. **[architecture.md](architecture.md)** — stack, folders, how Discogs and Postgres reach the UI.
 2. **[conventions.md](conventions.md)** — how we write TypeScript, React, CSS, and tests (skim the **Quick reference** at the top).
-3. **[decisions.md](decisions.md)** — when you wonder “should this be Jotai, context, or React Query?” start here (tables, not essays).
+3. **[decisions/README.md](decisions/README.md)** — when you wonder “Jotai, context, or React Query?” pick **one** topic file (tables, not essays).
 4. **[feature-guides/README.md](feature-guides/README.md)** — product-area narratives when you need *why* something behaves the way it does.
 
 Local setup (Node, OAuth app, database) stays in the root **[README.md](../../README.md)** — not duplicated here.

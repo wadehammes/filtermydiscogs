@@ -60,4 +60,4 @@ Keep handbook context small:
 6. **`st view --json`** + **`git log --oneline <parent>..HEAD`** for stack scope.
 7. **Stop hook** — handbook sync + **`lint:all`** + **`test:changed`** same turn as last code change ([session-stop-checks.sh](../../.cursor/hooks/session-stop-checks.sh)).
 
-Uncertain → [decisions.md](decisions.md) first, then **llms.md**. Bots: [agent-workflow.md](agent-workflow.md) table only.
+Uncertain → [decisions/README.md](decisions/README.md) or [false-choices.md](decisions/false-choices.md), then **llms.md**. Bots: [agent-workflow.md](agent-workflow.md) table only.

@@ -10,16 +10,16 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | ---------------- | ---------- |
 | Any substantive change or agent session | [non-negotiables.md](non-negotiables.md) |
 | Domain term (`track_key`, public vs owner crate, …) | [glossary.md](glossary.md) |
-| Unsure which pattern (state layer, tests, auth, `st`, Sentry) | [decisions.md](decisions.md) |
+| Unsure which pattern (state layer, tests, auth, `st`, Sentry) | [decisions.md](decisions.md) → [decisions/README.md](decisions/README.md) (one topic file) |
 | Why a feature works (playback, share, cache, API) | [feature-guides/README.md](feature-guides/README.md) |
-| Step-by-step: filter, API, hook, component, analytics, playback | [decisions.md](decisions.md) → Feature playbooks |
+| Step-by-step: filter, API, hook, component, analytics, playback | [decisions/playbooks.md](decisions/playbooks.md) |
 | Five-minute stack + data-flow skim | [architecture.md](architecture.md) → Five-minute orientation |
 | Agent session, PR commands, scheduled bots | [agent-workflow.md](agent-workflow.md) + [AGENTS.md](../../AGENTS.md) |
 | Branch / stack / dependent PRs | [conventions.md §8](conventions.md#non-negotiables-substantive-work-and-agents) + [platform.md → Stacked PRs](platform.md#stacked-pull-requests-st) |
 | TypeScript, React, CSS, tests, TDD | [conventions.md](conventions.md) |
 | API routes, auth tiers, `api.*` map | [api-routes.md](api-routes.md) → [database.md](database.md#api-routes) |
 | Discogs OAuth and upstream API | [discogs.md](discogs.md) |
-| Client state (Jotai, context, React Query) | [decisions.md → Client state](decisions.md#client-state-and-data) + [patterns.md](patterns.md) |
+| Client state (Jotai, context, React Query) | [decisions/client-state.md](decisions/client-state.md) + [patterns.md](patterns.md) |
 | Crates, playlists, Prisma | [database.md](database.md) |
 | Components and UI primitives | [components.md](components.md) · [components-catalog.md](components-catalog.md) · [components-features.md](components-features.md) |
 | Playback / queue / embed contract | [playback-embed-invariants.md](playback-embed-invariants.md) + [patterns.md](patterns.md#release-playback-queue) |
