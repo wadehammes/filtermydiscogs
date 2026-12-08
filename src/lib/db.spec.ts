@@ -37,6 +37,7 @@ jest.mock("pg", () => ({
     idleCount: 0,
     waitingCount: 0,
     on: jest.fn(),
+    connect: jest.fn(),
   })),
 }));
 

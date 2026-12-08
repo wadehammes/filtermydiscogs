@@ -10,6 +10,7 @@ import {
   readRuntimeDatabaseUrlFromEnv,
   sanitizePostgresConnectionStringForPg,
 } from "src/lib/databaseUrlEnv";
+import { bindTransientPgPoolConnectRetry } from "src/lib/pgPoolConnectRetry";
 import { reportInfrastructureFailure } from "src/lib/sentry/reportInfrastructureFailure";
 import type { CodecTypes, Contract } from "src/prisma/contract.d";
 import contractJson from "src/prisma/contract.json" with { type: "json" };
@@ -106,6 +107,8 @@ const createDb = (): DbClient => {
 
   if (!globalForDb.pool) {
     globalForDb.pool = pool;
+
+    bindTransientPgPoolConnectRetry(pool);
 
     pool.on("error", (error) => {
       console.error("[DB] Pool error:", error);
