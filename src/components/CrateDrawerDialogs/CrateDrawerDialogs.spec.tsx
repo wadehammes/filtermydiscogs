@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
+import {
+  crateDrawerMockApi,
+  setupCrateDrawerApiMocks,
+} from "src/components/CrateDrawer/CrateDrawerApi.po";
 import { renderCrateDrawerTree } from "src/components/CrateDrawer/crateDrawerTestRender";
 import { CrateDrawerFooter } from "src/components/CrateDrawerFooter/CrateDrawerFooter.component";
 import { CrateDrawerReleasesPageObject } from "src/components/CrateDrawerReleases/CrateDrawerReleases.po";
@@ -9,6 +13,7 @@ let releasesPo: CrateDrawerReleasesPageObject;
 
 describe("CrateDrawerDialogs", () => {
   beforeEach(() => {
+    setupCrateDrawerApiMocks();
     releasesPo = new CrateDrawerReleasesPageObject();
   });
 
@@ -82,7 +87,7 @@ describe("CrateDrawerDialogs", () => {
     await user.click(screen.getByRole("button", { name: /^clear marks$/i }));
 
     await waitFor(() => {
-      expect(releasesPo.mockApi.clearAllPackedInCrate).toHaveBeenCalledWith(
+      expect(crateDrawerMockApi.clearAllPackedInCrate).toHaveBeenCalledWith(
         "crate-1",
       );
     });
@@ -107,6 +112,6 @@ describe("CrateDrawerDialogs", () => {
     await user.click(screen.getByRole("button", { name: /^cancel$/i }));
 
     expect(document.body).not.toContainAnyByRole("dialog");
-    expect(releasesPo.mockApi.clearAllPackedInCrate).not.toHaveBeenCalled();
+    expect(crateDrawerMockApi.clearAllPackedInCrate).not.toHaveBeenCalled();
   });
 });
