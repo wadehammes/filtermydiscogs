@@ -2,6 +2,8 @@
 
 Digest for substantive work and agents; [conventions → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents) is authoritative. Read **before** the first edit, then [llms.md](llms.md) core table rows; use [llms-tasks.md](llms-tasks.md) for granular tasks. Humans: [for-humans.md](for-humans.md).
 
+**Trunk vs new edits:** Tables below are the **target** for new/rewritten code. CI and Cursor **`enforce-handbook-edit`** block only **new** handbook violations you introduce (not every legacy file on trunk). Open gaps: [tracked-discrepancies.md](tracked-discrepancies.md) ([#1606](https://github.com/wadehammes/filtermydiscogs/issues/1606)). Do not widen PR scope to “fix all of trunk” unless the issue owns it.
+
 Applies to new/rewritten code unless noted.
 
 ## Branches and PRs
