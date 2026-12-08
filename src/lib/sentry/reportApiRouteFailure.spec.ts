@@ -37,6 +37,19 @@ describe("reportApiRouteFailure", () => {
     expect(mockReportTaggedAppError).not.toHaveBeenCalled();
   });
 
+  it("when status is 503 and the error is a transient database connection failure, does not report", () => {
+    reportApiRouteFailure(
+      "/api/tracks/stats",
+      new Error("Connection terminated due to connection timeout"),
+      {
+        status: 503,
+        extra: { code: "DB_CONNECTION_ERROR" },
+      },
+    );
+
+    expect(mockReportTaggedAppError).not.toHaveBeenCalled();
+  });
+
   it("when status is 5xx, tags api route, httpStatus, and user.visible false", () => {
     const error = new Error("db down");
 
