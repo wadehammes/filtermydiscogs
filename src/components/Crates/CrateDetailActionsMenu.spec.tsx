@@ -1,18 +1,11 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
-import { api } from "src/api/urls";
-import { renderCrateDrawerTree } from "src/components/CrateDrawer/crateDrawerTestRender";
-import {
-  crateDrawerPartiallyPackedResponse,
-  setupCrateDrawerTests,
-} from "src/components/CrateDrawer/crateDrawerTestSetup";
-import { CrateDetailActionsMenu } from "src/components/Crates/CrateDetailActionsMenu.component";
+import { crateDrawerPartiallyPackedResponse } from "src/components/CrateDrawer/crateDrawerTestSetup";
+import { CrateDetailActionsMenuPageObject } from "src/components/Crates/CrateDetailActionsMenu.po";
 import { expectPortaledPopupAttachedToBody } from "src/tests/filterControlTestHelpers";
 import { screen, waitFor } from "test-utils";
 
-jest.mock("src/api/urls");
-
-const mockApi = jest.mocked(api);
+let po: CrateDetailActionsMenuPageObject;
 
 const openCrateActionsMenu = async () => {
   const user = userEvent.setup({ pointerEventsCheck: 0 });
@@ -34,11 +27,12 @@ const openCrateActionsMenu = async () => {
 
 describe("CrateDetailActionsMenu", () => {
   beforeEach(() => {
-    setupCrateDrawerTests(mockApi);
+    po = new CrateDetailActionsMenuPageObject();
+    po.setupMocks();
   });
 
   it("renders crate actions trigger", async () => {
-    renderCrateDrawerTree(<CrateDetailActionsMenu />);
+    po.renderMenu();
 
     await waitFor(() => {
       expect(
@@ -48,7 +42,7 @@ describe("CrateDetailActionsMenu", () => {
   });
 
   it("opens menu with edit and delete actions", async () => {
-    renderCrateDrawerTree(<CrateDetailActionsMenu />);
+    po.renderMenu();
 
     await openCrateActionsMenu();
 
@@ -61,7 +55,7 @@ describe("CrateDetailActionsMenu", () => {
   });
 
   it("portals the crate actions menu to document.body", async () => {
-    renderCrateDrawerTree(<CrateDetailActionsMenu />);
+    po.renderMenu();
 
     await openCrateActionsMenu();
 
@@ -71,7 +65,7 @@ describe("CrateDetailActionsMenu", () => {
   });
 
   it("opens edit crate dialog from the menu", async () => {
-    renderCrateDrawerTree(<CrateDetailActionsMenu />);
+    po.renderMenu();
 
     const user = await openCrateActionsMenu();
     await user.click(screen.getByRole("menuitem", { name: "Edit crate" }));
@@ -83,9 +77,9 @@ describe("CrateDetailActionsMenu", () => {
   });
 
   it("when the crate has staged releases, enables Generate mosaic in the actions menu", async () => {
-    mockApi.crate.mockResolvedValue(crateDrawerPartiallyPackedResponse);
+    po.mockApi.crate.mockResolvedValue(crateDrawerPartiallyPackedResponse);
 
-    renderCrateDrawerTree(<CrateDetailActionsMenu />);
+    po.renderMenu();
 
     await openCrateActionsMenu();
 

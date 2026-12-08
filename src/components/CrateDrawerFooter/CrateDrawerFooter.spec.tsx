@@ -1,43 +1,21 @@
-import { describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
-import { api } from "src/api/urls";
-import { CrateDrawerProvider } from "src/components/CrateDrawer/CrateDrawer.context";
-import { setupCrateDrawerTests } from "src/components/CrateDrawer/crateDrawerTestSetup";
-import { CrateDrawerFooter } from "src/components/CrateDrawerFooter/CrateDrawerFooter.component";
+import { CrateDrawerFooterPageObject } from "src/components/CrateDrawerFooter/CrateDrawerFooter.po";
 import { setupMockMatchMedia } from "src/tests/mocks/mockMatchMedia.mock";
-import {
-  TestProviders,
-  testAuthenticatedAuthState,
-} from "src/tests/utils/testProviders";
-import { render, screen, waitFor } from "test-utils";
+import { screen, waitFor } from "test-utils";
 
-jest.mock("src/api/urls");
-
-const mockApi = jest.mocked(api);
+let po: CrateDrawerFooterPageObject;
 
 describe("CrateDrawerFooter", () => {
   beforeEach(() => {
-    setupCrateDrawerTests(mockApi);
+    po = new CrateDrawerFooterPageObject();
+    po.setupMocks();
   });
 
   it("renders crate management actions and open crate link on desktop", async () => {
     setupMockMatchMedia({ desktop: true });
 
-    render(
-      <CrateDrawerProvider>
-        <CrateDrawerFooter />
-      </CrateDrawerProvider>,
-      {
-        wrapper: ({ children }) => (
-          <TestProviders
-            authInitialState={testAuthenticatedAuthState}
-            includeCollectionSync={false}
-          >
-            {children}
-          </TestProviders>
-        ),
-      },
-    );
+    po.renderFooter();
 
     await waitFor(() => {
       expect(screen.getByRole("link", { name: /open crate/i })).toHaveAttribute(
@@ -67,21 +45,7 @@ describe("CrateDrawerFooter", () => {
     setupMockMatchMedia({ desktop: true });
     const user = userEvent.setup();
 
-    render(
-      <CrateDrawerProvider>
-        <CrateDrawerFooter />
-      </CrateDrawerProvider>,
-      {
-        wrapper: ({ children }) => (
-          <TestProviders
-            authInitialState={testAuthenticatedAuthState}
-            includeCollectionSync={false}
-          >
-            {children}
-          </TestProviders>
-        ),
-      },
-    );
+    po.renderFooter();
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^notes$/i })).toBeEnabled();
@@ -105,21 +69,7 @@ describe("CrateDrawerFooter", () => {
     setupMockMatchMedia({ desktop: false });
     const user = userEvent.setup({ pointerEventsCheck: 0 });
 
-    render(
-      <CrateDrawerProvider>
-        <CrateDrawerFooter />
-      </CrateDrawerProvider>,
-      {
-        wrapper: ({ children }) => (
-          <TestProviders
-            authInitialState={testAuthenticatedAuthState}
-            includeCollectionSync={false}
-          >
-            {children}
-          </TestProviders>
-        ),
-      },
-    );
+    po.renderFooter();
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^notes$/i })).toBeEnabled();
