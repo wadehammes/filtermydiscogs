@@ -33,7 +33,7 @@ export const HANDBOOK_BIOME_BUILTIN_RULES = [
   },
   {
     title: "lint/a11y/noStaticElementInteractions",
-    handbook: "docs/handbook/components.md#feature-example-releasestable",
+    handbook: "docs/handbook/components-features.md#feature-example-releasestable",
   },
   {
     title: "lint/a11y/useSemanticElements",

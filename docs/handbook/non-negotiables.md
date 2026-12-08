@@ -1,6 +1,6 @@
 # Non-negotiables
 
-Digest for substantive work and agents; [conventions → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents) is authoritative. Read **before** the first edit, then [llms.md](llms.md) rows only.
+Digest for substantive work and agents; [conventions → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents) is authoritative. Read **before** the first edit, then [llms.md](llms.md) core table rows; use [llms-tasks.md](llms-tasks.md) for granular tasks. Humans: [for-humans.md](for-humans.md).
 
 Applies to new/rewritten code unless noted.
 
@@ -52,7 +52,7 @@ Applies to new/rewritten code unless noted.
 
 Keep handbook context small:
 
-1. **This page first**, then needed [llms.md](llms.md) rows—not whole chapters in chat.
+1. **This page first**, then [llms.md](llms.md) core rows + one [llms-tasks.md](llms-tasks.md) section if needed—not whole chapters in chat.
 2. **Read each routed chapter once** per task.
 3. **Grep/Glob** before opening large files.
 4. **Review with diffs** — **`git diff -U20 $(git merge-base HEAD <base>) -- <file>`** ([handbook-review](../../.cursor/commands/handbook-review.md)).

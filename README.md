@@ -113,7 +113,7 @@ Open PRs against `staging`. CI runs Jest with coverage (Codecov upload), Playwri
 
 ## Docs
 
-Handbook: [`docs/handbook/`](./docs/handbook/) ([index](./docs/handbook/README.md)). Feature-area writeups: [feature-guides](./docs/handbook/feature-guides/README.md). For agents: [llms.txt](./llms.txt), [AGENTS.md](./AGENTS.md), [llms.md](./docs/handbook/llms.md).
+Handbook: [`docs/handbook/`](./docs/handbook/) — humans start at [for-humans.md](./docs/handbook/for-humans.md); index in [README](./docs/handbook/README.md). Feature essays: [feature-guides](./docs/handbook/feature-guides/README.md). Agents: [llms.txt](./llms.txt), [AGENTS.md](./AGENTS.md), [llms.md](./docs/handbook/llms.md).
 
 ---
 

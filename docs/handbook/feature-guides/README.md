@@ -35,4 +35,4 @@ Read the opening sections like a short memo, not a paste of implementation notes
 
 Keep paragraphs to a few sentences. Put paths and hook names in tables or bullet lists, not chained inline. CSS and layout notes belong in [components.md](../components.md). Filter and set-list regression matrices stay in [collection-command-prompt-scenarios.md](collection-command-prompt-scenarios.md) and [collection-command-set-list-prompt-scenarios.md](collection-command-set-list-prompt-scenarios.md).
 
-When you change behavior in one of these areas, update the matching guide and the row in [llms.md](../llms.md) for that feature.
+When you change behavior in one of these areas, update the matching guide and the row in [llms.md](../llms.md) or [llms-tasks.md](../llms-tasks.md) for that feature.

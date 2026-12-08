@@ -4,16 +4,15 @@
 
 Trunk branch: **staging**. Stack work: **`st`** / gh-stack ([docs/handbook/platform.md](docs/handbook/platform.md)).
 
-## Read first (agents)
+## Read first
 
-- [AGENTS.md](AGENTS.md): Session gate, handbook-first workflow, testing and stack rules.
-- [docs/handbook/non-negotiables.md](docs/handbook/non-negotiables.md): One-page digest before the first edit.
-- [docs/handbook/llms.md](docs/handbook/llms.md): Task → chapter map (**table rows for this task only**).
-- [docs/handbook/decisions.md](docs/handbook/decisions.md): X vs Y and [false choices](docs/handbook/decisions.md#false-choices-agents) (e.g. client state: Jotai vs context, not vs React Query).
+- **Humans:** [docs/handbook/for-humans.md](docs/handbook/for-humans.md)
+- **Agents:** [AGENTS.md](AGENTS.md) · [non-negotiables.md](docs/handbook/non-negotiables.md) · [llms.md](docs/handbook/llms.md) (core table) · [llms-tasks.md](docs/handbook/llms-tasks.md) (detail, one section)
+- **Patterns:** [decisions.md](docs/handbook/decisions.md) — X vs Y and [false choices](docs/handbook/decisions.md#false-choices-agents)
 
 ## Handbook index
 
-- [docs/handbook/README.md](docs/handbook/README.md): Chapter index.
+- [docs/handbook/README.md](docs/handbook/README.md): Chapter index
 - [docs/handbook/agent-workflow.md](docs/handbook/agent-workflow.md): Finish checklist, token budgets, slash commands.
 - [docs/handbook/architecture.md](docs/handbook/architecture.md): Five-minute orientation.
 - [docs/handbook/conventions.md](docs/handbook/conventions.md): TypeScript, React, CSS, testing (authoritative detail).

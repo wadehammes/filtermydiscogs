@@ -2,6 +2,19 @@
 
 CI, scripts, environment variables, security headers, and Jest/Next integration.
 
+## At a glance
+
+| Need | Section |
+| ---- | ------- |
+| What CI runs on PRs | [Continuous integration](#continuous-integration) |
+| `staging` vs `main`, rulesets | [Branching and GitHub rulesets](#branching-and-github-rulesets) |
+| Stacked PRs (`st`) | [Stacked pull requests](#stacked-pull-requests-st) |
+| Local commands (`mise`, `pnpm`) | [mise](#mise), [Package scripts](#package-scripts) |
+| Env vars | [Environment variables](#environment-variables) |
+| Sentry / prod health | [Error monitoring (Sentry)](#error-monitoring-sentry) |
+| Next.js config, PPR, Playwright | [`next.config.ts` highlights](#nextconfigts-highlights), [Playwright](#playwright-instant-navigation-tests) |
+| Cursor hooks and agents | [Cursor (agents)](#cursor-agents) |
+
 ## Continuous integration
 
 Pull requests targeting **`staging`**, and **pushes to `staging`**, run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) as **two parallel jobs** (push keeps the **[README CI badge](../../README.md)** in sync — short runs, live pass/fail):

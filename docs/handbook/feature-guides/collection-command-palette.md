@@ -234,7 +234,7 @@ Largest cost is **`Collection:`** — up to **300** lines. Column trimming (form
 
 ### Layout, focus, and mobile
 
-Palette list layout, dotted row separators, docked preview actions, **Enter** / focus behavior, role pill colors, and release-modal stacking above the dialog are documented in [components.md → Collection command palette](../components.md#collection-command-palette) — not duplicated here.
+Palette list layout, dotted row separators, docked preview actions, **Enter** / focus behavior, role pill colors, and release-modal stacking above the dialog are documented in [components.md → Collection command palette](../components-features.md#collection-command-palette) — not duplicated here.
 
 ### Feedback and triage
 

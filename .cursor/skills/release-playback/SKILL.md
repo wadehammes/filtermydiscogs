@@ -8,7 +8,7 @@ Use for playback hooks, dock, queue drawer, or modal track play.
 
 # Release playback
 
-Handbook: [patterns.md → Release playback queue](../../docs/handbook/patterns.md#release-playback-queue), [components.md → ReleasePlayback](../../docs/handbook/components.md#feature-example-releaseplayback).
+Handbook: [patterns.md → Release playback queue](../../docs/handbook/patterns.md#release-playback-queue), [components.md → ReleasePlayback](../../docs/handbook/components-features.md#feature-example-releaseplayback).
 
 ## Architecture
 
