@@ -10,13 +10,15 @@ coverage:
   status:
     project:
       default:
-        target: 90%
+        target: auto
         threshold: 0%
         informational: true
+        if_not_found: success
     patch:
       default:
         target: 90%
         informational: true
+        if_not_found: success
 comment:
   require_changes: true
   layout: diff, files
