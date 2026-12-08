@@ -1,6 +1,9 @@
 import { describe, expect, it } from "@jest/globals";
+import {
+  CollectionActionTypes,
+  CollectionReducer,
+} from "src/context/collection.context";
 import { collectionFactory } from "src/tests/factories/Collection.factory";
-import { CollectionActionTypes, CollectionReducer } from "./collection.context";
 
 describe("CollectionReducer", () => {
   const initialState = {

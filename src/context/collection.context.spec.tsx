@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { useRouter } from "next/navigation";
+import { useCollectionContext } from "src/context/collection.context";
 import { collectionFactory } from "src/tests/factories/Collection.factory";
 import { createMockAppRouter } from "src/tests/mocks/mockAppRouter.mock";
 import { act, renderHook, TestProviders } from "test-utils";
-import { useCollectionContext } from "./collection.context";
 
 const mockUseRouter = jest.mocked(useRouter);
 
