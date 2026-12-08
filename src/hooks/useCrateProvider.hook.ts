@@ -101,12 +101,19 @@ export const useCrateProvider = (): {
     data: cratesData,
     isLoading,
     isError,
+    isFetching: isFetchingCrates,
     error,
+    refetch: refetchCrates,
   } = useCratesQuery({
     userId,
     enabled: canLoadCrates,
   });
   const crates = cratesData?.crates ?? EMPTY_CRATES;
+  const isCratesLoadError = isError;
+  const isRetryingCratesLoad = isError && isFetchingCrates;
+  const retryCratesLoad = useCallback(() => {
+    void refetchCrates();
+  }, [refetchCrates]);
 
   const effectiveActiveCrateId = useMemo(
     () => resolveActiveCrateId({ crates, activeCrateId }),
@@ -603,6 +610,8 @@ export const useCrateProvider = (): {
       selectedReleases,
       layoutItems,
       isLoading,
+      isCratesLoadError,
+      isRetryingCratesLoad,
       isPendingCrate,
       isLoadingCrate,
       isFetchingCrate,
@@ -622,6 +631,8 @@ export const useCrateProvider = (): {
       selectedReleases,
       layoutItems,
       isLoading,
+      isCratesLoadError,
+      isRetryingCratesLoad,
       isPendingCrate,
       isLoadingCrate,
       isFetchingCrate,
@@ -653,6 +664,7 @@ export const useCrateProvider = (): {
       updateCrate,
       updateCrateLayout,
       deleteCrate,
+      retryCratesLoad,
       toggleDrawer,
       openDrawer,
       openPlaylistsDrawer,
@@ -675,6 +687,7 @@ export const useCrateProvider = (): {
       updateCrate,
       updateCrateLayout,
       deleteCrate,
+      retryCratesLoad,
       toggleDrawer,
       openDrawer,
       openPlaylistsDrawer,

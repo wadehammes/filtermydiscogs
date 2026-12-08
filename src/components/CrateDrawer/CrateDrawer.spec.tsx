@@ -78,6 +78,26 @@ describe("CrateDrawer", () => {
     expectFilterPopupAbovePlaybackDock(listbox);
   });
 
+  it("when crates fail to load, shows a retry button that fetches the list again", async () => {
+    po.mockCratesLoadFailure();
+    po.renderCrateDrawerInSidebar(false);
+
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const retry = await screen.findByRole("button", { name: "Try again" });
+
+    expect(screen.getByText("Couldn't load your crates")).toBeInTheDocument();
+    expect(screen.queryByText("Loading crate...")).not.toBeInTheDocument();
+
+    const callsBeforeRetry = po.mockApi.crates.mock.calls.length;
+    await user.click(retry);
+
+    await waitFor(() => {
+      expect(po.mockApi.crates.mock.calls.length).toBeGreaterThan(
+        callsBeforeRetry,
+      );
+    });
+  });
+
   it("portals the crate selector listbox above the desktop releases sidebar shell", async () => {
     po.renderCrateDrawerInSidebar(true);
 

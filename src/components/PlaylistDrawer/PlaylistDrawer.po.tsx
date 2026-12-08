@@ -30,6 +30,7 @@ const playlistsApiError = new Error("Playlists API request failed");
 
 export class PlaylistDrawerPageObject extends BasePageObject {
   public testId = "fmdPlaylistDrawer";
+  public mockApi = mockApi;
 
   constructor(props: BasePageObjectProps = {}) {
     super(props);
@@ -49,6 +50,10 @@ export class PlaylistDrawerPageObject extends BasePageObject {
         <PlaylistDrawer {...defaultProps} {...overrides} />
       </ReleasePlaybackTestTree>
     );
+  }
+
+  mockPlaylistsLoadFailure(): void {
+    mockApiResponse(false, mockApi.playlists, [], playlistsApiError);
   }
 
   renderPlaylistDrawer(
