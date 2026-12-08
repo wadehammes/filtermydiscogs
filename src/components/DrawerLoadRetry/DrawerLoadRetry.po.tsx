@@ -36,4 +36,14 @@ export class DrawerLoadRetryPageObject extends BasePageObject {
   ): RenderResult {
     return render(this.drawerLoadRetryElement(overrides));
   }
+
+  renderDrawerLoadRetryWithDefaults(): RenderResult {
+    return render(
+      <DrawerLoadRetry
+        title="Couldn't load your crates"
+        onRetry={this.onRetry}
+        isRetrying
+      />,
+    );
+  }
 }
