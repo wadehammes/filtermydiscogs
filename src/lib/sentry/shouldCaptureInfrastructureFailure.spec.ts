@@ -74,6 +74,23 @@ describe("shouldCaptureInfrastructureFailure", () => {
     ).toBe(true);
   });
 
+  it("skips transient pg_pool connection timeouts the same way as pool source", () => {
+    process.env.VERCEL_ENV = "production";
+
+    expect(
+      shouldCaptureInfrastructureFailure(
+        "database",
+        new Error("Connection terminated due to connection timeout"),
+        { source: "pg_pool" },
+      ),
+    ).toBe(false);
+    expect(
+      shouldCaptureInfrastructureFailure("database", new Error("boom"), {
+        source: "pg_pool",
+      }),
+    ).toBe(true);
+  });
+
   it("skips pool message-only transient connection errors outside production", () => {
     process.env.VERCEL_ENV = "preview";
 
