@@ -105,7 +105,7 @@ Check each **added or changed** line against the chapters you read. Look for:
 
 - **Non-negotiables** ([non-negotiables.md](docs/handbook/non-negotiables.md), [conventions.md](docs/handbook/conventions.md)): TDD, **factories**, flat hook **`describe`**, mocks in POs, **`st`** / gh-stack, **`src/…`** imports, **`classNames`** / **`definedProps`**, literal user-visible strings in specs (not re-reading constants from the PO).
 - **Tests:** behavior/fix with no spec change; missing **spec pair** for new production modules ([`spec-pair-check.sh`](scripts/spec-pair-check.sh)); integration gaps (priority, dismiss, API outcomes) that unit tests alone do not cover.
-- **Components:** watcher toast helper vs component spec split ([components.md → Testing](docs/handbook/components.md#testing)); **`BrowserOnly`** / toast host patterns.
+- **Components:** watcher toast helper vs component spec split ([components.md → Testing](docs/handbook/components-testing.md#testing)); **`BrowserOnly`** / toast host patterns.
 - **Jotai / state:** atoms under **`src/atoms/`** vs feature folders ([patterns.md](docs/handbook/patterns.md)); no duplicate parallel helpers when handbook names one.
 - **API / auth:** verified OAuth on private routes ([api-routes.md](docs/handbook/api-routes.md), [patterns.md](docs/handbook/patterns.md)).
 - **Client boundaries:** **`"use client"`** on hooks/components that use browser APIs, Jotai, or timers when imported outside a guaranteed client parent.

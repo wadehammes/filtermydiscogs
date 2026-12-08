@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
-import { api } from "src/api/urls";
 import { AuthenticatedProvidersGate } from "src/components/AuthenticatedProvidersGate.component";
 import {
   buildPublicCratePagination,
@@ -36,8 +35,6 @@ jest.mock(
   }),
 );
 
-const mockApi = jest.mocked(api);
-
 let po: PublicCratePageObject;
 
 describe("PublicCrateClient", () => {
@@ -61,7 +58,7 @@ describe("PublicCrateClient", () => {
       },
     );
 
-    mockApi.publicCrate.mockResolvedValueOnce(payload);
+    po.mockApi.publicCrate.mockResolvedValueOnce(payload);
 
     po.renderPublicCrate();
 
@@ -74,8 +71,8 @@ describe("PublicCrateClient", () => {
       ).toBeInTheDocument();
     });
 
-    expect(mockApi.publicCrate).toHaveBeenCalledWith(po.crateId);
-    expect(mockApi.discogsCollection).not.toHaveBeenCalled();
+    expect(po.mockApi.publicCrate).toHaveBeenCalledWith(po.crateId);
+    expect(po.mockApi.discogsCollection).not.toHaveBeenCalled();
     expect(screen.queryByText("Loading crate...")).not.toBeInTheDocument();
     expect(screen.getByTestId("fmdPublicSharedViewBanner")).toHaveTextContent(
       "Public crate",
@@ -89,7 +86,7 @@ describe("PublicCrateClient", () => {
       private: false,
     });
     const releases = releaseFactory.buildList(1);
-    mockApi.publicCrate.mockResolvedValueOnce(
+    po.mockApi.publicCrate.mockResolvedValueOnce(
       crateWithReleasesResponseFactory.withReleases(crate, releases, {
         pagination: buildPublicCratePagination(releases.length),
       }),
@@ -119,7 +116,7 @@ describe("PublicCrateClient", () => {
       ).toBeInTheDocument();
     });
 
-    expect(mockApi.publicCrate).toHaveBeenCalledTimes(1);
+    expect(po.mockApi.publicCrate).toHaveBeenCalledTimes(1);
     expect(
       screen.getByTestId("fmdPublicSharePlaybackShell"),
     ).toBeInTheDocument();
@@ -144,12 +141,12 @@ describe("PublicCrateClient", () => {
     let resolveAuth!: (
       value: ReturnType<typeof authStatusFactory.unauthenticated>,
     ) => void;
-    mockApi.checkAuth.mockReturnValueOnce(
+    po.mockApi.checkAuth.mockReturnValueOnce(
       new Promise((resolve) => {
         resolveAuth = resolve;
       }),
     );
-    mockApi.publicCrate.mockResolvedValueOnce(payload);
+    po.mockApi.publicCrate.mockResolvedValueOnce(payload);
 
     po.setPathname(`/crate/${po.crateId}`);
 
@@ -178,18 +175,18 @@ describe("PublicCrateClient", () => {
     resolveAuth(authStatusFactory.unauthenticated());
 
     await waitFor(() => {
-      expect(mockApi.checkAuth).toHaveBeenCalled();
+      expect(po.mockApi.checkAuth).toHaveBeenCalled();
     });
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Unfiltered 003" }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Loading crate...")).not.toBeInTheDocument();
-    expect(mockApi.publicCrate).toHaveBeenCalledTimes(1);
+    expect(po.mockApi.publicCrate).toHaveBeenCalledTimes(1);
   });
 
   it("shows a not-found state when the public crate API fails", async () => {
-    mockApi.publicCrate.mockRejectedValueOnce(
+    po.mockApi.publicCrate.mockRejectedValueOnce(
       new Error("Crate not found or is private"),
     );
 

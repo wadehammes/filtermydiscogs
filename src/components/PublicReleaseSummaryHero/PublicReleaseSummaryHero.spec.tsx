@@ -1,41 +1,20 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  jest,
-} from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
-import { api } from "src/api/urls";
-import { PublicReleaseSummaryHero } from "src/components/PublicReleaseSummaryHero/PublicReleaseSummaryHero.component";
-import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
+import { PublicReleaseSummaryHeroPageObject } from "src/components/PublicReleaseSummaryHero/PublicReleaseSummaryHero.po";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { setupExecCommandCopyMock } from "src/tests/mocks/setupExecCommandCopyMock.mock";
 import { toast } from "src/utils/toast";
-import { render, screen, waitFor } from "test-utils";
+import { screen, waitFor } from "test-utils";
 
-jest.mock("src/api/urls");
-
-const mockApi = jest.mocked(api);
+let po: PublicReleaseSummaryHeroPageObject;
 
 describe("PublicReleaseSummaryHero", () => {
   beforeEach(() => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://filtermydisco.gs";
-    if (!jest.isMockFunction(mockApi.discogsRelease)) {
-      Object.assign(mockApi, {
-        discogsRelease: jest.fn(),
-      });
-    }
-    jest
-      .mocked(mockApi.discogsRelease)
-      .mockResolvedValue(
-        discogsReleaseJsonFactory.withTracklistAndVideos({ id: 249504 }),
-      );
+    po = new PublicReleaseSummaryHeroPageObject();
   });
 
   afterEach(() => {
-    delete process.env.NEXT_PUBLIC_SITE_URL;
+    po.resetSiteUrlEnv();
     jest.restoreAllMocks();
   });
 
@@ -48,13 +27,7 @@ describe("PublicReleaseSummaryHero", () => {
       },
     });
 
-    render(
-      <PublicReleaseSummaryHero
-        release={release}
-        titleId="public-release-modal-title"
-        onClose={() => {}}
-      />,
-    );
+    po.renderHero(release);
 
     expect(screen.getByText("Vinyl")).toBeInTheDocument();
     expect(screen.getByText("Electronic")).toBeInTheDocument();
@@ -77,13 +50,7 @@ describe("PublicReleaseSummaryHero", () => {
       },
     });
 
-    render(
-      <PublicReleaseSummaryHero
-        release={release}
-        titleId="public-release-modal-title"
-        onClose={() => {}}
-      />,
-    );
+    po.renderHero(release);
 
     expect(
       screen.getByRole("link", { name: "View on Discogs" }),
@@ -104,13 +71,7 @@ describe("PublicReleaseSummaryHero", () => {
         },
       });
 
-      render(
-        <PublicReleaseSummaryHero
-          release={release}
-          titleId="public-release-modal-title"
-          onClose={() => {}}
-        />,
-      );
+      po.renderHero(release);
 
       await user.click(
         screen.getByRole("button", { name: "Copy listen link" }),

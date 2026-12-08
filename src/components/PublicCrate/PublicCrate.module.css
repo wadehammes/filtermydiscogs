@@ -57,7 +57,6 @@
   font-weight: var(--font-semibold);
   line-height: 1.2;
   margin-bottom: var(--space-2);
-  margin-top: 0;
   text-align: left;
 
   @media (width >= 768px) {

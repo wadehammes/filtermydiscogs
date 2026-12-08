@@ -1,27 +1,24 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
-import { api } from "src/api/urls";
-import { renderCrateDrawerTree } from "src/components/CrateDrawer/crateDrawerTestRender";
 import {
-  crateDrawerPartiallyPackedResponse,
-  setupCrateDrawerTests,
-} from "src/components/CrateDrawer/crateDrawerTestSetup";
+  crateDrawerMockApi,
+  setupCrateDrawerApiMocks,
+} from "src/components/CrateDrawer/CrateDrawerApi.po";
+import { renderCrateDrawerTree } from "src/components/CrateDrawer/crateDrawerTestRender";
 import { CrateDrawerFooter } from "src/components/CrateDrawerFooter/CrateDrawerFooter.component";
-import { CrateDrawerReleases } from "src/components/CrateDrawerReleases/CrateDrawerReleases.component";
-import { crateMutationSuccessFactory } from "src/tests/factories/CrateMutationSuccess.factory";
+import { CrateDrawerReleasesPageObject } from "src/components/CrateDrawerReleases/CrateDrawerReleases.po";
 import { screen, waitFor } from "test-utils";
 
-jest.mock("src/api/urls");
-
-const mockApi = jest.mocked(api);
+let releasesPo: CrateDrawerReleasesPageObject;
 
 describe("CrateDrawerDialogs", () => {
   beforeEach(() => {
-    setupCrateDrawerTests(mockApi);
+    setupCrateDrawerApiMocks();
+    releasesPo = new CrateDrawerReleasesPageObject();
   });
 
   it("opens the empty crate confirm dialog from the footer More menu", async () => {
-    mockApi.crate.mockResolvedValue(crateDrawerPartiallyPackedResponse);
+    releasesPo.mockPartiallyPackedCrate();
 
     const user = userEvent.setup({ pointerEventsCheck: 0 });
 
@@ -47,11 +44,11 @@ describe("CrateDrawerDialogs", () => {
   });
 
   it("opens the clear packed marks dialog from the packing toolbar", async () => {
-    mockApi.crate.mockResolvedValue(crateDrawerPartiallyPackedResponse);
+    releasesPo.mockPartiallyPackedCrate();
 
     const user = userEvent.setup();
 
-    renderCrateDrawerTree(<CrateDrawerReleases />);
+    releasesPo.renderCrateDrawerReleases();
 
     await waitFor(() => {
       expect(
@@ -71,14 +68,12 @@ describe("CrateDrawerDialogs", () => {
   });
 
   it("clears packed marks when confirmed", async () => {
-    mockApi.crate.mockResolvedValue(crateDrawerPartiallyPackedResponse);
-    mockApi.clearAllPackedInCrate.mockResolvedValue(
-      crateMutationSuccessFactory.clearPacked(1),
-    );
+    releasesPo.mockPartiallyPackedCrate();
+    releasesPo.mockClearAllPackedSuccess();
 
     const user = userEvent.setup();
 
-    renderCrateDrawerTree(<CrateDrawerReleases />);
+    releasesPo.renderCrateDrawerReleases();
 
     await waitFor(() => {
       expect(
@@ -92,16 +87,18 @@ describe("CrateDrawerDialogs", () => {
     await user.click(screen.getByRole("button", { name: /^clear marks$/i }));
 
     await waitFor(() => {
-      expect(mockApi.clearAllPackedInCrate).toHaveBeenCalledWith("crate-1");
+      expect(crateDrawerMockApi.clearAllPackedInCrate).toHaveBeenCalledWith(
+        "crate-1",
+      );
     });
   });
 
   it("closes the clear packed marks dialog without clearing when canceled", async () => {
-    mockApi.crate.mockResolvedValue(crateDrawerPartiallyPackedResponse);
+    releasesPo.mockPartiallyPackedCrate();
 
     const user = userEvent.setup();
 
-    renderCrateDrawerTree(<CrateDrawerReleases />);
+    releasesPo.renderCrateDrawerReleases();
 
     await waitFor(() => {
       expect(
@@ -115,6 +112,6 @@ describe("CrateDrawerDialogs", () => {
     await user.click(screen.getByRole("button", { name: /^cancel$/i }));
 
     expect(document.body).not.toContainAnyByRole("dialog");
-    expect(mockApi.clearAllPackedInCrate).not.toHaveBeenCalled();
+    expect(crateDrawerMockApi.clearAllPackedInCrate).not.toHaveBeenCalled();
   });
 });

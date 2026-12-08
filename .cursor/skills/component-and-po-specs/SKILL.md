@@ -8,7 +8,7 @@ src/components/**/*.spec.tsx and context specs.
 
 # Component and PO specs
 
-Handbook: [conventions.md → Testing](../../docs/handbook/conventions.md#testing), [Page object pattern](../../docs/handbook/conventions.md#page-object-pattern), [components.md → Testing](../../docs/handbook/components.md#testing).
+Handbook: [conventions.md → Testing](../../docs/handbook/conventions.md#testing), [Page object pattern](../../docs/handbook/conventions.md#page-object-pattern), [components.md → Testing](../../docs/handbook/components-testing.md#testing).
 
 ## Page objects (`*.po.tsx`)
 

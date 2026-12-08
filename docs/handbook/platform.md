@@ -2,6 +2,19 @@
 
 CI, scripts, environment variables, security headers, and Jest/Next integration.
 
+## At a glance
+
+| Need | Section |
+| ---- | ------- |
+| What CI runs on PRs | [Continuous integration](#continuous-integration) |
+| `staging` vs `main`, rulesets | [Branching and GitHub rulesets](#branching-and-github-rulesets) |
+| Stacked PRs (`st`) | [Stacked pull requests](#stacked-pull-requests-st) |
+| Local commands (`mise`, `pnpm`) | [mise](#mise), [Package scripts](#package-scripts) |
+| Env vars | [Environment variables](#environment-variables) |
+| Sentry / prod health | [Error monitoring (Sentry)](#error-monitoring-sentry) |
+| Next.js config, PPR, Playwright | [`next.config.ts` highlights](#nextconfigts-highlights), [Playwright](#playwright-instant-navigation-tests) |
+| Cursor hooks and agents | [Cursor (agents)](#cursor-agents) |
+
 ## Continuous integration
 
 Pull requests targeting **`staging`**, and **pushes to `staging`**, run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) as **two parallel jobs** (push keeps the **[README CI badge](../../README.md)** in sync — short runs, live pass/fail):
@@ -23,7 +36,7 @@ Run the same locally before pushing when possible — with [mise](https://mise.j
 
 README embed: **`https://codecov.io/gh/wadehammes/filtermydiscogs/branch/staging/graph/badge.svg`** → **`branch/staging`** on codecov.io. CI uploads **`coverage/lcov.info`** after **`pnpm test:ci:coverage`**. Upload is **non-blocking** (**`continue-on-error`**, **`fail_ci_if_error: false`**).
 
-**Coverage goal:** **90%** line coverage on collected **`src/**`** (see [`jest.config.ts`](../../jest.config.ts)). [`codecov.yml`](../../codecov.yml) targets **90%** on the project (informational on PRs until the suite catches up). Jest **`coverageThreshold`** enforces a **regression floor** (~80% lines, ~70% branches); bump those globals when totals rise—do not lower them. After **`pnpm test:coverage`**, run **`pnpm coverage:gap`** (optional target: **`pnpm coverage:gap 90`**) — tabular output with truncated paths; **`pnpm coverage:gap -- --full-paths`** or **`COVERAGE_GAP_FULL_PATHS=1`** for untruncated paths. Close gaps with meaningful specs ([conventions.md → Jest coverage](conventions.md#jest-coverage-goals)), not coverage theater; use [`.cursor/automations/test-coverage.md`](../../.cursor/automations/test-coverage.md) for themed follow-up PRs.
+**Coverage goal:** **90%** line coverage on collected **`src/**`** (see [`jest.config.ts`](../../jest.config.ts)). [`codecov.yml`](../../codecov.yml) uses **`target: auto`** on the project status (informational; compares to base, not the 90% gap goal). Patch status targets **90%** on changed lines (informational). Jest also ignores **`*.hook.spec.helpers.ts`** and **`*.spec.harness.tsx`** (test-only helpers, same role as **`*.spec.*`**). Jest **`coverageThreshold`** enforces a **regression floor** (~80% lines, ~70% branches); bump those globals when totals rise—do not lower them. After **`pnpm test:coverage`**, run **`pnpm coverage:gap`** (optional target: **`pnpm coverage:gap 90`**) — tabular output with truncated paths; **`pnpm coverage:gap -- --full-paths`** or **`COVERAGE_GAP_FULL_PATHS=1`** for untruncated paths. Close gaps with meaningful specs ([conventions.md → Jest coverage](conventions.md#jest-coverage-goals)), not coverage theater; use [`.cursor/automations/test-coverage.md`](../../.cursor/automations/test-coverage.md) for themed follow-up PRs.
 
 **Excluded from metrics (bootstrap only):** [`src/proxy.ts`](../../src/proxy.ts), [`src/instrumentation.ts`](../../src/instrumentation.ts), [`src/instrumentation-client.ts`](../../src/instrumentation-client.ts), and root Sentry config ([`sentry.server.config.ts`](../../sentry.server.config.ts), [`sentry.edge.config.ts`](../../sentry.edge.config.ts)) are listed in Jest **`coveragePathIgnorePatterns`** and Codecov **`ignore`**. Do not add product logic paths to that list—Sentry helpers under **`src/lib/sentry/`** stay in scope and already have colocated specs where behavior matters.
 
@@ -378,7 +391,7 @@ Authenticated **collection** routes (`/api/collection`, `/api/collection/fields`
 - SVG and CSS mocks under **`.jest/`**
 - Custom **`transformIgnorePatterns`** for pnpm layout + **`@faker-js/faker`**, **`jotai`**, TanStack packages, **`d3-shape`**, and **`msw`** / **`@msw`** / **`@mswjs`** (see [`jest.config.ts`](../../jest.config.ts))
 - **`moduleNameMapper`** stubs for **`@tanstack/charts`** (ESM-only exports) and **`d3-shape`** pie helpers used by [`tanstackCharts.ts`](../../src/utils/tanstackCharts.ts) — see [`.jest/__mocks__/tanstackChartsCore.js`](../../.jest/__mocks__/tanstackChartsCore.js) and chart specs under **`src/utils/tanstackCharts.spec.ts`** / **`TanstackChart.spec.tsx`**
-- **MSW setup**: [`.jest/mswPolyfills.ts`](../../.jest/mswPolyfills.ts) in **`setupFiles`** (Web Streams, **`Response.error`**, and a **`fetch`** wrapper so relative **`/api/*`** URLs resolve under **`jest-fixed-jsdom`**’s Node **`fetch`**); [`.jest/setupMswForApiSpecs.ts`](../../.jest/setupMswForApiSpecs.ts) in **`setupFilesAfterEnv`** registers MSW for **`src/api/helpers.spec.ts`** and **`src/api/endpoints/*.spec.ts`** only (route handler specs mock server deps, not **`fetch`**); regenerated **[`public/mockServiceWorker.js`](../../public/mockServiceWorker.js)** stays in repo for **`msw init`** / **`package.json`** **`msw.workerDirectory`** and is excluded from Biome ([`biome.json`](../../biome.json))
+- **MSW setup**: [`.jest/mswPolyfills.ts`](../../.jest/mswPolyfills.ts) in **`setupFiles`** (Web Streams, **`Response.error`**, and a **`fetch`** wrapper so relative **`/api/*`** URLs resolve under **`jest-fixed-jsdom`**’s Node **`fetch`**); [`.jest/setupMswForApiSpecs.ts`](../../.jest/setupMswForApiSpecs.ts) in **`setupFilesAfterEnv`** registers MSW for **`src/api/endpoints/*.spec.ts`** only (route handler specs mock server deps, not **`fetch`**); regenerated **[`public/mockServiceWorker.js`](../../public/mockServiceWorker.js)** stays in repo for **`msw init`** / **`package.json`** **`msw.workerDirectory`** and is excluded from Biome ([`biome.json`](../../biome.json))
 - **`verbose: false`** by default (pass **`--verbose`** when debugging a single suite)
 - **`workerIdleMemoryLimit: "512MB"`** so parallel workers recycle before idle heap grows without bound
 - **`NODE_OPTIONS='--max-old-space-size=4096'`** on **`pnpm test`**, **`pnpm test:ci`**, and coverage. **`pnpm test:ci`** / **`test:ci:shard`** use parallel workers (**`--maxWorkers=50%`**). **`pnpm test`** / **`test:file`** / **`test:coverage`** keep **`--runInBand --detectOpenHandles`** for local leak debugging (slower full-suite run).

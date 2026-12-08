@@ -1,3 +1,4 @@
+import { api } from "src/api/urls";
 import { PlaybackProvidersShell } from "src/components/PlaybackProvidersShell.component";
 import { PublicCrateClient } from "src/components/PublicCrate/PublicCrateClient.component";
 import {
@@ -12,6 +13,8 @@ import {
 import type { PaginationInfo } from "src/types/crate.types";
 import type { RenderResult } from "test-utils";
 import { render } from "test-utils";
+
+jest.mock("src/api/urls");
 
 const mockUsePathname = jest.fn(
   () => "/crate/ab65c378-fab9-42c0-96bb-c308d413cbbb",
@@ -42,6 +45,8 @@ jest.mock(
   }),
 );
 
+export const publicCrateMockApi = jest.mocked(api);
+
 export const buildPublicCratePagination = (total: number): PaginationInfo => ({
   page: 1,
   pageSize: total,
@@ -54,6 +59,7 @@ export const buildPublicCratePagination = (total: number): PaginationInfo => ({
 export class PublicCratePageObject extends BasePageObject {
   readonly testId = "fmdPublicCrate";
   readonly crateId = "ab65c378-fab9-42c0-96bb-c308d413cbbb";
+  readonly mockApi = publicCrateMockApi;
 
   constructor(props: BasePageObjectProps = {}) {
     super(props);

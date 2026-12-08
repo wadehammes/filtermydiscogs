@@ -1,50 +1,32 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
-import type { ReactElement } from "react";
-import { api } from "src/api/urls";
-import { CrateDrawerProvider } from "src/components/CrateDrawer/CrateDrawer.context";
 import {
   crateDrawerDefaultCrate,
   crateDrawerDefaultDetail,
   crateDrawerReleaseUnpacked,
-  setupCrateDrawerTests,
 } from "src/components/CrateDrawer/crateDrawerTestSetup";
-import { CrateSetNotesScratchpad } from "src/components/CrateSetNotesScratchpad/CrateSetNotesScratchpad.component";
+import { CrateSetNotesScratchpadPageObject } from "src/components/CrateSetNotesScratchpad/CrateSetNotesScratchpad.po";
 import { CRATE_SET_NOTES_PLACEHOLDER_DRAWER } from "src/components/CrateSetNotesScratchpad/crateSetNotesScratchpad.constants";
 import { CRATE_NOTES_MAX_LENGTH } from "src/constants/crate";
 import { crateFactory } from "src/tests/factories/Crate.factory";
 import { cratesResponseFactory } from "src/tests/factories/CratesResponse.factory";
 import { crateWithReleasesResponseFactory } from "src/tests/factories/CrateWithReleasesResponse.factory";
 import { createCrateResponseFactory } from "src/tests/factories/CreateCrateResponse.factory";
-import {
-  TestProviders,
-  testAuthenticatedAuthState,
-} from "src/tests/utils/testProviders";
-import { render, screen, waitFor, within } from "test-utils";
+import { screen, waitFor, within } from "test-utils";
 
-jest.mock("src/api/urls");
-
-const mockApi = jest.mocked(api);
-
-const renderScratchpad = (ui: ReactElement = <CrateSetNotesScratchpad />) =>
-  render(<CrateDrawerProvider>{ui}</CrateDrawerProvider>, {
-    wrapper: ({ children }) => (
-      <TestProviders authInitialState={testAuthenticatedAuthState}>
-        {children}
-      </TestProviders>
-    ),
-  });
+let po: CrateSetNotesScratchpadPageObject;
 
 describe("CrateSetNotesScratchpad", () => {
   beforeEach(() => {
-    setupCrateDrawerTests(mockApi);
+    po = new CrateSetNotesScratchpadPageObject();
+    po.setupMocks();
 
-    mockApi.crates.mockResolvedValue(
+    po.mockApi.crates.mockResolvedValue(
       cratesResponseFactory.withCrates([
         { ...crateDrawerDefaultCrate, notes: null },
       ]),
     );
-    mockApi.crate.mockResolvedValue(
+    po.mockApi.crate.mockResolvedValue(
       crateWithReleasesResponseFactory.withReleases(
         { ...crateDrawerDefaultDetail, notes: null },
         [crateDrawerReleaseUnpacked],
@@ -53,7 +35,7 @@ describe("CrateSetNotesScratchpad", () => {
   });
 
   it("renders an inline textarea with placeholder and char counter", async () => {
-    renderScratchpad();
+    po.renderScratchpad();
 
     const scratchpad = await screen.findByTestId("fmdCrateSetNotesScratchpad");
     const textarea = within(scratchpad).getByPlaceholderText(
@@ -71,7 +53,7 @@ describe("CrateSetNotesScratchpad", () => {
   });
 
   it("autosaves notes on blur", async () => {
-    mockApi.updateCrate.mockResolvedValue(
+    po.mockApi.updateCrate.mockResolvedValue(
       createCrateResponseFactory.forCrate(
         crateFactory.defaultTestCrate({
           id: crateDrawerDefaultDetail.id,
@@ -82,7 +64,7 @@ describe("CrateSetNotesScratchpad", () => {
 
     const user = userEvent.setup();
 
-    renderScratchpad();
+    po.renderScratchpad();
 
     const textarea = await screen.findByPlaceholderText(
       CRATE_SET_NOTES_PLACEHOLDER_DRAWER,
@@ -96,7 +78,7 @@ describe("CrateSetNotesScratchpad", () => {
     await user.tab();
 
     await waitFor(() => {
-      expect(mockApi.updateCrate).toHaveBeenCalledWith(
+      expect(po.mockApi.updateCrate).toHaveBeenCalledWith(
         crateDrawerDefaultDetail.id,
         { notes: "Headline set" },
       );

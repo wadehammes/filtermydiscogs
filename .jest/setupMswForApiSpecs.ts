@@ -1,7 +1,7 @@
 import { expect } from "@jest/globals";
 import { setupMswInJest } from "src/tests/msw/setupMswInJest";
 
-const MSW_SPEC_PATTERN = /\/src\/api\/(helpers|endpoints\/.*)\.spec\.ts$/;
+const MSW_SPEC_PATTERN = /\/src\/api\/endpoints\/.*\.spec\.ts$/;
 
 function currentSpecUsesMsw(): boolean {
   const testPath = expect.getState().testPath ?? "";
