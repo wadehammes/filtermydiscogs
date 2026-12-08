@@ -10,6 +10,6 @@ Issues filed when **docs/decisions** disagree with trunk or enforcement is **new
 | [#1603](https://github.com/wadehammes/filtermydiscogs/issues/1603) | Multiple top-level `describe` in hook/context specs |
 | [#1602](https://github.com/wadehammes/filtermydiscogs/issues/1602) | `api` mocks in `.spec.tsx` instead of POs |
 | [#1604](https://github.com/wadehammes/filtermydiscogs/issues/1604) | Legacy `src/api/helpers.spec.ts` vs `endpoints/crates.spec.ts` |
-| [#1605](https://github.com/wadehammes/filtermydiscogs/issues/1605) | `margin-top` in `PublicCrate.module.css` vs CSS conventions |
+| ~~[#1605](https://github.com/wadehammes/filtermydiscogs/issues/1605)~~ | Resolved — redundant `margin-top: 0` removed from `.title` |
 
 Agents: do not “drive-by” fix unrelated rows in a narrow PR.
