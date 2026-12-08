@@ -152,15 +152,15 @@ describe("resolvePublicReleasePageMetadata", () => {
   });
 
   it("omits artist and year from the description when the release has neither", async () => {
-    mockLoadDetail.mockResolvedValue(
+    const { artists: _artists, ...detail } =
       discogsReleaseJsonFactory.withTracklistAndVideos({
         id: 238229,
         title: "Untitled",
-        artists: undefined,
         year: 0,
         labels: [],
-      }),
-    );
+      });
+
+    mockLoadDetail.mockResolvedValue(detail);
 
     const metadata = await resolvePublicReleasePageMetadata("238229");
 
