@@ -6,9 +6,12 @@ export const shouldCaptureInfrastructureFailure = (
   error: unknown,
   extra?: Record<string, unknown>,
 ): boolean => {
+  const source = extra?.source;
+  const isPoolSource = source === "pool" || source === "pg_pool";
+
   if (
     area === "database" &&
-    extra?.source === "pool" &&
+    isPoolSource &&
     isTransientDatabaseConnectionFailure(error)
   ) {
     return false;
