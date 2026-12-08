@@ -18,4 +18,11 @@ describe("DrawerLoadRetry", () => {
 
     expect(po.onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it("uses the default test id and shows the in-progress label while retrying", () => {
+    po.renderDrawerLoadRetry({ testId: undefined, isRetrying: true });
+
+    expect(screen.getByTestId("fmdDrawerLoadRetry")).toBeInTheDocument();
+    expect(screen.getByText("Trying again")).toBeInTheDocument();
+  });
 });
