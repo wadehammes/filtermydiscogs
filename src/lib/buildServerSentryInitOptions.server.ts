@@ -17,11 +17,20 @@ export const buildServerSentryInitOptions = () => {
     ...buildSharedSentryInitOptions(),
     tracesSampleRate,
     integrations: (defaultIntegrations: Integration[]) => {
-      if (!resolveSentryEnabled() || tracesSampleRate <= 0) {
+      if (!resolveSentryEnabled()) {
         return defaultIntegrations;
       }
 
-      return [...defaultIntegrations, Sentry.prismaIntegration()];
+      const integrations: Integration[] = [
+        ...defaultIntegrations,
+        Sentry.serveTunnelIntegration(),
+      ];
+
+      if (tracesSampleRate > 0) {
+        integrations.push(Sentry.prismaIntegration());
+      }
+
+      return integrations;
     },
   };
 };

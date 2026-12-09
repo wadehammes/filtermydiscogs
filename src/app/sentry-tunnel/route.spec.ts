@@ -1,22 +1,19 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 
-const mockTunnelPost = jest.fn<(request: Request) => Promise<Response>>();
+const mockHandleTunnelRequest =
+  jest.fn<(request: Request) => Promise<Response>>();
 
-jest.mock("@sentry/nextjs/tunnel", () => ({
-  createSentryTunnelRoute: () => ({
-    POST: (request: Request) => mockTunnelPost(request),
-  }),
-}));
-
-jest.mock("src/lib/sentry/sentryInitOptions", () => ({
-  resolveSentryDsn: () => "https://public@o0.ingest.sentry.io/0",
+jest.mock("@sentry/core", () => ({
+  handleTunnelRequest: (request: Request) => mockHandleTunnelRequest(request),
 }));
 
 describe("POST /sentry-tunnel", () => {
   beforeEach(() => {
     jest.resetModules();
     jest.clearAllMocks();
-    mockTunnelPost.mockResolvedValue(new Response(null, { status: 204 }));
+    mockHandleTunnelRequest.mockResolvedValue(
+      new Response(null, { status: 204 }),
+    );
     process.env.SENTRY_TUNNEL_MAX_BODY_BYTES = "5000";
   });
 
@@ -32,7 +29,7 @@ describe("POST /sentry-tunnel", () => {
     );
 
     expect(response.status).toBe(413);
-    expect(mockTunnelPost).not.toHaveBeenCalled();
+    expect(mockHandleTunnelRequest).not.toHaveBeenCalled();
   });
 
   it("forwards acceptable envelopes to the Sentry tunnel handler", async () => {
@@ -45,6 +42,6 @@ describe("POST /sentry-tunnel", () => {
     const response = await POST(request);
 
     expect(response.status).toBe(204);
-    expect(mockTunnelPost).toHaveBeenCalledWith(request);
+    expect(mockHandleTunnelRequest).toHaveBeenCalledWith(request);
   });
 });

@@ -46,5 +46,10 @@ describe("buildServerSentryInitOptions", () => {
         (integration: Integration) => integration.name === "Prisma",
       ),
     ).toBe(true);
+    expect(
+      integrations.some(
+        (integration: Integration) => integration.name === "ServeTunnel",
+      ),
+    ).toBe(true);
   });
 });

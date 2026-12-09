@@ -1,7 +1,6 @@
 import type { ErrorEvent } from "@sentry/core";
 import {
   buildBrowserSentryInitOptions,
-  resolveSentryBrowserTunnel,
   resolveSentryDsn,
   resolveSentryEnabled,
   resolveSentryReplayOnErrorSampleRate,
@@ -74,16 +73,14 @@ describe("sentryInitOptions", () => {
     expect(resolveSentryEnabled()).toBe(true);
   });
 
-  it("builds the browser tunnel path for Sentry SaaS DSNs", () => {
-    process.env.NEXT_PUBLIC_SENTRY_DSN =
-      "https://key@o4512232195883008.ingest.us.sentry.io/4512232199618560";
+  it("enables the managed Sentry tunnel when Sentry is enabled", () => {
+    const env = process.env as Record<string, string | undefined>;
 
-    expect(resolveSentryBrowserTunnel()).toBe(
-      "/monitoring?o=4512232195883008&p=4512232199618560&r=us",
-    );
-    expect(buildBrowserSentryInitOptions().tunnel).toBe(
-      "/monitoring?o=4512232195883008&p=4512232199618560&r=us",
-    );
+    env.NEXT_PUBLIC_SENTRY_DSN =
+      "https://key@o4512232195883008.ingest.us.sentry.io/4512232199618560";
+    env.NODE_ENV = "production";
+
+    expect(buildBrowserSentryInitOptions().tunnel).toBe(true);
   });
 
   it("defaults replay sample rates to 10% sessions and 100% on error in production", () => {

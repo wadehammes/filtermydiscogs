@@ -1,5 +1,4 @@
-import { createSentryTunnelRoute } from "@sentry/nextjs/tunnel";
-import { resolveSentryDsn } from "src/lib/sentry/sentryInitOptions";
+import { handleTunnelRequest } from "@sentry/core";
 
 const SENTRY_TUNNEL_MAX_BODY_BYTES_DEFAULT = 5 * 1024 * 1024;
 
@@ -17,12 +16,6 @@ const resolveSentryTunnelMaxBodyBytes = (): number => {
 
 export const maxDuration = 60;
 
-const dsn = resolveSentryDsn()?.trim();
-
-const { POST: forwardSentryTunnelPost } = createSentryTunnelRoute(
-  dsn ? { allowedDsns: [dsn] } : {},
-);
-
 export const POST = async (request: Request): Promise<Response> => {
   const contentLengthHeader = request.headers.get("content-length");
   const contentLength = contentLengthHeader
@@ -36,5 +29,5 @@ export const POST = async (request: Request): Promise<Response> => {
     return new Response("Payload too large", { status: 413 });
   }
 
-  return await forwardSentryTunnelPost(request);
+  return await handleTunnelRequest(request);
 };
