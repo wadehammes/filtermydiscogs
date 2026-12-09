@@ -9,7 +9,6 @@ import { PlaybackScrollSpacer } from "src/components/PlaybackScrollSpacer/Playba
 import { PublicPlaylistSummaryHero } from "src/components/PublicPlaylist/PublicPlaylistSummaryHero.component";
 import { PublicPlaylistTrackItem } from "src/components/PublicPlaylistTrackItem/PublicPlaylistTrackItem.component";
 import { PublicReleaseModal } from "src/components/PublicReleaseModal/PublicReleaseModal.component";
-import { PublicSharedViewBanner } from "src/components/PublicSharedViewBanner/PublicSharedViewBanner.component";
 import { PublicShareMarketingSection } from "src/components/PublicShareMarketingSection/PublicShareMarketingSection.component";
 import { PublicSharePlaybackShell } from "src/components/PublicSharePlaybackShell/PublicSharePlaybackShell.component";
 import tracklistStyles from "src/components/ReleaseTracklist/ReleaseTracklist.module.css";
@@ -174,7 +173,6 @@ export const PublicPlaylistClient = ({
 
   return (
     <>
-      <PublicSharedViewBanner kind="playlist" username={playlist.username} />
       <div className={styles.container}>
         <div className={styles.content}>
           <div className={styles.publicShareStack}>

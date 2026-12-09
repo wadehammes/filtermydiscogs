@@ -23,9 +23,6 @@ test.describe("public shared playlist (MSW)", () => {
   test("loads the demo public playlist without login", async ({ page }) => {
     await gotoPublicDemoPlaylist(page);
     await expectNotOnLogin(page);
-    await expect(page.getByTestId("fmdPublicSharedViewBanner")).toHaveText(
-      /Public playlist · Shared by testuser/i,
-    );
     await expect(
       page.getByRole("list", {
         name: `${LOGIN_DEMO_PUBLIC_PLAYLIST_TITLE} tracklist`,

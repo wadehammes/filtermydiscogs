@@ -126,23 +126,6 @@ describe("PublicPlaylistClient", () => {
     );
   });
 
-  it("renders the public playlist shared-view banner", async () => {
-    const payload = publicPlaylistResponseFactory.build({
-      playlist: publicPlaylistInfoFactory.forDemoPage({
-        id: po.playlistId,
-        name: "Shared list",
-        username: "dj-crate",
-      }),
-    });
-
-    po.mockPublicPlaylistResponse(payload);
-    po.renderPublicPlaylistClientWithPlaybackShell();
-
-    expect(
-      await screen.findByTestId("fmdPublicSharedViewBanner"),
-    ).toHaveTextContent("Public playlist · Shared by dj-crate");
-  });
-
   it("starts playback from Play All when PublicPlaylistPage supplies PublicSharePlaybackShell", async () => {
     const payload = publicPlaylistResponseFactory.build({
       playlist: publicPlaylistInfoFactory.forDemoPage({
