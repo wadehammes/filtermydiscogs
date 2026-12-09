@@ -2,10 +2,10 @@
 .placeholder {
   --surface: var(--muted);
 
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 2;
   background: var(--muted);
-  border: 2px solid var(--border);
-  border-radius: 50%;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-card) * 2);
   filter: drop-shadow(
       0 1px 2px
         light-dark(
@@ -20,8 +20,6 @@
           transparent
         )
     );
-  margin: 0 auto;
-  max-width: min(100%, 27.5rem);
   overflow: hidden;
   position: relative;
   width: 100%;
