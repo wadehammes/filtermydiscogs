@@ -5,7 +5,6 @@ import { useMemo } from "react";
 import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import { PlaybackScrollSpacer } from "src/components/PlaybackScrollSpacer/PlaybackScrollSpacer.component";
 import { PublicReleaseModal } from "src/components/PublicReleaseModal/PublicReleaseModal.component";
-import { PublicSharedViewBanner } from "src/components/PublicSharedViewBanner/PublicSharedViewBanner.component";
 import { PublicShareMarketingSection } from "src/components/PublicShareMarketingSection/PublicShareMarketingSection.component";
 import { PublicSharePlaybackShell } from "src/components/PublicSharePlaybackShell/PublicSharePlaybackShell.component";
 import { ReleaseCardGrid } from "src/components/ReleaseCardGrid/ReleaseCardGrid.component";
@@ -47,7 +46,6 @@ const PublicCrateLoadedContent = ({
 
   return (
     <>
-      <PublicSharedViewBanner kind="crate" username={crate.username} />
       <div className={styles.container}>
         <div className={styles.content}>
           <div className={styles.publicShareStack}>

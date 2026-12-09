@@ -1,11 +1,4 @@
 .container {
-  --public-shared-view-banner-sticky-top: calc(
-    env(safe-area-inset-top, 0px) +
-    var(--space-3) +
-    var(--touch-target-min) +
-    var(--space-3)
-  );
-
   background: var(--background);
   display: flex;
   flex-direction: column;
@@ -14,19 +7,6 @@
   padding-left: env(safe-area-inset-left, 0);
   padding-right: env(safe-area-inset-right, 0);
   width: 100%;
-
-  @media (width >= 768px) {
-    --public-shared-view-banner-sticky-top: calc(
-      env(safe-area-inset-top, 0px) +
-      var(--space-4) +
-      2rem +
-      var(--space-4)
-    );
-  }
-
-  &:has(:global(.layout-sticky-header)) {
-    --public-shared-view-banner-sticky-top: var(--sticky-header-height);
-  }
 }
 
 .main {
