@@ -34,6 +34,7 @@ export const PublicReleaseModal = ({
       onClose={onClose}
       testId="fmdPublicReleaseModal"
       escapeStackingContext
+      panelClassName={styles.modalPublic}
       contentClassName={styles.modalScrollContent}
       header={
         <div className={classNames(styles.heroSection)}>

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import type { ReleaseModalReleaseDetailQueryState } from "src/components/ReleaseModal/usePublicReleaseModalReleaseDetailQuery.hook";
 import { useReleaseDetailPlaybackIndex } from "src/components/ReleaseModal/useReleaseDetailPlaybackIndex.hook";
 import { useReleaseModalPlaybackQueue } from "src/components/ReleaseModal/useReleaseModalPlaybackQueue.hook";
 import { useReleaseModalPlaybackSelection } from "src/components/ReleaseModal/useReleaseModalPlaybackSelection.hook";
@@ -30,11 +31,13 @@ import {
 interface UseReleaseModalPlaybackParams {
   release: DiscogsRelease;
   isOpen: boolean;
+  releaseDetailQuery?: ReleaseModalReleaseDetailQueryState;
 }
 
 export const useReleaseModalPlayback = ({
   release,
   isOpen,
+  releaseDetailQuery,
 }: UseReleaseModalPlaybackParams) => {
   const playback = useReleasePlayback();
   const { state: authState } = useAuth();
@@ -45,11 +48,13 @@ export const useReleaseModalPlayback = ({
   const releaseIdString = releaseId !== null ? String(releaseId) : "";
   const queryEnabled = isOpen && releaseId !== null;
 
+  const collectionReleaseDetailQuery = useReleaseModalReleaseDetailQuery({
+    releaseIdString,
+    enabled: queryEnabled && releaseDetailQuery === undefined,
+  });
+
   const { releaseDetail, isLoading, isError, releaseDetailError, refetch } =
-    useReleaseModalReleaseDetailQuery({
-      releaseIdString,
-      enabled: queryEnabled,
-    });
+    releaseDetailQuery ?? collectionReleaseDetailQuery;
 
   const { tracks, videos, playbackMatchIndex } = useReleaseDetailPlaybackIndex({
     tracklist: releaseDetail?.tracklist,
