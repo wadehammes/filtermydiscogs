@@ -54,6 +54,15 @@ export class CrateDrawerPageObject extends BasePageObject {
     });
   }
 
+  mockCratesLoadFailure(): void {
+    mockApiResponse(
+      false,
+      this.mockApi.crates,
+      cratesResponseFactory.withCrates([]),
+      apiError,
+    );
+  }
+
   renderCrateDrawerInSidebar(desktop: boolean): RenderResult {
     setupMockMatchMedia({ desktop });
 

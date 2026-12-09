@@ -9,6 +9,7 @@ import { CrateDrawerDialogs } from "src/components/CrateDrawerDialogs/CrateDrawe
 import { CrateDrawerFooter } from "src/components/CrateDrawerFooter/CrateDrawerFooter.component";
 import { CrateDrawerReleases } from "src/components/CrateDrawerReleases/CrateDrawerReleases.component";
 import { CrateSelector } from "src/components/CrateSelector/CrateSelector.component";
+import { DrawerLoadRetry } from "src/components/DrawerLoadRetry/DrawerLoadRetry.component";
 import { OverlayStack } from "src/components/OverlayStack/OverlayStack.component";
 import { BELOW_DESKTOP_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useCrate } from "src/context/crate.context";
@@ -26,6 +27,7 @@ interface CrateDrawerMobileProps {
   isOpen: boolean;
   aboveMiniPlayer: boolean;
   crateSelector: ReactNode;
+  drawerContent: ReactNode;
   onClose: () => void;
 }
 
@@ -38,6 +40,7 @@ const CrateDrawerMobile = ({
   isOpen,
   aboveMiniPlayer,
   crateSelector,
+  drawerContent,
   onClose,
 }: CrateDrawerMobileProps) => {
   const showPackingToolbar = useShowPackingToolbar();
@@ -60,7 +63,7 @@ const CrateDrawerMobile = ({
           [styles.mobileContentInset]: showPackingToolbar,
         })}
       >
-        <CrateDrawerReleases />
+        {drawerContent}
       </div>
     </BottomDrawer>
   );
@@ -68,9 +71,13 @@ const CrateDrawerMobile = ({
 
 interface CrateDrawerDesktopProps {
   crateSelector: ReactNode;
+  drawerContent: ReactNode;
 }
 
-const CrateDrawerDesktop = ({ crateSelector }: CrateDrawerDesktopProps) => {
+const CrateDrawerDesktop = ({
+  crateSelector,
+  drawerContent,
+}: CrateDrawerDesktopProps) => {
   const showPackingToolbar = useShowPackingToolbar();
 
   return (
@@ -86,7 +93,7 @@ const CrateDrawerDesktop = ({ crateSelector }: CrateDrawerDesktopProps) => {
             [styles.contentFlushTop]: showPackingToolbar,
           })}
         >
-          <CrateDrawerReleases />
+          {drawerContent}
         </div>
       </OverlayStack>
       <CrateDrawerFooter />
@@ -99,8 +106,23 @@ export const CrateDrawer = ({
   onReleaseClick,
   aboveMiniPlayer = false,
 }: CrateDrawerProps) => {
-  const { toggleDrawer } = useCrate();
+  const {
+    toggleDrawer,
+    isCratesLoadError,
+    isRetryingCratesLoad,
+    retryCratesLoad,
+  } = useCrate();
   const isMobile = useMediaQuery(BELOW_DESKTOP_LAYOUT_MEDIA_QUERY);
+  const drawerContent = isCratesLoadError ? (
+    <DrawerLoadRetry
+      title="Couldn't load your crates"
+      onRetry={retryCratesLoad}
+      isRetrying={isRetryingCratesLoad}
+      testId="fmdCrateDrawerLoadRetry"
+    />
+  ) : (
+    <CrateDrawerReleases />
+  );
 
   const crateSelector = (
     <CrateSelector className={classNames(styles.headerCrateSelector)} />
@@ -113,10 +135,14 @@ export const CrateDrawer = ({
           isOpen={isOpen}
           aboveMiniPlayer={aboveMiniPlayer}
           crateSelector={crateSelector}
+          drawerContent={drawerContent}
           onClose={toggleDrawer}
         />
       ) : (
-        <CrateDrawerDesktop crateSelector={crateSelector} />
+        <CrateDrawerDesktop
+          crateSelector={crateSelector}
+          drawerContent={drawerContent}
+        />
       )}
 
       <CrateDrawerDialogs />

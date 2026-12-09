@@ -14,6 +14,8 @@ export interface CrateState {
   selectedReleases: DiscogsRelease[];
   layoutItems: CrateLayoutItem[];
   isLoading: boolean;
+  isCratesLoadError: boolean;
+  isRetryingCratesLoad: boolean;
   isPendingCrate: boolean;
   isLoadingCrate: boolean;
   isFetchingCrate: boolean;
@@ -63,6 +65,7 @@ export interface CrateActions {
       optimisticLayoutItems: CrateLayoutItem[];
     },
   ) => void;
+  retryCratesLoad: () => void;
   toggleDrawer: () => void;
   openDrawer: () => void;
   openPlaylistsDrawer: () => void;
