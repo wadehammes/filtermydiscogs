@@ -23,12 +23,21 @@
 }
 
 .modalPublic {
+  --scroll-modal-max-width: 56rem;
+
   height: auto;
   max-height: inherit;
   min-height: 0;
 
   @media (width >= 768px) {
-    --scroll-modal-max-width: 52rem;
+    max-width: min(
+      calc(100vw - var(--scroll-modal-horizontal-inset, var(--space-8))),
+      var(--scroll-modal-max-width)
+    );
+    width: min(
+      calc(100vw - var(--scroll-modal-horizontal-inset, var(--space-8))),
+      var(--scroll-modal-max-width)
+    );
   }
 }
 
