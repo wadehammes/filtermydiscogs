@@ -20,6 +20,7 @@
 }
 
 .frame {
+  border-radius: calc(var(--radius-card) * 2);
   box-shadow: none;
   composes: card from "../../styles/modules/dashboard-card.module.css";
   overflow: hidden;

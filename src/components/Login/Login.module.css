@@ -94,6 +94,7 @@
 }
 
 .publicSampleTeaser {
+  font-size: var(--text-meta-base);
   line-height: 1.45;
   margin: 0;
   max-width: min(100%, 34rem);

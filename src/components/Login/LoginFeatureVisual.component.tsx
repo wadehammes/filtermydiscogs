@@ -61,7 +61,7 @@ const LoginFeatureVisualContent = ({
         className={styles.image}
         fill
         loading="eager"
-        sizes="(max-width: 768px) 100vw, 27.5rem"
+        sizes="(max-width: 768px) 100vw, min(36rem, 50vw)"
       />
     </div>
   );
