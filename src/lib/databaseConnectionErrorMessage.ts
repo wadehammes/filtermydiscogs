@@ -42,6 +42,7 @@ const DATABASE_CONNECTION_MESSAGE_MARKERS = [
   "connection refused",
   "connection timeout",
   "connect timeout",
+  "timeout exceeded when trying to connect",
   "connect econnreset",
   "socket hang up",
   "p1001",

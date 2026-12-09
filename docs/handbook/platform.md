@@ -261,7 +261,7 @@ Local values: **`.env.local`** (gitignored). See root [README.md](../../README.m
 - **Production triage:** `is:unresolved environment:production` (Sentry MCP **`search_issues`** or the issues UI). Session Replay: issues UI on the same project.
 - **PR resolve:** Squash/PR description **`Fixes FMD-NEXTJS-<id>`** per fixed issue (short id from the issue URL). Issues opened before a project slug rename may still show **`JAVASCRIPT-NEXTJS-*`** — use that literal id. See [`.cursor/skills/sentry/SKILL.md`](../../.cursor/skills/sentry/SKILL.md).
 - **User-visible priority:** tags **`user.visible:true`** and **`client.domain:error_boundary`** (see conventions in the sentry skill).
-- **Transient DB connection failures** (`Connection terminated`, connect timeout, `ECONNRESET`, Prisma `P1001` messages) stay **503** `DB_CONNECTION_ERROR` for the client. They are not sent to Sentry from **`reportApiRouteFailure`** or the pg pool listener (`source: pg_pool` / `pool`). Other **5xx** responses are still captured.
+- **Transient DB connection failures** (`Connection terminated`, connect timeout, pg-pool `timeout exceeded when trying to connect`, `ECONNRESET`, Prisma `P1001` messages) stay **503** `DB_CONNECTION_ERROR` for the client. They are not sent to Sentry from **`reportApiRouteFailure`** or the pg pool listener (`source: pg_pool` / `pool`). Other **5xx** responses are still captured.
 - **Collection Ask feedback triage:** filter User Feedback / tags documented in [collection-command-palette.md](feature-guides/collection-command-palette.md) → set-list triage; cross-link Sentry before Postgres when **`Feedback id`** is present.
 
 ## `next.config.ts` highlights

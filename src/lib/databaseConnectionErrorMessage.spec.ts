@@ -32,6 +32,14 @@ describe("isDatabaseConnectionErrorMessage", () => {
     ).toBe(true);
   });
 
+  it("when pg pool reports timeout exceeded when trying to connect, matches", () => {
+    expect(
+      isDatabaseConnectionErrorMessage(
+        "timeout exceeded when trying to connect",
+      ),
+    ).toBe(true);
+  });
+
   it("when Postgres reports too many connections for role, matches", () => {
     expect(
       isDatabaseConnectionErrorMessage(
