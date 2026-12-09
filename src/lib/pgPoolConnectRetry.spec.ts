@@ -42,6 +42,24 @@ describe("bindTransientPgPoolConnectRetry", () => {
     expect(console.warn).not.toHaveBeenCalled();
   });
 
+  it("retries once when pg pool hits connectionTimeoutMillis", async () => {
+    const connected = client();
+    const connect = jest.fn(async () => connected);
+    connect.mockRejectedValueOnce(
+      new Error("timeout exceeded when trying to connect"),
+    );
+    const pool = retryPool(connect);
+
+    bindTransientPgPoolConnectRetry(pool);
+
+    await expect(pool.connect()).resolves.toBe(connected);
+    expect(connect).toHaveBeenCalledTimes(2);
+    expect(console.warn).toHaveBeenCalledWith(
+      "[DB] Retrying pool connect after transient failure:",
+      "timeout exceeded when trying to connect",
+    );
+  });
+
   it("retries once when checkout fails with a transient connection error", async () => {
     const connected = client();
     const connect = jest.fn(async () => connected);
