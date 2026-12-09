@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import type { ReactNode } from "react";
 import { api } from "src/api/urls";
+import type { ReleaseModalReleaseDetailQueryState } from "src/components/ReleaseModal/usePublicReleaseModalReleaseDetailQuery.hook";
 import { useReleaseModalPlayback } from "src/components/ReleaseModal/useReleaseModalPlayback.hook";
 import {
   ReleasePlaybackProvider,
@@ -128,6 +129,30 @@ describe("useReleaseModalPlayback", () => {
     setupMockMatchMedia({ desktop: true });
     setupDefaultCrateApiMocks(mockApi);
     setupFetchDiscogsReleaseMock(mockApi, releaseDetail);
+  });
+
+  it("when releaseDetailQuery is provided, uses injected detail without fetching release detail", () => {
+    const releaseDetailQuery: ReleaseModalReleaseDetailQueryState = {
+      releaseDetail,
+      isLoading: false,
+      isError: false,
+      releaseDetailError: undefined,
+      refetch: jest.fn(),
+    };
+
+    const { result } = renderHook(
+      () =>
+        useReleaseModalPlayback({
+          release: collectionRelease,
+          isOpen: true,
+          releaseDetailQuery,
+        }),
+      { wrapper: createWrapper() },
+    );
+
+    expect(mockApi.discogsRelease).not.toHaveBeenCalled();
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.tracks.length).toBeGreaterThan(0);
   });
 
   it("resolves tracks immediately when the modal reopens with cached release detail", async () => {

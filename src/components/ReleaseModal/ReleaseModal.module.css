@@ -22,6 +22,16 @@
   }
 }
 
+.modalPublic {
+  height: auto;
+  max-height: inherit;
+  min-height: 0;
+
+  @media (width >= 768px) {
+    --scroll-modal-max-width: 52rem;
+  }
+}
+
 .modalScrollContent {
   --scroll-modal-content-padding: 0;
   --scroll-modal-content-padding-md: 0;
