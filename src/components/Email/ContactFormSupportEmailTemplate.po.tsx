@@ -14,7 +14,6 @@ export class ContactFormSupportEmailTemplatePO {
   renderContactFormSupportEmail(
     overrides: {
       category?: ContactFormCategory;
-      contactEmail?: string;
       discogsUserId?: string;
       message?: string;
       name?: string;
@@ -30,7 +29,6 @@ export class ContactFormSupportEmailTemplatePO {
         name={overrides.name ?? "wax-head"}
         reporterEmail={overrides.reporterEmail ?? "wax@example.com"}
         {...definedProps({
-          contactEmail: overrides.contactEmail,
           discogsUserId: overrides.discogsUserId,
           ...("username" in overrides ? { username: overrides.username } : {}),
         })}

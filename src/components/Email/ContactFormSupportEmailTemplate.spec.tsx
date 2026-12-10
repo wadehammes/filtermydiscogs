@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "@jest/globals";
 import { ContactFormSupportEmailTemplatePO } from "src/components/Email/ContactFormSupportEmailTemplate.po";
 import { contactFormCategoryLabel } from "src/constants/contactForm.constants";
 import { contactFormSupportEmailCopy } from "src/constants/contactFormEmailCopy.constants";
+import { emailContactCopy } from "src/constants/emailCopy.constants";
 import { screen } from "test-utils";
 
 describe("ContactFormSupportEmailTemplate", () => {
@@ -21,19 +22,24 @@ describe("ContactFormSupportEmailTemplate", () => {
       discogsUserId: "99",
     });
 
+    expect(
+      screen.getByText(contactFormSupportEmailCopy.categoryLabel),
+    ).toHaveClass("font-meta");
     expect(po.documentText()).toContain(
-      `${contactFormSupportEmailCopy.categoryLabel}: ${contactFormCategoryLabel("feature_request")}`,
+      contactFormCategoryLabel("feature_request"),
     );
+    expect(po.documentText()).toContain(contactFormSupportEmailCopy.nameLabel);
+    expect(po.documentText()).toContain("wax-head");
     expect(po.documentText()).toContain(
-      `${contactFormSupportEmailCopy.nameLabel}: wax-head`,
+      contactFormSupportEmailCopy.replyToLabel,
     );
+    expect(po.documentText()).toContain("wax@example.com");
     expect(po.documentText()).toContain(
-      `${contactFormSupportEmailCopy.replyToLabel}: wax@example.com`,
+      `${contactFormSupportEmailCopy.discogsUserLabel}`,
     );
-    expect(po.documentText()).toContain(
-      `${contactFormSupportEmailCopy.discogsUserLabel}: wax-head (99)`,
-    );
+    expect(po.documentText()).toContain("wax-head (99)");
     expect(po.documentText()).toContain("Add filter presets");
+    expect(screen.getByText("wax@example.com")).toHaveClass("font-meta");
   });
 
   it("renders username without a Discogs user id segment", () => {
@@ -46,19 +52,19 @@ describe("ContactFormSupportEmailTemplate", () => {
     });
 
     expect(po.documentText()).toContain(
-      `${contactFormSupportEmailCopy.discogsUserLabel}: wax-head`,
+      contactFormSupportEmailCopy.discogsUserLabel,
     );
+    expect(po.documentText()).toContain("wax-head");
     expect(po.documentText()).not.toContain("(99)");
   });
 
-  it("shows a mailto contact line when contactEmail is set", () => {
-    po.renderContactFormSupportEmail({
-      contactEmail: "noise@filtermydisco.gs",
-    });
+  it("shows an inbound footer hint instead of the public contact prompt", () => {
+    po.renderContactFormSupportEmail();
 
-    expect(
-      screen.getByRole("link", { name: "noise@filtermydisco.gs" }),
-    ).toHaveAttribute("href", "mailto:noise@filtermydisco.gs");
+    expect(po.documentText()).toContain(
+      emailContactCopy.supportInboundFooterHint,
+    );
+    expect(po.documentText()).not.toContain(emailContactCopy.contactLead);
   });
 
   it("omits the Discogs user line when username is not provided", () => {
@@ -69,8 +75,10 @@ describe("ContactFormSupportEmailTemplate", () => {
       reporterEmail: "guest@example.com",
     });
 
-    expect(po.documentText()).not.toContain(
-      `${contactFormSupportEmailCopy.discogsUserLabel}:`,
-    );
+    expect(
+      screen.queryByText(contactFormSupportEmailCopy.discogsUserLabel, {
+        exact: true,
+      }),
+    ).not.toBeInTheDocument();
   });
 });

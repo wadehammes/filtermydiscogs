@@ -46,7 +46,6 @@ export const renderBugReportSupportEmail = async (
   input: RenderBugReportSupportEmailInput,
 ) => {
   const baseUrl = getEmailBaseUrl();
-  const replyTo = getResendReplyTo();
 
   const subjectParts = [BUG_REPORT_SUPPORT_EMAIL_SUBJECT_PREFIX];
   if (input.feedbackSourceTag) {
@@ -62,7 +61,6 @@ export const renderBugReportSupportEmail = async (
       baseUrl={baseUrl}
       message={input.message}
       {...definedProps({
-        contactEmail: replyTo ?? undefined,
         feedbackSourceTag: input.feedbackSourceTag,
         reporterName: input.reporterName,
         reporterEmail: input.reporterEmail,

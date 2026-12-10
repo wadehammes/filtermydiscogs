@@ -7,20 +7,27 @@ import { emailFooterContactLink } from "src/utils/emailMailbox";
 type EmailFooterProps = {
   baseUrl?: string;
   contactEmail?: string;
+  supportInbound?: boolean;
 };
 
 export const EmailFooter = ({
   baseUrl = getEmailBaseUrl(),
   contactEmail,
+  supportInbound = false,
 }: EmailFooterProps) => {
   const host = baseUrl.replace(/^https?:\/\//, "");
-  const contactLink = contactEmail
-    ? emailFooterContactLink(contactEmail)
-    : null;
+  const contactLink =
+    contactEmail && !supportInbound
+      ? emailFooterContactLink(contactEmail)
+      : null;
 
   return (
     <Section className={emailClasses.footerWrapper}>
-      {contactLink ? (
+      {supportInbound ? (
+        <Text className={`${emailClasses.footerText} mb-2`}>
+          {emailContactCopy.supportInboundFooterHint}
+        </Text>
+      ) : contactLink ? (
         <Text className={`${emailClasses.footerText} mb-2`}>
           {emailContactCopy.contactLead}
           <Link className={emailClasses.link} href={contactLink.href}>

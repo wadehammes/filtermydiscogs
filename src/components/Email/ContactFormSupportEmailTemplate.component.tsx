@@ -1,7 +1,11 @@
-import { Section, Text } from "react-email";
+import { Section } from "react-email";
 import { EmailFooter } from "src/components/Email/EmailFooter.component";
 import { EmailHeader } from "src/components/Email/EmailHeader.component";
 import { EmailLayout } from "src/components/Email/EmailLayout.component";
+import {
+  EmailSupportDetailField,
+  EmailSupportMessageSection,
+} from "src/components/Email/EmailSupportDetailField.component";
 import { emailClasses } from "src/components/Email/emailClasses";
 import type { ContactFormCategory } from "src/constants/contactForm.constants";
 import { contactFormCategoryLabel } from "src/constants/contactForm.constants";
@@ -11,12 +15,10 @@ import {
   contactFormSupportEmailCopy,
 } from "src/constants/contactFormEmailCopy.constants";
 import { getEmailBaseUrl } from "src/lib/emailConstants";
-import { definedProps } from "src/utils/definedProps";
 
 export type ContactFormSupportEmailTemplateProps = {
   baseUrl?: string;
   category: ContactFormCategory;
-  contactEmail?: string;
   message: string;
   name: string;
   reporterEmail: string;
@@ -27,7 +29,6 @@ export type ContactFormSupportEmailTemplateProps = {
 export const ContactFormSupportEmailTemplate = ({
   baseUrl = getEmailBaseUrl(),
   category,
-  contactEmail,
   message,
   name,
   reporterEmail,
@@ -37,39 +38,43 @@ export const ContactFormSupportEmailTemplate = ({
   const preview = buildContactFormSupportPreview(category, name);
   const title = CONTACT_FORM_SUPPORT_EMAIL_SUBJECT_PREFIX;
 
+  let discogsUserValue: string | null = null;
+  if (username && discogsUserId) {
+    discogsUserValue = `${username} (${discogsUserId})`;
+  } else if (username) {
+    discogsUserValue = username;
+  }
+
   return (
     <EmailLayout preview={preview} title={title}>
       <EmailHeader baseUrl={baseUrl} />
 
       <Section className={emailClasses.content}>
-        <Text className={emailClasses.paragraph}>
-          {contactFormSupportEmailCopy.categoryLabel}:{" "}
-          {contactFormCategoryLabel(category)}
-        </Text>
-        <Text className={emailClasses.paragraph}>
-          {contactFormSupportEmailCopy.nameLabel}: {name}
-        </Text>
-        <Text className={emailClasses.paragraph}>
-          {contactFormSupportEmailCopy.replyToLabel}: {reporterEmail}
-        </Text>
-        {username ? (
-          <Text className={emailClasses.paragraph}>
-            {contactFormSupportEmailCopy.discogsUserLabel}: {username}
-            {discogsUserId ? ` (${discogsUserId})` : null}
-          </Text>
+        <EmailSupportDetailField
+          label={contactFormSupportEmailCopy.categoryLabel}
+          value={contactFormCategoryLabel(category)}
+        />
+        <EmailSupportDetailField
+          label={contactFormSupportEmailCopy.nameLabel}
+          value={name}
+        />
+        <EmailSupportDetailField
+          label={contactFormSupportEmailCopy.replyToLabel}
+          value={reporterEmail}
+        />
+        {discogsUserValue ? (
+          <EmailSupportDetailField
+            label={contactFormSupportEmailCopy.discogsUserLabel}
+            value={discogsUserValue}
+          />
         ) : null}
-        <Text className={emailClasses.paragraph}>
-          {contactFormSupportEmailCopy.messageHeading}
-        </Text>
-        <Text className={emailClasses.paragraph}>{message}</Text>
+        <EmailSupportMessageSection
+          heading={contactFormSupportEmailCopy.messageHeading}
+          message={message}
+        />
       </Section>
 
-      <EmailFooter
-        {...definedProps({
-          baseUrl,
-          ...(contactEmail ? { contactEmail } : {}),
-        })}
-      />
+      <EmailFooter baseUrl={baseUrl} supportInbound />
     </EmailLayout>
   );
 };

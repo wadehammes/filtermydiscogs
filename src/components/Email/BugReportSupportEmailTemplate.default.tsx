@@ -6,7 +6,6 @@ import {
 export default Object.assign(BugReportSupportEmailTemplate, {
   PreviewProps: {
     baseUrl: "https://www.filtermydisco.gs",
-    contactEmail: "noise@filtermydiscogs",
     message: "Preview: command palette preview count looks wrong.",
     feedbackSourceTag: "collection_command",
     reporterName: "Wax",
