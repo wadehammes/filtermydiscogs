@@ -3,7 +3,9 @@
 import classNames from "classnames";
 import Link from "next/link";
 import { ContactForm } from "src/components/ContactForm/ContactForm.component";
+import { LoginConnectButton } from "src/components/LoginConnectButton/LoginConnectButton.component";
 import {
+  CONTACT_FORM_LOGIN_GATE_LEDE,
   CONTACT_FORM_PAGE_LEDE,
   CONTACT_FORM_PAGE_TITLE,
 } from "src/constants/contactForm.constants";
@@ -11,86 +13,130 @@ import {
   CONTACT_PAGE_LINK_TILES,
   CONTACT_PAGE_SENTRY_BUG_REPORT_ACTION,
 } from "src/constants/contactPageLinks.constants";
+import { useAuth } from "src/context/auth.context";
 import { runSubmitBugReport } from "src/lib/sentry/runSubmitBugReport.client";
 import typography from "src/styles/modules/typography.module.css";
 import styles from "./ContactPageClient.module.css";
 
-export const ContactPageClient = () => (
-  <div className={styles.page} data-testid="fmdContactPage">
-    <div className={styles.layout}>
-      <section
-        aria-labelledby="contact-form-heading"
-        className={classNames(styles.tile, styles.formTile)}
-      >
-        <h1 className={styles.pageTitle} id="contact-form-heading">
-          {CONTACT_FORM_PAGE_TITLE}
-        </h1>
-        <h2 className={styles.pageSubtitle}>{CONTACT_FORM_PAGE_LEDE}</h2>
-        <ContactForm />
-      </section>
+export const ContactPageClient = () => {
+  const {
+    state: { isAuthenticated, isLoading, reconnectUsername },
+    login,
+  } = useAuth();
+  const showLoginGate = !isAuthenticated;
 
-      <aside aria-label="Other ways to reach us" className={styles.linkGrid}>
-        {CONTACT_PAGE_LINK_TILES.map((tile) => (
-          <article key={tile.id} className={styles.tile}>
-            <div className={styles.tileMain}>
-              <p className={typography.sectionEyebrow}>{tile.eyebrow}</p>
-              <h3 className={styles.tileTitle}>{tile.title}</h3>
-              <p className={styles.tileBody}>{tile.body}</p>
+  return (
+    <div className={styles.page} data-testid="fmdContactPage">
+      <div className={styles.layout}>
+        <section
+          aria-labelledby="contact-form-heading"
+          className={classNames(styles.tile, styles.formTile)}
+        >
+          <h1 className={styles.pageTitle} id="contact-form-heading">
+            {CONTACT_FORM_PAGE_TITLE}
+          </h1>
+          <h2 className={styles.pageSubtitle}>{CONTACT_FORM_PAGE_LEDE}</h2>
+          <div className={styles.formShell}>
+            <div
+              className={classNames({
+                [styles.formUnderlayLocked]: showLoginGate,
+              })}
+              {...(showLoginGate ? { inert: true } : {})}
+            >
+              <ContactForm />
             </div>
-            <div className={styles.tileLinks}>
-              {tile.links.map((link) => {
-                const linkClassName = classNames(styles.link, styles.tileLink);
+            {showLoginGate ? (
+              <section
+                className={styles.formOverlay}
+                data-testid="fmdContactFormLoginGate"
+                aria-labelledby="contact-form-login-gate-heading"
+              >
+                <p
+                  className={styles.formOverlayLede}
+                  id="contact-form-login-gate-heading"
+                >
+                  {CONTACT_FORM_LOGIN_GATE_LEDE}
+                </p>
+                <LoginConnectButton
+                  disabled={isLoading}
+                  isLoading={isLoading}
+                  onClick={() => {
+                    login({ returnTo: "/contact" });
+                  }}
+                  reconnectUsername={reconnectUsername}
+                  size="md"
+                />
+              </section>
+            ) : null}
+          </div>
+        </section>
 
-                if (
-                  "action" in link &&
-                  link.action === CONTACT_PAGE_SENTRY_BUG_REPORT_ACTION
-                ) {
-                  return (
-                    <button
-                      className={linkClassName}
-                      key={link.label}
-                      onClick={() => {
-                        runSubmitBugReport();
-                      }}
-                      type="button"
-                    >
-                      {link.label}
-                    </button>
+        <aside aria-label="Other ways to reach us" className={styles.linkGrid}>
+          {CONTACT_PAGE_LINK_TILES.map((tile) => (
+            <article key={tile.id} className={styles.tile}>
+              <div className={styles.tileMain}>
+                <p className={typography.sectionEyebrow}>{tile.eyebrow}</p>
+                <h3 className={styles.tileTitle}>{tile.title}</h3>
+                <p className={styles.tileBody}>{tile.body}</p>
+              </div>
+              <div className={styles.tileLinks}>
+                {tile.links.map((link) => {
+                  const linkClassName = classNames(
+                    styles.link,
+                    styles.tileLink,
                   );
-                }
 
-                if (!("href" in link)) {
-                  return null;
-                }
+                  if (
+                    "action" in link &&
+                    link.action === CONTACT_PAGE_SENTRY_BUG_REPORT_ACTION
+                  ) {
+                    return (
+                      <button
+                        className={linkClassName}
+                        key={link.label}
+                        onClick={() => {
+                          runSubmitBugReport();
+                        }}
+                        type="button"
+                      >
+                        {link.label}
+                      </button>
+                    );
+                  }
 
-                if ("external" in link && link.external) {
+                  if (!("href" in link)) {
+                    return null;
+                  }
+
+                  if ("external" in link && link.external) {
+                    return (
+                      <a
+                        className={linkClassName}
+                        href={link.href}
+                        key={link.href + link.label}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {link.label}
+                      </a>
+                    );
+                  }
+
                   return (
-                    <a
+                    <Link
                       className={linkClassName}
                       href={link.href}
                       key={link.href + link.label}
-                      rel="noopener noreferrer"
-                      target="_blank"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                   );
-                }
-
-                return (
-                  <Link
-                    className={linkClassName}
-                    href={link.href}
-                    key={link.href + link.label}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </div>
-          </article>
-        ))}
-      </aside>
+                })}
+              </div>
+            </article>
+          ))}
+        </aside>
+      </div>
     </div>
-  </div>
-);
+  );
+};

@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import { ContactPageClientPageObject } from "src/components/ContactPageClient/ContactPageClient.po";
-import { CONTACT_FORM_PAGE_LEDE } from "src/constants/contactForm.constants";
+import {
+  CONTACT_FORM_LOGIN_GATE_LEDE,
+  CONTACT_FORM_PAGE_LEDE,
+} from "src/constants/contactForm.constants";
 import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
 import { screen } from "test-utils";
 
@@ -13,7 +16,7 @@ describe("ContactPageClient", () => {
   });
 
   it("renders the contact page layout", () => {
-    po.renderContactPageClient();
+    po.renderContactPageClient({ signedIn: true });
 
     expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(
@@ -32,12 +35,26 @@ describe("ContactPageClient", () => {
     expect(
       screen.getByRole("button", { name: SUBMIT_BUG_REPORT_NAV_LABEL }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("fmdContactFormLoginGate"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("when signed out, overlays the form with a Discogs connect prompt", () => {
+    po.renderContactPageClient();
+
+    expect(screen.getByTestId("fmdContactForm")).toBeInTheDocument();
+    expect(screen.getByTestId("fmdContactFormLoginGate")).toBeInTheDocument();
+    expect(screen.getByText(CONTACT_FORM_LOGIN_GATE_LEDE)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Connect with Discogs" }),
+    ).toBeInTheDocument();
   });
 
   it("opens the bug report flow from the bugs tile", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     const submitBugReportSpy = po.mockSubmitBugReport();
-    po.renderContactPageClient();
+    po.renderContactPageClient({ signedIn: true });
 
     await user.click(
       screen.getByRole("button", { name: SUBMIT_BUG_REPORT_NAV_LABEL }),
@@ -47,7 +64,7 @@ describe("ContactPageClient", () => {
   });
 
   it("renders internal and external sidebar links", () => {
-    po.renderContactPageClient();
+    po.renderContactPageClient({ signedIn: true });
 
     expect(
       screen.getByRole("link", { name: "Terms and privacy" }),

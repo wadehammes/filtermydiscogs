@@ -5,6 +5,11 @@ import {
   syncIdentityCookies,
 } from "src/lib/auth-request";
 import { enforceAuthRouteIpRateLimit } from "src/lib/auth-route-guards";
+import {
+  buildOAuthSuccessRedirectPath,
+  OAUTH_RETURN_TO_COOKIE,
+  parseOAuthReturnTo,
+} from "src/lib/oauthReturnTo.server";
 import { privateRouteRedirect } from "src/lib/private-route-response";
 import { runLoginSideEffectsAfterLoginWithLoggedFailure } from "src/lib/runLoginSideEffectsAfterLogin.server";
 import { recordDiscogsLogin } from "src/lib/user.server";
@@ -93,8 +98,12 @@ export async function GET(request: NextRequest) {
       "Login side effects failed:",
     );
 
+    const returnTo = parseOAuthReturnTo(
+      request.cookies.get(OAUTH_RETURN_TO_COOKIE)?.value,
+    );
+
     const response = privateRouteRedirect(
-      new URL("/collection?auth=success", request.url),
+      new URL(buildOAuthSuccessRedirectPath(returnTo), request.url),
     );
 
     const secureFlag = process.env.NODE_ENV === "production";
@@ -127,6 +136,7 @@ export async function GET(request: NextRequest) {
 
     response.cookies.delete("oauth_token");
     response.cookies.delete("oauth_token_secret");
+    response.cookies.delete(OAUTH_RETURN_TO_COOKIE);
 
     return response;
   } catch (error) {

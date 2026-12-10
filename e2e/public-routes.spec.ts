@@ -32,6 +32,11 @@ test.describe("public routes", () => {
       page.getByRole("heading", { name: CONTACT_FORM_PAGE_LEDE }),
     ).toBeVisible();
     await expect(page.getByTestId("fmdContactForm")).toBeVisible();
+    await expect(page.getByTestId("fmdContactFormLoginGate")).toBeVisible();
+    const contactLoginGate = page.getByTestId("fmdContactFormLoginGate");
+    await expect(
+      contactLoginGate.locator('button[aria-label="Connect with Discogs"]'),
+    ).toBeVisible();
   });
 
   test("about page renders the bento layout", async ({ page }) => {

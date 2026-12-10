@@ -8,6 +8,11 @@ import {
   syncIdentityCookies,
 } from "src/lib/auth-request";
 import { enforceAuthRouteIpRateLimit } from "src/lib/auth-route-guards";
+import {
+  buildOAuthSuccessRedirectPath,
+  OAUTH_RETURN_TO_COOKIE,
+  parseOAuthReturnTo,
+} from "src/lib/oauthReturnTo.server";
 import { privateRouteRedirect } from "src/lib/private-route-response";
 import { runLoginSideEffectsAfterLoginWithLoggedFailure } from "src/lib/runLoginSideEffectsAfterLogin.server";
 import { recordDiscogsLogin } from "src/lib/user.server";
@@ -51,6 +56,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const forceReauth = request.nextUrl.searchParams.get("force") === "1";
+    const returnTo = parseOAuthReturnTo(
+      request.nextUrl.searchParams.get("returnTo"),
+    );
 
     const accessToken = request.cookies.get("discogs_access_token")?.value;
     const accessTokenSecret = request.cookies.get(
@@ -88,7 +96,7 @@ export async function GET(request: NextRequest) {
         }
 
         const response = privateRouteRedirect(
-          new URL("/collection?auth=success", request.url),
+          new URL(buildOAuthSuccessRedirectPath(returnTo), request.url),
         );
 
         syncIdentityCookies(response, identity);
@@ -133,6 +141,14 @@ export async function GET(request: NextRequest) {
         maxAge: 60 * 10,
       },
     );
+
+    response.cookies.set(OAUTH_RETURN_TO_COOKIE, returnTo, {
+      httpOnly: true,
+      secure: secureFlag,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 10,
+    });
 
     return response;
   } catch (error) {
