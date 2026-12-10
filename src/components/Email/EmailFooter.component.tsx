@@ -27,7 +27,8 @@ export const EmailFooter = ({
         <Text className={`${emailClasses.footerText} mb-2`}>
           {emailContactCopy.supportInboundFooterHint}
         </Text>
-      ) : contactLink ? (
+      ) : null}
+      {contactLink ? (
         <Text className={`${emailClasses.footerText} mb-2`}>
           {emailContactCopy.contactLead}
           <Link className={emailClasses.link} href={contactLink.href}>
