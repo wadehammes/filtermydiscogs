@@ -48,7 +48,6 @@ export const renderContactFormSupportEmail = async (
   input: RenderContactFormSupportEmailInput,
 ) => {
   const baseUrl = getEmailBaseUrl();
-  const replyTo = getResendReplyTo();
   const categoryLabel = contactFormCategoryLabel(input.category);
   const subject = `${CONTACT_FORM_SUPPORT_EMAIL_SUBJECT_PREFIX} [${categoryLabel}] from ${input.name}`;
 
@@ -61,7 +60,6 @@ export const renderContactFormSupportEmail = async (
       name={input.name}
       reporterEmail={input.reporterEmail}
       {...definedProps({
-        contactEmail: replyTo ?? undefined,
         username: input.username,
         discogsUserId: input.discogsUserId,
       })}

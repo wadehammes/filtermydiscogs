@@ -16,7 +16,6 @@ export class BugReportSupportEmailTemplatePO {
       feedbackSourceTag?: string;
       username?: string;
       reporterEmail?: string;
-      contactEmail?: string;
     } = {},
   ) {
     return render(
@@ -24,7 +23,6 @@ export class BugReportSupportEmailTemplatePO {
         baseUrl="https://www.filtermydisco.gs"
         message={overrides.message ?? "Broken filters"}
         {...definedProps({
-          contactEmail: overrides.contactEmail,
           feedbackSourceTag:
             overrides.feedbackSourceTag ?? "collection_command",
           reporterEmail: overrides.reporterEmail ?? "wax@example.com",

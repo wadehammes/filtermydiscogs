@@ -9,11 +9,9 @@ import {
   buildBugReportSupportPreview,
 } from "src/constants/bugReportEmailCopy.constants";
 import { getEmailBaseUrl } from "src/lib/emailConstants";
-import { definedProps } from "src/utils/definedProps";
 
 export type BugReportSupportEmailTemplateProps = {
   baseUrl?: string;
-  contactEmail?: string;
   message: string;
   feedbackSourceTag?: string;
   reporterName?: string;
@@ -24,7 +22,6 @@ export type BugReportSupportEmailTemplateProps = {
 
 export const BugReportSupportEmailTemplate = ({
   baseUrl = getEmailBaseUrl(),
-  contactEmail,
   message,
   feedbackSourceTag,
   reporterName,
@@ -69,12 +66,7 @@ export const BugReportSupportEmailTemplate = ({
         </Text>
       </Section>
 
-      <EmailFooter
-        {...definedProps({
-          baseUrl,
-          ...(contactEmail ? { contactEmail } : {}),
-        })}
-      />
+      <EmailFooter baseUrl={baseUrl} supportInbound />
     </EmailLayout>
   );
 };

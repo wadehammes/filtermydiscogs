@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { BugReportSupportEmailTemplatePO } from "src/components/Email/BugReportSupportEmailTemplate.po";
 import { bugReportSupportEmailCopy } from "src/constants/bugReportEmailCopy.constants";
+import { emailContactCopy } from "src/constants/emailCopy.constants";
 
 describe("BugReportSupportEmailTemplate", () => {
   let po: BugReportSupportEmailTemplatePO;
@@ -23,5 +24,9 @@ describe("BugReportSupportEmailTemplate", () => {
       `${bugReportSupportEmailCopy.replyToLabel}: wax@example.com`,
     );
     expect(po.documentText()).toContain("Palette preview count looks wrong");
+    expect(po.documentText()).toContain(
+      emailContactCopy.supportInboundFooterHint,
+    );
+    expect(po.documentText()).not.toContain(emailContactCopy.contactLead);
   });
 });
