@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { ReleasesPageLoading } from "src/components/ReleasesClient/ReleasesPageLoading.component";
+import { COLLECTION_PAGE_TITLE } from "src/constants/accessibilityLabels.constants";
 import { VIEW_STATE_STORAGE_KEY } from "src/constants/storageKeys";
 import { setupMockMatchMedia } from "src/tests/mocks/mockMatchMedia.mock";
 import { render, screen } from "test-utils";
@@ -22,6 +23,18 @@ describe("ReleasesPageLoading", () => {
     expect(screen.getAllByTestId("fmdDesktopReleaseCardSkeleton")).toHaveLength(
       15,
     );
+  });
+
+  it("names the collection main landmark while the workspace skeleton is showing", () => {
+    setupMockMatchMedia({ desktop: true });
+    render(<ReleasesPageLoading ssrView="card" />);
+
+    expect(
+      screen.getByRole("main", { name: COLLECTION_PAGE_TITLE }),
+    ).toHaveAttribute("aria-labelledby", "collection-page-title");
+    expect(
+      screen.getByRole("heading", { level: 1, name: COLLECTION_PAGE_TITLE }),
+    ).toBeInTheDocument();
   });
 
   it("renders a table skeleton when list view is saved on desktop", () => {

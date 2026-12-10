@@ -2,6 +2,10 @@ import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import { ReleasesClientPageObject } from "src/components/ReleasesClient/ReleasesClient.po";
 import {
+  COLLECTION_PAGE_TITLE,
+  COLLECTION_SIDE_PANEL_LABEL,
+} from "src/constants/accessibilityLabels.constants";
+import {
   type IntersectionObserverMockControls,
   setupIntersectionObserverMock,
 } from "src/tests/mocks/mockIntersectionObserver.mock";
@@ -68,5 +72,26 @@ describe("ReleasesClient", () => {
       expect(intersectionObserver.getLastObserverRoot()).toBe(scrollRoot);
     });
     expect(intersectionObserver.getObservedElements()).toContain(sentinel);
+  });
+
+  it("names the collection main landmark and crates sidebar after releases load", async () => {
+    po.renderReleasesClient();
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(po.cardTestId).length).toBeGreaterThan(0);
+    });
+
+    expect(
+      screen.getByRole("main", { name: COLLECTION_PAGE_TITLE }),
+    ).toHaveAttribute("aria-labelledby", "collection-page-title");
+    expect(
+      screen.getByRole("heading", { level: 1, name: COLLECTION_PAGE_TITLE }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Your releases" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("complementary", { name: COLLECTION_SIDE_PANEL_LABEL }),
+    ).toBeInTheDocument();
   });
 });
