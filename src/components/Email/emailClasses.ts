@@ -14,12 +14,9 @@ export const emailClasses = {
   link: "text-fmd-primary underline",
   muted: "m-0 mb-6 p-0 text-sm leading-6 text-fmd-muted",
   paragraph: "m-0 mb-6 p-0 text-sm leading-6 text-fmd-text",
-  supportFieldLabel:
-    "m-0 mb-0.5 p-0 font-meta text-[11px] font-semibold uppercase tracking-[0.12em] text-fmd-muted",
-  supportMessageHeading:
-    "m-0 mb-1.5 p-0 font-meta text-[11px] font-semibold uppercase tracking-[0.12em] text-fmd-muted",
-  supportFieldValue:
-    "m-0 mb-3 p-0 font-meta text-sm font-medium leading-5 text-fmd-text",
-  supportMessageBlock:
-    "m-0 mb-4 whitespace-pre-wrap rounded-md border border-solid border-fmd-divider bg-fmd-surface p-3 text-sm leading-5 text-fmd-text",
+  supportInboxCategory:
+    "m-0 mb-6 p-0 text-base font-semibold leading-7 text-fmd-text",
+  supportInboxMessage:
+    "m-0 mb-12 p-0 text-sm leading-7 whitespace-pre-wrap text-fmd-text",
+  supportInboxName: "m-0 mb-2 p-0 text-sm leading-6 text-fmd-text",
 } as const;

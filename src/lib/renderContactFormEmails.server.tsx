@@ -40,8 +40,6 @@ export type RenderContactFormSupportEmailInput = {
   message: string;
   name: string;
   reporterEmail: string;
-  username?: string;
-  discogsUserId?: string;
 };
 
 export const renderContactFormSupportEmail = async (
@@ -59,10 +57,6 @@ export const renderContactFormSupportEmail = async (
       message={input.message}
       name={input.name}
       reporterEmail={input.reporterEmail}
-      {...definedProps({
-        username: input.username,
-        discogsUserId: input.discogsUserId,
-      })}
     />,
   );
 };

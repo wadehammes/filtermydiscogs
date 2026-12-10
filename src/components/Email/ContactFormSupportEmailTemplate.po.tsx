@@ -1,6 +1,5 @@
 import { ContactFormSupportEmailTemplate } from "src/components/Email/ContactFormSupportEmailTemplate.component";
 import type { ContactFormCategory } from "src/constants/contactForm.constants";
-import { definedProps } from "src/utils/definedProps";
 import { render } from "test-utils";
 
 jest.mock("react-email", () =>
@@ -14,11 +13,9 @@ export class ContactFormSupportEmailTemplatePO {
   renderContactFormSupportEmail(
     overrides: {
       category?: ContactFormCategory;
-      discogsUserId?: string;
       message?: string;
       name?: string;
       reporterEmail?: string;
-      username?: string;
     } = {},
   ) {
     return render(
@@ -28,10 +25,6 @@ export class ContactFormSupportEmailTemplatePO {
         message={overrides.message ?? "Add bulk edit for tags"}
         name={overrides.name ?? "wax-head"}
         reporterEmail={overrides.reporterEmail ?? "wax@example.com"}
-        {...definedProps({
-          discogsUserId: overrides.discogsUserId,
-          ...("username" in overrides ? { username: overrides.username } : {}),
-        })}
       />,
     );
   }

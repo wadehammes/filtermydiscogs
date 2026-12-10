@@ -25,6 +25,9 @@ export const CONTACT_NAV_LABEL = "Contact";
 export const CONTACT_FORM_PAGE_TITLE = "Contact";
 export const CONTACT_FORM_PAGE_LEDE = "Questions and feedback for the team.";
 
+export const CONTACT_FORM_LOGIN_GATE_LEDE =
+  "Sign in with Discogs to send a message.";
+
 export const CONTACT_FORM_MESSAGE_PLACEHOLDER = "Your message";
 
 export const CONTACT_FORM_SUCCESS_TOAST_MESSAGE =

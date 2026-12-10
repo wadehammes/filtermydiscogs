@@ -21,11 +21,3 @@ export const contactFormReceivedEmailCopy = {
   footnote:
     "We read every feature idea, even when we cannot reply to each one.",
 } as const;
-
-export const contactFormSupportEmailCopy = {
-  messageHeading: "Message",
-  categoryLabel: "Topic",
-  nameLabel: "Discogs username",
-  replyToLabel: "Reply to",
-  discogsUserLabel: "Discogs user",
-} as const;

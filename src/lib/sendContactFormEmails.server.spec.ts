@@ -94,13 +94,12 @@ describe("sendContactFormEmails", () => {
       discogsUserId: "99",
     });
 
-    expect(mockRenderContactFormSupportEmail).toHaveBeenCalledWith(
-      expect.objectContaining({
-        reporterEmail: "reporter@example.com",
-        username: "wax-head",
-        discogsUserId: "99",
-      }),
-    );
+    expect(mockRenderContactFormSupportEmail).toHaveBeenCalledWith({
+      category: "general",
+      message: "Great app",
+      name: "wax-head",
+      reporterEmail: "reporter@example.com",
+    });
     expect(mockSendResendEmail).toHaveBeenCalledTimes(2);
     expect(mockSendResendEmail).toHaveBeenNthCalledWith(
       1,

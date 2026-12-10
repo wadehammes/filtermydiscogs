@@ -67,6 +67,42 @@
   }
 }
 
+.formShell {
+  min-height: 18rem;
+  position: relative;
+}
+
+.formUnderlayLocked {
+  opacity: 0.4;
+  pointer-events: none;
+  user-select: none;
+}
+
+.formOverlay {
+  align-items: center;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  inset: 0;
+  justify-content: center;
+  padding: var(--space-6);
+  pointer-events: auto;
+  position: absolute;
+  text-align: center;
+  z-index: 1;
+}
+
+.formOverlayLede {
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  line-height: 1.5;
+  margin: 0;
+  max-width: 20rem;
+  text-wrap: balance;
+}
+
 .linkGrid {
   align-items: stretch;
   display: grid;

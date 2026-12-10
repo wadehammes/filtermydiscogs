@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getOptionalVerifiedUserFromRequest } from "src/lib/auth-request";
+import { getVerifiedUserFromRequest } from "src/lib/auth-request";
 import { runContactRouteSideEffect } from "src/lib/contactRouteSideEffects.server";
 import {
   getIpRateLimitResponse,
@@ -22,6 +22,11 @@ export async function POST(request: NextRequest) {
     return rateLimitResponse;
   }
 
+  const verified = await getVerifiedUserFromRequest(request);
+  if ("error" in verified) {
+    return verified.error;
+  }
+
   const parsedBody = await parseRequestBody(
     request,
     publicContactFormBodySchema,
@@ -33,15 +38,14 @@ export async function POST(request: NextRequest) {
   }
 
   const body = parsedBody.data;
-  const verifiedUser = await getOptionalVerifiedUserFromRequest(request);
+  const verifiedUser = verified.user;
 
   runContactRouteSideEffect(
     sendContactFormEmails({
       ...body,
       ...definedProps({
-        username: verifiedUser?.username,
-        discogsUserId:
-          verifiedUser != null ? String(verifiedUser.userId) : undefined,
+        username: verifiedUser.username,
+        discogsUserId: String(verifiedUser.userId),
       }),
     }),
     "Contact form notification email failed:",

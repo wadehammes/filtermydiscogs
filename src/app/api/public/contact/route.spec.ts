@@ -11,13 +11,17 @@ import type { VerifiedDiscogsUser } from "src/lib/auth-request";
 import { publicContactFormBodyFactory } from "src/tests/factories/PublicContactFormBody.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
 
-const mockGetOptionalVerifiedUserFromRequest =
-  jest.fn<(request: NextRequest) => Promise<VerifiedDiscogsUser | null>>();
+const mockGetVerifiedUserFromRequest =
+  jest.fn<
+    (
+      request: NextRequest,
+    ) => Promise<{ user: VerifiedDiscogsUser } | { error: Response }>
+  >();
 const mockSendContactFormEmails = jest.fn<(input: unknown) => Promise<void>>();
 
 jest.mock("src/lib/auth-request", () => ({
-  getOptionalVerifiedUserFromRequest: (request: NextRequest) =>
-    mockGetOptionalVerifiedUserFromRequest(request),
+  getVerifiedUserFromRequest: (request: NextRequest) =>
+    mockGetVerifiedUserFromRequest(request),
 }));
 
 jest.mock("src/lib/sendContactFormEmails.server", () => ({
@@ -40,6 +44,11 @@ const createRequest = (body: unknown) =>
     body: JSON.stringify(body),
   });
 
+const unauthorizedResponse = NextResponse.json(
+  { error: "Unauthorized" },
+  { status: 401 },
+);
+
 beforeAll(async () => {
   const routeModule = await import("src/app/api/public/contact/route");
   postContact = routeModule.POST;
@@ -48,14 +57,31 @@ beforeAll(async () => {
 describe("POST /api/public/contact", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetOptionalVerifiedUserFromRequest.mockResolvedValue(null);
+    mockGetVerifiedUserFromRequest.mockResolvedValue({
+      error: unauthorizedResponse,
+    });
     mockSendContactFormEmails.mockResolvedValue(undefined);
     jest.spyOn(NextResponse, "json").mockImplementation((body, init) => {
       return new NextResponse(JSON.stringify(body), init);
     });
   });
 
+  it("returns 401 when there is no verified session", async () => {
+    const response = await postContact(
+      createRequest(publicContactFormBodyFactory.build()),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(401);
+    expect(body.error).toBe("Unauthorized");
+    expect(mockSendContactFormEmails).not.toHaveBeenCalled();
+  });
+
   it("returns 400 for an invalid body", async () => {
+    mockGetVerifiedUserFromRequest.mockResolvedValueOnce({
+      user: verifiedDiscogsUserFactory.build(),
+    });
+
     const response = await postContact(
       createRequest({ message: "only message" }),
     );
@@ -67,6 +93,13 @@ describe("POST /api/public/contact", () => {
   });
 
   it("accepts a valid body and queues support email", async () => {
+    mockGetVerifiedUserFromRequest.mockResolvedValueOnce({
+      user: verifiedDiscogsUserFactory.build({
+        userId: 42,
+        username: "waxdj",
+      }),
+    });
+
     const payload = publicContactFormBodyFactory.featureRequest();
 
     const response = await postContact(createRequest(payload));
@@ -80,6 +113,8 @@ describe("POST /api/public/contact", () => {
         email: payload.email,
         message: payload.message,
         name: payload.name,
+        discogsUserId: "42",
+        username: "waxdj",
       }),
     );
   });
@@ -99,25 +134,5 @@ describe("POST /api/public/contact", () => {
 
     expect(response.status).toBe(429);
     expect(mockSendContactFormEmails).not.toHaveBeenCalled();
-  });
-
-  it("attaches verified user metadata when session is present", async () => {
-    mockGetOptionalVerifiedUserFromRequest.mockResolvedValueOnce(
-      verifiedDiscogsUserFactory.build({
-        userId: 42,
-        username: "waxdj",
-      }),
-    );
-
-    const payload = publicContactFormBodyFactory.build();
-    const response = await postContact(createRequest(payload));
-
-    expect(response.status).toBe(200);
-    expect(mockSendContactFormEmails).toHaveBeenCalledWith(
-      expect.objectContaining({
-        discogsUserId: "42",
-        username: "waxdj",
-      }),
-    );
   });
 });

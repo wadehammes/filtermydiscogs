@@ -44,7 +44,6 @@ describe("renderContactFormEmails", () => {
       message: "Please add X",
       name: "Jamie",
       reporterEmail: "jamie@example.com",
-      username: "waxdj",
     });
 
     expect(result.subject).toBe(

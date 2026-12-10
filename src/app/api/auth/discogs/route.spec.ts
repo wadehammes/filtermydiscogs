@@ -137,4 +137,31 @@ describe("GET /api/auth/discogs", () => {
       "request-token-abcdefghij",
     );
   });
+
+  it("stores oauth_return_to when starting OAuth with returnTo", async () => {
+    mockGetRequestToken.mockResolvedValue({
+      oauth_token: "request-token-abcdefghij",
+      oauth_token_secret: "request-secret",
+    });
+
+    const response = await Get(createRequest("?returnTo=%2Fcontact"));
+
+    expect(response.cookies.get("oauth_return_to")?.value).toBe("/contact");
+  });
+
+  it("redirects to returnTo after token reuse when returnTo is provided", async () => {
+    mockGetVerifiedUserFromStoredTokens.mockResolvedValue({
+      user: identity,
+    });
+
+    const response = await Get(
+      createRequest("?returnTo=%2Fcontact", {
+        discogs_access_token: "access-token",
+        discogs_access_token_secret: "access-secret",
+      }),
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toContain("/contact?auth=success");
+  });
 });

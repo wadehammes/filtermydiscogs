@@ -12,7 +12,6 @@ import {
   sendResendEmail,
 } from "src/lib/resend.server";
 import type { PublicContactFormBody } from "src/lib/validation/contactForm.schemas";
-import { definedProps } from "src/utils/definedProps";
 
 export type SendContactFormEmailsInput = PublicContactFormBody & {
   username?: string;
@@ -44,10 +43,6 @@ export const sendContactFormEmails = async (
       message: input.message,
       name: input.name,
       reporterEmail,
-      ...definedProps({
-        username: input.username,
-        discogsUserId: input.discogsUserId,
-      }),
     }),
     renderContactFormReceivedEmail({
       name: input.name,

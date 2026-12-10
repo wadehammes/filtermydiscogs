@@ -8,6 +8,7 @@ import { LoginConnectButton } from "src/components/LoginConnectButton/LoginConne
 import { MobilePlaybackHeaderControl } from "src/components/MobilePlaybackHeaderControl/MobilePlaybackHeaderControl.component";
 import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
 import { TABLET_UP_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
+import { publicPageOAuthReturnTo } from "src/constants/oauthReturnTo.constants";
 import { SITE_NAME, SITE_WORDMARK } from "src/constants/siteMetadata";
 import { useAuth } from "src/context/auth.context";
 import { useIsMiniPlayerVisible } from "src/context/releasePlayback.context";
@@ -114,14 +115,18 @@ export const PublicPageHeader = ({
     setIsMenuOpen(false);
   }, []);
 
+  const oauthReturnTo = currentPage
+    ? publicPageOAuthReturnTo[currentPage]
+    : undefined;
+
   const connect = useCallback(() => {
-    login();
-  }, [login]);
+    login(oauthReturnTo ? { returnTo: oauthReturnTo } : undefined);
+  }, [login, oauthReturnTo]);
 
   const connectFromMenu = useCallback(() => {
     closeMenu();
-    login();
-  }, [closeMenu, login]);
+    login(oauthReturnTo ? { returnTo: oauthReturnTo } : undefined);
+  }, [closeMenu, login, oauthReturnTo]);
 
   useEffect(() => {
     if (isDesktopNav) {

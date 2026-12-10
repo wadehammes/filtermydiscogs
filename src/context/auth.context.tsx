@@ -29,12 +29,14 @@ import {
   hasAuthSuccessUrlParam,
   parseAuthUrlParams,
 } from "src/services/auth.service";
+import { buildDiscogsOAuthStartUrl } from "src/utils/buildDiscogsOAuthStartUrl";
 import { clearPersistedReleasePlayback } from "src/utils/releasePlaybackStorage";
 import { clearThemePreferenceCookie } from "src/utils/themePreferenceCookie";
 import { toast } from "src/utils/toast";
 
 export type LoginOptions = {
   force?: boolean;
+  returnTo?: string;
 };
 
 export type LogoutOptions = {
@@ -331,9 +333,7 @@ export const AuthProvider = ({
     dispatch({ type: AuthActionTypes.SetLoading, payload: true });
     dispatch({ type: AuthActionTypes.SetError, payload: null });
     trackLoginStarted();
-    window.location.href = options?.force
-      ? "/api/auth/discogs?force=1"
-      : "/api/auth/discogs";
+    window.location.href = buildDiscogsOAuthStartUrl(options);
   };
 
   const logout = async (options?: LogoutOptions) => {
