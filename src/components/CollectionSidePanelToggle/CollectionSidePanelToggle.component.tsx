@@ -43,8 +43,8 @@ export const CollectionSidePanelToggle = ({
           onClick={() => {
             onSelectSidePanel("crates");
           }}
-          aria-label={cratesActive ? "Close crates panel" : "Open crates panel"}
           title={cratesActive ? "Close crates" : "Crates"}
+          aria-label={cratesActive ? "Close crates panel" : "Open crates panel"}
           aria-pressed={cratesActive}
         >
           <CratesIcon />
@@ -58,10 +58,10 @@ export const CollectionSidePanelToggle = ({
           onClick={() => {
             onSelectSidePanel("playlists");
           }}
+          title={playlistsActive ? "Close playlists" : "Playlists"}
           aria-label={
             playlistsActive ? "Close playlists panel" : "Open playlists panel"
           }
-          title={playlistsActive ? "Close playlists" : "Playlists"}
           aria-pressed={playlistsActive}
         >
           <PlaylistThinIcon />

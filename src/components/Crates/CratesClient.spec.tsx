@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { CratesClientPageObject } from "src/components/Crates/CratesClient.po";
+import { crateWithCountFactory } from "src/tests/factories/CrateWithCount.factory";
 import {
   expectPortaledPopupAttachedToBody,
   openFilterSelect,
@@ -37,6 +38,26 @@ describe("CratesClient", () => {
     expect(screen.getByText("4 releases")).toBeInTheDocument();
     expect(screen.getByText("Default")).toBeInTheDocument();
     expect(screen.getByText(/2 crates/i)).toBeInTheDocument();
+    const crateCountStatus = screen.getByRole("status", { name: "2 crates" });
+    expect(crateCountStatus).toBeInTheDocument();
+    expect(crateCountStatus).toHaveAttribute("aria-live", "polite");
+  });
+
+  it("announces a singular crate count in the hub header status", async () => {
+    po.renderCratesHub([
+      crateWithCountFactory.build({
+        id: "crate-only",
+        name: "Solo Crate",
+        is_default: true,
+        releaseCount: 1,
+      }),
+    ]);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("status", { name: "1 crate" }),
+      ).toBeInTheDocument();
+    });
   });
 });
 

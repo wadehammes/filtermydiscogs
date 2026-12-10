@@ -594,9 +594,7 @@ describe("ReleaseCard", () => {
       ).toBeDisabled();
     });
 
-    expect(po.mockToastSuccess).toHaveBeenCalledWith("Added 1 track to queue", {
-      position: "bottom-center",
-    });
+    expect(po.mockToastSuccess).toHaveBeenCalledWith("Added 1 track to queue");
   });
 
   it("shows an error toast when the release has no playable tracks", async () => {
@@ -621,7 +619,6 @@ describe("ReleaseCard", () => {
     await waitFor(() => {
       expect(po.mockToastError).toHaveBeenCalledWith(
         "No playable tracks to queue",
-        { position: "bottom-center" },
       );
     });
 
@@ -656,9 +653,7 @@ describe("ReleaseCard", () => {
       ).toBeDisabled();
     });
 
-    expect(po.mockToastSuccess).toHaveBeenCalledWith("Added 1 track to queue", {
-      position: "bottom-center",
-    });
+    expect(po.mockToastSuccess).toHaveBeenCalledWith("Added 1 track to queue");
   });
 
   it("opens Discogs when title is clicked even if onReleaseClick is provided", async () => {

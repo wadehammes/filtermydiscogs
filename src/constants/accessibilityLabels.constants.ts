@@ -1,5 +1,7 @@
 export const SIGN_IN_REGION_LABEL = "Sign in";
 
+export const TOAST_VIEWPORT_LABEL = "Notifications";
+
 export const PUBLIC_SHARED_CRATE_MAIN_LABEL = "Public shared crate";
 
 export const PUBLIC_SHARED_PLAYLIST_MAIN_LABEL = "Public shared playlist";
@@ -19,11 +21,17 @@ export const REPORT_WRONG_PUBLIC_PLAYBACK_VIDEO_ARIA_LABEL =
 
 export const ABOUT_PAGE_MAIN_LABEL = "About Filter My Discogs";
 
+export const LEGAL_PAGE_MAIN_LABEL = "Terms and privacy";
+
+export const COLLECTION_PAGE_TITLE = "Collection";
+
+export const COLLECTION_FILTERS_NAV_LABEL = "Collection filters";
+
+export const COLLECTION_SIDE_PANEL_LABEL = "Crates and playlists";
+
 export const DASHBOARD_PAGE_MAIN_LABEL = "Collection dashboard";
 
 export const MOSAIC_PAGE_MAIN_LABEL = "Album mosaic";
-
-export const RELEASES_WORKSPACE_MAIN_LABEL = "Discogs collection releases";
 
 export const CRATE_DETAIL_MAIN_LABEL = "Crate workspace";
 

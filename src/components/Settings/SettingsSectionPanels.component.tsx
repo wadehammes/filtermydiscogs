@@ -502,24 +502,24 @@ export const SettingsFiltersPanel = ({
                 </div>
                 <div className={styles.savedViewsActions}>
                   <Button
-                    variant="secondary"
-                    size="sm"
+                    aria-label={`Rename ${view.name}`}
+                    disabled={isSavingPreferences}
                     onPress={() => {
                       setRenamingView(view);
                     }}
-                    disabled={isSavingPreferences}
-                    aria-label={`Rename ${view.name}`}
+                    size="sm"
+                    variant="secondary"
                   >
                     Rename
                   </Button>
                   <Button
-                    variant="secondary"
-                    size="sm"
+                    aria-label={`Delete ${view.name}`}
+                    disabled={isSavingPreferences}
                     onPress={() => {
                       deleteView(view.id);
                     }}
-                    disabled={isSavingPreferences}
-                    aria-label={`Delete ${view.name}`}
+                    size="sm"
+                    variant="secondary"
                   >
                     Delete
                   </Button>

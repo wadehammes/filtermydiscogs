@@ -12,6 +12,7 @@ import { PUBLIC_SHARED_CRATE_MAIN_LABEL } from "src/constants/accessibilityLabel
 import { useRegisterPlaybackReleaseClick } from "src/context/playbackReleaseClick.context";
 import { usePublicCrateQuery } from "src/hooks/queries/usePublicCrateQuery";
 import { usePublicSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal.hook";
+import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import type { DiscogsRelease } from "src/types";
 import { formatDate } from "src/utils/dateHelpers";
 import styles from "./PublicCrate.module.css";
@@ -78,10 +79,15 @@ const PublicCrateLoadedContent = ({
               </header>
 
               {releases.length > 0 ? (
-                <ReleaseCardGrid
-                  releases={releases}
-                  onReleaseClick={handleReleaseClick}
-                />
+                <>
+                  <h2 className={accessibilityStyles.visuallyHidden}>
+                    Releases in crate
+                  </h2>
+                  <ReleaseCardGrid
+                    releases={releases}
+                    onReleaseClick={handleReleaseClick}
+                  />
+                </>
               ) : (
                 <p className={styles.text}>This crate is empty.</p>
               )}

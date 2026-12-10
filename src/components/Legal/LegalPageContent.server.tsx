@@ -8,15 +8,27 @@ import {
   ABOUT_GITHUB_LINKS,
   ABOUT_SUPPORT_EMAIL,
 } from "src/constants/about.constants";
+import { LEGAL_PAGE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import { CLEAR_ALL_DATA_ACTION_LABEL } from "src/constants/clearData.constants";
 import { SITE_NAME } from "src/constants/siteMetadata";
+import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import styles from "./Legal.module.css";
 import { LegalDataManagementActions } from "./LegalDataManagementActions.client";
 
 export const LegalPageContent = () => {
   return (
-    <div className={pageStyles.container}>
+    <main
+      className={pageStyles.container}
+      data-testid="fmdLegal"
+      aria-labelledby="legal-page-title"
+    >
       <div className={styles.content} data-prose>
+        <h1
+          id="legal-page-title"
+          className={accessibilityStyles.visuallyHidden}
+        >
+          {LEGAL_PAGE_MAIN_LABEL}
+        </h1>
         <section data-prose-section>
           <h2>Terms of Service</h2>
           <p>
@@ -390,6 +402,6 @@ export const LegalPageContent = () => {
           </Suspense>
         </section>
       </div>
-    </div>
+    </main>
   );
 };

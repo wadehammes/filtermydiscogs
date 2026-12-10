@@ -776,9 +776,7 @@ describe("useReleaseModalPlayback", () => {
 
     expect(result.current.playback.isReleasePreview).toBe(true);
     expect(result.current.playback.queue).toHaveLength(0);
-    expect(mockToastSuccess).toHaveBeenCalledWith("Added 1 track to queue", {
-      position: "bottom-center",
-    });
+    expect(mockToastSuccess).toHaveBeenCalledWith("Added 1 track to queue");
   });
 
   it("when preview is playing, unqueue on an upcoming preview row removes only that queue item", async () => {
@@ -885,9 +883,7 @@ describe("useReleaseModalPlayback", () => {
       result.current.handleTrackQueue("A");
     });
 
-    expect(mockToastSuccess).toHaveBeenCalledWith("Added 1 track to queue", {
-      position: "bottom-center",
-    });
+    expect(mockToastSuccess).toHaveBeenCalledWith("Added 1 track to queue");
   });
 
   it("queues every playable album track from add-all", async () => {
@@ -924,9 +920,7 @@ describe("useReleaseModalPlayback", () => {
       result.current.playback.queue.map((item) => item.trackPosition),
     ).toEqual(["B"]);
     expect(result.current.modal.allPlayableTracksQueued).toBe(true);
-    expect(mockToastSuccess).toHaveBeenCalledWith("Added 2 tracks to queue", {
-      position: "bottom-center",
-    });
+    expect(mockToastSuccess).toHaveBeenCalledWith("Added 2 tracks to queue");
   });
 
   it("removes every queued playable album track from remove-all", async () => {
@@ -965,9 +959,8 @@ describe("useReleaseModalPlayback", () => {
 
     expect(result.current.playback.queue).toHaveLength(0);
     expect(result.current.modal.allPlayableTracksQueued).toBe(false);
-    expect(mockToastSuccess).toHaveBeenCalledWith(
+    expect(mockToastSuccess).toHaveBeenLastCalledWith(
       "Removed 2 tracks from queue",
-      { position: "bottom-center" },
     );
   });
 
@@ -1171,9 +1164,8 @@ describe("useReleaseModalPlayback", () => {
     expect(result.current.modal.isTrackQueued("A")).toBe(true);
     expect(result.current.playback.activeTrackPosition).toBe("A");
     expect(result.current.playback.queue).toHaveLength(0);
-    expect(mockToastSuccess).toHaveBeenCalledWith(
+    expect(mockToastSuccess).toHaveBeenLastCalledWith(
       "Removed 1 track from queue",
-      { position: "bottom-center" },
     );
   });
 });

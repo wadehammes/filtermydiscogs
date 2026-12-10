@@ -12,6 +12,7 @@ type PublicAuthLayoutProps = {
   currentPage?: "home" | "about" | "legal";
   footer?: ReactNode;
   header?: ReactNode;
+  mainAriaLabel?: string;
   omitMainLandmark?: boolean;
 };
 
@@ -22,6 +23,7 @@ export const PublicAuthLayout = ({
   currentPage = "home",
   footer,
   header,
+  mainAriaLabel,
   omitMainLandmark = false,
 }: PublicAuthLayoutProps) => {
   const MainTag = omitMainLandmark ? "div" : "main";
@@ -38,6 +40,9 @@ export const PublicAuthLayout = ({
         className={classNames(styles.main, {
           [styles.mainCentered]: centerMain,
         })}
+        {...(mainAriaLabel != null && !omitMainLandmark
+          ? { "aria-label": mainAriaLabel }
+          : {})}
       >
         {children}
       </MainTag>

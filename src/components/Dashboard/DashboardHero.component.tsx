@@ -146,8 +146,8 @@ export const DashboardHero = ({
         <aside aria-label="Collection snapshot" className={styles.metricsPanel}>
           <dl className={styles.metricsList}>
             <fieldset
-              className={styles.metricItem}
               aria-label="Estimated value"
+              className={styles.metricItem}
             >
               <dt className={styles.metricLabel}>Estimated value</dt>
               <dd className={styles.metricValue}>{estimatedValueContent}</dd>
@@ -174,7 +174,7 @@ export const DashboardHero = ({
               )}
             </fieldset>
 
-            <fieldset className={styles.metricItem} aria-label="Average rating">
+            <fieldset aria-label="Average rating" className={styles.metricItem}>
               <dt className={styles.metricLabel}>Average rating</dt>
               <dd className={styles.metricValue}>
                 {stats.averageRating > 0 ? stats.averageRating.toFixed(1) : "—"}

@@ -1,26 +1,18 @@
 import { formatPlaylistSkippedNotInCollectionToast } from "src/constants/playlistPlaybackCopy.constants";
-import { getPlaybackQueueToastPosition } from "src/utils/playbackQueueToast";
 import { toast } from "src/utils/toast";
 
-const playlistToastOptions = () => ({
-  position: getPlaybackQueueToastPosition(),
-});
-
 export const showPlaylistTrackAddedToast = (playlistName: string): void => {
-  toast.success(`Added to ${playlistName}`, playlistToastOptions());
+  toast.success(`Added to ${playlistName}`);
 };
 
 export const showPlaylistTrackRemovedToast = (playlistName: string): void => {
-  toast.success(`Removed from ${playlistName}`, playlistToastOptions());
+  toast.success(`Removed from ${playlistName}`);
 };
 
 export const showPlaylistSkippedNotInCollectionToast = (
   skippedCount: number,
 ): void => {
-  toast.error(
-    formatPlaylistSkippedNotInCollectionToast(skippedCount),
-    playlistToastOptions(),
-  );
+  toast.error(formatPlaylistSkippedNotInCollectionToast(skippedCount));
 };
 
 export const showPlaylistTracksAddedToast = (
@@ -32,5 +24,5 @@ export const showPlaylistTracksAddedToast = (
       ? `Added 1 track to ${playlistName}`
       : `Added ${trackCount} tracks to ${playlistName}`;
 
-  toast.success(label, playlistToastOptions());
+  toast.success(label);
 };

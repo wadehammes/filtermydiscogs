@@ -26,34 +26,20 @@ describe("ViewToggle", () => {
   it("renders all view buttons", () => {
     po.renderViewToggle();
 
-    expect(
-      screen.getByRole("button", { name: "Switch to card view" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Switch to list view" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Switch to random view" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Grid" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Table" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Random" })).toBeInTheDocument();
   });
 
   it("highlights active view", () => {
     const { rerender } = po.renderViewToggle({ currentView: "card" });
 
-    expect(
-      screen.getByRole("button", { name: "Switch to card view" }),
-    ).toBePressed();
-    expect(
-      screen.getByRole("button", { name: "Switch to list view" }),
-    ).not.toBePressed();
+    expect(screen.getByRole("button", { name: "Grid" })).toBePressed();
+    expect(screen.getByRole("button", { name: "Table" })).not.toBePressed();
 
     po.rerenderViewToggle(rerender, { currentView: "list" });
-    expect(
-      screen.getByRole("button", { name: "Switch to list view" }),
-    ).toBePressed();
-    expect(
-      screen.getByRole("button", { name: "Switch to card view" }),
-    ).not.toBePressed();
+    expect(screen.getByRole("button", { name: "Table" })).toBePressed();
+    expect(screen.getByRole("button", { name: "Grid" })).not.toBePressed();
   });
 
   it("calls onViewChange when card view is clicked", async () => {
@@ -61,7 +47,7 @@ describe("ViewToggle", () => {
     po.renderViewToggle({ currentView: "list" });
 
     const cardButton = screen.getByRole("button", {
-      name: "Switch to card view",
+      name: "Grid",
     });
     await user.click(cardButton);
 
@@ -73,9 +59,7 @@ describe("ViewToggle", () => {
     const scrollToSpy = po.mockScrollTo();
     po.renderViewToggle({ currentView: "list" });
 
-    await user.click(
-      screen.getByRole("button", { name: "Switch to card view" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Grid" }));
 
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
   });
@@ -85,7 +69,7 @@ describe("ViewToggle", () => {
     po.renderViewToggle({ currentView: "card" });
 
     const listButton = screen.getByRole("button", {
-      name: "Switch to list view",
+      name: "Table",
     });
     await user.click(listButton);
 
@@ -97,7 +81,7 @@ describe("ViewToggle", () => {
     po.renderViewToggle({ currentView: "card" });
 
     const randomButton = screen.getByRole("button", {
-      name: "Switch to random view",
+      name: "Random",
     });
     await user.click(randomButton);
 
@@ -112,7 +96,7 @@ describe("ViewToggle", () => {
     });
 
     const randomButton = screen.getByRole("button", {
-      name: "Get another random release",
+      name: "Random",
     });
     await user.click(randomButton);
 

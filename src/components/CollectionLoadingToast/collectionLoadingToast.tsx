@@ -23,7 +23,6 @@ export const showCollectionLoadingToast = ({
   toast.loading(title, {
     id: COLLECTION_LOADING_TOAST_ID,
     duration: Number.POSITIVE_INFINITY,
-    position: "bottom-center",
     description: (
       <CollectionLoadingToastDescription
         loadedCount={loadedCount}

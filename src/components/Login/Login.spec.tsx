@@ -19,11 +19,7 @@ import { LOGIN_PAGE_UI_COPY } from "src/constants/loginPageCopy.registry";
 import { LOGIN_PREVIEW_VIDEO_URL } from "src/constants/loginPreviewMedia";
 import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constants";
 import { HOME_SAMPLE_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
-import {
-  LOGIN_PREVIEW_ALT,
-  SITE_LEAD,
-  SITE_TAGLINE,
-} from "src/constants/siteMetadata";
+import { SITE_LEAD, SITE_TAGLINE } from "src/constants/siteMetadata";
 import { testUnauthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import { screen, waitFor, within } from "test-utils";
 
@@ -93,7 +89,6 @@ describe("Login", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(SITE_LEAD)).toBeInTheDocument();
-    expect(screen.getByLabelText(LOGIN_PREVIEW_ALT)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByTestId("mockYoutubeVideo")).toHaveAttribute(
         "data-src",

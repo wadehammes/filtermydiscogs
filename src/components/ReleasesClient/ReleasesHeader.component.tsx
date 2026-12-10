@@ -76,12 +76,7 @@ export const ReleasesHeader = ({
             <span>Loading releases...</span>
           </span>
         ) : (
-          <p
-            role="status"
-            aria-live="polite"
-            className={styles.releaseCount}
-            aria-label={`Showing ${releaseCount} releases`}
-          >
+          <p role="status" aria-live="polite" className={styles.releaseCount}>
             Showing {releaseCount} releases
           </p>
         )}

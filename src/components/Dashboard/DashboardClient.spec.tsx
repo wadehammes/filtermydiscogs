@@ -101,7 +101,6 @@ describe("DashboardClient", () => {
         expect.objectContaining({
           id: COLLECTION_LOADING_TOAST_ID,
           duration: Number.POSITIVE_INFINITY,
-          position: "bottom-center",
         }),
       );
     });

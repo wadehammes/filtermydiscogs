@@ -13,7 +13,10 @@ import { CollectionCommandPalette } from "src/components/CollectionCommandPalett
 import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { Page } from "src/components/Page/Page.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
-import { RELEASES_WORKSPACE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
+import {
+  COLLECTION_PAGE_TITLE,
+  COLLECTION_SIDE_PANEL_LABEL,
+} from "src/constants/accessibilityLabels.constants";
 import { useAuth } from "src/context/auth.context";
 import {
   CollectionReleaseModalClickProvider,
@@ -29,6 +32,7 @@ import { useOfferPendingFiltersRestore } from "src/hooks/useOfferPendingFiltersR
 import { useRedirectIfUnauthenticated } from "src/hooks/useRedirectIfUnauthenticated.hook";
 import { useReleasesClient } from "src/hooks/useReleasesClient.hook";
 import { useReleasesLoadingViewMode } from "src/hooks/useReleasesLoadingViewMode.hook";
+import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import type { PlaylistSummary } from "src/types/playlist.types";
 import { definedProps } from "src/utils/definedProps";
 import { readLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";
@@ -301,8 +305,17 @@ const ReleasesClientContent = () => {
               ref={setMainContentNode}
               className={styles.mainContent}
               data-releases-scroll-root
-              aria-label={RELEASES_WORKSPACE_MAIN_LABEL}
+              aria-labelledby="collection-page-title"
             >
+              <h1
+                id="collection-page-title"
+                className={accessibilityStyles.visuallyHidden}
+              >
+                {COLLECTION_PAGE_TITLE}
+              </h1>
+              <h2 className={accessibilityStyles.visuallyHidden}>
+                Your releases
+              </h2>
               {hasReleases || !allReleasesLoaded ? (
                 <ReleasesHeader
                   releaseCount={releaseCount}
@@ -327,7 +340,10 @@ const ReleasesClientContent = () => {
               />
             </main>
 
-            <div className={styles.sidebar}>
+            <aside
+              className={styles.sidebar}
+              aria-label={COLLECTION_SIDE_PANEL_LABEL}
+            >
               <ReleasesCollectionSidePanel
                 isClient={isClient}
                 isDrawerOpen={isDrawerOpen}
@@ -340,7 +356,7 @@ const ReleasesClientContent = () => {
                 lastPlayedPlaylistId={lastPlayedPlaylistId}
                 onAfterPlaylistCreate={handleAfterPlaylistCreate}
               />
-            </div>
+            </aside>
           </div>
         </div>
       </CollectionPlaybackPageShell>

@@ -1,18 +1,10 @@
 import type { ReactNode } from "react";
-import {
-  centerToastManager,
-  type FmdToastClassNames,
-  toastManager,
-  topCenterToastManager,
-} from "src/lib/toastManagers";
-
-export type ToastPosition = "bottom-right" | "bottom-center" | "top-center";
+import { type FmdToastClassNames, toastManager } from "src/lib/toastManagers";
 
 export interface ToastOptions {
   id?: string;
   description?: ReactNode;
   duration?: number;
-  position?: ToastPosition;
   action?: ReactNode;
   cancel?: ReactNode;
   headerAction?: ReactNode;
@@ -21,18 +13,6 @@ export interface ToastOptions {
   onClose?: () => void;
   classNames?: FmdToastClassNames;
 }
-
-const getManager = (position?: ToastPosition) => {
-  if (position === "bottom-center") {
-    return centerToastManager;
-  }
-
-  if (position === "top-center") {
-    return topCenterToastManager;
-  }
-
-  return toastManager;
-};
 
 const toTimeout = (duration?: number): number | undefined => {
   if (duration === undefined) {
@@ -51,9 +31,7 @@ const addToast = (
   type: string | undefined,
   options: ToastOptions = {},
 ) => {
-  const manager = getManager(options.position);
-
-  return manager.add({
+  return toastManager.add({
     id: options.id,
     title,
     description: options.description,
@@ -79,8 +57,6 @@ const addToast = (
 
 const dismiss = (id?: string) => {
   toastManager.close(id);
-  centerToastManager.close(id);
-  topCenterToastManager.close(id);
 };
 
 export const toast = Object.assign(

@@ -32,7 +32,6 @@ export const showPersistentActionToast = ({
   toast(title, {
     id,
     description,
-    position: "bottom-center",
     duration: Number.POSITIVE_INFINITY,
     ...(icon !== undefined ? { icon } : {}),
     ...(cancel !== undefined ? { cancel } : {}),

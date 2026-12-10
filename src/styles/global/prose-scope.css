@@ -70,12 +70,13 @@
 
   a:not([class]) {
     color: var(--link);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
     transition: color var(--transition-normal);
 
     &:hover {
       color: var(--link-hover);
-      text-decoration: underline;
     }
   }
 }

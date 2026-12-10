@@ -39,6 +39,7 @@
     "test:scripts": "node --test scripts/verify-vercel-release.test.mjs scripts/ensure-playwright-chromium.test.mjs scripts/spec-pair-export-shape.test.mjs scripts/prep-changed-extra-targets.test.mjs scripts/clean-artifacts.test.mjs",
     "test:ci:shard": "NODE_OPTIONS='--max-old-space-size=4096' jest --passWithNoTests --maxWorkers=50% --shard=${JEST_SHARD:?Set JEST_SHARD}",
     "generate:theme-init": "node --experimental-strip-types scripts/generate-theme-init.ts && biome format --write public/theme-init.js --vcs-enabled=false",
+    "a11y:audit": "bash scripts/run-playwright-test.sh e2e/a11y-axe-audit.spec.ts --project=chromium",
     "test:e2e": "bash scripts/run-playwright-test.sh",
     "test:e2e:install": "playwright install chromium",
     "test:e2e:run": "bash scripts/run-playwright-test.sh",
@@ -122,6 +123,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "axe-core": "^4.14.1",
     "@biomejs/biome": "^2.6.10",
     "@faker-js/faker": "10.6.0",
     "@jest/globals": "^30.5.2",

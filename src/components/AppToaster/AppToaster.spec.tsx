@@ -11,7 +11,6 @@ describe("AppToaster", () => {
     toast.error("Skipped unavailable track", {
       id: "spec-skip-toast-header",
       duration: Number.POSITIVE_INFINITY,
-      position: "bottom-center",
       showClose: true,
       headerAction: (
         <button aria-label={PLAYBACK_SKIP_HELP_TRIGGER_LABEL} type="button">

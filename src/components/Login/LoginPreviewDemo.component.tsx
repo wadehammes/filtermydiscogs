@@ -8,7 +8,6 @@ import {
   LOGIN_PREVIEW_YOUTUBE_PLAYER_CONFIG,
   requestLoginPreviewHd1080,
 } from "src/constants/loginPreviewMedia";
-import { LOGIN_PREVIEW_ALT } from "src/constants/siteMetadata";
 import FMDIcon from "src/styles/icons/fmd-icon.svg";
 import { scheduleIdleWork } from "src/utils/scheduleIdleWork";
 import YouTubeVideo from "youtube-video-element/react";
@@ -54,6 +53,7 @@ export const LoginPreviewDemo = ({ className }: LoginPreviewDemoProps) => {
 
   return (
     <div
+      aria-hidden="true"
       className={classNames(styles.demo, className)}
       data-testid="fmdLoginPreviewDemo"
     >
@@ -64,7 +64,6 @@ export const LoginPreviewDemo = ({ className }: LoginPreviewDemoProps) => {
           <span className={styles.trafficLight} />
         </div>
         <section
-          aria-label={LOGIN_PREVIEW_ALT}
           className={styles.viewport}
           style={{ aspectRatio: LOGIN_PREVIEW_VIDEO_ASPECT_RATIO }}
         >
