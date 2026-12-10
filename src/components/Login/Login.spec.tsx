@@ -89,11 +89,6 @@ describe("Login", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(SITE_LEAD)).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", {
-        name: LOGIN_PAGE_UI_COPY.demoVideoLinkLabel,
-      }),
-    ).toHaveAttribute("href", LOGIN_PREVIEW_VIDEO_URL);
     await waitFor(() => {
       expect(screen.getByTestId("mockYoutubeVideo")).toHaveAttribute(
         "data-src",

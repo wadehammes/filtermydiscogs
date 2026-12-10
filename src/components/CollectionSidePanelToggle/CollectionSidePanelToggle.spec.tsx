@@ -13,12 +13,17 @@ describe("CollectionSidePanelToggle", () => {
   it("renders crates and playlists segments", () => {
     po.renderCollectionSidePanelToggle();
 
-    expect(
-      screen.getByRole("button", { name: "Open crates panel" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Open playlists panel" }),
-    ).toBeInTheDocument();
+    const cratesButton = screen.getByRole("button", {
+      name: "Open crates panel",
+    });
+    const playlistsButton = screen.getByRole("button", {
+      name: "Open playlists panel",
+    });
+
+    expect(cratesButton).toBeInTheDocument();
+    expect(playlistsButton).toBeInTheDocument();
+    expect(cratesButton).toHaveAttribute("title", "Crates");
+    expect(playlistsButton).toHaveAttribute("title", "Playlists");
   });
 
   it("does not highlight a segment while deferSegmentHighlight is true", () => {
@@ -42,11 +47,31 @@ describe("CollectionSidePanelToggle", () => {
       isDrawerOpen: true,
     });
 
-    expect(
-      screen.getByRole("button", { name: "Close crates panel" }),
-    ).toBePressed();
+    const cratesButton = screen.getByRole("button", {
+      name: "Close crates panel",
+    });
+
+    expect(cratesButton).toBePressed();
+    expect(cratesButton).toHaveAttribute("title", "Close crates");
     expect(
       screen.getByRole("button", { name: "Open playlists panel" }),
+    ).not.toBePressed();
+  });
+
+  it("highlights the playlists segment with close titles when playlists are open", () => {
+    po.renderCollectionSidePanelToggle({
+      sidePanel: "playlists",
+      isDrawerOpen: true,
+    });
+
+    const playlistsButton = screen.getByRole("button", {
+      name: "Close playlists panel",
+    });
+
+    expect(playlistsButton).toBePressed();
+    expect(playlistsButton).toHaveAttribute("title", "Close playlists");
+    expect(
+      screen.getByRole("button", { name: "Open crates panel" }),
     ).not.toBePressed();
   });
 

@@ -10,7 +10,6 @@ import { preconnect } from "react-dom";
 import { JotaiProvider } from "src/atoms/JotaiProvider";
 import { AuthenticatedCollectionSyncGate } from "src/components/AuthenticatedCollectionSyncGate.component";
 import { AuthenticatedProvidersGate } from "src/components/AuthenticatedProvidersGate.component";
-import { AxeDevRuntime } from "src/components/AxeDevRuntime/AxeDevRuntime.component";
 import { CollectionCachePrepGate } from "src/components/CollectionCachePrepGate/CollectionCachePrepGate.component";
 import { CookieConsentBanner } from "src/components/CookieConsentBanner/CookieConsentBanner.component";
 import { AnalyticsPageViewTracker } from "src/components/GoogleTagManagerLoader/AnalyticsPageViewTracker.component";
@@ -102,7 +101,6 @@ export const Providers = ({ children }: ProvidersProps) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AxeDevRuntime />
       <DiscogsImagePreconnect />
       <JotaiProvider>
         <ThemeProvider>

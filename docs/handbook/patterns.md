@@ -116,7 +116,7 @@ Authenticated app routes use segment **`loading.tsx`** with **`AppPageLoading`**
 ## Public pages
 
 Server `page.tsx` files for home, about, legal, and public crates share one client shell:
-1. **`PublicAuthLayout`** — header (`PublicAuthHeader` → `PublicPageHeader` or authenticated `StickyHeaderBar`), `<main>`, optional `footer`.
+1. **`PublicAuthLayout`** — header (`PublicAuthHeader` → `PublicPageHeader` or authenticated `StickyHeaderBar`), **`<main aria-label={mainAriaLabel}>`** (or **`div`** when **`omitMainLandmark`**), optional `footer`.
 2. **`PageFooter`** (server component) — community stats (`PageFooterStats` / `PageFooterFun`) plus About and **Contribute to the project** (links to **`/about#support`**). Pass as the layout `footer` prop from each `page.tsx`.
 3. **Page content** — e.g. [`Login`](../../src/components/Login/Login.component.tsx) on `/`, [`AboutClient`](../../src/components/About/AboutClient.component.tsx) / [`LegalPageContent`](../../src/components/Legal/LegalPageContent.server.tsx), or [`PublicCrateClient`](../../src/components/PublicCrate/PublicCrateClient.component.tsx).
 
