@@ -1,4 +1,5 @@
 import { ABOUT_PAGE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
+import { CONTACT_FORM_PAGE_LEDE } from "src/constants/contactForm.constants";
 import { SITE_TAGLINE } from "src/constants/siteMetadata";
 import { expect, test } from "./fixtures/browser.fixture";
 import { expectLoginLanding } from "./helpers/authenticatedExpectations";
@@ -19,6 +20,18 @@ test.describe("public routes", () => {
       page.getByRole("heading", { name: "Page not found" }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: "Go home" })).toBeVisible();
+  });
+
+  test("contact page renders the contact shell", async ({ page }) => {
+    await page.goto("/contact");
+
+    await expect(
+      page.getByRole("heading", { name: "Contact", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: CONTACT_FORM_PAGE_LEDE }),
+    ).toBeVisible();
+    await expect(page.getByTestId("fmdContactForm")).toBeVisible();
   });
 
   test("about page renders the bento layout", async ({ page }) => {

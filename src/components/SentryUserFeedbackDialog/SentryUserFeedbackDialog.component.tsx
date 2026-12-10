@@ -18,7 +18,7 @@ import {
   SENTRY_USER_FEEDBACK_UPLOAD_IMAGE_HINT,
   SENTRY_USER_FEEDBACK_UPLOAD_IMAGE_LABEL,
 } from "src/constants/sentryUserFeedbackForm.constants";
-import { useFeedbackDialogContactDefaults } from "src/hooks/useFeedbackDialogContactDefaults.hook";
+import { useContactFormDefaults } from "src/hooks/useContactFormDefaults.hook";
 import { captureSentryFeedbackScreenshot } from "src/lib/sentry/captureSentryFeedbackScreenshot.client";
 import { isSentryFeedbackScreenshotSupported } from "src/lib/sentry/isSentryFeedbackScreenshotSupported.client";
 import { readSentryFeedbackScreenshotFile } from "src/lib/sentry/readSentryFeedbackScreenshotFile.client";
@@ -465,13 +465,9 @@ export const SentryUserFeedbackDialog = ({
             ) : null}
             <FormDialogRadioCategoryFieldset
               categoryGroupId={categoryGroupId}
-              errorClassName={styles.fieldError}
               errorMessage={collectionCommandFormState.errors.category?.message}
               fieldName="category"
-              fieldsetClassName={styles.categoryFieldset}
               legend="What went wrong?"
-              legendClassName={styles.categoryLegend}
-              listClassName={styles.categoryList}
               options={COLLECTION_COMMAND_USER_REPORT_CATEGORY_OPTIONS}
               register={registerCollectionCommand}
             />
@@ -580,7 +576,7 @@ export const SentryUserFeedbackDialog = ({
 };
 
 export const SentryUserFeedbackDialogHost = () => {
-  const { defaultEmail, defaultName } = useFeedbackDialogContactDefaults();
+  const { defaultEmail, defaultName } = useContactFormDefaults();
   const [open, setOpen] = useState(false);
   const [snapshotContact, setSnapshotContact] = useState({
     defaultEmail: "",

@@ -100,6 +100,38 @@ describe("handbookTestRules", () => {
     ).toBe(false);
   });
 
+  it("allows jest.mock before imports only in feature tests", () => {
+    expect(
+      validateFeatureTestSource(
+        "src/components/Example/Example.po.tsx",
+        `jest.mock("src/utils/toast");\nimport { Example } from "./Example.component";\n`,
+      ),
+    ).toEqual([]);
+  });
+
+  it("flags jest.mock between imports in feature tests", () => {
+    const violations = validateFeatureTestSource(
+      "src/components/Example/Example.po.tsx",
+      `import { api } from "src/api/urls";\njest.mock("src/utils/toast");\nimport { Example } from "./Example.component";\n`,
+    );
+
+    expect(violations).toEqual([
+      expect.objectContaining({
+        rule: "jest-mock-between-imports",
+        line: 2,
+      }),
+    ]);
+  });
+
+  it("allows jest.mock after every import in feature tests", () => {
+    expect(
+      validateFeatureTestSource(
+        "src/components/Example/Example.po.tsx",
+        `import { api } from "src/api/urls";\nimport { Example } from "./Example.component";\n\njest.mock("src/api/urls");\n`,
+      ),
+    ).toEqual([]);
+  });
+
   it("flags mockApiResponse imports in component specs", () => {
     const violations = validateFeatureTestSource(
       "src/components/Example/Example.spec.tsx",

@@ -8,6 +8,7 @@ import {
 } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import { SupportProjectNavLink } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
 import { ThemeSwitcher } from "src/components/ThemeSwitcher/ThemeSwitcher.component";
+import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
 import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
 import { SUPPORT_PROJECT_NAV_LABEL } from "src/constants/supportProjectToast.constants";
 import { WHATS_NEW_NAV_LABEL } from "src/constants/whatsNew.constants";
@@ -130,6 +131,19 @@ export const UserActions = ({
                 onClick={handleMenuNavigation}
               >
                 About
+              </Menu.LinkItem>
+              <Menu.LinkItem
+                closeOnClick
+                render={
+                  <Link
+                    href="/contact"
+                    className={inlinePopoverMenuStyles.linkRow}
+                  />
+                }
+                className={inlinePopoverMenuStyles.item}
+                onClick={handleMenuNavigation}
+              >
+                {CONTACT_NAV_LABEL}
               </Menu.LinkItem>
               <Menu.Item
                 className={inlinePopoverMenuStyles.item}

@@ -1,0 +1,9 @@
+language js
+
+JsExpressionStatement(expression=$call) as $statement where {
+  $call <: `jest.mock($...)`,
+  $statement <: before JsImport(),
+  $statement <: after JsImport(),
+  $filename <: r".*\.(?:spec|test|po)\.tsx?",
+  register_diagnostic(span=$statement, message="Put all import lines first, then jest.mock(...) blocks - never split imports with mocks. See docs/handbook/conventions.md#page-object-pattern.", severity="error")
+}

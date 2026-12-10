@@ -31,6 +31,11 @@ const PROBE_FILES = {
   mutationSpec: "src/hooks/mutations/useSaveProbeMutation.spec.ts",
   outsideSrc: "scripts/probe.ts",
   pageObject: "src/components/Probe/Probe.po.tsx",
+  pageObjectImportOrderFlag: "src/components/Probe/ProbeImportOrderFlag.po.tsx",
+  pageObjectImportOrderMockFirst:
+    "src/components/Probe/ProbeImportOrderMockFirst.po.tsx",
+  pageObjectImportOrderMockAfter:
+    "src/components/Probe/ProbeImportOrderMockAfter.po.tsx",
   plainTs: "src/utils/probe.helpers.ts",
   spec: "src/components/Probe/Probe.spec.tsx",
 };
@@ -420,6 +425,34 @@ const CASES = [
     flagged: false,
     plugin: "js-test-no-direct-user-event",
     scenario: "setup options",
+  },
+  {
+    code: 'import { api } from "src/api/urls";\n\njest.mock("src/utils/toast");\n\nimport { ContactForm } from "./ContactForm.component";\n\nexport const probe = api;',
+    file: "pageObjectImportOrderFlag",
+    flagged: true,
+    plugin: "js-test-no-mock-between-imports",
+    scenario: "jest.mock between imports",
+  },
+  {
+    code: 'jest.mock("src/utils/toast", () => ({\n  toast: { success: jest.fn() },\n}));\n\nimport { ContactForm } from "./ContactForm.component";',
+    file: "pageObjectImportOrderMockFirst",
+    flagged: false,
+    plugin: "js-test-no-mock-between-imports",
+    scenario: "jest.mock before imports only",
+  },
+  {
+    code: 'import { api } from "src/api/urls";\nimport { ContactForm } from "./ContactForm.component";\n\njest.mock("src/api/urls");',
+    file: "pageObjectImportOrderMockAfter",
+    flagged: false,
+    plugin: "js-test-no-mock-between-imports",
+    scenario: "jest.mock after imports",
+  },
+  {
+    code: 'import { api } from "src/api/urls";\n\njest.mock("src/utils/toast");\n\nimport { ContactForm } from "./ContactForm.component";',
+    file: "plainTs",
+    flagged: false,
+    plugin: "js-test-no-mock-between-imports",
+    scenario: "a non-test file",
   },
   {
     code: 'describe("useProbeQuery", () => {});',

@@ -49,6 +49,7 @@ import {
   updatePlaylist,
   votePublicPlaylistTrack,
 } from "src/api/endpoints/playlists";
+import { submitPublicContactForm } from "src/api/endpoints/publicContact";
 import {
   fetchDiscogsRelease,
   fetchDiscogsReleaseBatch,
@@ -120,6 +121,7 @@ export const api = {
   fetchYoutubeOembed,
   interpretCollectionCommand,
   submitCollectionCommandFeedback,
+  submitPublicContactForm,
   saveTrackYoutubeOverride,
   updateCollectionNote,
   updateCrate,

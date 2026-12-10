@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import type { FieldValues, Path, UseFormRegister } from "react-hook-form";
 import formDialogStyles from "src/components/FormDialog/FormDialog.module.css";
+import styles from "src/components/FormDialog/FormDialogRadioCategoryFieldset.module.css";
 
 export type FormDialogRadioCategoryOption = {
   label: string;
@@ -9,13 +10,9 @@ export type FormDialogRadioCategoryOption = {
 
 type FormDialogRadioCategoryFieldsetProps<TFieldValues extends FieldValues> = {
   categoryGroupId: string;
-  errorClassName?: string;
   errorMessage?: string | undefined;
   fieldName: Path<TFieldValues>;
-  fieldsetClassName?: string;
   legend: string;
-  legendClassName?: string;
-  listClassName?: string;
   options: readonly FormDialogRadioCategoryOption[];
   register: UseFormRegister<TFieldValues>;
 };
@@ -24,45 +21,43 @@ export const FormDialogRadioCategoryFieldset = <
   TFieldValues extends FieldValues,
 >({
   categoryGroupId,
-  errorClassName,
   errorMessage,
   fieldName,
-  fieldsetClassName,
   legend,
-  legendClassName,
-  listClassName,
   options,
   register,
 }: FormDialogRadioCategoryFieldsetProps<TFieldValues>) => (
-  <fieldset className={fieldsetClassName} id={categoryGroupId}>
-    <legend className={classNames(formDialogStyles.label, legendClassName)}>
+  <fieldset className={styles.fieldset} id={categoryGroupId}>
+    <legend className={classNames(formDialogStyles.label, styles.legend)}>
       {legend}
     </legend>
-    <ul className={listClassName}>
-      {options.map((option) => {
-        const inputId = `${categoryGroupId}-${option.value}`;
+    <div className={styles.controlGroup}>
+      <ul className={styles.list}>
+        {options.map((option) => {
+          const inputId = `${categoryGroupId}-${option.value}`;
 
-        return (
-          <li key={option.value}>
-            <label className={formDialogStyles.checkboxLabel} htmlFor={inputId}>
-              <input
-                {...register(fieldName)}
-                className={formDialogStyles.checkbox}
-                data-1p-ignore
-                id={inputId}
-                type="radio"
-                value={option.value}
-              />
-              <span>{option.label}</span>
-            </label>
-          </li>
-        );
-      })}
-    </ul>
-    {errorMessage ? (
-      <p className={errorClassName} role="alert">
-        {errorMessage}
-      </p>
-    ) : null}
+          return (
+            <li key={option.value}>
+              <label className={styles.optionLabel} htmlFor={inputId}>
+                <input
+                  {...register(fieldName)}
+                  className={styles.radio}
+                  data-1p-ignore
+                  id={inputId}
+                  type="radio"
+                  value={option.value}
+                />
+                <span className={styles.optionText}>{option.label}</span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      {errorMessage ? (
+        <p className={styles.fieldError} role="alert">
+          {errorMessage}
+        </p>
+      ) : null}
+    </div>
   </fieldset>
 );

@@ -90,6 +90,14 @@ export const AboutClient = () => {
             <h2 className={styles.tileTitle}>Get in touch</h2>
             <dl className={styles.contactList}>
               <div className={styles.contactItem}>
+                <dt>Contact form</dt>
+                <dd>
+                  <Link className={styles.link} href="/contact">
+                    Send a message
+                  </Link>
+                </dd>
+              </div>
+              <div className={styles.contactItem}>
                 <dt>Email</dt>
                 <dd>
                   <a

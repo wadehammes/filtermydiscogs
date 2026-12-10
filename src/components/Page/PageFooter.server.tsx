@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { PageFooterStatsClient } from "src/components/Page/PageFooterStats.client";
 import { PageFooterStats } from "src/components/Page/PageFooterStats.server";
 import { SupportProjectNavLink } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
+import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
 import Heart from "src/styles/icons/heart-thin.svg";
 import styles from "./Page.module.css";
 
@@ -61,6 +62,14 @@ export const PageFooter = async ({
             })}
           >
             <Link href="/about">About</Link>
+          </span>
+          &bull;
+          <span
+            className={classNames({
+              [styles.onGradientMuted]: variant === "gradient",
+            })}
+          >
+            <Link href="/contact">{CONTACT_NAV_LABEL}</Link>
           </span>
           &bull;
           <span

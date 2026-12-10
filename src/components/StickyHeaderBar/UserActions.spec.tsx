@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import { UserActionsPageObject } from "src/components/StickyHeaderBar/UserActions.po";
+import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
 import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
 import { SUPPORT_PROJECT_NAV_LABEL } from "src/constants/supportProjectToast.constants";
 import { WHATS_NEW_NAV_LABEL } from "src/constants/whatsNew.constants";
@@ -52,6 +53,9 @@ describe("UserActions", () => {
       "href",
       "/about",
     );
+    expect(
+      screen.getByRole("menuitem", { name: CONTACT_NAV_LABEL }),
+    ).toHaveAttribute("href", "/contact");
     expect(
       screen.getByRole("menuitem", { name: WHATS_NEW_NAV_LABEL }),
     ).toBeInTheDocument();

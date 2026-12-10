@@ -6,6 +6,7 @@
   font-family: inherit;
   font-size: var(--text-sm);
   height: var(--input-height);
+  min-width: 0;
   padding: 0 var(--space-3);
   width: 100%;
 

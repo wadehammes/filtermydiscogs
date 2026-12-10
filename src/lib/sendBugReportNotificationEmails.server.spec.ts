@@ -68,7 +68,7 @@ describe("sendBugReportNotificationEmails", () => {
     jest.clearAllMocks();
     mockGetResendClient.mockReturnValue(resendStub as never);
     mockGetResendFromEmail.mockReturnValue(
-      "Filter My Discogs <noreply@filtermydisco.gs>",
+      "FilterMyDisco.gs <noreply@filtermydisco.gs>",
     );
     mockRenderBugReportSupportEmail.mockResolvedValue({
       subject: "Support copy",

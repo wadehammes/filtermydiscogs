@@ -122,13 +122,9 @@ export const PlaybackSkipReportDialog = ({
       >
         <FormDialogRadioCategoryFieldset
           categoryGroupId={categoryGroupId}
-          errorClassName={styles.fieldError}
           errorMessage={formState.errors.category?.message}
           fieldName="category"
-          fieldsetClassName={styles.categoryFieldset}
           legend="What went wrong?"
-          legendClassName={styles.categoryLegend}
-          listClassName={styles.categoryList}
           options={PLAYBACK_SKIP_USER_REPORT_CATEGORY_OPTIONS}
           register={register}
         />

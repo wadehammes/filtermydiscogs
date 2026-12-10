@@ -66,6 +66,7 @@
     "./tools/biome/plugins/js-test-no-mocked-query-hooks.grit",
     "./tools/biome/plugins/js-test-page-object-no-screen-queries.grit",
     "./tools/biome/plugins/js-test-no-direct-user-event.grit",
+    "./tools/biome/plugins/js-test-no-mock-between-imports.grit",
     "./tools/biome/plugins/css-no-margin-top.grit",
     "./tools/biome/plugins/css-no-toplevel-media.grit",
     "./tools/biome/plugins/css-no-custom-media.grit"

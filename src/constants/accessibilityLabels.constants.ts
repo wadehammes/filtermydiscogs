@@ -1,3 +1,5 @@
+import { SITE_NAME } from "src/constants/siteMetadata";
+
 export const SIGN_IN_REGION_LABEL = "Sign in";
 
 export const TOAST_VIEWPORT_LABEL = "Notifications";
@@ -19,7 +21,9 @@ export const REPORT_WRONG_PUBLIC_PLAYBACK_VIDEO_BUTTON_LABEL = "Report";
 export const REPORT_WRONG_PUBLIC_PLAYBACK_VIDEO_ARIA_LABEL =
   "Report wrong video for this track";
 
-export const ABOUT_PAGE_MAIN_LABEL = "About Filter My Discogs";
+export const ABOUT_PAGE_MAIN_LABEL = `About ${SITE_NAME}`;
+
+export const CONTACT_PAGE_MAIN_LABEL = `Contact ${SITE_NAME}`;
 
 export const LEGAL_PAGE_MAIN_LABEL = "Terms and privacy";
 

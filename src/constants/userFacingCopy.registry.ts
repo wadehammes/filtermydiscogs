@@ -14,6 +14,19 @@ import {
   DEFAULT_COLLECTION_COMMAND_SHORTCUT,
 } from "src/constants/collectionCommand.constants";
 import {
+  CONTACT_FORM_PAGE_LEDE,
+  CONTACT_FORM_PAGE_TITLE,
+  CONTACT_FORM_SUCCESS_TOAST_MESSAGE,
+  CONTACT_NAV_LABEL,
+  CONTACT_PAGE_BUG_REPORT_TILE_BODY,
+  CONTACT_PAGE_EMAIL_TILE_BODY,
+} from "src/constants/contactForm.constants";
+import {
+  CONTACT_FORM_RECEIVED_EMAIL_SUBJECT,
+  contactFormReceivedEmailCopy,
+} from "src/constants/contactFormEmailCopy.constants";
+import { CONTACT_PAGE_LINK_TILES } from "src/constants/contactPageLinks.constants";
+import {
   COOKIE_CONSENT_DESCRIPTION,
   COOKIE_CONSENT_TITLE,
 } from "src/constants/cookieConsentCopy.constants";
@@ -162,6 +175,56 @@ export const getUserFacingCopyEntries = (
         source: "whatsNew.constants.ts",
       })),
     ),
+    {
+      id: "contact.navLabel",
+      text: CONTACT_NAV_LABEL,
+      source: "contactForm.constants.ts",
+    },
+    {
+      id: "contact.pageTitle",
+      text: CONTACT_FORM_PAGE_TITLE,
+      source: "contactForm.constants.ts",
+    },
+    {
+      id: "contact.pageLede",
+      text: CONTACT_FORM_PAGE_LEDE,
+      source: "contactForm.constants.ts",
+    },
+    {
+      id: "contact.successToast",
+      text: CONTACT_FORM_SUCCESS_TOAST_MESSAGE,
+      source: "contactForm.constants.ts",
+    },
+    {
+      id: "contact.emailTileBody",
+      text: CONTACT_PAGE_EMAIL_TILE_BODY,
+      source: "contactForm.constants.ts",
+    },
+    {
+      id: "contact.bugTileBody",
+      text: CONTACT_PAGE_BUG_REPORT_TILE_BODY,
+      source: "contactForm.constants.ts",
+    },
+    ...CONTACT_PAGE_LINK_TILES.map((tile) => ({
+      id: `contact.pageTile.${tile.id}.body`,
+      text: tile.body,
+      source: "contactPageLinks.constants.ts",
+    })),
+    {
+      id: "contact.receivedEmailSubject",
+      text: CONTACT_FORM_RECEIVED_EMAIL_SUBJECT,
+      source: "contactFormEmailCopy.constants.ts",
+    },
+    {
+      id: "contact.receivedEmailBody",
+      text: contactFormReceivedEmailCopy.body,
+      source: "contactFormEmailCopy.constants.ts",
+    },
+    {
+      id: "contact.receivedEmailFootnote",
+      text: contactFormReceivedEmailCopy.footnote,
+      source: "contactFormEmailCopy.constants.ts",
+    },
     {
       id: "about.pageBody",
       text: ABOUT_PAGE_BODY,
@@ -336,6 +399,9 @@ export const USER_FACING_COPY_SOURCE_FILES = [
   "src/constants/supportProjectToast.constants.ts",
   "src/constants/emailAccountToast.constants.ts",
   "src/constants/about.constants.ts",
+  "src/constants/contactForm.constants.ts",
+  "src/constants/contactFormEmailCopy.constants.ts",
+  "src/constants/contactPageLinks.constants.ts",
   "src/constants/donate.constants.ts",
   "src/constants/settingsCopy.constants.ts",
   "src/constants/welcomeSignupEmailCopy.constants.ts",

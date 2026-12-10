@@ -15,7 +15,7 @@ import {
   COLLECTION_COMMAND_REPORT_PICK_LABEL,
   COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE,
 } from "src/constants/collectionCommand.constants";
-import { useFeedbackDialogContactDefaults } from "src/hooks/useFeedbackDialogContactDefaults.hook";
+import { useContactFormDefaults } from "src/hooks/useContactFormDefaults.hook";
 import { submitCollectionCommandSetListPickReport } from "src/lib/sentry/submitCollectionCommandSetListPickReport.client";
 import {
   COLLECTION_COMMAND_SET_LIST_PICK_REPORT_NOTE_MAX_LENGTH,
@@ -172,13 +172,9 @@ export const CollectionCommandSetListPickReportPanelOverlay = ({
               </p>
               <FormDialogRadioCategoryFieldset
                 categoryGroupId={categoryGroupId}
-                errorClassName={styles.fieldError}
                 errorMessage={formState.errors.category?.message}
                 fieldName="category"
-                fieldsetClassName={styles.categoryFieldset}
                 legend="What's wrong with this pick?"
-                legendClassName={styles.categoryLegend}
-                listClassName={styles.categoryList}
                 options={
                   COLLECTION_COMMAND_SET_LIST_PICK_REPORT_CATEGORY_OPTIONS
                 }
@@ -222,7 +218,7 @@ export const CollectionCommandSetListPickReportPanelOverlay = ({
 };
 
 export const CollectionCommandSetListPickReportPanelHost = () => {
-  const { defaultEmail, defaultName } = useFeedbackDialogContactDefaults();
+  const { defaultEmail, defaultName } = useContactFormDefaults();
   const [pickReportRequest, setPickReportRequest] = useAtom(
     collectionCommandSetListPickReportRequestAtom,
   );
