@@ -155,6 +155,7 @@ Use **`options`** for **build-time knobs** that are not part of the domain typeâ
 | [`UserTrackRecordBody.factory.ts`](../../src/tests/factories/UserTrackRecordBody.factory.ts) | `userTrackRecordBodyFactory` | `UserTrackRecordBody` (**`play()`**, **`listen()`**) |
 | [`UserTrackYoutubeOverrideBody.factory.ts`](../../src/tests/factories/UserTrackYoutubeOverrideBody.factory.ts) | `userTrackYoutubeOverrideBodyFactory` | `UserTrackYoutubeOverrideBody` for [`tracks.spec.ts`](../../src/api/endpoints/tracks.spec.ts) |
 | [`UserBugReportNotificationBody.factory.ts`](../../src/tests/factories/UserBugReportNotificationBody.factory.ts) | `userBugReportNotificationBodyFactory` | Bug-report receipt POST body |
+| [`PublicContactFormBody.factory.ts`](../../src/tests/factories/PublicContactFormBody.factory.ts) | `publicContactFormBodyFactory` | Public contact form POST body (`general()`, `featureRequest()`) |
 | [`CollectionCommandFeedbackBody.factory.ts`](../../src/tests/factories/CollectionCommandFeedbackBody.factory.ts) | `collectionCommandFeedbackBodyFactory` | `CollectionCommandFeedbackBody` filter feedback |
 | [`CollectionCommandFeedbackResponse.factory.ts`](../../src/tests/factories/CollectionCommandFeedbackResponse.factory.ts) | `collectionCommandFeedbackResponseFactory` | `{ id }` from **`submitCollectionCommandFeedback`** |
 | [`BuildVersionResponse.factory.ts`](../../src/tests/factories/BuildVersionResponse.factory.ts) | `buildVersionResponseFactory` | **`fetchBuildVersion`** JSON |
@@ -255,6 +256,7 @@ Admin/dashboard aggregates: **`adminStatsFactory.routeDefaults()`**, not partial
 | `release.ts` | `release.spec.ts` | `discogsReleaseJsonFactory`, `discogsReleaseBatchResponseFactory`, `discogsSearchResponseFactory` |
 | `tracks.ts` | `tracks.spec.ts` | `userTrackRecordBodyFactory`, `apiOkResponseFactory`, `userTrackStatsResponseFactory` |
 | `userBugReport.ts` | `userBugReport.spec.ts` | `userBugReportNotificationBodyFactory`, `apiOkResponseFactory` |
+| `publicContact.ts` | `publicContact.spec.ts` | `publicContactFormBodyFactory` |
 | `userContact.ts` | `userContact.spec.ts` | `userContactFactory` |
 | `userPreferences.ts` | `userPreferences.spec.ts` | `userPreferencesFactory` |
 | `userSupportToast.ts` | `userSupportToast.spec.ts` | `mutationSuccessFactory` |

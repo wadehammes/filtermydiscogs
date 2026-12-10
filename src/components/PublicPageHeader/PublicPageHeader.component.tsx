@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BottomDrawer } from "src/components/BottomDrawer/BottomDrawer.component";
 import { LoginConnectButton } from "src/components/LoginConnectButton/LoginConnectButton.component";
 import { MobilePlaybackHeaderControl } from "src/components/MobilePlaybackHeaderControl/MobilePlaybackHeaderControl.component";
+import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
 import { TABLET_UP_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { SITE_NAME, SITE_WORDMARK } from "src/constants/siteMetadata";
 import { useAuth } from "src/context/auth.context";
@@ -20,13 +21,14 @@ import { definedProps } from "src/utils/definedProps";
 import styles from "./PublicPageHeader.module.css";
 
 type PublicPageHeaderProps = {
-  currentPage?: "home" | "about" | "legal";
+  currentPage?: "home" | "about" | "contact" | "legal";
   variant?: "default" | "gradient";
 };
 
 const PUBLIC_NAV_ITEMS = [
   { page: "home", href: "/", label: "Home" },
   { page: "about", href: "/about", label: "About" },
+  { page: "contact", href: "/contact", label: CONTACT_NAV_LABEL },
   { page: "legal", href: "/legal", label: "Legal" },
 ] as const;
 

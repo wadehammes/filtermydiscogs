@@ -9,13 +9,12 @@ import {
   TestProviders,
   testAuthenticatedAuthState,
 } from "src/tests/utils/testProviders";
+import type { RenderResult } from "test-utils";
+import { render } from "test-utils";
 
 jest.mock("src/api/urls");
 
 const mockApi = jest.mocked(api);
-
-import type { RenderResult } from "test-utils";
-import { render } from "test-utils";
 
 export type UserActionsRenderProps = {
   variant?: "mobile" | "desktop";

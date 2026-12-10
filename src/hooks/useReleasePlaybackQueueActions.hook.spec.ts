@@ -1,10 +1,4 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
-
-jest.mock("src/analytics/productAnalyticsEvents", () => ({
-  trackPlaybackQueued: jest.fn(),
-  trackPlaybackStarted: jest.fn(),
-}));
-
 import type { Dispatch } from "react";
 import { useReleasePlaybackQueueActions } from "src/hooks/useReleasePlaybackQueueActions.hook";
 
@@ -25,6 +19,11 @@ import {
   resetUserTrackRecordingSession,
 } from "src/utils/userTrackRecording";
 import { renderHook } from "test-utils";
+
+jest.mock("src/analytics/productAnalyticsEvents", () => ({
+  trackPlaybackQueued: jest.fn(),
+  trackPlaybackStarted: jest.fn(),
+}));
 
 type SyncEmbedForQueueItemMock = (
   item: PlaybackQueueItem,

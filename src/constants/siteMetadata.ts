@@ -56,6 +56,7 @@ export const PAGE_DESCRIPTIONS = {
     "Manage cross-release playlists: reorder tracks, play in-app, and share a public link when ready.",
   settings: `Manage theme, sync preferences, and stored data for your ${SITE_NAME} account.`,
   about: `About ${SITE_NAME}: search and filter your Discogs collection, playlists and crates, in-app playback, collection stats, mosaics, and how we handle your data. Includes ${COLLECTION_FORMATS_PHRASE}.`,
+  contact: `Contact the ${SITE_NAME} team: send a message, feature ideas, or find GitHub, email, and support links.`,
   legal: `Terms of Service and Privacy Policy for ${SITE_NAME}.`,
   admin: "Admin statistics and analytics dashboard.",
   crateFallback: `A shared crate on ${SITE_NAME}.`,

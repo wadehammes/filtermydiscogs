@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-[Filter My Discogs](https://filtermydisco.gs) is deployed from **`main`**, which tracks the latest **`v*`** release tag. Security fixes land on **`staging`** first, then ship in the next tagged release.
+[FilterMyDisco.gs](https://filtermydisco.gs) is deployed from **`main`**, which tracks the latest **`v*`** release tag. Security fixes land on **`staging`** first, then ship in the next tagged release.
 
 | Version / ref                    | Supported with security updates    |
 | -------------------------------- | ---------------------------------- |

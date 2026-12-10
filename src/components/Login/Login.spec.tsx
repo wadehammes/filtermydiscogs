@@ -1,4 +1,13 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
+import { LoginPageObject } from "src/components/Login/Login.po";
+import { LOGIN_FEATURES } from "src/components/Login/loginFeatures.constants";
+import { LOGIN_PAGE_UI_COPY } from "src/constants/loginPageCopy.registry";
+import { LOGIN_PREVIEW_VIDEO_URL } from "src/constants/loginPreviewMedia";
+import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constants";
+import { HOME_SAMPLE_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
+import { SITE_LEAD, SITE_TAGLINE } from "src/constants/siteMetadata";
+import { testUnauthenticatedAuthState } from "src/tests/utils/testAuthStates";
+import { screen, waitFor, within } from "test-utils";
 
 jest.mock("youtube-video-element/react", () => {
   const React = require("react");
@@ -12,16 +21,6 @@ jest.mock("youtube-video-element/react", () => {
     ),
   };
 });
-
-import { LoginPageObject } from "src/components/Login/Login.po";
-import { LOGIN_FEATURES } from "src/components/Login/loginFeatures.constants";
-import { LOGIN_PAGE_UI_COPY } from "src/constants/loginPageCopy.registry";
-import { LOGIN_PREVIEW_VIDEO_URL } from "src/constants/loginPreviewMedia";
-import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constants";
-import { HOME_SAMPLE_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
-import { SITE_LEAD, SITE_TAGLINE } from "src/constants/siteMetadata";
-import { testUnauthenticatedAuthState } from "src/tests/utils/testAuthStates";
-import { screen, waitFor, within } from "test-utils";
 
 let po: LoginPageObject;
 

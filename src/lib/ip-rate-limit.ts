@@ -95,6 +95,17 @@ export const PUBLIC_PLAYLIST_ENGAGEMENT_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
   ),
 };
 
+export const PUBLIC_CONTACT_FORM_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
+  maxRequests: Number.parseInt(
+    process.env.PUBLIC_CONTACT_FORM_RATE_LIMIT_MAX || "10",
+    10,
+  ),
+  windowMs: Number.parseInt(
+    process.env.PUBLIC_CONTACT_FORM_RATE_LIMIT_WINDOW || "900000",
+    10,
+  ),
+};
+
 export const PUBLIC_COMMUNITY_STATS_RATE_LIMIT_CONFIG: IpRateLimitConfig = {
   maxRequests: Number.parseInt(
     process.env.PUBLIC_COMMUNITY_STATS_RATE_LIMIT_MAX || "120",

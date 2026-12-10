@@ -86,7 +86,7 @@ Editors: day-to-day in [Zed](.zed/settings.json). Cursor agents use [`.cursor/en
 | `/dashboard`                                     | Collection analytics                                  |
 | `/mosaic`                                        | Cover grid and export                                 |
 | `/settings`                                      | Account, theme, sync, privacy, donate                 |
-| `/about`, `/legal`                               | About, terms, privacy                                 |
+| `/about`, `/contact`, `/legal`                   | About, contact form, terms, privacy                   |
 | `/admin`                                         | Stats when `ADMIN_USER_ID` is set                     |
 
 ## Tech stack

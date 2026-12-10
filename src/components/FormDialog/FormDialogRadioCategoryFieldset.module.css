@@ -1,0 +1,59 @@
+.fieldset {
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.legend {
+  margin: 0;
+  width: 100%;
+}
+
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-block-start: var(--space-3);
+  width: 100%;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fieldError {
+  color: var(--destructive);
+  font-size: var(--text-meta-sm);
+  margin: 0;
+}
+
+.optionLabel {
+  align-items: center;
+  color: var(--foreground);
+  cursor: pointer;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: 1rem minmax(0, 1fr);
+}
+
+.optionText {
+  line-height: 1.25rem;
+}
+
+.radio {
+  accent-color: var(--primary);
+  block-size: 1rem;
+  inline-size: 1rem;
+  margin: 0;
+  place-self: center start;
+}

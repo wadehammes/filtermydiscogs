@@ -2,7 +2,7 @@
 
 | If you are testing… | Prefer | Avoid |
 | ------------------- | ------ | ----- |
-| Component UI + interactions | **`<Name>.spec.tsx`** + **`<Name>.po.tsx`** (mocks in PO) | `mockApiResponse` inside `.spec.tsx` |
+| Component UI + interactions | **`<Name>.spec.tsx`** + **`<Name>.po.tsx`** (mocks in PO); DOM presence via **`toBeInTheDocument()`** after **`getBy*`** — not **`toBeTruthy()`** ([conventions.md → Assertions](../conventions.md#testing)) | `mockApiResponse` inside `.spec.tsx` |
 | Hook behavior | **`* .hook.spec.ts`** — mock **`api.*`** in `beforeEach`, flat **`describe`** | Mocking files under `src/hooks/queries/` |
 | Pure merge/sort/cache logic | **`src/utils/*.spec.ts`** first (TDD) | Heavy logic only in hook specs |
 | App Route Handler | Co-located **`route.spec.ts`** | Component test as API substitute |

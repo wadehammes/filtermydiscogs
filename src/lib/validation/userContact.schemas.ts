@@ -1,13 +1,8 @@
+import { trimmedUserEmailSchema } from "src/lib/validation/email.schemas";
 import { z } from "zod";
 
-const userEmailSchema = z
-  .string()
-  .trim()
-  .max(320, { message: "email must be 320 characters or fewer" })
-  .email({ message: "email must be a valid email address" });
-
 export const settingsAccountEmailFormSchema = z.object({
-  email: z.union([userEmailSchema, z.literal("")]),
+  email: z.union([trimmedUserEmailSchema, z.literal("")]),
 });
 
 export type SettingsAccountEmailFormValues = z.infer<
@@ -16,7 +11,9 @@ export type SettingsAccountEmailFormValues = z.infer<
 
 export const userContactPatchSchema = z
   .object({
-    email: z.union([userEmailSchema, z.literal(""), z.null()]).optional(),
+    email: z
+      .union([trimmedUserEmailSchema, z.literal(""), z.null()])
+      .optional(),
     marketingEmailsOptIn: z
       .boolean({ error: "marketingEmailsOptIn must be a boolean" })
       .optional(),

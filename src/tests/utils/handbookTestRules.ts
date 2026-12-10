@@ -102,6 +102,71 @@ const recentLinesIncludePattern = (
   );
 };
 
+const IMPORT_LINE = /^\s*import(?:\s+type)?\s/;
+const JEST_MOCK_LINE = /^\s*jest\.mock\s*\(/;
+
+export const JEST_MOCK_BETWEEN_IMPORTS_MESSAGE =
+  "Put all import lines first, then jest.mock(...) blocks - never split imports with mocks. See docs/handbook/conventions.md#page-object-pattern.";
+
+const isSkippableTestSourceLine = (line: string): boolean =>
+  /^\s*$/.test(line) || /^\s*\/\//.test(line);
+
+const nextMeaningfulLineIndex = (
+  lines: string[],
+  fromIndex: number,
+): number | null => {
+  for (let index = fromIndex + 1; index < lines.length; index += 1) {
+    if (isSkippableTestSourceLine(lines[index] ?? "")) {
+      continue;
+    }
+
+    return index;
+  }
+
+  return null;
+};
+
+const findJestMockBetweenImportViolations = (
+  filePath: string,
+  lines: string[],
+): HandbookTestViolation[] => {
+  if (!isFeatureTestFile(filePath)) {
+    return [];
+  }
+
+  const firstImportIndex = lines.findIndex((line) => IMPORT_LINE.test(line));
+
+  if (firstImportIndex === -1) {
+    return [];
+  }
+
+  return lines.flatMap((line, mockLineIndex) => {
+    if (!JEST_MOCK_LINE.test(line)) {
+      return [];
+    }
+
+    if (firstImportIndex === -1 || mockLineIndex <= firstImportIndex) {
+      return [];
+    }
+
+    const nextIndex = nextMeaningfulLineIndex(lines, mockLineIndex);
+
+    if (nextIndex === null || !IMPORT_LINE.test(lines[nextIndex] ?? "")) {
+      return [];
+    }
+
+    return [
+      {
+        filePath,
+        line: mockLineIndex + 1,
+        rule: "jest-mock-between-imports",
+        message: JEST_MOCK_BETWEEN_IMPORTS_MESSAGE,
+        excerpt: line.trim(),
+      },
+    ];
+  });
+};
+
 const COMPONENT_SPEC_FORBIDDEN_IMPORT_RULES = [
   {
     rule: "component-spec-mock-api-response-import",
@@ -186,6 +251,8 @@ export const validateFeatureTestSource = (
   const violations: HandbookTestViolation[] = [...pathViolations];
   const isComponentSpec = isComponentSpecFile(filePath);
   const lines = source.split("\n");
+
+  violations.push(...findJestMockBetweenImportViolations(filePath, lines));
 
   for (const [index, line] of lines.entries()) {
     if (isDiscogsFactoryFile(filePath)) {

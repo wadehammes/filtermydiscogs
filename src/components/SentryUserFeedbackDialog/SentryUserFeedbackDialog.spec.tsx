@@ -1,12 +1,8 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-
-jest.mock("src/lib/sentry/submitCollectionCommandUserReport.client", () => ({
-  submitCollectionCommandUserReport: jest.fn(async () => true),
-}));
-
 import type { Attachment } from "@sentry/core";
 import userEvent from "@testing-library/user-event";
 import dialogStyles from "src/components/AppDialog/AppDialog.module.css";
+import { SentryUserFeedbackDialogHost } from "src/components/SentryUserFeedbackDialog/SentryUserFeedbackDialog.component";
 import { SentryUserFeedbackDialogPageObject } from "src/components/SentryUserFeedbackDialog/SentryUserFeedbackDialog.po";
 import {
   SENTRY_USER_FEEDBACK_ADD_SCREENSHOT_LABEL,
@@ -14,7 +10,12 @@ import {
 } from "src/constants/sentryUserFeedbackForm.constants";
 import type { SentryUserFeedbackFormValues } from "src/lib/validation/sentryUserFeedback.schemas";
 import portalStyles from "src/styles/modules/base-ui-portal.module.css";
-import { screen, waitFor } from "test-utils";
+import { openSentryUserFeedbackDialog } from "src/utils/sentryUserFeedbackDialogBridge";
+import { render, screen, waitFor } from "test-utils";
+
+jest.mock("src/lib/sentry/submitCollectionCommandUserReport.client", () => ({
+  submitCollectionCommandUserReport: jest.fn(async () => true),
+}));
 
 let po: SentryUserFeedbackDialogPageObject;
 
@@ -199,5 +200,17 @@ describe("SentryUserFeedbackDialog", () => {
     po.rerenderSentryUserFeedbackDialog(rerender, { open: true });
 
     expect(screen.getByLabelText("What went wrong?")).toHaveValue("");
+  });
+});
+
+describe("SentryUserFeedbackDialogHost", () => {
+  it("opens the dialog when the feedback bridge fires", async () => {
+    render(<SentryUserFeedbackDialogHost />);
+
+    openSentryUserFeedbackDialog({ defaultMessage: "Broken filter" });
+
+    expect(await screen.findByLabelText("What went wrong?")).toHaveValue(
+      "Broken filter",
+    );
   });
 });

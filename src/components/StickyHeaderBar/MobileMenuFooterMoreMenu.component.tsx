@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DrawerFooterMoreMenu } from "src/components/DrawerFooterMoreMenu/DrawerFooterMoreMenu.component";
 import { inlinePopoverMenuStyles } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import { SupportProjectNavLink } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
+import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
 import { SUPPORT_PROJECT_NAV_LABEL } from "src/constants/supportProjectToast.constants";
 import { WHATS_NEW_NAV_LABEL } from "src/constants/whatsNew.constants";
 import { useInlinePopoverMenuClose } from "src/hooks/useInlinePopoverMenuClose.hook";
@@ -48,6 +49,18 @@ export const MobileMenuFooterMoreMenu = ({
         }}
       >
         About
+      </Menu.LinkItem>
+      <Menu.LinkItem
+        closeOnClick
+        render={
+          <Link href="/contact" className={inlinePopoverMenuStyles.linkRow} />
+        }
+        className={inlinePopoverMenuStyles.item}
+        onClick={() => {
+          runAction(onNavigate);
+        }}
+      >
+        {CONTACT_NAV_LABEL}
       </Menu.LinkItem>
       <Menu.Item
         className={inlinePopoverMenuStyles.item}

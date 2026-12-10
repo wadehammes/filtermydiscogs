@@ -1,10 +1,12 @@
 import type { RenderResult } from "@testing-library/react";
+import type { submitCollectionCommandSetListPickReport } from "src/lib/sentry/submitCollectionCommandSetListPickReport.client";
 import {
   BasePageObject,
   type BasePageObjectProps,
 } from "src/tests/BasePageObject.po";
 import { collectionCommandSetListPreviewDisplayFactory } from "src/tests/factories/CollectionCommandSetListPreviewDisplay.factory";
 import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
+import { getMockedExport } from "src/tests/mocks/getMockedExport";
 import type { CollectionCommandSetListPickReportOpenRequest } from "src/utils/collectionCommandSetListPickReportDialogBridge";
 import { render } from "test-utils";
 import {
@@ -19,10 +21,11 @@ jest.mock(
   }),
 );
 
-import { submitCollectionCommandSetListPickReport } from "src/lib/sentry/submitCollectionCommandSetListPickReport.client";
-
-export const mockSubmitCollectionCommandSetListPickReport = jest.mocked(
-  submitCollectionCommandSetListPickReport,
+export const mockSubmitCollectionCommandSetListPickReport = getMockedExport<
+  typeof submitCollectionCommandSetListPickReport
+>(
+  "src/lib/sentry/submitCollectionCommandSetListPickReport.client",
+  "submitCollectionCommandSetListPickReport",
 );
 
 export type CollectionCommandSetListPickReportDialogRenderProps =

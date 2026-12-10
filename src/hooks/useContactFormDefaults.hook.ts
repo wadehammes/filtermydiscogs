@@ -3,7 +3,7 @@
 import { useAuth } from "src/context/auth.context";
 import { useUserContactQuery } from "src/hooks/queries/useUserContactQuery";
 
-export const useFeedbackDialogContactDefaults = () => {
+export const useContactFormDefaults = () => {
   const {
     state: { username, userId },
   } = useAuth();
@@ -12,8 +12,11 @@ export const useFeedbackDialogContactDefaults = () => {
     enabled: userId != null,
   });
 
+  const savedEmail = userContact?.email?.trim() ?? "";
+  const pendingEmail = userContact?.pendingEmail?.trim() ?? "";
+
   return {
-    defaultEmail: userContact?.email?.trim() ?? "",
+    defaultEmail: pendingEmail || savedEmail,
     defaultName: username ?? "",
   };
 };

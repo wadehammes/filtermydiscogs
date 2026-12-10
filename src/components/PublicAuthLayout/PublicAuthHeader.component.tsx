@@ -5,8 +5,8 @@ import { StickyHeaderBar } from "src/components/StickyHeaderBar/StickyHeaderBar.
 import { useAuth } from "src/context/auth.context";
 
 type PublicAuthHeaderProps = {
-  authenticatedNavPage?: "about" | "legal";
-  currentPage?: "home" | "about" | "legal";
+  authenticatedNavPage?: "about" | "contact" | "legal";
+  currentPage?: "home" | "about" | "contact" | "legal";
 };
 
 export const PublicAuthHeader = ({
