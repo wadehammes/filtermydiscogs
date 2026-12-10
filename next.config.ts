@@ -283,17 +283,15 @@ const configWithBundleAnalyzer = withBundleAnalyzer(nextConfig);
 
 const sentryBuildOptions = {
   silent: !process.env.CI,
-  tunnelRoute: "/monitoring",
   widenClientFileUpload: true,
   bundleSizeOptimizations: {
     excludeDebugStatements: true,
     excludeReplayIframe: true,
     excludeReplayShadowDom: true,
   },
-  sourcemaps: {
-    disable: !uploadSentrySourcemaps,
-    deleteSourcemapsAfterUpload: true,
-  },
+  sourcemaps: uploadSentrySourcemaps
+    ? { delete: true }
+    : { upload: false, injectDebugIds: false },
   ...(process.env.SENTRY_ORG ? { org: process.env.SENTRY_ORG } : {}),
   ...(process.env.SENTRY_PROJECT
     ? { project: process.env.SENTRY_PROJECT }

@@ -1,4 +1,4 @@
-import { dsnFromString, type ErrorEvent, type EventHint } from "@sentry/core";
+import type { ErrorEvent, EventHint } from "@sentry/core";
 import { normalizeSentryErrorEvent } from "src/lib/sentry/sentryBeforeSendEvent";
 import {
   isBrowserSchedulerTerminationError,
@@ -10,8 +10,6 @@ import {
   isUnattributedExponentParseError,
 } from "src/utils/sentryThirdPartyIntegrationErrors";
 import { isViewTransitionInterruptionError } from "src/utils/viewTransitionInterruptions";
-
-export const SENTRY_TUNNEL_PATH = "/monitoring";
 
 export const resolveSentryDsn = (): string | undefined =>
   process.env.SENTRY_DSN ?? process.env.NEXT_PUBLIC_SENTRY_DSN;
@@ -161,34 +159,6 @@ export const sentryBeforeSend = (
   return normalizeSentryErrorEvent(event);
 };
 
-export const resolveSentryBrowserTunnel = (): string | undefined => {
-  const dsn = resolveSentryDsn();
-  if (!dsn?.trim()) {
-    return undefined;
-  }
-
-  const dsnComponents = dsnFromString(dsn);
-  if (!dsnComponents) {
-    return undefined;
-  }
-
-  const sentrySaasDsnMatch = dsnComponents.host.match(
-    /^o(\d+)\.ingest(?:\.([a-z]{2}))?\.sentry\.io$/,
-  );
-  if (!sentrySaasDsnMatch) {
-    return undefined;
-  }
-
-  const orgId = sentrySaasDsnMatch[1];
-  const regionCode = sentrySaasDsnMatch[2];
-  let tunnelPath = `${SENTRY_TUNNEL_PATH}?o=${orgId}&p=${dsnComponents.projectId}`;
-  if (regionCode) {
-    tunnelPath += `&r=${regionCode}`;
-  }
-
-  return tunnelPath;
-};
-
 export const buildSharedSentryInitOptions = () => ({
   dsn: resolveSentryDsn(),
   enabled: resolveSentryEnabled(),
@@ -198,12 +168,8 @@ export const buildSharedSentryInitOptions = () => ({
   beforeSend: sentryBeforeSend,
 });
 
-export const buildBrowserSentryInitOptions = () => {
-  const tunnel = resolveSentryBrowserTunnel();
-
-  return {
-    ...buildSharedSentryInitOptions(),
-    ...(tunnel ? { tunnel } : {}),
-    tracesSampleRate: process.env.NODE_ENV === "production" ? 0.05 : 0,
-  };
-};
+export const buildBrowserSentryInitOptions = () => ({
+  ...buildSharedSentryInitOptions(),
+  ...(resolveSentryEnabled() ? { tunnel: true as const } : {}),
+  tracesSampleRate: process.env.NODE_ENV === "production" ? 0.05 : 0,
+});
