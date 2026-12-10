@@ -67,6 +67,19 @@ export class ContactFormPageObject extends BasePageObject {
     return submitPublicContactForm;
   }
 
+  mockSubmitUnknownFailure() {
+    const submitPublicContactForm = jest.mocked(
+      this.mockApi.submitPublicContactForm,
+    );
+    mockApiResponse(
+      false,
+      submitPublicContactForm,
+      { success: true },
+      "network",
+    );
+    return submitPublicContactForm;
+  }
+
   mockSignedInUserContact() {
     mockApiResponse(
       true,

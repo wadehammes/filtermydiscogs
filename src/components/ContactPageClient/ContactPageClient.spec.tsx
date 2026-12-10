@@ -53,6 +53,13 @@ describe("ContactPageClient", () => {
       screen.getByRole("link", { name: "Terms and privacy" }),
     ).toHaveAttribute("href", "/legal");
     expect(
+      screen.getByRole("link", { name: "Support the app" }),
+    ).toHaveAttribute("href", "/about#support");
+    expect(screen.getByRole("link", { name: "Issues" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("github.com"),
+    );
+    expect(
       screen.getByRole("link", { name: "Email us directly" }),
     ).toHaveAttribute("href", expect.stringContaining("mailto:"));
     expect(screen.getByRole("link", { name: "Discussions" })).toHaveAttribute(
