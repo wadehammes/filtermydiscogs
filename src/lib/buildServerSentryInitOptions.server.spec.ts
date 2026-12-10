@@ -52,4 +52,48 @@ describe("buildServerSentryInitOptions", () => {
       ),
     ).toBe(true);
   });
+
+  it("when Sentry is disabled, leaves default integrations unchanged", () => {
+    process.env = {
+      ...originalEnv,
+      NODE_ENV: "production",
+    };
+    delete process.env.SENTRY_DSN;
+    delete process.env.NEXT_PUBLIC_SENTRY_DSN;
+    delete process.env.SENTRY_ENABLE_DEV;
+    delete process.env.NEXT_PUBLIC_SENTRY_ENABLE_DEV;
+
+    const options = buildServerSentryInitOptions();
+    const defaults: Integration[] = [{ name: "MockDefault" }];
+    const integrations = options.integrations?.(defaults) ?? [];
+
+    expect(integrations).toEqual(defaults);
+  });
+
+  it("when Sentry dev is enabled outside production, adds the tunnel integration without Prisma", () => {
+    process.env = {
+      ...originalEnv,
+      NODE_ENV: "development",
+      SENTRY_ENABLE_DEV: "1",
+      NEXT_PUBLIC_SENTRY_DSN: "https://example@o1.ingest.sentry.io/1",
+    };
+    delete process.env.SENTRY_DSN;
+    delete process.env.NEXT_PUBLIC_SENTRY_ENABLE_DEV;
+    delete process.env.NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED;
+
+    const options = buildServerSentryInitOptions();
+    const defaults: Integration[] = [{ name: "MockDefault" }];
+    const integrations = options.integrations?.(defaults) ?? [];
+
+    expect(
+      integrations.some(
+        (integration: Integration) => integration.name === "ServeTunnel",
+      ),
+    ).toBe(true);
+    expect(
+      integrations.some(
+        (integration: Integration) => integration.name === "Prisma",
+      ),
+    ).toBe(false);
+  });
 });

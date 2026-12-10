@@ -83,6 +83,10 @@ describe("sentryInitOptions", () => {
     expect(buildBrowserSentryInitOptions().tunnel).toBe(true);
   });
 
+  it("omits the browser tunnel when Sentry is disabled", () => {
+    expect(buildBrowserSentryInitOptions().tunnel).toBeUndefined();
+  });
+
   it("defaults replay sample rates to 10% sessions and 100% on error in production", () => {
     const env = process.env as Record<string, string | undefined>;
 
