@@ -5,6 +5,7 @@ import {
   PublicCratePageObject,
 } from "src/components/PublicCrate/PublicCrate.po";
 import { PublicCrateClient } from "src/components/PublicCrate/PublicCrateClient.component";
+import { PUBLIC_SHARED_CRATE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import { authStatusFactory } from "src/tests/factories/AuthStatus.factory";
 import { crateFactory } from "src/tests/factories/Crate.factory";
 import { crateWithReleasesResponseFactory } from "src/tests/factories/CrateWithReleasesResponse.factory";
@@ -74,6 +75,12 @@ describe("PublicCrateClient", () => {
     expect(po.mockApi.publicCrate).toHaveBeenCalledWith(po.crateId);
     expect(po.mockApi.discogsCollection).not.toHaveBeenCalled();
     expect(screen.queryByText("Loading crate...")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("main", { name: PUBLIC_SHARED_CRATE_MAIN_LABEL }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Releases in crate" }),
+    ).toBeInTheDocument();
   });
 
   it("settles after one fetch when mounted through the logged-out public crate gate", async () => {
