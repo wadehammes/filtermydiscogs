@@ -23,11 +23,11 @@ export const e2eReleaseCards = (page: Page): Locator =>
   );
 
 const switchToCardViewButton = (page: Page) =>
-  page.getByRole("button", { name: "Switch to card view" });
+  page.getByRole("button", { name: "Grid" });
 
 export async function expectE2eCollectionLoaded(page: Page) {
   await expect(
-    page.getByRole("status", { name: e2eCollectionSummaryLabel() }),
+    page.getByText(e2eCollectionSummaryLabel(), { exact: true }),
   ).toBeVisible({
     timeout: 30_000,
   });

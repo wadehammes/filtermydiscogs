@@ -10,11 +10,9 @@ import {
 import { useAuth } from "src/context/auth.context";
 import { useUserPreferencesQuery } from "src/hooks/queries/useUserPreferencesQuery";
 import { SparklesThinIcon } from "src/styles/icons/SparklesThinIcon.component";
+import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import tooltipStyles from "src/styles/modules/base-ui-tooltip.module.css";
-import {
-  buildCollectionCommandOpenAriaLabel,
-  buildCollectionCommandOpenTooltip,
-} from "src/utils/buildCollectionCommandOpenTooltip";
+import { buildCollectionCommandOpenTooltip } from "src/utils/buildCollectionCommandOpenTooltip";
 import { openCollectionCommandPalette } from "src/utils/collectionCommandPaletteBridge";
 import styles from "./CollectionSearchCommandSegment.module.css";
 
@@ -38,7 +36,6 @@ export const CollectionSearchCommandSegment = ({
     preferences?.collectionCommandPaletteShortcut ??
     DEFAULT_COLLECTION_COMMAND_SHORTCUT;
   const tooltipText = buildCollectionCommandOpenTooltip(shortcut);
-  const ariaLabel = buildCollectionCommandOpenAriaLabel(shortcut);
 
   const handleOpenCommand = () => {
     openCollectionCommandPalette();
@@ -63,13 +60,15 @@ export const CollectionSearchCommandSegment = ({
               className={styles.commandChip}
               disabled={disabled}
               data-testid="fmdCollectionCommandOpenChip"
-              aria-label={ariaLabel}
               onClick={handleOpenCommand}
             >
-              <span className={styles.chipInner} aria-hidden>
-                <SparklesThinIcon className={styles.chipIcon} />
+              <span className={styles.chipInner}>
+                <SparklesThinIcon className={styles.chipIcon} aria-hidden />
                 <span className={styles.chipLabel}>
                   {COLLECTION_COMMAND_CHIP_LABEL}
+                </span>
+                <span className={accessibilityStyles.visuallyHidden}>
+                  {tooltipText}
                 </span>
               </span>
             </Tooltip.Trigger>

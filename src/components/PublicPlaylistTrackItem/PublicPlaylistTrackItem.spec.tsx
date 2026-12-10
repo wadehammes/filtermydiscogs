@@ -107,7 +107,7 @@ describe("PublicPlaylistTrackItem", () => {
 
     expect(
       screen.getByTestId("fmdPublicPlaylistTrackReportWrongVideo"),
-    ).toHaveAccessibleName("Report wrong video for this track");
+    ).toHaveAccessibleName("Report");
   });
 
   it("omits the report control when the row has no YouTube id", () => {

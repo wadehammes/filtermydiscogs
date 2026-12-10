@@ -40,6 +40,7 @@ export default function LegalPage() {
       authenticatedNavPage="legal"
       currentPage="legal"
       footer={<PageFooter />}
+      omitMainLandmark
     >
       <LegalPageContent />
     </PublicAuthLayout>

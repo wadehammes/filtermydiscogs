@@ -67,6 +67,7 @@ CRON_SECRET=
 # STRIPE_API_KEY=                # optional donations
 # RESEND_API_KEY=                # optional email verify / welcome
 # NEXT_PUBLIC_SENTRY_DSN=        # optional, see platform.md
+# NEXT_PUBLIC_AXE_DEV=0          # optional, silence axe in pnpm dev
 # AI_GATEWAY_API_KEY=            # optional, Collection Ask
 ```
 
@@ -101,6 +102,7 @@ pnpm handbook:check  # handbook sync, spec-pair, endpoint MSW factory gate, audi
 pnpm test            # Jest; CI uses pnpm test:ci:coverage
 pnpm test:coverage   # local coverage; pnpm coverage:gap for sub-90% lines (readable table; --full-paths for copy/paste)
 pnpm test:e2e        # full Playwright locally; smoke: pnpm test:e2e:smoke:ci
+pnpm a11y:audit      # axe route report (A11Y_AUDIT_STRICT=1 to fail on violations)
 pnpm build && pnpm start
 pnpm scaffold <Name>
 ```

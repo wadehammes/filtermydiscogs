@@ -171,8 +171,8 @@
 }
 
 .meta {
-  color: var(--muted-foreground);
+  color: var(--foreground);
   font-family: var(--font-family-meta);
-  font-size: var(--text-meta-xs);
+  font-size: var(--text-meta-sm);
   margin: 0;
 }

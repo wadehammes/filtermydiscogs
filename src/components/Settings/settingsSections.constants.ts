@@ -15,11 +15,6 @@ export type SettingsSection = {
   description: string;
 };
 
-export const getSettingsSectionAccessibleName = ({
-  label,
-  description,
-}: SettingsSection): string => `${label} ${description}`;
-
 export const SETTINGS_SECTIONS: SettingsSection[] = [
   {
     id: "account",

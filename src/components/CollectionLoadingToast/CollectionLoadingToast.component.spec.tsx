@@ -97,7 +97,6 @@ describe("CollectionLoadingToast", () => {
         "Loading 1,500 releases from Discogs…",
         expect.objectContaining({
           id: COLLECTION_LOADING_TOAST_ID,
-          position: "bottom-center",
         }),
       );
     });

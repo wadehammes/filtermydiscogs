@@ -3,6 +3,7 @@ ignore:
   - src/proxy.ts
   - src/instrumentation.ts
   - src/instrumentation-client.ts
+  - src/lib/axe/runAxeDevScanner.client.ts
   - sentry.server.config.ts
   - sentry.edge.config.ts
 

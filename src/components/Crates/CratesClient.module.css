@@ -48,7 +48,7 @@
 }
 
 .subtitle {
-  color: var(--muted-foreground);
+  color: var(--foreground);
   font-size: var(--text-sm);
   line-height: 1.5;
   margin: 0;
@@ -56,9 +56,9 @@
 }
 
 .headerMeta {
-  color: var(--muted-foreground);
+  color: var(--foreground);
   font-family: var(--font-family-meta);
-  font-size: var(--text-meta-xs);
+  font-size: var(--text-meta-sm);
   letter-spacing: 0.04em;
   margin: 0;
   text-transform: uppercase;

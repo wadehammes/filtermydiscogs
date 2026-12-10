@@ -24,7 +24,7 @@ export const gotoReleasesWorkspaceForSimilarModal = async (page: Page) => {
   await expect(page).toHaveURL(/\/collection/, { timeout: 60_000 });
   await expectNotOnLogin(page);
   await expect(
-    page.getByRole("status", { name: `Showing ${releases.length} releases` }),
+    page.getByText(`Showing ${releases.length} releases`, { exact: true }),
   ).toBeVisible({ timeout: 30_000 });
   await expect(
     page.getByRole("button", {

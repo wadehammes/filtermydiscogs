@@ -41,7 +41,6 @@ export const ViewToggle = ({
             scrollPageToTop();
             onViewChange("card");
           }}
-          aria-label="Switch to card view"
           aria-pressed={currentView === "card"}
           title="Card view"
         >
@@ -61,7 +60,6 @@ export const ViewToggle = ({
             scrollPageToTop();
             onViewChange("list");
           }}
-          aria-label="Switch to list view"
           aria-pressed={currentView === "list"}
           title="List view"
         >
@@ -81,11 +79,6 @@ export const ViewToggle = ({
               onViewChange("random");
             }
           }}
-          aria-label={
-            currentView === "random"
-              ? "Get another random release"
-              : "Switch to random view"
-          }
           aria-pressed={currentView === "random"}
           title={
             currentView === "random"

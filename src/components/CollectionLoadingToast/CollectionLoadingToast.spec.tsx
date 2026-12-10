@@ -68,7 +68,6 @@ describe("showCollectionLoadingToast", () => {
       expect.objectContaining({
         id: COLLECTION_LOADING_TOAST_ID,
         duration: Number.POSITIVE_INFINITY,
-        position: "bottom-center",
         description: expect.objectContaining({
           props: expect.objectContaining({
             loadedCount: 900,

@@ -14,7 +14,6 @@ import {
   ABOUT_WHY_PARAGRAPHS,
   ABOUT_WHY_SIGNOFF,
 } from "src/constants/about.constants";
-import { ABOUT_PAGE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import { SITE_NAME, SITE_TAGLINE } from "src/constants/siteMetadata";
 import { SUPPORT_SECTION_ID } from "src/constants/supportProjectToast.constants";
 import { useHashScrollOnMount } from "src/hooks/useHashScrollOnMount.hook";
@@ -27,11 +26,7 @@ export const AboutClient = () => {
   useHashScrollOnMount(SUPPORT_SECTION_ID);
 
   return (
-    <main
-      className={styles.page}
-      data-testid="fmdAbout"
-      aria-label={ABOUT_PAGE_MAIN_LABEL}
-    >
+    <div className={styles.page} data-testid="fmdAbout">
       <div className={styles.bento}>
         <header className={classNames(styles.tile, styles.tileHero)}>
           <div className={styles.introBrand}>
@@ -163,6 +158,6 @@ export const AboutClient = () => {
           </article>
         </div>
       </div>
-    </main>
+    </div>
   );
 };

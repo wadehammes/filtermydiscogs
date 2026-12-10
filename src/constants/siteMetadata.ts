@@ -1,7 +1,4 @@
-import {
-  buildLoginPreviewAlt,
-  LOGIN_PAGE_SITE_COPY,
-} from "./loginPageCopy.registry";
+import { LOGIN_PAGE_SITE_COPY } from "./loginPageCopy.registry";
 
 export const SITE_NAME = "FilterMyDisco.gs";
 export const SITE_WORDMARK = "FILTERMYDISCO.GS";
@@ -20,8 +17,6 @@ export const COLLECTION_FORMATS_PHRASE =
   "vinyl, CDs, and tapes, plus any other format Discogs supports";
 
 export const SITE_DEFAULT_TITLE = `${SITE_NAME} | ${SITE_TAGLINE}`;
-
-export const LOGIN_PREVIEW_ALT = buildLoginPreviewAlt(SITE_NAME);
 
 export const sitePageTitle = (page: string): string => `${page} | ${SITE_NAME}`;
 

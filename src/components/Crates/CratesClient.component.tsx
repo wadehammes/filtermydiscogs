@@ -63,10 +63,10 @@ const CratesClient = () => {
               </div>
               {!isLoading && crates.length > 0 ? (
                 <p
+                  aria-label={`${crates.length} crate${crates.length === 1 ? "" : "s"}`}
+                  aria-live="polite"
                   className={styles.headerMeta}
                   role="status"
-                  aria-live="polite"
-                  aria-label={`${crates.length} crate${crates.length === 1 ? "" : "s"}`}
                 >
                   {crates.length} crate
                   {crates.length === 1 ? "" : "s"}

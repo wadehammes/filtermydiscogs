@@ -19,6 +19,7 @@ export const LOGIN_PAGE_UI_COPY = {
   publicShareTeaserJoiner: " or browse a ",
   publicShareTeaserCrateLinkLabel: "shared crate",
   publicShareTeaserSuffix: " (no sign-in required).",
+  demoVideoLinkLabel: "Watch app walkthrough video",
   termsPrivacyLink: "Terms & Privacy",
   finePrintFreePrefix: "Free to use (",
   finePrintSupportLink: "support helps",
@@ -96,6 +97,11 @@ export const getLoginPageCopyEntries = (
     {
       id: "ui.publicShareTeaserSuffix",
       text: LOGIN_PAGE_UI_COPY.publicShareTeaserSuffix,
+      source: "loginPageCopy.registry",
+    },
+    {
+      id: "ui.demoVideoLinkLabel",
+      text: LOGIN_PAGE_UI_COPY.demoVideoLinkLabel,
       source: "loginPageCopy.registry",
     },
     {

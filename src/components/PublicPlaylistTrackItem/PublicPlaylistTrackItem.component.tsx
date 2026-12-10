@@ -180,11 +180,6 @@ export const PublicPlaylistTrackItem = ({
               styles.trackPlayButton,
             )}
             onClick={handlePlay}
-            aria-label={
-              isActiveInPlayback
-                ? `Now playing ${trackLabel}`
-                : `Play ${trackLabel}`
-            }
             aria-current={isActiveInPlayback ? "true" : undefined}
           >
             <span
@@ -269,8 +264,8 @@ export const PublicPlaylistTrackItem = ({
                   styles.reportWrongVideoButton,
                 )}
                 onClick={handleReportWrongVideo}
-                aria-label={REPORT_WRONG_PUBLIC_PLAYBACK_VIDEO_ARIA_LABEL}
                 data-testid="fmdPublicPlaylistTrackReportWrongVideo"
+                title={REPORT_WRONG_PUBLIC_PLAYBACK_VIDEO_ARIA_LABEL}
               >
                 {REPORT_WRONG_PUBLIC_PLAYBACK_VIDEO_BUTTON_LABEL}
               </button>

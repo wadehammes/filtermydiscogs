@@ -11,6 +11,7 @@ import { LoginFeatureRow } from "src/components/LoginFeatureRow/LoginFeatureRow.
 import { LoginSwitchAccountLink } from "src/components/LoginSwitchAccountLink/LoginSwitchAccountLink.component";
 import { SIGN_IN_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
 import { LOGIN_PAGE_UI_COPY } from "src/constants/loginPageCopy.registry";
+import { LOGIN_PREVIEW_VIDEO_URL } from "src/constants/loginPreviewMedia";
 import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constants";
 import { HOME_SAMPLE_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
 import { SITE_LEAD, SITE_NAME, SITE_TAGLINE } from "src/constants/siteMetadata";
@@ -94,6 +95,21 @@ export const Login = () => {
                   {LOGIN_PAGE_UI_COPY.publicShareTeaserCrateLinkLabel}
                 </Link>
                 {LOGIN_PAGE_UI_COPY.publicShareTeaserSuffix}
+              </p>
+              <p
+                className={classNames(
+                  typography.metaCaption,
+                  styles.publicSampleTeaser,
+                )}
+              >
+                <Link
+                  href={LOGIN_PREVIEW_VIDEO_URL}
+                  className={styles.publicSampleLink}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {LOGIN_PAGE_UI_COPY.demoVideoLinkLabel}
+                </Link>
               </p>
             </hgroup>
 

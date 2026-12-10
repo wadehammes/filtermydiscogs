@@ -65,7 +65,6 @@ import {
 } from "./SettingsSectionPanels.component";
 import {
   DEFAULT_SETTINGS_SECTION,
-  getSettingsSectionAccessibleName,
   SETTINGS_PLAYBACK_EXTEND_QUEUE_SIMILAR_SETTING_ID,
   SETTINGS_SECTIONS,
   type SettingsSectionId,
@@ -488,10 +487,12 @@ const SettingsClient = () => {
     <>
       <Page>
         <CollectionPlaybackPageShell currentPage="settings" hideFilters>
-          <div className={styles.page}>
+          <main className={styles.page}>
             <div className={styles.container}>
               <header className={styles.pageHeader}>
-                <h1 className={styles.title}>Settings</h1>
+                <h1 id="settings-page-title" className={styles.title}>
+                  Settings
+                </h1>
                 <p className={styles.subtitle}>
                   Manage your account preferences and stored app data.
                 </p>
@@ -506,9 +507,6 @@ const SettingsClient = () => {
                         <li key={section.id}>
                           <button
                             type="button"
-                            aria-label={getSettingsSectionAccessibleName(
-                              section,
-                            )}
                             className={classNames(styles.sidebarButton, {
                               [styles.sidebarButtonActive]: isActive,
                             })}
@@ -517,7 +515,7 @@ const SettingsClient = () => {
                           >
                             <span className={styles.sidebarButtonLabel}>
                               {section.label}
-                            </span>
+                            </span>{" "}
                             <span className={styles.sidebarButtonDescription}>
                               {section.description}
                             </span>
@@ -531,7 +529,7 @@ const SettingsClient = () => {
                 <div className={styles.panelStack}>{panelStack}</div>
               </div>
             </div>
-          </div>
+          </main>
         </CollectionPlaybackPageShell>
       </Page>
 

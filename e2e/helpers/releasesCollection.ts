@@ -5,13 +5,13 @@ import { isDesktopAppNavViewport } from "./viewportLayout";
 
 export const expectShowingReleaseCount = async (page: Page, count: number) => {
   await expect(
-    page.getByRole("status", { name: `Showing ${count} releases` }),
+    page.getByText(`Showing ${count} releases`, { exact: true }),
   ).toBeVisible();
 };
 
 export const expectDefaultE2eCollectionSummary = async (page: Page) => {
   await expect(
-    page.getByRole("status", { name: e2eCollectionSummaryLabel() }),
+    page.getByText(e2eCollectionSummaryLabel(), { exact: true }),
   ).toBeVisible();
 };
 
@@ -38,7 +38,7 @@ export const switchCollectionView = async (
   page: Page,
   view: "card" | "list",
 ) => {
-  const label = view === "card" ? "Switch to card view" : "Switch to list view";
+  const label = view === "card" ? "Grid" : "Table";
   await page.getByRole("button", { name: label }).click();
 };
 
@@ -57,7 +57,7 @@ export const expectListTableVisible = async (page: Page) => {
 };
 
 export const switchToRandomView = async (page: Page) => {
-  await page.getByRole("button", { name: "Switch to random view" }).click();
+  await page.getByRole("button", { name: "Random" }).click();
 };
 
 export const exitRandomView = async (page: Page) => {
@@ -67,7 +67,7 @@ export const exitRandomView = async (page: Page) => {
     return;
   }
 
-  await page.getByRole("button", { name: "Switch to card view" }).click();
+  await page.getByRole("button", { name: "Grid" }).click();
 };
 
 export const expectRandomViewShowsSingleRelease = async (page: Page) => {

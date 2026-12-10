@@ -3,11 +3,12 @@
 import { useCallback, useState } from "react";
 import { Page } from "src/components/Page/Page.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
-import { RELEASES_WORKSPACE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
+import { COLLECTION_PAGE_TITLE } from "src/constants/accessibilityLabels.constants";
 import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useIsClient } from "src/hooks/useIsClient.hook";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { useReleasesLoadingViewMode } from "src/hooks/useReleasesLoadingViewMode.hook";
+import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import type { ViewMode } from "src/types/view.types";
 import styles from "./ReleasesClient.module.css";
 import { ReleasesHeader } from "./ReleasesHeader.component";
@@ -46,8 +47,14 @@ export const ReleasesPageLoading = ({ ssrView }: ReleasesPageLoadingProps) => {
               ref={setMainContentNode}
               className={styles.mainContent}
               data-releases-scroll-root
-              aria-label={RELEASES_WORKSPACE_MAIN_LABEL}
+              aria-labelledby="collection-page-title"
             >
+              <h1
+                id="collection-page-title"
+                className={accessibilityStyles.visuallyHidden}
+              >
+                {COLLECTION_PAGE_TITLE}
+              </h1>
               <ReleasesHeader
                 releaseCount={0}
                 isCollectionLoading

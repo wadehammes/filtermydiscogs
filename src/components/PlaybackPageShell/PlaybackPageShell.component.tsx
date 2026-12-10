@@ -5,6 +5,7 @@ import { useAtomValue } from "jotai";
 import { type ReactNode, useCallback, useState } from "react";
 import { createPortal } from "react-dom";
 import { playbackDockMobileInScrollAtom } from "src/atoms/playbackDockUi.atoms";
+import { COLLECTION_FILTERS_NAV_LABEL } from "src/constants/accessibilityLabels.constants";
 import { BELOW_DESKTOP_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useIsMiniPlayerVisible } from "src/context/releasePlayback.context";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
@@ -137,10 +138,15 @@ const PlaybackPageShellFrame = ({
         : {})}
       data-testid="fmdPlaybackPageShell"
     >
-      {header ? <div className={styles.headerSlot}>{header}</div> : null}
+      {header ? <header className={styles.headerSlot}>{header}</header> : null}
       <div className={styles.workspace} data-playback-page-workspace>
         {subheader ? (
-          <div className={styles.subheaderSlot}>{subheader}</div>
+          <nav
+            className={styles.subheaderSlot}
+            aria-label={COLLECTION_FILTERS_NAV_LABEL}
+          >
+            {subheader}
+          </nav>
         ) : null}
         <div className={classNames(styles.main, mainClassName)}>
           {usesExternalScrollRoot ? (
