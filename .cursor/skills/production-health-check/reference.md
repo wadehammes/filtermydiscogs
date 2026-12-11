@@ -42,7 +42,7 @@ Known doc fixes (verify still applicable before PR text):
 | ---------------------------- | --------------------------------------------- |
 | `list_projects`              | Resolve `projectId`                           |
 | `get_runtime_errors`         | Prod error clusters by route                  |
-| `aggregate_pageviews`        | Traffic by `route` / `requestPath`            |
+| `aggregate_pageviews`        | Traffic by `route`, `referrerHostname`, `country`, `deviceType`, `utmSource`, … |
 | `count_pageviews`            | Window total                                  |
 | `get_observability_schema`   | Metric ids for Speed Insights / observability |
 | `create_observability_query` | CWV / RES by route                            |

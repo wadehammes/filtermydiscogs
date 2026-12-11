@@ -22,13 +22,18 @@ _{Weekday, Month D, YYYY}_ · Production · last 24h (+ 7d context)
 • New unresolved (24h): {n}
 • User-visible open: {n} ({delta phrase if known})
 • Feedback reports: {n}
+• Deploys (production): {short sha} ({title}) {ET} — max 2; PR # only if already in `git log` subject — no `gh pr view` on merged PRs
 
 *Errors worth watching* _(only if not in Action)_
 • …
 
 *Traffic* _(24h)_
-• Pageviews: {total}
-• Top: `/collection` {n}, `/` {n}, …
+• Pageviews: {total} ({vs prior 24h phrase, or “—”})
+• Routes: `/collection` {n}, `/` {n}, …
+• Referrers: {hostname n}, {…} — *direct / none* {n} when present
+• Countries: {code n}, … _(top 5)_
+• Devices: {mobile|desktop|tablet} {share or counts}
+• Campaigns: {utmSource n, …} or _none meaningful_
 • Note: {spike/drop/normal one line, or “—”}
 
 *Speed* _(7d, top routes)_
@@ -44,7 +49,7 @@ _{Weekday, Month D, YYYY}_ · Production · last 24h (+ 7d context)
 • <https://vercel.com/worldwadeweb/filtermydiscogs|Vercel project>
 • Open PRs to staging: {n} failing CI — only if `gh pr list` works and failures exist; else omit
 
-_Automated run — not a substitute for on-call. Optional **one** morning fix PR when gates pass; otherwise use [Sentry automation](../sentry-incident-investigation.md) or manual `staging` PR._
+_Automated morning brief — optional fix PR skipped when no P0/P1 same-day fix. **Merged** PRs on the Grok Build run page are from deploy/history lookups, not PRs opened this run. Slack-only: trigger **`open_pr: false`**. Otherwise [Sentry automation](../sentry-incident-investigation.md) or manual `staging` PR._
 ```
 
 ## Formatting rules

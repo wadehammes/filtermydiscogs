@@ -23,7 +23,22 @@ Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obe
 | ---------------- | -------------- |
 | Full runbook, gates, templates | Bootstrap paragraph above only |
 
-Cron runs should **`git fetch origin staging`** when correlating releases to merges. Merge changes to **`staging`** so scheduled runs pick them up.
+Cron runs should **`git fetch origin staging`** when correlating production deploys. Merge runbook changes to **`staging`** so scheduled runs pick them up.
+
+### Merged PRs on the Cursor / Grok Build run page (not fix PRs)
+
+The Slack brief correctly said **optional fix PR skipped** when there is nothing to fix. **GitHub PR cards on the automation run** (e.g. #1636, #1635, #1617) are usually **already merged** work the agent **fetched** while correlating deploys or explaining old errors — Cursor surfaces PRs touched via **`gh pr view`**, **`gh pr list`**, or PR URLs in the agent transcript. That is **run UI noise**, not an extra PR opened by the morning job.
+
+**Keep the run page clean:**
+
+| Need | Use | Avoid |
+| ---- | --- | ----- |
+| Latest production deploy | Vercel deployment git SHA + **`git show -s --format=%h %s <sha>`** on **`staging`** | **`gh pr view`** on merged PRs |
+| Prior deploy (context) | One older SHA from Vercel or **`git log origin/staging -5 --oneline`** | **`gh pr list --state merged`** for narrative |
+| “Fixed in #1617” (historical) | Plain text **`#1617`** in Slack only | Opening merged PRs in GitHub tools |
+| Optional fix PR / dedup | **`gh pr list --base staging --state open`** per [automation-pr-dedup.md](./automation-pr-dedup.md) | Re-viewing merged fix PRs from Sentry footnotes |
+
+If the commit subject already contains **`(#1636 …)`**, you may cite **`#1636`** from **`git log`** without **`gh pr view`**.
 
 ---
 
@@ -81,6 +96,7 @@ Use [maintainer-locale.md](./maintainer-locale.md) for title date, day-boundary 
 | Sentry user-visible   | `24h` / `7d`                                    | Rising users vs stable                               |
 | Vercel runtime errors | `since: "24h"` then `7d` if sparse              | Cluster by route                                     |
 | Pageviews             | `24h` vs prior `24h` (or `7d` total)            | `/`, `/collection`, `/releases`, public share routes |
+| Traffic sources       | `24h`                                           | `referrerHostname`, `country`, `deviceType`; `utmSource` when non-trivial |
 | CWV / Speed Insights  | `7d` p75/p95 on **top 5 routes** from analytics | Flag **poor** only on meaningful traffic             |
 
 Do not invent metrics. If MCP auth or plan blocks a query, say so in **Gaps** (one line each).
@@ -117,12 +133,13 @@ For top 3 P0/P1 candidates: `get_sentry_resource` or `get_issue_details` — con
 2. Sentry: backlog + 24h new + user.visible + API tags (+ feedback count)
 3. Sentry: search_traces slow production HTTP (7d), note 1–3 outliers only
 4. Vercel: get_runtime_errors 24h
-5. Vercel: count_pageviews 24h; aggregate_pageviews top routes
+5. Vercel traffic (24h, same `since`/`until`): `count_pageviews` total; then **`aggregate_pageviews`** with `limit: 8` each — `by: ["route"]` (top paths), `by: ["referrerHostname"]` (where visitors came from; label empty/direct as *direct / none*), `by: ["country"]`, `by: ["deviceType"]`. If any `utmSource` row has meaningful volume, add `by: ["utmSource"]` (cap 5); else one line *UTM: —*. Optional: second `count_pageviews` or aggregate for prior 24h window for total delta phrase in the brief.
 6. Vercel: CWV query on top routes (schema-first)
-7. Classify: fix-today / watch / known-noise
-8. Compose Slack message (template below) — **post to Slack first**
-9. Optional PR — only if [gates](#optional-pr-for-fixable-findings) pass (step 10)
-10. Append PR link to Slack only if step 9 opened a PR (edit message or thread reply if the platform allows; else include PR URL in the automation run log)
+7. Production deploy context (optional, max 2 lines in **Overnight**): latest Vercel prod deployment SHA + ET; prior deploy one-liner — **git / Vercel only** ([Merged PRs on run page](#merged-prs-on-the-cursor--grok-build-run-page-not-fix-prs))
+8. Classify: fix-today / watch / known-noise
+9. Compose Slack message (template below) — **post to Slack first**
+10. Optional PR — only if [gates](#optional-pr-for-fixable-findings) pass
+11. Append **open** fix PR link to Slack only if step 10 opened a PR this run (`gh pr view` → `state: OPEN`); never attach or re-fetch **merged** PRs for the run summary
 ```
 
 ## Optional PR for fixable findings
@@ -141,6 +158,7 @@ Open a PR **only after** the Slack brief is posted. **Do not** skip the brief to
 ### When not to open a PR
 
 - TL;DR 🟢 or 🟡 with no P0/P1 fix-today item
+- Regression already **fixed on production** (merged PR) — mention **`#NNN`** in prose only; optional PR skipped
 - **Known noise**, **feedback-only**, **Collection Ask** triage, **P2 perf/CWV** without a paired code defect in Sentry
 - Discogs upstream / no `src/` frame / needs product decision
 - Fix needs refactor, unclear repro, or would violate handbook test patterns without time for TDD

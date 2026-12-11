@@ -42,6 +42,7 @@ Cursor automation settings: **Repository branch = `staging`** (match GitHub defa
 - **`git fetch origin staging`** once at start when the checkout may be stale.
 - **`st view --json`** once before branch work — not every tool call.
 - **`gh`** with `--json` and tight limits (`gh pr list --limit 100`, targeted `--search`) — not unpaginated dumps.
+- **Morning brief / Slack digests:** cite merged fixes as plain **`#NNN`** in Slack; use **git + Vercel** for deploy lines. Do **not** `gh pr view` merged PRs for narrative — Cursor attaches them to the run UI.
 - **Grep / Glob** for symbols and paths before **Read** on large files (`src/hooks/useReleasePlayback*.ts`, `conventions.md`, etc.).
 - **Code:** `git diff -U20` from merge base for the files you will touch — not whole-file reads when the diff is enough.
 - **Sentry MCP:** one backlog query → pick **one** (or runbook cap) issue → `get_sentry_resource` for **that** issue — not full issue dumps or repeated `find_organizations`.
