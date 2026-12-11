@@ -68,6 +68,10 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 | Unsure which chapter applies | [decisions.md](decisions.md) → [llms.md](llms.md) |
 | Production errors | [platform.md → Sentry runbook](platform.md#error-monitoring-sentry), Sentry MCP skill |
 
+## Terminal Agent (`agent` CLI)
+
+Run **`agent`** (or **`cursor agent`**) from the **repository root**. Project **`AGENTS.md`**, **`.cursor/rules/`**, **`sessionStart`** hook, and **User Rules** apply like the desktop Agent — see [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md). Prefer **`agent --model composer-2.5`** (or current default Fast tier from **`agent --list-models`**) for routine work; **`--mode ask`** / **`--plan`** for read-only; **new session** instead of **`--continue`** when changing stack layer. Slash commands: **`/handbook-review`**, **`/create-pr`**.
+
 ## Slash commands (interactive agents)
 
 | Command | Read | Purpose |
