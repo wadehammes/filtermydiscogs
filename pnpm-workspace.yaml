@@ -39,11 +39,10 @@ minimumReleaseAgeExclude:
 catalog:
   pg: ^8.23.1
   "@types/pg": 8.23.1
-peerDependencyRules:
-  allowedVersions:
-    "stylelint-config-css-modules>stylelint": "18"
-    "stylelint-value-no-unknown-custom-properties>stylelint": "18"
 overrides:
+  # Stylelint plugins declare incompatible stylelint peers; widen declared peer ranges (pnpm 13 `:peer` overrides).
+  "stylelint-config-css-modules>stylelint:peer": "18"
+  "stylelint-value-no-unknown-custom-properties>stylelint:peer": "18"
   # Prisma composer → tsdown pins rolldown-plugin-dts@0.27.x → deprecated yuku-* bindings (pnpm audit deprecations).
   rolldown-plugin-dts: ">=0.30.4"
   svgo: ">=3.3.3"
