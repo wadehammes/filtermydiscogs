@@ -1,6 +1,6 @@
 # Agent instructions
 
-**Before any work in this repo** (including before creating or switching branches): run **`st view --json`**, then use **`st init`**, **`st create`**, **`st add`**, or **`st checkout`** for stack layers — **never `git checkout -b`** for substantive/feature work. Trunk **`staging`**. See [`.cursor/rules/gh-stack-always.mdc`](./.cursor/rules/gh-stack-always.mdc) and [`.cursor/skills/stacked-prs/SKILL.md`](./.cursor/skills/stacked-prs/SKILL.md).
+**Before substantive work:** **`st view --json`** and gh-stack via **`st`** (trunk **`staging`**, never **`git checkout -b`** for features) — [gh-stack-always.mdc](./.cursor/rules/gh-stack-always.mdc), [stacked-prs/SKILL.md](./.cursor/skills/stacked-prs/SKILL.md).
 
 Then read **`docs/handbook/non-negotiables.md`**, then **`docs/handbook/llms.md`** core table rows (and **one** section of **`docs/handbook/llms-tasks.md`** when needed) — do not load the whole handbook. Humans: **`docs/handbook/for-humans.md`**. External tools: repo-root **`llms.txt`**. Unsure which pattern → **`docs/handbook/decisions.md`**. Token budget is automatic ([agent-workflow.md → Context efficiency](docs/handbook/agent-workflow.md#context-efficiency-tokens)). Scheduled bots: [agent-workflow.md](docs/handbook/agent-workflow.md) — do not paste full automation runbooks into chat.
 

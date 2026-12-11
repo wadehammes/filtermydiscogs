@@ -11,7 +11,7 @@ alwaysApply: true
 
 On **substantive** work (features, refactors, auth/OAuth, crates/Prisma, App Router handlers, CSS/layout, tests for new behavior, CI/env):
 
-1. **`st view --json`** then **`st add`** / **`st init`** / **`st checkout`** as needed — [**gh-stack always**](../../.cursor/rules/gh-stack-always.mdc) (never **`git checkout -b`** for feature layers).
+1. **`st view --json`** then **`st add`** / **`st init`** / **`st checkout`** as needed ([**gh-stack always**](../../.cursor/rules/gh-stack-always.mdc) — never **`git checkout -b`** for feature layers).
 2. **Read** `docs/handbook/non-negotiables.md` (digest + context efficiency).
 3. **Route** via `docs/handbook/llms.md` (core table) + `docs/handbook/llms-tasks.md` (one section when needed) → read **only matching chapters** before the first code change (each chapter **once** per task; Grep/Glob before opening large files). Humans: `docs/handbook/for-humans.md`.
 4. **Reuse documented patterns** — extend existing hooks/components; do not reimplement parallel logic.
@@ -21,7 +21,7 @@ On **substantive** work (features, refactors, auth/OAuth, crates/Prisma, App Rou
 ## During implementation
 
 - **Testing non-negotiables** — TDD (failing spec before production code), **factories** for domain/API test data, **one flat `describe`** per hook spec (no nested `describe`), **API mocks in POs** (component **`.spec.tsx`** never wires **`mockApiResponse`** / **`api.*`**), **`pnpm test:e2e`** clean before PR-ready (**§9**: zero failures, no MSW unhandled **`/api/*`** noise). See [conventions.md → Non-negotiables](docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents) and [Hook checklist](docs/handbook/conventions.md#hook-and-feature-spec-checklist). Mock **`api.*`**, not React Query cache.
-- **Stacked branches (`st`)** — All substantive work on **gh-stack** via **`st`** (plan layers before coding; **`st init`** / **`st create`**, **`st add`** per layer, **`./scripts/git-commit.sh`**, **`st sync`**, **`st view --json`**, **`st ss --auto`**; trunk **`staging`**). See [conventions.md → Non-negotiables §8](docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents) and [platform.md → Stacked pull requests](docs/handbook/platform.md#stacked-pull-requests-st).
+- **Stacked branches (`st`)** — [stacked-prs/SKILL.md](../../.cursor/skills/stacked-prs/SKILL.md); [conventions §8](docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents).
 - **Conventions non-negotiable** — every line of production and test code follows [conventions.md](docs/handbook/conventions.md) and the routed chapters' patterns (arrow functions, public-module imports, factories, `privateRouteJson`, …). Before finishing, re-read your diff against those chapters. Don't copy a file's legacy style when it contradicts the handbook.
 - **UI state defaults** — check whether an existing hook already owns them (e.g. `useCrateDrawer`: `userToggled ?? isDesktop`; login uses `resetDrawer()`, not duplicate breakpoint checks).
 - **Optional props** — `classNames()` for module `className`; `definedProps({ ... })` for other optional spreads ([conventions.md](docs/handbook/conventions.md)).

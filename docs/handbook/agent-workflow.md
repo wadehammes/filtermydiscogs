@@ -72,7 +72,7 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 
 | Command | Read | Purpose |
 | ------- | ---- | ------- |
-| **`/handbook-review`** | [`.cursor/commands/handbook-review.md`](../../.cursor/commands/handbook-review.md) | Review-only vs handbook; default base = PR parent branch. Trunk monthly: **`full staging snapshot`**. |
+| **`/handbook-review`** | [`.cursor/commands/handbook-review.md`](../../.cursor/commands/handbook-review.md) | Review-only vs handbook; **cheap default** (no agent reviewers). Add **`with-reviewers`** or **`PR-ready`** for **`.cursor/agents/`**. Default base = PR parent branch; trunk monthly: **`full staging snapshot`**. |
 | **`/create-pr`** | [`.cursor/commands/create-pr.md`](../../.cursor/commands/create-pr.md) + [create-pr skill](../../.cursor/skills/create-pr/SKILL.md) | Handbook review → **`st ss --auto`** → **`gh pr edit`** title/body |
 
 ## Cursor automations (scheduled agents)
@@ -126,11 +126,11 @@ Same patterns as rhythm-app’s frontend handbook (compact digest, thin routing,
 
 **Token budgets (CI):** `handbookTokenBudgets.spec.ts` in `pnpm handbook:audit`. **AGENTS.md** (stripped, excl. Next.js CLI blocks) ≤ **2k** tokens; **always loaded** = that + **`llms.md` core table rows** (not **llms-tasks.md** prose) ≤ **8k** total. ~**1.5k** per handbook page with **grandfathered** mega-chapters (**components** split into hub + catalog / testing / features; **patterns** and **conventions** still large). MCP runbooks live in **`.cursor/skills/`** (route via **llms.md**, not **AGENTS.md**).
 
-**`/handbook-review`:** default base is the PR’s parent branch (`gh pr view --json baseRefName`) so stacked layers compare to the branch below — not always **`staging`**. Monthly trunk hygiene uses **`/handbook-review full staging snapshot`** ([handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md), [command](../../.cursor/commands/handbook-review.md#full-staging-snapshot)).
+**`/handbook-review`:** [cheap by default](../../.cursor/commands/handbook-review.md#token-budget-default) (no reviewer subagents). PR parent base (`gh pr view --json baseRefName`); monthly trunk: **`full staging snapshot`** ([handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md)).
 
 ## Reviewers (read-only subagents)
 
-Read-only agents in **`.cursor/agents/`** return a verdict + one line per finding (no edits). Run before you finish; **`/handbook-review`** runs them in parallel when the diff matches.
+Read-only agents in **`.cursor/agents/`** return a verdict + one line per finding (no edits). Run before PR-ready, or **`/handbook-review with-reviewers`** — not on every cheap review.
 
 - **`styling-reviewer`**: CSS modules, `src/styles/modules/`, themes, importers of changed CSS
 - **`testing-reviewer`**: specs, POs, Jest config; spec-pair / TDD / mock placement on changed tests
