@@ -1,10 +1,21 @@
 import { describe, expect, it } from "@jest/globals";
 import { AppToaster } from "src/components/AppToaster/AppToaster.component";
+import { TOAST_VIEWPORT_LABEL } from "src/constants/accessibilityLabels.constants";
 import { PLAYBACK_SKIP_HELP_TRIGGER_LABEL } from "src/utils/playbackSkipHelpCopy";
 import { toast } from "src/utils/toast";
 import { render, screen, waitFor } from "test-utils";
 
 describe("AppToaster", () => {
+  it("exposes a labeled notifications viewport for screen readers", async () => {
+    render(<AppToaster />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("region", { name: TOAST_VIEWPORT_LABEL }),
+      ).toBeInTheDocument();
+    });
+  });
+
   it("renders a header help control to the left of dismiss when both are set", async () => {
     render(<AppToaster />);
 
