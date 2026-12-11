@@ -2,7 +2,7 @@
 
 **Before any work in this repo** (including before creating or switching branches): run **`st view --json`**, then use **`st init`**, **`st create`**, **`st add`**, or **`st checkout`** for stack layers — **never `git checkout -b`** for substantive/feature work. Trunk **`staging`**. See [`.cursor/rules/gh-stack-always.mdc`](./.cursor/rules/gh-stack-always.mdc) and [`.cursor/skills/stacked-prs/SKILL.md`](./.cursor/skills/stacked-prs/SKILL.md).
 
-Then read **`docs/handbook/non-negotiables.md`**, then **`docs/handbook/llms.md`** core table rows (and **one** section of **`docs/handbook/llms-tasks.md`** when needed) — do not load the whole handbook. Humans: **`docs/handbook/for-humans.md`**. External tools may use repo-root **`llms.txt`** as a compact index ([llmstxt.org](https://llmstxt.org/)). When unsure which pattern to use, read **`docs/handbook/decisions.md`** first. **Context efficiency (automatic):** Cursor **sessionStart** ([`.cursor/hooks/session-handbook-routing.sh`](./.cursor/hooks/session-handbook-routing.sh)) and always-on [`.cursor/rules/filtermydiscogs-handbook.mdc`](./.cursor/rules/filtermydiscogs-handbook.mdc) (**Context efficiency**) — Grep before Read, no whole **conventions.md**/**patterns.md**, **test:changed** while iterating, **lint:all** + **test:e2e** before PR-ready. Details: [agent-workflow.md → Context efficiency](docs/handbook/agent-workflow.md#context-efficiency-tokens). **Slash commands / scheduled bots:** [agent-workflow.md](docs/handbook/agent-workflow.md) — do not paste full automation runbooks into chat.
+Then read **`docs/handbook/non-negotiables.md`**, then **`docs/handbook/llms.md`** core table rows (and **one** section of **`docs/handbook/llms-tasks.md`** when needed) — do not load the whole handbook. Humans: **`docs/handbook/for-humans.md`**. External tools: repo-root **`llms.txt`**. Unsure which pattern → **`docs/handbook/decisions.md`**. Token budget is automatic ([agent-workflow.md → Context efficiency](docs/handbook/agent-workflow.md#context-efficiency-tokens)). Scheduled bots: [agent-workflow.md](docs/handbook/agent-workflow.md) — do not paste full automation runbooks into chat.
 
 Follow documented patterns.
 
@@ -22,21 +22,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
----
+## MCP integrations (on demand)
 
-## Sentry MCP (issue triage)
-
-Use [`.cursor/skills/sentry/SKILL.md`](./.cursor/skills/sentry/SKILL.md) and [platform.md → Sentry runbook](docs/handbook/platform.md#sentry-runbook). OAuth once in Cursor desktop via the **Sentry** plugin (**Settings → MCP** — do not add a duplicate HTTP `sentry` server in [`.cursor/mcp.json`](./.cursor/mcp.json)).
-
-## Resend MCP (email / deliverability)
-
-Hosted server in [`.cursor/mcp.json`](./.cursor/mcp.json) (`https://mcp.resend.com/mcp`). OAuth once in Cursor desktop (**Settings → MCP → resend**), or run **`/add-plugin resend`** for the official plugin + Resend skills. App env: [platform.md → Environment variables](docs/handbook/platform.md) (`RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_REPLY_TO`); local smoke: **`pnpm email:send:test`**.
-
-## Ops health (security + Sentry)
-
-| When the agent is about to…                           | Run                                                                                                                                                                                                                                                      |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| sweep Dependabot, `pnpm audit`, and production Sentry | `mise run ops-health` (or `pnpm ops:health`) then [`.cursor/skills/ops-health-check/SKILL.md`](./.cursor/skills/ops-health-check/SKILL.md) — fix on a **`staging`** PR; re-run script until `pnpm audit` is clean (Dependabot alerts close after merge). |
+Load via **llms.md** only — [sentry](./.cursor/skills/sentry/SKILL.md), [resend](./.cursor/skills/resend/SKILL.md), [ops-health-check](./.cursor/skills/ops-health-check/SKILL.md).
 
 <!-- fallow:setup-hooks:start -->
 ## Fallow (ad-hoc analysis)

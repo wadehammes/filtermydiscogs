@@ -20,6 +20,7 @@ Short task checklists; **`docs/handbook/`** stays canonical. Load **one** skill 
 | [create-pr](./create-pr/SKILL.md)                                     | Handbook review + `st ss --auto` + `gh pr edit` title/body |
 | [fallow](./fallow/SKILL.md)                                           | Fallow MCP / CLI                                           |
 | [sentry](./sentry/SKILL.md)                                           | Sentry MCP — issue search, triage, resolve                 |
+| [resend](./resend/SKILL.md)                                           | Resend MCP, env vars, `pnpm email:send:test`               |
 | [ops-health-check](./ops-health-check/SKILL.md)                       | **npm/Dependabot** — `mise run ops-health`; not daily prod digest |
 | [production-health-check](./production-health-check/SKILL.md)         | **Prod** Sentry + Vercel traffic/CWV — not `pnpm audit`         |
 | [filters-and-jotai](./filters-and-jotai/SKILL.md)                     | Filters, saved views, facet UI                             |

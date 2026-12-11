@@ -3,6 +3,7 @@ import path from "node:path";
 
 export const TOKEN_BUDGETS = {
   alwaysLoaded: 8_000,
+  agentsMarkdown: 2_000,
   handbookPage: 1_500,
   reviewCommand: 1_500,
 } as const;
@@ -100,6 +101,12 @@ export const collectHandbookBudgetViolations = (
   );
 
   const violations: string[] = [
+    ...overBudget(
+      "AGENTS.md (stripped, excl. Next.js CLI blocks)",
+      estimateTokens(agents),
+      TOKEN_BUDGETS.agentsMarkdown,
+      legacyGrandfather,
+    ),
     ...overBudget(
       "always loaded (AGENTS.md + llms.md table rows, excl. Next CLI blocks)",
       estimateTokens(`${agents}\n${llmsTable}`),
