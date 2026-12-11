@@ -1,5 +1,7 @@
 # Patterns
 
+> **Agents:** Do **not** load this file whole (~70k tokens). Route via [llms.md](llms.md); jump to **one** row in [At a glance](#at-a-glance) per task. **Grep** symbols before opening the full chapter.
+
 Cross-cutting patterns for auth, global state, data fetching, filtering, and public pages.
 
 ## At a glance

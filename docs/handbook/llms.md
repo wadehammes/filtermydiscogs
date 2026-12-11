@@ -34,4 +34,4 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | `src/` layout map | [source-layout.md](source-layout.md) |
 | **Specific UI, ops, or test task** (search keywords) | [llms-tasks.md](llms-tasks.md) — one section |
 
-Setup: root [README.md](../../README.md). Token budget: automatic ([sessionStart](../../.cursor/hooks/session-handbook-routing.sh) + handbook rule). Optional scope: [cheap-session.md](../../.cursor/prompts/cheap-session.md).
+Setup: root [README.md](../../README.md). Token budget: automatic ([sessionStart](../../.cursor/hooks/session-handbook-routing.sh) + handbook rule). Maintainer IDE: [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md). Optional scope: [cheap-session.md](../../.cursor/prompts/cheap-session.md).

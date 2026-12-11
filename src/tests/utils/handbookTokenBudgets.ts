@@ -4,9 +4,36 @@ import path from "node:path";
 export const TOKEN_BUDGETS = {
   alwaysLoaded: 8_000,
   agentsMarkdown: 2_000,
+  alwaysApplyRules: 2_000,
   handbookPage: 1_500,
   reviewCommand: 1_500,
 } as const;
+
+const ALWAYS_APPLY_RULE = /^alwaysApply:\s*true\s*$/m;
+
+export const readAlwaysApplyRuleFiles = (root: string): string[] => {
+  const rulesDir = path.join(root, ".cursor/rules");
+  if (!existsSync(rulesDir)) {
+    return [];
+  }
+
+  return readdirSync(rulesDir)
+    .filter((name) => name.endsWith(".mdc"))
+    .filter((name) =>
+      ALWAYS_APPLY_RULE.test(
+        readUtf8(root, path.posix.join(".cursor/rules", name)),
+      ),
+    )
+    .map((name) => path.posix.join(".cursor/rules", name))
+    .sort();
+};
+
+export const estimateAlwaysApplyRulesTokens = (root: string): number => {
+  const combined = readAlwaysApplyRuleFiles(root)
+    .map((relative) => readUtf8(root, relative))
+    .join("\n");
+  return estimateTokens(combined);
+};
 
 export const LEGACY_OVERSIZED_PAGES = new Set([
   "docs/handbook/agent-workflow.md",
@@ -111,6 +138,12 @@ export const collectHandbookBudgetViolations = (
       "always loaded (AGENTS.md + llms.md table rows, excl. Next CLI blocks)",
       estimateTokens(`${agents}\n${llmsTable}`),
       TOKEN_BUDGETS.alwaysLoaded,
+      legacyGrandfather,
+    ),
+    ...overBudget(
+      ".cursor/rules/*.mdc (alwaysApply: true)",
+      estimateAlwaysApplyRulesTokens(root),
+      TOKEN_BUDGETS.alwaysApplyRules,
       legacyGrandfather,
     ),
     ...listHandbookMarkdownFiles(root).flatMap((relativePath) =>

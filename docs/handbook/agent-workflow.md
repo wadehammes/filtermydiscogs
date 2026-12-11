@@ -124,7 +124,9 @@ Same patterns as rhythm-app’s frontend handbook (compact digest, thin routing,
 
 **Token budget (automatic):** [`session-handbook-routing.sh`](../../.cursor/hooks/session-handbook-routing.sh) on Cursor **sessionStart** + always-on [**filtermydiscogs-handbook.mdc** → Context efficiency](../../.cursor/rules/filtermydiscogs-handbook.mdc) — no paste required. Optional scope tightening: [`.cursor/prompts/cheap-session.md`](../../.cursor/prompts/cheap-session.md).
 
-**Token budgets (CI):** `handbookTokenBudgets.spec.ts` in `pnpm handbook:audit`. **AGENTS.md** (stripped, excl. Next.js CLI blocks) ≤ **2k** tokens; **always loaded** = that + **`llms.md` core table rows** (not **llms-tasks.md** prose) ≤ **8k** total. ~**1.5k** per handbook page with **grandfathered** mega-chapters (**components** split into hub + catalog / testing / features; **patterns** and **conventions** still large). MCP runbooks live in **`.cursor/skills/`** (route via **llms.md**, not **AGENTS.md**).
+**Token budgets (CI):** `handbookTokenBudgets.spec.ts` in `pnpm handbook:audit`. **AGENTS.md** (stripped) ≤ **2k**; **`.cursor/rules/`** with **`alwaysApply: true`** ≤ **2k**; **always loaded** = **AGENTS** + **`llms.md` table rows** ≤ **8k**. ~**1.5k** per handbook page with **grandfathered** mega-chapters — **conventions**, **patterns**, and **components-features** start with agent “do not load whole file” callouts; route via **llms.md** section links. MCP runbooks: **`.cursor/skills/`** only.
+
+**Maintainer IDE settings (cost):** [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md) — short **User Rules**, default **Fast** model, plugin noise.
 
 **`/handbook-review`:** [cheap by default](../../.cursor/commands/handbook-review.md#token-budget-default) (no reviewer subagents). PR parent base (`gh pr view --json baseRefName`); monthly trunk: **`full staging snapshot`** ([handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md)).
 

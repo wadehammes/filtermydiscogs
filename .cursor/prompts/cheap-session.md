@@ -1,6 +1,6 @@
 # Cheap agent session (optional overrides)
 
-**Default is automatic:** [`.cursor/hooks/session-handbook-routing.sh`](../hooks/session-handbook-routing.sh) on **sessionStart** + always-on [filtermydiscogs-handbook.mdc](../rules/filtermydiscogs-handbook.mdc) (**Context efficiency**). You do **not** need to paste anything for normal work.
+**Default is automatic:** [session-handbook-routing.sh](../hooks/session-handbook-routing.sh) on **sessionStart** + [filtermydiscogs-handbook.mdc](../rules/filtermydiscogs-handbook.mdc). Maintainer: [maintainer-cursor-settings.md](./maintainer-cursor-settings.md) (User Rules + default model). No paste required for normal work.
 
 Use the blocks below only to **tighten scope** (single path, investigation-only, skip e2e until PR-ready). Reference: [agent-workflow.md → Context efficiency](../../docs/handbook/agent-workflow.md#context-efficiency-tokens). Automations: [automation-model-tier.md](../automations/automation-model-tier.md).
 
