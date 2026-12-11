@@ -276,6 +276,44 @@ describe("AuthProvider", () => {
     }
   });
 
+  it("when returnTo is provided, redirects OAuth start with returnTo query", async () => {
+    let locationHref = "http://localhost/";
+    const originalHrefDescriptor = Object.getOwnPropertyDescriptor(
+      window.location,
+      "href",
+    );
+
+    try {
+      Object.defineProperty(window.location, "href", {
+        configurable: true,
+        get() {
+          return locationHref;
+        },
+        set(value: string) {
+          locationHref = value;
+        },
+      });
+    } catch {
+      return;
+    }
+
+    const { result } = renderAuthHook();
+
+    await waitFor(() => {
+      expect(result.current.state.isCheckingAuth).toBe(false);
+    });
+
+    act(() => {
+      result.current.login({ returnTo: "/contact" });
+    });
+
+    expect(locationHref).toBe("/api/auth/discogs?returnTo=%2Fcontact");
+
+    if (originalHrefDescriptor) {
+      Object.defineProperty(window.location, "href", originalHrefDescriptor);
+    }
+  });
+
   it("calls login function", async () => {
     let locationHref = "http://localhost/";
     const originalHrefDescriptor = Object.getOwnPropertyDescriptor(
