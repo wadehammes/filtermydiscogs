@@ -221,7 +221,7 @@ Largest cost is **`Collection:`** — up to **300** lines. Column trimming (form
 
 ## Client flow
 
-[`useCollectionCommandPalette`](../../src/hooks/useCollectionCommandPalette.hook.ts) mounts on [`ReleasesClient`](../../src/components/ReleasesClient/ReleasesClient.component.tsx). Desktop **Ask** lives in [`CollectionSearchCommandSegment`](../../src/components/StickyHeaderBar/CollectionSearchCommandSegment.component.tsx); mobile uses the sparkles control in [`MobileMenuHeader`](../../src/components/StickyHeaderBar/MobileMenuHeader.tsx). Both respect **`collectionCommandPaletteEnabled`** and call [`openCollectionCommandPalette`](../../src/utils/collectionCommandPaletteBridge.ts).
+[`useCollectionCommandPalette`](../../src/hooks/useCollectionCommandPalette.hook.ts) mounts on [`ReleasesClient`](../../src/components/ReleasesClient/ReleasesClient.component.tsx). Desktop **Ask** lives in [`CollectionSearchCommandSegment`](../../src/components/StickyHeaderBar/CollectionSearchCommandSegment.component.tsx) (open chip: visible **`COLLECTION_COMMAND_CHIP_LABEL`** plus visually hidden [`buildCollectionCommandOpenTooltip`](../../src/utils/buildCollectionCommandOpenTooltip.ts) for the shortcut — spec [`CollectionSearchCommandSegment.spec.tsx`](../../src/components/StickyHeaderBar/CollectionSearchCommandSegment.spec.tsx)); mobile uses the sparkles control in [`MobileMenuHeader`](../../src/components/StickyHeaderBar/MobileMenuHeader.tsx). Both respect **`collectionCommandPaletteEnabled`** and call [`openCollectionCommandPalette`](../../src/utils/collectionCommandPaletteBridge.ts).
 
 ### After Run
 
