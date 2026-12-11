@@ -83,7 +83,7 @@
     cursor: pointer;
   }
 
-  > img {
+  img {
     background-color: var(--background);
     border-radius: var(--radius-card);
     display: block;
