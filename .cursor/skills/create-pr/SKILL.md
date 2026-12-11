@@ -85,11 +85,19 @@ EOF
 )"
 ```
 
+**Assign maintainer** (automations: mandatory; interactive: default on):
+
+```bash
+gh pr edit <number> --add-assignee wadehammes
+```
+
+Policy and multi-PR repeats: [automation-pr-dedup.md → After open or update](../../.cursor/automations/automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer).
+
 If there is **no PR** after **`st ss --auto`** (rare):
 
 ```bash
 git push -u origin HEAD   # if needed
-gh pr create --base staging --title "…" --body "$(cat <<'EOF'
+gh pr create --base staging --title "…" --assignee wadehammes --body "$(cat <<'EOF'
 …
 EOF
 )"

@@ -7,6 +7,19 @@
         "timeout": 10
       }
     ],
+    "beforeSubmitPrompt": [
+      {
+        "command": ".cursor/hooks/session-thread-balloon.sh",
+        "matcher": "UserPromptSubmit",
+        "timeout": 5
+      }
+    ],
+    "preCompact": [
+      {
+        "command": ".cursor/hooks/session-thread-balloon.sh",
+        "timeout": 5
+      }
+    ],
     "beforeShellExecution": [
       {
         "command": ".cursor/hooks/block-co-authored-by-commit.sh",

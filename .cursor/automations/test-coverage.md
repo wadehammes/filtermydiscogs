@@ -195,7 +195,8 @@ Production **bug fixes** with tests belong in [sentry-incident-investigation.md]
    d. Read anchor spec(s) + routed skill for this layer; characterization (or TDD if prod must change) + factories + convention self-review for THIS theme only
    e. ./scripts/git-commit.sh
    f. st ss --auto                 # push + open/update THIS PR (target staging)
-   g. Record PR URL for run summary
+   g. gh pr edit --add-assignee wadehammes for this branch ([automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer))
+   h. Record PR URL for run summary
 3. Post run summary listing every PR opened + gaps deferred.
 ```
 

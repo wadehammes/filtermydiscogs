@@ -147,6 +147,45 @@ stop_clear_notified() {
   mv "$tmp" "$state_file"
 }
 
+# Per-conversation agent turn counter (stop hook bumps once per completed turn).
+thread_bump_agent_turns() {
+  local state_file tmp next
+  state_file="$(stop_state_file)"
+  tmp="$(mktemp)"
+  if [ -f "$state_file" ]; then
+    next="$(jq -r '.agent_turns // 0' "$state_file")"
+    next=$((next + 1))
+    jq --argjson n "$next" '.agent_turns = $n' "$state_file" >"$tmp"
+  else
+    next=1
+    jq -n --argjson n "$next" '{agent_turns: $n}' >"$tmp"
+  fi
+  mv "$tmp" "$state_file"
+  printf '%s' "$next"
+}
+
+thread_threshold_notified() {
+  stop_notified_for_fingerprint "$1" "1"
+}
+
+thread_mark_threshold() {
+  stop_mark_notified "$1" "1"
+}
+
+# Count user lines in the Cursor transcript jsonl (0 when unavailable).
+thread_transcript_user_message_count() {
+  local payload="$1"
+  local tp="${CURSOR_TRANSCRIPT_PATH:-}"
+  if [ -z "$tp" ]; then
+    tp="$(printf '%s' "$payload" | jq -r '.transcript_path // empty')"
+  fi
+  if [ -z "$tp" ] || [ ! -f "$tp" ]; then
+    printf '0'
+    return 0
+  fi
+  grep -c '"role":"user"' "$tp" 2>/dev/null || printf '0'
+}
+
 # Cursor hook shells often still have asdf shims on PATH. Prefer mise so
 # project .tool-versions / mise.toml resolve (same as interactive zsh).
 run_pnpm() {

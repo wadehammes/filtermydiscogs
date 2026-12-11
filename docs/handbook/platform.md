@@ -435,6 +435,18 @@ Google Tag Manager (`GOOGLE_TAG_MANAGER_ID` in [`analytics.ts`](../../src/consta
 
 Manual follow-up (out of repo): configure **Google Consent Mode v2** in the GTM container to default-deny until consent.
 
+## Herdr and Zed (maintainer workflow)
+
+**Herdr** runs **Cursor `agent`** in terminal panes. Herdr config (`~/.config/herdr-app/`) is **UI only** — not handbook or token rules. Agent instructions for this repo come from **`AGENTS.md`** and **`.cursor/`** in the clone when the pane’s folder is the **repo root**.
+
+| Topic | What to do |
+| ----- | ---------- |
+| Token / handbook routing | Automatic via repo **`.cursor/hooks.json`** **sessionStart** ([maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md)) |
+| **Stop** hook nudges | Often **do not run** from Herdr — use [`.githooks/pre-push`](../../.githooks/README.md) (`git config core.hooksPath .githooks`) or **`mise run prep-push`** / **`fmd_prep`** ([`scripts/dev-shell-aliases.sh`](../../scripts/dev-shell-aliases.sh)) before push |
+| **Zed** | Human editor only; [`.zed/settings.json`](../../.zed/settings.json) for TS/CSS LSP — not the coding agent |
+
+“User Rules” on a Cursor account are **optional** and **not** edited in Herdr; see maintainer prompt above.
+
 ## Cursor (agents)
 
 | Surface | Location |
@@ -443,7 +455,7 @@ Manual follow-up (out of repo): configure **Google Consent Mode v2** in the GTM 
 | Always-on rule | [`.cursor/rules/filtermydiscogs-handbook.mdc`](../../.cursor/rules/filtermydiscogs-handbook.mdc) |
 | Glob rules | [`.cursor/rules/css-modules.mdc`](../../.cursor/rules/css-modules.mdc), [`api-routes.mdc`](../../.cursor/rules/api-routes.mdc), [`hook-specs.mdc`](../../.cursor/rules/hook-specs.mdc), [`msw-jest.mdc`](../../.cursor/rules/msw-jest.mdc) |
 | Slash commands | [`.cursor/commands/`](../../.cursor/commands/) — **`/handbook-review`**, **`/create-pr`** ([agent-workflow.md](agent-workflow.md)) |
-| Maintainer cost (`agent` CLI + IDE) | [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md) — repo root, **`composer-2.5`**, short User Rules ([agent-workflow.md → Terminal Agent](agent-workflow.md#terminal-agent-agent-cli)) |
+| Maintainer cost (Herdr + `agent`) | [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md) — repo root cwd, **`composer-2.5`**, [Herdr and Zed](#herdr-and-zed-maintainer-workflow) |
 | Scheduled automations | [`.cursor/automations/`](../../.cursor/automations/) — policy in git; index [agent-workflow.md → Cursor automations](agent-workflow.md#cursor-automations-scheduled-agents); [automation-session-start.md](../../.cursor/automations/automation-session-start.md) + **Run path** + [templates/](../../.cursor/automations/templates/); trigger JSON [automation-trigger-scope.md](../../.cursor/automations/automation-trigger-scope.md); models [automation-model-tier.md](../../.cursor/automations/automation-model-tier.md); PR dedup [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md) |
 | Project skills | [`.cursor/skills/README.md`](../../.cursor/skills/README.md) — load **one** skill when **llms.md** routes there |
 | Fallow MCP | [`.cursor/mcp.json`](../../.cursor/mcp.json) — wire-up under [Fallow vs Knip](#fallow-vs-knip) |

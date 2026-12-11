@@ -23,6 +23,9 @@ fp="$(printf '%s\n' "$changed" | changed_files_content_fingerprint)"
 
 sections=()
 
+balloon_out="$(stop_section_thread_balloon || true)"
+[ -n "$balloon_out" ] && sections+=("$balloon_out")
+
 format_out="$(stop_section_biome_format "$changed" || true)"
 [ -n "$format_out" ] && sections+=("$format_out")
 

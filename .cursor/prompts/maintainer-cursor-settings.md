@@ -1,74 +1,58 @@
-# Maintainer Cursor settings (cost)
+# Maintainer agent settings (cost)
 
-Applies to **Cursor Agent in the terminal** (`agent` / `cursor agent`) and the desktop IDE unless noted.
+For **Herdr** running **Cursor Agent** (`agent`) in a repo pane — not the Cursor editor app.
 
-## Terminal Agent (`agent`)
+## How your setup works
 
-Start from the **repo root** so project config loads:
+| Piece | What it is |
+| ----- | ---------- |
+| **Herdr** | The desktop app (spaces, tabs, terminals). Config: `~/.config/herdr-app/` (look, keys, layouts). |
+| **Cursor `agent`** | The coding agent inside a Herdr terminal pane. |
+| **`filtermydiscogs`** | Project instructions: **`AGENTS.md`**, **`.cursor/rules/`**, **`.cursor/hooks.json`** in the repo. |
 
-```bash
-cd /path/to/filtermydiscogs
-agent
-```
+**You do not configure agent instructions in Herdr Settings.** Open a pane whose folder is **`filtermydiscogs`** and start Cursor agent there — the repo supplies the rules.
 
-### What loads automatically (same as IDE)
+Token budget is **automatic** in that repo ([`session-handbook-routing.sh`](../hooks/session-handbook-routing.sh) on **sessionStart**). No paste required.
 
-| Source | Terminal `agent` |
-| ------ | ------------------ |
-| **`AGENTS.md`** | Yes |
-| **`.cursor/rules/*.mdc`** (`alwaysApply: true`) | Yes |
-| **`.cursor/hooks.json`** → **`sessionStart`** (token budget) | Yes — first turn of a **new** session |
-| **User Rules** (account) | Yes — keep them **short** (below) |
-| **`.cursor/commands/`** | Use **`/handbook-review`**, **`/create-pr`** in the TUI |
-| **`.cursor/agents/` reviewers** | IDE / Task-heavy flows — use **`/handbook-review with-reviewers`** sparingly |
+## What you actually control
 
-This repo’s session-efficiency work targets **`agent`** + IDE; you do **not** need to paste [cheap-session.md](./cheap-session.md) for normal work.
+### 1. Repo folder on the pane
 
-### Model (terminal)
+The agent must run with **cwd = repo root** (`…/filtermydiscogs`). Otherwise project hooks and rules may not load.
 
-List models: **`agent --list-models`**.
-
-| Work | Suggestion |
-| ---- | ---------- |
-| Routine edits in this repo | **`composer-2.5`** (default) or another **Fast** / **low** tier — e.g. **`agent --model composer-2.5`** |
-| Auth, playback, Prisma, big refactors | Step up one tier for that session only |
-| Read-only questions | **`agent --mode ask`** or **`agent --plan`** (no writes) |
-
-In a session: **`/model`** to switch. Avoid **`--continue`** / **`--resume`** when you want a **cheap fresh context** (new stack layer or new feature) — that re-sends long history.
-
-### One-shot / scripts
+### 2. Model (inside the agent TUI)
 
 ```bash
-agent -p --model composer-2.5 "scoped prompt; paths under src/hooks/foo only"
+agent --list-models          # once, in a shell
 ```
 
-Use **`-p`** only when you need non-interactive output; narrow the prompt like [cheap-session.md](./cheap-session.md) quick-fix block.
+In the agent session: **`/model`** — routine work stays on **Composer 2.5** (or another **Fast** tier). New Herdr tab / new agent session when you change task or stack layer (avoid **`--continue`** on huge threads). The repo **`preCompact`** / **`beforeSubmitPrompt`** hooks (`session-thread-balloon.sh`) warn when context or message count is high — treat that as “start a new session.”
 
-### Permissions
+### 3. Git gates (Herdr does not run Cursor **stop** hooks)
 
-Global CLI config: **`~/.cursor/cli-config.json`** (approval mode, allow/deny). Project **`.cursor/cli.json`** can add permission rules only. Tighter deny lists reduce runaway shell/MCP loops.
+Cursor’s **`stop`** hook (`lint:all` nudges, etc.) often **does not run** from Herdr panes. Before **`st ss --auto`** or push:
 
-### Scheduled Cloud Agents
-
-Not the terminal — use [automation-model-tier.md](../automations/automation-model-tier.md) (Digest / Ops / Fix).
-
-## User Rules (account — IDE + terminal)
-
-Long global User Rules are re-sent **every turn** in terminal sessions too. Project rules + **`AGENTS.md`** already encode filtermydiscogs.
-
-Short template (paste in account rules — Cursor settings web/UI where your account syncs rules, or trim via **`/rules`** in `agent`):
-
-```text
-filtermydiscogs: follow repo AGENTS.md and handbook routing; token budget is automatic. Create commits or PRs only when I ask; use ./scripts/git-commit.sh for commits. Do not paste or load whole conventions.md or patterns.md.
+```bash
+git config core.hooksPath .githooks   # once per clone — see [.githooks/README.md](../../.githooks/README.md)
+source scripts/dev-shell-aliases.sh  # optional
+fmd_prep                               # or mise run prep-push / mise run pr-prep
 ```
 
-Commit/PR detail: [create-pr/SKILL.md](../skills/create-pr/SKILL.md) — not in User Rules.
+### 4. “User Rules” (optional — **not in Herdr**)
 
-## Desktop-only nits
+**Ignore this unless you care.** Extra global instructions live on your **Cursor account** (synced into `agent` sessions). There is **no** “User Rules” screen in Herdr.
 
-- **Plugins** (e.g. Vercel) may inject extra context in the IDE; terminal **`agent`** is usually leaner.
-- Default model picker in the app should still favor **Composer / Fast** for day-to-day work.
+To shorten them you’d use the **Cursor editor app** once (**Customize → Rules → User Rules**) or leave them — **filtermydiscogs** already loads everything important from the repo.
 
-## Optional scope prompts
+### 5. Herdr vs project hooks
 
-[cheap-session.md](./cheap-session.md) — only when you want to tighten a single task.
+- **Repo** [`.cursor/hooks.json`](../hooks.json) — handbook token budget, git safety, stop checks (stop may not fire in Herdr).
+- **`~/.cursor/hooks.json`** — Herdr session reporting only (`~/.cursor/herdr-agent-state.sh`); does not replace repo hooks.
+
+### 6. CLI permissions (optional)
+
+`~/.cursor/cli-config.json` or **`/config`** inside `agent` — shell/MCP allowlists, not handbook content.
+
+## Optional
+
+Scope tightening: [cheap-session.md](./cheap-session.md). Cloud schedulers: [automation-model-tier.md](../automations/automation-model-tier.md).

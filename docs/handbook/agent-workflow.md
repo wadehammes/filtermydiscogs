@@ -68,9 +68,9 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 | Unsure which chapter applies | [decisions.md](decisions.md) → [llms.md](llms.md) |
 | Production errors | [platform.md → Sentry runbook](platform.md#error-monitoring-sentry), Sentry MCP skill |
 
-## Terminal Agent (`agent` CLI)
+## Herdr + Cursor `agent`
 
-Run **`agent`** (or **`cursor agent`**) from the **repository root**. Project **`AGENTS.md`**, **`.cursor/rules/`**, **`sessionStart`** hook, and **User Rules** apply like the desktop Agent — see [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md). Prefer **`agent --model composer-2.5`** (or current default Fast tier from **`agent --list-models`**) for routine work; **`--mode ask`** / **`--plan`** for read-only; **new session** instead of **`--continue`** when changing stack layer. Slash commands: **`/handbook-review`**, **`/create-pr`**.
+**Herdr** panes run **`agent`** with the pane folder as cwd. Use **`filtermydiscogs`** as the folder so **`AGENTS.md`**, **`.cursor/rules/`**, and **sessionStart** load — [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md). **`/model`** → Composer / Fast for routine work; new agent session per task. **`stop`** hooks may not run from Herdr — [platform.md → Herdr and Zed](platform.md#herdr-and-zed-maintainer-workflow). Slash commands: **`/handbook-review`**, **`/create-pr`**.
 
 ## Slash commands (interactive agents)
 
@@ -107,7 +107,7 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 
 Automations follow the same gates as interactive agents where they touch code: **`st`** (never **`git checkout -b`** for feature work), **`./scripts/git-commit.sh`**, **`pnpm lint:all`**, **`pnpm handbook:check`** when `src/` or pairing changes, **`pnpm test:e2e`** for substantive playback / Collection Ask / client API work ([conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents)). Cron runs should **`git fetch origin staging`** when the checkout may be stale.
 
-**Before opening a PR:** every automation that may create one must read [`.cursor/automations/automation-pr-dedup.md`](../../.cursor/automations/automation-pr-dedup.md) and **defer** when an open PR to **`staging`** already covers the same Sentry issue, advisory, handbook/Fallow cluster, or targeted `src/` fix. Record *Deferred — covered by #NNN* in the Slack/run summary instead of duplicating work.
+**Before opening a PR:** every automation that may create one must read [`.cursor/automations/automation-pr-dedup.md`](../../.cursor/automations/automation-pr-dedup.md) and **defer** when an open PR to **`staging`** already covers the same Sentry issue, advisory, handbook/Fallow cluster, or targeted `src/` fix. Record *Deferred — covered by #NNN* in the Slack/run summary instead of duplicating work. **After** open/update, assign **`wadehammes`** per the same doc ([maintainer-locale.md](../../.cursor/automations/maintainer-locale.md)).
 
 ## Stacked PRs
 
@@ -125,6 +125,9 @@ Same patterns as rhythm-app’s frontend handbook (compact digest, thin routing,
 | **`st view --json`**, short **`git log parent..HEAD`** for stack scope | Full **`git log`**, repeating **`st view`** every turn |
 | Load a **`.cursor/skills/*/SKILL.md`** only when **llms.md** routes there | Pulling every skill into context “just in case” |
 | One handbook chapter per topic **per task** | Re-reading the same chapter for each file in a batch edit |
+| Fresh agent session when **`preCompact`** or **`session-thread-balloon`** nudges fire | Letting a long Herdr thread run through repeated summarization |
+
+**Long threads (automatic):** [`.cursor/hooks/session-thread-balloon.sh`](../../.cursor/hooks/session-thread-balloon.sh) on **`preCompact`** + **`beforeSubmitPrompt`**; agent-turn reminders via **`stop`** when it runs. Thresholds: [hooks README → session-thread-balloon](../../.cursor/hooks/README.md).
 
 **Token budget (automatic):** [`session-handbook-routing.sh`](../../.cursor/hooks/session-handbook-routing.sh) on Cursor **sessionStart** + always-on [**filtermydiscogs-handbook.mdc** → Context efficiency](../../.cursor/rules/filtermydiscogs-handbook.mdc) — no paste required. Optional scope tightening: [`.cursor/prompts/cheap-session.md`](../../.cursor/prompts/cheap-session.md).
 
