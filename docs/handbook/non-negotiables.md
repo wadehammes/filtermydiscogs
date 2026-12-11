@@ -52,6 +52,8 @@ Applies to new/rewritten code unless noted.
 
 ## Context efficiency (agents)
 
+**Automatic in Cursor:** [session-handbook-routing.sh](../../.cursor/hooks/session-handbook-routing.sh) on **sessionStart** + always-on [filtermydiscogs-handbook.mdc](../../.cursor/rules/filtermydiscogs-handbook.mdc) (**Context efficiency**)—no paste required.
+
 Keep handbook context small:
 
 1. **This page first**, then [llms.md](llms.md) core rows + one [llms-tasks.md](llms-tasks.md) section if needed—not whole chapters in chat.

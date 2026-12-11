@@ -122,6 +122,8 @@ Same patterns as rhythm-app’s frontend handbook (compact digest, thin routing,
 | Load a **`.cursor/skills/*/SKILL.md`** only when **llms.md** routes there | Pulling every skill into context “just in case” |
 | One handbook chapter per topic **per task** | Re-reading the same chapter for each file in a batch edit |
 
+**Token budget (automatic):** [`session-handbook-routing.sh`](../../.cursor/hooks/session-handbook-routing.sh) on Cursor **sessionStart** + always-on [**filtermydiscogs-handbook.mdc** → Context efficiency](../../.cursor/rules/filtermydiscogs-handbook.mdc) — no paste required. Optional scope tightening: [`.cursor/prompts/cheap-session.md`](../../.cursor/prompts/cheap-session.md).
+
 **Token budgets (CI):** `handbookTokenBudgets.spec.ts` in `pnpm handbook:audit`. **Always loaded** = `AGENTS.md` (excl. Next.js CLI blocks) + **`llms.md` core table rows** (not **llms-tasks.md** prose). Target headroom under **8k** tokens; ~1.5k per handbook page with **grandfathered** mega-chapters (**components** split into hub + catalog / testing / features; **patterns** and **conventions** still large).
 
 **`/handbook-review`:** default base is the PR’s parent branch (`gh pr view --json baseRefName`) so stacked layers compare to the branch below — not always **`staging`**. Monthly trunk hygiene uses **`/handbook-review full staging snapshot`** ([handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md), [command](../../.cursor/commands/handbook-review.md#full-staging-snapshot)).

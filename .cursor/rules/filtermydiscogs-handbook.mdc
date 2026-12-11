@@ -35,6 +35,20 @@ On **substantive** work (features, refactors, auth/OAuth, crates/Prisma, App Rou
 - If **user-facing features, routes, setup, or tech stack** listed in the root **README** changed → update **`README.md`** in the same change (hooks nudge this for pages, login features, mise/tool-versions, `package.json`, platform setup).
 - Run relevant checks from the chapter (e.g. `pnpm lint:css`, targeted tests).
 
+## Context efficiency (automatic)
+
+Applies every turn — no paste required ([`session-handbook-routing.sh`](../hooks/session-handbook-routing.sh) reinforces on **sessionStart**).
+
+| Do | Skip unless the user asks |
+| -- | --------------------------- |
+| **Grep/Glob** → open one file; **`git diff -U20`** from merge base | Whole **conventions.md** / **patterns.md** |
+| **llms.md** core row + **one** **llms-tasks.md** section; each chapter **once** per task | **`/handbook-review`**, read-only reviewer subagents |
+| **`st view --json`** once per task | Repeating **`st view`** every turn |
+| **`pnpm test:changed`** while iterating on **`src/`** | — |
+| **`pnpm lint:all`** + **`pnpm test:e2e`** (§9) before commit, PR-ready, or **`st ss`** | Full e2e on every intermediate reply |
+
+Optional scope templates: [`.cursor/prompts/cheap-session.md`](../prompts/cheap-session.md).
+
 ## If unsure
 
 Search the handbook for the feature area; read that chapter. Do not guess project conventions from chat memory alone.
