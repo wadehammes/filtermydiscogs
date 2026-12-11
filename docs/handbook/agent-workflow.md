@@ -64,7 +64,7 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 
 | Goal | Command / tool |
 | ---- | ---------------- |
-| Dead code / impact before delete | `pnpm fallow:dead-code`, `pnpm fallow:audit` — map in [AGENTS.md](../../AGENTS.md) |
+| Dead code / impact before delete | `pnpm fallow:dead-code`, `pnpm fallow:audit` — [fallow/SKILL.md](../../.cursor/skills/fallow/SKILL.md) |
 | Unsure which chapter applies | [decisions.md](decisions.md) → [llms.md](llms.md) |
 | Production errors | [platform.md → Sentry runbook](platform.md#error-monitoring-sentry), Sentry MCP skill |
 

@@ -52,16 +52,16 @@ Applies to new/rewritten code unless noted.
 
 ## Context efficiency (agents)
 
-**Automatic in Cursor:** [session-handbook-routing.sh](../../.cursor/hooks/session-handbook-routing.sh) on **sessionStart** + always-on [filtermydiscogs-handbook.mdc](../../.cursor/rules/filtermydiscogs-handbook.mdc) (**Context efficiency**)—no paste required.
+Token budget: [agent-workflow.md → Context efficiency](agent-workflow.md#context-efficiency-tokens).
 
 Keep handbook context small:
 
 1. **This page first**, then [llms.md](llms.md) core rows + one [llms-tasks.md](llms-tasks.md) section if needed—not whole chapters in chat.
 2. **Read each routed chapter once** per task.
-3. **Grep/Glob** before opening large files.
-4. **Review with diffs** — **`git diff -U20 $(git merge-base HEAD <base>) -- <file>`** ([handbook-review](../../.cursor/commands/handbook-review.md)).
+3. **Grep/Glob** before large files.
+4. **Review with diffs** — **`git diff -U20`** from merge base ([handbook-review](../../.cursor/commands/handbook-review.md)).
 5. **Skills** only when **llms.md** routes there.
 6. **`st view --json`** + **`git log --oneline <parent>..HEAD`** for stack scope.
 7. **Stop hook** — handbook sync + **`lint:all`** + **`test:changed`** same turn as last code change ([session-stop-checks.sh](../../.cursor/hooks/session-stop-checks.sh)).
 
-Uncertain → [decisions/README.md](decisions/README.md) or [false-choices.md](decisions/false-choices.md), then **llms.md**. Bots: [agent-workflow.md](agent-workflow.md) table only.
+Uncertain → [decisions/README.md](decisions/README.md) or [false-choices.md](decisions/false-choices.md), then **llms.md**.

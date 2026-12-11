@@ -25,6 +25,7 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Playback / queue / embed contract | [playback-embed-invariants.md](playback-embed-invariants.md) + [patterns.md](patterns.md#release-playback-queue) |
 | Collection Command palette (Ask) | [feature-guides/collection-command-palette.md](feature-guides/collection-command-palette.md) |
 | localStorage, clear-data, privacy copy | [data-storage.md](data-storage.md) |
+| Fallow audit, dead-code trace, guard, refactor triage | [`.cursor/skills/fallow/SKILL.md`](../../.cursor/skills/fallow/SKILL.md) + [platform.md → Fallow vs Knip](platform.md#fallow-vs-knip) |
 | CI, env, `next.config`, releases | [platform.md](platform.md) |
 | Test factories | [factories.md](factories.md) |
 | `src/` layout map | [source-layout.md](source-layout.md) |

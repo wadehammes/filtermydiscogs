@@ -41,30 +41,7 @@ Hosted server in [`.cursor/mcp.json`](./.cursor/mcp.json) (`https://mcp.resend.c
 <!-- fallow:setup-hooks:start -->
 ## Fallow (ad-hoc analysis)
 
-**CI dead-code gate:** [`knip.json`](./knip.json) / `pnpm knip:ci` (see [platform.md](docs/handbook/platform.md)). **Fallow** in CI: `pnpm fallow:audit:ci` is **advisory** (reports complexity vs the base ref, does not fail the job); local **`pnpm fallow:audit`** / **`mise run pr-prep`** still use **new-only** (introduced findings can fail). No commit/push hooks are installed in this repo.
-
-Before deleting “unused” code or dependencies, or before large refactors, use the task map below. For changed-file review, `fallow audit --changed-since origin/staging` (`pnpm fallow:audit`) is advisory unless you opt into stricter gating.
-
-## Fallow task map
-
-| When the agent is about to...                                     | Run                                                                                                                                                     |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| delete an "unused" export or file                                 | `fallow dead-code --trace <file>:<export>`                                                                                                              |
-| prove a TypeScript symbol's exact consumers before refactoring    | `fallow dead-code --type-aware --symbol-impact <file>:<export-or-class.method>`                                                                         |
-| find how one module reaches another                               | `fallow trace --path <from> <to>` (Reports `reachable: false` instead of failing when no import path exists; type-only hops are reported, not skipped.) |
-| delete an "unused" dependency                                     | `fallow dead-code --trace-dependency <name>`                                                                                                            |
-| commit or open a PR                                               | `fallow audit --base <ref>`                                                                                                                             |
-| read a diff before approving it                                   | `fallow review --base <ref> --brief` (orientation, never gates: deterministic and always exit 0, unlike the audit row)                                  |
-| prioritize refactoring                                            | `fallow health --hotspots --targets`                                                                                                                    |
-| ask who owns code                                                 | `fallow health --ownership`                                                                                                                             |
-| check untested-but-reachable code                                 | `fallow health --coverage-gaps`                                                                                                                         |
-| consolidate duplication                                           | `fallow dupes --trace dup:<fingerprint>`                                                                                                                |
-| find feature flags                                                | `fallow flags`                                                                                                                                          |
-| check which architecture rules apply to a file before changing it | `fallow guard <files>`                                                                                                                                  |
-| check import cycles or boundary rules after changing code         | `fallow architecture`                                                                                                                                   |
-| surface security candidates                                       | `fallow security`                                                                                                                                       |
-| understand a finding                                              | `fallow explain <issue-type>`                                                                                                                           |
-| scope a monorepo                                                  | `--workspace <glob> / --changed-workspaces <ref>` (global flags, prefix any command)                                                                    |
+**Knip** (`pnpm knip:ci`) is the CI dead-code gate; **Fallow** (`pnpm fallow:audit:ci`) is advisory in CI and **`pnpm fallow:audit`** locally (see [platform.md → Fallow vs Knip](docs/handbook/platform.md#fallow-vs-knip)). Load [`.cursor/skills/fallow/SKILL.md`](./.cursor/skills/fallow/SKILL.md) via **llms.md** only for audits, dead-code traces, guard/architecture checks — not every session.
 <!-- fallow:setup-hooks:end -->
 
 <!-- BEGIN:nextjs-agent-upgrade -->
