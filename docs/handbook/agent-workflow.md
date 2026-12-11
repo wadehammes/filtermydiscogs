@@ -64,15 +64,19 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 
 | Goal | Command / tool |
 | ---- | ---------------- |
-| Dead code / impact before delete | `pnpm fallow:dead-code`, `pnpm fallow:audit` — map in [AGENTS.md](../../AGENTS.md) |
+| Dead code / impact before delete | `pnpm fallow:dead-code`, `pnpm fallow:audit` — [fallow/SKILL.md](../../.cursor/skills/fallow/SKILL.md) |
 | Unsure which chapter applies | [decisions.md](decisions.md) → [llms.md](llms.md) |
 | Production errors | [platform.md → Sentry runbook](platform.md#error-monitoring-sentry), Sentry MCP skill |
+
+## Herdr + Cursor `agent`
+
+**Herdr** panes run **`agent`** with the pane folder as cwd. Use **`filtermydiscogs`** as the folder so **`AGENTS.md`**, **`.cursor/rules/`**, and **sessionStart** load — [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md). **`/model`** → Composer / Fast for routine work; new agent session per task. **`stop`** hooks may not run from Herdr — [platform.md → Herdr and Zed](platform.md#herdr-and-zed-maintainer-workflow). Slash commands: **`/handbook-review`**, **`/create-pr`**.
 
 ## Slash commands (interactive agents)
 
 | Command | Read | Purpose |
 | ------- | ---- | ------- |
-| **`/handbook-review`** | [`.cursor/commands/handbook-review.md`](../../.cursor/commands/handbook-review.md) | Review-only vs handbook; default base = PR parent branch. Trunk monthly: **`full staging snapshot`**. |
+| **`/handbook-review`** | [`.cursor/commands/handbook-review.md`](../../.cursor/commands/handbook-review.md) | Review-only vs handbook; **cheap default** (no agent reviewers). Add **`with-reviewers`** or **`PR-ready`** for **`.cursor/agents/`**. Default base = PR parent branch; trunk monthly: **`full staging snapshot`**. |
 | **`/create-pr`** | [`.cursor/commands/create-pr.md`](../../.cursor/commands/create-pr.md) + [create-pr skill](../../.cursor/skills/create-pr/SKILL.md) | Handbook review → **`st ss --auto`** → **`gh pr edit`** title/body |
 
 ## Cursor automations (scheduled agents)
@@ -103,7 +107,7 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 
 Automations follow the same gates as interactive agents where they touch code: **`st`** (never **`git checkout -b`** for feature work), **`./scripts/git-commit.sh`**, **`pnpm lint:all`**, **`pnpm handbook:check`** when `src/` or pairing changes, **`pnpm test:e2e`** for substantive playback / Collection Ask / client API work ([conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents)). Cron runs should **`git fetch origin staging`** when the checkout may be stale.
 
-**Before opening a PR:** every automation that may create one must read [`.cursor/automations/automation-pr-dedup.md`](../../.cursor/automations/automation-pr-dedup.md) and **defer** when an open PR to **`staging`** already covers the same Sentry issue, advisory, handbook/Fallow cluster, or targeted `src/` fix. Record *Deferred — covered by #NNN* in the Slack/run summary instead of duplicating work.
+**Before opening a PR:** every automation that may create one must read [`.cursor/automations/automation-pr-dedup.md`](../../.cursor/automations/automation-pr-dedup.md) and **defer** when an open PR to **`staging`** already covers the same Sentry issue, advisory, handbook/Fallow cluster, or targeted `src/` fix. Record *Deferred — covered by #NNN* in the Slack/run summary instead of duplicating work. **After** open/update, assign **`wadehammes`** per the same doc ([maintainer-locale.md](../../.cursor/automations/maintainer-locale.md)).
 
 ## Stacked PRs
 
@@ -121,14 +125,21 @@ Same patterns as rhythm-app’s frontend handbook (compact digest, thin routing,
 | **`st view --json`**, short **`git log parent..HEAD`** for stack scope | Full **`git log`**, repeating **`st view`** every turn |
 | Load a **`.cursor/skills/*/SKILL.md`** only when **llms.md** routes there | Pulling every skill into context “just in case” |
 | One handbook chapter per topic **per task** | Re-reading the same chapter for each file in a batch edit |
+| Fresh agent session when **`preCompact`** or **`session-thread-balloon`** nudges fire | Letting a long Herdr thread run through repeated summarization |
 
-**Token budgets (CI):** `handbookTokenBudgets.spec.ts` in `pnpm handbook:audit`. **Always loaded** = `AGENTS.md` (excl. Next.js CLI blocks) + **`llms.md` core table rows** (not **llms-tasks.md** prose). Target headroom under **8k** tokens; ~1.5k per handbook page with **grandfathered** mega-chapters (**components** split into hub + catalog / testing / features; **patterns** and **conventions** still large).
+**Long threads (automatic):** [`.cursor/hooks/session-thread-balloon.sh`](../../.cursor/hooks/session-thread-balloon.sh) on **`preCompact`** + **`beforeSubmitPrompt`**; agent-turn reminders via **`stop`** when it runs. Thresholds: [hooks README → session-thread-balloon](../../.cursor/hooks/README.md).
 
-**`/handbook-review`:** default base is the PR’s parent branch (`gh pr view --json baseRefName`) so stacked layers compare to the branch below — not always **`staging`**. Monthly trunk hygiene uses **`/handbook-review full staging snapshot`** ([handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md), [command](../../.cursor/commands/handbook-review.md#full-staging-snapshot)).
+**Token budget (automatic):** [`session-handbook-routing.sh`](../../.cursor/hooks/session-handbook-routing.sh) on Cursor **sessionStart** + always-on [**filtermydiscogs-handbook.mdc** → Context efficiency](../../.cursor/rules/filtermydiscogs-handbook.mdc) — no paste required. Optional scope tightening: [`.cursor/prompts/cheap-session.md`](../../.cursor/prompts/cheap-session.md).
+
+**Token budgets (CI):** `handbookTokenBudgets.spec.ts` in `pnpm handbook:audit`. **AGENTS.md** (stripped) ≤ **2k**; **`.cursor/rules/`** with **`alwaysApply: true`** ≤ **2k**; **always loaded** = **AGENTS** + **`llms.md` table rows** ≤ **8k**. ~**1.5k** per handbook page with **grandfathered** mega-chapters — **conventions**, **patterns**, and **components-features** start with agent “do not load whole file” callouts; route via **llms.md** section links. MCP runbooks: **`.cursor/skills/`** only.
+
+**Maintainer IDE settings (cost):** [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md) — short **User Rules**, default **Fast** model, plugin noise.
+
+**`/handbook-review`:** [cheap by default](../../.cursor/commands/handbook-review.md#token-budget-default) (no reviewer subagents). PR parent base (`gh pr view --json baseRefName`); monthly trunk: **`full staging snapshot`** ([handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md)).
 
 ## Reviewers (read-only subagents)
 
-Read-only agents in **`.cursor/agents/`** return a verdict + one line per finding (no edits). Run before you finish; **`/handbook-review`** runs them in parallel when the diff matches.
+Read-only agents in **`.cursor/agents/`** return a verdict + one line per finding (no edits). Run before PR-ready, or **`/handbook-review with-reviewers`** — not on every cheap review.
 
 - **`styling-reviewer`**: CSS modules, `src/styles/modules/`, themes, importers of changed CSS
 - **`testing-reviewer`**: specs, POs, Jest config; spec-pair / TDD / mock placement on changed tests

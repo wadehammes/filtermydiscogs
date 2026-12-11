@@ -1,5 +1,7 @@
 # Conventions
 
+> **Agents:** Do **not** load this file whole (~70k tokens). [non-negotiables.md](non-negotiables.md) + [llms.md](llms.md) first; open **one** section below per task (e.g. [Testing](#testing)). Use **Grep** / heading links — not a full-file read.
+
 House style for TypeScript, React, CSS, and tests so the repo reads consistently. When something here conflicts with a local shortcut, follow the doc (or open a PR to change the doc if the rule is wrong).
 
 If you are unsure, copy a nearby file that already does the right thing and run **`pnpm lint`** and **`pnpm tsc:ci`** before you push.

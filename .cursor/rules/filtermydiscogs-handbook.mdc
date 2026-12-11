@@ -11,7 +11,7 @@ alwaysApply: true
 
 On **substantive** work (features, refactors, auth/OAuth, crates/Prisma, App Router handlers, CSS/layout, tests for new behavior, CI/env):
 
-1. **`st view --json`** then **`st add`** / **`st init`** / **`st checkout`** as needed — [**gh-stack always**](../../.cursor/rules/gh-stack-always.mdc) (never **`git checkout -b`** for feature layers).
+1. **`st view --json`** then **`st add`** / **`st init`** / **`st checkout`** as needed ([**gh-stack always**](../../.cursor/rules/gh-stack-always.mdc) — never **`git checkout -b`** for feature layers).
 2. **Read** `docs/handbook/non-negotiables.md` (digest + context efficiency).
 3. **Route** via `docs/handbook/llms.md` (core table) + `docs/handbook/llms-tasks.md` (one section when needed) → read **only matching chapters** before the first code change (each chapter **once** per task; Grep/Glob before opening large files). Humans: `docs/handbook/for-humans.md`.
 4. **Reuse documented patterns** — extend existing hooks/components; do not reimplement parallel logic.
@@ -21,7 +21,7 @@ On **substantive** work (features, refactors, auth/OAuth, crates/Prisma, App Rou
 ## During implementation
 
 - **Testing non-negotiables** — TDD (failing spec before production code), **factories** for domain/API test data, **one flat `describe`** per hook spec (no nested `describe`), **API mocks in POs** (component **`.spec.tsx`** never wires **`mockApiResponse`** / **`api.*`**), **`pnpm test:e2e`** clean before PR-ready (**§9**: zero failures, no MSW unhandled **`/api/*`** noise). See [conventions.md → Non-negotiables](docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents) and [Hook checklist](docs/handbook/conventions.md#hook-and-feature-spec-checklist). Mock **`api.*`**, not React Query cache.
-- **Stacked branches (`st`)** — All substantive work on **gh-stack** via **`st`** (plan layers before coding; **`st init`** / **`st create`**, **`st add`** per layer, **`./scripts/git-commit.sh`**, **`st sync`**, **`st view --json`**, **`st ss --auto`**; trunk **`staging`**). See [conventions.md → Non-negotiables §8](docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents) and [platform.md → Stacked pull requests](docs/handbook/platform.md#stacked-pull-requests-st).
+- **Stacked branches (`st`)** — [stacked-prs/SKILL.md](../../.cursor/skills/stacked-prs/SKILL.md); [conventions §8](docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents).
 - **Conventions non-negotiable** — every line of production and test code follows [conventions.md](docs/handbook/conventions.md) and the routed chapters' patterns (arrow functions, public-module imports, factories, `privateRouteJson`, …). Before finishing, re-read your diff against those chapters. Don't copy a file's legacy style when it contradicts the handbook.
 - **UI state defaults** — check whether an existing hook already owns them (e.g. `useCrateDrawer`: `userToggled ?? isDesktop`; login uses `resetDrawer()`, not duplicate breakpoint checks).
 - **Optional props** — `classNames()` for module `className`; `definedProps({ ... })` for other optional spreads ([conventions.md](docs/handbook/conventions.md)).
@@ -34,6 +34,21 @@ On **substantive** work (features, refactors, auth/OAuth, crates/Prisma, App Rou
 - If behavior, files, or conventions changed → **update the matching `docs/handbook/*.md` chapter** in the same PR (or immediate follow-up). Do not leave the handbook stale.
 - If **user-facing features, routes, setup, or tech stack** listed in the root **README** changed → update **`README.md`** in the same change (hooks nudge this for pages, login features, mise/tool-versions, `package.json`, platform setup).
 - Run relevant checks from the chapter (e.g. `pnpm lint:css`, targeted tests).
+
+## Context efficiency (automatic)
+
+Applies every turn — no paste required ([`session-handbook-routing.sh`](../hooks/session-handbook-routing.sh) reinforces on **sessionStart**).
+
+| Do | Skip unless the user asks |
+| -- | --------------------------- |
+| **Grep/Glob** → open one file; **`git diff -U20`** from merge base | Whole **conventions.md** / **patterns.md** |
+| **llms.md** core row + **one** **llms-tasks.md** section; each chapter **once** per task | **`/handbook-review`**, read-only reviewer subagents |
+| **`st view --json`** once per task | Repeating **`st view`** every turn |
+| **`pnpm test:changed`** while iterating on **`src/`** | — |
+| **`pnpm lint:all`** + **`pnpm test:e2e`** (§9) before commit, PR-ready, or **`st ss`** | Full e2e on every intermediate reply |
+| **New agent session** when **`session-thread-balloon`** / **`preCompact`** warns | Continuing a ballooning thread |
+
+Optional scope templates: [`.cursor/prompts/cheap-session.md`](../prompts/cheap-session.md).
 
 ## If unsure
 

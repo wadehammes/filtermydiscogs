@@ -25,9 +25,13 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Playback / queue / embed contract | [playback-embed-invariants.md](playback-embed-invariants.md) + [patterns.md](patterns.md#release-playback-queue) |
 | Collection Command palette (Ask) | [feature-guides/collection-command-palette.md](feature-guides/collection-command-palette.md) |
 | localStorage, clear-data, privacy copy | [data-storage.md](data-storage.md) |
+| Sentry issue triage, production errors | [`.cursor/skills/sentry/SKILL.md`](../../.cursor/skills/sentry/SKILL.md) + [platform.md → Sentry runbook](platform.md#sentry-runbook) |
+| Resend / transactional email, deliverability | [`.cursor/skills/resend/SKILL.md`](../../.cursor/skills/resend/SKILL.md) + [platform.md → Environment variables](platform.md) |
+| Dependabot, `pnpm audit`, ops health sweep | [`.cursor/skills/ops-health-check/SKILL.md`](../../.cursor/skills/ops-health-check/SKILL.md) |
+| Fallow audit, dead-code trace, guard, refactor triage | [`.cursor/skills/fallow/SKILL.md`](../../.cursor/skills/fallow/SKILL.md) + [platform.md → Fallow vs Knip](platform.md#fallow-vs-knip) |
 | CI, env, `next.config`, releases | [platform.md](platform.md) |
 | Test factories | [factories.md](factories.md) |
 | `src/` layout map | [source-layout.md](source-layout.md) |
 | **Specific UI, ops, or test task** (search keywords) | [llms-tasks.md](llms-tasks.md) — one section |
 
-Setup: root [README.md](../../README.md). Copy-paste blurb: [agent-workflow.md](agent-workflow.md).
+Setup: root [README.md](../../README.md). Token budget: automatic ([sessionStart](../../.cursor/hooks/session-handbook-routing.sh) + handbook rule). Maintainer (`agent` CLI): [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md). Optional scope: [cheap-session.md](../../.cursor/prompts/cheap-session.md).

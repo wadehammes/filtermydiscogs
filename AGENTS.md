@@ -1,8 +1,8 @@
 # Agent instructions
 
-**Before any work in this repo** (including before creating or switching branches): run **`st view --json`**, then use **`st init`**, **`st create`**, **`st add`**, or **`st checkout`** for stack layers — **never `git checkout -b`** for substantive/feature work. Trunk **`staging`**. See [`.cursor/rules/gh-stack-always.mdc`](./.cursor/rules/gh-stack-always.mdc) and [`.cursor/skills/stacked-prs/SKILL.md`](./.cursor/skills/stacked-prs/SKILL.md).
+**Before substantive work:** **`st view --json`** and gh-stack via **`st`** (trunk **`staging`**, never **`git checkout -b`** for features) — [gh-stack-always.mdc](./.cursor/rules/gh-stack-always.mdc), [stacked-prs/SKILL.md](./.cursor/skills/stacked-prs/SKILL.md).
 
-Then read **`docs/handbook/non-negotiables.md`**, then **`docs/handbook/llms.md`** core table rows (and **one** section of **`docs/handbook/llms-tasks.md`** when needed) — do not load the whole handbook. Humans: **`docs/handbook/for-humans.md`**. External tools may use repo-root **`llms.txt`** as a compact index ([llmstxt.org](https://llmstxt.org/)). When unsure which pattern to use, read **`docs/handbook/decisions.md`** first. **Context efficiency:** search before opening large files; prefer **`git diff -U20`** from the merge base for review; read each routed chapter **once** per task ([agent-workflow.md → LLM session start](docs/handbook/agent-workflow.md#llm-session-start-read-once)). **Slash commands / scheduled bots:** [agent-workflow.md](docs/handbook/agent-workflow.md) — do not paste full automation runbooks into chat.
+Then read **`docs/handbook/non-negotiables.md`**, then **`docs/handbook/llms.md`** core table rows (and **one** section of **`docs/handbook/llms-tasks.md`** when needed) — do not load the whole handbook. Humans: **`docs/handbook/for-humans.md`**. External tools: repo-root **`llms.txt`**. Unsure which pattern → **`docs/handbook/decisions.md`**. Token budget is automatic ([agent-workflow.md → Context efficiency](docs/handbook/agent-workflow.md#context-efficiency-tokens)). Scheduled bots: [agent-workflow.md](docs/handbook/agent-workflow.md) — do not paste full automation runbooks into chat.
 
 Follow documented patterns.
 
@@ -22,49 +22,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
----
+## MCP integrations (on demand)
 
-## Sentry MCP (issue triage)
-
-Use [`.cursor/skills/sentry/SKILL.md`](./.cursor/skills/sentry/SKILL.md) and [platform.md → Sentry runbook](docs/handbook/platform.md#sentry-runbook). OAuth once in Cursor desktop via the **Sentry** plugin (**Settings → MCP** — do not add a duplicate HTTP `sentry` server in [`.cursor/mcp.json`](./.cursor/mcp.json)).
-
-## Resend MCP (email / deliverability)
-
-Hosted server in [`.cursor/mcp.json`](./.cursor/mcp.json) (`https://mcp.resend.com/mcp`). OAuth once in Cursor desktop (**Settings → MCP → resend**), or run **`/add-plugin resend`** for the official plugin + Resend skills. App env: [platform.md → Environment variables](docs/handbook/platform.md) (`RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_REPLY_TO`); local smoke: **`pnpm email:send:test`**.
-
-## Ops health (security + Sentry)
-
-| When the agent is about to…                           | Run                                                                                                                                                                                                                                                      |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| sweep Dependabot, `pnpm audit`, and production Sentry | `mise run ops-health` (or `pnpm ops:health`) then [`.cursor/skills/ops-health-check/SKILL.md`](./.cursor/skills/ops-health-check/SKILL.md) — fix on a **`staging`** PR; re-run script until `pnpm audit` is clean (Dependabot alerts close after merge). |
+Load via **llms.md** only — [sentry](./.cursor/skills/sentry/SKILL.md), [resend](./.cursor/skills/resend/SKILL.md), [ops-health-check](./.cursor/skills/ops-health-check/SKILL.md).
 
 <!-- fallow:setup-hooks:start -->
 ## Fallow (ad-hoc analysis)
 
-**CI dead-code gate:** [`knip.json`](./knip.json) / `pnpm knip:ci` (see [platform.md](docs/handbook/platform.md)). **Fallow** in CI: `pnpm fallow:audit:ci` is **advisory** (reports complexity vs the base ref, does not fail the job); local **`pnpm fallow:audit`** / **`mise run pr-prep`** still use **new-only** (introduced findings can fail). No commit/push hooks are installed in this repo.
-
-Before deleting “unused” code or dependencies, or before large refactors, use the task map below. For changed-file review, `fallow audit --changed-since origin/staging` (`pnpm fallow:audit`) is advisory unless you opt into stricter gating.
-
-## Fallow task map
-
-| When the agent is about to...                                     | Run                                                                                                                                                     |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| delete an "unused" export or file                                 | `fallow dead-code --trace <file>:<export>`                                                                                                              |
-| prove a TypeScript symbol's exact consumers before refactoring    | `fallow dead-code --type-aware --symbol-impact <file>:<export-or-class.method>`                                                                         |
-| find how one module reaches another                               | `fallow trace --path <from> <to>` (Reports `reachable: false` instead of failing when no import path exists; type-only hops are reported, not skipped.) |
-| delete an "unused" dependency                                     | `fallow dead-code --trace-dependency <name>`                                                                                                            |
-| commit or open a PR                                               | `fallow audit --base <ref>`                                                                                                                             |
-| read a diff before approving it                                   | `fallow review --base <ref> --brief` (orientation, never gates: deterministic and always exit 0, unlike the audit row)                                  |
-| prioritize refactoring                                            | `fallow health --hotspots --targets`                                                                                                                    |
-| ask who owns code                                                 | `fallow health --ownership`                                                                                                                             |
-| check untested-but-reachable code                                 | `fallow health --coverage-gaps`                                                                                                                         |
-| consolidate duplication                                           | `fallow dupes --trace dup:<fingerprint>`                                                                                                                |
-| find feature flags                                                | `fallow flags`                                                                                                                                          |
-| check which architecture rules apply to a file before changing it | `fallow guard <files>`                                                                                                                                  |
-| check import cycles or boundary rules after changing code         | `fallow architecture`                                                                                                                                   |
-| surface security candidates                                       | `fallow security`                                                                                                                                       |
-| understand a finding                                              | `fallow explain <issue-type>`                                                                                                                           |
-| scope a monorepo                                                  | `--workspace <glob> / --changed-workspaces <ref>` (global flags, prefix any command)                                                                    |
+**Knip** (`pnpm knip:ci`) is the CI dead-code gate; **Fallow** (`pnpm fallow:audit:ci`) is advisory in CI and **`pnpm fallow:audit`** locally (see [platform.md → Fallow vs Knip](docs/handbook/platform.md#fallow-vs-knip)). Load [`.cursor/skills/fallow/SKILL.md`](./.cursor/skills/fallow/SKILL.md) via **llms.md** only for audits, dead-code traces, guard/architecture checks — not every session.
 <!-- fallow:setup-hooks:end -->
 
 <!-- BEGIN:nextjs-agent-upgrade -->

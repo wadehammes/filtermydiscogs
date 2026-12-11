@@ -50,8 +50,34 @@ Include:
 - **Existing PR(s):** `#number` + URL + one-line why they overlap.
 - **Next step:** wait for merge, or maintainer extends stack.
 
+## After open or update (automations — assign maintainer)
+
+Every **automation** that opens or refreshes a PR with **`st ss --auto`** or **`gh pr create`** must assign the maintainer **after** title/body are set (same step as [create-pr/SKILL.md](../skills/create-pr/SKILL.md) §4).
+
+| Field | Value |
+| ----- | ----- |
+| **Assignee** | `wadehammes` |
+
+Use the explicit login — **not** `@me`. Scheduled Cloud Agents may authenticate as a bot; `@me` would assign the wrong account.
+
+```bash
+pr="$(gh pr view --head "$(git branch --show-current)" --json number -q .number 2>/dev/null || true)"
+if [ -z "$pr" ]; then
+  pr="$(gh pr view --json number -q .number 2>/dev/null || true)"
+fi
+if [ -n "$pr" ]; then
+  gh pr edit "$pr" --add-assignee wadehammes
+fi
+```
+
+- **Multi-PR runs** ([test-coverage.md](./test-coverage.md)): run this after **each** successful **`st ss --auto`** for the branch you just pushed.
+- **Interactive `/create-pr`:** same assignee when the user wants bot PRs on their queue; skip only if they say not to assign.
+
+Failures (assignee not permitted): note in the Slack/run summary; do not fail the whole automation.
+
 ## Related
 
 - [agent-workflow.md → Cursor automations](../../docs/handbook/agent-workflow.md#cursor-automations-scheduled-agents)
+- [maintainer-locale.md](./maintainer-locale.md) (assignee + ET locale)
 - [stacked-prs/SKILL.md](../skills/stacked-prs/SKILL.md)
 - [create-pr/SKILL.md](../skills/create-pr/SKILL.md) (interactive **`/create-pr`**)

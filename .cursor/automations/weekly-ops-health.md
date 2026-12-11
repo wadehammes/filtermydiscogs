@@ -82,7 +82,7 @@ Load [ops-health-check/SKILL.md](../../.cursor/skills/ops-health-check/SKILL.md)
 2. **`st view --json`** → **`st create fix/ops-<short-slug>`** on **`staging`**
 3. Fix per [ops-health-check/SKILL.md](../../.cursor/skills/ops-health-check/SKILL.md); re-run `bash scripts/ops-health-check.sh` until PASS (or only acceptable residual)
 4. **`./scripts/git-commit.sh`** → **`mise run pr-prep`** (or **`pnpm lint:all`** + **`pnpm handbook:check`** + **`pnpm test:changed`**)
-5. **`st ss --auto`** — PR body lists closed **`GHSA-*`** / alert numbers
+5. **`st ss --auto`** → **`gh pr edit`** + assign **`wadehammes`** ([automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer)) — PR body lists closed **`GHSA-*`** / alert numbers
 
 ## Slack message format
 

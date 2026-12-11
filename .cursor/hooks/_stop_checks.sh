@@ -270,3 +270,23 @@ stop_section_handbook_test_jest() {
 
   stop_clear_notified "handbook_test_jest"
 }
+
+# Nudge once per threshold when the agent keeps iterating in the same conversation.
+stop_section_thread_balloon() {
+  local turns msg
+  turns="$(thread_bump_agent_turns)"
+  msg=""
+
+  if [ "$turns" -ge 22 ] && ! thread_threshold_notified "thread_balloon_22"; then
+    msg="Thread length (~${turns} agent turns): start a **new** agent session in Herdr with **cwd = repo root** for the next task. Resend only the current ask and \`@\` paths you need — cheaper than continuing this thread."
+    thread_mark_threshold "thread_balloon_22"
+  elif [ "$turns" -ge 14 ] && ! thread_threshold_notified "thread_balloon_14"; then
+    msg="Thread length (~${turns} agent turns): consider a fresh agent session when you change stack layer or feature area (see \`.cursor/prompts/maintainer-cursor-settings.md\`)."
+    thread_mark_threshold "thread_balloon_14"
+  elif [ "$turns" -ge 8 ] && ! thread_threshold_notified "thread_balloon_8"; then
+    msg="Thread length (~${turns} agent turns): prefer narrow \`@\` scope and \`git diff\` over re-reading whole handbook chapters this session."
+    thread_mark_threshold "thread_balloon_8"
+  fi
+
+  [ -n "$msg" ] && printf '%s' "$msg"
+}

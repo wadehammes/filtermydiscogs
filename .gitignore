@@ -7,6 +7,7 @@
 !.cursor/rules/
 !.cursor/skills/
 !.cursor/commands/
+!.cursor/prompts/
 !.cursor/automations/
 !.cursor/agents/
 !.cursor/mcp.json

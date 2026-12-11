@@ -6,6 +6,15 @@ argument-hint: "[base branch or file paths]"
 
 Review the code this branch changes against the handbooks, and report where it does not follow them. **Do not edit any code or handbook files** in this turn — review only. After the report, the engineer may reply **go** (or ask explicitly) for a separate pass that applies fixes and runs **`pnpm lint:all`**.
 
+## Token budget (default)
+
+| Mode | When | Reviewers (§3) |
+| ---- | ---- | -------------- |
+| **Cheap (default)** | No extra tokens in **`$ARGUMENTS`** | **Do not** spawn **`.cursor/agents/`** subagents — manual §4 only |
+| **With reviewers** | **`with-reviewers`**, **`PR-ready`**, **`full staging snapshot`**, or user explicitly asks | Spawn matching reviewers **in parallel** (§3 table) |
+
+Use **`git diff -U20`**; do not load whole **conventions.md** / **patterns.md**. Route via **llms.md** — one section per chapter.
+
 ## 1. Find the changes
 
 Arguments: **$ARGUMENTS**
@@ -85,7 +94,7 @@ Report Biome/Stylelint/tsc failures in the **Linters** section; do not duplicate
 
 Optional sanity (only when the diff is small): **`pnpm handbook:check`** reports handbook/spec-pair drift — mention if it would fail, without fixing.
 
-Hand the changed paths to the read-only reviewers in **`.cursor/agents/`** that match, **in parallel** (skip reviewers with no matching files):
+**Only when [Token budget](#token-budget-default) is “with reviewers”:** hand changed paths to read-only **`.cursor/agents/`** reviewers that match, **in parallel** (skip reviewers with no matching files). Otherwise skip this block.
 
 | Reviewer                      | When                                                                                                          |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |

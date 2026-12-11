@@ -1,5 +1,7 @@
 # Component feature areas
 
+> **Agents:** Do **not** load this file whole (~90k tokens). Use [components.md](components.md) + [llms.md](llms.md); open **one** `##` section here when the task names that feature area.
+
 Collection Command palette layout, release/crate/playback examples, exports, and email templates. Product *why*: [feature-guides/](feature-guides/README.md). Hub: [components.md](components.md).
 
 ## Collection command palette
