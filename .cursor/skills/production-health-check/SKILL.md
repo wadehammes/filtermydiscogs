@@ -91,7 +91,8 @@ PR candidate: recurring cluster on a route with message pointing at app code (no
 **`aggregate_pageviews`** (production via default filter):
 
 - `by: ["route"]` or `["requestPath"]`, `since` / `until` (ISO or ms), `limit: 15`
-- Optional second breakdown: `deviceType`, `country` if traffic shift matters
+- **Morning brief:** also run separate aggregates — `referrerHostname`, `country`, `deviceType`; `utmSource` when campaigns matter (`limit: 5–8` each)
+- Ad-hoc reports: add `deviceType`, `country`, or `referrerHostname` when explaining a traffic shift
 
 **`count_pageviews`**: single total for the window (sanity check).
 
