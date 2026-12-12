@@ -10,6 +10,7 @@
 
 .cover {
   aspect-ratio: 1 / 1;
+  border-radius: var(--radius-card);
   width: 100%;
 }
 

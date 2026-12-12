@@ -10,6 +10,8 @@
 }
 
 .cover {
+  border-radius: var(--radius-card) var(--radius-none) var(--radius-none)
+    var(--radius-card);
   flex: 0 0 4rem;
   min-height: 4rem;
   width: 4rem;
