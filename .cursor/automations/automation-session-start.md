@@ -29,7 +29,7 @@ Cursor automation settings: **Repository branch = `staging`** (match GitHub defa
 | 1 | **This file** (once per run) | — |
 | 2 | **Assigned runbook only** — the file named in your Cursor bootstrap (e.g. `sentry-incident-investigation.md`). Prefer the runbook’s **## Run path** section; scroll to other sections only when that step needs them (templates at the end, optional PR gates, etc.). | Other files under `.cursor/automations/` except step 3–4 when applicable |
 | 3 | [maintainer-locale.md](./maintainer-locale.md) | Until you write Slack/run-summary times (then read **Locale** + **Rules** only — not the full applies-to list) |
-| 4 | [automation-pr-dedup.md](./automation-pr-dedup.md) | Until you are about to `st create` / `st ss --auto` (Slack-only runs: skip entirely) |
+| 4 | [automation-pr-dedup.md](./automation-pr-dedup.md) | Before first PR and each new layer; includes **multi-PR stack** policy when **`max_prs` > 1** (Slack-only: skip) |
 | 4b | [automation-trigger-scope.md](./automation-trigger-scope.md) | **First turn** when the scheduler passes JSON — apply `open_pr`, `max_prs`, pinned Sentry issue/theme before discovery |
 | 5 | Handbook | **Only** rows listed in the runbook’s **Handbook** / **Handbook routing** bullet — open **that chapter once**, matching section headings only. Start from [non-negotiables.md](../../docs/handbook/non-negotiables.md) **only before the first `src/` edit**. Route via [llms.md](../../docs/handbook/llms.md) core table + [llms-tasks.md](../../docs/handbook/llms-tasks.md) **one section** — never load every handbook chapter. |
 | 6 | Skills | **One** skill when the runbook names it (e.g. `sentry`, `ops-health-check`, `stacked-prs`, `create-pr`). Do not read [`.cursor/skills/README.md`](../skills/README.md) or unrelated skills. |
@@ -45,6 +45,7 @@ Cursor automation settings: **Repository branch = `staging`** (match GitHub defa
 - **Morning brief / Slack digests:** cite merged fixes as plain **`#NNN`** in Slack; use **git + Vercel** for deploy lines. Do **not** `gh pr view` merged PRs for narrative — Cursor attaches them to the run UI.
 - **Grep / Glob** for symbols and paths before **Read** on large files (`src/hooks/useReleasePlayback*.ts`, `conventions.md`, etc.).
 - **Code:** `git diff -U20` from merge base for the files you will touch — not whole-file reads when the diff is enough.
+- **Mid-run / thread length:** After early turns, do **not** re-read this file, the assigned runbook, other **`.cursor/automations/`** files, **`AGENTS.md`**, or handbook chapters already used this run. Prefer **Grep**, narrow **Read**, and **`git diff`** on paths in scope — not a full **Run path** or runbook reload each turn.
 - **Sentry MCP:** one backlog query → pick **one** (or runbook cap) issue → `get_sentry_resource` for **that** issue — not full issue dumps or repeated `find_organizations`.
 - **Vercel MCP:** only tools the runbook names for overnight briefs — not the full tool catalog.
 

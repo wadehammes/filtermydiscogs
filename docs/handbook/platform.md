@@ -155,6 +155,8 @@ Large or multi-theme work should land as a **stack** of dependent PRs into **`st
 
 **Agents:** Plan layers **before** coding (foundation → tests → follow-ups). Commit **one concern per branch**; use **`st bottom`** / **`st up`** to move between layers. Prefer **`st`** over raw **`gh stack`** so local workflows match maintainer scripts. Non-interactive automation must pass flags documented in **`st cheatsheet`** (e.g. **`st ss --auto`**, **`st view --json`**).
 
+**Prefer stacking** for additional layers until the maintainer opts out: commit on the bottom layer, then **`st add <next>`** so PRs form a GitHub stack (each PR’s base is the branch below). Default for same-session work, related themes, merge-together review, and **automation runs with `max_prs` > 1** ([test-coverage.md](../../.cursor/automations/test-coverage.md)). Avoid sibling branches that all sit on the same **`staging`** base without commits between them.
+
 ## mise
 
 [mise.toml](../../mise.toml) adds project tasks and env on top of [`.tool-versions`](../../.tool-versions) (Node + pnpm).

@@ -15,8 +15,8 @@ description: >-
 Before reading files to implement, editing code, or creating a branch:
 
 1. **`st view --json`**
-2. New dependent layer → **`st add <branch>`** (not `git checkout -b`)
-3. New work → **`st init …`** / **`st create`**; existing stack → **`st checkout …`**
+2. **Another layer in this effort** → commit on the current branch, then **`st add <branch>`** (default until the user says not to stack)
+3. **New bottom** (no stack yet) → **`st init …`** / **`st create`**; navigate → **`st checkout …`**
 
 See [`.cursor/rules/gh-stack-always.mdc`](../../.cursor/rules/gh-stack-always.mdc).
 
@@ -41,6 +41,17 @@ gh extension install github/gh-stack
 | Share for review (Slack/Teams)            | `st print-stack-list -c`    |
 
 Plan layers **before** coding: schema/API → consumers → UI/tests. **One concern per branch**; use `git add` + `git commit` deliberately per layer.
+
+## Default: prefer stacking
+
+**Prefer a dependent stack** for additional work until the user explicitly says **not** to stack (siblings, one PR, standalone branch). Applies across themes — feature + handbook, automation, **`.cursor/`**, multiple concerns in one session you’ll merge on GitHub together.
+
+| Do | Don’t |
+| --- | --- |
+| Commit on layer *N*, then **`st add layer-(N+1)`** so upper **`base`** is layer *N*’s HEAD | **`st init`** / **`st add`** while the current layer has **no commits** (siblings off **`staging`**) |
+| **`st ss --auto`** on the chain — GitHub stack merge/review | New parallel branch off **`staging`** when you could **`st add`** on the existing stack |
+
+**Automations:** Same default — multi-PR runs stack in one chain ([test-coverage.md](../automations/test-coverage.md), `max_prs` > 1). **Exceptions:** user opts out.
 
 **Stack page URL:** GitHub exposes `https://github.com/{owner}/{repo}/stack/{N}` only after **two or more** PRs are linked. Use **`st print-stack-list -S`** (optionally with **`-c`**) once that exists; with a single PR, skip **`-S`** or expect a stderr note and PR-only bullets (no duplicate header link). Prefer **`gh extension upgrade stack`** / **`st upgrade-all`** for **gh-stack v0.3.0+**.
 

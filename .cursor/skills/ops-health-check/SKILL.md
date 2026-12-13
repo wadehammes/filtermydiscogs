@@ -74,7 +74,7 @@ Flags: `--json` for structured output; `--strict` treats audit failures strictly
 
 ## Related
 
-- **Scheduled:** [weekly-ops-health.md](../../.cursor/automations/weekly-ops-health.md) (Slack + optional one dep PR)
+- **Scheduled:** [weekly-ops-health.md](../../.cursor/automations/weekly-ops-health.md) (Slack + up to **3** stacked dep PRs per run)
 - Code health: `mise run pr-prep`, `pnpm fallow:health`
 - Drift: [handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md)
 - CI parity: `mise run ci`

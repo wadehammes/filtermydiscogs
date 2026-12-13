@@ -127,7 +127,7 @@ If the diff introduces a **new** pattern (helper shape, mock layout, nested **`d
 
 3. **Build a ranked backlog** — list every gap that clears the Prioritization table (P0 first). **Deprioritize** the rest in the run summary with one-line reasons.
 
-4. **Cap per run:** up to **`max_prs`** separate PRs (default **3**; trigger body may set `max_prs: 1` for a single-theme run). **Each PR = one theme** (one util family, one API route, one hook)—never a repo-wide test dump or one PR bundling unrelated gaps.
+4. **Cap per run:** up to **`max_prs`** separate PRs (default **6**; trigger body may set `max_prs: 1` for a single-theme run). **Each PR = one theme** (one util family, one API route, one hook)—never a repo-wide test dump or one PR bundling unrelated gaps.
 
 ## Prioritization (highest first)
 
@@ -188,24 +188,25 @@ Production **bug fixes** with tests belong in [sentry-incident-investigation.md]
 
 ```
 1. Rank all candidates (P0 → P4); drop Avoid-list / cosmetic gaps.
-2. For gap #1 … #max_prs:
+2. For gap #1 … #max_prs (one GitHub stack per run — merge together):
    a. [Check open PRs](./automation-pr-dedup.md) for this theme / target files — if covered, skip slot and log *Deferred — #NNN*
-   b. st checkout staging          # sibling PRs — do not stack unrelated themes on each other
-   c. st create test/cover-<slug>  # short slug from area (e.g. collection-ask-negation, api-collection-rating)
-   d. Read anchor spec(s) + routed skill for this layer; characterization (or TDD if prod must change) + factories + convention self-review for THIS theme only
-   e. ./scripts/git-commit.sh
-   f. st ss --auto                 # push + open/update THIS PR (target staging)
-   g. gh pr edit --add-assignee wadehammes for this branch ([automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer))
-   h. Record PR URL for run summary
-3. Post run summary listing every PR opened + gaps deferred.
+   b. Branch:
+      - Gap #1: `st checkout staging` → `st init test/cover-<slug>` (bottom layer; slug from area, e.g. collection-ask-negation)
+      - Gap #2+: `st add test/cover-<slug>` on the previous layer (do **not** `st checkout staging` between gaps)
+   c. Read anchor spec(s) + routed skill for this layer; characterization (or TDD if prod must change) + factories + convention self-review for THIS theme only
+   d. ./scripts/git-commit.sh
+   e. st ss --auto                 # push + open/update linked stack PRs
+   f. gh pr edit --add-assignee wadehammes for this branch ([automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer))
+   g. Record PR URL for run summary
+3. Post run summary listing the stack (all PR URLs + `st print-stack-list -c` when ≥2 PRs) + gaps deferred.
 ```
 
 | Rule                 | Detail                                                                                                                                                                                                     |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sibling branches** | Each test PR targets **`staging`** directly. Do **not** `st add` gap #2 on top of gap #1 unless gap #2 literally depends on gap #1’s code (rare for tests-only).                                           |
+| **Stacked layers**   | One **dependent chain** per run so GitHub **stack merge** works: gap #1 → **`staging`**, gap #2+ → base is the branch below. Never multiple gap PRs that all sit directly on the same **`staging`** HEAD in one run. |
 | **One theme per PR** | If two gaps share one file/hook cluster, merge into **one** PR and count it as one slot toward **`max_prs`**.                                                                                              |
 | **Stop early**       | After **`max_prs`**, or if validation fails twice on the same gap, or a gap needs prod refactor — log in summary and move on; do **not** skip opening PRs for earlier gaps that already passed validation. |
-| **Time budget**      | Prefer completing **2–3 thin PRs** over one deep PR when ranks are tied.                                                                                                                                   |
+| **Time budget**      | Prefer **thin stacked layers** up to **`max_prs`** over one deep PR when ranks are tied. Stop after **`max_prs`**, validation fails twice on a gap, or context is ballooning—log remaining backlog under **Deferred**. |
 
 ## Validation before PR
 
@@ -227,7 +228,7 @@ Run summary and per-PR bodies: [templates/test-coverage-output.md](./templates/t
 
 ## Trigger context
 
-[payload fields](./automation-trigger-scope.md): **`theme`** for area hint; **`max_prs`** default **3** (use **1** for single-theme runs). **Scheduled:** scan recent `staging` merges. **Post-incident:** pair with [Sentry automation](./sentry-incident-investigation.md) — tests only unless a red spec proves a remaining bug.
+[payload fields](./automation-trigger-scope.md): **`theme`** for area hint; **`max_prs`** default **6** (use **1** for single-theme runs). **Scheduled:** scan recent `staging` merges; set trigger JSON **`"max_prs": 6`** in Cursor automation settings. **Post-incident:** pair with [Sentry automation](./sentry-incident-investigation.md) — tests only unless a red spec proves a remaining bug.
 
 ## Safety
 
@@ -240,6 +241,7 @@ Run summary and per-PR bodies: [templates/test-coverage-output.md](./templates/t
 | Item         | Action                                                           |
 | ------------ | ---------------------------------------------------------------- |
 | Cursor UI    | Bootstrap paragraph only (see top of this file)                  |
+| Trigger JSON | Scheduled runs: `{"open_pr": true, "max_prs": 6}` ([automation-trigger-scope.md](./automation-trigger-scope.md)) |
 | Schedule     | Weekly or manual — off-peak **ET** ([maintainer-locale.md](./maintainer-locale.md)) |
 | Base branch  | `staging`                                                        |
 | Local parity | `mise run pr-prep` before relying on automation PR               |

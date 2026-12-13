@@ -10,6 +10,10 @@ Run the checklist **after** you have a concrete fix or test plan and **before** 
 
 Does **not** apply to updating a PR the **same run** already opened on an earlier step in that run.
 
+## Multi-PR runs: stack in one chain
+
+When **`max_prs` > 1** (e.g. [test-coverage.md](./test-coverage.md)), open **one dependent stack** in that run — gap/layer #1 from **`staging`**, then **`st add <next>`** after each commit. Do **not** return to **`st checkout staging`** between layers to open sibling PRs (maintainer merges via GitHub **stack** UI). **`st ss --auto`** after each layer links PRs. Single-PR runbooks (`max_prs: 1`) still bottom out on **`staging`** only.
+
 ## Checklist (mandatory)
 
 1. **`git fetch origin staging`** (if not already fresh).

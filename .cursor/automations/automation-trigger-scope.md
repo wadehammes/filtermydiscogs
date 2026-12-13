@@ -24,7 +24,7 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | ----- | ---- | ----------- |
 | `runbook` | string | Optional slug matching `.cursor/automations/<slug>.md` when one scheduler drives multiple bots — agent reads **only** that runbook after session-start. |
 | `open_pr` | boolean | **`false`** for Slack-only, digests, and manual smoke tests. **`true`** only when this run may create a PR (respect per-runbook caps). |
-| `max_prs` | number | Cap PRs this run (`test-coverage` default **3**; most bots **1**). Use **`0`** to forbid PRs even if `open_pr` is true. |
+| `max_prs` | number | Cap PRs this run (`test-coverage` default **6**; most bots **1**). Use **`0`** to forbid PRs even if `open_pr` is true. When **> 1**, layers must **stack** in one chain per [automation-pr-dedup.md](./automation-pr-dedup.md#multi-pr-runs-stack-in-one-chain) — not sibling PRs off **`staging`**. |
 | `test_run` | boolean | **`true`** → prefix titles with `_[test]_`, skip production mutations, prefer `open_pr: false`. |
 | `sentry_issue_url` | string | [sentry-incident-investigation.md](./sentry-incident-investigation.md) — skip backlog search; start with `get_sentry_resource` on this URL. |
 | `sentry_issue_id` | string | Short id e.g. `FMD-NEXTJS-1K` when URL omitted. |
@@ -38,13 +38,31 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | ------- | ----- | ----------------- | ----------------- | -------------------- |
 | morning-production-health-brief | yes | `true` | `1` | Manual test → `open_pr: false` |
 | sentry-incident-investigation | run summary | `true` | `1` | Pass `sentry_issue_url` from alert |
-| weekly-ops-health | yes | `true` | `1` | — |
-| test-coverage | run summary | `true` | `3` | `max_prs: 1` for single-theme runs |
+| weekly-ops-health | yes | `true` | `3` | scheduled runs should pin **`3`** |
+| test-coverage | run summary | `true` | `6` | `max_prs: 1` for single-theme runs; scheduled runs should pin **`6`** |
 | handbook-fallow-drift | yes | `true` | `1` | — |
 | pr-stack-hygiene | summary | `true` | `1` | `pr_number` for one PR |
 | sentry-feedback-digest | yes | `false` | `0` | Always |
 | release-readiness-brief | yes | `false` | `0` | Always |
 | post-merge-staging-smoke | yes | `false` | `0` | `hours_lookback` after big merge |
+
+**Test coverage (scheduled):**
+
+```json
+{
+  "open_pr": true,
+  "max_prs": 6
+}
+```
+
+**Weekly ops (scheduled):**
+
+```json
+{
+  "open_pr": true,
+  "max_prs": 3
+}
+```
 
 ## Bootstrap hint (Cursor Instructions)
 

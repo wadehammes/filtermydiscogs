@@ -13,4 +13,8 @@ Trunk **`staging`**. Full workflow: [stacked-prs/SKILL.md](../../.cursor/skills/
 
 **While working:** one concern per layer; **`./scripts/git-commit.sh`**; **`st sync`** / **`st ss --auto`** when pushing. Navigate **`st up`** / **`st down`** / **`st bottom`**.
 
-**Exception:** trivial one-off on an agreed branch when the user says so — still prefer **`st`** when in doubt.
+**Default: prefer stacking** until the user explicitly asks **not** to (siblings, one combined PR, or a standalone branch). Add layers with **commit on layer *N* → `st add <next>`** so **`st view --json`** shows a chain (upper **`base`** = branch below), not several branches sharing the same **`staging`** base. Same session, similar theme, or work you expect to merge together on GitHub → **stack**. **`st add` before the current branch has a commit** often creates siblings — **commit first**.
+
+**Automations:** When a runbook opens **more than one PR** in the same run (`max_prs` > 1), **stack** layers in that run (`commit` → **`st add`**) — see [test-coverage.md](../../.cursor/automations/test-coverage.md) and [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md).
+
+**Exceptions:** user opts out of stacking; trivial one-off on an agreed branch.

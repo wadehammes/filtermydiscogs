@@ -124,7 +124,7 @@ Apply the runbook **“Is this fatal?”** flow: production + tags + replay + fr
 
 1. **`st view --json`** before any branch switch or edit.
 2. **[Check open PRs](./automation-pr-dedup.md)** for the same Sentry issue / stack area — defer with a run-summary link to `#NNN` instead of opening a duplicate.
-3. New work: **`st init`** / **`st create`** or **`st add`** for a stack layer — **never `git checkout -b`** for feature fixes.
+3. New work: **`st init`** / **`st create`** from **`staging`** for the first layer, then **`st add`** for further layers in the same run when **`max_prs` > 1** ([automation-pr-dedup → Multi-PR stack](./automation-pr-dedup.md#multi-pr-runs-stack-in-one-chain)) — **never `git checkout -b`** for feature fixes.
 4. Commit with **`./scripts/git-commit.sh`** (not raw `git commit`).
 5. Before PR: **`pnpm lint:all`**; run **`pnpm test:changed`** or targeted Jest for touched paths; **`pnpm handbook:check`** when `src/` or handbook pairing changed; **`pnpm test:e2e`** when substantive work touches playback, Collection Ask, or client `/api/*` paths ([conventions.md §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); optional **`mise run pr-prep`** for heavier gate.
 6. Update **`docs/handbook/*.md`** if behavior/docs would otherwise lie (same PR when practical).
