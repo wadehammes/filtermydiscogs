@@ -2,8 +2,8 @@
 
 name: stacked-prs
 description: >-
-Create and manage stacked PRs into staging with st (gh-stack). Use when splitting
-large work, dependent branches, st init/add/sync/ss, or gh stack workflows.
+  Create and manage stacked PRs into staging with st (gh-stack). Use when splitting
+  large work, dependent branches, st init/add/sync/ss, or gh stack workflows.
 ---
 
 # Stacked PRs (`st`)

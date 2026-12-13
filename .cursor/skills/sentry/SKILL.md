@@ -2,8 +2,8 @@
 
 name: sentry
 description: >-
-Triage production errors via Sentry MCP (search issues, issue details, resolve/ignore,
-dropped events). Use when investigating Sentry issues, regressions, or alert spikes.
+  Triage production errors via Sentry MCP (search issues, issue details, resolve/ignore,
+  dropped events). Use when investigating Sentry issues, regressions, or alert spikes.
 ---
 
 # Sentry MCP (this repo)

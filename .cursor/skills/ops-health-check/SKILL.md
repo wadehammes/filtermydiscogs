@@ -2,9 +2,9 @@
 
 name: ops-health-check
 description: >-
-Operational health sweep for filtermydiscogs — Dependabot/GitHub security, pnpm audit,
-Sentry production backlog, and local pr-prep gates; fix findings on a staging PR.
-Use when the user asks for ops health, security health check, Dependabot, or agent maintenance PRs.
+  Operational health sweep for filtermydiscogs — Dependabot/GitHub security, pnpm audit,
+  Sentry production backlog, and local pr-prep gates; fix findings on a staging PR.
+  Use when the user asks for ops health, security health check, Dependabot, or agent maintenance PRs.
 ---
 
 # Ops health check (this repo)

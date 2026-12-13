@@ -2,8 +2,8 @@
 
 name: resend
 description: >-
-Resend MCP and app email env for filtermydiscogs — deliverability, templates,
-and local send smoke tests. Use when working on transactional email or Resend MCP.
+  Resend MCP and app email env for filtermydiscogs — deliverability, templates,
+  and local send smoke tests. Use when working on transactional email or Resend MCP.
 ---
 
 # Resend (this repo)

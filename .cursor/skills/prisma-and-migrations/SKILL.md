@@ -2,8 +2,8 @@
 
 name: prisma-and-migrations
 description: >-
-Prisma schema changes, migrate, db:generate, crate models. Use when editing
-prisma/ or crate API behavior.
+  Prisma schema changes, migrate, db:generate, crate models. Use when editing
+  prisma/ or crate API behavior.
 ---
 
 # Prisma and migrations

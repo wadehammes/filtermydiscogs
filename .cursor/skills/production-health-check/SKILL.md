@@ -2,10 +2,10 @@
 
 name: production-health-check
 description: >-
-Sweep production Sentry (open issues, slow traces/spans) and Vercel (runtime errors,
-Web Analytics, Speed Insights / observability) and report PR-worthy findings.
-Use when the user asks for a production health check, monitoring sweep, Sentry + Vercel
-report, or ideas for fix PRs from observability data.
+  Sweep production Sentry (open issues, slow traces/spans) and Vercel (runtime errors,
+  Web Analytics, Speed Insights / observability) and report PR-worthy findings.
+  Use when the user asks for a production health check, monitoring sweep, Sentry + Vercel
+  report, or ideas for fix PRs from observability data.
 ---
 
 # Production health check (Sentry + Vercel)

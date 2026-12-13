@@ -2,10 +2,10 @@
 
 name: create-pr
 description: >-
-Open or refresh a stacked PR with handbook review, st ss --auto, and gh pr
-title/body. Use when the user asks to create a PR, open a PR, submit the
-stack, @create-pr, or create-pr after feature work — always run gh, never
-paste-only title/description.
+  Open or refresh a stacked PR with handbook review, st ss --auto, and gh pr
+  title/body. Use when the user asks to create a PR, open a PR, submit the
+  stack, @create-pr, or create-pr after feature work — always run gh, never
+  paste-only title/description.
 ---
 
 # Create PR (handbook review → stack → GitHub)

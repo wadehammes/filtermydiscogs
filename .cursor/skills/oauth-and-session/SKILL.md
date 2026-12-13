@@ -2,8 +2,8 @@
 
 name: oauth-and-session
 description: >-
-Discogs OAuth 1.0a, session cookies, auth check, login flow. Use for auth
-routes, session bugs, or protected pages.
+  Discogs OAuth 1.0a, session cookies, auth check, login flow. Use for auth
+  routes, session bugs, or protected pages.
 ---
 
 # OAuth and session
