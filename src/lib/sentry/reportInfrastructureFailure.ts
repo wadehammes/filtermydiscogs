@@ -5,10 +5,7 @@ import { sentryUserVisibleTag } from "src/lib/sentry/sentryUserVisibleTag";
 import { shouldCaptureInfrastructureFailure } from "src/lib/sentry/shouldCaptureInfrastructureFailure";
 
 export type InfrastructureFailureArea =
-  | "database"
-  | "admin_stats"
-  | "public_crate"
-  | "public_playlist";
+  "database" | "admin_stats" | "public_crate" | "public_playlist";
 
 const throttledReportKeys = new Map<string, number>();
 

@@ -19,7 +19,7 @@ type RouteModule = typeof import("src/app/api/youtube/oembed/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
 type YoutubeOembedModule = typeof import("src/lib/youtube-oembed.server");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
@@ -38,7 +38,7 @@ beforeAll(async () => {
     import("src/lib/youtube-oembed.server"),
   ]);
 
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   mockGetVerifiedUser = jest.mocked(
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
@@ -57,7 +57,7 @@ describe("GET /api/youtube/oembed", () => {
       authorName: "Channel",
     });
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest(
         "http://localhost/api/youtube/oembed?video_id=dQw4w9WgXcQ",
       ),
@@ -74,7 +74,7 @@ describe("GET /api/youtube/oembed", () => {
   it("returns 404 when oEmbed has no metadata", async () => {
     mockFetchOembed.mockResolvedValue(null);
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest(
         "http://localhost/api/youtube/oembed?video_id=dQw4w9WgXcQ",
       ),
@@ -84,7 +84,7 @@ describe("GET /api/youtube/oembed", () => {
   });
 
   it("returns 400 for an invalid video id", async () => {
-    const response = await GET(
+    const response = await Get(
       new NextRequest("http://localhost/api/youtube/oembed?video_id=not-valid"),
     );
 

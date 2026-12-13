@@ -38,7 +38,7 @@ type RouteModule =
   typeof import("src/app/api/user/bug-report-notification/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
 
-let POST: RouteModule["POST"];
+let Post: RouteModule["POST"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
@@ -54,7 +54,7 @@ beforeAll(async () => {
     import("src/lib/api-helpers"),
   ]);
 
-  POST = routeModule.POST;
+  Post = routeModule.POST;
   mockGetVerifiedUser = jest.mocked(
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
@@ -78,7 +78,7 @@ describe("POST /api/user/bug-report-notification", () => {
       error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
     });
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api/user/bug-report-notification", {
         method: "POST",
         body: JSON.stringify({ message: "Broken filters" }),
@@ -92,7 +92,7 @@ describe("POST /api/user/bug-report-notification", () => {
   it("enqueues support and receipt emails when the body is valid", async () => {
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api/user/bug-report-notification", {
         method: "POST",
         body: JSON.stringify({

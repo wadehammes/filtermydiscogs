@@ -1,8 +1,7 @@
 import { COLLECTION_COMMAND_CREATE_CRATE_PROGRESS_CREATING } from "src/constants/collectionCommand.constants";
 
 export type CollectionCommandCrateFromPreviewProgress =
-  | { phase: "creating" }
-  | { phase: "adding"; processed: number; total: number };
+  { phase: "creating" } | { phase: "adding"; processed: number; total: number };
 
 export const resolveCollectionCommandCrateFromPreviewLoadingText = (
   progress: CollectionCommandCrateFromPreviewProgress,

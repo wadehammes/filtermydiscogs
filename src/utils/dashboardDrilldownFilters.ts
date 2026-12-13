@@ -3,10 +3,7 @@ import type { PersistedFiltersState } from "src/types/filters.types";
 import { defaultPersistedFilters } from "src/utils/filtersStorage";
 
 export type DashboardDrilldownKind =
-  | "genreStyle"
-  | "decade"
-  | "format"
-  | "search";
+  "genreStyle" | "decade" | "format" | "search";
 
 export type DashboardDrilldownTarget = {
   kind: DashboardDrilldownKind;

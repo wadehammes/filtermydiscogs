@@ -9,10 +9,7 @@ import type { UserContact } from "src/types/userContact.types";
 import { canResendEmailVerification } from "src/utils/userContact.helpers";
 
 export type EmailVerificationIcon =
-  | "verified"
-  | "pending"
-  | "unverified"
-  | null;
+  "verified" | "pending" | "unverified" | null;
 
 export type EmailVerificationUiState = {
   emailStatusMessage: string | null;

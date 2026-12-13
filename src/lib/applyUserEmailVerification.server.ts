@@ -6,8 +6,7 @@ import { isEmailVerificationExpired } from "src/lib/user-email-verification.serv
 import { sendWelcomeSignupEmailIfEligible } from "src/lib/welcomeSignupEmail.server";
 
 export type ApplyEmailVerificationResult =
-  | { ok: true }
-  | { ok: false; reason: "invalid" | "expired" };
+  { ok: true } | { ok: false; reason: "invalid" | "expired" };
 
 export const applyUserEmailVerificationToken = async (
   tokenHash: string,

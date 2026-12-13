@@ -1,9 +1,7 @@
 import { enableYoutubeIframeListening } from "src/utils/youtubeIframeEvents";
 
 export type YoutubePlayerCommand =
-  | "playVideo"
-  | "pauseVideo"
-  | "getPlayerState";
+  "playVideo" | "pauseVideo" | "getPlayerState";
 
 type YoutubeIframeFunc =
   | YoutubePlayerCommand

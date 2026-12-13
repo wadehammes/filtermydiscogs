@@ -37,7 +37,7 @@ jest.mock("src/lib/rethrowNextInternalError", () => ({
 type RouteModule = typeof import("src/app/api/image-proxy/route");
 type IpRateLimitModule = typeof import("src/lib/ip-rate-limit");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockCheckIpRateLimit: jest.MockedFunction<
   IpRateLimitModule["checkIpRateLimit"]
 >;
@@ -80,7 +80,7 @@ beforeAll(async () => {
     import("src/lib/ip-rate-limit"),
   ]);
 
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   mockCheckIpRateLimit = jest.mocked(ipRateLimit.checkIpRateLimit);
 });
 
@@ -96,7 +96,7 @@ describe("GET /api/image-proxy", () => {
   });
 
   it("returns 400 when url is missing", async () => {
-    const response = await GET(createRequest("w=100&h=100"));
+    const response = await Get(createRequest("w=100&h=100"));
     const body = await response.json();
 
     expect(response.status).toBe(400);
@@ -104,7 +104,7 @@ describe("GET /api/image-proxy", () => {
   });
 
   it("returns 400 for a non-Discogs image source", async () => {
-    const response = await GET(
+    const response = await Get(
       createRequest(
         `url=${encodeURIComponent("https://example.com/image.jpg")}`,
       ),
@@ -117,7 +117,7 @@ describe("GET /api/image-proxy", () => {
   });
 
   it("returns 400 for a Discogs lookalike hostname without fetching", async () => {
-    const response = await GET(
+    const response = await Get(
       createRequest(
         `url=${encodeURIComponent("https://i.discogs.com.evil.com/x.jpg")}`,
       ),
@@ -138,7 +138,7 @@ describe("GET /api/image-proxy", () => {
       ),
     });
 
-    const response = await GET(
+    const response = await Get(
       createRequest(`url=${encodeURIComponent(DISCOGS_IMAGE_URL)}`),
     );
     const body = await response.json();
@@ -153,7 +153,7 @@ describe("GET /api/image-proxy", () => {
       .mocked(global.fetch)
       .mockResolvedValue(createFetchResponse({ ok: false, status: 404 }));
 
-    const response = await GET(
+    const response = await Get(
       createRequest(`url=${encodeURIComponent(DISCOGS_IMAGE_URL)}`),
     );
     const body = await response.json();
@@ -169,7 +169,7 @@ describe("GET /api/image-proxy", () => {
       }),
     );
 
-    const response = await GET(
+    const response = await Get(
       createRequest(`url=${encodeURIComponent(DISCOGS_IMAGE_URL)}`),
     );
     const body = await response.json();
@@ -181,7 +181,7 @@ describe("GET /api/image-proxy", () => {
   it("accepts cdn and path query params", async () => {
     jest.mocked(global.fetch).mockResolvedValue(createFetchResponse());
 
-    const response = await GET(
+    const response = await Get(
       createRequest("cdn=i&path=%2Fexample-cover.jpeg&w=200&h=200&q=80"),
     );
 
@@ -199,7 +199,7 @@ describe("GET /api/image-proxy", () => {
   it("returns optimized JPEG with cache headers on success", async () => {
     jest.mocked(global.fetch).mockResolvedValue(createFetchResponse());
 
-    const response = await GET(
+    const response = await Get(
       createRequest(
         `url=${encodeURIComponent(DISCOGS_IMAGE_URL)}&w=200&h=200&q=80`,
       ),

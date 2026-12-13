@@ -5,12 +5,7 @@ import {
 } from "src/constants/sortValues";
 
 export type SortMenuGroup =
-  | "dateAdded"
-  | "releaseYear"
-  | "rating"
-  | "artist"
-  | "title"
-  | "label";
+  "dateAdded" | "releaseYear" | "rating" | "artist" | "title" | "label";
 
 export type SortOption = {
   name: string;

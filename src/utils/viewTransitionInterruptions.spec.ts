@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "@jest/globals";
 import {
   installViewTransitionRecoverableErrorFilter,
   isViewTransitionInterruptionError,
+  resetViewTransitionRecoverableErrorFilterForTests,
 } from "src/utils/viewTransitionInterruptions";
 
 describe("isViewTransitionInterruptionError", () => {
@@ -42,10 +43,8 @@ describe("isViewTransitionInterruptionError", () => {
 });
 
 describe("installViewTransitionRecoverableErrorFilter", () => {
-  const patchedKey = "__fmdViewTransitionReportErrorPatched";
-
   afterEach(() => {
-    delete (globalThis as { [patchedKey]?: boolean })[patchedKey];
+    resetViewTransitionRecoverableErrorFilterForTests();
   });
 
   it("when scheduler termination is reported, does not forward to the original reportError", () => {

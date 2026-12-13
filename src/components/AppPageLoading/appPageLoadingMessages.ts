@@ -1,9 +1,5 @@
 export type AppPage =
-  | "releases"
-  | "dashboard"
-  | "mosaic"
-  | "settings"
-  | "crates";
+  "releases" | "dashboard" | "mosaic" | "settings" | "crates";
 
 export const LOADING_MESSAGES: Record<AppPage, string> = {
   releases: "Loading releases...",

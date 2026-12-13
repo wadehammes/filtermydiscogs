@@ -27,7 +27,7 @@ type AdminHelpersModule = typeof import("src/lib/admin-helpers");
 type PendingModule =
   typeof import("src/lib/admin-welcome-email-pending.server");
 
-let POST: RouteModule["POST"];
+let Post: RouteModule["POST"];
 let mockVerifyAdminFromRequest: jest.MockedFunction<
   AdminHelpersModule["verifyAdminFromRequest"]
 >;
@@ -43,7 +43,7 @@ beforeAll(async () => {
     import("src/lib/admin-welcome-email-pending.server"),
   ]);
 
-  POST = routeModule.POST;
+  Post = routeModule.POST;
   mockVerifyAdminFromRequest = jest.mocked(adminHelpers.verifyAdminFromRequest);
   mockSend = jest.mocked(pending.sendAdminWelcomeEmailForUser);
   AdminWelcomeEmailSendFailedError = pending.AdminWelcomeEmailSendFailedError;
@@ -61,7 +61,7 @@ describe("POST /api/admin/welcome-email/send", () => {
     mockVerifyAdminFromRequest.mockResolvedValue(true);
     mockSend.mockResolvedValue(undefined);
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api/admin/welcome-email/send", {
         method: "POST",
         body: JSON.stringify({ discogsUserId: 42 }),
@@ -82,7 +82,7 @@ describe("POST /api/admin/welcome-email/send", () => {
       new AdminWelcomeEmailSendFailedError("Welcome email was not sent"),
     );
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api/admin/welcome-email/send", {
         method: "POST",
         body: JSON.stringify({ discogsUserId: 42 }),
@@ -98,7 +98,7 @@ describe("POST /api/admin/welcome-email/send", () => {
   it("returns 403 for non-admin users", async () => {
     mockVerifyAdminFromRequest.mockResolvedValue(false);
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api/admin/welcome-email/send", {
         method: "POST",
         body: JSON.stringify({ discogsUserId: 42 }),

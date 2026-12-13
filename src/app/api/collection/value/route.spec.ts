@@ -25,7 +25,7 @@ type RouteModule = typeof import("src/app/api/collection/value/route");
 type AuthRequestModule = typeof import("src/lib/auth-request");
 type DiscogsOAuthModule = typeof import("src/services/discogs-oauth.service");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockRequireReadOnlyDiscogsUser: jest.MockedFunction<
   AuthRequestModule["requireReadOnlyDiscogsUser"]
 >;
@@ -53,7 +53,7 @@ beforeAll(async () => {
     import("src/services/discogs-oauth.service"),
   ]);
 
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   mockRequireReadOnlyDiscogsUser = jest.mocked(
     authRequest.requireReadOnlyDiscogsUser,
   );
@@ -76,7 +76,7 @@ describe("GET /api/collection/value", () => {
       collectionValueFactory.dashboardDefaults(),
     );
 
-    const response = await GET(createRequest(USERNAME));
+    const response = await Get(createRequest(USERNAME));
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
@@ -92,7 +92,7 @@ describe("GET /api/collection/value", () => {
   });
 
   it("returns 400 when username is missing", async () => {
-    const response = await GET(createRequest());
+    const response = await Get(createRequest());
 
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toEqual({
@@ -101,7 +101,7 @@ describe("GET /api/collection/value", () => {
   });
 
   it("returns 400 when username format is invalid", async () => {
-    const response = await GET(createRequest("bad username!"));
+    const response = await Get(createRequest("bad username!"));
 
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toEqual({
@@ -114,7 +114,7 @@ describe("GET /api/collection/value", () => {
       error: NextResponse.json({ error: "Not authenticated" }, { status: 401 }),
     });
 
-    const response = await GET(createRequest(USERNAME));
+    const response = await Get(createRequest(USERNAME));
 
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toEqual({
@@ -131,7 +131,7 @@ describe("GET /api/collection/value", () => {
       maximum: 1000,
     });
 
-    const response = await GET(createRequest(USERNAME));
+    const response = await Get(createRequest(USERNAME));
 
     expect(response.status).toBe(500);
     await expect(response.json()).resolves.toEqual({

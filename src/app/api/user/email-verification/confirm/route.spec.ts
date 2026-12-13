@@ -17,7 +17,7 @@ jest.mock("src/lib/api-helpers");
 type RouteModule =
   typeof import("src/app/api/user/email-verification/confirm/route");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockApplyUserEmailVerificationToken: jest.MockedFunction<
   typeof import("src/lib/applyUserEmailVerification.server")["applyUserEmailVerificationToken"]
 >;
@@ -26,7 +26,7 @@ beforeAll(async () => {
   const routeModule = await import(
     "src/app/api/user/email-verification/confirm/route"
   );
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   const applyModule = await import("src/lib/applyUserEmailVerification.server");
   mockApplyUserEmailVerificationToken = jest.mocked(
     applyModule.applyUserEmailVerificationToken,
@@ -43,7 +43,7 @@ describe("/api/user/email-verification/confirm", () => {
       ok: true,
     });
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest(
         "http://localhost/api/user/email-verification/confirm?token=abc",
       ),
@@ -61,7 +61,7 @@ describe("/api/user/email-verification/confirm", () => {
       reason: "expired",
     });
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest(
         "http://localhost/api/user/email-verification/confirm?token=abc",
       ),

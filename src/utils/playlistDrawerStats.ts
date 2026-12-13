@@ -1,10 +1,7 @@
 import type { PlaylistDetail } from "src/types/playlist.types";
 
 export type PlaylistDrawerStatEntryId =
-  | "views"
-  | "plays"
-  | "upvotes"
-  | "downvotes";
+  "views" | "plays" | "upvotes" | "downvotes";
 
 export type PlaylistDrawerStatsSnapshot = {
   isPublic: boolean;

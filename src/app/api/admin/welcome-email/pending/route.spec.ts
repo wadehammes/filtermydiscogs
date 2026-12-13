@@ -22,7 +22,7 @@ type AdminHelpersModule = typeof import("src/lib/admin-helpers");
 type PendingModule =
   typeof import("src/lib/admin-welcome-email-pending.server");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockVerifyAdminFromRequest: jest.MockedFunction<
   AdminHelpersModule["verifyAdminFromRequest"]
 >;
@@ -37,7 +37,7 @@ beforeAll(async () => {
     import("src/lib/admin-welcome-email-pending.server"),
   ]);
 
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   mockVerifyAdminFromRequest = jest.mocked(adminHelpers.verifyAdminFromRequest);
   mockListPending = jest.mocked(pending.listAdminWelcomeEmailPendingUsers);
 });
@@ -62,7 +62,7 @@ describe("GET /api/admin/welcome-email/pending", () => {
       },
     ]);
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest("http://localhost/api/admin/welcome-email/pending"),
     );
 
@@ -83,7 +83,7 @@ describe("GET /api/admin/welcome-email/pending", () => {
   it("returns 403 for non-admin users", async () => {
     mockVerifyAdminFromRequest.mockResolvedValue(false);
 
-    const response = await GET(
+    const response = await Get(
       new NextRequest("http://localhost/api/admin/welcome-email/pending"),
     );
 

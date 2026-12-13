@@ -24,7 +24,7 @@ export const addPlaylistTrackBodyFactory = {
   ): AddPlaylistTrackBody {
     const metadata = trackMetadataBodyFactory.opening(attributes);
     const release = defaultSnapshotRelease(metadata.instance_id);
-    const release_snapshot =
+    const releaseSnapshot =
       attributes.release_snapshot !== undefined
         ? toPublicPlaylistReleaseSnapshot(
             attributes.release_snapshot as DiscogsRelease,
@@ -34,7 +34,7 @@ export const addPlaylistTrackBodyFactory = {
     return {
       ...metadata,
       ...attributes,
-      release_snapshot,
+      release_snapshot: releaseSnapshot,
     };
   },
 };

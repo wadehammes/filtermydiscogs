@@ -19,7 +19,7 @@ jest.mock("src/lib/stripe.server", () => ({
 type RouteModule = typeof import("src/app/api/donate/checkout/route");
 type StripeServerModule = typeof import("src/lib/stripe.server");
 
-let POST: RouteModule["POST"];
+let Post: RouteModule["POST"];
 let mockGetStripeClient: jest.MockedFunction<
   StripeServerModule["getStripeClient"]
 >;
@@ -40,7 +40,7 @@ beforeAll(async () => {
     import("src/lib/stripe.server"),
   ]);
 
-  POST = routeModule.POST;
+  Post = routeModule.POST;
   mockGetStripeClient = jest.mocked(stripeServerModule.getStripeClient);
 });
 
@@ -54,7 +54,7 @@ describe("POST /api/donate/checkout", () => {
   it("returns 503 when Stripe is not configured", async () => {
     mockGetStripeClient.mockReturnValue(null);
 
-    const response = await POST(createRequest({ amountCents: 1000 }));
+    const response = await Post(createRequest({ amountCents: 1000 }));
     const body = await response.json();
 
     expect(response.status).toBe(503);
@@ -70,7 +70,7 @@ describe("POST /api/donate/checkout", () => {
       asStripeClient(stripeCheckoutClientStubFactory.build(create)),
     );
 
-    const response = await POST(createRequest({ amountCents: 1000 }));
+    const response = await Post(createRequest({ amountCents: 1000 }));
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -100,7 +100,7 @@ describe("POST /api/donate/checkout", () => {
       asStripeClient(stripeCheckoutClientStubFactory.build(create)),
     );
 
-    const response = await POST(
+    const response = await Post(
       createRequest({ amountCents: 2500, returnTo: "settings" }),
     );
     const body = await response.json();
@@ -126,7 +126,7 @@ describe("POST /api/donate/checkout", () => {
       asStripeClient(stripeCheckoutClientStubFactory.build(create)),
     );
 
-    const response = await POST(createRequest({ amountCents: 1500 }));
+    const response = await Post(createRequest({ amountCents: 1500 }));
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -149,7 +149,7 @@ describe("POST /api/donate/checkout", () => {
       asStripeClient(stripeCheckoutClientStubFactory.build(jest.fn())),
     );
 
-    const response = await POST(createRequest({ amountCents: 50 }));
+    const response = await Post(createRequest({ amountCents: 50 }));
     const body = await response.json();
 
     expect(response.status).toBe(400);
@@ -161,7 +161,7 @@ describe("POST /api/donate/checkout", () => {
       asStripeClient(stripeCheckoutClientStubFactory.build(jest.fn())),
     );
 
-    const response = await POST(createRequest({}));
+    const response = await Post(createRequest({}));
     const body = await response.json();
 
     expect(response.status).toBe(400);

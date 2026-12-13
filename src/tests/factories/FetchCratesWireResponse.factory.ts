@@ -3,8 +3,7 @@ import { crateWithCountFactory } from "src/tests/factories/CrateWithCount.factor
 import type { CrateWithCount } from "src/types/crate.types";
 
 export type FetchCratesWireResponse =
-  | { data: CrateWithCount[] }
-  | { crates: CrateWithCount[] };
+  { data: CrateWithCount[] } | { crates: CrateWithCount[] };
 
 type FetchCratesWireResponseFactoryOptions = Record<string, never>;
 

@@ -5,12 +5,7 @@ import { reportTaggedAppError } from "src/lib/sentry/reportTaggedAppError.client
 import { sentryUserVisibleTag } from "src/lib/sentry/sentryUserVisibleTag";
 
 export type ClientFailureDomain =
-  | "account"
-  | "crate"
-  | "dashboard"
-  | "donation"
-  | "error_boundary"
-  | "mosaic";
+  "account" | "crate" | "dashboard" | "donation" | "error_boundary" | "mosaic";
 
 export type ReportClientFailureOptions = {
   fingerprint?: string[];

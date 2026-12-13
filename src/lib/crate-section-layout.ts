@@ -493,8 +493,7 @@ export type CrateLayoutSectionSegment = {
 };
 
 export type CrateLayoutRenderSegment =
-  | CrateLayoutLooseSegment
-  | CrateLayoutSectionSegment;
+  CrateLayoutLooseSegment | CrateLayoutSectionSegment;
 
 export const getCrateLayoutRenderSegmentKey = (
   segment: CrateLayoutRenderSegment,

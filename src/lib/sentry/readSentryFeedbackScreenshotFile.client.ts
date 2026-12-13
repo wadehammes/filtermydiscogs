@@ -7,8 +7,7 @@ import { buildSentryFeedbackScreenshotAttachmentFromBlob } from "src/lib/sentry/
 const ACCEPTED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 export type ReadSentryFeedbackScreenshotFileResult =
-  | { ok: true; attachment: Attachment }
-  | { ok: false; errorMessage: string };
+  { ok: true; attachment: Attachment } | { ok: false; errorMessage: string };
 
 export const readSentryFeedbackScreenshotFile = async (
   file: File,

@@ -22,5 +22,4 @@ export type PromotionalToastHostId =
   (typeof PROMOTIONAL_TOAST_HOSTS_BY_PRIORITY)[number];
 
 export type RegisteredToastHostId =
-  | SessionToastHostId
-  | StandaloneRootToastHostId;
+  SessionToastHostId | StandaloneRootToastHostId;

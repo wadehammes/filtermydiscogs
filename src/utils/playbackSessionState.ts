@@ -28,9 +28,7 @@ export type ActivePlaybackSession = PlaybackSessionSharedFields & {
 };
 
 export type PlaybackSessionState =
-  | IdlePlaybackSession
-  | InactivePlaybackSession
-  | ActivePlaybackSession;
+  IdlePlaybackSession | InactivePlaybackSession | ActivePlaybackSession;
 
 export type PlaybackSessionPhase = PlaybackSessionState["kind"];
 
@@ -63,8 +61,7 @@ export const selectIsMiniPlayerVisible = (
 ): boolean => state.kind !== "idle";
 
 export type PlaybackSessionValidationResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+  { ok: true } | { ok: false; reason: string };
 
 const isPlaybackSessionRecord = (
   value: unknown,
