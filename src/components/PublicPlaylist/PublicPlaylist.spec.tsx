@@ -5,7 +5,10 @@ import {
   mockPublicPlaylistApi,
   PublicPlaylistPageObject,
 } from "src/components/PublicPlaylist/PublicPlaylist.po";
-import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
+import {
+  NOW_PLAYING_REGION_LABEL,
+  PUBLIC_SHARED_PLAYLIST_MAIN_LABEL,
+} from "src/constants/accessibilityLabels.constants";
 import { E2E_EMBED_MOCK_VIDEO_IDS } from "src/constants/e2eEmbedMock.constants";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { publicPlaylistInfoFactory } from "src/tests/factories/PublicPlaylistInfo.factory";
@@ -20,6 +23,25 @@ describe("PublicPlaylistClient", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     po = new PublicPlaylistPageObject();
+  });
+
+  it("labels the public shared playlist main landmark for screen readers", async () => {
+    const payload = publicPlaylistResponseFactory.build({
+      playlist: publicPlaylistInfoFactory.forDemoPage({
+        id: po.playlistId,
+        name: "Landmark list",
+      }),
+    });
+
+    po.mockPublicPlaylistResponse(payload);
+    po.renderPublicPlaylistPage();
+
+    expect(
+      screen.getByRole("main", { name: PUBLIC_SHARED_PLAYLIST_MAIN_LABEL }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Landmark list" }),
+    ).toBeInTheDocument();
   });
 
   it("when initialPublicPlaylist is provided, renders from SSR and hydrates viewer votes once", async () => {
