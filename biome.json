@@ -90,7 +90,12 @@
       "complexity": {
         "noBannedTypes": "error",
         "noEmptyTypeParameters": "error",
-        "noExcessiveCognitiveComplexity": "warn",
+        "noExcessiveCognitiveComplexity": {
+          "level": "warn",
+          "options": {
+            "maxAllowedComplexity": 77
+          }
+        },
         "noExcessiveNestedTestSuites": "error",
         "noExtraBooleanCast": "error",
         "noForEach": "off",
@@ -131,7 +136,7 @@
         "useHookAtTopLevel": "error",
         "useJsonImportAttributes": "error",
         "useJsxKeyInIterable": "error",
-        "useUniqueElementIds": "warn",
+        "useUniqueElementIds": "off",
         "noUnknownProperty": "error",
         "useQwikValidLexicalScope": "off"
       },

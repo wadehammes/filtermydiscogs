@@ -5,8 +5,6 @@ import {
 import {
   computePlaylistTrackVoteCountIncrements,
   computePlaylistTrackVoteOptimisticState,
-  formatPlaylistTrackVoteCountLabel,
-  isHotPlaylistTrack,
   playlistTrackNetVoteScore,
   resolvePlaylistTrackVoteToggle,
 } from "src/utils/playlistTrackVote";
@@ -14,21 +12,6 @@ import {
 describe("playlistTrackVote utils", () => {
   it("computes net vote score", () => {
     expect(playlistTrackNetVoteScore({ upCount: 5, downCount: 2 })).toBe(3);
-  });
-
-  it("marks a track hot when up count and net score meet thresholds", () => {
-    expect(isHotPlaylistTrack({ upCount: 3, downCount: 0 })).toBe(true);
-    expect(isHotPlaylistTrack({ upCount: 3, downCount: 2 })).toBe(false);
-    expect(isHotPlaylistTrack({ upCount: 2, downCount: 0 })).toBe(false);
-  });
-
-  it("formats a positive net count for the drawer badge", () => {
-    expect(
-      formatPlaylistTrackVoteCountLabel({ upCount: 4, downCount: 1 }),
-    ).toBe("3");
-    expect(
-      formatPlaylistTrackVoteCountLabel({ upCount: 1, downCount: 2 }),
-    ).toBeNull();
   });
 
   it("clears a vote when the same direction is requested again", () => {

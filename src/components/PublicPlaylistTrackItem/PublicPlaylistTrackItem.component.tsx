@@ -4,7 +4,6 @@ import classNames from "classnames";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { PlayingIndicator } from "src/components/PlayingIndicator/PlayingIndicator.component";
-import { PublicPlaylistTrackVoteControls } from "src/components/PublicPlaylistTrackVoteControls/PublicPlaylistTrackVoteControls.component";
 import tracklistStyles from "src/components/ReleaseTracklist/ReleaseTracklist.module.css";
 import {
   REPORT_WRONG_PUBLIC_PLAYBACK_VIDEO_ARIA_LABEL,
@@ -35,8 +34,6 @@ export interface PublicPlaylistTrackItemProps {
   track: PlaylistTrackRow;
   release: DiscogsRelease | null;
   index: number;
-  ownerUserId?: number | null;
-  showTrackVoteControls?: boolean;
   requireYoutubeForPlayback?: boolean;
   onReleaseClick?: (instanceId: string) => void;
   onPlayTrack: (track: PlaylistTrackRow) => void;
@@ -47,8 +44,6 @@ export const PublicPlaylistTrackItem = ({
   track,
   release,
   index,
-  ownerUserId,
-  showTrackVoteControls = true,
   requireYoutubeForPlayback = false,
   onReleaseClick,
   onPlayTrack,
@@ -249,13 +244,6 @@ export const PublicPlaylistTrackItem = ({
         )}
         <div className={tracklistStyles.trackTrailing}>
           <div className={styles.trailingActions}>
-            {showTrackVoteControls ? (
-              <PublicPlaylistTrackVoteControls
-                playlistId={playlistId}
-                track={track}
-                {...definedProps({ ownerUserId })}
-              />
-            ) : null}
             {track.youtube_id ? (
               <button
                 type="button"

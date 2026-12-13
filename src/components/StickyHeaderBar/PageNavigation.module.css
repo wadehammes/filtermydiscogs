@@ -43,8 +43,8 @@
   }
 
   &.active {
-    background-color: color-mix(in srgb, var(--link) 10%, var(--background));
-    color: var(--link);
+    background-color: var(--nav-item-active-background);
+    color: var(--nav-item-active-color);
     font-weight: var(--font-semibold);
   }
 

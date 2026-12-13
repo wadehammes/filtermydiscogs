@@ -75,6 +75,43 @@ describe("UserActions", () => {
     expectPortaledPopupAttachedToBody(screen.getByRole("menu"));
   });
 
+  it("when What's New is chosen, opens the release dialog", async () => {
+    po.renderUserActions({ variant: "desktop" });
+
+    const user = await openUserMenu();
+
+    await user.click(
+      screen.getByRole("menuitem", { name: WHATS_NEW_NAV_LABEL }),
+    );
+
+    expect(po.mockOpenWhatsNewDialog).toHaveBeenCalledTimes(1);
+  });
+
+  it("when Logout is chosen, starts sign-out", async () => {
+    po.renderUserActions({ variant: "desktop" });
+
+    const user = await openUserMenu();
+
+    await user.click(screen.getByRole("menuitem", { name: "Logout" }));
+
+    await waitFor(() => {
+      expect(po.mockApi.logout).toHaveBeenCalled();
+    });
+  });
+
+  it("when Submit bug report is hidden, omits that menu item", async () => {
+    po.renderUserActions({
+      variant: "desktop",
+      showSubmitBugReport: false,
+    });
+
+    await openUserMenu();
+
+    expect(
+      screen.queryByRole("menuitem", { name: SUBMIT_BUG_REPORT_NAV_LABEL }),
+    ).not.toBeInTheDocument();
+  });
+
   it("when Submit bug report is shown, opens user feedback", async () => {
     const onSubmitBugReport = jest.fn();
     po.renderUserActions({

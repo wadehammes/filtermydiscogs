@@ -76,16 +76,22 @@
 
 .badgeNew {
   composes: badge;
-  background: color-mix(in srgb, var(--primary) 15%, var(--background));
+  background: color-mix(in srgb, var(--primary) 18%, var(--background));
   border-color: var(--primary);
-  color: var(--link);
+  color: light-dark(
+    color-mix(in srgb, var(--link) 82%, black 18%),
+    color-mix(in srgb, var(--link) 54%, white 46%)
+  );
 }
 
 .badgeFixed {
   composes: badge;
-  background: color-mix(in srgb, var(--destructive) 15%, var(--background));
+  background: color-mix(in srgb, var(--destructive) 18%, var(--background));
   border-color: var(--destructive);
-  color: var(--destructive);
+  color: light-dark(
+    color-mix(in srgb, var(--destructive) 82%, black 18%),
+    color-mix(in srgb, var(--destructive) 62%, white 38%)
+  );
 }
 
 .badgeImproved {

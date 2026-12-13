@@ -70,7 +70,9 @@
 }
 
 .sortJoinChevron {
+  block-size: var(--space-4);
   flex-shrink: 0;
+  inline-size: var(--space-4);
 }
 
 .sortControlsLabeled {

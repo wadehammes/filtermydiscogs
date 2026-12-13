@@ -820,7 +820,7 @@ describe("ReleaseMiniPlayer", () => {
     await startPlaybackAndWaitForPlayer(user);
 
     await user.click(
-      screen.getByRole("button", { name: "Open Never Gonna Give You Up" }),
+      screen.getByRole("button", { name: new RegExp(trackALabel) }),
     );
 
     expect(onReleaseClick).toHaveBeenCalledWith(INSTANCE_ID);

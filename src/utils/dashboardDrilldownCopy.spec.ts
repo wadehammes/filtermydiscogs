@@ -13,9 +13,9 @@ describe("buildDashboardDrilldownTooltip", () => {
 });
 
 describe("buildDashboardDrilldownAriaLabel", () => {
-  it("when given a filter label, matches tooltip copy", () => {
-    expect(buildDashboardDrilldownAriaLabel("Techno")).toBe(
-      buildDashboardDrilldownTooltip("Techno"),
+  it("when given visible action copy, prefixes the drilldown tooltip", () => {
+    expect(buildDashboardDrilldownAriaLabel("In collection", "Techno")).toBe(
+      "In collection, Open your collection filtered by Techno",
     );
   });
 });

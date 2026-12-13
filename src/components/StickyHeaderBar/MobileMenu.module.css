@@ -150,8 +150,8 @@
   }
 
   &.active {
-    background: color-mix(in srgb, var(--link) 12%, var(--background));
-    color: var(--link);
+    background: var(--nav-item-active-background);
+    color: var(--nav-item-active-color);
     font-weight: var(--font-semibold);
   }
 
@@ -191,7 +191,7 @@
 }
 
 .menuItem.active .menuItemIcon {
-  color: var(--link);
+  color: var(--nav-item-active-color);
 }
 
 .menuAccountSection {

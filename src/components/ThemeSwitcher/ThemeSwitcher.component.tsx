@@ -74,6 +74,7 @@ export const ThemeSwitcher = ({
         </Menu.SubmenuTrigger>
         <InlinePopoverMenu.Panel
           popupClassName={styles.submenuPopup}
+          portaled={false}
           scrollable
           useOverlayStack={false}
           variant="submenu"

@@ -12,7 +12,11 @@ describe("PlaybackPageShell", () => {
 
   it("renders semantic header and filters navigation regions", () => {
     po.renderPlaybackPageShell({
-      header: <h1>Collection</h1>,
+      header: (
+        <header>
+          <h1>Collection</h1>
+        </header>
+      ),
       subheader: <div>Filters</div>,
     });
 

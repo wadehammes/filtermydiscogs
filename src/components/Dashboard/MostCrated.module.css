@@ -22,14 +22,6 @@
   width: 100%;
 }
 
-.rowMeta {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  gap: var(--space-2);
-}
-
 .crateCount {
   align-items: center;
   display: flex;

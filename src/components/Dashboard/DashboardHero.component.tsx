@@ -101,9 +101,7 @@ export const DashboardHero = ({
     <header className={styles.hero} data-testid="fmdDashboardHero">
       <div className={styles.intro}>
         <p className={styles.eyebrow}>{story.heroEyebrow}</p>
-        <h1 id="dashboard-page-title" className={styles.title}>
-          {story.heroTitle}
-        </h1>
+        <h1 className={styles.title}>{story.heroTitle}</h1>
 
         <div className={styles.countBlock}>
           <div
@@ -145,10 +143,7 @@ export const DashboardHero = ({
       {showMetrics && (
         <aside aria-label="Collection snapshot" className={styles.metricsPanel}>
           <dl className={styles.metricsList}>
-            <fieldset
-              aria-label="Estimated value"
-              className={styles.metricItem}
-            >
+            <div className={styles.metricItem}>
               <dt className={styles.metricLabel}>Estimated value</dt>
               <dd className={styles.metricValue}>{estimatedValueContent}</dd>
               {collectionValue && !isLoadingValue && !valueError && (
@@ -172,9 +167,9 @@ export const DashboardHero = ({
                   ) : null}
                 </dd>
               )}
-            </fieldset>
+            </div>
 
-            <fieldset aria-label="Average rating" className={styles.metricItem}>
+            <div className={styles.metricItem}>
               <dt className={styles.metricLabel}>Average rating</dt>
               <dd className={styles.metricValue}>
                 {stats.averageRating > 0 ? stats.averageRating.toFixed(1) : "—"}
@@ -182,7 +177,7 @@ export const DashboardHero = ({
               {stats.averageRating > 0 && (
                 <dd className={styles.metricMeta}>out of 5</dd>
               )}
-            </fieldset>
+            </div>
           </dl>
         </aside>
       )}

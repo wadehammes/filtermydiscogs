@@ -30,7 +30,7 @@ export const e2eTrackRowTitle = (albumTitle: string) =>
   );
 
 export const e2eTrackPlayButtonLabel = (albumTitle: string) =>
-  `Play ${e2eTrackRowTitle(albumTitle)}`;
+  `${E2E_RELEASE_TRACK_POSITION} ${e2eTrackTitle(albumTitle)}`;
 
 function buildE2eReleaseDetail(
   id: number,

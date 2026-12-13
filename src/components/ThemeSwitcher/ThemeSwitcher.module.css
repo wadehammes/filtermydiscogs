@@ -87,7 +87,7 @@
 }
 
 .submenuValue {
-  color: var(--muted-foreground);
+  color: var(--secondary-foreground);
   font-size: var(--text-xs);
   font-weight: var(--font-normal);
 }

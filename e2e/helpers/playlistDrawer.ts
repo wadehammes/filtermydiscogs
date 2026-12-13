@@ -33,7 +33,7 @@ export const expectActivePlaylistTrackShowsPausedIndicator = async (
 ) => {
   const trackRowTitle = e2eTrackRowTitle(E2E_ALBUM_ONE);
   const activeRow = page.getByTestId("fmdPlaylistDrawerTrackItem").filter({
-    has: page.getByRole("button", { name: `Now playing ${trackRowTitle}` }),
+    has: page.getByRole("button", { name: trackRowTitle }),
   });
 
   await expect(activeRow).toBeVisible({ timeout: 15_000 });

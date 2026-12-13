@@ -211,6 +211,7 @@ Some factories expose **preset methods** for repeated test scenarios (still back
 | `topUserTracksResponseFactory` | `empty()`, `build()` | **`GET /api/dashboard/top-tracks`** payload shape |
 | [`buildE2eCollectionReleases`](../../src/tests/msw/e2eCollectionData.ts) | (E2E builder) | Three-release authenticated Playwright session; titles/counts from [`e2eSession.constants.ts`](../../src/tests/msw/e2eSession.constants.ts) |
 | [`buildE2eDashboardMostCrated`](../../src/tests/msw/e2eDashboardData.ts) / [`buildE2eDashboardTopTracks`](../../src/tests/msw/e2eDashboardData.ts) | (E2E builders) | Playwright dashboard MSW; composes dashboard factories with stable E2E track titles |
+| [`buildE2eReleaseDetailByDiscogsId`](../../src/tests/msw/e2eReleaseDetailData.ts) / [`e2eTrackRowTitle`](../../src/tests/msw/e2eReleaseDetailData.ts) / [`e2eTrackPlayButtonLabel`](../../src/tests/msw/e2eReleaseDetailData.ts) | (E2E builders + labels) | MSW release detail tracklists (**`E2E_RELEASE_TRACK_POSITION`**) and Playwright accessible names — **`e2eTrackRowTitle`** = **`formatTrackPositionTitle`** for row menus; **`e2eTrackPlayButtonLabel`** = position + E2E track title for **`trackMainButton`** |
 | `discogsIdentityFactory` | `forUser()` | Discogs identity API mocks |
 | `discogsSearchResponseFactory` | `empty()` | Search route empty results |
 | `adminUserLookupStatsFactory` | `forUsername()` | Admin user lookup route spec |

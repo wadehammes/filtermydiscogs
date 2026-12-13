@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
 export type AxeViolationSummary = {
+  firstTarget?: string | undefined;
   id: string;
   impact: string | null | undefined;
   help: string;
@@ -14,6 +15,8 @@ export type AxeRouteAuditResult = {
   violations: AxeViolationSummary[];
 };
 
+const includeAxeViolationTargets = process.env.A11Y_AUDIT_VERBOSE === "1";
+
 const summarizeViolations = (
   violations: Awaited<ReturnType<AxeBuilder["analyze"]>>["violations"],
 ): AxeViolationSummary[] =>
@@ -22,6 +25,9 @@ const summarizeViolations = (
     impact: violation.impact,
     help: violation.help,
     nodeCount: violation.nodes.length,
+    ...(includeAxeViolationTargets && violation.nodes[0]
+      ? { firstTarget: violation.nodes[0].target.join(" > ") }
+      : {}),
   }));
 
 export const analyzeAxeViolations = async (page: Page) => {
@@ -59,6 +65,9 @@ export const formatAxeRouteAuditReport = (
       lines.push(
         `  [${violation.impact ?? "unknown"}] ${violation.id}: ${violation.help} (${violation.nodeCount} node(s))`,
       );
+      if (violation.firstTarget) {
+        lines.push(`    → ${violation.firstTarget}`);
+      }
     }
     if (row.violations.length === 0) {
       lines.push("  (clean)");

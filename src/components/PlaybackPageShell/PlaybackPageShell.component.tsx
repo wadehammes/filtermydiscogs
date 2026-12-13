@@ -138,7 +138,7 @@ const PlaybackPageShellFrame = ({
         : {})}
       data-testid="fmdPlaybackPageShell"
     >
-      {header ? <header className={styles.headerSlot}>{header}</header> : null}
+      {header ? <div className={styles.headerSlot}>{header}</div> : null}
       <div className={styles.workspace} data-playback-page-workspace>
         {subheader ? (
           <nav

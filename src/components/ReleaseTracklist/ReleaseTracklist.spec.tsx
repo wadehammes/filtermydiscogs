@@ -5,7 +5,7 @@ import { artistFactory } from "src/tests/factories/Artist.factory";
 import { discogsTrackFactory } from "src/tests/factories/DiscogsTrack.factory";
 import type { DiscogsTrack } from "src/types";
 import { formatTrackPositionTitle } from "src/utils/userTrack";
-import { render, screen, waitFor } from "test-utils";
+import { render, screen, waitFor, within } from "test-utils";
 
 const releaseArtistNames = "Rick Astley";
 
@@ -64,17 +64,14 @@ describe("ReleaseTracklist", () => {
     expect(screen.getByTestId("fmdReleaseTracklist")).toBeInTheDocument();
     expect(screen.getByText("A")).toBeInTheDocument();
     expect(screen.getByText(trackATitle)).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", {
-        name: `Play ${trackBLabel}`,
-      }),
-    ).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole("button", {
-        name: `Play ${trackBLabel}`,
-      }),
+    const trackBRow = screen.getByText(trackBTitle).closest("li");
+    expect(trackBRow).not.toBeNull();
+    const trackBPlayButton = within(trackBRow as HTMLElement).getByRole(
+      "button",
     );
+    expect(trackBPlayButton).toBeInTheDocument();
+
+    await user.click(trackBPlayButton);
 
     expect(onTrackSelect).toHaveBeenCalledWith("B");
   });
@@ -114,7 +111,7 @@ describe("ReleaseTracklist", () => {
     expect(screen.getByText("B")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", {
-        name: `Play ${trackBLabel}`,
+        name: trackBTitle,
       }),
     ).toBeNull();
 

@@ -52,6 +52,7 @@ export const PieChartLegend = ({
               <DashboardDrilldownFacetControl
                 className={drilldownStyles.legendAction}
                 filterLabel={item.label}
+                visibleActionLabel={percentLabel}
                 onPress={() => onLabelSelect(item)}
               >
                 {swatch}

@@ -31,18 +31,22 @@ export const DiscogsExternalLink = ({
   label = DEFAULT_LABEL,
   onClick,
 }: DiscogsExternalLinkProps) => {
-  const linkProps = {
+  const externalLinkProps = {
     href,
     target: "_blank" as const,
     rel: "noopener noreferrer",
-    "aria-label": label,
     title: label,
     ...definedProps({ onClick }),
   };
 
+  const iconLinkProps = {
+    ...externalLinkProps,
+    "aria-label": label,
+  };
+
   if (variant === "toolbar") {
     return (
-      <ModalToolbarLink variant="external" {...linkProps}>
+      <ModalToolbarLink variant="external" {...iconLinkProps}>
         <ExternalLinkIcon />
       </ModalToolbarLink>
     );
@@ -54,7 +58,7 @@ export const DiscogsExternalLink = ({
         variant="external"
         className={className}
         iconClassName={iconClassName}
-        {...linkProps}
+        {...iconLinkProps}
       >
         <ExternalLinkIcon />
       </IconButtonLink>
@@ -64,7 +68,7 @@ export const DiscogsExternalLink = ({
   return (
     <a
       className={classNames(textActionStyles.primary, className)}
-      {...linkProps}
+      {...externalLinkProps}
     >
       {label}
     </a>

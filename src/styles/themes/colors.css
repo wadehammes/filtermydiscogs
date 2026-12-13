@@ -80,6 +80,14 @@
     color-mix(in srgb, var(--link) 72%, black 28%),
     color-mix(in srgb, var(--link) 72%, black 28%)
   );
+  --nav-item-active-background: light-dark(
+    color-mix(in srgb, var(--link) 12%, var(--background)),
+    color-mix(in srgb, var(--link) 16%, var(--background))
+  );
+  --nav-item-active-color: light-dark(
+    color-mix(in srgb, var(--link) 82%, black 18%),
+    color-mix(in srgb, var(--link) 48%, white 52%)
+  );
 
   /* Secondary */
   --secondary: light-dark(

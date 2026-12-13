@@ -262,7 +262,6 @@ export const ReleaseMiniPlayer = ({
                       prefetchPointerProps: prefetchPointerProps ?? undefined,
                     })}
                     openRelease={openRelease}
-                    releaseTitle={release.basic_information.title}
                     cover={cover}
                     metaLines={metaLines}
                   />

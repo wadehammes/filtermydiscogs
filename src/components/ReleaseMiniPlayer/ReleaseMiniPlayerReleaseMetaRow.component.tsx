@@ -6,14 +6,12 @@ export const ReleaseMiniPlayerReleaseMetaRow = ({
   onReleaseClick,
   openRelease,
   prefetchPointerProps,
-  releaseTitle,
   cover,
   metaLines,
 }: {
   onReleaseClick?: (instanceId: string) => void;
   openRelease: () => void;
   prefetchPointerProps?: Record<string, unknown>;
-  releaseTitle: string;
   cover: ReactNode;
   metaLines: ReactNode;
 }) => {
@@ -23,7 +21,6 @@ export const ReleaseMiniPlayerReleaseMetaRow = ({
         type="button"
         className={styles.openReleaseButton}
         onClick={openRelease}
-        aria-label={`Open ${releaseTitle}`}
         title="Open release details"
         {...definedProps(prefetchPointerProps ?? {})}
       >

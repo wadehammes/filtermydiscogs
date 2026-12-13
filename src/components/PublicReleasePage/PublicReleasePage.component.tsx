@@ -251,7 +251,6 @@ export const PublicReleaseClient = ({
                           playlistId={releaseId}
                           index={trackIndex + 1}
                           track={track}
-                          showTrackVoteControls={false}
                           release={collectionRelease}
                           onReleaseClick={handleReleaseClick}
                           onPlayTrack={handlePlayTrack}
