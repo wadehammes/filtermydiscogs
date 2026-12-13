@@ -5,6 +5,7 @@ import {
   mockDiscogsReleaseApi,
   PublicReleasePageObject,
 } from "src/components/PublicReleasePage/PublicReleasePage.po";
+import { PUBLIC_RELEASE_LISTEN_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import { screen, waitFor } from "test-utils";
 
 jest.mock(
@@ -22,6 +23,19 @@ describe("PublicReleasePage", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     po = new PublicReleasePageObject();
+  });
+
+  it("labels the public release listen main landmark for screen readers", async () => {
+    po.setupDiscogsReleaseApiMock();
+    po.renderPublicReleasePage();
+
+    await waitFor(() => {
+      expect(mockDiscogsReleaseApi).toHaveBeenCalledWith(po.releaseId);
+    });
+
+    expect(
+      screen.getByRole("main", { name: PUBLIC_RELEASE_LISTEN_MAIN_LABEL }),
+    ).toBeInTheDocument();
   });
 
   it("when the Discogs API resolves, renders the release title and track heading", async () => {
