@@ -2,8 +2,8 @@
 
 name: hook-feature-specs
 description: >-
-TDD and Jest patterns for feature hooks and component tests. Use when adding
-src/hooks/*.hook.spec, mocking api.* (not query hooks), renderFeatureHook, or PO-owned mocks.
+  TDD and Jest patterns for feature hooks and component tests. Use when adding
+  src/hooks/*.hook.spec, mocking api.* (not query hooks), renderFeatureHook, or PO-owned mocks.
 ---
 
 # Hook and feature specs

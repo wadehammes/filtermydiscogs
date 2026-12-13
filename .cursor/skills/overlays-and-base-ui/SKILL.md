@@ -2,8 +2,8 @@
 
 name: overlays-and-base-ui
 description: >-
-Dialogs, Select, AutocompleteSelect, Menu, OverlayStack portals. Use for modals,
-filter dropdowns, and popover menus.
+  Dialogs, Select, AutocompleteSelect, Menu, OverlayStack portals. Use for modals,
+  filter dropdowns, and popover menus.
 ---
 
 # Overlays and Base UI

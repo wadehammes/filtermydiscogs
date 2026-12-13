@@ -2,8 +2,8 @@
 
 name: factories
 description: >-
-Test data from src/tests/factories — build(), presets, no inline domain objects.
-Use in specs, POs, route tests, and e2e/helpers MSW stubs (via src/tests/msw builders).
+  Test data from src/tests/factories — build(), presets, no inline domain objects.
+  Use in specs, POs, route tests, and e2e/helpers MSW stubs (via src/tests/msw builders).
 ---
 
 # Factories

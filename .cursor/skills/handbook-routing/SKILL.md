@@ -2,8 +2,8 @@
 
 name: handbook-routing
 description: >-
-Which handbook chapter to read before coding. Use at the start of substantive
-tasks (features, refactors, API, CSS, tests).
+  Which handbook chapter to read before coding. Use at the start of substantive
+  tasks (features, refactors, API, CSS, tests).
 ---
 
 # Handbook routing
