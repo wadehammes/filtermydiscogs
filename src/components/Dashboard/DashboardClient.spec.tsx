@@ -3,6 +3,7 @@ import {
   COLLECTION_LOADING_TOAST_ID,
   DashboardClientPageObject,
 } from "src/components/Dashboard/DashboardClient.po";
+import { DASHBOARD_PAGE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import { screen, waitFor } from "test-utils";
 
 type CollectionLoadState = ReturnType<
@@ -43,6 +44,14 @@ describe("DashboardClient", () => {
     jest.clearAllMocks();
     restoreUseCollectionLoadStateMock();
     po = new DashboardClientPageObject();
+  });
+
+  it("labels the collection dashboard main landmark for screen readers", () => {
+    po.renderDashboardClient({ releaseCount: 3 });
+
+    expect(
+      screen.getByRole("main", { name: DASHBOARD_PAGE_MAIN_LABEL }),
+    ).toBeInTheDocument();
   });
 
   it("does not flash empty state while collection context is still fetching", () => {
