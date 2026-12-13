@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { LoginPageObject } from "src/components/Login/Login.po";
 import { LOGIN_FEATURES } from "src/components/Login/loginFeatures.constants";
+import { SIGN_IN_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
 import { LOGIN_PAGE_UI_COPY } from "src/constants/loginPageCopy.registry";
 import { LOGIN_PREVIEW_VIDEO_URL } from "src/constants/loginPreviewMedia";
 import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constants";
@@ -32,6 +33,14 @@ describe("Login", () => {
   it("renders the public auth layout shell", () => {
     po.renderLogin();
     expect(screen.getByTestId(po.layoutTestId)).toBeInTheDocument();
+  });
+
+  it("labels the sign-in landing region for screen readers", () => {
+    po.renderLogin();
+
+    expect(
+      screen.getByRole("region", { name: SIGN_IN_REGION_LABEL }),
+    ).toBeInTheDocument();
   });
 
   it("keeps the landing visible while the session is checked", () => {
