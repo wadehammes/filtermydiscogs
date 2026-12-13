@@ -7,11 +7,7 @@ export const E2E_EMBED_MOCK_VIDEO_IDS = {
 } as const;
 
 export type E2eEmbedMockMode =
-  | "normal"
-  | "silent"
-  | "delayed"
-  | "error"
-  | "embed150";
+  "normal" | "silent" | "delayed" | "error" | "embed150";
 
 export const E2E_EMBED_MOCK_DELAYED_PLAYING_MS = 7200;
 

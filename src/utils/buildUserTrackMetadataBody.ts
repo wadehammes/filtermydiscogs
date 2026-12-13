@@ -20,12 +20,12 @@ export const buildUserTrackMetadataBody = ({
   youtubeId?: string | null;
 }): UserTrackMetadataBody => {
   const instanceId = String(release.instance_id);
-  const track_key = buildTrackKey(instanceId, trackPosition);
+  const trackKey = buildTrackKey(instanceId, trackPosition);
   const trimmedYoutube = youtubeId?.trim();
   const discogsReleaseId = parseReleaseId(release);
 
   return {
-    track_key,
+    track_key: trackKey,
     instance_id: instanceId,
     track_position: trackPosition,
     track_title: trackTitle,

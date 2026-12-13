@@ -13,9 +13,7 @@ import { isValidYoutubeVideoId } from "src/utils/youtubeVideoId";
 const PROBE_YOUTUBE_EMBED_TIMEOUT_MS = 8_000;
 
 export type YoutubeEmbeddableProbeResult =
-  | "embeddable"
-  | "not_embeddable"
-  | "unknown";
+  "embeddable" | "not_embeddable" | "unknown";
 
 const resolveYoutubeEmbeddableFromErrorCode = (
   errorCode: number,

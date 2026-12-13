@@ -2,13 +2,7 @@ import classNames from "classnames";
 import iconButtonStyles from "src/styles/modules/icon-button.module.css";
 
 export type IconButtonVariant =
-  | "default"
-  | "plus"
-  | "minus"
-  | "close"
-  | "external"
-  | "queue"
-  | "skip";
+  "default" | "plus" | "minus" | "close" | "external" | "queue" | "skip";
 
 const VARIANT_CLASS: Record<IconButtonVariant, string | undefined> = {
   default: iconButtonStyles.variantdefault,

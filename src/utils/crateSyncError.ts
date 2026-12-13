@@ -1,6 +1,5 @@
 export type CrateSyncBlockedReason =
-  | "collection_too_small"
-  | "deletion_cap_blocked";
+  "collection_too_small" | "deletion_cap_blocked";
 
 export class CrateSyncError extends Error {
   readonly status: number;

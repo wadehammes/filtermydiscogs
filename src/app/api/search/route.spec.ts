@@ -26,7 +26,7 @@ type RouteModule = typeof import("src/app/api/search/route");
 type AuthRequestModule = typeof import("src/lib/auth-request");
 type DiscogsOAuthModule = typeof import("src/services/discogs-oauth.service");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockGetReadOnlyVerifiedUserFromRequest: jest.MockedFunction<
   AuthRequestModule["getReadOnlyVerifiedUserFromRequest"]
 >;
@@ -53,7 +53,7 @@ beforeAll(async () => {
     import("src/services/discogs-oauth.service"),
   ]);
 
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   mockGetReadOnlyVerifiedUserFromRequest = jest.mocked(
     authRequest.getReadOnlyVerifiedUserFromRequest,
   );
@@ -78,7 +78,7 @@ describe("GET /api/search", () => {
   });
 
   it("returns search results for an authenticated request", async () => {
-    const response = await GET(createAuthenticatedRequest("q=never+gonna"));
+    const response = await Get(createAuthenticatedRequest("q=never+gonna"));
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual(searchResults);
@@ -97,7 +97,7 @@ describe("GET /api/search", () => {
   });
 
   it("returns 400 when query is missing", async () => {
-    const response = await GET(createAuthenticatedRequest("page=1"));
+    const response = await Get(createAuthenticatedRequest("page=1"));
 
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toEqual({
@@ -106,7 +106,7 @@ describe("GET /api/search", () => {
   });
 
   it("returns 400 when search type is invalid", async () => {
-    const response = await GET(
+    const response = await Get(
       createAuthenticatedRequest("q=test&type=invalid"),
     );
 
@@ -117,7 +117,7 @@ describe("GET /api/search", () => {
   });
 
   it("returns 401 when OAuth cookies are missing", async () => {
-    const response = await GET(createRequest("q=test"));
+    const response = await Get(createRequest("q=test"));
 
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toEqual({

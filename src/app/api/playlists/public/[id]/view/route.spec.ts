@@ -29,7 +29,7 @@ type EngagementModule = typeof import("src/lib/playlist-engagement.server");
 
 const PUBLIC_PLAYLIST_ID = "11111111-2222-3333-4444-555555555555";
 
-let POST: RouteModule["POST"];
+let Post: RouteModule["POST"];
 let mockGetOptionalVerifiedUser: jest.MockedFunction<
   AuthModule["getOptionalVerifiedUserFromRequest"]
 >;
@@ -47,7 +47,7 @@ beforeAll(async () => {
     import("src/lib/playlist-engagement.server"),
   ]);
 
-  POST = routeModule.POST;
+  Post = routeModule.POST;
   mockGetOptionalVerifiedUser = jest.mocked(
     authModule.getOptionalVerifiedUserFromRequest,
   );
@@ -66,7 +66,7 @@ describe("POST /api/playlists/public/[id]/view", () => {
   });
 
   it("returns 400 for an invalid playlist id", async () => {
-    const response = await POST(new NextRequest("http://localhost/api"), {
+    const response = await Post(new NextRequest("http://localhost/api"), {
       params: Promise.resolve({ id: "not-a-uuid" }),
     });
 
@@ -79,7 +79,7 @@ describe("POST /api/playlists/public/[id]/view", () => {
       publicPlayCount: 1,
     });
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api", { method: "POST" }),
       { params: Promise.resolve({ id: PUBLIC_PLAYLIST_ID }) },
     );
@@ -104,7 +104,7 @@ describe("POST /api/playlists/public/[id]/view", () => {
       publicPlayCount: 2,
     });
 
-    const response = await POST(
+    const response = await Post(
       new NextRequest("http://localhost/api", {
         method: "POST",
         headers: {

@@ -34,9 +34,9 @@ export const discogsDetailThumbAndCover = (
 ): { thumb: string; cover_image: string } => {
   const coverFromImages = resolveDiscogsReleaseDetailCoverUri(detail);
   const thumb = detail.thumb ?? coverFromImages ?? "";
-  const cover_image = coverFromImages || thumb;
+  const coverImage = coverFromImages || thumb;
 
-  return { thumb, cover_image };
+  return { thumb, cover_image: coverImage };
 };
 
 export const buildDiscogsReleaseFromDetail = (

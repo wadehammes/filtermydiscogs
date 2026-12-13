@@ -47,8 +47,7 @@ export type LegacyPersistedFiltersSnapshot = Omit<
 >;
 
 export type StoredPersistedFiltersInput =
-  | PersistedFiltersJson
-  | LegacyPersistedFiltersSnapshot;
+  PersistedFiltersJson | LegacyPersistedFiltersSnapshot;
 
 export type ReleaseFilterCriteria = Pick<
   PersistedFiltersJson,

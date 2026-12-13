@@ -91,8 +91,7 @@ export type CrateLayoutPutReleaseItem = {
 };
 
 export type CrateLayoutPutItem =
-  | CrateLayoutPutMarkerItem
-  | CrateLayoutPutReleaseItem;
+  CrateLayoutPutMarkerItem | CrateLayoutPutReleaseItem;
 
 export interface CrateLayoutPutRequest {
   items: CrateLayoutPutItem[];

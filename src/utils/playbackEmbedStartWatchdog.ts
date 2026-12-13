@@ -13,10 +13,7 @@ export const PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_AFTER_SKIP_WINDOW_MS = 60_000;
 export const PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_LOADING_REARMS = 1;
 
 export type PlaybackEmbedConnectionQuality =
-  | "slow"
-  | "moderate"
-  | "fast"
-  | "unknown";
+  "slow" | "moderate" | "fast" | "unknown";
 
 export interface NetworkInformationLike {
   downlink?: number;

@@ -18,7 +18,7 @@ jest.mock("src/lib/auth-request", () => ({
 type RouteModule = typeof import("src/app/api/auth/logout/route");
 type AuthRequestModule = typeof import("src/lib/auth-request");
 
-let POST: RouteModule["POST"];
+let Post: RouteModule["POST"];
 let mockClearVerifiedIdentityCache: jest.MockedFunction<
   AuthRequestModule["clearVerifiedIdentityCache"]
 >;
@@ -45,7 +45,7 @@ beforeAll(async () => {
     import("src/lib/auth-request"),
   ]);
 
-  POST = routeModule.POST;
+  Post = routeModule.POST;
   mockClearVerifiedIdentityCache = jest.mocked(
     authRequest.clearVerifiedIdentityCache,
   );
@@ -67,7 +67,7 @@ describe("POST /api/auth/logout", () => {
   });
 
   it("returns success and clears identity cache when tokens are present", async () => {
-    const response = await POST(
+    const response = await Post(
       createPostRequest("", {
         discogs_access_token: "access-token",
         discogs_access_token_secret: "access-secret",
@@ -86,7 +86,7 @@ describe("POST /api/auth/logout", () => {
   });
 
   it("preserves OAuth tokens by default", async () => {
-    const response = await POST(
+    const response = await Post(
       createPostRequest("", {
         discogs_access_token: "access-token",
         discogs_access_token_secret: "access-secret",
@@ -99,7 +99,7 @@ describe("POST /api/auth/logout", () => {
   });
 
   it("revokes OAuth tokens when preserve_tokens=false", async () => {
-    const response = await POST(
+    const response = await Post(
       createPostRequest("?preserve_tokens=false", {
         discogs_access_token: "access-token",
         discogs_access_token_secret: "access-secret",

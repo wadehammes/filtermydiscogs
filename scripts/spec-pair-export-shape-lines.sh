@@ -347,5 +347,17 @@ is_mechanical_lint_diff_line() {
     return 0
   fi
 
+  # Biome formatter: collapse multi-line union type aliases to one line (no behavior change).
+  if [[ "$line" =~ ^[[:space:]]*\|[[:space:]] ]]; then
+    return 0
+  fi
+
+  local biome_union_line_pattern='^[[:space:]]*.*\|[[:space:]].*;[[:space:]]*$'
+  if [[ "$line" =~ $biome_union_line_pattern ]]; then
+    if [[ "$line" =~ \" ]] || [[ "$line" =~ \} ]] || [[ "$line" =~ [A-Za-z][A-Za-z0-9_]*[[:space:]]*\| ]]; then
+      return 0
+    fi
+  fi
+
   return 1
 }

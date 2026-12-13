@@ -47,3 +47,49 @@ describe("spec-pair export shape line classifier", () => {
     );
   });
 });
+
+const bashIsMechanicalLine = (line) => {
+  const out = execFileSync(
+    join(root, "scripts/spec-pair-check-mechanical-line.sh"),
+    [line],
+    { encoding: "utf8" },
+  ).trim();
+  return out === "ok";
+};
+
+describe("spec-pair mechanical lint line classifier", () => {
+  it("when the line removes a multi-line union member, treats it as mechanical", () => {
+    assert.equal(bashIsMechanicalLine('  | "collection_too_small"'), true);
+  });
+
+  it("when the line adds a collapsed string-literal union, treats it as mechanical", () => {
+    assert.equal(
+      bashIsMechanicalLine(
+        '  "collection_too_small" | "deletion_cap_blocked";',
+      ),
+      true,
+    );
+  });
+
+  it("when the line adds a collapsed object-literal union, treats it as mechanical", () => {
+    assert.equal(
+      bashIsMechanicalLine(
+        '  { phase: "creating" } | { phase: "adding"; processed: number; total: number };',
+      ),
+      true,
+    );
+  });
+
+  it("when the line changes behavior, does not treat it as mechanical-only", () => {
+    assert.throws(
+      () => {
+        execFileSync(
+          join(root, "scripts/spec-pair-check-mechanical-line.sh"),
+          [behaviorChange],
+          { encoding: "utf8" },
+        );
+      },
+      (error) => error?.status === 1,
+    );
+  });
+});

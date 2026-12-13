@@ -25,8 +25,8 @@ type RouteModule =
 type AuthRequestModule = typeof import("src/lib/auth-request");
 type DiscogsOAuthModule = typeof import("src/services/discogs-oauth.service");
 
-let PUT: RouteModule["PUT"];
-let DELETE: RouteModule["DELETE"];
+let Put: RouteModule["PUT"];
+let Delete: RouteModule["DELETE"];
 let mockRequireAuthenticatedDiscogsUser: jest.MockedFunction<
   AuthRequestModule["requireAuthenticatedDiscogsUser"]
 >;
@@ -52,8 +52,8 @@ beforeAll(async () => {
     import("src/services/discogs-oauth.service"),
   ]);
 
-  PUT = routeModule.PUT;
-  DELETE = routeModule.DELETE;
+  Put = routeModule.PUT;
+  Delete = routeModule.DELETE;
   mockRequireAuthenticatedDiscogsUser = jest.mocked(
     authRequest.requireAuthenticatedDiscogsUser,
   );
@@ -89,7 +89,7 @@ describe("/api/collection/releases/[releaseId]/rating", () => {
       },
     );
 
-    const response = await PUT(request, {
+    const response = await Put(request, {
       params: Promise.resolve({ releaseId: RELEASE_ID }),
     });
 
@@ -117,7 +117,7 @@ describe("/api/collection/releases/[releaseId]/rating", () => {
       },
     );
 
-    const response = await PUT(request, {
+    const response = await Put(request, {
       params: Promise.resolve({ releaseId: RELEASE_ID }),
     });
 
@@ -138,7 +138,7 @@ describe("/api/collection/releases/[releaseId]/rating", () => {
       },
     );
 
-    const response = await PUT(request, {
+    const response = await Put(request, {
       params: Promise.resolve({ releaseId: RELEASE_ID }),
     });
 
@@ -155,7 +155,7 @@ describe("/api/collection/releases/[releaseId]/rating", () => {
       { method: "DELETE" },
     );
 
-    const response = await DELETE(request, {
+    const response = await Delete(request, {
       params: Promise.resolve({ releaseId: RELEASE_ID }),
     });
 

@@ -21,7 +21,7 @@ type RouteModule = typeof import("src/app/api/dashboard/top-tracks/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
 type UserTrackServerModule = typeof import("src/lib/user-track.server");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
@@ -44,7 +44,7 @@ beforeAll(async () => {
     import("src/lib/user-track.server"),
   ]);
 
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   mockGetVerifiedUser = jest.mocked(
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
@@ -84,7 +84,7 @@ describe("GET /api/dashboard/top-tracks", () => {
     });
     mockFetchTopUserTracks.mockResolvedValue(payload);
 
-    const response = await GET(createRequest(5));
+    const response = await Get(createRequest(5));
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -99,7 +99,7 @@ describe("GET /api/dashboard/top-tracks", () => {
     );
     mockGetVerifiedUser.mockResolvedValue({ error: authError });
 
-    const response = await GET(createRequest());
+    const response = await Get(createRequest());
 
     expect(response.status).toBe(401);
     expect(mockFetchTopUserTracks).not.toHaveBeenCalled();

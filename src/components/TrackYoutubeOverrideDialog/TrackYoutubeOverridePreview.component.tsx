@@ -8,10 +8,7 @@ import { buildYoutubeThumbnailUrl } from "src/utils/userTrack";
 import styles from "./TrackYoutubeOverridePreview.module.css";
 
 export type TrackYoutubeOverridePreviewState =
-  | "empty"
-  | "pending"
-  | "ready"
-  | "unavailable";
+  "empty" | "pending" | "ready" | "unavailable";
 
 type TrackYoutubeOverridePreviewProps = {
   videoId: string | null;

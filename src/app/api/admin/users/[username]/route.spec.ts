@@ -21,7 +21,7 @@ type RouteModule = typeof import("src/app/api/admin/users/[username]/route");
 type AdminHelpersModule = typeof import("src/lib/admin-helpers");
 type AdminUserLookupModule = typeof import("src/lib/admin-user-lookup.server");
 
-let GET: RouteModule["GET"];
+let Get: RouteModule["GET"];
 let mockVerifyAdminFromRequest: jest.MockedFunction<
   AdminHelpersModule["verifyAdminFromRequest"]
 >;
@@ -40,7 +40,7 @@ beforeAll(async () => {
     import("src/lib/admin-user-lookup.server"),
   ]);
 
-  GET = routeModule.GET;
+  Get = routeModule.GET;
   mockVerifyAdminFromRequest = jest.mocked(adminHelpers.verifyAdminFromRequest);
   mockGetAdminUserLookup = jest.mocked(adminUserLookup.getAdminUserLookup);
 });
@@ -61,7 +61,7 @@ describe("GET /api/admin/users/[username]", () => {
       `http://localhost/api/admin/users/${USERNAME}`,
     );
 
-    const response = await GET(request, {
+    const response = await Get(request, {
       params: Promise.resolve({ username: USERNAME }),
     });
 
@@ -77,7 +77,7 @@ describe("GET /api/admin/users/[username]", () => {
       `http://localhost/api/admin/users/${USERNAME}`,
     ) as NextRequest;
 
-    const response = await GET(request, {
+    const response = await Get(request, {
       params: Promise.resolve({ username: USERNAME }),
     });
 
@@ -93,7 +93,7 @@ describe("GET /api/admin/users/[username]", () => {
       `http://localhost/api/admin/users/${USERNAME}`,
     );
 
-    const response = await GET(request, {
+    const response = await Get(request, {
       params: Promise.resolve({ username: USERNAME }),
     });
 

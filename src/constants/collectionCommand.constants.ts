@@ -21,9 +21,7 @@ export const COLLECTION_COMMAND_GATEWAY_DEBUG_ENV =
   "COLLECTION_COMMAND_GATEWAY_DEBUG";
 
 export type CollectionCommandGatewayOperation =
-  | "mode-classify"
-  | "filter-interpret"
-  | "set-list";
+  "mode-classify" | "filter-interpret" | "set-list";
 
 export const DEFAULT_COLLECTION_COMMAND_AI_MODEL = "openai/gpt-4o-mini";
 

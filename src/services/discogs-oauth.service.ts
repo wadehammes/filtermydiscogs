@@ -90,10 +90,10 @@ class DiscogsOAuthService {
         secret: this.consumerSecret,
       },
       signature_method: "HMAC-SHA1",
-      hash_function(base_string, key) {
+      hash_function(baseString, key) {
         return crypto
           .createHmac("sha1", key)
-          .update(base_string)
+          .update(baseString)
           .digest("base64");
       },
     });
@@ -118,7 +118,7 @@ class DiscogsOAuthService {
     oauthTokenSecret: string,
     _additionalData: AuthenticatedRequestData = {},
   ): OAuthHeaders {
-    const request_data = {
+    const requestData = {
       url,
       method,
     };
@@ -129,7 +129,7 @@ class DiscogsOAuthService {
     };
 
     const oauthHeaders = this.oauth.toHeader(
-      this.oauth.authorize(request_data, token),
+      this.oauth.authorize(requestData, token),
     );
 
     return oauthHeaders as OAuthHeaders;
@@ -299,15 +299,13 @@ class DiscogsOAuthService {
       oauth_callback: callback,
     });
 
-    const request_data = {
+    const requestData = {
       url,
       method,
       data: { oauth_callback: callback },
     };
 
-    const oauthHeaders = this.oauth.toHeader(
-      this.oauth.authorize(request_data),
-    );
+    const oauthHeaders = this.oauth.toHeader(this.oauth.authorize(requestData));
 
     const response = await discogsFetch(url, {
       method,
@@ -354,7 +352,7 @@ class DiscogsOAuthService {
       oauth_verifier: oauthVerifier,
     });
 
-    const request_data = {
+    const requestData = {
       url,
       method,
       data: { oauth_verifier: oauthVerifier },
@@ -366,7 +364,7 @@ class DiscogsOAuthService {
     };
 
     const oauthHeaders = this.oauth.toHeader(
-      this.oauth.authorize(request_data, token),
+      this.oauth.authorize(requestData, token),
     );
 
     const response = await discogsFetch(url, {

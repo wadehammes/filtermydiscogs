@@ -39,11 +39,12 @@ const ignoreViewTransitionInterruption = (promise: Promise<unknown>) => {
   });
 };
 
+let viewTransitionReportErrorFilterInstalled = false;
+
 export const installViewTransitionRecoverableErrorFilter = (): void => {
   if (
     typeof globalThis.reportError !== "function" ||
-    (globalThis as { __fmdViewTransitionReportErrorPatched?: boolean })
-      .__fmdViewTransitionReportErrorPatched
+    viewTransitionReportErrorFilterInstalled
   ) {
     return;
   }
@@ -61,9 +62,11 @@ export const installViewTransitionRecoverableErrorFilter = (): void => {
     originalReportError(error);
   };
 
-  (
-    globalThis as { __fmdViewTransitionReportErrorPatched?: boolean }
-  ).__fmdViewTransitionReportErrorPatched = true;
+  viewTransitionReportErrorFilterInstalled = true;
+};
+
+export const resetViewTransitionRecoverableErrorFilterForTests = (): void => {
+  viewTransitionReportErrorFilterInstalled = false;
 };
 
 let viewTransitionDocumentGuardInstalled = false;
