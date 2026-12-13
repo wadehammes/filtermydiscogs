@@ -67,4 +67,4 @@ If the trigger includes JSON, obey `.cursor/automations/automation-trigger-scope
 
 ## Token efficiency
 
-All automations: [automation-session-start.md](./automation-session-start.md). Handbook index: [agent-workflow.md → Context efficiency](../../docs/handbook/agent-workflow.md#context-efficiency-tokens).
+All automations: [automation-session-start.md](./automation-session-start.md) — including **mid-run** rules (no runbook/handbook re-reads; **Grep** + **`git diff`**). Handbook index: [agent-workflow.md → Context efficiency](../../docs/handbook/agent-workflow.md#context-efficiency-tokens).

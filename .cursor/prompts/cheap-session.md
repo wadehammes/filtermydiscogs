@@ -56,4 +56,8 @@ Do not implement. Do not load conventions.md/patterns.md. Cite paths as startLin
 
 ## Cloud automations
 
-Do **not** use this file as automation Instructions. Use the runbook bootstrap + [automation-session-start.md](../automations/automation-session-start.md). Model: Digest / Ops / Fix per automation-model-tier.md.
+Do **not** use this file as automation Instructions. Use the runbook bootstrap + [automation-session-start.md](../automations/automation-session-start.md). Model: Digest / Ops / Fix per [automation-model-tier.md](../automations/automation-model-tier.md).
+
+```text
+Token budget (same as interactive): Grep/diff before Read. Assigned runbook **Run path** once — no re-read whole runbook or other automations each turn. Handbook: one subsection when editing src/, not whole chapters. git diff -U20 on touched paths.
+```

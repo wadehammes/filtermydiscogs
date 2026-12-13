@@ -93,12 +93,12 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 | ------- | ---- | ------ | ----------------------------- | ---------------------- |
 | [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) | Prod Sentry + Vercel overnight | Slack; ≤1 fix PR | true (≤1 P0/P1) | Daily 7:00 |
 | [sentry-incident-investigation.md](../../.cursor/automations/sentry-incident-investigation.md) | Prod Sentry fixes (TDD) | PR + run summary | true (fix runs) | Daily off-peak |
-| [weekly-ops-health.md](../../.cursor/automations/weekly-ops-health.md) | Dependabot / `pnpm audit` | Slack; ≤1 dep PR | true (≤1 GHSA) | Sun PM |
+| [weekly-ops-health.md](../../.cursor/automations/weekly-ops-health.md) | Dependabot / `pnpm audit` | Slack; ≤**`max_prs`** (default **3**) stacked | true (1 GHSA/layer) | Sun PM |
 | [sentry-feedback-digest.md](../../.cursor/automations/sentry-feedback-digest.md) | User feedback (Ask, playback) | Slack only | false | Mon AM |
 | [release-readiness-brief.md](../../.cursor/automations/release-readiness-brief.md) | Pre-`make release` | Slack only | false | Manual / Fri |
 | [post-merge-staging-smoke.md](../../.cursor/automations/post-merge-staging-smoke.md) | Risky **`staging`** merges 48h | Slack advisor | false | Daily / manual |
 | [pr-stack-hygiene.md](../../.cursor/automations/pr-stack-hygiene.md) | Open PRs → **`staging`**, CI, stale stacks | Summary / comment | true (trivial CI) | Weekly |
-| [test-coverage.md](../../.cursor/automations/test-coverage.md) | Test gaps on recent merges | Slack; ≤**`max_prs`** (default **3**) | true | Weekly |
+| [test-coverage.md](../../.cursor/automations/test-coverage.md) | Test gaps on recent merges | Slack; ≤**`max_prs`** (default **6**) | true | Weekly |
 | [handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md) | **`/handbook-review full staging snapshot`** | Slack; ≤1 fix PR | true (≤1 cluster) | Monthly (1st Sun PM) |
 
 **Ops vs prod:** **npm/Dependabot** → [weekly-ops-health.md](../../.cursor/automations/weekly-ops-health.md) + [ops-health-check skill](../../.cursor/skills/ops-health-check/SKILL.md). **Production errors/traffic/CWV** → [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) + [production-health-check skill](../../.cursor/skills/production-health-check/SKILL.md).

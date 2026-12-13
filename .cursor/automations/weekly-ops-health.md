@@ -29,11 +29,11 @@ Cron runs should **`git fetch origin staging`** at start. Merge changes to **`st
 
 1. `mise run ops-health` or `bash scripts/ops-health-check.sh` — use script output; do not manually re-run every sub-check unless fixing.
 2. **Slack message format** + post (maintainer-locale for dates).
-3. **Optional dependency PR** gates → **automation-pr-dedup** → [ops-health-check/SKILL.md](../skills/ops-health-check/SKILL.md) fix steps only.
+3. Per PR slot (up to **`max_prs`**, default **3**): **automation-pr-dedup** → stack workflow → [ops-health-check/SKILL.md](../skills/ops-health-check/SKILL.md) fix steps for **one** GHSA each.
 
 ---
 
-You are the **weekly ops health** automation for **filtermydiscogs**. Each run posts **one Slack digest** first, then may open **at most one** dependency/security fix PR on **`staging`**.
+You are the **weekly ops health** automation for **filtermydiscogs**. Each run posts **one Slack digest** first, then may open up to **`max_prs`** dependency/security fix PRs (default **3**) as **one GitHub stack** into **`staging`**.
 
 **Repo:** `wadehammes/filtermydiscogs`  
 **Trunk:** `staging`  
@@ -62,9 +62,9 @@ Load [ops-health-check/SKILL.md](../../.cursor/skills/ops-health-check/SKILL.md)
 1. git fetch origin staging
 2. bash scripts/ops-health-check.sh     # capture exit code + summary
 3. Sentry: production unresolved count + top 3 non-noise issues (if MCP authed)
-4. Classify: fix-now (one dep) | monitor | handbook-known noise
+4. Classify: fix-now (rank deps) | monitor | handbook-known noise
 5. Post Slack (template below)
-6. Optional PR — only if gates pass
+6. Optional PR stack — up to **`max_prs`** layers when gates pass (one GHSA per layer)
 ```
 
 ## Optional PR gates (all required)
@@ -72,17 +72,22 @@ Load [ops-health-check/SKILL.md](../../.cursor/skills/ops-health-check/SKILL.md)
 | Gate         | Rule                                                                                                      |
 | ------------ | --------------------------------------------------------------------------------------------------------- |
 | **Trigger**  | Scheduled default **`open_pr: true`**; manual dry run **`open_pr: false`** unless trigger says otherwise   |
-| **Scope**    | **One** Dependabot / `pnpm audit` fix (bump or documented `pnpm-workspace.yaml` override per platform.md) |
-| **Cap**      | **One PR per run** — no bundling unrelated GHSA items                                                     |
+| **Scope**    | **One** Dependabot / `pnpm audit` fix **per PR layer** (bump or documented `pnpm-workspace.yaml` override per platform.md) |
+| **Cap**      | Up to **`max_prs`** layers per run (default **3**) — **stacked**; no bundling unrelated GHSAs in one commit |
 | **Not here** | Sentry app fixes (use [sentry-incident-investigation.md](./sentry-incident-investigation.md))             |
 
-### How to implement the PR
+### How to implement PRs (stack when >1)
 
-1. **[Check open PRs](./automation-pr-dedup.md)** for the same **`GHSA-*`** / dependency bump — defer if an open PR already fixes it.
-2. **`st view --json`** → **`st create fix/ops-<short-slug>`** on **`staging`**
-3. Fix per [ops-health-check/SKILL.md](../../.cursor/skills/ops-health-check/SKILL.md); re-run `bash scripts/ops-health-check.sh` until PASS (or only acceptable residual)
+Follow [automation-pr-dedup → Multi-PR stack](./automation-pr-dedup.md#multi-pr-runs-stack-in-one-chain). For each fix slot until **`max_prs`** or no more ranked GHSAs:
+
+1. **[Check open PRs](./automation-pr-dedup.md)** for the same **`GHSA-*`** — defer slot if already covered.
+2. **Branch:** slot #1 → `st checkout staging` → `st init fix/ops-<short-slug>`; slot #2+ → **`st add fix/ops-<short-slug>`** (do not return to **`staging`** between slots).
+3. Fix **one** advisory per layer per [ops-health-check/SKILL.md](../../.cursor/skills/ops-health-check/SKILL.md); re-run `bash scripts/ops-health-check.sh` when the script gate applies to that bump.
 4. **`./scripts/git-commit.sh`** → **`mise run pr-prep`** (or **`pnpm lint:all`** + **`pnpm handbook:check`** + **`pnpm test:changed`**)
-5. **`st ss --auto`** → **`gh pr edit`** + assign **`wadehammes`** ([automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer)) — PR body lists closed **`GHSA-*`** / alert numbers
+5. **`st ss --auto`** → **`gh pr edit`** + assign **`wadehammes`** — PR body lists **`GHSA-*`** / alert numbers for **that** layer
+6. Record PR URL; continue to next GHSA or stop at **`max_prs`**.
+
+Run summary: list the stack (`st print-stack-list -c` when ≥2 PRs).
 
 ## Slack message format
 
@@ -105,7 +110,7 @@ _{Weekday, Month D, YYYY}_ · `staging` / dependencies
 • Unresolved: {n} — {one line on whether any are new vs handbook noise}
 
 *Action*
-• {PR link if opened} — one-line fix
+• {PR link(s) if opened — stack when >1} — one line per fix
 • _None_ — no PR this week
 
 *Links*
@@ -123,14 +128,15 @@ _Automated — pairs with `mise run weekly-ops` locally. Daily prod digest: morn
 
 ## Maintainer setup
 
-| Item     | Action                                                          |
-| -------- | --------------------------------------------------------------- |
-| Schedule | Weekly — e.g. Sunday 6:00 PM ET ([maintainer-locale.md](./maintainer-locale.md)) |
+| Item         | Action                                                                 |
+| ------------ | ---------------------------------------------------------------------- |
+| Trigger JSON | Scheduled: `{"open_pr": true, "max_prs": 3}` ([automation-trigger-scope.md](./automation-trigger-scope.md)) |
+| Schedule     | Weekly — e.g. Sunday 6:00 PM ET ([maintainer-locale.md](./maintainer-locale.md)) |
 | Slack    | Automation delivery action                                      |
 | `gh`     | Auth for Dependabot API + PRs                                   |
 | Local    | `mise run weekly-ops` = this script + `pr-hygiene.sh --brief`  |
 
 ## Trigger context
 
-- **Scheduled:** Slack + optional one ops PR
+- **Scheduled:** Slack + up to **`max_prs`** stacked ops PRs (default **3**); pin **`max_prs`** in trigger JSON
 - **Manual:** `_[test]_` title prefix; default **`open_pr: false`**
