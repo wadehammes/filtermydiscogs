@@ -121,7 +121,7 @@ Props: **`title`** (required), optional **`description`**, optional **`children`
 
 ## Testing
 
-Spec placement, PO mocks, and regression trees live in **[components-testing.md](components-testing.md)** (keeps this hub readable). Skills and conventions still cite that file for `#testing`.
+Spec placement, PO mocks, and regression trees live in **[components-testing.md](components-testing.md)** (keeps this hub readable). Skills and conventions still cite that file for `#testing`. User-facing release bullets: prepend a **`version`** block in [`whatsNew.constants.ts`](../../src/constants/whatsNew.constants.ts) (sets **`WHATS_NEW_LATEST_VERSION`**) — workflow in [patterns.md → Settings → What's New modal](patterns.md#settings).
 
 ## Feature areas
 

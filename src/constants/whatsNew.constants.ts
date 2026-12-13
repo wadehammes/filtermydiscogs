@@ -45,6 +45,21 @@ export const resolveWhatsNewBulletText = (
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "v2026.12.13",
+    highlights: [
+      {
+        id: "accessibility-improvements",
+        badge: "improved",
+        text: "Accessibility: screen reader names match on-screen labels across main nav, release tracks, the mini player, dashboard collection filters, and playback volume; active nav tabs, What's New badges, and the account Theme menu are easier to read in light and dark mode.",
+      },
+      {
+        id: "public-playlist-voting-removed",
+        badge: "removed",
+        text: "Public playlists: track thumbs up and down are no longer on the share page; playlist Stats in the drawer shows views and plays only.",
+      },
+    ],
+  },
+  {
     version: "v2026.12.05",
     highlights: [
       {
