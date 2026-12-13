@@ -39,7 +39,7 @@ export const PageNavigation = ({
       })}
       aria-label="App"
     >
-      {items.map(({ page, href, label, ariaLabel, Icon }) => (
+      {items.map(({ page, href, label, Icon }) => (
         <IconButtonLink
           key={page}
           internal
@@ -51,7 +51,6 @@ export const PageNavigation = ({
           iconClassName={styles.icon}
           label={label}
           onClick={handleNavigation}
-          aria-label={ariaLabel}
           aria-current={currentPage === page ? "page" : undefined}
           aria-disabled={isDisabled}
           tabIndex={isDisabled ? -1 : undefined}

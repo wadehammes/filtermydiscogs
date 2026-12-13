@@ -42,7 +42,7 @@ export const StickyHeaderBar = ({
   }
 
   const nav = (
-    <div className="layout-sticky-header">
+    <header className="layout-sticky-header">
       <div className={styles.headerContent}>
         <HeaderTitle />
 
@@ -69,7 +69,7 @@ export const StickyHeaderBar = ({
 
         <UserActions variant="desktop" showMosaic={false} showUsername={true} />
       </div>
-    </div>
+    </header>
   );
 
   if (part === "nav") {

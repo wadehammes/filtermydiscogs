@@ -1,6 +1,4 @@
 import {
-  HOT_PLAYLIST_TRACK_MIN_NET_SCORE,
-  HOT_PLAYLIST_TRACK_MIN_UP_COUNT,
   PLAYLIST_TRACK_VOTE_DOWN,
   PLAYLIST_TRACK_VOTE_UP,
   type PlaylistTrackVoteDirection,
@@ -10,24 +8,6 @@ import type { PlaylistTrackVoteCounts } from "src/types/playlist.types";
 export const playlistTrackNetVoteScore = (
   counts: Pick<PlaylistTrackVoteCounts, "upCount" | "downCount">,
 ): number => counts.upCount - counts.downCount;
-
-export const isHotPlaylistTrack = (
-  counts: Pick<PlaylistTrackVoteCounts, "upCount" | "downCount">,
-): boolean =>
-  counts.upCount >= HOT_PLAYLIST_TRACK_MIN_UP_COUNT &&
-  playlistTrackNetVoteScore(counts) >= HOT_PLAYLIST_TRACK_MIN_NET_SCORE;
-
-export const formatPlaylistTrackVoteCountLabel = (
-  counts: Pick<PlaylistTrackVoteCounts, "upCount" | "downCount">,
-): string | null => {
-  const net = playlistTrackNetVoteScore(counts);
-
-  if (net <= 0) {
-    return null;
-  }
-
-  return String(net);
-};
 
 export const resolvePlaylistTrackVoteToggle = (
   requested: PlaylistTrackVoteDirection,

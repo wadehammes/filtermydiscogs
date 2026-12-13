@@ -58,6 +58,7 @@ export const DuplicatesList = ({
                     filterLabel={
                       group.releases[0]?.basic_information.title ?? "duplicates"
                     }
+                    visibleActionLabel="View in collection"
                     onPress={() => onDrilldown?.(groupDrilldownTarget)}
                   >
                     View in collection

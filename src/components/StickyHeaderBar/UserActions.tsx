@@ -2,23 +2,13 @@ import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import {
-  InlinePopoverMenu,
-  inlinePopoverMenuStyles,
-} from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
-import { SupportProjectNavLink } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
-import { ThemeSwitcher } from "src/components/ThemeSwitcher/ThemeSwitcher.component";
-import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
-import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
-import { SUPPORT_PROJECT_NAV_LABEL } from "src/constants/supportProjectToast.constants";
-import { WHATS_NEW_NAV_LABEL } from "src/constants/whatsNew.constants";
+import { UserActionsDropdownPanel } from "src/components/StickyHeaderBar/UserActionsDropdownPanel.component";
 import { useAuth } from "src/context/auth.context";
 import { useCloseUserMenuOnBelowDesktop } from "src/hooks/useCloseMobileDrawerOnDesktop.hook";
-import { runSubmitBugReport } from "src/lib/sentry/runSubmitBugReport.client";
 import { resolveSentryEnabled } from "src/lib/sentry/sentryInitOptions";
 import { ExpandChevronThinIcon } from "src/styles/icons/ExpandChevronThinIcon.component";
+import { definedProps } from "src/utils/definedProps";
 import { buildDiscogsAvatarProxyUrl } from "src/utils/discogsAvatarUrl";
-import { openWhatsNewDialog } from "src/utils/whatsNewDialogBridge";
 import styles from "./UserActions.module.css";
 
 interface UserActionsProps {
@@ -75,11 +65,7 @@ export const UserActions = ({
       ) : null}
 
       {showUsername && username != null ? (
-        <Menu.Root
-          open={isDropdownOpen}
-          onOpenChange={setIsDropdownOpen}
-          modal={false}
-        >
+        <Menu.Root open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
           <Menu.Trigger className={styles.usernameTrigger}>
             {avatarUrl ? (
               <img
@@ -100,98 +86,14 @@ export const UserActions = ({
               <ExpandChevronThinIcon />
             </span>
           </Menu.Trigger>
-          <InlinePopoverMenu.Panel
-            align="end"
-            popupClassName={styles.menuPopup}
-            useOverlayStack={false}
-          >
-            <InlinePopoverMenu.List>
-              <Menu.LinkItem
-                closeOnClick
-                render={
-                  <Link
-                    href="/settings"
-                    className={inlinePopoverMenuStyles.linkRow}
-                  />
-                }
-                className={inlinePopoverMenuStyles.item}
-                onClick={handleMenuNavigation}
-              >
-                Settings
-              </Menu.LinkItem>
-              <Menu.LinkItem
-                closeOnClick
-                render={
-                  <Link
-                    href="/about"
-                    className={inlinePopoverMenuStyles.linkRow}
-                  />
-                }
-                className={inlinePopoverMenuStyles.item}
-                onClick={handleMenuNavigation}
-              >
-                About
-              </Menu.LinkItem>
-              <Menu.LinkItem
-                closeOnClick
-                render={
-                  <Link
-                    href="/contact"
-                    className={inlinePopoverMenuStyles.linkRow}
-                  />
-                }
-                className={inlinePopoverMenuStyles.item}
-                onClick={handleMenuNavigation}
-              >
-                {CONTACT_NAV_LABEL}
-              </Menu.LinkItem>
-              <Menu.Item
-                className={inlinePopoverMenuStyles.item}
-                onClick={() => {
-                  handleMenuNavigation();
-                  openWhatsNewDialog();
-                }}
-              >
-                {WHATS_NEW_NAV_LABEL}
-              </Menu.Item>
-              {showSubmitBugReport ? (
-                <Menu.Item
-                  className={inlinePopoverMenuStyles.item}
-                  onClick={() => {
-                    handleMenuNavigation();
-                    runSubmitBugReport(onSubmitBugReportProp);
-                  }}
-                >
-                  {SUBMIT_BUG_REPORT_NAV_LABEL}
-                </Menu.Item>
-              ) : null}
-              <Menu.LinkItem
-                closeOnClick
-                render={
-                  <SupportProjectNavLink
-                    className={inlinePopoverMenuStyles.linkRow}
-                    onClick={handleMenuNavigation}
-                  />
-                }
-                className={inlinePopoverMenuStyles.item}
-              >
-                {SUPPORT_PROJECT_NAV_LABEL}
-              </Menu.LinkItem>
-            </InlinePopoverMenu.List>
-            <InlinePopoverMenu.Footer className={styles.menuFooterStretch}>
-              <ThemeSwitcher variant="menu" />
-            </InlinePopoverMenu.Footer>
-            <InlinePopoverMenu.Footer>
-              <Menu.Item
-                className={styles.logoutItem}
-                onClick={() => {
-                  void handleLogout();
-                }}
-              >
-                Logout
-              </Menu.Item>
-            </InlinePopoverMenu.Footer>
-          </InlinePopoverMenu.Panel>
+          {isDropdownOpen ? (
+            <UserActionsDropdownPanel
+              onLogout={handleLogout}
+              onMenuNavigation={handleMenuNavigation}
+              showSubmitBugReport={showSubmitBugReport}
+              {...definedProps({ onSubmitBugReport: onSubmitBugReportProp })}
+            />
+          ) : null}
         </Menu.Root>
       ) : null}
     </div>

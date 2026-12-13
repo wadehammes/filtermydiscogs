@@ -32,7 +32,6 @@ export const PlaybackDockSlider = ({
   value,
 }: PlaybackDockSliderProps) => (
   <Slider.Root
-    aria-label={ariaLabel}
     className={classNames(styles.root, className, {
       [styles.rootVertical]: orientation === "vertical",
     })}
@@ -51,7 +50,7 @@ export const PlaybackDockSlider = ({
       <Slider.Track className={styles.track}>
         <Slider.Indicator className={styles.indicator} />
       </Slider.Track>
-      <Slider.Thumb className={styles.thumb} />
+      <Slider.Thumb aria-label={ariaLabel} className={styles.thumb} />
     </Slider.Control>
   </Slider.Root>
 );

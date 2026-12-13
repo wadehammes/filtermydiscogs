@@ -30,7 +30,6 @@ import { writeLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";
 import { PLAYLIST_HERO_MOSAIC_MAX_TILES } from "src/utils/playlistMosaic";
 import { orderPlaylistTracks } from "src/utils/playlistPlayback";
 import { resolvePublicPlaylistHeroThumbUrls } from "src/utils/publicPlaylistHeroThumbUrls";
-import { shouldShowPublicPlaylistTrackVotes } from "src/utils/publicPlaylistViewerAccess";
 import styles from "./PublicPlaylist.module.css";
 
 interface PublicPlaylistClientProps {
@@ -87,20 +86,8 @@ export const PublicPlaylistClient = ({
   });
 
   const {
-    state: { userId, username, isAuthenticated, isCheckingAuth },
+    state: { userId },
   } = useAuth();
-
-  const viewerContextReady =
-    initialPublicPlaylist === undefined || data?.viewerIsOwner !== undefined;
-
-  const showTrackVoteControls =
-    viewerContextReady &&
-    data != null &&
-    shouldShowPublicPlaylistTrackVotes(data, {
-      isCheckingAuth,
-      isAuthenticated,
-      username,
-    });
 
   const handlePlayAll = useCallback(() => {
     if (orderedTracks.length === 0) {
@@ -216,7 +203,6 @@ export const PublicPlaylistClient = ({
                         playlistId={playlist.id}
                         index={trackIndex + 1}
                         track={track}
-                        showTrackVoteControls={showTrackVoteControls}
                         release={
                           releaseByInstanceId.get(String(track.instance_id)) ??
                           null

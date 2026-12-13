@@ -3,6 +3,7 @@ import { SIGN_IN_REGION_LABEL } from "src/constants/accessibilityLabels.constant
 import {
   E2E_COLLECTION_RELEASE_COUNT,
   e2eCollectionSummaryLabel,
+  e2eDashboardCollectionHeading,
 } from "src/tests/msw/e2eSession.constants";
 
 export async function expectNotOnLogin(page: Page) {
@@ -46,4 +47,13 @@ export async function expectE2eCollectionLoaded(page: Page) {
 
     expect(cardCount).toBe(E2E_COLLECTION_RELEASE_COUNT);
   }).toPass({ timeout: 30_000 });
+}
+
+export async function expectE2eDashboardLoaded(page: Page) {
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: e2eDashboardCollectionHeading(),
+    }),
+  ).toBeVisible({ timeout: 30_000 });
 }

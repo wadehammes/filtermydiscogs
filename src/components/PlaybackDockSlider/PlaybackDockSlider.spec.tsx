@@ -40,5 +40,6 @@ describe("PlaybackDockSlider", () => {
 
     expect(root).toBeInTheDocument();
     expect(root).toHaveAttribute("data-orientation", "vertical");
+    expect(screen.getByLabelText("Playback volume")).toBeInTheDocument();
   });
 });

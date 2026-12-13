@@ -1,10 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { publicPlaylistInfoFactory } from "src/tests/factories/PublicPlaylistInfo.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
-import {
-  resolvePublicPlaylistViewerIsOwner,
-  shouldShowPublicPlaylistTrackVotes,
-} from "src/utils/publicPlaylistViewerAccess";
+import { resolvePublicPlaylistViewerIsOwner } from "src/utils/publicPlaylistViewerAccess";
 
 const authChecking = {
   isCheckingAuth: true,
@@ -101,48 +98,5 @@ describe("publicPlaylistViewerAccess", () => {
     });
 
     expect(resolvePublicPlaylistViewerIsOwner(response, authOwner)).toBe(true);
-  });
-
-  it("when auth is still checking, shouldShowPublicPlaylistTrackVotes keeps guest vote UI stable", () => {
-    const response = publicPlaylistResponseFactory.build();
-
-    expect(shouldShowPublicPlaylistTrackVotes(response, authChecking)).toBe(
-      true,
-    );
-    expect(
-      shouldShowPublicPlaylistTrackVotes(
-        publicPlaylistResponseFactory.build({ viewerIsOwner: true }),
-        authChecking,
-      ),
-    ).toBe(false);
-    expect(shouldShowPublicPlaylistTrackVotes(response, authGuest)).toBe(true);
-  });
-
-  it("shouldShowPublicPlaylistTrackVotes hides votes for owners and shows votes for guests", () => {
-    const ownerResponse = publicPlaylistResponseFactory.build({
-      viewerIsOwner: true,
-    });
-    const guestResponse = publicPlaylistResponseFactory.build({
-      viewerIsOwner: false,
-    });
-
-    expect(shouldShowPublicPlaylistTrackVotes(ownerResponse, authGuest)).toBe(
-      false,
-    );
-    expect(shouldShowPublicPlaylistTrackVotes(guestResponse, authGuest)).toBe(
-      true,
-    );
-  });
-
-  it("shouldShowPublicPlaylistTrackVotes shows votes for a signed-in visitor when usernames differ before hydration", () => {
-    const response = publicPlaylistResponseFactory.build({
-      playlist: publicPlaylistInfoFactory.build({
-        username: "dj-crate",
-      }),
-    });
-
-    expect(shouldShowPublicPlaylistTrackVotes(response, authOtherUser)).toBe(
-      true,
-    );
   });
 });

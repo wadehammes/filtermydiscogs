@@ -34,9 +34,10 @@ test.describe("authenticated dashboard (MSW)", () => {
     await expect(
       page.getByRole("status", { name: e2eDashboardHeroCountLabel() }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("group", { name: "Estimated value" }),
-    ).toBeVisible();
+    const collectionSnapshot = page.getByRole("complementary", {
+      name: "Collection snapshot",
+    });
+    await expect(collectionSnapshot.getByText("Estimated value")).toBeVisible();
     await expect(
       page.getByRole("group", { name: "Exact Duplicates" }),
     ).toBeVisible();
@@ -86,9 +87,12 @@ test.describe("authenticated dashboard (MSW)", () => {
 
     await page.goto("/dashboard");
     await expectNotOnLogin(page);
-    await expect(
-      page.getByRole("group", { name: "Estimated value" }),
-    ).toBeVisible({ timeout: 30_000 });
+    const collectionSnapshot = page.getByRole("complementary", {
+      name: "Collection snapshot",
+    });
+    await expect(collectionSnapshot.getByText("Estimated value")).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(page.getByText("Estimated value unavailable")).toBeVisible();
   });
 });

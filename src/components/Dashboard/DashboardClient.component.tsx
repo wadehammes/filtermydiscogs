@@ -252,7 +252,6 @@ const DashboardClientContent = () => {
                             <MostCrated
                               hideHeading={true}
                               onReleaseClick={handleReleaseClick}
-                              onDrilldown={openCollectionDrilldown}
                             />
                           </DashboardSection>
 

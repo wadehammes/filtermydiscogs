@@ -3,13 +3,17 @@
 import { Tooltip } from "@base-ui/react/tooltip";
 import type { ReactNode } from "react";
 import tooltipStyles from "src/styles/modules/base-ui-tooltip.module.css";
-import { buildDashboardDrilldownTooltip } from "src/utils/dashboardDrilldownCopy";
+import {
+  buildDashboardDrilldownAriaLabel,
+  buildDashboardDrilldownTooltip,
+} from "src/utils/dashboardDrilldownCopy";
 
 interface DashboardDrilldownFacetControlProps {
   children: ReactNode;
   className?: string;
   filterLabel: string;
   onPress: () => void;
+  visibleActionLabel: string;
 }
 
 export const DashboardDrilldownFacetControl = ({
@@ -17,13 +21,18 @@ export const DashboardDrilldownFacetControl = ({
   className,
   filterLabel,
   onPress,
+  visibleActionLabel,
 }: DashboardDrilldownFacetControlProps) => {
   const tooltip = buildDashboardDrilldownTooltip(filterLabel);
+  const ariaLabel = buildDashboardDrilldownAriaLabel(
+    visibleActionLabel,
+    filterLabel,
+  );
 
   return (
     <Tooltip.Root>
       <Tooltip.Trigger
-        aria-label={tooltip}
+        aria-label={ariaLabel}
         className={className}
         onClick={onPress}
         type="button"

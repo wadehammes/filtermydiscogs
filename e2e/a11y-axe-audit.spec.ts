@@ -7,6 +7,7 @@ import { test as mswTest } from "./fixtures/msw.fixture";
 import { test as publicMswTest } from "./fixtures/publicMsw.fixture";
 import {
   expectE2eCollectionLoaded,
+  expectE2eDashboardLoaded,
   expectLoginLanding,
 } from "./helpers/authenticatedExpectations";
 import {
@@ -113,6 +114,7 @@ mswTest.describe("axe route audit — authenticated app", () => {
 
       await mswTest.step("/dashboard", async () => {
         await page.goto("/dashboard");
+        await expectE2eDashboardLoaded(page);
         results.push(await auditAxeOnPage(page, "/dashboard"));
       });
 

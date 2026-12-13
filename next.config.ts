@@ -11,6 +11,8 @@ const isVercelPreview = process.env.VERCEL_ENV === "preview";
 const uploadSentrySourcemaps = Boolean(process.env.SENTRY_AUTH_TOKEN);
 
 // https://securityheaders.com
+const vercelAnalyticsScriptSrc = ["https://va.vercel-scripts.com"];
+
 const scriptSrc = isProduction
   ? [
       "'self'",
@@ -18,6 +20,7 @@ const scriptSrc = isProduction
       "*.googletagmanager.com",
       "*.google.com",
       "*.youtube.com",
+      ...vercelAnalyticsScriptSrc,
       ...(isVercelPreview ? ["vercel.live"] : []),
     ]
   : [
@@ -27,6 +30,7 @@ const scriptSrc = isProduction
       "polyfill.io",
       "*.googletagmanager.com",
       "*.youtube.com",
+      ...vercelAnalyticsScriptSrc,
     ];
 
 const connectSrc = isProduction
@@ -39,6 +43,7 @@ const connectSrc = isProduction
       "*.youtube.com",
       "https://www.discogs.com",
       "https://api.discogs.com",
+      "https://vitals.vercel-insights.com",
       "*.ingest.sentry.io",
       "*.ingest.us.sentry.io",
       "*.ingest.eu.sentry.io",

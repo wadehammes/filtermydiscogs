@@ -263,7 +263,6 @@ export const ReleaseTracklist = ({
 
                       onTrackSelect?.(track.position);
                     }}
-                    aria-label={`Play ${trackDisplayTitle}`}
                     {...definedProps({
                       "aria-current": isActive ? ("true" as const) : undefined,
                     })}
