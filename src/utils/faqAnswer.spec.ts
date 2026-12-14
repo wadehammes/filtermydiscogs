@@ -4,9 +4,9 @@ import {
   faqEntryFullPlainText,
   faqEntryHref,
   faqSeeAlsoLink,
-  parseFaqEntryIdFromQuestionHash,
   type SiteFaqAnswerPart,
-} from "src/utils/faqAnswer";
+} from "src/constants/faqAnswerShape.constants";
+import { parseFaqEntryIdFromQuestionHash } from "src/utils/faqAnswer";
 
 describe("faqAnswer", () => {
   it("when building plain text, concatenates text parts and link labels without markup", () => {
@@ -34,6 +34,11 @@ describe("faqAnswer", () => {
         seeAlso: [faqSeeAlsoLink("collection-ask", "Collection Ask")],
       }),
     ).toBe("Sign in required. Related: Collection Ask.");
+  });
+
+  it("when seeAlso links use faqSeeAlsoLink, href round-trips through hash parser", () => {
+    const link = faqSeeAlsoLink("collection-ask", "Collection Ask");
+    expect(parseFaqEntryIdFromQuestionHash(link.href)).toBe("collection-ask");
   });
 
   it("parses entry id from faq question hash anchors", () => {

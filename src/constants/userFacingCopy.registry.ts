@@ -11,7 +11,7 @@ import {
 import {
   COLLECTION_COMMAND_FEEDBACK_SENTRY_DELIVERY_FAILED_MESSAGE,
   COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE,
-  DEFAULT_COLLECTION_COMMAND_SHORTCUT,
+  DEFAULT_COLLECTION_COMMAND_SHORTCUT_DISPLAY,
 } from "src/constants/collectionCommand.constants";
 import {
   CONTACT_FORM_PAGE_LEDE,
@@ -93,7 +93,6 @@ import {
   WHATS_NEW_OTHER_IMPROVEMENTS,
   WHATS_NEW_RELEASES,
 } from "src/constants/whatsNew.constants";
-import { formatShortcutForDisplay } from "src/utils/keyboardShortcut";
 
 export type UserFacingCopyEntry = LoginPageCopyEntry;
 
@@ -175,7 +174,7 @@ export const getUserFacingCopyEntries = (
         id: `whatsNew.bullet.${bullet.id}`,
         text: resolveWhatsNewBulletText(
           bullet,
-          formatShortcutForDisplay(DEFAULT_COLLECTION_COMMAND_SHORTCUT),
+          DEFAULT_COLLECTION_COMMAND_SHORTCUT_DISPLAY,
         ),
         source: "whatsNew.constants.ts",
       })),

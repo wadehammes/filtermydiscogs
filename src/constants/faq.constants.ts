@@ -1,20 +1,17 @@
-import { DEFAULT_COLLECTION_COMMAND_SHORTCUT } from "src/constants/collectionCommand.constants";
-import {
-  COLLECTION_FORMATS_PHRASE,
-  SITE_NAME,
-} from "src/constants/siteMetadata";
-import { SUPPORT_PROJECT_ABOUT_PATH } from "src/constants/supportProjectToast.constants";
+import { DEFAULT_COLLECTION_COMMAND_SHORTCUT_DISPLAY } from "src/constants/collectionCommand.constants";
 import {
   faqEntryFullPlainText,
   faqSeeAlsoLink,
   type SiteFaqAnswerPart,
   type SiteFaqSeeAlsoLink,
-} from "src/utils/faqAnswer";
-import { formatShortcutForDisplay } from "src/utils/keyboardShortcut";
+} from "src/constants/faqAnswerShape.constants";
+import {
+  COLLECTION_FORMATS_PHRASE,
+  SITE_NAME,
+} from "src/constants/siteMetadata";
+import { SUPPORT_PROJECT_ABOUT_PATH } from "src/constants/supportProjectToast.constants";
 
-const COLLECTION_ASK_SHORTCUT = formatShortcutForDisplay(
-  DEFAULT_COLLECTION_COMMAND_SHORTCUT,
-);
+const COLLECTION_ASK_SHORTCUT = DEFAULT_COLLECTION_COMMAND_SHORTCUT_DISPLAY;
 
 const text = (value: string): SiteFaqAnswerPart => ({
   type: "text",

@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps, ReactElement } from "react";
 import { FaqSeeAlso } from "src/components/Faq/FaqSeeAlso.component";
+import { faqSeeAlsoLink } from "src/constants/faqAnswerShape.constants";
 import { AppNavigationTestRoot } from "src/tests/mocks/setupMockAppNavigation.mock";
-import { faqSeeAlsoLink } from "src/utils/faqAnswer";
 import { render, screen } from "test-utils";
 
 const renderFaqSeeAlso = (

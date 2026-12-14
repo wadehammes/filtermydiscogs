@@ -1,6 +1,10 @@
 import { FaqAccordion } from "src/components/Faq/FaqAccordion.component";
 import pageStyles from "src/components/Page/Page.module.css";
-import { FAQ_PAGE_LEDE, FAQ_PAGE_TITLE } from "src/constants/faq.constants";
+import {
+  FAQ_PAGE_LEDE,
+  FAQ_PAGE_TITLE,
+  SITE_FAQ_ENTRIES,
+} from "src/constants/faq.constants";
 import styles from "./Faq.module.css";
 
 export const FaqPageContent = () => (
@@ -14,7 +18,7 @@ export const FaqPageContent = () => (
           <p className={styles.pageLede}>{FAQ_PAGE_LEDE}</p>
         </hgroup>
       </header>
-      <FaqAccordion />
+      <FaqAccordion entries={SITE_FAQ_ENTRIES} />
     </div>
   </div>
 );

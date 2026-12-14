@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment } from "react";
-import type { SiteFaqAnswerPart } from "src/utils/faqAnswer";
+import type { SiteFaqAnswerPart } from "src/constants/faqAnswerShape.constants";
 import styles from "./Faq.module.css";
 
 type FaqAnswerBodyProps = {
