@@ -5,10 +5,10 @@ import { BasePageObject } from "src/tests/BasePageObject.po";
 import { render } from "test-utils";
 
 export type PublicAuthLayoutRenderProps = {
-  authenticatedNavPage?: "about" | "contact" | "legal";
+  authenticatedNavPage?: "about" | "contact" | "faq" | "legal";
   centerMain?: boolean;
   children?: ReactNode;
-  currentPage?: "home" | "about" | "contact" | "legal";
+  currentPage?: "home" | "about" | "contact" | "faq" | "legal";
   footer?: ReactNode;
   header?: ReactNode;
   mainAriaLabel?: string;

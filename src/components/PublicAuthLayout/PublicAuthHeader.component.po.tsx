@@ -21,8 +21,8 @@ jest.mock("src/analytics/analytics", () => ({
 const mockApi = jest.mocked(api);
 
 export type PublicAuthHeaderRenderProps = {
-  authenticatedNavPage?: "about" | "contact" | "legal";
-  currentPage?: "home" | "about" | "contact" | "legal";
+  authenticatedNavPage?: "about" | "contact" | "faq" | "legal";
+  currentPage?: "home" | "about" | "contact" | "faq" | "legal";
   authInitialState?: AuthState;
 };
 

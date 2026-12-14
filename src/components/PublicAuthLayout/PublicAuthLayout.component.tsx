@@ -6,10 +6,10 @@ import { PublicAuthHeader } from "src/components/PublicAuthLayout/PublicAuthHead
 import styles from "./PublicAuthLayout.module.css";
 
 type PublicAuthLayoutProps = {
-  authenticatedNavPage?: "about" | "contact" | "legal";
+  authenticatedNavPage?: "about" | "contact" | "faq" | "legal";
   centerMain?: boolean;
   children: ReactNode;
-  currentPage?: "home" | "about" | "contact" | "legal";
+  currentPage?: "home" | "about" | "contact" | "faq" | "legal";
   footer?: ReactNode;
   header?: ReactNode;
   mainAriaLabel?: string;

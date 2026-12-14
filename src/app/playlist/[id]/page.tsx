@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageFooter } from "src/components/Page/PageFooter.server";
 import { PublicAuthLayout } from "src/components/PublicAuthLayout/PublicAuthLayout.component";
 import { PublicPlaylistPage } from "src/components/PublicPlaylist/PublicPlaylist.component";
+import { JsonLdScript } from "src/components/StructuredData/JsonLdScript.server";
 import {
   getPublicPlaylistForPage,
   getPublicPlaylistIdsForStaticGeneration,
@@ -14,6 +15,7 @@ import {
   shouldNotFoundPublicSharePage,
 } from "src/lib/public-share-e2e.server";
 import { buildPublicSharePageMetadata } from "src/lib/public-share-metadata.server";
+import { buildPublicPlaylistJsonLd } from "src/utils/structuredData/buildPublicPlaylistJsonLd";
 
 export async function generateStaticParams() {
   const ids = await getPublicPlaylistIdsForStaticGeneration(
@@ -81,11 +83,19 @@ export default async function PublicPlaylistRoute({
   }
 
   return (
-    <PublicAuthLayout footer={<PageFooter />} omitMainLandmark>
-      <PublicPlaylistPage
-        playlistId={id}
-        {...(initialPublicPlaylist ? { initialPublicPlaylist } : {})}
-      />
-    </PublicAuthLayout>
+    <>
+      {initialPublicPlaylist !== null ? (
+        <JsonLdScript
+          id={`playlist-json-ld-${id}`}
+          data={buildPublicPlaylistJsonLd(id, initialPublicPlaylist)}
+        />
+      ) : null}
+      <PublicAuthLayout footer={<PageFooter />} omitMainLandmark>
+        <PublicPlaylistPage
+          playlistId={id}
+          {...(initialPublicPlaylist ? { initialPublicPlaylist } : {})}
+        />
+      </PublicAuthLayout>
+    </>
   );
 }

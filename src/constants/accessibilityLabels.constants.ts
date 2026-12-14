@@ -25,6 +25,8 @@ export const ABOUT_PAGE_MAIN_LABEL = `About ${SITE_NAME}`;
 
 export const CONTACT_PAGE_MAIN_LABEL = `Contact ${SITE_NAME}`;
 
+export const FAQ_PAGE_MAIN_LABEL = `FAQ ${SITE_NAME}`;
+
 export const LEGAL_PAGE_MAIN_LABEL = "Terms and privacy";
 
 export const COLLECTION_PAGE_TITLE = "Collection";

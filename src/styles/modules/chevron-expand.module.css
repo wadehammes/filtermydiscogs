@@ -17,11 +17,13 @@
   display: none;
 }
 
-:global([data-popup-open]) .chevronWhenClosed {
+:global([data-popup-open]) .chevronWhenClosed,
+:global([data-panel-open]) .chevronWhenClosed {
   display: none;
 }
 
-:global([data-popup-open]) .chevronWhenOpen {
+:global([data-popup-open]) .chevronWhenOpen,
+:global([data-panel-open]) .chevronWhenOpen {
   display: block;
 }
 

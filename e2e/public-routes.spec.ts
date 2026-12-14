@@ -1,5 +1,8 @@
 import { ABOUT_PAGE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
-import { CONTACT_FORM_PAGE_LEDE } from "src/constants/contactForm.constants";
+import {
+  CONTACT_FORM_PAGE_LEDE_LINES,
+  CONTACT_FORM_PAGE_TITLE,
+} from "src/constants/contactForm.constants";
 import { SITE_TAGLINE } from "src/constants/siteMetadata";
 import { expect, test } from "./fixtures/browser.fixture";
 import { expectLoginLanding } from "./helpers/authenticatedExpectations";
@@ -26,11 +29,17 @@ test.describe("public routes", () => {
     await page.goto("/contact");
 
     await expect(
-      page.getByRole("heading", { name: "Contact", exact: true }),
+      page.getByRole("heading", {
+        exact: true,
+        level: 1,
+        name: CONTACT_FORM_PAGE_TITLE,
+      }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: CONTACT_FORM_PAGE_LEDE }),
-    ).toBeVisible();
+    const contactLede = page.getByRole("heading", { level: 2 });
+    await expect(contactLede).toBeVisible();
+    for (const line of CONTACT_FORM_PAGE_LEDE_LINES) {
+      await expect(contactLede).toContainText(line);
+    }
     await expect(page.getByTestId("fmdContactForm")).toBeVisible();
     await expect(page.getByTestId("fmdContactFormLoginGate")).toBeVisible();
     const contactLoginGate = page.getByTestId("fmdContactFormLoginGate");

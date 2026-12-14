@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import React from "react";
 import {
   PAGE_DESCRIPTIONS,
   PRIVATE_PAGE_ROBOTS,
@@ -36,6 +37,10 @@ jest.mock(
   }),
 );
 
+jest.mock("src/components/StructuredData/JsonLdScript.server", () => ({
+  JsonLdScript: () => null,
+}));
+
 jest.mock("next/navigation", () => {
   const actual =
     jest.requireActual<typeof import("next/navigation")>("next/navigation");
@@ -46,16 +51,27 @@ jest.mock("next/navigation", () => {
   };
 });
 
-type PublicReleaseRouteElement = {
-  props: {
-    omitMainLandmark?: boolean;
-    children: {
-      props: {
-        releaseId?: string;
-        initialDiscogsReleaseDetail?: DiscogsReleaseDetail;
-      };
-    };
-  };
+type PublicReleasePageProps = {
+  releaseId?: string;
+  initialDiscogsReleaseDetail?: DiscogsReleaseDetail;
+};
+
+const publicReleasePageFromRoute = (
+  view: React.ReactElement<{ children?: React.ReactNode }>,
+) => {
+  const layout = React.Children.toArray(view.props.children).find(
+    (child): child is React.ReactElement<{ children: React.ReactElement }> =>
+      React.isValidElement(child) &&
+      typeof child.props === "object" &&
+      child.props !== null &&
+      "omitMainLandmark" in child.props,
+  );
+
+  if (layout === undefined) {
+    throw new Error("Expected PublicAuthLayout in release route tree");
+  }
+
+  return layout.props.children.props as PublicReleasePageProps;
 };
 
 describe("public release page metadata", () => {
@@ -130,11 +146,12 @@ describe("public release page metadata", () => {
 
     const view = (await PublicReleaseRoute({
       params: Promise.resolve({ id: "238229" }),
-    })) as PublicReleaseRouteElement;
+    })) as React.ReactElement<{ children?: React.ReactNode }>;
 
-    expect(view.props.omitMainLandmark).toBe(true);
-    expect(view.props.children.props.releaseId).toBe("238229");
-    expect(view.props.children.props.initialDiscogsReleaseDetail).toBe(detail);
+    const publicReleaseProps = publicReleasePageFromRoute(view);
+
+    expect(publicReleaseProps.releaseId).toBe("238229");
+    expect(publicReleaseProps.initialDiscogsReleaseDetail).toBe(detail);
   });
 
   it("omits the initial detail when Discogs returns nothing", async () => {
@@ -142,11 +159,11 @@ describe("public release page metadata", () => {
 
     const view = (await PublicReleaseRoute({
       params: Promise.resolve({ id: "238229" }),
-    })) as PublicReleaseRouteElement;
+    })) as React.ReactElement<{ children?: React.ReactNode }>;
 
-    expect(view.props.children.props.releaseId).toBe("238229");
-    expect(
-      view.props.children.props.initialDiscogsReleaseDetail,
-    ).toBeUndefined();
+    const publicReleaseProps = publicReleasePageFromRoute(view);
+
+    expect(publicReleaseProps.releaseId).toBe("238229");
+    expect(publicReleaseProps.initialDiscogsReleaseDetail).toBeUndefined();
   });
 });

@@ -1,0 +1,20 @@
+import { FaqAccordion } from "src/components/Faq/FaqAccordion.component";
+import pageStyles from "src/components/Page/Page.module.css";
+import { FAQ_PAGE_LEDE, FAQ_PAGE_TITLE } from "src/constants/faq.constants";
+import styles from "./Faq.module.css";
+
+export const FaqPageContent = () => (
+  <div className={pageStyles.container} data-testid="fmdFaq">
+    <div className={styles.content}>
+      <header className={styles.pageIntro}>
+        <hgroup className={styles.pageHeading}>
+          <h1 className={styles.pageTitle} id="faq-page-title">
+            {FAQ_PAGE_TITLE}
+          </h1>
+          <p className={styles.pageLede}>{FAQ_PAGE_LEDE}</p>
+        </hgroup>
+      </header>
+      <FaqAccordion />
+    </div>
+  </div>
+);

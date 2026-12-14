@@ -33,6 +33,14 @@ jest.mock("src/components/PublicAuthLayout/PublicAuthLayout.component", () => ({
 }));
 
 describe("ContactPage", () => {
+  it("exports indexable metadata with a /contact canonical URL", async () => {
+    const { metadata } = await import("src/app/contact/page");
+
+    expect(metadata.alternates?.canonical).toBe(
+      "https://www.filtermydisco.gs/contact",
+    );
+  });
+
   it("labels the public contact main landmark for screen readers", async () => {
     const { default: ContactPage } = await import("src/app/contact/page");
 

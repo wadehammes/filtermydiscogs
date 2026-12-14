@@ -1,0 +1,22 @@
+# FilterMyDisco.gs
+
+> Free web companion for your Discogs collection: search and filter releases, queue in-app playback, build crates and playlists, and share public listen links. Not affiliated with Discogs.
+
+FilterMyDisco.gs is independent software by Wade Hammes. Sign in with Discogs OAuth to use your own collection. Public crates, playlists, and release listen pages work without sign-in when shared.
+
+## Pages
+
+- [Home](https://www.filtermydisco.gs/): Landing and Discogs sign-in
+- [About](https://www.filtermydisco.gs/about): Product story, support, and license
+- [FAQ](https://www.filtermydisco.gs/faq): Common questions (sign-in, playback, data, sharing)
+- [Contact](https://www.filtermydisco.gs/contact): Message the team
+- [Legal](https://www.filtermydisco.gs/legal): Terms, privacy, cookies, delete account
+- [Public playlist example](https://www.filtermydisco.gs/playlist/cc096211-f8c8-4121-84d0-c7019e4350f9): Listen without sign-in
+
+## More detail
+
+- [llms-full.md](https://www.filtermydisco.gs/llms-full.md): Features, formats, and data handling summary
+
+## Source
+
+- [GitHub](https://github.com/wadehammes/filtermydiscogs): Elastic License 2.0 source-available code

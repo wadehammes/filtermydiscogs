@@ -6,7 +6,7 @@ import { ContactForm } from "src/components/ContactForm/ContactForm.component";
 import { LoginConnectButton } from "src/components/LoginConnectButton/LoginConnectButton.component";
 import {
   CONTACT_FORM_LOGIN_GATE_LEDE,
-  CONTACT_FORM_PAGE_LEDE,
+  CONTACT_FORM_PAGE_LEDE_LINES,
   CONTACT_FORM_PAGE_TITLE,
 } from "src/constants/contactForm.constants";
 import {
@@ -35,7 +35,13 @@ export const ContactPageClient = () => {
           <h1 className={styles.pageTitle} id="contact-form-heading">
             {CONTACT_FORM_PAGE_TITLE}
           </h1>
-          <h2 className={styles.pageSubtitle}>{CONTACT_FORM_PAGE_LEDE}</h2>
+          <h2 className={styles.pageSubtitle}>
+            {CONTACT_FORM_PAGE_LEDE_LINES.map((line) => (
+              <span className={styles.pageSubtitleLine} key={line}>
+                {line}
+              </span>
+            ))}
+          </h2>
           <div className={styles.formShell}>
             <div
               className={classNames({

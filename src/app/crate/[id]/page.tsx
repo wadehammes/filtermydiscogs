@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageFooter } from "src/components/Page/PageFooter.server";
 import { PublicAuthLayout } from "src/components/PublicAuthLayout/PublicAuthLayout.component";
 import { PublicCrateClient } from "src/components/PublicCrate/PublicCrateClient.component";
+import { JsonLdScript } from "src/components/StructuredData/JsonLdScript.server";
 import { fetchPublicCrateMetadata } from "src/lib/api-helpers";
 import {
   getPublicCrateIdsForStaticGeneration,
@@ -14,6 +15,7 @@ import {
   shouldNotFoundPublicSharePage,
 } from "src/lib/public-share-e2e.server";
 import { buildPublicSharePageMetadata } from "src/lib/public-share-metadata.server";
+import { buildPublicCrateJsonLd } from "src/utils/structuredData/buildPublicCrateJsonLd";
 
 export async function generateStaticParams() {
   const ids = await getPublicCrateIdsForStaticGeneration(
@@ -76,8 +78,20 @@ export default async function PublicCratePage({
   }
 
   return (
-    <PublicAuthLayout footer={<PageFooter />} omitMainLandmark>
-      <PublicCrateClient crateId={id} />
-    </PublicAuthLayout>
+    <>
+      {publicCrate !== null ? (
+        <JsonLdScript
+          id={`crate-json-ld-${id}`}
+          data={buildPublicCrateJsonLd(id, {
+            name: publicCrate.crate.name,
+            username: publicCrate.crate.username,
+            releaseCount: publicCrate.pagination.total,
+          })}
+        />
+      ) : null}
+      <PublicAuthLayout footer={<PageFooter />} omitMainLandmark>
+        <PublicCrateClient crateId={id} />
+      </PublicAuthLayout>
+    </>
   );
 }

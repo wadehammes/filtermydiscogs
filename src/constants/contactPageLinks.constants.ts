@@ -5,6 +5,7 @@ import {
 import {
   CONTACT_PAGE_BUG_REPORT_TILE_BODY,
   CONTACT_PAGE_EMAIL_TILE_BODY,
+  CONTACT_PAGE_FAQ_TILE_BODY,
 } from "src/constants/contactForm.constants";
 import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
 import {
@@ -27,6 +28,13 @@ export const CONTACT_PAGE_LINK_TILES = [
         external: true,
       },
     ],
+  },
+  {
+    id: "faq",
+    eyebrow: "Help",
+    title: "FAQ",
+    body: CONTACT_PAGE_FAQ_TILE_BODY,
+    links: [{ href: "/faq", label: "Read the FAQ" }],
   },
   {
     id: "github",
