@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { ModalToolbar } from "src/components/ModalToolbar/ModalToolbar.component";
 import { WorkspaceOverlayScrollModal } from "src/components/WorkspaceOverlayScrollModal/WorkspaceOverlayScrollModal.component";
-import { DEFAULT_COLLECTION_COMMAND_SHORTCUT_DISPLAY } from "src/constants/collectionCommand.constants";
+import { DEFAULT_COLLECTION_COMMAND_SHORTCUT } from "src/constants/collectionCommand.constants";
 import {
   resolveWhatsNewBulletText,
   WHATS_NEW_BULLET_BADGE_LABEL,
@@ -12,6 +12,7 @@ import {
   WHATS_NEW_RELEASES,
   type WhatsNewBulletBadge,
 } from "src/constants/whatsNew.constants";
+import { formatShortcutForDisplay } from "src/utils/keyboardShortcut";
 import styles from "./WhatsNewModal.module.css";
 
 const WHATS_NEW_BADGE_CLASS: Record<WhatsNewBulletBadge, string> = {
@@ -58,7 +59,9 @@ export const WhatsNewModal = ({ isOpen, onClose }: WhatsNewModalProps) => {
                   <span className={styles.bulletText}>
                     {resolveWhatsNewBulletText(
                       bullet,
-                      DEFAULT_COLLECTION_COMMAND_SHORTCUT_DISPLAY,
+                      formatShortcutForDisplay(
+                        DEFAULT_COLLECTION_COMMAND_SHORTCUT,
+                      ),
                     )}
                   </span>
                 </li>
