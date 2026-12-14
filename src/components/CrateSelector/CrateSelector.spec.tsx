@@ -18,12 +18,6 @@ describe("CrateSelector", () => {
     po = new CrateSelectorPageObject();
   });
 
-  it("renders component root", async () => {
-    po.renderCrateSelector();
-    await waitUntilCrateSelectorLoaded();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("renders crate selector with options", async () => {
     po.renderCrateSelector();
     await waitUntilCrateSelectorLoaded();

@@ -12,11 +12,6 @@ describe("BottomDrawer", () => {
     po = new BottomDrawerPageObject();
   });
 
-  it("renders component root when open", () => {
-    po.renderBottomDrawer();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("does not render when isOpen is false", () => {
     po.renderBottomDrawer({ isOpen: false });
 

@@ -14,13 +14,6 @@ describe("BackToTop", () => {
     jest.restoreAllMocks();
   });
 
-  it("renders component root", async () => {
-    po.renderBackToTop();
-    await waitFor(() => {
-      expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-    });
-  });
-
   it("renders button", async () => {
     po.renderBackToTop();
 

@@ -20,11 +20,6 @@ describe("MobileReleaseCard", () => {
     po = new MobileReleaseCardPageObject();
   });
 
-  it("renders component root", () => {
-    po.renderMobileReleaseCard();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("renders release information", () => {
     po.renderMobileReleaseCard();
 

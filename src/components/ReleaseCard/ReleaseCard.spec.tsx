@@ -26,11 +26,6 @@ describe("ReleaseCard", () => {
     jest.clearAllMocks();
   });
 
-  it("renders component root", () => {
-    po.renderReleaseCard();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("renders release information", () => {
     po.renderReleaseCard();
 

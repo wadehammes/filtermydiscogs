@@ -20,12 +20,6 @@ describe("ReleaseListItem", () => {
     po = new ReleaseListItemPageObject();
   });
 
-  it("renders component root", () => {
-    po.renderReleaseListItem();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("renders release information", () => {
     po.renderReleaseListItem();
 

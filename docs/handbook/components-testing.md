@@ -2,7 +2,7 @@
 
 Jest specs, page objects, and regression trees for UI under `src/components/`. Conventions: [conventions.md → Testing](conventions.md#testing). Hub: [components.md](components.md).
 
-**DOM presence**: After **`screen.getBy*`** (or **`within`…`getBy*`**), use **`expect(…).toBeInTheDocument()`** — not **`toBeTruthy()`** (see [conventions.md → Assertions](conventions.md#testing)).
+**DOM presence**: After **`screen.getBy*`** (or **`within`…`getBy*`**), use **`expect(…).toBeInTheDocument()`** — not **`toBeTruthy()`** (see [conventions.md → Assertions](conventions.md#testing)). Prefer **`getByRole` / label / visible text** over **`getByTestId`** for assertions; drop **`it("renders component root")`** **`data-testid`** smoke when another case in the same file already proves mount (dialog **`role`**, combobox label, release links, etc.) — same intent as rhythm-app **`conventions/frontend/testing.md`** (API mocks in POs; user-visible outcomes in specs).
 
 
 - Colocate specs with the component when adding coverage (`*.spec.tsx`; optional **`*.po.tsx`**). Release-detail fixtures in specs/POs use nested factories (**`discogsVideoFactory`**, **`discogsTrackFactory`**) — enforced repo-wide by [`handbookTestRules.ts`](../../src/tests/utils/handbookTestRules.ts) (see [conventions.md → Test data and factories](conventions.md#test-data-and-factories)).
