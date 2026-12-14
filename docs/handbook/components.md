@@ -22,7 +22,7 @@ How UI is organized under `src/components/` and how we test it.
   - Related pieces are **sibling folders** (e.g. [`ReleaseModal/`](../../src/components/ReleaseModal/) shell + [`ReleaseTracklist/`](../../src/components/ReleaseTracklist/) + [`ReleaseSummaryHero/`](../../src/components/ReleaseSummaryHero/) — not nested under one mega-folder)
 
 
-- **Shared primitives** — [components-catalog.md → Shared primitives](components-catalog.md#shared-primitives) (`AppDialog`, `IconButton`, `Select`, charts, …).
+- **Shared primitives** — [components-catalog.md → Shared primitives](components-catalog.md#shared-primitives) (`AppDialog`, `IconButton`, `Select`, charts, …). **`AppDialog`** stack flags (**`aboveBottomDrawer`**, **`aboveCollectionCommandPalette`**, **`abovePlaybackDock`**, playback shell portal) and where **`ScrollModal`** **`panelClassName`** lands — [conventions.md → Modal / dialog layout](conventions.md#css-and-styling) ( **`ReleaseModal.spec.tsx`** for Collection Ask + drawer precedence).
 - **Providers and toasts** — [components-catalog.md → Providers and toasts](components-catalog.md#providers-and-toasts) (`Providers.tsx`, `AppToaster`, toast hosts).
 - **Public and marketing shells** — [components-catalog.md → Public pages](components-catalog.md#public-pages) and [Landing page](components-catalog.md#landing-page); route table in [Client page shells](#client-page-shells) below.
 

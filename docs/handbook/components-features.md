@@ -34,7 +34,7 @@ Product flow and gateway design: [feature-guides/collection-command-palette.md](
 ### Set-list rows, pills, and release modal
 
 - Role pills (**`.setListPreviewRolePill`**) use format/style/purple tokens so **PEAK** / **PIVOT** / **RAMP** / **CLOSE** stay distinct and AA on dark surfaces.
-- Covers use **`CollectionCommandSetListPreviewCover`** → **`usePlaybackReleaseClickHandler`**; **`ReleaseModal`** uses **`aboveCollectionCommandPalette`** on **`AppDialog`** while **`collectionCommandPaletteOpenAtom`** is set.
+- Covers use **`CollectionCommandSetListPreviewCover`** → **`usePlaybackReleaseClickHandler`** (same **`ReleaseModal`** as collection); while Ask stays open, **`ReleaseModalLazyOverlay`** passes **`aboveCollectionCommandPalette`** so **`AppDialog`** body-portals with **`.popupAboveCollectionCommandModal`** (modal **`ScrollModal`** width tokens on the popup, same **`70rem`** wide path as the playback overlay).
 
 ### Mobile prompt sizing
 

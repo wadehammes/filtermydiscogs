@@ -50,7 +50,10 @@ const popupClassByPlacement = ({
   }
 
   if (aboveCollectionCommandPalette) {
-    return styles.popupAboveCollectionCommand;
+    return classNames({
+      [styles.popupAboveCollectionCommandModal]: backdropVariant === "modal",
+      [styles.popupAboveCollectionCommand]: backdropVariant !== "modal",
+    });
   }
 
   if (abovePlaybackDock) {
@@ -117,8 +120,16 @@ export const AppDialog = ({
     !aboveBottomDrawer &&
     !abovePlaybackDock &&
     !aboveCollectionCommandPalette;
-  const panelClassOnPopup = usesShellPortal ? panelClassName : undefined;
-  const panelClassOnInnerPanel = usesShellPortal ? undefined : panelClassName;
+  const panelClassOnPopupForCollectionAsk =
+    aboveCollectionCommandPalette && !aboveBottomDrawer && !abovePlaybackDock;
+  const panelClassOnPopup =
+    usesShellPortal || panelClassOnPopupForCollectionAsk
+      ? panelClassName
+      : undefined;
+  const panelClassOnInnerPanel =
+    usesShellPortal || panelClassOnPopupForCollectionAsk
+      ? undefined
+      : panelClassName;
   const contentRef = useRef<HTMLDivElement>(null);
 
   const handleOpenChange = useCallback(

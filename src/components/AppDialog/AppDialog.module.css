@@ -143,6 +143,39 @@
   z-index: calc(var(--z-5-modal) + 3);
 }
 
+.popupAboveCollectionCommandModal {
+  composes: enterexitscale from "../../styles/modules/portal-enter-exit.module.css";
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  left: 50%;
+  max-height: min(
+    90dvh,
+    calc(var(--release-modal-available-height, 100dvh) - var(--space-8))
+  );
+  overflow: hidden;
+  position: fixed;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: calc(var(--z-5-modal) + 3);
+
+  --scroll-modal-horizontal-inset: calc(2 * var(--space-4));
+
+  max-width: calc(100vw - var(--scroll-modal-horizontal-inset));
+  width: calc(100vw - var(--scroll-modal-horizontal-inset));
+
+  @media (width >= 1024px) {
+    max-width: min(
+      calc(100vw - var(--scroll-modal-horizontal-inset, var(--space-8))),
+      var(--scroll-modal-max-width, 42rem)
+    );
+    width: min(
+      calc(100vw - var(--scroll-modal-horizontal-inset, var(--space-8))),
+      var(--scroll-modal-max-width, 42rem)
+    );
+  }
+}
+
 .popupFocusRoot {
   display: flex;
   flex: 1;
@@ -193,6 +226,9 @@
 .popupAboveDrawerModal .popupFocusRoot,
 .popupAboveDrawerModal .dialogPanel,
 .popupAboveDrawerModal .popupOverlayStack,
+.popupAboveCollectionCommandModal .popupFocusRoot,
+.popupAboveCollectionCommandModal .dialogPanel,
+.popupAboveCollectionCommandModal .popupOverlayStack,
 .popupAbovePlaybackDockModal .popupFocusRoot,
 .popupAbovePlaybackDockModal .dialogPanel,
 .popupAbovePlaybackDockModal .popupOverlayStack {

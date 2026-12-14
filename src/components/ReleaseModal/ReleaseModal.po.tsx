@@ -95,6 +95,7 @@ export type ReleaseModalRenderProps = {
   onClose?: () => void;
   onReleaseClick?: (instanceId: string) => void;
   aboveBottomDrawer?: boolean;
+  aboveCollectionCommandPalette?: boolean;
 };
 
 export class ReleaseModalPageObject extends BasePageObject {
