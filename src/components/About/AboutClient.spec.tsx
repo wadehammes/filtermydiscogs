@@ -1,18 +1,19 @@
-import { describe, expect, it, jest } from "@jest/globals";
-import { AboutClient } from "src/components/About/AboutClient.component";
+import { beforeEach, describe, expect, it } from "@jest/globals";
+import { AboutClientPageObject } from "src/components/About/AboutClient.po";
 import { ABOUT_GITHUB_TILE_TITLE } from "src/constants/about.constants";
 import { SITE_NAME, SITE_TAGLINE } from "src/constants/siteMetadata";
-import { render, screen } from "test-utils";
+import { screen } from "test-utils";
 
-jest.mock("src/hooks/useHashScrollOnMount.hook", () => ({
-  useHashScrollOnMount: jest.fn(),
-}));
+let po: AboutClientPageObject;
 
 describe("AboutClient", () => {
-  it("renders the marketing about shell with hero, donation, and utility tiles", () => {
-    render(<AboutClient />);
+  beforeEach(() => {
+    po = new AboutClientPageObject();
+  });
 
-    expect(screen.getByTestId("fmdAbout")).toBeInTheDocument();
+  it("when mounted, shows the tagline hero, donation section, and utility tiles", () => {
+    po.renderAboutClient();
+
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       SITE_TAGLINE,
     );
@@ -25,5 +26,8 @@ describe("AboutClient", () => {
     expect(
       screen.getByRole("heading", { name: ABOUT_GITHUB_TILE_TITLE }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Send a message" }),
+    ).toHaveAttribute("href", "/contact");
   });
 });

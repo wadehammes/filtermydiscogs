@@ -17,7 +17,6 @@ describe("ContactPageClient", () => {
 
   it("renders the contact page layout", () => {
     po.renderContactPageClient({ signedIn: true });
-    expect(screen.getByTestId("fmdContactPage")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 1, name: "Contact" }),
     ).toBeInTheDocument();

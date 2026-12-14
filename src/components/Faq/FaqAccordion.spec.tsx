@@ -1,27 +1,28 @@
-import { describe, expect, it } from "@jest/globals";
-import { FaqAccordion } from "src/components/Faq/FaqAccordion.component";
-import type { SiteFaqEntry } from "src/constants/faq.constants";
+import { beforeEach, describe, expect, it } from "@jest/globals";
+import { FaqAccordionPageObject } from "src/components/Faq/FaqAccordion.po";
 import { faqEntryQuestionId } from "src/constants/faqAnswerShape.constants";
-import { AppNavigationTestRoot } from "src/tests/mocks/setupMockAppNavigation.mock";
-import { render, screen } from "test-utils";
+import { siteFaqEntryFactory } from "src/tests/factories/SiteFaqEntry.factory";
+import { screen } from "test-utils";
 
-const sampleFaqEntry: SiteFaqEntry = {
-  id: "sample",
-  question: "Sample question?",
-  answer: "Sample answer.",
-  answerParts: [{ type: "text", text: "Sample answer." }],
-};
+let po: FaqAccordionPageObject;
 
 describe("FaqAccordion", () => {
-  it("when entries are passed from the server, renders questions with stable heading ids", () => {
-    render(
-      <AppNavigationTestRoot initialUrl="/faq">
-        <FaqAccordion entries={[sampleFaqEntry]} />
-      </AppNavigationTestRoot>,
-    );
+  beforeEach(() => {
+    po = new FaqAccordionPageObject();
+  });
+
+  it("when the server passes entries, exposes disclosure triggers with stable question heading ids", () => {
+    const entry = siteFaqEntryFactory.build({
+      id: "sample",
+      question: "Sample question?",
+      answer: "Sample answer.",
+      answerParts: [{ type: "text", text: "Sample answer." }],
+    });
+
+    po.renderFaqAccordion({ entries: [entry] });
 
     expect(
-      screen.getByRole("button", { name: sampleFaqEntry.question }),
-    ).toHaveAttribute("id", faqEntryQuestionId(sampleFaqEntry.id));
+      screen.getByRole("button", { name: entry.question }),
+    ).toHaveAttribute("id", faqEntryQuestionId(entry.id));
   });
 });
