@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import dialogStyles from "src/components/AppDialog/AppDialog.module.css";
+import releaseModalStyles from "src/components/ReleaseModal/ReleaseModal.module.css";
 import { ReleaseModalPageObject } from "src/components/ReleaseModal/ReleaseModal.po";
 import portalStyles from "src/styles/modules/base-ui-portal.module.css";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
@@ -120,5 +121,35 @@ describe("ReleaseModal", () => {
     expect(screen.getByTestId(`${po.testId}-backdrop`)).toHaveClass(
       portalStyles.backdropAboveDrawer,
     );
+  });
+
+  it("when opened above Collection Ask, uses the same modal shell width as the playback overlay path", () => {
+    po.renderReleaseModal({
+      aboveCollectionCommandPalette: true,
+    });
+
+    const dialog = screen.getByTestId(po.testId);
+
+    expect(dialog).toHaveClass(dialogStyles.popupAboveCollectionCommandModal);
+    expect(dialog.className).toContain(releaseModalStyles.modalWide);
+    expect(screen.getByTestId(`${po.testId}-backdrop`)).toHaveClass(
+      portalStyles.backdropAboveCollectionCommand,
+    );
+  });
+
+  it("when opened above Collection Ask and the bottom drawer, keeps drawer shell and inner panel classes", () => {
+    po.renderReleaseModal({
+      aboveCollectionCommandPalette: true,
+      aboveBottomDrawer: true,
+    });
+
+    const dialog = screen.getByTestId(po.testId);
+
+    expect(dialog).toHaveClass(dialogStyles.popupAboveDrawerModal);
+    expect(dialog.className).not.toContain(releaseModalStyles.modalWide);
+
+    const innerPanel = document.querySelector("[data-fmd-app-dialog-panel]");
+
+    expect(innerPanel?.className).toContain(releaseModalStyles.modal);
   });
 });
