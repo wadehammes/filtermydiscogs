@@ -7,14 +7,17 @@ export type SiteFaqSeeAlsoLink = {
   label: string;
 };
 
-const faqEntryQuestionHash = (entryId: string): string =>
+export const faqEntryQuestionId = (entryId: string): string =>
   `faq-${entryId}-question`;
+
+export const faqEntryHref = (entryId: string): string =>
+  `/faq#${faqEntryQuestionId(entryId)}`;
 
 export const faqSeeAlsoLink = (
   targetId: string,
   label: string,
 ): SiteFaqSeeAlsoLink => ({
-  href: `/faq#${faqEntryQuestionHash(targetId)}`,
+  href: faqEntryHref(targetId),
   label,
 });
 

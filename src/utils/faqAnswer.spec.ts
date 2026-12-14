@@ -2,13 +2,11 @@ import { describe, expect, it } from "@jest/globals";
 import {
   faqAnswerPlainText,
   faqEntryFullPlainText,
+  faqEntryHref,
   faqSeeAlsoLink,
   type SiteFaqAnswerPart,
 } from "src/constants/faqAnswerShape.constants";
-import {
-  faqEntryHref,
-  parseFaqEntryIdFromQuestionHash,
-} from "src/utils/faqAnswer";
+import { parseFaqEntryIdFromQuestionHash } from "src/utils/faqAnswer";
 
 describe("faqAnswer", () => {
   it("when building plain text, concatenates text parts and link labels without markup", () => {
@@ -36,6 +34,11 @@ describe("faqAnswer", () => {
         seeAlso: [faqSeeAlsoLink("collection-ask", "Collection Ask")],
       }),
     ).toBe("Sign in required. Related: Collection Ask.");
+  });
+
+  it("when seeAlso links use faqSeeAlsoLink, href round-trips through hash parser", () => {
+    const link = faqSeeAlsoLink("collection-ask", "Collection Ask");
+    expect(parseFaqEntryIdFromQuestionHash(link.href)).toBe("collection-ask");
   });
 
   it("parses entry id from faq question hash anchors", () => {

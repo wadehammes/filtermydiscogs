@@ -18,12 +18,11 @@ import { buildPublicSharePageMetadata } from "src/lib/public-share-metadata.serv
 import { buildPublicShareIdStaticParams } from "src/lib/public-share-static-params.server";
 import { buildPublicCrateJsonLd } from "src/utils/structuredData/buildPublicCrateJsonLd";
 
-export async function generateStaticParams() {
-  return buildPublicShareIdStaticParams(
+export const generateStaticParams = () =>
+  buildPublicShareIdStaticParams(
     getPublicCrateIdsForStaticGeneration,
     PUBLIC_CRATE_BUILD_PRERENDER_LIMIT,
   );
-}
 
 export async function generateMetadata({
   params,

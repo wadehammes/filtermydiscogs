@@ -18,12 +18,11 @@ import { buildPublicSharePageMetadata } from "src/lib/public-share-metadata.serv
 import { buildPublicShareIdStaticParams } from "src/lib/public-share-static-params.server";
 import { buildPublicPlaylistJsonLd } from "src/utils/structuredData/buildPublicPlaylistJsonLd";
 
-export async function generateStaticParams() {
-  return buildPublicShareIdStaticParams(
+export const generateStaticParams = () =>
+  buildPublicShareIdStaticParams(
     getPublicPlaylistIdsForStaticGeneration,
     PUBLIC_PLAYLIST_BUILD_PRERENDER_LIMIT,
   );
-}
 
 export async function generateMetadata({
   params,

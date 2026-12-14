@@ -1,9 +1,3 @@
-export const faqEntryQuestionId = (entryId: string): string =>
-  `faq-${entryId}-question`;
-
-export const faqEntryHref = (entryId: string): string =>
-  `/faq#${faqEntryQuestionId(entryId)}`;
-
 export const parseFaqEntryIdFromQuestionHash = (
   hashOrHref: string,
 ): string | null => {
