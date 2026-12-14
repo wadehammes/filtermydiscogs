@@ -5,7 +5,7 @@ import type { DiscogsRelease } from "src/types";
 import { sortReleases } from "./sortReleases";
 
 describe("sortReleases", () => {
-  it("sorts by DateAddedNew (newest first)", () => {
+  const buildDateAddedReleases = () => {
     const release1 = releaseFactory.build({
       date_added: "2023-01-01T00:00:00Z",
     });
@@ -15,102 +15,63 @@ describe("sortReleases", () => {
     const release3 = releaseFactory.build({
       date_added: "2023-01-03T00:00:00Z",
     });
-    const releases = [release1, release2, release3];
 
-    const result = sortReleases(releases, SortValues.DateAddedNew);
+    return [release1, release2, release3];
+  };
 
-    expect(result[0]).toEqual(release3);
-    expect(result[1]).toEqual(release2);
-    expect(result[2]).toEqual(release1);
-  });
-
-  it("sorts by DateAddedOld (oldest first)", () => {
-    const release1 = releaseFactory.build({
-      date_added: "2023-01-01T00:00:00Z",
-    });
-    const release2 = releaseFactory.build({
-      date_added: "2023-01-02T00:00:00Z",
-    });
-    const release3 = releaseFactory.build({
-      date_added: "2023-01-03T00:00:00Z",
-    });
-    const releases = [release1, release2, release3];
-
-    const result = sortReleases(releases, SortValues.DateAddedOld);
-
-    expect(result[0]).toEqual(release1);
-    expect(result[1]).toEqual(release2);
-    expect(result[2]).toEqual(release3);
-  });
-
-  it("sorts by AlbumYearNew (newest year first)", () => {
+  const buildYearReleases = () => {
     const release1 = releaseFactory.build();
     release1.basic_information.year = 2020;
     const release2 = releaseFactory.build();
     release2.basic_information.year = 2021;
     const release3 = releaseFactory.build();
     release3.basic_information.year = 2022;
-    const releases = [release1, release2, release3];
 
-    const result = sortReleases(releases, SortValues.AlbumYearNew);
+    return [release1, release2, release3];
+  };
 
-    expect(result[0]).toEqual(release3);
-    expect(result[1]).toEqual(release2);
-    expect(result[2]).toEqual(release1);
+  const buildRatedReleases = () => {
+    const release1 = releaseFactory.build({ rating: 3 });
+    const release2 = releaseFactory.build({ rating: 5 });
+    const release3 = releaseFactory.build({ rating: 4 });
+
+    return [release1, release2, release3];
+  };
+
+  it.each([
+    [SortValues.DateAddedNew, [2, 1, 0]],
+    [SortValues.DateAddedOld, [0, 1, 2]],
+  ] as const)("sorts by date added (%s)", (sortValue, expectedOrderIndexes) => {
+    const releases = buildDateAddedReleases();
+    const result = sortReleases(releases, sortValue);
+
+    expect(result.map((release) => releases.indexOf(release))).toEqual([
+      ...expectedOrderIndexes,
+    ]);
   });
 
-  it("sorts by AlbumYearOld (oldest year first)", () => {
-    const release1 = releaseFactory.build();
-    release1.basic_information.year = 2020;
-    const release2 = releaseFactory.build();
-    release2.basic_information.year = 2021;
-    const release3 = releaseFactory.build();
-    release3.basic_information.year = 2022;
-    const releases = [release1, release2, release3];
+  it.each([
+    [SortValues.AlbumYearNew, [2, 1, 0]],
+    [SortValues.AlbumYearOld, [0, 1, 2]],
+  ] as const)("sorts by album year (%s)", (sortValue, expectedOrderIndexes) => {
+    const releases = buildYearReleases();
+    const result = sortReleases(releases, sortValue);
 
-    const result = sortReleases(releases, SortValues.AlbumYearOld);
-
-    expect(result[0]).toEqual(release1);
-    expect(result[1]).toEqual(release2);
-    expect(result[2]).toEqual(release3);
+    expect(result.map((release) => releases.indexOf(release))).toEqual([
+      ...expectedOrderIndexes,
+    ]);
   });
 
-  it("sorts by RatingHigh (highest first)", () => {
-    const release1 = releaseFactory.build({
-      rating: 3,
-    });
-    const release2 = releaseFactory.build({
-      rating: 5,
-    });
-    const release3 = releaseFactory.build({
-      rating: 4,
-    });
-    const releases = [release1, release2, release3];
+  it.each([
+    [SortValues.RatingHigh, [1, 2, 0]],
+    [SortValues.RatingLow, [0, 2, 1]],
+  ] as const)("sorts by rating (%s)", (sortValue, expectedOrderIndexes) => {
+    const releases = buildRatedReleases();
+    const result = sortReleases(releases, sortValue);
 
-    const result = sortReleases(releases, SortValues.RatingHigh);
-
-    expect(result[0]).toEqual(release2);
-    expect(result[1]).toEqual(release3);
-    expect(result[2]).toEqual(release1);
-  });
-
-  it("sorts by RatingLow (lowest first)", () => {
-    const release1 = releaseFactory.build({
-      rating: 3,
-    });
-    const release2 = releaseFactory.build({
-      rating: 5,
-    });
-    const release3 = releaseFactory.build({
-      rating: 4,
-    });
-    const releases = [release1, release2, release3];
-
-    const result = sortReleases(releases, SortValues.RatingLow);
-
-    expect(result[0]).toEqual(release1);
-    expect(result[1]).toEqual(release3);
-    expect(result[2]).toEqual(release2);
+    expect(result.map((release) => releases.indexOf(release))).toEqual([
+      ...expectedOrderIndexes,
+    ]);
   });
 
   it("sorts by AZArtist (A-Z)", () => {
