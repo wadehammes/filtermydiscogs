@@ -13,6 +13,7 @@ import {
   openFilterCombobox,
   openFilterSelect,
   selectMultiFilterOption,
+  selectSingleFilterOption,
 } from "src/tests/filterControlTestHelpers";
 import { FILTERS_STORAGE_KEY } from "src/utils/filtersStorage";
 import { createFilterView } from "src/utils/filterViews";
@@ -71,6 +72,35 @@ describe("FiltersDrawer", () => {
     expect(
       screen.getByRole("option", { name: "Date Added oldest" }),
     ).toBeInTheDocument();
+  });
+
+  it("when Sort by is Artist A–Z, Then by menu omits Artist choices", async () => {
+    po.renderFiltersDrawer({
+      sessionFilters: persistedFiltersFactory.withDefaults({
+        selectedSort: SortValues.AZArtist,
+      }),
+    });
+
+    await openFilterSelect("Then by");
+
+    const optionText = screen
+      .getAllByRole("option", { hidden: true })
+      .map((node) => node.textContent ?? "")
+      .join(" ");
+
+    expect(optionText).not.toMatch(/Artist/);
+    expect(optionText).toMatch(/Date Added/);
+  });
+
+  it("when the user picks Artist A–Z for Sort by, updates the compact trigger label", async () => {
+    po.renderFiltersDrawer();
+
+    await openFilterSelect("Sort by");
+    await selectSingleFilterOption("Artist");
+
+    await waitFor(() => {
+      expect(screen.getByText("Artist A–Z")).toBeInTheDocument();
+    });
   });
 
   it("opens the Views menu from the filters drawer", async () => {

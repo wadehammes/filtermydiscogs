@@ -8,6 +8,7 @@ import {
   BasePageObject,
   type BasePageObjectProps,
 } from "src/tests/BasePageObject.po";
+import { playlistSummaryFactory } from "src/tests/factories/PlaylistSummary.factory";
 import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
 import { setupMockMatchMedia } from "src/tests/mocks/mockMatchMedia.mock";
 import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiMocks";
@@ -54,6 +55,15 @@ export class PlaylistDrawerPageObject extends BasePageObject {
 
   mockPlaylistsLoadFailure(): void {
     mockApiResponse(false, mockApi.playlists, [], playlistsApiError);
+  }
+
+  mockPlaylistsLoaded(): void {
+    mockApiResponse(
+      true,
+      mockApi.playlists,
+      [playlistSummaryFactory.empty({ name: "Weekend" })],
+      playlistsApiError,
+    );
   }
 
   renderPlaylistDrawer(
