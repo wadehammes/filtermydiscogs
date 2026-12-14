@@ -18,24 +18,6 @@ import { render, screen, waitFor } from "test-utils";
 
 jest.mock("src/api/urls");
 
-jest.mock("src/components/ReleaseCardGrid/ReleaseCardGrid.component", () => ({
-  ReleaseCardGrid: () => <div data-testid="fmdReleaseCardGridMock" />,
-}));
-
-jest.mock(
-  "src/components/PublicReleaseModal/PublicReleaseModal.component",
-  () => ({
-    PublicReleaseModal: () => null,
-  }),
-);
-
-jest.mock(
-  "src/components/LoginConnectButton/LoginConnectButton.component",
-  () => ({
-    LoginConnectButton: () => null,
-  }),
-);
-
 let po: PublicCratePageObject;
 
 describe("PublicCrateClient", () => {

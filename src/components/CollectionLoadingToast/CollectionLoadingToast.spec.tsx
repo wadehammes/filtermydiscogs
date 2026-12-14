@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it } from "@jest/globals";
 import type { ReactElement } from "react";
 import { showCollectionLoadingToast } from "src/components/CollectionLoadingToast/collectionLoadingToast";
 import {
@@ -22,7 +22,7 @@ jest.mock("src/utils/toast", () => ({
 
 const mockToastLoading = jest.mocked(toast.loading);
 
-describe("collection loading helpers", () => {
+describe("collectionLoadingToast", () => {
   beforeEach(() => {
     localStorage.clear();
     jest.clearAllMocks();
@@ -52,12 +52,6 @@ describe("collection loading helpers", () => {
     persistCollectionItemCount("testuser", 11400);
 
     expect(resolveCollectionTotalItems("testuser", null)).toBe(11400);
-  });
-});
-
-describe("showCollectionLoadingToast", () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
   });
 
   it("shows a bottom-center loading toast for large collections", () => {

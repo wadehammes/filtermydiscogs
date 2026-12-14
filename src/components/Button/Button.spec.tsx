@@ -1,25 +1,76 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
+import styles from "src/components/Button/Button.module.css";
 import { ButtonPageObject } from "src/components/Button/Button.po";
 import { screen } from "test-utils";
 
 let po: ButtonPageObject;
+
+const variantClassCases: Array<{
+  variant:
+    | "primary"
+    | "secondary"
+    | "danger"
+    | "ghost"
+    | "success"
+    | "outlinePrimary";
+  expectedClass: string;
+}> = [
+  { variant: "primary", expectedClass: styles.primary },
+  { variant: "secondary", expectedClass: styles.secondary },
+  { variant: "danger", expectedClass: styles.danger },
+  { variant: "ghost", expectedClass: styles.ghost },
+];
+
+const sizeClassCases: Array<{
+  size: "sm" | "md" | "lg";
+  expectedClass: string;
+}> = [
+  { size: "sm", expectedClass: styles.sm },
+  { size: "md", expectedClass: styles.md },
+  { size: "lg", expectedClass: styles.lg },
+];
 
 describe("Button", () => {
   beforeEach(() => {
     po = new ButtonPageObject();
   });
 
-  it("renders component root", () => {
-    po.renderButton();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
-  it("renders children", () => {
+  it("renders children as an accessible button", () => {
     po.renderButton();
     expect(
       screen.getByRole("button", { name: "Click me" }),
     ).toBeInTheDocument();
+  });
+
+  it.each(variantClassCases)(
+    "applies $variant variant classes",
+    ({ variant, expectedClass }) => {
+      const { container } = po.renderButton({ variant });
+      const button = container.querySelector("button");
+      expect(button?.className).toContain(expectedClass);
+    },
+  );
+
+  it.each(sizeClassCases)(
+    "applies $size size classes",
+    ({ size, expectedClass }) => {
+      const { container } = po.renderButton({ size });
+      const button = container.querySelector("button");
+      expect(button?.className).toContain(expectedClass);
+    },
+  );
+
+  it("applies secondary and medium size by default", () => {
+    const { container } = po.renderButton();
+    const button = container.querySelector("button");
+    expect(button?.className).toContain(styles.secondary);
+    expect(button?.className).toContain(styles.md);
+  });
+
+  it("applies custom className", () => {
+    const { container } = po.renderButton({ className: "custom-class" });
+    expect(container.firstChild).toHaveClass("custom-class");
   });
 
   it("calls onClick when clicked", async () => {
@@ -57,53 +108,6 @@ describe("Button", () => {
     expect(handleClick).not.toHaveBeenCalled();
   });
 
-  it("applies primary variant", () => {
-    const { container } = po.renderButton({ variant: "primary" });
-    const button = container.querySelector("button");
-    expect(button?.className).toContain("button");
-  });
-
-  it("applies secondary variant", () => {
-    const { container } = po.renderButton({ variant: "secondary" });
-    const button = container.querySelector("button");
-    expect(button?.className).toContain("button");
-  });
-
-  it("applies danger variant", () => {
-    const { container } = po.renderButton({ variant: "danger" });
-    const button = container.querySelector("button");
-    expect(button?.className).toContain("button");
-  });
-
-  it("applies ghost variant", () => {
-    const { container } = po.renderButton({ variant: "ghost" });
-    const button = container.querySelector("button");
-    expect(button?.className).toContain("button");
-  });
-
-  it("applies small size", () => {
-    const { container } = po.renderButton({ size: "sm" });
-    const button = container.querySelector("button");
-    expect(button?.className).toContain("button");
-  });
-
-  it("applies medium size", () => {
-    const { container } = po.renderButton({ size: "md" });
-    const button = container.querySelector("button");
-    expect(button?.className).toContain("button");
-  });
-
-  it("applies large size", () => {
-    const { container } = po.renderButton({ size: "lg" });
-    const button = container.querySelector("button");
-    expect(button?.className).toContain("button");
-  });
-
-  it("applies custom className", () => {
-    const { container } = po.renderButton({ className: "custom-class" });
-    expect(container.firstChild).toHaveClass("custom-class");
-  });
-
   it("disables button when disabled prop is true", () => {
     po.renderButton({ disabled: true });
     expect(screen.getByRole("button")).toBeDisabled();
@@ -133,18 +137,6 @@ describe("Button", () => {
       "aria-labelledby",
       "label",
     );
-  });
-
-  it("defaults to secondary variant", () => {
-    const { container } = po.renderButton();
-    const button = container.querySelector("button");
-    expect(button?.className).toContain("button");
-  });
-
-  it("defaults to medium size", () => {
-    const { container } = po.renderButton();
-    const button = container.querySelector("button");
-    expect(button?.className).toContain("button");
   });
 
   it("forwards ref to the native button element", () => {

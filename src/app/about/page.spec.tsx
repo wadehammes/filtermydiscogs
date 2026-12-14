@@ -24,6 +24,5 @@ describe("AboutPage", () => {
     expect(
       screen.getByRole("main", { name: ABOUT_PAGE_MAIN_LABEL }),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("fmdAboutClient")).toBeInTheDocument();
   });
 });

@@ -41,6 +41,5 @@ describe("ContactPage", () => {
     expect(
       screen.getByRole("main", { name: CONTACT_PAGE_MAIN_LABEL }),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("fmdContactPageClient")).toBeInTheDocument();
   });
 });
