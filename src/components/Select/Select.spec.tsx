@@ -56,11 +56,6 @@ describe("Select", () => {
     await closeOpenFilterComboboxes();
   });
 
-  it("renders component root", () => {
-    po.renderSelect();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("renders with label and placeholder", () => {
     const handleChange = jest.fn();
     po.renderSelect({

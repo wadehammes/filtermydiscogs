@@ -22,23 +22,6 @@ describe("ConfirmDialog", () => {
     expect(dialog).toContainOneByText("Are you sure you want to proceed?");
   });
 
-  it("renders component root when open", () => {
-    po.renderConfirmDialog();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
-  it("displays title", () => {
-    po.renderConfirmDialog();
-    expect(screen.getByRole("dialog")).toContainOneByText("Confirm Action");
-  });
-
-  it("displays message", () => {
-    po.renderConfirmDialog();
-    expect(screen.getByRole("dialog")).toContainOneByText(
-      "Are you sure you want to proceed?",
-    );
-  });
-
   it("calls onConfirm when confirm button is clicked", async () => {
     const onConfirm = jest.fn();
     const user = userEvent.setup();

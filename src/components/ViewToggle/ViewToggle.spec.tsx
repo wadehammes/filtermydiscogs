@@ -10,22 +10,12 @@ describe("ViewToggle", () => {
     po = new ViewTogglePageObject();
   });
 
-  it("renders component root", () => {
-    po.renderViewToggle();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
-  it("groups view buttons in a segmented control fieldset", () => {
+  it("groups Grid, Table, and Random in a collection view fieldset", () => {
     po.renderViewToggle();
 
     expect(
       screen.getByRole("group", { name: "Collection view mode" }),
     ).toBeInTheDocument();
-  });
-
-  it("renders all view buttons", () => {
-    po.renderViewToggle();
-
     expect(screen.getByRole("button", { name: "Grid" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Table" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Random" })).toBeInTheDocument();
@@ -42,17 +32,20 @@ describe("ViewToggle", () => {
     expect(screen.getByRole("button", { name: "Grid" })).not.toBePressed();
   });
 
-  it("calls onViewChange when card view is clicked", async () => {
-    const user = userEvent.setup();
-    po.renderViewToggle({ currentView: "list" });
+  it.each([
+    ["list", "Grid", "card"] as const,
+    ["card", "Table", "list"] as const,
+  ])(
+    "calls onViewChange when %s is active and %s is clicked",
+    async (currentView, buttonName, nextView) => {
+      const user = userEvent.setup();
+      po.renderViewToggle({ currentView });
 
-    const cardButton = screen.getByRole("button", {
-      name: "Grid",
-    });
-    await user.click(cardButton);
+      await user.click(screen.getByRole("button", { name: buttonName }));
 
-    expect(po.onViewChange).toHaveBeenCalledWith("card");
-  });
+      expect(po.onViewChange).toHaveBeenCalledWith(nextView);
+    },
+  );
 
   it("scrolls to top when a view mode button is clicked", async () => {
     const user = userEvent.setup();
@@ -62,18 +55,6 @@ describe("ViewToggle", () => {
     await user.click(screen.getByRole("button", { name: "Grid" }));
 
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
-  });
-
-  it("calls onViewChange when list view is clicked", async () => {
-    const user = userEvent.setup();
-    po.renderViewToggle({ currentView: "card" });
-
-    const listButton = screen.getByRole("button", {
-      name: "Table",
-    });
-    await user.click(listButton);
-
-    expect(po.onViewChange).toHaveBeenCalledWith("list");
   });
 
   it("calls onViewChange when random view is clicked (not already in random)", async () => {

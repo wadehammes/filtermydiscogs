@@ -18,11 +18,6 @@ describe("AutocompleteSelect", () => {
     po = new AutocompleteSelectPageObject();
   });
 
-  it("renders component root", () => {
-    po.renderAutocompleteSelect();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("opens popup with search input", async () => {
     po.renderAutocompleteSelect();
 

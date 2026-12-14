@@ -18,11 +18,6 @@ describe("SearchBar", () => {
     jest.useRealTimers();
   });
 
-  it("renders component root", () => {
-    po.renderSearchBar();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("renders with placeholder", () => {
     po.renderSearchBar({ placeholder: "Search..." });
 
