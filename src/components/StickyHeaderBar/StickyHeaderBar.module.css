@@ -19,13 +19,15 @@
 }
 
 .desktopNav {
+  align-items: stretch;
   display: none;
+  height: 100%;
   left: 50%;
   position: absolute;
   transform: translateX(-50%);
 
   @media (width >= 1024px) {
-    display: block;
+    display: flex;
   }
 }
 

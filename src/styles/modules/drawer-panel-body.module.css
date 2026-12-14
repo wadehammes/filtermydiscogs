@@ -1,0 +1,25 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+
+  &:has(.emptyState, .loadingState) {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.loadingState {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-height: 0;
+  padding: var(--space-6);
+}
+
+.emptyState {
+  flex: 1;
+  min-height: 0;
+  text-wrap: balance;
+}

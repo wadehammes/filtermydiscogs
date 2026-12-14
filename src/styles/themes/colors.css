@@ -80,13 +80,15 @@
     color-mix(in srgb, var(--link) 72%, black 28%),
     color-mix(in srgb, var(--link) 72%, black 28%)
   );
-  --nav-item-active-background: light-dark(
-    color-mix(in srgb, var(--link) 12%, var(--background)),
-    color-mix(in srgb, var(--link) 16%, var(--background))
+  --nav-item-color: light-dark(
+    color-mix(in srgb, var(--muted-foreground) 70%, var(--foreground)),
+    color-mix(in srgb, var(--muted-foreground) 62%, var(--foreground))
   );
-  --nav-item-active-color: light-dark(
-    color-mix(in srgb, var(--link) 82%, black 18%),
-    color-mix(in srgb, var(--link) 48%, white 52%)
+  --nav-item-active-color: var(--foreground);
+  --nav-item-active-indicator: var(--primary);
+  --nav-item-hover-indicator: light-dark(
+    color-mix(in srgb, var(--border) 55%, var(--muted-foreground)),
+    color-mix(in srgb, var(--border) 70%, var(--muted-foreground))
   );
 
   /* Secondary */

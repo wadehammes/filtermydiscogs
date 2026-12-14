@@ -1,7 +1,8 @@
 .navigation {
-  align-items: center;
+  align-items: stretch;
   display: inline-flex;
   gap: var(--nav-link-gap);
+  height: 100%;
   margin: 0;
   padding: 0;
 
@@ -14,23 +15,35 @@
   align-items: center;
   background: transparent;
   border: none;
-  border-radius: var(--radius-ui);
-  color: color-mix(in srgb, var(--muted-foreground) 55%, var(--foreground));
+  border-radius: var(--radius-none);
+  color: var(--nav-item-color);
   cursor: pointer;
   display: flex;
   font-family: var(--nav-link-font-family);
   font-size: var(--nav-link-font-size);
   font-weight: var(--nav-link-font-weight);
   gap: var(--space-2);
+  height: 100%;
   letter-spacing: var(--nav-link-letter-spacing);
   line-height: var(--nav-link-line-height);
-  padding: var(--space-2) var(--space-3);
+  padding: 0 var(--space-3);
   position: relative;
   text-decoration: none;
-  transition:
-    color var(--transition-fast),
-    background-color var(--transition-fast);
+  transition: color var(--transition-fast);
   white-space: nowrap;
+
+  &::after {
+    background: transparent;
+    bottom: 0;
+    content: "";
+    height: 0;
+    left: 0;
+    position: absolute;
+    right: 0;
+    transition:
+      background-color var(--transition-fast),
+      height var(--transition-fast);
+  }
 
   &:disabled {
     cursor: not-allowed;
@@ -39,13 +52,30 @@
   }
 
   &:hover:not(.active, .disabled) {
-    color: var(--foreground);
+    color: color-mix(
+      in srgb,
+      var(--nav-item-active-color) 55%,
+      var(--nav-item-color)
+    );
+
+    &::after {
+      background: var(--nav-item-hover-indicator);
+      height: 3px;
+    }
   }
 
   &.active {
-    background-color: var(--nav-item-active-background);
     color: var(--nav-item-active-color);
     font-weight: var(--font-semibold);
+
+    &::after {
+      background: var(--nav-item-active-indicator);
+      height: 3px;
+    }
+
+    &:hover:not(.disabled)::after {
+      height: 5px;
+    }
   }
 
   &.disabled {
@@ -57,6 +87,7 @@
 
 .icon {
   align-items: center;
+  color: currentcolor;
   display: flex;
   font-size: var(--text-base);
   height: 1em;
