@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { ContactPageClientPageObject } from "src/components/ContactPageClient/ContactPageClient.po";
 import {
   CONTACT_FORM_LOGIN_GATE_LEDE,
-  CONTACT_FORM_PAGE_LEDE,
+  CONTACT_FORM_PAGE_LEDE_LINES,
 } from "src/constants/contactForm.constants";
 import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
 import { screen } from "test-utils";
@@ -21,8 +21,12 @@ describe("ContactPageClient", () => {
       screen.getByRole("heading", { level: 1, name: "Contact" }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("fmdContactForm")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2 })).toBeInTheDocument();
+    for (const line of CONTACT_FORM_PAGE_LEDE_LINES) {
+      expect(screen.getByText(line)).toBeInTheDocument();
+    }
     expect(
-      screen.getByRole("heading", { level: 2, name: CONTACT_FORM_PAGE_LEDE }),
+      screen.getByRole("heading", { level: 3, name: "FAQ" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 3, name: "GitHub" }),
@@ -64,6 +68,10 @@ describe("ContactPageClient", () => {
   it("renders internal and external sidebar links", () => {
     po.renderContactPageClient({ signedIn: true });
 
+    expect(screen.getByRole("link", { name: "Read the FAQ" })).toHaveAttribute(
+      "href",
+      "/faq",
+    );
     expect(
       screen.getByRole("link", { name: "Terms and privacy" }),
     ).toHaveAttribute("href", "/legal");

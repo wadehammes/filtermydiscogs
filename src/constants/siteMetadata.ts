@@ -41,6 +41,13 @@ export const PUBLIC_SHARE_PAGE_ROBOTS = {
   follow: true,
 } as const;
 
+export const INDEXABLE_MARKETING_PAGE_ROBOTS = {
+  index: true,
+  follow: true,
+} as const;
+
+export const siteLogoUrl = (): string => siteCanonicalUrl("/icon.png");
+
 export const PAGE_DESCRIPTIONS = {
   releases:
     "Search, filter, and sort your Discogs collection. Open releases for tracklists, in-app playback, and playlists or crates as you browse.",
@@ -58,39 +65,10 @@ export const PAGE_DESCRIPTIONS = {
   about: `About ${SITE_NAME}: search and filter your Discogs collection, playlists and crates, in-app playback, collection stats, mosaics, and how we handle your data. Includes ${COLLECTION_FORMATS_PHRASE}.`,
   contact: `Contact the ${SITE_NAME} team: send a message, feature ideas, or find GitHub, email, and support links.`,
   legal: `Terms of Service and Privacy Policy for ${SITE_NAME}.`,
+  faq: `Frequently asked questions about ${SITE_NAME}: sign-in, Collection Ask, filters, sharing, playback, your data, and account deletion.`,
   admin: "Admin statistics and analytics dashboard.",
   crateFallback: `A shared crate on ${SITE_NAME}.`,
   playlistFallback: `A shared playlist on ${SITE_NAME}.`,
   releaseListenFallback:
     "This Discogs release could not be found. It may have been removed or the link may be wrong.",
 } as const;
-
-export const homeStructuredData = () => {
-  const siteUrl = getMetadataSiteUrl();
-
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        name: SITE_NAME,
-        url: siteUrl,
-        description: SITE_DESCRIPTION,
-      },
-      {
-        "@type": "SoftwareApplication",
-        name: SITE_NAME,
-        url: siteUrl,
-        description: SITE_DESCRIPTION,
-        applicationCategory: "MusicApplication",
-        operatingSystem: "Web",
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-        },
-        sameAs: [SITE_GITHUB_URL, SITE_INSTAGRAM_URL],
-      },
-    ],
-  };
-};

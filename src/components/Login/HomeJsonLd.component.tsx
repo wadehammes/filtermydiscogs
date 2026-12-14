@@ -1,11 +1,6 @@
-import { homeStructuredData } from "src/constants/siteMetadata";
+import { JsonLdScript } from "src/components/StructuredData/JsonLdScript.server";
+import { buildHomeStructuredData } from "src/utils/structuredData/buildHomeStructuredData";
 
-export const HomeJsonLd = () => {
-  const structuredData = homeStructuredData();
-
-  return (
-    <script id="home-json-ld" type="application/ld+json">
-      {JSON.stringify(structuredData)}
-    </script>
-  );
-};
+export const HomeJsonLd = () => (
+  <JsonLdScript id="home-json-ld" data={buildHomeStructuredData()} />
+);

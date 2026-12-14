@@ -22,13 +22,14 @@ import { definedProps } from "src/utils/definedProps";
 import styles from "./PublicPageHeader.module.css";
 
 type PublicPageHeaderProps = {
-  currentPage?: "home" | "about" | "contact" | "legal";
+  currentPage?: "home" | "about" | "contact" | "faq" | "legal";
   variant?: "default" | "gradient";
 };
 
 const PUBLIC_NAV_ITEMS = [
   { page: "home", href: "/", label: "Home" },
   { page: "about", href: "/about", label: "About" },
+  { page: "faq", href: "/faq", label: "FAQ" },
   { page: "contact", href: "/contact", label: CONTACT_NAV_LABEL },
   { page: "legal", href: "/legal", label: "Legal" },
 ] as const;

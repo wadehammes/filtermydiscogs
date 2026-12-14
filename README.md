@@ -77,17 +77,17 @@ Editors: day-to-day in [Zed](.zed/settings.json). Cursor agents use [`.cursor/en
 
 ## Routes
 
-| Path                                             | Purpose                                               |
-| ------------------------------------------------ | ----------------------------------------------------- |
-| `/`                                              | Landing / Discogs login                               |
-| `/collection`                                    | Browse, filter, sort; crates and playlists side panel |
-| `/crates`, `/crates/[id]`                        | Crate hub and owner workspace                         |
-| `/crate/[id]`, `/playlist/[id]`, `/release/[id]` | Public share (no login)                               |
-| `/dashboard`                                     | Collection analytics                                  |
-| `/mosaic`                                        | Cover grid and export                                 |
-| `/settings`                                      | Account, theme, sync, privacy, donate                 |
-| `/about`, `/contact`, `/legal`                   | About, contact form (Discogs sign-in), terms, privacy |
-| `/admin`                                         | Stats when `ADMIN_USER_ID` is set                     |
+| Path                                             | Purpose                                                    |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| `/`                                              | Landing / Discogs login                                    |
+| `/collection`                                    | Browse, filter, sort; crates and playlists side panel      |
+| `/crates`, `/crates/[id]`                        | Crate hub and owner workspace                              |
+| `/crate/[id]`, `/playlist/[id]`, `/release/[id]` | Public share (no login)                                    |
+| `/dashboard`                                     | Collection analytics                                       |
+| `/mosaic`                                        | Cover grid and export                                      |
+| `/settings`                                      | Account, theme, sync, privacy, donate                      |
+| `/about`, `/contact`, `/faq`, `/legal`           | About, contact form (Discogs sign-in), FAQ, terms, privacy |
+| `/admin`                                         | Stats when `ADMIN_USER_ID` is set                          |
 
 ## Tech stack
 

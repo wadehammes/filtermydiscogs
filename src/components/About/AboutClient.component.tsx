@@ -143,6 +143,11 @@ export const AboutClient = () => {
             <p className={styles.tileBody}>{ABOUT_LEGAL_TILE_BODY}</p>
             <ul className={styles.legalLinkList}>
               <li>
+                <Link href="/faq" className={styles.link}>
+                  FAQ
+                </Link>
+              </li>
+              <li>
                 <Link href="/legal" className={styles.link}>
                   Terms & Privacy
                 </Link>

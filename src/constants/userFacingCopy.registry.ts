@@ -41,6 +41,11 @@ import {
   EMAIL_ACCOUNT_CAPTURE_TOAST_TITLE,
 } from "src/constants/emailAccountToast.constants";
 import {
+  FAQ_PAGE_LEDE,
+  FAQ_PAGE_TITLE,
+  SITE_FAQ_ENTRIES,
+} from "src/constants/faq.constants";
+import {
   getLoginPageCopyEntries,
   LOGIN_PAGE_COPY_SOURCE_FILES,
   type LoginPageCopyEntry,
@@ -230,6 +235,33 @@ export const getUserFacingCopyEntries = (
       text: ABOUT_PAGE_BODY,
       source: "about.constants.ts",
     },
+    {
+      id: "faq.pageTitle",
+      text: FAQ_PAGE_TITLE,
+      source: "faq.constants.ts",
+    },
+    {
+      id: "faq.pageLede",
+      text: FAQ_PAGE_LEDE,
+      source: "faq.constants.ts",
+    },
+    ...SITE_FAQ_ENTRIES.flatMap((entry) => [
+      {
+        id: `faq.${entry.id}.question`,
+        text: entry.question,
+        source: "faq.constants.ts",
+      },
+      {
+        id: `faq.${entry.id}.answer`,
+        text: entry.answer,
+        source: "faq.constants.ts",
+      },
+      ...(entry.seeAlso ?? []).map((link, index) => ({
+        id: `faq.${entry.id}.seeAlso.${index}`,
+        text: link.label,
+        source: "faq.constants.ts",
+      })),
+    ]),
     {
       id: "about.whyHeading",
       text: ABOUT_WHY_HEADING,

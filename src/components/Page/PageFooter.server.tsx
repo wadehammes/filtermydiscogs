@@ -69,6 +69,14 @@ export const PageFooter = async ({
               [styles.onGradientMuted]: variant === "gradient",
             })}
           >
+            <Link href="/faq">FAQ</Link>
+          </span>
+          &bull;
+          <span
+            className={classNames({
+              [styles.onGradientMuted]: variant === "gradient",
+            })}
+          >
             <Link href="/contact">{CONTACT_NAV_LABEL}</Link>
           </span>
           &bull;

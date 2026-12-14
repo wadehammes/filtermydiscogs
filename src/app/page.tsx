@@ -6,6 +6,7 @@ import { PublicAuthLayout } from "src/components/PublicAuthLayout/PublicAuthLayo
 import { DEFAULT_OPEN_GRAPH_IMAGE, DEFAULT_TWITTER_IMAGE } from "src/constants";
 import {
   getMetadataSiteUrl,
+  INDEXABLE_MARKETING_PAGE_ROBOTS,
   SITE_DEFAULT_TITLE,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -17,6 +18,7 @@ const baseUrl = getMetadataSiteUrl();
 export const metadata: Metadata = {
   title: SITE_DEFAULT_TITLE,
   description: SITE_DESCRIPTION,
+  robots: INDEXABLE_MARKETING_PAGE_ROBOTS,
   alternates: {
     canonical: siteCanonicalUrl("/"),
   },

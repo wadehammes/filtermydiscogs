@@ -168,6 +168,10 @@
   }
 }
 
+.pageSubtitleLine {
+  display: block;
+}
+
 .tileMain {
   display: flex;
   flex: 1;
