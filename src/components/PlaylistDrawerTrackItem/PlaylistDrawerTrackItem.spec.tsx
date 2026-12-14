@@ -12,15 +12,26 @@ describe("PlaylistDrawerTrackItem", () => {
     po = new PlaylistDrawerTrackItemPageObject();
   });
 
+  it("when the artwork open control is pressed, opens the release without starting playback", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const onPlayTrack = jest.fn();
+    const onReleaseClick = jest.fn();
+    const track = playlistTrackRowFactory.opening();
+
+    po.renderPlaylistDrawerTrackItem({ track, onPlayTrack, onReleaseClick });
+
+    await user.click(screen.getByRole("button", { name: "Open Test Album" }));
+
+    expect(onReleaseClick).toHaveBeenCalledWith(track.instance_id);
+    expect(onPlayTrack).not.toHaveBeenCalled();
+  });
+
   it("when the play row is pressed, calls onPlayTrack with that track", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     const onPlayTrack = jest.fn();
     const track = playlistTrackRowFactory.opening();
 
     po.renderPlaylistDrawerTrackItem({ track, onPlayTrack });
-
-    await user.click(screen.getByRole("button", { name: "Open Test Album" }));
-    expect(onPlayTrack).not.toHaveBeenCalled();
 
     const playRow = screen.getByText("Test Artist").closest("button");
     expect(playRow).toBeTruthy();
