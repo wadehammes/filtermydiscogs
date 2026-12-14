@@ -9,21 +9,8 @@ describe("filterReleases", () => {
     clearReleaseSearchIndex();
   });
 
-  it("returns all releases when no filters are applied", () => {
+  it("returns all releases when filters and search query are empty", () => {
     const releases = releaseFactory.buildList(5);
-    const result = filterReleases({
-      releases,
-      selectedStyles: [],
-      selectedYears: [],
-      selectedFormats: [],
-    });
-
-    expect(result).toEqual(releases);
-    expect(result).toHaveLength(5);
-  });
-
-  it("returns all releases when filters are empty arrays and no search query", () => {
-    const releases = releaseFactory.buildList(3);
     const result = filterReleases({
       releases,
       selectedStyles: [],
@@ -33,6 +20,7 @@ describe("filterReleases", () => {
     });
 
     expect(result).toEqual(releases);
+    expect(result).toHaveLength(5);
   });
 
   it("filters by single style", () => {

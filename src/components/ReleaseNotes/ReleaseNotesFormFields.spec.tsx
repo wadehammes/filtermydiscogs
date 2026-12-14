@@ -212,16 +212,14 @@ describe("ReleaseNotesFormFields", () => {
     expect(onTextFieldChange).toHaveBeenCalled();
     expect(po.getFormMethods().getValues()["3"]).toBe("");
   });
-});
 
-describe("getReleaseNotesTextFieldError", () => {
-  it("returns string field errors from react-hook-form error objects", () => {
+  it("getReleaseNotesTextFieldError returns string field errors from react-hook-form error objects", () => {
     expect(
       getReleaseNotesTextFieldError({ "3": { message: "Too long" } }, "3"),
     ).toEqual({ message: "Too long" });
   });
 
-  it("ignores non-string field error messages", () => {
+  it("getReleaseNotesTextFieldError ignores non-string field error messages", () => {
     expect(
       getReleaseNotesTextFieldError({ "3": { message: 404 } }, "3"),
     ).toBeUndefined();

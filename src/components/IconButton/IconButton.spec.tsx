@@ -11,7 +11,19 @@ describe("IconButton", () => {
     po = new IconButtonPageObject();
   });
 
-  it("renders with shared hover variant classes", () => {
+  it.each([
+    { variant: "close" as const, expectedClass: iconButtonClasses("close") },
+    { variant: "plus" as const, expectedClass: iconButtonClasses("plus") },
+  ])(
+    "composes $variant variant hover classes on the trigger",
+    ({ variant, expectedClass }) => {
+      po.renderIconButton({ variant, children: <svg aria-hidden /> });
+
+      expect(screen.getByTestId(po.testId).className).toContain(expectedClass);
+    },
+  );
+
+  it("renders close variant with shared icon child classes", () => {
     po.renderIconButton({ variant: "close" });
 
     const button = screen.getByTestId(po.testId);
@@ -22,20 +34,12 @@ describe("IconButton", () => {
     );
   });
 
-  it("composes plus variant hover classes on the trigger", () => {
-    po.renderIconButton({ variant: "plus", children: <svg aria-hidden /> });
-
-    const button = screen.getByTestId(po.testId);
-
-    expect(button.className).toContain(iconButtonClasses("plus"));
-  });
-
   it("composes default scale hover on the trigger", () => {
     po.renderIconButton({ children: <svg aria-hidden /> });
 
-    const button = screen.getByTestId(po.testId);
-
-    expect(button.className).toContain(iconButtonStyles.variantdefault);
+    expect(screen.getByTestId(po.testId).className).toContain(
+      iconButtonStyles.variantdefault,
+    );
   });
 
   it("omits hover motion for skip variant", () => {
