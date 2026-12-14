@@ -6,15 +6,11 @@ import {
 } from "src/lib/api-helpers";
 import { getOptionalVerifiedUserFromRequest } from "src/lib/auth-request";
 import { isValidCrateId } from "src/lib/crate-id";
-import { findCrateReleasesForLayout } from "src/lib/crate-layout-query.server";
-import { countRows, orm } from "src/lib/db";
 import {
   getIpRateLimitResponse,
   PUBLIC_CRATE_RATE_LIMIT_CONFIG,
 } from "src/lib/ip-rate-limit";
-import { findPublicCrateById } from "src/lib/public-crate-query.server";
-import { toPublicReleaseSnapshot } from "src/lib/release-data-validation";
-import type { DiscogsRelease } from "src/types";
+import { loadPublicCrate } from "src/lib/public-crate-load.server";
 
 export async function GET(
   request: NextRequest,
@@ -40,84 +36,31 @@ export async function GET(
       allMaxTake: CRATE_DETAIL_ALL_MAX,
     });
 
-    const crate = await findPublicCrateById(id);
+    const viewer = await getOptionalVerifiedUserFromRequest(request);
 
-    if (!crate) {
+    const payload = await loadPublicCrate(id, {
+      pagination: {
+        skip,
+        take,
+        page,
+        pageSize,
+        all,
+      },
+      viewer,
+    });
+
+    if (!payload) {
       return NextResponse.json(
         { error: "Crate not found or is private" },
         { status: 404 },
       );
     }
 
-    const viewer = await getOptionalVerifiedUserFromRequest(request);
-    const isOwner = viewer?.userId === crate.userId;
-
-    let finalUsername = crate.username;
-
-    if (!finalUsername) {
-      const owner = await orm.Users.where({ discogsUserId: crate.userId })
-        .select("username")
-        .first();
-      finalUsername = owner?.username ?? null;
-    }
-
-    if (!finalUsername && isOwner && viewer?.username) {
-      await orm.Crates.where({ userId: crate.userId, id: crate.id }).update({
-        username: viewer.username,
-      });
-      finalUsername = viewer.username;
-    }
-
-    const crateWithUsername = {
-      id: crate.id,
-      name: crate.name,
-      username: finalUsername,
-      is_default: crate.isDefault,
-      private: crate.private,
-      created_at: crate.createdAt,
-      updated_at: crate.updatedAt,
-    };
-
-    const total = await countRows(
-      orm.CrateReleases.where({ userId: crate.userId, crateId: id }),
-    );
-
-    const releases = await findCrateReleasesForLayout({
-      where: {
-        userId: crate.userId,
-        crateId: id,
+    return NextResponse.json(payload, {
+      headers: {
+        "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
       },
-      skip,
-      take,
     });
-
-    const mappedReleases = releases
-      .map((r: { release_data: unknown }) => r.release_data as DiscogsRelease)
-      .filter(
-        (releaseData) =>
-          releaseData?.instance_id && releaseData.basic_information,
-      )
-      .map((releaseData) => toPublicReleaseSnapshot(releaseData));
-
-    return NextResponse.json(
-      {
-        crate: crateWithUsername,
-        releases: mappedReleases,
-        pagination: {
-          page: all ? 1 : page,
-          pageSize: all ? total : pageSize,
-          total,
-          totalPages: all ? 1 : Math.ceil(total / pageSize),
-          hasNextPage: all ? false : page < Math.ceil(total / pageSize),
-          hasPreviousPage: all ? false : page > 1,
-        },
-      },
-      {
-        headers: {
-          "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
-        },
-      },
-    );
   } catch (error) {
     const sanitized = logSanitizedApiRouteFailure(
       "/api/crates/public/[id]",

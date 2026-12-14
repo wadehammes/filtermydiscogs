@@ -60,10 +60,12 @@
 .sansTypography .triggerLabel {
   font-family: var(--font-family-sans);
   font-size: var(--text-base);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-bold);
+  line-height: 1.35;
 
   @media (width >= 768px) {
-    font-size: var(--text-base);
+    font-size: var(--text-lg);
+    line-height: 1.3;
   }
 }
 

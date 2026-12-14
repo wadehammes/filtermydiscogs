@@ -7,6 +7,7 @@ import {
   jest,
 } from "@jest/globals";
 import { LOGIN_DEMO_PUBLIC_CRATE_ID } from "src/constants/publicCrate.constants";
+import { crateFactory } from "src/tests/factories/Crate.factory";
 import { crateIdRowFactory } from "src/tests/factories/CrateQueryPrisma.factory";
 import { publicCrateRowFactory } from "src/tests/factories/PublicCrateRow.factory";
 import { createDbModuleMock } from "src/tests/mocks/mockDb";
@@ -22,6 +23,11 @@ jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/sentry/reportInfrastructureFailure", () => ({
   reportInfrastructureFailure: jest.fn(),
+}));
+
+jest.mock("src/lib/public-crate-load.server", () => ({
+  loadPublicCrate: jest.fn(),
+  mapPublicCrateHttpPayloadToClientResponse: jest.fn(),
 }));
 
 jest.mock("src/lib/public-crate-query.server", () => ({
@@ -267,5 +273,137 @@ describe("getPublicCrateMetadataForPage", () => {
       crate: { name: "Weekend picks", username: "collector" },
       pagination: { total: 42 },
     });
+  });
+});
+
+describe("getPublicCrateForPage", () => {
+  let getPublicCrateForPage: typeof import("src/lib/public-crate.server")["getPublicCrateForPage"];
+  let mockLoadPublicCrate: jest.MockedFunction<
+    typeof import("src/lib/public-crate-load.server")["loadPublicCrate"]
+  >;
+  let mockMapPublicCrateHttpPayloadToClientResponse: jest.MockedFunction<
+    typeof import("src/lib/public-crate-load.server")["mapPublicCrateHttpPayloadToClientResponse"]
+  >;
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    process.env.DATABASE_URL =
+      "postgres://user:pass@pooled.db.prisma.io:5432/postgres?sslmode=require";
+
+    const [serverModule, loadModule] = await Promise.all([
+      import("src/lib/public-crate.server"),
+      import("src/lib/public-crate-load.server"),
+    ]);
+    getPublicCrateForPage = serverModule.getPublicCrateForPage;
+    mockLoadPublicCrate = jest.mocked(loadModule.loadPublicCrate);
+    mockMapPublicCrateHttpPayloadToClientResponse = jest.mocked(
+      loadModule.mapPublicCrateHttpPayloadToClientResponse,
+    );
+  });
+
+  afterEach(() => {
+    delete process.env.DATABASE_URL;
+    delete process.env.DATABASE_URL_POOLED;
+    delete process.env.DIRECT_URL;
+    delete process.env.POSTGRES_URL;
+  });
+
+  it("when no runtime database URL is configured, returns null without querying", async () => {
+    delete process.env.DATABASE_URL;
+    delete process.env.DATABASE_URL_POOLED;
+    delete process.env.DIRECT_URL;
+    delete process.env.POSTGRES_URL;
+
+    await expect(
+      getPublicCrateForPage("11111111-2222-3333-4444-555555555555"),
+    ).resolves.toBeNull();
+
+    expect(mockLoadPublicCrate).not.toHaveBeenCalled();
+  });
+
+  it("returns null without calling loadPublicCrate when the crate id is invalid", async () => {
+    await expect(getPublicCrateForPage("not-a-uuid")).resolves.toBeNull();
+    expect(mockLoadPublicCrate).not.toHaveBeenCalled();
+  });
+
+  it("maps the HTTP payload into the client response shape", async () => {
+    const crateId = "11111111-2222-3333-4444-555555555555";
+    const httpPayload = {
+      crate: {
+        id: crateId,
+        name: "Weekend picks",
+        username: "collector",
+        is_default: false,
+        private: false,
+        created_at: "2026-01-01T00:00:00.000Z",
+        updated_at: "2026-01-02T00:00:00.000Z",
+      },
+      releases: [],
+      pagination: {
+        page: 1,
+        pageSize: 0,
+        total: 0,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      },
+    };
+    const clientPayload = {
+      crate: crateFactory.build({
+        id: crateId,
+        name: "Weekend picks",
+        username: "collector",
+        private: false,
+      }),
+      releases: [],
+      markers: [],
+      pagination: httpPayload.pagination,
+    };
+
+    mockLoadPublicCrate.mockResolvedValue(httpPayload);
+    mockMapPublicCrateHttpPayloadToClientResponse.mockReturnValue(
+      clientPayload,
+    );
+
+    await expect(getPublicCrateForPage(crateId)).resolves.toEqual(
+      clientPayload,
+    );
+    expect(mockLoadPublicCrate).toHaveBeenCalledWith(
+      crateId,
+      expect.objectContaining({
+        pagination: expect.objectContaining({ all: true }),
+        viewer: null,
+      }),
+    );
+  });
+
+  it("returns null when loadPublicCrate finds no public crate", async () => {
+    const crateId = "11111111-2222-3333-4444-555555555555";
+    mockLoadPublicCrate.mockResolvedValue(null);
+
+    await expect(getPublicCrateForPage(crateId)).resolves.toBeNull();
+    expect(
+      mockMapPublicCrateHttpPayloadToClientResponse,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("rethrows and reports infrastructure failure when loadPublicCrate throws", async () => {
+    const crateId = "11111111-2222-3333-4444-555555555555";
+    const loadError = new Error("database unavailable");
+    mockLoadPublicCrate.mockRejectedValue(loadError);
+
+    const { reportInfrastructureFailure } = jest.requireMock<
+      typeof import("src/lib/sentry/reportInfrastructureFailure")
+    >("src/lib/sentry/reportInfrastructureFailure");
+
+    await expect(getPublicCrateForPage(crateId)).rejects.toThrow(loadError);
+    expect(reportInfrastructureFailure).toHaveBeenCalledWith(
+      "public_crate",
+      loadError,
+      {
+        operation: "page_payload",
+        crateId,
+      },
+    );
   });
 });

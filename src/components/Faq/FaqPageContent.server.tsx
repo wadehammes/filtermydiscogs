@@ -5,6 +5,7 @@ import {
   FAQ_PAGE_TITLE,
   SITE_FAQ_ENTRIES,
 } from "src/constants/faq.constants";
+import marketingPublicPage from "src/styles/modules/marketing-public-page.module.css";
 import styles from "./Faq.module.css";
 
 export const FaqPageContent = () => (
@@ -12,7 +13,7 @@ export const FaqPageContent = () => (
     <div className={styles.content}>
       <header className={styles.pageIntro}>
         <hgroup className={styles.pageHeading}>
-          <h1 className={styles.pageTitle} id="faq-page-title">
+          <h1 className={marketingPublicPage.tileHeading} id="faq-page-title">
             {FAQ_PAGE_TITLE}
           </h1>
           <p className={styles.pageLede}>{FAQ_PAGE_LEDE}</p>

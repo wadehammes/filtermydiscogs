@@ -6,7 +6,7 @@ import { E2E_ALBUM_ONE } from "src/tests/msw/e2eSession.constants";
 export const openDesktopPlaylistDrawer = async (page: Page) => {
   await page
     .getByTestId("fmdCollectionSidePanelToggle")
-    .getByRole("button", { name: "Open playlists panel" })
+    .getByRole("button", { name: "Playlists, open panel" })
     .click();
 
   await expect(page.getByTestId("fmdPlaylistDrawer")).toBeVisible({

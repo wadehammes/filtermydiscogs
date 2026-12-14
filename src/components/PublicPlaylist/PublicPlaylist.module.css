@@ -1,7 +1,6 @@
 .container {
   background: var(--background);
   min-width: 0;
-  overflow-x: clip;
   padding: var(--space-12) var(--space-4);
   width: 100%;
 
