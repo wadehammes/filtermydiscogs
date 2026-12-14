@@ -10,7 +10,7 @@ describe("PlaylistDrawer", () => {
     po = new PlaylistDrawerPageObject();
   });
 
-  it("when open on desktop, shows playlist picker and the no-selection tracks empty state", async () => {
+  it("when open on desktop with playlists available, shows the picker and resolves the first playlist for tracks", async () => {
     po.mockPlaylistsLoaded();
     po.renderPlaylistDrawer();
 

@@ -55,19 +55,28 @@ describe("DashboardClient", () => {
   });
 
   it("does not flash empty state while collection context is still fetching", () => {
-    mockUseCollectionLoadState.mockReturnValue({
-      isLoading: false,
-      isError: false,
-      queryError: null,
-      hasNextPage: false,
-      isFetchingNextPage: false,
+    po.renderDashboardClientWhileFetchingCollection({
+      releaseCount: 0,
+      afterMocksApplied: () => {
+        mockUseCollectionLoadState.mockReturnValue({
+          isLoading: false,
+          isError: false,
+          queryError: null,
+          hasNextPage: false,
+          isFetchingNextPage: false,
+        });
+      },
     });
-
-    po.renderDashboardClient({ releaseCount: 3 });
 
     expect(screen.queryByTestId("fmdEmptyState")).not.toBeInTheDocument();
     expect(
       screen.queryByText("Nothing in your collection yet"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", {
+        level: 1,
+        name: "testuser's collection",
+      }),
     ).not.toBeInTheDocument();
   });
 
