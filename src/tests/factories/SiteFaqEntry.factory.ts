@@ -29,7 +29,7 @@ class SiteFaqEntryFactory extends BaseFactory<
     const factoryBuilt = mergeFactoryAttributes(instance, attributes);
 
     const _allKeysMustBeInTheInstance: KeysMatch<
-      SiteFaqEntry,
+      Pick<SiteFaqEntry, "id" | "question" | "answerParts" | "answer">,
       typeof instance
     > = undefined;
 
