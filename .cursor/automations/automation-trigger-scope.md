@@ -28,6 +28,7 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | `test_run` | boolean | **`true`** → prefix titles with `_[test]_`, skip production mutations, prefer `open_pr: false`. |
 | `sentry_issue_url` | string | [sentry-incident-investigation.md](./sentry-incident-investigation.md) — skip backlog search; start with `get_sentry_resource` on this URL. |
 | `sentry_issue_id` | string | Short id e.g. `FMD-NEXTJS-1K` when URL omitted. |
+| `force_investigation` | boolean | Sentry automation: use full **investigation** template even when issue is resolved (default **false** → short acknowledgment on manual resolve). |
 | `theme` | string | [test-coverage.md](./test-coverage.md) — optional area hint: `playback`, `collection-command`, `api/collection`, etc. |
 | `hours_lookback` | number | Post-merge smoke / brief windows (default per runbook). |
 | `pr_number` | number | [pr-stack-hygiene.md](./pr-stack-hygiene.md) — focus one failing PR instead of full rollup. |
@@ -37,7 +38,7 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | Runbook | Slack | Default `open_pr` | Default `max_prs` | Pin in trigger when… |
 | ------- | ----- | ----------------- | ----------------- | -------------------- |
 | morning-production-health-brief | yes | `true` | `1` | Manual test → `open_pr: false` |
-| sentry-incident-investigation | run summary | `true` | `1` | Pass `sentry_issue_url` from alert |
+| sentry-incident-investigation | run summary | `true` | `1` | Pass `sentry_issue_url` from alert; **`open_pr: false`** on resolve/ignore webhooks |
 | weekly-ops-health | yes | `true` | `3` | scheduled runs should pin **`3`** |
 | test-coverage | run summary | `true` | `6` | `max_prs: 1` for single-theme runs; scheduled runs should pin **`6`** |
 | handbook-fallow-drift | yes | `true` | `1` | — |

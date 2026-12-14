@@ -59,7 +59,13 @@ Runbook may defer this until optional-PR gates pass (morning brief, weekly ops):
 
 ## Deliverables (write last)
 
-Open [templates/](./templates/) files or the runbook’s **Slack template** / **Output** section **only when composing** the message — keeps long examples out of early turns.
+When composing **Slack** (or a run summary pasted to Slack):
+
+1. Read [automation-slack-readability.md](./automation-slack-readability.md) — **Rules** + **Checklist** only (not the full runbook map).
+2. Read [maintainer-locale.md](./maintainer-locale.md) — **Locale** + **Rules** only.
+3. Open the runbook’s [templates/](./templates/) file or inline **Slack message format** — structure only; layout follows step 1.
+
+Keeps long examples out of early turns.
 
 ## Maintainer Cursor UI
 

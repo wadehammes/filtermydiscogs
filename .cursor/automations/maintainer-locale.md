@@ -40,6 +40,7 @@ Every file under [`.cursor/automations/`](./):
 - [automation-trigger-scope.md](./automation-trigger-scope.md) (scheduler JSON — first turn)
 - [automation-model-tier.md](./automation-model-tier.md) (maintainer model picker)
 - [automation-pr-dedup.md](./automation-pr-dedup.md) (before any automation opens a PR)
+- [automation-slack-readability.md](./automation-slack-readability.md) (Slack layout — compose time only)
 - [templates/](./templates/) (Slack/run-summary examples — compose time only)
 
 Interactive agents echoing automation-style digests should use the same locale unless the user asks otherwise.

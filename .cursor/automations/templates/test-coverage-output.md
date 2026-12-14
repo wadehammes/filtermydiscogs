@@ -1,5 +1,7 @@
 # Test coverage — output templates
 
+Slack or chat pastes: [automation-slack-readability.md](../automation-slack-readability.md). Primary output is run summary / PR bodies (GitHub markdown OK).
+
 **Runbook:** [test-coverage.md](../test-coverage.md)
 
 ## Run summary (always)

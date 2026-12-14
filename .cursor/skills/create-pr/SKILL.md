@@ -31,13 +31,11 @@ Trunk is **`staging`**. Stack rules: [stacked-prs](../stacked-prs/SKILL.md), [`.
 
 ### 1. Handbook review (read-only pass)
 
-Follow **[`.cursor/commands/handbook-review.md`](../../.cursor/commands/handbook-review.md)** on the current branch (no args → PR parent base or **`staging`**).
+Follow **[handbook-review/SKILL.md](../handbook-review/SKILL.md)** on the current branch (no scope args → PR parent base or **`staging`**). Use **`with-reviewers`** when the diff needs **`.cursor/agents/`** reviewers.
 
-- Report findings in chat (grouped by file, handbook links, linters section).
-- **Blocking:** wrong behavior, missing tests, broken non-negotiables, red biome/tsc on changed paths → **fix first** (user **`go`** or explicit fix request), re-run **`pnpm lint:all`**, then continue.
-- **Low / optional:** may proceed to PR if user asked to open now; note follow-ups in the PR **Summary**.
-
-Optional: spawn matching **`.cursor/agents/*-reviewer`** subagents when the diff touches their areas (same table as handbook-review).
+- Report = skill **§5** (numbered 🔴 / 🟡 / ⚪).
+- **Blocking:** 🔴 items, broken non-negotiables, red biome on changed paths → fix first (user **`go`**), re-run **`pnpm lint:all`**, then continue.
+- **🟡 / ⚪:** may proceed if user asked to open now; note follow-ups in PR **Summary**.
 
 ### 2. Draft title and body
 

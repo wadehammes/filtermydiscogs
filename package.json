@@ -89,7 +89,7 @@
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "@hookform/resolvers": "^7.0.15",
+    "@hookform/resolvers": "^7.0.16",
     "@prisma/orm-postgres": "8.0.0-rc.28",
     "@sentry/core": "^11.27.0",
     "@sentry/nextjs": "^11.27.0",
@@ -164,7 +164,7 @@
     "stylelint-declaration-strict-value": "^1.13.0",
     "stylelint-value-no-unknown-custom-properties": "^7.0.0",
     "tslib": "^2.9.1",
-    "tsx": "^4.21.0",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "typescript-langservice": "npm:typescript@7.0.2"
   },
