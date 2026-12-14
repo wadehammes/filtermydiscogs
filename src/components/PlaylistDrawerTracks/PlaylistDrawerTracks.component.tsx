@@ -16,19 +16,18 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import {
-  type ReactNode,
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { DrawerPanelBody } from "src/components/DrawerPanelBody/DrawerPanelBody.component";
+import { drawerPanelBodyClassNames } from "src/components/DrawerPanelBody/drawerPanelBodyClassNames";
 import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/usePlaylistDrawerContext.hook";
 import { PlaylistDrawerSortableTrackRow } from "src/components/PlaylistDrawerTracks/PlaylistDrawerSortableTrackRow.component";
+import {
+  PLAYLIST_DRAWER_EMPTY_TRACKS_DESCRIPTION,
+  PLAYLIST_DRAWER_EMPTY_TRACKS_TITLE,
+} from "src/constants/playlistDrawerCopy.constants";
 import { useAuth } from "src/context/auth.context";
 import {
   useRemoveTrackFromPlaylistMutation,
@@ -42,15 +41,8 @@ import type { DiscogsRelease } from "src/types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
 import { writeLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";
 import { applyPlaylistTrackOrder } from "src/utils/playlistTrackOrder";
-import styles from "./PlaylistDrawerTracks.module.css";
 
 const playlistTrackDragModifiers = [restrictToVerticalAxis];
-
-const PlaylistDrawerTracksRoot = ({ children }: { children: ReactNode }) => (
-  <div className={styles.root} data-testid="fmdPlaylistDrawerTracks">
-    {children}
-  </div>
-);
 
 export const PlaylistDrawerTracks = () => {
   const { activePlaylistId, onReleaseClick } = usePlaylistDrawerContext();
@@ -163,55 +155,55 @@ export const PlaylistDrawerTracks = () => {
 
   if (!activePlaylistId) {
     return (
-      <PlaylistDrawerTracksRoot>
+      <DrawerPanelBody testId="fmdPlaylistDrawerTracks">
         <EmptyState
           variant="panel"
           title="No playlist selected"
           description="Create a playlist or pick one from the menu above."
-          className={styles.emptyState}
+          className={drawerPanelBodyClassNames.emptyState}
         />
-      </PlaylistDrawerTracksRoot>
+      </DrawerPanelBody>
     );
   }
 
   if (isLoading) {
     return (
-      <PlaylistDrawerTracksRoot>
-        <div className={styles.loadingState}>
+      <DrawerPanelBody testId="fmdPlaylistDrawerTracks">
+        <div className={drawerPanelBodyClassNames.loadingState}>
           <PageLoader message="Loading playlist..." />
         </div>
-      </PlaylistDrawerTracksRoot>
+      </DrawerPanelBody>
     );
   }
 
   if (!playlist) {
     return (
-      <PlaylistDrawerTracksRoot>
+      <DrawerPanelBody testId="fmdPlaylistDrawerTracks">
         <EmptyState
           variant="panel"
           title="Playlist not found"
           description="Choose another playlist or create a new one."
-          className={styles.emptyState}
+          className={drawerPanelBodyClassNames.emptyState}
         />
-      </PlaylistDrawerTracksRoot>
+      </DrawerPanelBody>
     );
   }
 
   if (playlist.tracks.length === 0) {
     return (
-      <PlaylistDrawerTracksRoot>
+      <DrawerPanelBody testId="fmdPlaylistDrawerTracks">
         <EmptyState
           variant="panel"
-          title="No tracks yet"
-          description="Use “Add to playlist” on a release tracklist."
-          className={styles.emptyState}
+          title={PLAYLIST_DRAWER_EMPTY_TRACKS_TITLE}
+          description={PLAYLIST_DRAWER_EMPTY_TRACKS_DESCRIPTION}
+          className={drawerPanelBodyClassNames.emptyState}
         />
-      </PlaylistDrawerTracksRoot>
+      </DrawerPanelBody>
     );
   }
 
   return (
-    <PlaylistDrawerTracksRoot>
+    <DrawerPanelBody testId="fmdPlaylistDrawerTracks">
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -241,6 +233,6 @@ export const PlaylistDrawerTracks = () => {
           </ul>
         </SortableContext>
       </DndContext>
-    </PlaylistDrawerTracksRoot>
+    </DrawerPanelBody>
   );
 };

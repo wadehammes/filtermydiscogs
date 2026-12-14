@@ -120,8 +120,9 @@
   align-items: center;
   background: none;
   border: none;
+  border-inline-start: 2px solid transparent;
   border-radius: var(--radius-ui);
-  color: var(--foreground);
+  color: var(--nav-item-color);
   cursor: pointer;
   display: flex;
   font-family: var(--nav-link-font-family);
@@ -150,7 +151,7 @@
   }
 
   &.active {
-    background: var(--nav-item-active-background);
+    border-inline-start-color: var(--nav-item-active-indicator);
     color: var(--nav-item-active-color);
     font-weight: var(--font-semibold);
   }
@@ -175,7 +176,7 @@
 
 .menuItemIcon {
   align-items: center;
-  color: var(--muted-foreground);
+  color: currentcolor;
   display: flex;
   flex-shrink: 0;
   height: 1.25rem;

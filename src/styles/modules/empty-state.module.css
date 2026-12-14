@@ -49,6 +49,7 @@
 
 .description {
   font-size: var(--text-sm);
+  line-height: 1.55;
   margin: 0;
 }
 

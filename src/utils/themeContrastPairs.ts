@@ -43,6 +43,18 @@ export const THEME_CONTRAST_PAIRS: ThemeContrastPair[] = [
     minimum: 4.5,
   },
   {
+    id: "nav-item-default",
+    foregroundVar: "--nav-item-color",
+    backgroundVar: "--background",
+    minimum: 4.5,
+  },
+  {
+    id: "nav-item-active",
+    foregroundVar: "--nav-item-active-color",
+    backgroundVar: "--background",
+    minimum: 4.5,
+  },
+  {
     id: "popover-text",
     foregroundVar: "--popover-foreground",
     backgroundVar: "--popover",

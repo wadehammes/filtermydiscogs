@@ -12,6 +12,8 @@ import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawer
 import { CrateDrawerSortableReleaseRow } from "src/components/CrateDrawerReleases/CrateDrawerSortableReleaseRow.component";
 import { useCrateDrawerReleasesDnD } from "src/components/CrateDrawerReleases/useCrateDrawerReleasesDnD.hook";
 import { CrateReleaseListToolbar } from "src/components/CrateReleaseListToolbar/CrateReleaseListToolbar.component";
+import { DrawerPanelBody } from "src/components/DrawerPanelBody/DrawerPanelBody.component";
+import { drawerPanelBodyClassNames } from "src/components/DrawerPanelBody/drawerPanelBodyClassNames";
 import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import {
@@ -57,24 +59,28 @@ export const CrateDrawerReleases = () => {
 
   if (isLoadingReleases) {
     return (
-      <div className={styles.loadingState}>
-        <PageLoader message="Loading crate..." />
-      </div>
+      <DrawerPanelBody testId="fmdCrateDrawerReleases">
+        <div className={drawerPanelBodyClassNames.loadingState}>
+          <PageLoader message="Loading crate..." />
+        </div>
+      </DrawerPanelBody>
     );
   }
 
   if (stagingReleases.length === 0) {
     return (
-      <EmptyState
-        variant="panel"
-        title="No releases added yet."
-        description={
-          currentView === "list"
-            ? "Toggle the checkbox on any release to stage it in this crate."
-            : 'Click "+ Add to Crate" on any release to stage it here.'
-        }
-        className={styles.emptyState}
-      />
+      <DrawerPanelBody testId="fmdCrateDrawerReleases">
+        <EmptyState
+          variant="panel"
+          title="No releases added yet."
+          description={
+            currentView === "list"
+              ? "Toggle the checkbox on any release to stage it in this crate."
+              : 'Click "+ Add to Crate" on any release to stage it here.'
+          }
+          className={drawerPanelBodyClassNames.emptyState}
+        />
+      </DrawerPanelBody>
     );
   }
 
@@ -94,7 +100,7 @@ export const CrateDrawerReleases = () => {
       <EmptyState
         variant="panel"
         title="All albums packed for your gig."
-        className={styles.emptyState}
+        className={drawerPanelBodyClassNames.emptyState}
       />
     );
   } else if (visibleLayoutReleases.length > 0) {
@@ -127,19 +133,18 @@ export const CrateDrawerReleases = () => {
   }
 
   return (
-    <div
-      className={styles.releasesSection}
-      data-testid="fmdCrateDrawerReleases"
-    >
-      {showPackingToolbar ? (
-        <div className={styles.packingToolbarSticky}>
-          <CrateReleaseListToolbar
-            sticky={false}
-            className={styles.packingToolbar}
-          />
-        </div>
-      ) : null}
-      {releasesListContent}
-    </div>
+    <DrawerPanelBody testId="fmdCrateDrawerReleases">
+      <div className={styles.releasesSection}>
+        {showPackingToolbar ? (
+          <div className={styles.packingToolbarSticky}>
+            <CrateReleaseListToolbar
+              sticky={false}
+              className={styles.packingToolbar}
+            />
+          </div>
+        ) : null}
+        {releasesListContent}
+      </div>
+    </DrawerPanelBody>
   );
 };

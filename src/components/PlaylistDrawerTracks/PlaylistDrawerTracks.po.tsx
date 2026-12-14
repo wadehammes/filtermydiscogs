@@ -1,11 +1,25 @@
 import type { RenderResult } from "@testing-library/react";
+import { api } from "src/api/urls";
 import { PlaylistDrawerProvider } from "src/components/PlaylistDrawer/PlaylistDrawer.context";
 import { PlaylistDrawerTracks } from "src/components/PlaylistDrawerTracks/PlaylistDrawerTracks.component";
 import {
   BasePageObject,
   type BasePageObjectProps,
 } from "src/tests/BasePageObject.po";
+import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
+import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
+import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiMocks";
+import { setupDefaultPlaylistApiMocks } from "src/tests/mocks/setupDefaultPlaylistApiMocks";
+import { E2E_PLAYLIST_ID } from "src/tests/msw/e2ePlaylist.constants";
+import { ReleasePlaybackTestTree } from "src/tests/utils/releasePlaybackTestTree";
+import {
+  TestProviders,
+  testAuthenticatedAuthState,
+} from "src/tests/utils/testProviders";
+import type { PlaylistDetail } from "src/types/playlist.types";
 import { render } from "test-utils";
+
+jest.mock("src/api/urls");
 
 jest.mock("src/hooks/usePlaylistPlayback.hook", () => ({
   usePlaylistPlayback: () => ({
@@ -15,23 +29,53 @@ jest.mock("src/hooks/usePlaylistPlayback.hook", () => ({
   }),
 }));
 
+const mockApi = jest.mocked(api);
+const playlistsApiError = new Error("Playlists API request failed");
+
 export class PlaylistDrawerTracksPageObject extends BasePageObject {
   public testId = "fmdPlaylistDrawerTracks";
 
   constructor(props: BasePageObjectProps = {}) {
     super(props);
-    jest.resetAllMocks();
+    this.setupMocks();
   }
 
-  private playlistDrawerTracksElement() {
+  setupMocks(): void {
+    jest.clearAllMocks();
+    setupDefaultCrateApiMocks(mockApi);
+    setupDefaultPlaylistApiMocks(mockApi);
+  }
+
+  mockActivePlaylistWithTracks(tracks: PlaylistDetail["tracks"]): void {
+    const playlist = playlistDetailFactory.withTracks(tracks, {
+      id: E2E_PLAYLIST_ID,
+    });
+    mockApiResponse(true, mockApi.playlist, playlist, playlistsApiError);
+  }
+
+  private playlistDrawerTracksElement(activePlaylistId: string | null) {
     return (
-      <PlaylistDrawerProvider activePlaylistId={null} selectPlaylist={() => {}}>
-        <PlaylistDrawerTracks />
-      </PlaylistDrawerProvider>
+      <TestProviders
+        authInitialState={testAuthenticatedAuthState}
+        includeCollectionSync={false}
+      >
+        <ReleasePlaybackTestTree>
+          <PlaylistDrawerProvider
+            activePlaylistId={activePlaylistId}
+            selectPlaylist={() => {}}
+          >
+            <PlaylistDrawerTracks />
+          </PlaylistDrawerProvider>
+        </ReleasePlaybackTestTree>
+      </TestProviders>
     );
   }
 
   renderPlaylistDrawerTracks(): RenderResult {
-    return render(this.playlistDrawerTracksElement());
+    return render(this.playlistDrawerTracksElement(null));
+  }
+
+  renderPlaylistDrawerTracksWithPlaylist(): RenderResult {
+    return render(this.playlistDrawerTracksElement(E2E_PLAYLIST_ID));
   }
 }
