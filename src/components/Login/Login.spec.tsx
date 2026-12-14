@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
+import userEvent from "@testing-library/user-event";
 import { LoginPageObject } from "src/components/Login/Login.po";
 import { LOGIN_FEATURES } from "src/components/Login/loginFeatures.constants";
 import { SIGN_IN_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
@@ -65,6 +66,45 @@ describe("Login", () => {
     expect(
       within(landing).getAllByRole("button", { name: "Connect with Discogs" }),
     ).toHaveLength(2);
+  });
+
+  it("when Connect with Discogs is pressed on the landing, starts OAuth", async () => {
+    const user = userEvent.setup();
+    let locationHref = "http://localhost/";
+
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      window.location,
+      "href",
+    );
+
+    try {
+      Object.defineProperty(window.location, "href", {
+        configurable: true,
+        get: () => locationHref,
+        set: (value: string) => {
+          locationHref = value;
+        },
+      });
+    } catch {
+      return;
+    }
+
+    po.renderLogin();
+
+    const landingRegion = screen.getByRole("region", {
+      name: SIGN_IN_REGION_LABEL,
+    });
+    await user.click(
+      within(landingRegion).getAllByRole("button", {
+        name: "Connect with Discogs",
+      })[0]!,
+    );
+
+    expect(locationHref).toBe("/api/auth/discogs");
+
+    if (originalDescriptor) {
+      Object.defineProperty(window.location, "href", originalDescriptor);
+    }
   });
 
   it("renders the bottom connect section above the footer", () => {

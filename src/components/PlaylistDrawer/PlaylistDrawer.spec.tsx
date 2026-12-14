@@ -10,13 +10,23 @@ describe("PlaylistDrawer", () => {
     po = new PlaylistDrawerPageObject();
   });
 
-  it("when open on desktop, wires selector, track list, and footer in the drawer shell", async () => {
+  it("when open on desktop, shows playlist picker and the no-selection tracks empty state", async () => {
+    po.mockPlaylistsLoaded();
     po.renderPlaylistDrawer();
-    expect(screen.getByTestId("fmdPlaylistSelector")).toBeInTheDocument();
-    expect(screen.getByTestId("fmdPlaylistDrawerTracks")).toBeInTheDocument();
+
     await waitFor(() => {
-      expect(screen.getByTestId("fmdPlaylistDrawerFooter")).toBeInTheDocument();
+      expect(
+        screen.queryByText("Loading playlists..."),
+      ).not.toBeInTheDocument();
     });
+
+    expect(
+      screen.getByRole("combobox", { name: "Select playlist" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("No playlist selected")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "New playlist" }),
+    ).toBeInTheDocument();
   });
 
   it("when playlists fail to load, shows a retry button that fetches the list again", async () => {

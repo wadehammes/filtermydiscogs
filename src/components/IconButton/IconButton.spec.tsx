@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import userEvent from "@testing-library/user-event";
 import { IconButtonPageObject } from "src/components/IconButton/IconButton.po";
 import iconButtonStyles from "src/styles/modules/icon-button.module.css";
 import { screen } from "test-utils";
@@ -9,6 +10,17 @@ let po: IconButtonPageObject;
 describe("IconButton", () => {
   beforeEach(() => {
     po = new IconButtonPageObject();
+  });
+
+  it("when pressed, calls the button click handler", async () => {
+    const user = userEvent.setup();
+    const onClick = jest.fn();
+
+    po.renderIconButton({ onClick });
+
+    await user.click(screen.getByRole("button", { name: "Test icon button" }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it.each([
