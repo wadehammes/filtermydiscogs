@@ -91,7 +91,7 @@ Run summary: list the stack (`st print-stack-list -c` when ≥2 PRs).
 
 ## Slack message format
 
-Post **exactly one** message; mrkdwn; under ~80 lines.
+Follow [automation-slack-readability.md](./automation-slack-readability.md) at compose time. Post **exactly one** message; mrkdwn; under ~80 lines.
 
 ```
 *FilterMyDiscogs — weekly ops health*

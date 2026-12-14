@@ -72,6 +72,8 @@ Answer: “Is it reasonable to cut a release this week?” in one Slack message�
 
 ## Slack message format
 
+Follow [automation-slack-readability.md](./automation-slack-readability.md) at compose time.
+
 ```
 *FilterMyDiscogs — release readiness*
 _{Weekday, Month D, YYYY}_ · `staging` → `main`

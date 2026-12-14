@@ -81,6 +81,8 @@ When any high-risk merge listed:
 
 ## Slack message format
 
+Follow [automation-slack-readability.md](./automation-slack-readability.md) at compose time.
+
 ```
 *FilterMyDiscogs — staging smoke advisor*
 _{Weekday, Month D, YYYY}_ · merges last 48h

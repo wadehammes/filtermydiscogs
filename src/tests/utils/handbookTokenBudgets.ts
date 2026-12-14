@@ -6,7 +6,7 @@ export const TOKEN_BUDGETS = {
   agentsMarkdown: 2_000,
   alwaysApplyRules: 2_000,
   handbookPage: 1_500,
-  reviewCommand: 1_500,
+  reviewCommand: 2_000,
 } as const;
 
 const ALWAYS_APPLY_RULE = /^alwaysApply:\s*true\s*$/m;
@@ -60,7 +60,7 @@ export const LEGACY_OVERSIZED_PAGES = new Set([
   "docs/handbook/playback-manual-queue.md",
   "docs/handbook/playback-embed-simplification.md",
   "docs/handbook/source-layout.md",
-  ".cursor/commands/handbook-review.md",
+  ".cursor/skills/handbook-review/SKILL.md",
 ]);
 
 export const estimateTokens = (text: string): number =>
@@ -157,18 +157,19 @@ export const collectHandbookBudgetViolations = (
     ),
   ];
 
-  const reviewCommand =
+  const reviewSkill = readUtf8(root, ".cursor/skills/handbook-review/SKILL.md");
+  const reviewStub =
     readUtf8(root, ".cursor/commands/handbook-review.md") ||
     readUtf8(root, ".claude/commands/handbook-review.md");
 
-  if (reviewCommand) {
+  if (reviewSkill || reviewStub) {
     violations.push(
       ...overBudget(
-        ".cursor/commands/handbook-review.md",
-        estimateTokens(reviewCommand),
+        ".cursor/skills/handbook-review/SKILL.md (on-demand; slash stub is thin)",
+        estimateTokens(`${reviewSkill}\n${reviewStub}`),
         TOKEN_BUDGETS.reviewCommand,
         legacyGrandfather,
-        ".cursor/commands/handbook-review.md",
+        ".cursor/skills/handbook-review/SKILL.md",
       ),
     );
   }

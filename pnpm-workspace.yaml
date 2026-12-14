@@ -45,6 +45,8 @@ overrides:
   "stylelint-value-no-unknown-custom-properties>stylelint:peer": "18"
   # Prisma composer → tsdown pins rolldown-plugin-dts@0.27.x → deprecated yuku-* bindings (pnpm audit deprecations).
   rolldown-plugin-dts: ">=0.30.4"
+  # rolldown-plugin-dts@0.31+ peers rolldown ^1.5.0; alchemy/tsdown still pull 1.2.x without override.
+  rolldown: ">=1.5.0"
   svgo: ">=3.3.3"
   # @svgr/webpack → svgo → css-what (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff).
   css-what: ">=8.1.0"

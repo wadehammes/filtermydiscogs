@@ -72,7 +72,7 @@ For any code or handbook edit on a fix branch:
 
 ## Run summary (required)
 
-End with a short block (GitHub comment or Slack):
+When posting to Slack, follow [automation-slack-readability.md](./automation-slack-readability.md). End with a short block (GitHub comment or Slack):
 
 ```
 *PR stack hygiene* — {date ET}
