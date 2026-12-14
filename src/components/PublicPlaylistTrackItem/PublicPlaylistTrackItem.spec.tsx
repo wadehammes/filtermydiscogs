@@ -16,18 +16,25 @@ describe("PublicPlaylistTrackItem", () => {
     po = new PublicPlaylistTrackItemPageObject();
   });
 
-  it("when the artwork open control is pressed, does not start playback", async () => {
+  it("when the artwork open control is pressed, opens the release without starting playback", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     const onPlayTrack = jest.fn();
+    const onReleaseClick = jest.fn();
     const track = playlistTrackRowFactory.opening();
     const release = releaseFactory.withDisplayDefaults({
       instance_id: track.instance_id,
     });
 
-    po.renderPublicPlaylistTrackItem({ track, release, onPlayTrack });
+    po.renderPublicPlaylistTrackItem({
+      track,
+      release,
+      onPlayTrack,
+      onReleaseClick,
+    });
 
     await user.click(screen.getByRole("button", { name: "Open Test Album" }));
 
+    expect(onReleaseClick).toHaveBeenCalledWith(track.instance_id);
     expect(onPlayTrack).not.toHaveBeenCalled();
     expect(po.togglePlayback).not.toHaveBeenCalled();
   });
