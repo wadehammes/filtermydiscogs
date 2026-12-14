@@ -34,7 +34,6 @@ export default async () => {
   const jestConfig = await createJestConfig();
 
   const moduleNameMapper = {
-    "^isomorphic-dompurify$": "dompurify",
     "\\.svg$": "<rootDir>/.jest/__mocks__/svg.js",
     "\\.(css|less|scss|sass)$": "identity-obj-proxy",
     "^@prisma/orm-postgres/orm-client$":

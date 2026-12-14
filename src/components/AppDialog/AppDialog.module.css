@@ -116,8 +116,11 @@
   width: auto;
   z-index: calc(var(--z-9-playback-dock) + 3);
 
+  --scroll-modal-horizontal-inset: calc(2 * var(--space-4));
+
   @media (width >= 768px) {
     inset: 50% auto auto 50%;
+    left: 50%;
     max-height: min(
       90dvh,
       calc(
@@ -126,9 +129,21 @@
         var(--release-mini-player-stack-offset, 0px)
       )
     );
-    max-width: calc(100vw - var(--space-8));
+    max-width: calc(100vw - var(--scroll-modal-horizontal-inset));
+    top: 50%;
     translate: -50% -50%;
-    width: auto;
+    width: calc(100vw - var(--scroll-modal-horizontal-inset));
+  }
+
+  @media (width >= 1024px) {
+    max-width: min(
+      calc(100vw - var(--scroll-modal-horizontal-inset, var(--space-8))),
+      var(--scroll-modal-max-width, 42rem)
+    );
+    width: min(
+      calc(100vw - var(--scroll-modal-horizontal-inset, var(--space-8))),
+      var(--scroll-modal-max-width, 42rem)
+    );
   }
 }
 
