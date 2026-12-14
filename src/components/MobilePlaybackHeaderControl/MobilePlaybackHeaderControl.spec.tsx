@@ -80,6 +80,9 @@ describe("MobilePlaybackHeaderControl", () => {
     await user.click(dockToggle);
 
     const playPause = screen.getByTestId(po.playPauseTestId);
+    await waitFor(() => {
+      expect(playPause).not.toBeDisabled();
+    });
     expect(playPause).toHaveAttribute("aria-label", "Pause");
 
     await user.click(playPause);
