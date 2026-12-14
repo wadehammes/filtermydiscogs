@@ -26,17 +26,12 @@ describe("UserActions", () => {
     po = new UserActionsPageObject();
   });
 
-  it("renders username trigger on desktop", () => {
+  it("renders the signed-in username trigger and avatar fallback on desktop", () => {
     po.renderUserActions({ variant: "desktop" });
 
     expect(
       screen.getByRole("button", { name: po.username }),
     ).toBeInTheDocument();
-  });
-
-  it("renders a circular avatar fallback when no Discogs avatar is available", () => {
-    po.renderUserActions({ variant: "desktop" });
-
     expect(screen.getByText("T")).toBeInTheDocument();
   });
 

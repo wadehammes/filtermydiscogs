@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import userEvent from "@testing-library/user-event";
 import { PlaylistDrawerTrackItemPageObject } from "src/components/PlaylistDrawerTrackItem/PlaylistDrawerTrackItem.po";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
@@ -9,6 +10,23 @@ let po: PlaylistDrawerTrackItemPageObject;
 describe("PlaylistDrawerTrackItem", () => {
   beforeEach(() => {
     po = new PlaylistDrawerTrackItemPageObject();
+  });
+
+  it("when the play row is pressed, calls onPlayTrack with that track", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const onPlayTrack = jest.fn();
+    const track = playlistTrackRowFactory.opening();
+
+    po.renderPlaylistDrawerTrackItem({ track, onPlayTrack });
+
+    await user.click(screen.getByRole("button", { name: "Open Test Album" }));
+    expect(onPlayTrack).not.toHaveBeenCalled();
+
+    const playRow = screen.getByText("Test Artist").closest("button");
+    expect(playRow).toBeTruthy();
+    await user.click(playRow as HTMLButtonElement);
+
+    expect(onPlayTrack).toHaveBeenCalledWith(track);
   });
 
   it("shows a playing indicator when the track matches active playback", () => {
