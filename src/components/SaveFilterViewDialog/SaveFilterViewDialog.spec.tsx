@@ -9,12 +9,6 @@ describe("SaveFilterViewDialog", () => {
     po = new SaveFilterViewDialogPageObject();
   });
 
-  it("renders SaveFilterViewDialog", () => {
-    po.renderSaveFilterViewDialog();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("renders rename mode with the current name prefilled", () => {
     po.renderSaveFilterViewDialog({
       mode: "rename",

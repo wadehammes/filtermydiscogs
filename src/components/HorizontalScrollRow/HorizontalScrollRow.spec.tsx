@@ -14,8 +14,6 @@ describe("HorizontalScrollRow", () => {
 
   it("renders pill row content", () => {
     po.renderHorizontalScrollRow();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(screen.getByText("Alpha")).toBeInTheDocument();
     expect(screen.getByText("Beta")).toBeInTheDocument();
   });

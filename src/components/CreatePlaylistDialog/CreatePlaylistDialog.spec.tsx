@@ -9,9 +9,13 @@ describe("CreatePlaylistDialog", () => {
     po = new CreatePlaylistDialogPageObject();
   });
 
-  it("renders CreatePlaylistDialog", () => {
+  it("opens a dialog with playlist name field and create action", () => {
     po.renderCreatePlaylistDialog();
 
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByLabelText("Playlist name")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Create playlist" }),
+    ).toBeInTheDocument();
   });
 });

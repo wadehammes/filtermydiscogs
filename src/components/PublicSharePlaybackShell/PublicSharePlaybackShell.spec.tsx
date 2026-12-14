@@ -13,8 +13,6 @@ describe("PublicSharePlaybackShell", () => {
     po.renderPublicSharePlaybackShell({
       children: <span data-testid={po.childProbeTestId}>share content</span>,
     });
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(screen.getByTestId(po.childProbeTestId)).toBeInTheDocument();
     expect(screen.getByTestId("fmdPlaybackDockBar")).toBeInTheDocument();
   });

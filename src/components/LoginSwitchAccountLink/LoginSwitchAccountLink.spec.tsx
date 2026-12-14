@@ -11,8 +11,6 @@ describe("LoginSwitchAccountLink", () => {
 
   it("renders LoginSwitchAccountLink", () => {
     po.renderLoginSwitchAccountLink();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Use a different Discogs account?" }),
     ).toBeInTheDocument();

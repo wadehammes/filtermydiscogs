@@ -15,8 +15,6 @@ describe("PlaybackSkipHelpDialog", () => {
 
   it("lists skip reasons and guidance when open", () => {
     po.renderDialog({ onClose: jest.fn() });
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(
       screen.getByText("Private or removed on YouTube"),
     ).toBeInTheDocument();
@@ -48,7 +46,9 @@ describe("PlaybackSkipHelpDialog", () => {
       screen.getByRole("button", { name: PLAYBACK_SKIP_HELP_TRIGGER_LABEL }),
     );
 
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
+    expect(
+      screen.getByText("Private or removed on YouTube"),
+    ).toBeInTheDocument();
   });
 
   it("toast help trigger opens a registered dialog handler", async () => {

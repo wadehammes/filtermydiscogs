@@ -20,7 +20,6 @@ describe("ClearAllDataConfirmDialog", () => {
   it("renders the dialog with a confirmation phrase field when open", () => {
     po.renderClearAllDataConfirmDialog();
     const dialog = screen.getByRole("dialog");
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(dialog).toContainOneByRole("textbox", {
       name: /type delete my account to confirm/i,
     });

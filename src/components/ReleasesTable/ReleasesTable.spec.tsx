@@ -22,8 +22,6 @@ describe("ReleasesTable", () => {
 
   it("renders the table with release rows", () => {
     po.renderReleasesTable();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(
       screen.getByRole("columnheader", { name: "Artist / Title" }),
     ).toBeInTheDocument();

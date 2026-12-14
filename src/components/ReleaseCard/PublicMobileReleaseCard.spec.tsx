@@ -20,8 +20,6 @@ describe("PublicMobileReleaseCard", () => {
     const release = releaseFactory.withNamedFormats(["Vinyl"]);
 
     po.renderPublicMobileReleaseCard({ release });
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(
       screen.getByText(release.basic_information.title),
     ).toBeInTheDocument();

@@ -9,9 +9,11 @@ describe("CoverArtMosaic", () => {
     po = new CoverArtMosaicPageObject();
   });
 
-  it("renders CoverArtMosaic", () => {
+  it("exposes the mosaic as an image role", () => {
     po.renderCoverArtMosaic();
 
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Cover art mosaic" }),
+    ).toBeInTheDocument();
   });
 });

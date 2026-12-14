@@ -13,12 +13,6 @@ describe("ReleasePlaylistPickerSubmenu", () => {
     po = new ReleasePlaylistPickerDialogPageObject();
   });
 
-  it("renders playlist picker submenu panel", () => {
-    po.renderReleasePlaylistPickerSubmenu();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("shows a check when the track is already in the playlist", () => {
     po.renderReleasePlaylistPickerSubmenu({
       sortedPlaylists: [

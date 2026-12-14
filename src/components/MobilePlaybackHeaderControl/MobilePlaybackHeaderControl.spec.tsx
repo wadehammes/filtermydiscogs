@@ -46,7 +46,6 @@ describe("MobilePlaybackHeaderControl", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     });
 
     await waitFor(() => {

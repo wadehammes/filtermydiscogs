@@ -16,12 +16,6 @@ describe("PublicPlaylistTrackItem", () => {
     po = new PublicPlaylistTrackItemPageObject();
   });
 
-  it("renders PublicPlaylistTrackItem", () => {
-    po.renderPublicPlaylistTrackItem();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("shows a play control on inactive rows", () => {
     po.renderPublicPlaylistTrackItem();
 

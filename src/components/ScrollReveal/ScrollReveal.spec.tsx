@@ -9,9 +9,9 @@ describe("ScrollReveal", () => {
     po = new ScrollRevealPageObject();
   });
 
-  it("renders ScrollReveal", () => {
+  it("renders child content inside the reveal wrapper", () => {
     po.renderScrollReveal();
 
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
+    expect(screen.getByText("Scroll reveal")).toBeInTheDocument();
   });
 });

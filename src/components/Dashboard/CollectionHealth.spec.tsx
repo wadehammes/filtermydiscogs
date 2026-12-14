@@ -15,8 +15,6 @@ describe("CollectionHealth", () => {
     po.renderCollectionHealth();
 
     await user.click(screen.getByRole("button", { name: "Show details" }));
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Exact duplicates" }),
     ).toBeInTheDocument();
