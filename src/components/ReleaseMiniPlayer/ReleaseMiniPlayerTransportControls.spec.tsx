@@ -83,4 +83,60 @@ describe("ReleaseMiniPlayerTransportControls", () => {
       screen.getByRole("button", { name: "Show video" }),
     ).toBeInTheDocument();
   });
+
+  it("when previous is available, runs play previous on press", async () => {
+    const user = userEvent.setup();
+    const onPlayPrevious = jest.fn();
+
+    render(
+      <ReleaseMiniPlayerTransportControls
+        isMobileLayout={false}
+        crateToggleButton={null}
+        isQueueOpen={false}
+        queueButtonAriaLabel="Open queue"
+        onQueueToggle={() => undefined}
+        isPlaybackReady
+        isVideoPanelExpanded={false}
+        onVideoToggle={() => undefined}
+        hasPrevious
+        hasNext={false}
+        isPaused
+        onPlayPrevious={onPlayPrevious}
+        onTogglePlayback={() => undefined}
+        onPlayNext={() => undefined}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Previous track" }));
+
+    expect(onPlayPrevious).toHaveBeenCalledTimes(1);
+  });
+
+  it("when the queue button is pressed, opens the queue drawer", async () => {
+    const user = userEvent.setup();
+    const onQueueToggle = jest.fn();
+
+    render(
+      <ReleaseMiniPlayerTransportControls
+        isMobileLayout={false}
+        crateToggleButton={null}
+        isQueueOpen={false}
+        queueButtonAriaLabel="Open queue"
+        onQueueToggle={onQueueToggle}
+        isPlaybackReady
+        isVideoPanelExpanded={false}
+        onVideoToggle={() => undefined}
+        hasPrevious={false}
+        hasNext={false}
+        isPaused
+        onPlayPrevious={() => undefined}
+        onTogglePlayback={() => undefined}
+        onPlayNext={() => undefined}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Open queue" }));
+
+    expect(onQueueToggle).toHaveBeenCalledTimes(1);
+  });
 });

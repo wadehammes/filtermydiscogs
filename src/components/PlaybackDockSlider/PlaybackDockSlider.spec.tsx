@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import userEvent from "@testing-library/user-event";
 import { PlaybackDockSliderPageObject } from "src/components/PlaybackDockSlider/PlaybackDockSlider.po";
 import { screen } from "test-utils";
 
@@ -41,5 +42,30 @@ describe("PlaybackDockSlider", () => {
     expect(root).toBeInTheDocument();
     expect(root).toHaveAttribute("data-orientation", "vertical");
     expect(screen.getByLabelText("Playback volume")).toBeInTheDocument();
+  });
+
+  it("when the thumb moves via keyboard, notifies change handlers", async () => {
+    const user = userEvent.setup();
+    const onValueChange = jest.fn();
+    const onValueCommitted = jest.fn();
+
+    po.renderPlaybackDockSlider({
+      ariaLabel: "Playback position",
+      max: 100,
+      min: 0,
+      onValueChange,
+      onValueCommitted,
+      orientation: "horizontal",
+      step: 5,
+      value: 50,
+    });
+
+    const thumb = screen.getByLabelText("Playback position");
+    thumb.focus();
+    await user.keyboard("{ArrowRight}");
+
+    expect(onValueChange).toHaveBeenCalled();
+    await user.keyboard("{Enter}");
+    expect(onValueCommitted).toHaveBeenCalled();
   });
 });

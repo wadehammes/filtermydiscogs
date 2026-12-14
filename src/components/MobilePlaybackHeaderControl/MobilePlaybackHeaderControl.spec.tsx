@@ -62,4 +62,33 @@ describe("MobilePlaybackHeaderControl", () => {
       "true",
     );
   });
+
+  it("when the bar is collapsed, play/pause toggles transport", async () => {
+    const user = userEvent.setup();
+
+    po.renderWithActivePlayback(miniPlayerPo);
+
+    await act(async () => {
+      await user.click(screen.getByRole("button", { name: "Start playback" }));
+    });
+
+    await waitFor(() => {
+      expect(miniPlayerPo.mockApi.discogsRelease).toHaveBeenCalled();
+    });
+
+    const dockToggle = await screen.findByTestId(po.dockToggleTestId);
+    await user.click(dockToggle);
+
+    const playPause = screen.getByTestId(po.playPauseTestId);
+    await waitFor(() => {
+      expect(playPause).not.toBeDisabled();
+    });
+    expect(playPause).toHaveAttribute("aria-label", "Pause");
+
+    await user.click(playPause);
+
+    await waitFor(() => {
+      expect(playPause).toHaveAttribute("aria-label", "Play");
+    });
+  });
 });
