@@ -33,4 +33,5 @@ EOF
 
 assert_e2e_web_server_env
 bash "${ROOT}/scripts/ensure-playwright-chromium.sh"
+unset NO_COLOR
 exec pnpm exec playwright test "$@"

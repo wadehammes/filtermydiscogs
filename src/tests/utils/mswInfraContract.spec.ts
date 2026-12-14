@@ -26,6 +26,7 @@ describe("mswInfraContract", () => {
     const fixture = readRepoFile("e2e/fixtures/msw.fixture.ts");
     expect(fixture).toContain("onUnhandledFrame:");
     expect(fixture).not.toMatch(/onUnhandledRequest\s*:/);
+    expect(fixture).toContain("frame.passthrough()");
   });
 
   it("builds authenticated Playwright MSW handlers per test (stateful auth)", () => {

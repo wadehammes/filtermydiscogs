@@ -38,6 +38,7 @@ const onUnhandledApiFrame: UnhandledFrameHandle = ({ frame, defaults }) => {
   }
 
   if (!isFilterMyDiscogsApiRequest(frame.data.request.url)) {
+    frame.passthrough();
     return;
   }
 
