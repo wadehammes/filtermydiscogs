@@ -10,7 +10,10 @@ import {
   TestProviders,
   testUnauthenticatedAuthState,
 } from "src/tests/utils/testProviders";
-import type { PaginationInfo } from "src/types/crate.types";
+import type {
+  CrateWithReleasesResponse,
+  PaginationInfo,
+} from "src/types/crate.types";
 import type { RenderResult } from "test-utils";
 import { render } from "test-utils";
 
@@ -69,10 +72,18 @@ export class PublicCratePageObject extends BasePageObject {
     mockUsePathname.mockReturnValue(pathname);
   }
 
-  renderPublicCrate(crateId = this.crateId): RenderResult {
+  renderPublicCrate(
+    crateId = this.crateId,
+    options?: { initialPublicCrate?: CrateWithReleasesResponse },
+  ): RenderResult {
     return render(
       <PlaybackProvidersShell>
-        <PublicCrateClient crateId={crateId} />
+        <PublicCrateClient
+          crateId={crateId}
+          {...(options?.initialPublicCrate !== undefined
+            ? { initialPublicCrate: options.initialPublicCrate }
+            : {})}
+        />
       </PlaybackProvidersShell>,
       {
         wrapper: ({ children }) => (

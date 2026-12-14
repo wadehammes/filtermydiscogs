@@ -26,6 +26,30 @@ describe("PublicCrateClient", () => {
     po = new PublicCratePageObject();
   });
 
+  it("when initialPublicCrate is provided, renders the crate heading without a loading flash", () => {
+    const crate = crateFactory.build({
+      id: po.crateId,
+      name: "SSR crate",
+      private: false,
+    });
+    const releases = releaseFactory.buildList(1);
+    const initialPublicCrate = crateWithReleasesResponseFactory.withReleases(
+      crate,
+      releases,
+      {
+        pagination: buildPublicCratePagination(releases.length),
+      },
+    );
+
+    po.renderPublicCrate(po.crateId, { initialPublicCrate });
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "SSR crate" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Loading crate...")).not.toBeInTheDocument();
+    expect(po.mockApi.publicCrate).not.toHaveBeenCalled();
+  });
+
   it("loads a public crate via the public API without touching the collection API", async () => {
     const crate = crateFactory.build({
       id: po.crateId,

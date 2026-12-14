@@ -2,7 +2,9 @@ import { expect, type Page } from "@playwright/test";
 
 export const ensureCratesSidePanelSelected = async (page: Page) => {
   const toggle = page.getByTestId("fmdCollectionSidePanelToggle");
-  const cratesButton = toggle.getByRole("button", { name: /crates panel/i });
+  const cratesButton = toggle.getByRole("button", {
+    name: "Crates, open panel",
+  });
 
   if ((await cratesButton.getAttribute("aria-pressed")) !== "true") {
     await cratesButton.click();

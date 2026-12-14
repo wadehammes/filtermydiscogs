@@ -4,18 +4,16 @@ import { PageFooter } from "src/components/Page/PageFooter.server";
 import { PublicAuthLayout } from "src/components/PublicAuthLayout/PublicAuthLayout.component";
 import { PublicCrateClient } from "src/components/PublicCrate/PublicCrateClient.component";
 import { JsonLdScript } from "src/components/StructuredData/JsonLdScript.server";
-import { fetchPublicCrateMetadata } from "src/lib/api-helpers";
 import {
+  getPublicCrateForPage,
   getPublicCrateIdsForStaticGeneration,
   getPublicCrateMetadataForPage,
   PUBLIC_CRATE_BUILD_PRERENDER_LIMIT,
 } from "src/lib/public-crate.server";
-import {
-  getE2eDemoPublicShareMetadataResolved,
-  shouldNotFoundPublicSharePage,
-} from "src/lib/public-share-e2e.server";
+import { getE2eDemoPublicShareMetadataResolved } from "src/lib/public-share-e2e.server";
 import { buildPublicSharePageMetadata } from "src/lib/public-share-metadata.server";
 import { buildPublicShareIdStaticParams } from "src/lib/public-share-static-params.server";
+import type { CrateWithReleasesResponse } from "src/types/crate.types";
 import { buildPublicCrateJsonLd } from "src/utils/structuredData/buildPublicCrateJsonLd";
 
 export const generateStaticParams = () =>
@@ -31,10 +29,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
 
-  let data: Awaited<ReturnType<typeof fetchPublicCrateMetadata>> = null;
+  let data: Awaited<ReturnType<typeof getPublicCrateMetadataForPage>> = null;
 
   try {
-    data = await fetchPublicCrateMetadata(id);
+    data = await getPublicCrateMetadataForPage(id);
   } catch (error) {
     console.error(`Failed to load public crate metadata for ${id}:`, error);
   }
@@ -65,32 +63,49 @@ export default async function PublicCratePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const publicCrate = await getPublicCrateMetadataForPage(id);
+  const isE2eDemoCrate =
+    getE2eDemoPublicShareMetadataResolved("crate", id) !== null;
 
-  if (
-    shouldNotFoundPublicSharePage({
-      kind: "crate",
-      id,
-      hasServerPayload: publicCrate !== null,
-    })
-  ) {
-    notFound();
+  let initialPublicCrate: CrateWithReleasesResponse | undefined;
+
+  if (!isE2eDemoCrate) {
+    try {
+      const loaded = await getPublicCrateForPage(id);
+      if (loaded === null) {
+        notFound();
+      }
+      initialPublicCrate = loaded;
+    } catch (error) {
+      console.error(
+        `Failed to load public crate page payload for ${id}:`,
+        error,
+      );
+      const metadata = await getPublicCrateMetadataForPage(id);
+      if (metadata === null) {
+        notFound();
+      }
+    }
   }
 
   return (
     <>
-      {publicCrate !== null ? (
+      {initialPublicCrate !== undefined ? (
         <JsonLdScript
           id={`crate-json-ld-${id}`}
           data={buildPublicCrateJsonLd(id, {
-            name: publicCrate.crate.name,
-            username: publicCrate.crate.username,
-            releaseCount: publicCrate.pagination.total,
+            name: initialPublicCrate.crate.name,
+            username: initialPublicCrate.crate.username,
+            releaseCount:
+              initialPublicCrate.pagination?.total ??
+              initialPublicCrate.releases.length,
           })}
         />
       ) : null}
       <PublicAuthLayout footer={<PageFooter />} omitMainLandmark>
-        <PublicCrateClient crateId={id} />
+        <PublicCrateClient
+          crateId={id}
+          {...(initialPublicCrate ? { initialPublicCrate } : {})}
+        />
       </PublicAuthLayout>
     </>
   );

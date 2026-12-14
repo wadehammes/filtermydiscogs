@@ -19,21 +19,6 @@
   gap: var(--space-2);
 }
 
-.pageIntro .pageTitle {
-  color: var(--foreground);
-  font-family: var(--font-family-sans);
-  font-size: var(--text-2xl);
-  font-weight: var(--font-bold);
-  line-height: 1.15;
-  margin: 0;
-  text-align: start;
-  text-wrap: balance;
-
-  @media (width >= 768px) {
-    font-size: var(--text-3xl);
-  }
-}
-
 .pageLede {
   color: var(--muted-foreground);
   font-family: var(--font-family-sans);
@@ -62,15 +47,23 @@
 }
 
 .answer {
-  color: var(--foreground);
-  font-size: var(--text-base);
-  line-height: 1.6;
+  color: var(--muted-foreground);
+  font-family: var(--font-family-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-normal);
+  line-height: 1.65;
   margin: 0;
   text-wrap: pretty;
+
+  @media (width >= 768px) {
+    font-size: var(--text-base);
+    line-height: 1.6;
+  }
 }
 
 .inlineLink {
   color: var(--link);
+  font-weight: var(--font-medium);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;

@@ -14,11 +14,13 @@ import { usePublicCrateQuery } from "src/hooks/queries/usePublicCrateQuery";
 import { usePublicSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal.hook";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import type { DiscogsRelease } from "src/types";
+import type { CrateWithReleasesResponse } from "src/types/crate.types";
 import { formatDate } from "src/utils/dateHelpers";
 import styles from "./PublicCrate.module.css";
 
 interface PublicCrateClientProps {
   crateId: string;
+  initialPublicCrate?: CrateWithReleasesResponse;
 }
 
 const PublicCrateLoadedContent = ({
@@ -107,15 +109,21 @@ const PublicCrateLoadedContent = ({
   );
 };
 
-const PublicCrateClientContent = ({ crateId }: PublicCrateClientProps) => {
-  const { data, isLoading, isError, error } = usePublicCrateQuery({ crateId });
+const PublicCrateClientContent = ({
+  crateId,
+  initialPublicCrate,
+}: PublicCrateClientProps) => {
+  const { data, isPending, isError, error } = usePublicCrateQuery({
+    crateId,
+    ...(initialPublicCrate !== undefined ? { initialPublicCrate } : {}),
+  });
 
   const releases = useMemo(
     () => data?.releases.map((item) => item.release) ?? [],
     [data?.releases],
   );
 
-  if (isLoading) {
+  if (isPending && !data && initialPublicCrate === undefined) {
     return (
       <div className={styles.container}>
         <div className={styles.content}>
@@ -165,14 +173,20 @@ const PublicCrateClientContent = ({ crateId }: PublicCrateClientProps) => {
   );
 };
 
-export const PublicCrateClient = ({ crateId }: PublicCrateClientProps) => {
+export const PublicCrateClient = ({
+  crateId,
+  initialPublicCrate,
+}: PublicCrateClientProps) => {
   return (
     <main
       data-testid="fmdPublicCrate"
       aria-label={PUBLIC_SHARED_CRATE_MAIN_LABEL}
     >
       <PublicSharePlaybackShell>
-        <PublicCrateClientContent crateId={crateId} />
+        <PublicCrateClientContent
+          crateId={crateId}
+          {...(initialPublicCrate !== undefined ? { initialPublicCrate } : {})}
+        />
       </PublicSharePlaybackShell>
     </main>
   );

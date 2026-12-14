@@ -1,14 +1,20 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { CRATE_DETAIL_ALL_MAX } from "src/constants/crate";
 import { isE2eMockYoutubeEmbedEnabled } from "src/constants/e2ePlayback.constants";
 import { LOGIN_DEMO_PUBLIC_CRATE_ID } from "src/constants/publicCrate.constants";
 import { isValidCrateId } from "src/lib/crate-id";
 import { fetchPublicCrateCoverThumbUrls } from "src/lib/crate-preview.server";
 import { readRuntimeDatabaseUrlFromEnv } from "src/lib/databaseUrlEnv";
 import { countRows, orm } from "src/lib/db";
+import {
+  loadPublicCrate,
+  mapPublicCrateHttpPayloadToClientResponse,
+} from "src/lib/public-crate-load.server";
 import { findPublicCrateById } from "src/lib/public-crate-query.server";
 import { publicCrateCacheTag } from "src/lib/public-share-cache.server";
 import { resolvePublicShareUsername } from "src/lib/public-share-username.server";
 import { reportInfrastructureFailure } from "src/lib/sentry/reportInfrastructureFailure";
+import type { CrateWithReleasesResponse } from "src/types/crate.types";
 import { PLAYLIST_HERO_MOSAIC_MAX_TILES } from "src/utils/playlistMosaic";
 
 export const PUBLIC_CRATE_STATIC_PARAMS_LIMIT = 100;
@@ -159,5 +165,50 @@ export const getPublicCrateMetadataForPage = async (
       crateId,
     });
     return null;
+  }
+};
+
+export const getPublicCrateForPage = async (
+  crateId: string,
+): Promise<CrateWithReleasesResponse | null> => {
+  "use cache: remote";
+
+  cacheLife({
+    revalidate: 300,
+  });
+  cacheTag(publicCrateCacheTag(crateId));
+
+  try {
+    if (!isValidCrateId(crateId)) {
+      return null;
+    }
+
+    if (!readRuntimeDatabaseUrlFromEnv()) {
+      return null;
+    }
+
+    const payload = await loadPublicCrate(crateId, {
+      pagination: {
+        skip: 0,
+        take: CRATE_DETAIL_ALL_MAX,
+        page: 1,
+        pageSize: CRATE_DETAIL_ALL_MAX,
+        all: true,
+      },
+      viewer: null,
+    });
+
+    if (!payload) {
+      return null;
+    }
+
+    return mapPublicCrateHttpPayloadToClientResponse(payload);
+  } catch (error) {
+    console.error(`Failed to load public crate for page ${crateId}:`, error);
+    reportInfrastructureFailure("public_crate", error, {
+      operation: "page_payload",
+      crateId,
+    });
+    throw error;
   }
 };

@@ -14,10 +14,10 @@ describe("CollectionSidePanelToggle", () => {
     po.renderCollectionSidePanelToggle();
 
     const cratesButton = screen.getByRole("button", {
-      name: "Open crates panel",
+      name: "Crates, open panel",
     });
     const playlistsButton = screen.getByRole("button", {
-      name: "Open playlists panel",
+      name: "Playlists, open panel",
     });
 
     expect(cratesButton).toBeInTheDocument();
@@ -34,10 +34,10 @@ describe("CollectionSidePanelToggle", () => {
     });
 
     expect(
-      screen.getByRole("button", { name: "Open crates panel" }),
+      screen.getByRole("button", { name: "Crates, open panel" }),
     ).not.toBePressed();
     expect(
-      screen.getByRole("button", { name: "Open playlists panel" }),
+      screen.getByRole("button", { name: "Playlists, open panel" }),
     ).not.toBePressed();
   });
 
@@ -48,13 +48,13 @@ describe("CollectionSidePanelToggle", () => {
     });
 
     const cratesButton = screen.getByRole("button", {
-      name: "Close crates panel",
+      name: "Crates, close panel",
     });
 
     expect(cratesButton).toBePressed();
     expect(cratesButton).toHaveAttribute("title", "Close crates");
     expect(
-      screen.getByRole("button", { name: "Open playlists panel" }),
+      screen.getByRole("button", { name: "Playlists, open panel" }),
     ).not.toBePressed();
   });
 
@@ -65,13 +65,13 @@ describe("CollectionSidePanelToggle", () => {
     });
 
     const playlistsButton = screen.getByRole("button", {
-      name: "Close playlists panel",
+      name: "Playlists, close panel",
     });
 
     expect(playlistsButton).toBePressed();
     expect(playlistsButton).toHaveAttribute("title", "Close playlists");
     expect(
-      screen.getByRole("button", { name: "Open crates panel" }),
+      screen.getByRole("button", { name: "Crates, open panel" }),
     ).not.toBePressed();
   });
 
@@ -80,7 +80,7 @@ describe("CollectionSidePanelToggle", () => {
     po.renderCollectionSidePanelToggle();
 
     await user.click(
-      screen.getByRole("button", { name: "Open playlists panel" }),
+      screen.getByRole("button", { name: "Playlists, open panel" }),
     );
 
     expect(po.onSelectSidePanel).toHaveBeenCalledWith("playlists");
