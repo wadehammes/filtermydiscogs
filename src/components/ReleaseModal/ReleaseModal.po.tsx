@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { api } from "src/api/urls";
 import { PlaybackPageShellProvider } from "src/components/PlaybackPageShell/PlaybackPageShell.context";
 import { usePlaybackPageShellMountSetters } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
+import { ReleaseMiniPlayer } from "src/components/ReleaseMiniPlayer/ReleaseMiniPlayer.component";
 import { ReleasePlaybackProvider } from "src/context/releasePlayback.context";
 import {
   BasePageObject,
@@ -9,17 +10,21 @@ import {
 } from "src/tests/BasePageObject.po";
 import { discogsCollectionFieldsResponseFactory } from "src/tests/factories/DiscogsCollectionFieldsResponse.factory";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
+import { discogsVideoFactory } from "src/tests/factories/DiscogsVideo.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { userPreferencesFactory } from "src/tests/factories/UserPreferences.factory";
 import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
 import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiMocks";
+import { setupFetchDiscogsReleaseMock } from "src/tests/mocks/setupFetchDiscogsReleaseMock";
 import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import type { DiscogsRelease } from "src/types";
+import { markPlaybackVideoIntroSeen } from "src/utils/playbackVideoIntroStorage";
 import type { RenderResult } from "test-utils";
 import { render } from "test-utils";
 import { ReleaseModal } from "./ReleaseModal.component";
 
 jest.mock("src/api/urls");
+jest.mock("src/utils/postYoutubePlayerCommand");
 jest.mock("src/analytics/analytics", () => ({
   trackEvent: jest.fn(),
 }));
@@ -88,6 +93,25 @@ const PlaybackOverlayPortalMarker = () => {
 const mockApi = jest.mocked(api);
 const apiError = new Error("API request failed");
 const RELEASE_ID = 249504;
+export const RELEASE_MODAL_INSTANCE_ID = "instance-249504";
+
+const defaultReleaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+  id: RELEASE_ID,
+  videos: [
+    discogsVideoFactory.youtube({
+      description: "Rick Astley - Never Gonna Give You Up",
+      duration: 330,
+      title: "Rick Astley - Never Gonna Give You Up",
+      uri: "https://www.youtube.com/watch?v=te2jJncBVG4",
+    }),
+    discogsVideoFactory.youtube({
+      description: "Rick Astley - Never Gonna Give You Up (Instrumental)",
+      duration: 330,
+      title: "Rick Astley - Never Gonna Give You Up (Instrumental)",
+      uri: "https://www.youtube.com/watch?v=abc12345678",
+    }),
+  ],
+});
 
 export type ReleaseModalRenderProps = {
   isOpen?: boolean;
@@ -101,10 +125,14 @@ export type ReleaseModalRenderProps = {
 export class ReleaseModalPageObject extends BasePageObject {
   public testId = "fmdReleaseModal";
   public mockApi = mockApi;
-  public defaultRelease = releaseFactory.withTitle(
-    "Never Gonna Give You Up",
-    RELEASE_ID,
-  );
+  public defaultRelease = releaseFactory.withDisplayDefaults({
+    instance_id: RELEASE_MODAL_INSTANCE_ID,
+    basic_information: {
+      id: RELEASE_ID,
+      title: "Never Gonna Give You Up",
+      resource_url: `https://api.discogs.com/releases/${RELEASE_ID}`,
+    },
+  });
   public onClose = jest.fn();
 
   constructor(props: BasePageObjectProps = {}) {
@@ -129,12 +157,8 @@ export class ReleaseModalPageObject extends BasePageObject {
       discogsCollectionFieldsResponseFactory.forReleaseNotes(),
       apiError,
     );
-    mockApiResponse(
-      true,
-      mockApi.discogsRelease,
-      discogsReleaseJsonFactory.withTracklistAndVideos({ id: RELEASE_ID }),
-      apiError,
-    );
+    markPlaybackVideoIntroSeen();
+    setupFetchDiscogsReleaseMock(mockApi, defaultReleaseDetail);
     mockApiResponse(
       true,
       mockApi.userPreferences,
@@ -148,7 +172,10 @@ export class ReleaseModalPageObject extends BasePageObject {
     mockAllReleases.push(...releases);
   }
 
-  private releaseModalElement(overrides: ReleaseModalRenderProps = {}) {
+  private releaseModalElement(
+    overrides: ReleaseModalRenderProps = {},
+    options: { includeMiniPlayer?: boolean } = {},
+  ) {
     const {
       isOpen = true,
       release = this.defaultRelease,
@@ -156,14 +183,25 @@ export class ReleaseModalPageObject extends BasePageObject {
       ...rest
     } = overrides;
 
+    const modal = (
+      <ReleaseModal
+        isOpen={isOpen}
+        release={release}
+        onClose={onClose ?? this.onClose}
+        {...rest}
+      />
+    );
+
     return (
       <ReleasePlaybackProvider>
-        <ReleaseModal
-          isOpen={isOpen}
-          release={release}
-          onClose={onClose ?? this.onClose}
-          {...rest}
-        />
+        {options.includeMiniPlayer ? (
+          <>
+            {modal}
+            <ReleaseMiniPlayer />
+          </>
+        ) : (
+          modal
+        )}
       </ReleasePlaybackProvider>
     );
   }
@@ -190,6 +228,18 @@ export class ReleaseModalPageObject extends BasePageObject {
         <PlaybackOverlayPortalMarker />
         {this.releaseModalElement(overrides)}
       </PlaybackPageShellProvider>,
+      {
+        authInitialState: testAuthenticatedAuthState,
+        includeCollectionSync: false,
+      },
+    );
+  }
+
+  renderReleaseModalWithMiniPlayer(
+    overrides: ReleaseModalRenderProps = {},
+  ): RenderResult {
+    return render(
+      this.releaseModalElement(overrides, { includeMiniPlayer: true }),
       {
         authInitialState: testAuthenticatedAuthState,
         includeCollectionSync: false,
