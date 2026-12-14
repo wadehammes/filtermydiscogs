@@ -1,52 +1,24 @@
 import { describe, expect, it } from "@jest/globals";
-import { sanitizeJsonLdValue, serializeJsonLd } from "./serializeJsonLd";
+import { serializeJsonLd } from "./serializeJsonLd";
 
 describe("serializeJsonLd", () => {
-  it("when the payload contains script markup, strips it before stringify", () => {
-    const serialized = serializeJsonLd({
+  it("when the payload contains script markup, hex-escapes angle brackets in the script text", () => {
+    const payload = {
       name: "</script><script>alert(1)</script>",
-    });
+    };
+    const serialized = serializeJsonLd(payload);
 
     expect(serialized).not.toContain("</script>");
-    expect(JSON.parse(serialized)).toEqual({ name: "" });
-  });
-
-  it("when markup is nested to evade a single replace pass, strips every pass", () => {
-    const serialized = serializeJsonLd({
-      name: "<scr<script>ipt>alert(1)</scr</script>ipt>",
-    });
-
-    expect(serialized).not.toContain("</script>");
-    expect(JSON.parse(serialized)).toEqual({ name: "ipt>alert(1)ipt>" });
-  });
-
-  it("when a string contains an unclosed script opener, removes the opener fragment", () => {
-    const serialized = serializeJsonLd({
-      name: "safe <script alert(1)",
-    });
-
-    expect(JSON.parse(serialized)).toEqual({ name: "safe " });
-  });
-
-  it("when the payload nests user strings, sanitizes every string leaf", () => {
-    const sanitized = sanitizeJsonLdValue({
-      "@graph": [
-        {
-          name: "<img src=x onerror=alert(1)>",
-        },
-      ],
-    });
-
-    expect(sanitized).toEqual({
-      "@graph": [{ name: "" }],
-    });
+    expect(serialized).toContain("\\u003c/script>");
+    expect(JSON.parse(serialized)).toEqual(payload);
   });
 
   it("when strings include ampersands or query URLs, preserves literal characters in JSON", () => {
-    const serialized = serializeJsonLd({
+    const payload = {
       name: "Tom & Jerry",
       image: "https://i.discogs.com/x.jpg?sig=1&token=2",
-    });
+    };
+    const serialized = serializeJsonLd(payload);
 
     const parsed = JSON.parse(serialized) as {
       name: string;
@@ -57,8 +29,17 @@ describe("serializeJsonLd", () => {
     expect(serialized).not.toContain("&amp;");
   });
 
-  it("when sanitizeJsonLdValue receives non-string leaves, returns them unchanged", () => {
-    expect(sanitizeJsonLdValue(0)).toBe(0);
-    expect(sanitizeJsonLdValue(null)).toBeNull();
+  it("when nested objects include angle brackets, escapes every serialized less-than", () => {
+    const payload = {
+      "@graph": [
+        {
+          name: "<img src=x onerror=alert(1)>",
+        },
+      ],
+    };
+    const serialized = serializeJsonLd(payload);
+
+    expect(serialized).not.toContain("<img");
+    expect(JSON.parse(serialized)).toEqual(payload);
   });
 });
