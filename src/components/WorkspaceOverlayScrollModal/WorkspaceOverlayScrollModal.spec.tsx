@@ -27,7 +27,7 @@ describe("WorkspaceOverlayScrollModal", () => {
     expect(screen.getByTestId(`${po.testId}-backdrop`)).toHaveClass(
       portalStyles.backdropAbovePlaybackDock,
     );
-    expect(dialog.querySelector("[data-fmd-app-dialog-panel]")).toHaveClass(
+    expect(dialog.className).toContain(
       scrollModalStyles.modalAboveWorkspaceChrome,
     );
   });

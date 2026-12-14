@@ -120,14 +120,14 @@ export const AppDialog = ({
     !aboveBottomDrawer &&
     !abovePlaybackDock &&
     !aboveCollectionCommandPalette;
-  const panelClassOnPopupForCollectionAsk =
-    aboveCollectionCommandPalette && !aboveBottomDrawer && !abovePlaybackDock;
+  const panelClassOnPopupForBodyPortalModal =
+    (aboveCollectionCommandPalette || abovePlaybackDock) && !aboveBottomDrawer;
   const panelClassOnPopup =
-    usesShellPortal || panelClassOnPopupForCollectionAsk
+    usesShellPortal || panelClassOnPopupForBodyPortalModal
       ? panelClassName
       : undefined;
   const panelClassOnInnerPanel =
-    usesShellPortal || panelClassOnPopupForCollectionAsk
+    usesShellPortal || panelClassOnPopupForBodyPortalModal
       ? undefined
       : panelClassName;
   const contentRef = useRef<HTMLDivElement>(null);
