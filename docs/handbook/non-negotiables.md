@@ -2,7 +2,7 @@
 
 Digest for substantive work and agents; [conventions → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents) is authoritative. Read **before** the first edit, then [llms.md](llms.md) core table rows; use [llms-tasks.md](llms-tasks.md) for granular tasks. Humans: [for-humans.md](for-humans.md).
 
-**Trunk vs new edits:** Tables below are the **target** for new/rewritten code. CI and Cursor **`enforce-handbook-edit`** block only **new** handbook violations you introduce (not every legacy file on trunk). Open gaps: [tracked-discrepancies.md](tracked-discrepancies.md) ([#1606](https://github.com/wadehammes/filtermydiscogs/issues/1606)). Do not widen PR scope to “fix all of trunk” unless the issue owns it.
+**Trunk vs new edits:** Tables are the **target** for new/rewritten code. CI / **`enforce-handbook-edit`** block only **new** violations you introduce—not every legacy file. Gaps: [tracked-discrepancies.md](tracked-discrepancies.md) ([#1606](https://github.com/wadehammes/filtermydiscogs/issues/1606)).
 
 Applies to new/rewritten code unless noted.
 
@@ -20,9 +20,9 @@ Applies to new/rewritten code unless noted.
 
 | Always | Never | Details |
 | ------ | ----- | ------- |
-| TDD for new behavior; **`route.spec.ts`** per **`src/app/api/**`** handler | Prod-first; MSW-only server coverage | [TDD](conventions.md#test-driven-development-tdd), [api-routes#testing-routes](api-routes.md#testing-routes) |
+| TDD; **fix product** when user-visible specs fail rightly; **`route.spec.ts`** per **`src/app/api/**`** | Prod-first; weaken assertions; MSW-only server | [TDD](conventions.md#test-driven-development-tdd), [testing.md → Non-negotiables](decisions/testing.md#non-negotiables-behavior-and-outcomes), [api-routes#testing-routes](api-routes.md#testing-routes) |
 | Prisma mocks: factories + **`ormSelectRow`**; explicit **`Models.*`** row types | **`as unknown as`** in specs; **`Pick`/`Omit`** row types | [factories#prisma--orm-row-factories](factories.md#prisma--orm-row-factories) |
-| **`src/tests/factories/`** + MSW builders; **every `src/api/endpoints/*.spec.ts`** imports factories for mocked JSON (CI [`endpoint-factory-check.sh`](../../scripts/endpoint-factory-check.sh); exempt **`http.spec.ts`**) | Inline `{ id: 1, title: "…" }` domain objects in endpoint MSW mocks | [factories.md → Client API endpoints](factories.md#client-api-endpoints-srcapiendpoints), [conventions §2](conventions.md#non-negotiables-substantive-work-and-agents) |
+| **`src/tests/factories/`** + MSW; endpoint specs use factories ([`endpoint-factory-check.sh`](../../scripts/endpoint-factory-check.sh)) | Inline domain objects in endpoint MSW mocks | [factories.md → Client API endpoints](factories.md#client-api-endpoints-srcapiendpoints), [conventions §2](conventions.md#non-negotiables-substantive-work-and-agents) |
 | One top-level **`describe`** per hook spec; outcome-focused **`it`** strings | Nested **`describe`** | [Hook checklist](conventions.md#hook-and-feature-spec-checklist) |
 | **`api.*`** mocks in **`.po.tsx`** (`setupMocks()`, **`mockApiResponse`**) | **`mockApiResponse`** / **`jest.mocked(api.*)`** in **`.spec.tsx`** | [Page object pattern](conventions.md#page-object-pattern) |
 | **`pnpm test:e2e`** — 0 failures; no unhandled MSW **`/api/*`** | Failing E2E or handler-noise logs | [§9](conventions.md#non-negotiables-substantive-work-and-agents), [E2E MSW](platform.md#e2e-msw-register-new-client-api-fetches) |

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import { PublicPlaylistTrackItemPageObject } from "src/components/PublicPlaylistTrackItem/PublicPlaylistTrackItem.po";
 import { PUBLIC_PLAYBACK_VIDEO_REPORT_ERROR_CODE } from "src/lib/sentry/playbackSkipSentrySource";
@@ -14,6 +14,43 @@ let po: PublicPlaylistTrackItemPageObject;
 describe("PublicPlaylistTrackItem", () => {
   beforeEach(() => {
     po = new PublicPlaylistTrackItemPageObject();
+  });
+
+  it("when the artwork open control is pressed, opens the release without starting playback", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const onPlayTrack = jest.fn();
+    const onReleaseClick = jest.fn();
+    const track = playlistTrackRowFactory.opening();
+    const release = releaseFactory.withDisplayDefaults({
+      instance_id: track.instance_id,
+    });
+
+    po.renderPublicPlaylistTrackItem({
+      track,
+      release,
+      onPlayTrack,
+      onReleaseClick,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Open Test Album" }));
+
+    expect(onReleaseClick).toHaveBeenCalledWith(track.instance_id);
+    expect(onPlayTrack).not.toHaveBeenCalled();
+    expect(po.togglePlayback).not.toHaveBeenCalled();
+  });
+
+  it("when the play row is pressed, calls onPlayTrack with that track", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const onPlayTrack = jest.fn();
+    const track = playlistTrackRowFactory.opening();
+
+    po.renderPublicPlaylistTrackItem({ track, onPlayTrack });
+
+    const playRow = screen.getByText("Test Artist").closest("button");
+    expect(playRow).toBeTruthy();
+    await user.click(playRow as HTMLButtonElement);
+
+    expect(onPlayTrack).toHaveBeenCalledWith(track);
   });
 
   it("shows a play control on inactive rows", () => {

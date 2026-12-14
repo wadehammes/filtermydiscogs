@@ -8,7 +8,7 @@ Choose the right pattern before editing. **Read one topic file** — not every f
 
 1. [false-choices.md](decisions/false-choices.md) if you framed an either/or wrong
 2. [client-state.md](decisions/client-state.md) — state layers
-3. [testing.md](decisions/testing.md) — spec layer and mocks
+3. [testing.md](decisions/testing.md) — spec layer, mocks, **fix product not assertions** (non-negotiable)
 4. [api-and-auth.md](decisions/api-and-auth.md) — `api.*`, OAuth, public share
 5. [app-router-and-rendering.md](decisions/app-router-and-rendering.md) — `page.tsx`, lazy, portals
 6. [data-and-cache.md](decisions/data-and-cache.md) — IndexedDB, optimistic saves, prefs

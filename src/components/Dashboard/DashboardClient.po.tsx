@@ -1,7 +1,9 @@
+import { type ReactNode, useLayoutEffect } from "react";
 import { ApiFetchError } from "src/api/apiFetchError";
 import { api } from "src/api/urls";
 import { CollectionLoadingToast } from "src/components/CollectionLoadingToast/CollectionLoadingToast.component";
 import DashboardClient from "src/components/Dashboard/DashboardClient.component";
+import { useCollectionContext } from "src/context/collection.context";
 import { ReleasePlaybackProvider } from "src/context/releasePlayback.context";
 import {
   checkAuthStatus,
@@ -25,6 +27,16 @@ import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import { toast } from "src/utils/toast";
 import type { RenderResult } from "test-utils";
 import { render } from "test-utils";
+
+const FetchingCollectionHarness = ({ children }: { children: ReactNode }) => {
+  const { dispatchFetchingCollection } = useCollectionContext();
+
+  useLayoutEffect(() => {
+    dispatchFetchingCollection(true);
+  }, [dispatchFetchingCollection]);
+
+  return children;
+};
 
 export { COLLECTION_LOADING_TOAST_ID } from "src/components/CollectionLoadingToast/collectionLoadingToast.helpers";
 
@@ -80,6 +92,7 @@ export type DashboardClientRenderOptions = {
   paginatedFirstPage?: boolean;
   exactDuplicatePair?: boolean;
   collectionValueFails?: boolean;
+  afterMocksApplied?: () => void;
 };
 
 const buildDuplicatePairReleases = () => {
@@ -171,12 +184,32 @@ export class DashboardClientPageObject extends BasePageObject {
     options: DashboardClientRenderOptions = {},
   ): RenderResult {
     this.setupMocks(options);
+    options.afterMocksApplied?.();
 
     return render(
       <ReleasePlaybackProvider>
         <CollectionLoadingToast />
         <DashboardClient />
       </ReleasePlaybackProvider>,
+      {
+        authInitialState: testAuthenticatedAuthState,
+      },
+    );
+  }
+
+  renderDashboardClientWhileFetchingCollection(
+    options: DashboardClientRenderOptions = {},
+  ): RenderResult {
+    this.setupMocks(options);
+    options.afterMocksApplied?.();
+
+    return render(
+      <FetchingCollectionHarness>
+        <ReleasePlaybackProvider>
+          <CollectionLoadingToast />
+          <DashboardClient />
+        </ReleasePlaybackProvider>
+      </FetchingCollectionHarness>,
       {
         authInitialState: testAuthenticatedAuthState,
       },
