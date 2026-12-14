@@ -49,8 +49,8 @@ describe("MobilePlaybackHeaderControl", () => {
       expect(miniPlayerPo.mockApi.discogsRelease).toHaveBeenCalled();
     });
 
-    expect(screen.queryByTestId(po.playPauseTestId)).not.toBeInTheDocument();
     const dockToggle = await screen.findByTestId(po.dockToggleTestId);
+    expect(screen.queryByTestId(po.playPauseTestId)).not.toBeInTheDocument();
     expect(dockToggle).toHaveAttribute("aria-label", "Hide playback bar");
 
     await user.click(dockToggle);
