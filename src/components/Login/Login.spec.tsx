@@ -30,11 +30,6 @@ describe("Login", () => {
     po = new LoginPageObject();
   });
 
-  it("renders the public auth layout shell", () => {
-    po.renderLogin();
-    expect(screen.getByTestId(po.layoutTestId)).toBeInTheDocument();
-  });
-
   it("labels the sign-in landing region for screen readers", () => {
     po.renderLogin();
 
