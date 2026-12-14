@@ -5,6 +5,7 @@ import { DonationCheckoutForm } from "src/components/DonationCheckoutForm/Donati
 import { ABOUT_DONATION_BODY } from "src/constants/about.constants";
 import { SITE_NAME } from "src/constants/siteMetadata";
 import { SUPPORT_PROJECT_NAV_LABEL } from "src/constants/supportProjectToast.constants";
+import marketingPublicPage from "src/styles/modules/marketing-public-page.module.css";
 import typography from "src/styles/modules/typography.module.css";
 import styles from "./About.module.css";
 
@@ -12,7 +13,7 @@ export const AboutDonationSection = () => (
   <section
     id="support"
     className={classNames(
-      styles.tile,
+      marketingPublicPage.tile,
       styles.tileSupport,
       styles.donationSection,
     )}
@@ -29,11 +30,14 @@ export const AboutDonationSection = () => (
       </p>
       <h2
         id="about-support"
-        className={classNames(styles.tileHeading, styles.donationHeading)}
+        className={classNames(
+          marketingPublicPage.tileHeading,
+          styles.donationHeading,
+        )}
       >
         Help keep {SITE_NAME} free
       </h2>
-      <p className={styles.tileBody}>{ABOUT_DONATION_BODY}</p>
+      <p className={marketingPublicPage.tileBody}>{ABOUT_DONATION_BODY}</p>
     </div>
 
     <DonationCheckoutForm />

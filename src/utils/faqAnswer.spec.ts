@@ -2,10 +2,12 @@ import { describe, expect, it } from "@jest/globals";
 import {
   faqAnswerPlainText,
   faqEntryFullPlainText,
-  faqEntryHref,
   faqSeeAlsoLink,
-  parseFaqEntryIdFromQuestionHash,
   type SiteFaqAnswerPart,
+} from "src/constants/faqAnswerShape.constants";
+import {
+  faqEntryHref,
+  parseFaqEntryIdFromQuestionHash,
 } from "src/utils/faqAnswer";
 
 describe("faqAnswer", () => {

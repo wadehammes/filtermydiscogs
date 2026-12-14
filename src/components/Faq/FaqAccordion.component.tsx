@@ -5,11 +5,15 @@ import { CollapsibleDisclosure } from "src/components/CollapsibleDisclosure/Coll
 import { FaqAnswerBody } from "src/components/Faq/FaqAnswerBody.component";
 import { FaqSeeAlso } from "src/components/Faq/FaqSeeAlso.component";
 import { useFaqHashSync } from "src/components/Faq/useFaqHashSync.hook";
-import { SITE_FAQ_ENTRIES } from "src/constants/faq.constants";
+import type { SiteFaqEntry } from "src/constants/faq.constants";
 import { faqEntryQuestionId } from "src/utils/faqAnswer";
 import styles from "./Faq.module.css";
 
-export const FaqAccordion = () => {
+type FaqAccordionProps = {
+  entries: readonly SiteFaqEntry[];
+};
+
+export const FaqAccordion = ({ entries }: FaqAccordionProps) => {
   const {
     hashHighlightEntryId,
     openEntryIds,
@@ -19,7 +23,7 @@ export const FaqAccordion = () => {
 
   return (
     <div className={styles.faqList}>
-      {SITE_FAQ_ENTRIES.map((entry) => (
+      {entries.map((entry) => (
         <CollapsibleDisclosure
           key={entry.id}
           className={classNames({

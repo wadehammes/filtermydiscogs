@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { MouseEvent } from "react";
-import type { SiteFaqSeeAlsoLink } from "src/utils/faqAnswer";
+import type { SiteFaqSeeAlsoLink } from "src/constants/faqAnswerShape.constants";
 import { replacePathHash, splitPathHashHref } from "src/utils/hashNavigation";
 import styles from "./Faq.module.css";
 

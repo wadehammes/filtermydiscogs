@@ -15,6 +15,7 @@ import {
 } from "src/constants/contactPageLinks.constants";
 import { useAuth } from "src/context/auth.context";
 import { runSubmitBugReport } from "src/lib/sentry/runSubmitBugReport.client";
+import marketingPublicPage from "src/styles/modules/marketing-public-page.module.css";
 import typography from "src/styles/modules/typography.module.css";
 import styles from "./ContactPageClient.module.css";
 
@@ -26,13 +27,16 @@ export const ContactPageClient = () => {
   const showLoginGate = !isAuthenticated;
 
   return (
-    <div className={styles.page} data-testid="fmdContactPage">
+    <div className={marketingPublicPage.page} data-testid="fmdContactPage">
       <div className={styles.layout}>
         <section
           aria-labelledby="contact-form-heading"
-          className={classNames(styles.tile, styles.formTile)}
+          className={classNames(marketingPublicPage.tile, styles.formTile)}
         >
-          <h1 className={styles.pageTitle} id="contact-form-heading">
+          <h1
+            className={marketingPublicPage.tileHeading}
+            id="contact-form-heading"
+          >
             {CONTACT_FORM_PAGE_TITLE}
           </h1>
           <h2 className={styles.pageSubtitle}>
@@ -77,13 +81,19 @@ export const ContactPageClient = () => {
           </div>
         </section>
 
-        <aside aria-label="Other ways to reach us" className={styles.linkGrid}>
+        <aside
+          aria-label="Other ways to reach us"
+          className={classNames(
+            marketingPublicPage.tileGridBase,
+            styles.linkGrid,
+          )}
+        >
           {CONTACT_PAGE_LINK_TILES.map((tile) => (
-            <article key={tile.id} className={styles.tile}>
+            <article key={tile.id} className={marketingPublicPage.tile}>
               <div className={styles.tileMain}>
                 <p className={typography.sectionEyebrow}>{tile.eyebrow}</p>
-                <h3 className={styles.tileTitle}>{tile.title}</h3>
-                <p className={styles.tileBody}>{tile.body}</p>
+                <h3 className={marketingPublicPage.tileTitle}>{tile.title}</h3>
+                <p className={marketingPublicPage.tileBody}>{tile.body}</p>
               </div>
               <div className={styles.tileLinks}>
                 {tile.links.map((link) => {

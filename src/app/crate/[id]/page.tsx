@@ -15,13 +15,14 @@ import {
   shouldNotFoundPublicSharePage,
 } from "src/lib/public-share-e2e.server";
 import { buildPublicSharePageMetadata } from "src/lib/public-share-metadata.server";
+import { buildPublicShareIdStaticParams } from "src/lib/public-share-static-params.server";
 import { buildPublicCrateJsonLd } from "src/utils/structuredData/buildPublicCrateJsonLd";
 
 export async function generateStaticParams() {
-  const ids = await getPublicCrateIdsForStaticGeneration(
+  return buildPublicShareIdStaticParams(
+    getPublicCrateIdsForStaticGeneration,
     PUBLIC_CRATE_BUILD_PRERENDER_LIMIT,
   );
-  return ids.map((id) => ({ id }));
 }
 
 export async function generateMetadata({
