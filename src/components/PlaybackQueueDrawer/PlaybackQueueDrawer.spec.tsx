@@ -1,64 +1,44 @@
-import { describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
-import { PlaybackQueueDrawer } from "src/components/PlaybackQueueDrawer/PlaybackQueueDrawer.component";
+import { PlaybackQueueDrawerPageObject } from "src/components/PlaybackQueueDrawer/PlaybackQueueDrawer.po";
 import { SETTINGS_PLAYBACK_QUEUE_TAIL_HREF } from "src/components/Settings/settingsSections.constants";
-import { PLAYBACK_QUEUE_TAIL_SETTINGS_LINK_LABEL } from "src/constants/playbackQueueEmptyCopy.constants";
-import { releaseFactory } from "src/tests/factories/Release.factory";
-import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
-import type { ReleasePlaybackState } from "src/types/releasePlaybackContext.types";
-import { createQueueItem } from "src/utils/playbackQueue";
-import { render, screen } from "test-utils";
+import {
+  PLAYBACK_QUEUE_EMPTY_MESSAGE_DESKTOP,
+  PLAYBACK_QUEUE_TAIL_SETTINGS_LINK_LABEL,
+} from "src/constants/playbackQueueEmptyCopy.constants";
+import { screen, within } from "test-utils";
 
-const release = releaseFactory.withDisplayDefaults();
-const queueItem: PlaybackQueueItem = createQueueItem({
-  release,
-  trackPosition: "A1",
-  trackTitle: "First",
-});
-
-const basePlaybackState: Pick<
-  ReleasePlaybackState,
-  "isQueueBuilding" | "isSimilarQueueLoading" | "queueAutopopulateSource"
-> = {
-  isQueueBuilding: false,
-  isSimilarQueueLoading: false,
-  queueAutopopulateSource: null,
-};
-
-jest.mock("src/hooks/useMediaQuery.hook", () => ({
-  useMediaQuery: () => false,
-}));
-
-jest.mock("src/context/releasePlayback.context", () => ({
-  useReleasePlaybackQueue: () => ({
-    queue: [queueItem],
-    playQueueAtIndex: jest.fn(),
-    removeFromQueue: jest.fn(),
-    reorderQueue: jest.fn(),
-    clearQueue: jest.fn(),
-  }),
-  useReleasePlaybackState: jest.fn(() => basePlaybackState),
-}));
-
-const { useReleasePlaybackState } = jest.requireMock(
-  "src/context/releasePlayback.context",
-) as { useReleasePlaybackState: jest.Mock };
+let po: PlaybackQueueDrawerPageObject;
 
 describe("PlaybackQueueDrawer", () => {
-  it("shows similar-tail autopopulate status in the queue drawer", () => {
-    useReleasePlaybackState.mockReturnValue({
-      ...basePlaybackState,
+  beforeEach(() => {
+    po = new PlaybackQueueDrawerPageObject();
+  });
+
+  it("when the queue is empty, shows desktop empty guidance", () => {
+    po.resetQueueMocks([]);
+    po.renderPlaybackQueueDrawer();
+
+    expect(screen.getByTestId(po.emptyTestId)).toHaveTextContent(
+      PLAYBACK_QUEUE_EMPTY_MESSAGE_DESKTOP,
+    );
+  });
+
+  it("when similar-tail autopopulate is active, shows status and settings link", () => {
+    po.mockUseReleasePlaybackState.mockReturnValue({
+      isQueueBuilding: false,
+      isSimilarQueueLoading: false,
       queueAutopopulateSource: "similar-tail",
     });
+    po.renderPlaybackQueueDrawer();
 
-    render(<PlaybackQueueDrawer isOpen onClose={jest.fn()} />);
-
-    expect(
-      screen.getByTestId("fmdPlaybackQueueBuildingStatus"),
-    ).toHaveTextContent("Similar releases");
-    expect(
-      screen.getByTestId("fmdPlaybackQueueBuildingStatus"),
-    ).toHaveAttribute("data-queue-autopopulate-source", "similar-tail");
+    expect(screen.getByTestId(po.buildingStatusTestId)).toHaveTextContent(
+      "Similar releases",
+    );
+    expect(screen.getByTestId(po.buildingStatusTestId)).toHaveAttribute(
+      "data-queue-autopopulate-source",
+      "similar-tail",
+    );
     expect(
       screen.getByRole("link", {
         name: PLAYBACK_QUEUE_TAIL_SETTINGS_LINK_LABEL,
@@ -67,34 +47,69 @@ describe("PlaybackQueueDrawer", () => {
   });
 
   it("marks the queue list busy while similar tail autopopulate is loading", () => {
-    useReleasePlaybackState.mockReturnValue({
-      ...basePlaybackState,
-      isSimilarQueueLoading: true,
+    po.mockUseReleasePlaybackState.mockReturnValue({
       isQueueBuilding: true,
+      isSimilarQueueLoading: true,
       queueAutopopulateSource: "similar-tail",
     });
+    po.renderPlaybackQueueDrawer();
 
-    render(<PlaybackQueueDrawer isOpen onClose={jest.fn()} />);
-
-    expect(
-      screen.getByTestId("fmdPlaybackQueueBuildingStatus"),
-    ).toHaveTextContent("Adding similar releases");
-    expect(screen.getByTestId("fmdPlaybackQueueList")).toHaveAttribute(
+    expect(screen.getByTestId(po.buildingStatusTestId)).toHaveTextContent(
+      "Adding similar releases",
+    );
+    expect(screen.getByTestId(po.queueListTestId)).toHaveAttribute(
       "aria-busy",
       "true",
     );
   });
 
-  it("keeps reordering enabled while queue status is shown", async () => {
-    useReleasePlaybackState.mockReturnValue({
-      ...basePlaybackState,
+  it("when a queue row is pressed, plays that index", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    po.renderPlaybackQueueDrawer();
+
+    const list = screen.getByTestId(po.queueListTestId);
+    const playRow = within(list).getByText("First").closest("button");
+    expect(playRow).toBeTruthy();
+    await user.click(playRow as HTMLButtonElement);
+
+    expect(po.playQueueAtIndex).toHaveBeenCalledWith(0);
+  });
+
+  it("when remove is pressed on a row, removes that index", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    po.renderPlaybackQueueDrawer();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Remove First from queue",
+      }),
+    );
+
+    expect(po.removeFromQueue).toHaveBeenCalledWith(0);
+  });
+
+  it("when Clear queue is pressed, clears the queue and closes the drawer", async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    po.renderPlaybackQueueDrawer({ onClose });
+
+    await user.click(screen.getByRole("button", { name: "Clear queue" }));
+
+    expect(po.clearQueue).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps reorder grips enabled while queue status is shown", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    po.mockUseReleasePlaybackState.mockReturnValue({
+      isQueueBuilding: false,
+      isSimilarQueueLoading: false,
       queueAutopopulateSource: "similar-tail",
     });
+    po.renderPlaybackQueueDrawer();
 
-    render(<PlaybackQueueDrawer isOpen onClose={jest.fn()} />);
-    const user = userEvent.setup();
-
-    expect(screen.getByRole("button", { name: "Reorder First" })).toBeEnabled();
-    await user.click(screen.getByRole("button", { name: "Reorder First" }));
+    const reorder = screen.getByRole("button", { name: "Reorder First" });
+    expect(reorder).toBeEnabled();
+    await user.click(reorder);
   });
 });
