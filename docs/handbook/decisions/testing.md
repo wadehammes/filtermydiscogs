@@ -1,5 +1,21 @@
 # Testing: which layer
 
+## Non-negotiables (behavior and outcomes)
+
+These apply to **all** Jest and Playwright work — component PO specs, hook specs, route specs, and e2e. They sit alongside TDD and the [conventions → Testing](../conventions.md#testing) chapter (especially **Behavior first**).
+
+| Rule | Do | Never |
+| ---- | -- | ----- |
+| **Fix the product when the spec is right** | When a new or **strengthened** test asserts user-visible behavior (`userEvent`, roles, labels, copy, callbacks, navigation, API contract) and fails for the right reason, **fix production** (or fix test setup/mocks) in the **same PR** | Weaken or delete assertions, swap to `data-testid` mount smoke, or assert implementation trivia so a broken interaction stays green |
+| **Tests prove outcomes, not self-consistency** | A spec should **fail** if you ship the wrong interaction while keeping internal wiring unchanged | Specs that only mirror private helpers, child stub presence, or the same matrix already owned in **`src/utils/*.spec.ts`** |
+| **Red means the right layer** | Distinguish bad PO setup / missing MSW from wrong product behavior before editing assertions | “Make it pass” without deciding whether the bug is in app code or the test |
+
+**User-visible behavior** (rhythm-app parity): API mocks live in **`.po.tsx`**; the **`.spec.tsx`** drives **`userEvent`** and asserts what a user sees or gets after the action. UI integration that depends on real overlays (filters drawer, portaled menus) is tested in the **same layout tree production uses** — see [components-testing.md → User behavior vs green wiring](../components-testing.md).
+
+**Numbered handbook item:** [conventions → Non-negotiables §10](../conventions.md#non-negotiables-substantive-work-and-agents) (agents read [non-negotiables.md → Tests](../non-negotiables.md#tests) first).
+
+---
+
 | If you are testing… | Prefer | Avoid |
 | ------------------- | ------ | ----- |
 | Component UI + interactions | **`<Name>.spec.tsx`** + **`<Name>.po.tsx`** (mocks in PO); DOM presence via **`toBeInTheDocument()`** after **`getBy*`** — not **`toBeTruthy()`** ([conventions.md → Assertions](../conventions.md#testing)) | `mockApiResponse` inside `.spec.tsx` |
