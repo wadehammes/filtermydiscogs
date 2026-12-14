@@ -74,6 +74,8 @@ For the top issues by `times_seen` or `last_seen`: **`get_issue_details`** — t
 
 ## Slack message format
 
+Follow [automation-slack-readability.md](./automation-slack-readability.md) at compose time.
+
 ```
 *FilterMyDiscogs — feedback digest*
 _{Weekday, Month D, YYYY}_ · last 30d (+ 7d activity)

@@ -1,6 +1,6 @@
 # API routes (agent map)
 
-How **App Router** APIs are organized for agents: **auth tiers**, the **`api.*` client**, and where to look for validation and errors. Behavioral detail for crate/playlist/Prisma routes remains in [database.md → API routes](database.md#api-routes).
+**App Router** API map for agents: **auth tiers**, **`api.*`**, validation and errors. Crate/playlist/Prisma behavior: [database.md → API routes](database.md#api-routes).
 
 ## Auth tiers
 
@@ -10,6 +10,7 @@ How **App Router** APIs are organized for agents: **auth tiers**, the **`api.*` 
 | **Optional session** | `getOptionalVerifiedUserFromRequest` | Some playlist engagement (`/view`, `/play`) |
 | **Verified Discogs session** | `getVerifiedUserFromRequest` / **`getVerifiedUserFromRequestWithRateLimit`** | Crate/playlist mutations, prefs, release proxy, dashboard, tracks |
 | **Admin** | `verifyAdminFromRequest` (`ADMIN_USER_ID`) | `/api/admin/*`, `GET /api/crates/health` |
+| **Cron** | `$CRON_SECRET` or admin OAuth | `GET /api/cron/morning-brief-pulse` |
 
 Mutating crate and playlist handlers scope data by **`identity.id`** from verified OAuth—never by the **`discogs_user_id`** cookie alone ([database.md](database.md)).
 

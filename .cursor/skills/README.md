@@ -7,6 +7,8 @@ Short task checklists; **`docs/handbook/`** stays canonical. Load **one** skill 
 | Skill                                                                 | When                                                       |
 | --------------------------------------------------------------------- | ---------------------------------------------------------- |
 | [handbook-routing](./handbook-routing/SKILL.md)                       | Start of substantive work — which chapter to read          |
+| [handbook-review](./handbook-review/SKILL.md)                           | Read-only diff vs handbook (`/handbook-review`, create-pr, pre-merge) |
+| [pre-merge-review](./pre-merge-review/SKILL.md)                       | Simplify + Bugbot + security + handbook-review before commit/PR |
 | [typescript-react-guardrails](./typescript-react-guardrails/SKILL.md) | TS/TSX style, props, Link, classNames                      |
 | [hook-feature-specs](./hook-feature-specs/SKILL.md)                   | `src/hooks/*.hook.spec`, TDD, `api.*` mocks                |
 | [component-and-po-specs](./component-and-po-specs/SKILL.md)           | Component/context specs, POs, TestProviders                |
@@ -18,6 +20,7 @@ Short task checklists; **`docs/handbook/`** stays canonical. Load **one** skill 
 | [create-component](./create-component/SKILL.md)                       | New section/UI — reuse vs extend vs scaffold + reviewer    |
 | [stacked-prs](./stacked-prs/SKILL.md)                                 | `st` / gh-stack into `staging`                             |
 | [create-pr](./create-pr/SKILL.md)                                     | Handbook review + `st ss --auto` + `gh pr edit` title/body |
+| [pre-merge-review](./pre-merge-review/SKILL.md)                       | Simplify + Bugbot + security + **handbook-review** before commit/PR |
 | [fallow](./fallow/SKILL.md)                                           | Fallow MCP / CLI                                           |
 | [sentry](./sentry/SKILL.md)                                           | Sentry MCP — issue search, triage, resolve                 |
 | [resend](./resend/SKILL.md)                                           | Resend MCP, env vars, `pnpm email:send:test`               |
@@ -29,4 +32,4 @@ Short task checklists; **`docs/handbook/`** stays canonical. Load **one** skill 
 | [release-playback](./release-playback/SKILL.md)                       | Mini player, queue, embed                                  |
 | [oauth-and-session](./oauth-and-session/SKILL.md)                     | Login, cookies, OAuth routes                               |
 
-Glob rules: [`.cursor/rules/`](../rules/). Hooks: [`.cursor/hooks/README.md`](../hooks/README.md). Slash commands: [`.cursor/commands/`](../commands/) — **`/handbook-review`** (review-only); **`/create-pr`** ([@create-pr](./create-pr/SKILL.md) — review, stack push, **`gh`** title/body).
+Glob rules: [`.cursor/rules/`](../rules/). Hooks: [`.cursor/hooks/README.md`](../hooks/README.md). Slash: **`/handbook-review`** → [@handbook-review](./handbook-review/SKILL.md); **`/create-pr`** → [@create-pr](./create-pr/SKILL.md).

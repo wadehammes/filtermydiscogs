@@ -15,6 +15,8 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Step-by-step: filter, API, hook, component, analytics, playback | [decisions/playbooks.md](decisions/playbooks.md) |
 | Five-minute stack + data-flow skim | [architecture.md](architecture.md) → Five-minute orientation |
 | Agent session, PR commands, scheduled bots | [agent-workflow.md](agent-workflow.md) + [AGENTS.md](../../AGENTS.md) |
+| Handbook review (diff vs conventions, before PR) | [handbook-review/SKILL.md](../../.cursor/skills/handbook-review/SKILL.md) — slash: [handbook-review.md](../../.cursor/commands/handbook-review.md) |
+| Pre-commit review (simplify + Bugbot + security + handbook) | [pre-merge-review/SKILL.md](../../.cursor/skills/pre-merge-review/SKILL.md) |
 | Branch / stack / dependent PRs | [conventions.md §8](conventions.md#non-negotiables-substantive-work-and-agents) + [platform.md → Stacked PRs](platform.md#stacked-pull-requests-st) |
 | TypeScript, React, CSS, tests, TDD | [conventions.md](conventions.md) |
 | API routes, auth tiers, `api.*` map | [api-routes.md](api-routes.md) → [database.md](database.md#api-routes) |

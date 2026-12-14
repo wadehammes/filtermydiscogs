@@ -27,13 +27,17 @@ Cron runs should **`git fetch origin staging`** at start when the checkout may b
 
 ## Run path (token-efficient)
 
-1. **Scope & issue selection** (below) → one `search_issues` + **one** `get_sentry_resource` for the chosen issue.
-2. **Investigation process** → Grep stack frames; minimal **Read**; hypothesis before code.
-3. **Fix policy** + **Repo workflow** — only if opening a PR.
-4. **[automation-pr-dedup.md](./automation-pr-dedup.md)** immediately before `st create`.
-5. [templates/sentry-incident-output.md](./templates/sentry-incident-output.md) — only when writing the run summary / PR body.
-6. **Handbook:** `non-negotiables.md` + **llms.md** rows for touched areas + [platform.md Sentry runbook](../../docs/handbook/platform.md#error-monitoring-sentry) sections cited in **Scope** — not full platform.md.
-7. **Skill:** [sentry/SKILL.md](../skills/sentry/SKILL.md) — MCP tool names only; no full skill index.
+1. **`get_sentry_resource`** (pinned URL/id from trigger, else one `search_issues` pick).
+2. **Output mode** (before deep investigation):
+   - Issue **resolved** or **ignored** and trigger is maintainer close / webhook resolve (not “regressed to unresolved”) → **[Acknowledgment template](./templates/sentry-incident-output.md#resolved-or-ignored--acknowledgment-default-for-manual-resolve)** only — ≤12 lines, **TL;DR 🟢 nothing broken**, **no PR**, skip PR archaeology unless trigger has **`force_investigation: true`**.
+   - **Unresolved** with high-confidence `src/` fix and gates pass → PR workflow + short **fix** summary.
+   - **Unresolved**, no safe fix → **investigation** template (capped); not the long-form essay.
+3. **Investigation process** (skip or minimal for acknowledgment mode) → Grep stack frames; minimal **Read**; hypothesis before code.
+4. **Fix policy** + **Repo workflow** — only if opening a PR.
+5. **[automation-pr-dedup.md](./automation-pr-dedup.md)** immediately before `st create`.
+6. [templates/sentry-incident-output.md](./templates/sentry-incident-output.md) — only when writing the run summary / PR body; **match output mode from step 2**.
+7. **Handbook:** only before **`src/` edits** — `non-negotiables.md` + **llms.md** rows + [platform.md Sentry runbook](../../docs/handbook/platform.md#error-monitoring-sentry) (skip full pass for acknowledgment-only runs).
+8. **Skill:** [sentry/SKILL.md](../skills/sentry/SKILL.md) — MCP tool names only; no full skill index.
 
 ---
 
@@ -77,7 +81,7 @@ For Sentry work, follow:
    - Discogs OAuth **401/403** on identity (expected expired tokens; not reported)
    - Discogs fetch timeouts mapped to **504** (not reported to Sentry)
    - Third-party / extension noise—**ignore in Sentry with reason** only after confirming still expected; prefer code-side grouping fixes when regressions return
-4. **User Feedback** (`issue.category:feedback`, tags like `feedback_source:collection_command`, `playback_skip_report`, `user_menu`): treat as product reports. Use runbook **Collection Ask feedback triage** when tags match; fixes are usually prompt/validation/UX, not one-off prod data edits.
+4. **User Feedback** (`issue.category:feedback`, tags like `feedback_source:collection_command`, `playback_skip_report`, `user_menu`): treat as product reports. Use runbook **Collection Ask feedback triage** when tags match; fixes are usually prompt/validation/UX, not one-off prod data edits. When the maintainer **resolves** feedback in Sentry after triage, post the **acknowledgment** template — not a full investigation dossier.
 
 If charts look flat or volume is suspicious, run **`find_dropped_events`** (quota).
 
@@ -142,6 +146,8 @@ Templates (fixed PR, no-PR investigation, ignore): [templates/sentry-incident-ou
 ## Trigger context
 
 [payload fields](./automation-trigger-scope.md): **`sentry_issue_url`** / **`sentry_issue_id`** → `get_sentry_resource` first, then `search_issues` only if clustering is needed. Generic alerts: prioritization queries above, **at most one** cluster per run unless trigger raises **`max_prs`**.
+
+**Sentry “issue resolved” / manual close:** Often fires this automation with **`open_pr: true`** in defaults — still use **acknowledgment** output when the issue is already **resolved**/**ignored** and production is not regressed. Pin **`open_pr: false`** on resolve webhooks when your integration allows. Optional **`force_investigation: true`** only when the maintainer wants the long archaeology in the run UI.
 
 ## Safety
 

@@ -27,7 +27,7 @@ Cron runs should **`git fetch origin staging`** and compare against **`origin/st
 
 ## Run path (token-efficient)
 
-1. Run **`/handbook-review full staging snapshot`** via [handbook-review command](../commands/handbook-review.md#full-staging-snapshot) — machine gates only; spawn reviewer subagents **only** if snapshot flags their areas (not all eight by default).
+1. Run **`/handbook-review full staging snapshot`** via [handbook-review skill](../skills/handbook-review/SKILL.md#full-staging-snapshot) — machine gates only; spawn reviewer subagents **only** if snapshot flags their areas (not all eight by default).
 2. `pnpm fallow:audit` — capture new-only summary; do not load full Fallow task map.
 3. **Slack message format** — post first.
 4. **Optional PR** gates → **automation-pr-dedup** → minimal handbook/spec fix; **llms.md** rows for touched chapters only.
@@ -45,7 +45,7 @@ Trunk can drift when small automation PRs land without a full `mise run pr-prep`
 
 ## Handbook-review (required)
 
-Each run **must** follow [handbook-review.md](../commands/handbook-review.md) with arguments:
+Each run **must** follow [handbook-review/SKILL.md](../skills/handbook-review/SKILL.md) with scope **`full staging snapshot`**:
 
 ```text
 full staging snapshot
@@ -76,7 +76,7 @@ Writable checkout may use **`git checkout staging && git pull --ff-only origin s
 
 ```
 1. git fetch origin staging → checkout origin/staging; record STAGING_SHA
-2. /handbook-review full staging snapshot (policy in commands/handbook-review.md) — capture pass | findings
+2. /handbook-review full staging snapshot (policy in skills/handbook-review/SKILL.md) — capture pass | findings
 3. Compose and post Slack digest (include SHA + handbook-review verdict) — **Slack before any PR**
 4. Optional PR — only if [gates](#optional-pr-for-fixable-findings) pass (step 5)
 5. Append PR link to Slack (edit message or thread reply if the platform allows)
@@ -125,6 +125,8 @@ Under **Action**:
 ```
 
 ## Slack message format
+
+Follow [automation-slack-readability.md](./automation-slack-readability.md) at compose time.
 
 ```
 *FilterMyDiscogs — handbook / Fallow drift*

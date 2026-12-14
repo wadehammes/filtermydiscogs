@@ -8,8 +8,8 @@
 
 | Tier | Use for | Model guidance (Cursor UI) |
 | ---- | ------- | -------------------------- |
-| **Digest** | Slack-only runbooks: [sentry-feedback-digest.md](./sentry-feedback-digest.md), [release-readiness-brief.md](./release-readiness-brief.md), [post-merge-staging-smoke.md](./post-merge-staging-smoke.md) | Prefer **fast / default** composer-class model. Load **Run path** + [templates/](./templates/) only when writing output. |
-| **Ops report** | [morning-production-health-brief.md](./morning-production-health-brief.md), [weekly-ops-health.md](./weekly-ops-health.md), [handbook-fallow-drift.md](./handbook-fallow-drift.md) (Slack-first), [pr-stack-hygiene.md](./pr-stack-hygiene.md) (comment-only unless CI fix) | **Medium** tier when MCP queries are heavy; **fast** when script output (`ops-health`, `pr-hygiene.sh`) carries most facts. |
+| **Digest** | Slack-only runbooks: [sentry-feedback-digest.md](./sentry-feedback-digest.md), [release-readiness-brief.md](./release-readiness-brief.md), [post-merge-staging-smoke.md](./post-merge-staging-smoke.md) | Prefer **fast / default** composer-class model. Load **Run path** + [automation-slack-readability.md](./automation-slack-readability.md) + [templates/](./templates/) only when writing output. |
+| **Ops report** | [morning-production-health-brief.md](./morning-production-health-brief.md), [weekly-ops-health.md](./weekly-ops-health.md), [handbook-fallow-drift.md](./handbook-fallow-drift.md) (Slack-first), [pr-stack-hygiene.md](./pr-stack-hygiene.md) (comment-only unless CI fix) | **Medium** tier when MCP queries are heavy; **fast** when script output (`ops-health`, `pr-hygiene.sh`) carries most facts. Slack layout: [automation-slack-readability.md](./automation-slack-readability.md). |
 | **Fix** | [sentry-incident-investigation.md](./sentry-incident-investigation.md), [test-coverage.md](./test-coverage.md) PR slots, optional PR branches from morning/weekly/handbook bots | **Higher** reasoning model — TDD, handbook non-negotiables, stacked PRs. Keep [automation-session-start.md](./automation-session-start.md) load order. |
 
 ## Rules

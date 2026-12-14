@@ -76,7 +76,7 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 
 | Command | Read | Purpose |
 | ------- | ---- | ------- |
-| **`/handbook-review`** | [`.cursor/commands/handbook-review.md`](../../.cursor/commands/handbook-review.md) | Review-only vs handbook; **cheap default** (no agent reviewers). Add **`with-reviewers`** or **`PR-ready`** for **`.cursor/agents/`**. Default base = PR parent branch; trunk monthly: **`full staging snapshot`**. |
+| **`/handbook-review`** | [handbook-review/SKILL.md](../../.cursor/skills/handbook-review/SKILL.md) (slash: [command stub](../../.cursor/commands/handbook-review.md)) | Review-only vs handbook; rhythm-style §5 report; **cheap default** (no agent reviewers). **`with-reviewers`** / **`PR-ready`** / **`full staging snapshot`** for **`.cursor/agents/`**. Base = PR parent; trunk monthly: **`full staging snapshot`**. |
 | **`/create-pr`** | [`.cursor/commands/create-pr.md`](../../.cursor/commands/create-pr.md) + [create-pr skill](../../.cursor/skills/create-pr/SKILL.md) | Handbook review → **`st ss --auto`** → **`gh pr edit`** title/body |
 
 ## Cursor automations (scheduled agents)
@@ -84,6 +84,8 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 Long runbooks live in git — **not** in the Cursor automation **Instructions** UI. Each file starts with a **Maintainer — Cursor automation prompt** block: paste only that bootstrap into Cursor; edit policy in the repo and merge to **`staging`**.
 
 **Token-efficient runs:** [`.cursor/automations/automation-session-start.md`](../../.cursor/automations/automation-session-start.md) — one assigned runbook + **Run path**; [templates/](../../.cursor/automations/templates/) at compose time; [automation-trigger-scope.md](../../.cursor/automations/automation-trigger-scope.md) when the scheduler passes JSON; [automation-model-tier.md](../../.cursor/automations/automation-model-tier.md) for Cloud Agent model choice; [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md) before PRs. See [Context efficiency (tokens)](#context-efficiency-tokens).
+
+**Slack layout (all digests):** [`.cursor/automations/automation-slack-readability.md`](../../.cursor/automations/automation-slack-readability.md) — section breaks, mobile line length, one-metric-per-line; load at compose time with templates.
 
 **Maintainer locale (dates/times):** [`.cursor/automations/maintainer-locale.md`](../../.cursor/automations/maintainer-locale.md) — `America/New_York` (Wilmington, NC), label **`ET`**.
 
@@ -121,7 +123,7 @@ Same patterns as rhythm-app’s frontend handbook (compact digest, thin routing,
 | -- | ----- |
 | [non-negotiables.md](non-negotiables.md) + **llms.md** core rows + one **llms-tasks.md** section | Pasting entire **conventions.md** / **patterns.md** when one section link suffices |
 | **Grep** / **Glob** to find symbols, then open one file | Broad directory reads and huge file dumps into the thread |
-| **`git diff -U20 $(git merge-base HEAD <base>) -- path`** for review | Whole-file reads when the diff is enough ([handbook-review](../../.cursor/commands/handbook-review.md)) |
+| **`git diff -U20 $(git merge-base HEAD <base>) -- path`** for review | Whole-file reads when the diff is enough ([handbook-review/SKILL.md](../../.cursor/skills/handbook-review/SKILL.md)) |
 | **`st view --json`**, short **`git log parent..HEAD`** for stack scope | Full **`git log`**, repeating **`st view`** every turn |
 | Load a **`.cursor/skills/*/SKILL.md`** only when **llms.md** routes there | Pulling every skill into context “just in case” |
 | One handbook chapter per topic **per task** | Re-reading the same chapter for each file in a batch edit |
@@ -135,7 +137,7 @@ Same patterns as rhythm-app’s frontend handbook (compact digest, thin routing,
 
 **Maintainer IDE settings (cost):** [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md) — short **User Rules**, default **Fast** model, plugin noise.
 
-**`/handbook-review`:** [cheap by default](../../.cursor/commands/handbook-review.md#token-budget-default) (no reviewer subagents). PR parent base (`gh pr view --json baseRefName`); monthly trunk: **`full staging snapshot`** ([handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md)).
+**Handbook review:** [handbook-review/SKILL.md](../../.cursor/skills/handbook-review/SKILL.md) (agents) · **`/handbook-review`** slash → thin [command stub](../../.cursor/commands/handbook-review.md). Cheap by default; PR parent base; trunk **`full staging snapshot`**. Bundled: [pre-merge-review/SKILL.md](../../.cursor/skills/pre-merge-review/SKILL.md).
 
 ## Reviewers (read-only subagents)
 

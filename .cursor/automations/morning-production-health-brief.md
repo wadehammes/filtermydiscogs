@@ -45,7 +45,7 @@ If the commit subject already contains **`(#1636 …)`**, you may cite **`#1636`
 ## Run path (token-efficient)
 
 1. **Workflow** numbered list (Sentry + Vercel queries only — no MCP catalog crawl).
-2. Compose Slack — read [templates/morning-production-health-brief-slack.md](./templates/morning-production-health-brief-slack.md) and [maintainer-locale.md](./maintainer-locale.md) **Rules** only when writing output.
+2. Compose Slack — [automation-slack-readability.md](./automation-slack-readability.md) + [templates/morning-production-health-brief-slack.md](./templates/morning-production-health-brief-slack.md) + [maintainer-locale.md](./maintainer-locale.md) **Rules** only when writing output.
 3. Post Slack **first**.
 4. **Optional PR for fixable findings** — only if gates pass; then [sentry-incident-investigation.md](./sentry-incident-investigation.md) workflow + **automation-pr-dedup** (no need to load that full runbook until step 4 — use linked **Repo workflow** sections only).
 5. Skip **Handbook before first edit** until optional PR starts.
@@ -75,6 +75,7 @@ Answer in under two minutes of reading:
 | **Sentry MCP** | Sentry **plugin** OAuth (single connection). Issues/traces: `search_issues` with **`organizationSlug: filtermydiscogs`**, **`projectSlugOrId: fmd-nextjs`**; optional `find_dropped_events` if counts look flat |
 | **Vercel MCP** | `list_projects`, `get_runtime_errors`, `aggregate_pageviews`, `count_pageviews`, `get_observability_schema` + `create_observability_query` for CWV |
 | **Slack**      | Post the **final message only** (configured on this automation). No wall of raw JSON.                                                              |
+| **Product pulse** | Production `GET /api/cron/morning-brief-pulse` with `Authorization: Bearer $CRON_SECRET` (Vercel + Cursor automation env). Admin OAuth also works for manual curls. |
 
 Before opening an optional fix PR, read **`docs/handbook/non-negotiables.md`** and route via **`docs/handbook/llms.md`** for touched areas (same bar as interactive agents).
 
@@ -136,6 +137,7 @@ For top 3 P0/P1 candidates: `get_sentry_resource` or `get_issue_details` — con
 5. Vercel traffic (24h, same `since`/`until`): `count_pageviews` total; then **`aggregate_pageviews`** with `limit: 8` each — `by: ["route"]` (top paths), `by: ["referrerHostname"]` (where visitors came from; label empty/direct as *direct / none*), `by: ["country"]`, `by: ["deviceType"]`. If any `utmSource` row has meaningful volume, add `by: ["utmSource"]` (cap 5); else one line *UTM: —*. Optional: second `count_pageviews` or aggregate for prior 24h window for total delta phrase in the brief.
 6. Vercel: CWV query on top routes (schema-first)
 7. Production deploy context (optional, max 2 lines in **Overnight**): latest Vercel prod deployment SHA + ET; prior deploy one-liner — **git / Vercel only** ([Merged PRs on run page](#merged-prs-on-the-cursor--grok-build-run-page-not-fix-prs))
+7b. **Product pulse:** `GET https://www.filtermydisco.gs/api/cron/morning-brief-pulse` (production canonical host — same as `DEFAULT_SITE_URL` / `NEXT_PUBLIC_SITE_URL` on Vercel) with cron bearer — fill **Product pulse** in Slack ([template](./templates/morning-production-health-brief-slack.md)); on **403**/network skip section + one *Gaps* line
 8. Classify: fix-today / watch / known-noise
 9. Compose Slack message (template below) — **post to Slack first**
 10. Optional PR — only if [gates](#optional-pr-for-fixable-findings) pass
@@ -188,7 +190,7 @@ Keep the brief **digestible** — technical detail lives in the PR, not Slack.
 
 ## Slack message format (required)
 
-When posting Slack, use [templates/morning-production-health-brief-slack.md](./templates/morning-production-health-brief-slack.md) — load **only** at compose time (step 2 of **Run path**).
+When posting Slack, use [automation-slack-readability.md](./automation-slack-readability.md) + [templates/morning-production-health-brief-slack.md](./templates/morning-production-health-brief-slack.md) — load **only** at compose time (step 2 of **Run path**).
 
 ## Severity → TL;DR mapping
 
