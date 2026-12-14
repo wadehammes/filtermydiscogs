@@ -73,10 +73,11 @@ describe("CrateDetailClient", () => {
       ).toHaveTextContent("Weekend Set (0)");
     });
 
-    expect(screen.getByTestId(po.detailTestId)).toBeInTheDocument();
-    expect(screen.getByTestId("fmdCrateReleasesTable")).toBeInTheDocument();
     expect(
-      screen.getByTestId("fmdCrateDetailHeaderActions"),
+      screen.getByRole("button", { name: "Crate actions" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("No releases in this crate yet."),
     ).toBeInTheDocument();
   });
 

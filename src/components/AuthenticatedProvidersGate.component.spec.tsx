@@ -8,41 +8,31 @@ import { screen } from "test-utils";
 
 let po: AuthenticatedProvidersGatePageObject;
 
+const publicCratePath = "/crate/ab65c378-fab9-42c0-96bb-c308d413cbbb";
+const publicPlaylistPath = "/playlist/11111111-2222-3333-4444-555555555555";
+
 describe("AuthenticatedProvidersGate", () => {
   beforeEach(() => {
     po = new AuthenticatedProvidersGatePageObject();
   });
 
-  it("passes children through on logged-out public routes including home", () => {
-    po.renderAuthenticatedProvidersGate({ pathname: "/" });
+  it.each<[string, string]>([
+    ["/", "home"],
+    [publicCratePath, "public crate"],
+    [publicPlaylistPath, "public playlist"],
+  ])(
+    "when logged out on %s, renders route content without the playback shell",
+    (pathname) => {
+      po.renderAuthenticatedProvidersGate({ pathname });
 
-    expect(
-      screen.queryByTestId(po.playbackShellTestId),
-    ).not.toBeInTheDocument();
-    expect(screen.getByTestId(po.childProbeTestId)).toBeInTheDocument();
-  });
-
-  it("passes children through on logged-out public crate routes", () => {
-    po.renderAuthenticatedProvidersGate({
-      pathname: "/crate/ab65c378-fab9-42c0-96bb-c308d413cbbb",
-    });
-
-    expect(
-      screen.queryByTestId(po.playbackShellTestId),
-    ).not.toBeInTheDocument();
-    expect(screen.getByTestId(po.childProbeTestId)).toBeInTheDocument();
-  });
-
-  it("passes children through on logged-out public playlist routes", () => {
-    po.renderAuthenticatedProvidersGate({
-      pathname: "/playlist/11111111-2222-3333-4444-555555555555",
-    });
-
-    expect(
-      screen.queryByTestId(po.playbackShellTestId),
-    ).not.toBeInTheDocument();
-    expect(screen.getByTestId(po.childProbeTestId)).toBeInTheDocument();
-  });
+      expect(
+        screen.queryByTestId(po.playbackShellTestId),
+      ).not.toBeInTheDocument();
+      expect(screen.getByTestId(po.childProbeTestId)).toHaveTextContent(
+        "child",
+      );
+    },
+  );
 
   it("passes children through without the authenticated shell on logged-out protected routes", () => {
     po.renderAuthenticatedProvidersGate({ pathname: "/collection" });
@@ -50,39 +40,30 @@ describe("AuthenticatedProvidersGate", () => {
     expect(
       screen.queryByTestId(po.playbackShellTestId),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId(po.childProbeTestId)).toBeInTheDocument();
+    expect(screen.getByTestId(po.childProbeTestId)).toHaveTextContent("child");
   });
 
-  it("uses the playback providers shell when the session is active on protected routes", () => {
-    po.renderAuthenticatedProvidersGate({
-      pathname: "/collection",
-      authInitialState: testAuthenticatedAuthState,
-    });
+  it.each<[string, string]>([
+    ["/collection", "protected collection"],
+    [publicPlaylistPath, "signed-in public playlist"],
+    [publicCratePath, "signed-in public crate"],
+  ])(
+    "when the session is active on %s, wraps children in the playback providers shell",
+    (pathname) => {
+      po.renderAuthenticatedProvidersGate({
+        pathname,
+        authInitialState: testAuthenticatedAuthState,
+      });
 
-    expect(screen.getByTestId(po.playbackShellTestId)).toBeInTheDocument();
-  });
-
-  it("uses the playback providers shell when the session is active on public playlist routes", () => {
-    po.renderAuthenticatedProvidersGate({
-      pathname: "/playlist/11111111-2222-3333-4444-555555555555",
-      authInitialState: testAuthenticatedAuthState,
-    });
-
-    expect(screen.getByTestId(po.playbackShellTestId)).toBeInTheDocument();
-  });
-
-  it("uses the playback providers shell when the session is active on public crate routes", () => {
-    po.renderAuthenticatedProvidersGate({
-      pathname: "/crate/ab65c378-fab9-42c0-96bb-c308d413cbbb",
-      authInitialState: testAuthenticatedAuthState,
-    });
-
-    expect(screen.getByTestId(po.playbackShellTestId)).toBeInTheDocument();
-  });
+      expect(screen.getByTestId(po.playbackShellTestId)).toBeInTheDocument();
+      expect(screen.getByTestId(po.childProbeTestId)).toHaveTextContent(
+        "child",
+      );
+    },
+  );
 
   it("passes children through when the live URL is a public playlist but the router pathname still points at a protected route", () => {
-    const playlistPath = "/playlist/11111111-2222-3333-4444-555555555555";
-    setWindowLocation(`http://localhost${playlistPath}`);
+    setWindowLocation(`http://localhost${publicPlaylistPath}`);
 
     po.setPathname("/collection");
     po.renderAuthenticatedProvidersGate({ pathname: "/collection" });
@@ -90,6 +71,6 @@ describe("AuthenticatedProvidersGate", () => {
     expect(
       screen.queryByTestId(po.playbackShellTestId),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId(po.childProbeTestId)).toBeInTheDocument();
+    expect(screen.getByTestId(po.childProbeTestId)).toHaveTextContent("child");
   });
 });

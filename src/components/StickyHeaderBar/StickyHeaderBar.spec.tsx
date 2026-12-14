@@ -17,6 +17,8 @@ import { StickyHeaderBar } from "./StickyHeaderBar.component";
 
 let po: StickyHeaderBarPageObject;
 
+const collectionSearchPlaceholder = "Search your collection...";
+
 const filterBarReleases = [
   releaseFactory.withStyles(["Rock"], {
     basic_information: {
@@ -44,7 +46,9 @@ describe("StickyHeaderBar", () => {
   it("renders the desktop filters bar when the collection is ready", () => {
     po.renderStickyHeaderBar();
 
-    expect(screen.getByTestId(po.searchBarTestId)).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(collectionSearchPlaceholder),
+    ).toBeInTheDocument();
     expect(
       screen.queryByTestId(po.filtersSkeletonTestId),
     ).not.toBeInTheDocument();
@@ -63,13 +67,17 @@ describe("StickyHeaderBar", () => {
     );
 
     expect(screen.getByTestId(po.filtersSkeletonTestId)).toBeInTheDocument();
-    expect(screen.queryByTestId(po.searchBarTestId)).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText(collectionSearchPlaceholder),
+    ).not.toBeInTheDocument();
   });
 
   it("renders the filters bar while pagination continues when collection metadata exists", () => {
     po.renderStickyHeaderBar({ allReleasesLoaded: false, part: "filters" });
 
-    expect(screen.getByTestId(po.searchBarTestId)).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(collectionSearchPlaceholder),
+    ).toBeInTheDocument();
     expect(
       screen.queryByTestId(po.filtersSkeletonTestId),
     ).not.toBeInTheDocument();
@@ -88,13 +96,17 @@ describe("StickyHeaderBar", () => {
     );
 
     expect(screen.getByTestId(po.filtersSkeletonTestId)).toBeInTheDocument();
-    expect(screen.queryByTestId(po.searchBarTestId)).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText(collectionSearchPlaceholder),
+    ).not.toBeInTheDocument();
   });
 
   it("hides filters when hideFilters is true", () => {
     po.renderStickyHeaderBar({ hideFilters: true });
 
-    expect(screen.queryByTestId(po.searchBarTestId)).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText(collectionSearchPlaceholder),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId(po.filtersSkeletonTestId),
     ).not.toBeInTheDocument();
@@ -104,13 +116,17 @@ describe("StickyHeaderBar", () => {
     po.renderStickyHeaderBar({ part: "nav" });
 
     expect(screen.getByRole("navigation")).toBeInTheDocument();
-    expect(screen.queryByTestId(po.searchBarTestId)).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText(collectionSearchPlaceholder),
+    ).not.toBeInTheDocument();
   });
 
   it("renders filters only when part is filters", () => {
     po.renderStickyHeaderBar({ part: "filters" });
 
-    expect(screen.getByTestId(po.searchBarTestId)).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(collectionSearchPlaceholder),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
