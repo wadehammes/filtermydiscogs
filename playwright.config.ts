@@ -1,3 +1,7 @@
+if (process.env.NO_COLOR !== undefined) {
+  delete process.env.NO_COLOR;
+}
+
 import { defineConfig, devices } from "@playwright/test";
 import {
   E2E_TAG_DESKTOP_ONLY_GREP,
