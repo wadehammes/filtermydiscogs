@@ -134,7 +134,7 @@ const startPlaybackAndWaitForPlayer = async (
   });
 
   await waitFor(() => {
-    expect(screen.getByTestId("fmdReleaseMiniPlayer")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
   });
 
   await waitFor(() => {
@@ -271,10 +271,10 @@ describe("ReleaseMiniPlayer", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId("fmdReleaseMiniPlayer")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
     });
 
-    expect(screen.getByTestId("fmdReleaseMiniPlayer")).not.toHaveAttribute(
+    expect(screen.getByTestId(po.testId)).not.toHaveAttribute(
       "data-video-expanded",
     );
     expect(screen.getByTestId("fmdPersistentYoutubeIframe")).toHaveAttribute(
@@ -775,7 +775,6 @@ describe("ReleaseMiniPlayer", () => {
 
     await user.click(screen.getByRole("button", { name: "Pause" }));
 
-    expect(screen.getByTestId("fmdReleaseMiniPlayer")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Stop playback" })).toBeNull();
   });

@@ -3,11 +3,32 @@ import userEvent from "@testing-library/user-event";
 import dialogStyles from "src/components/AppDialog/AppDialog.module.css";
 import releaseModalStyles from "src/components/ReleaseModal/ReleaseModal.module.css";
 import { ReleaseModalPageObject } from "src/components/ReleaseModal/ReleaseModal.po";
+import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
 import portalStyles from "src/styles/modules/base-ui-portal.module.css";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
-import { act, fireEvent, screen, waitFor } from "test-utils";
+import { dispatchYoutubeEmbedIframeMessage } from "src/tests/utils/dispatchYoutubeEmbedIframeMessage";
+import { act, fireEvent, screen, waitFor, within } from "test-utils";
 
+const trackATitle = "Never Gonna Give You Up";
 const trackBTitle = "Never Gonna Give You Up (Instrumental)";
+
+const confirmYoutubeEmbedPlaybackReady = (iframe: HTMLIFrameElement) => {
+  dispatchYoutubeEmbedIframeMessage(iframe, { event: "onReady", info: 1 });
+  dispatchYoutubeEmbedIframeMessage(iframe, {
+    event: "onStateChange",
+    info: 1,
+  });
+};
+
+const getHiddenNowPlayingYoutubeIframe = (): HTMLIFrameElement => {
+  const nowPlaying = screen.getByRole("region", {
+    name: NOW_PLAYING_REGION_LABEL,
+    hidden: true,
+  });
+  return within(nowPlaying).getByTestId(
+    "fmdPersistentYoutubeIframe",
+  ) as HTMLIFrameElement;
+};
 
 let po: ReleaseModalPageObject;
 
@@ -149,5 +170,92 @@ describe("ReleaseModal", () => {
     const innerPanel = document.querySelector("[data-fmd-app-dialog-panel]");
 
     expect(innerPanel?.className).toContain(releaseModalStyles.modal);
+  });
+
+  it("when the user plays a track from the modal tracklist, starts playback in the mini player", async () => {
+    const user = userEvent.setup();
+
+    po.renderReleaseModalWithMiniPlayer();
+
+    const tracklist = await waitFor(() => {
+      const list = screen.getByTestId("fmdReleaseTracklist");
+      expect(within(list).getByText(trackATitle)).toBeInTheDocument();
+      return list;
+    });
+
+    const trackARow = within(tracklist).getByText(trackATitle).closest("li");
+    expect(trackARow).not.toBeNull();
+    await user.click(
+      within(trackARow as HTMLElement).getAllByRole("button")[0] as HTMLElement,
+    );
+
+    const nowPlaying = await waitFor(() => {
+      const region = screen.getByRole("region", {
+        name: NOW_PLAYING_REGION_LABEL,
+        hidden: true,
+      });
+      expect(getHiddenNowPlayingYoutubeIframe()).toBeInTheDocument();
+      return region;
+    });
+
+    confirmYoutubeEmbedPlaybackReady(getHiddenNowPlayingYoutubeIframe());
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Pause", hidden: true }),
+      ).toBeInTheDocument();
+    });
+
+    expect(
+      within(nowPlaying).getByRole("button", { name: "Pause", hidden: true }),
+    ).toBeInTheDocument();
+    expect(po.mockApi.discogsRelease).toHaveBeenCalled();
+  });
+
+  it("when the user plays another track from the modal tracklist, updates the now-playing row", async () => {
+    const user = userEvent.setup();
+
+    po.renderReleaseModalWithMiniPlayer();
+
+    const tracklist = await waitFor(() => {
+      const list = screen.getByTestId("fmdReleaseTracklist");
+      expect(within(list).getByText(trackATitle)).toBeInTheDocument();
+      return list;
+    });
+
+    const trackARow = within(tracklist).getByText(trackATitle).closest("li");
+    expect(trackARow).not.toBeNull();
+    await user.click(
+      within(trackARow as HTMLElement).getAllByRole("button")[0] as HTMLElement,
+    );
+
+    await waitFor(() => {
+      expect(getHiddenNowPlayingYoutubeIframe()).toBeInTheDocument();
+    });
+
+    confirmYoutubeEmbedPlaybackReady(getHiddenNowPlayingYoutubeIframe());
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Pause", hidden: true }),
+      ).toBeInTheDocument();
+    });
+
+    const trackBRow = within(tracklist).getByText(trackBTitle).closest("li");
+    expect(trackBRow).not.toBeNull();
+    await user.click(
+      within(trackBRow as HTMLElement).getAllByRole("button")[0] as HTMLElement,
+    );
+
+    const iframe = getHiddenNowPlayingYoutubeIframe();
+
+    confirmYoutubeEmbedPlaybackReady(iframe);
+
+    await waitFor(() => {
+      expect(iframe).toHaveAttribute(
+        "title",
+        expect.stringContaining("Instrumental"),
+      );
+    });
   });
 });
