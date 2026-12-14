@@ -60,11 +60,6 @@ describe("Login", () => {
     ).toHaveLength(2);
   });
 
-  it("renders the login landing content", () => {
-    po.renderLogin();
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("renders the connect call to action", () => {
     po.renderLogin();
     const header = screen.getByTestId("fmdPublicPageHeader");

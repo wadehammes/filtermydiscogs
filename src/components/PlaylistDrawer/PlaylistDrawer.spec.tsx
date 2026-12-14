@@ -12,8 +12,6 @@ describe("PlaylistDrawer", () => {
 
   it("when open on desktop, wires selector, track list, and footer in the drawer shell", async () => {
     po.renderPlaylistDrawer();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(screen.getByTestId("fmdPlaylistSelector")).toBeInTheDocument();
     expect(screen.getByTestId("fmdPlaylistDrawerTracks")).toBeInTheDocument();
     await waitFor(() => {

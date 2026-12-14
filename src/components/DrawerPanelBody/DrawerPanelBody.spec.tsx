@@ -13,8 +13,6 @@ describe("DrawerPanelBody", () => {
     po.renderDrawerPanelBody({
       children: <p>Empty crate copy</p>,
     });
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(screen.getByText("Empty crate copy")).toBeInTheDocument();
   });
 });

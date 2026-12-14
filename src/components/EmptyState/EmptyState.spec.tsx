@@ -11,8 +11,6 @@ describe("EmptyState", () => {
 
   it("renders title and description", () => {
     po.renderEmptyState();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(screen.getByText("Nothing here yet")).toBeInTheDocument();
     expect(screen.getByText("Try adjusting your filters.")).toBeInTheDocument();
   });

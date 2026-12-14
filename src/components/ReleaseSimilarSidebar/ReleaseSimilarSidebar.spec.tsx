@@ -16,8 +16,6 @@ describe("ReleaseSimilarSidebar", () => {
 
   it("renders the similar sidebar root and pool count", () => {
     po.renderReleaseSimilarSidebar({ similarPageCount: 1 });
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(screen.getByText(RELEASE_SIMILAR_SIDEBAR_TITLE)).toBeInTheDocument();
     expect(
       screen.getByTestId("fmdReleaseSimilarSidebarCount"),

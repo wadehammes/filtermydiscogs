@@ -18,18 +18,13 @@ describe("SearchBar", () => {
     jest.useRealTimers();
   });
 
-  it("renders with placeholder", () => {
-    po.renderSearchBar({ placeholder: "Search..." });
+  it.each([
+    ["Search...", "Search..."],
+    [undefined, "Search your collection..."],
+  ] as const)("shows placeholder %s", (placeholder, expected) => {
+    po.renderSearchBar(placeholder === undefined ? {} : { placeholder });
 
-    expect(screen.getByPlaceholderText("Search...")).toBeInTheDocument();
-  });
-
-  it("renders with default placeholder", () => {
-    po.renderSearchBar();
-
-    expect(
-      screen.getByPlaceholderText("Search your collection..."),
-    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(expected)).toBeInTheDocument();
   });
 
   it("updates input value when typing", async () => {

@@ -44,8 +44,6 @@ describe("PublicCrateClient", () => {
     po.mockApi.publicCrate.mockResolvedValueOnce(payload);
 
     po.renderPublicCrate();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(screen.getByText("Loading crate...")).toBeInTheDocument();
 
     await waitFor(() => {

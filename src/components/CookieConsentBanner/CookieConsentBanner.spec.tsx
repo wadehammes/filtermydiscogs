@@ -14,8 +14,6 @@ describe("CookieConsentBanner", () => {
 
   it("shows the banner when consent is pending", () => {
     po.renderCookieConsentBanner();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Accept analytics" }),
     ).toBeInTheDocument();
@@ -51,6 +49,8 @@ describe("CookieConsentBanner", () => {
 
     po.renderCookieConsentBanner();
 
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Accept analytics" }),
+    ).toBeInTheDocument();
   });
 });

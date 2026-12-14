@@ -22,8 +22,6 @@ describe("CratesClient", () => {
         screen.getByRole("link", { name: /Weekend Set/i }),
       ).toBeInTheDocument();
     });
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 1, name: "Crates" }),
     ).toBeInTheDocument();

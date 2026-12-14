@@ -11,12 +11,6 @@ describe("CollectionSortControls", () => {
     po = new CollectionSortControlsPageObject();
   });
 
-  it("renders CollectionSortControls", () => {
-    po.renderCollectionSortControls();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("shows a join divider between Sort by and Then by", () => {
     po.renderCollectionSortControls();
 

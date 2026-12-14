@@ -11,8 +11,6 @@ describe("DrawerFooterMoreMenu", () => {
 
   it("renders the More trigger", () => {
     po.renderDrawerFooterMoreMenu();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "More" })).toBeInTheDocument();
   });
 

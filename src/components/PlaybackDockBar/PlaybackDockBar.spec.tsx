@@ -9,18 +9,20 @@ describe("PlaybackDockBar", () => {
     po = new PlaybackDockBarPageObject();
   });
 
-  it("renders PlaybackDockBar", () => {
-    po.renderPlaybackDockBar();
+  it.each([
+    [false, undefined],
+    [true, "true"],
+  ] as const)(
+    "when inFlow is %s, sets in-scroll dock data attribute",
+    (inFlow, expected) => {
+      po.renderPlaybackDockBar({ inFlow });
 
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
-  it("when inFlow, marks the dock for in-scroll layout", () => {
-    po.renderPlaybackDockBar({ inFlow: true });
-
-    expect(screen.getByTestId(po.testId)).toHaveAttribute(
-      "data-playback-dock-in-flow",
-      "true",
-    );
-  });
+      const root = screen.getByTestId(po.testId);
+      if (expected) {
+        expect(root).toHaveAttribute("data-playback-dock-in-flow", expected);
+      } else {
+        expect(root).not.toHaveAttribute("data-playback-dock-in-flow");
+      }
+    },
+  );
 });

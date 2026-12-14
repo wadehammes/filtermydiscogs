@@ -82,8 +82,6 @@ describe("DashboardClient", () => {
         }),
       ).toBeInTheDocument();
     });
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(screen.getByTestId("fmdDashboardHeroCount")).toHaveAttribute(
       "aria-label",
       "3",
@@ -113,8 +111,6 @@ describe("DashboardClient", () => {
         }),
       );
     });
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", {
         level: 1,

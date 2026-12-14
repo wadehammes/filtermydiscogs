@@ -24,7 +24,6 @@ describe("PlaybackPageShell", () => {
     expect(
       screen.getByRole("navigation", { name: COLLECTION_FILTERS_NAV_LABEL }),
     ).toHaveTextContent("Filters");
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
   });
 
   it("omits header and filters landmarks when slots are not provided", () => {

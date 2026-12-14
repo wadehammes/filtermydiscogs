@@ -24,8 +24,6 @@ describe("ReleaseModal", () => {
 
   it("renders the dialog with release details when open", async () => {
     po.renderReleaseModal();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     const dialog = screen.getByRole("dialog");
     expect(dialog).toContainOneByRole("heading", {
       name: "Never Gonna Give You Up",

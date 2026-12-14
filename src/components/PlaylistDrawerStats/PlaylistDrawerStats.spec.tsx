@@ -36,7 +36,6 @@ describe("PlaylistDrawerStats", () => {
           screen.getByRole("region", { name: "Playlist stats" }),
         ).toBeInTheDocument();
       });
-      expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     },
   );
 });

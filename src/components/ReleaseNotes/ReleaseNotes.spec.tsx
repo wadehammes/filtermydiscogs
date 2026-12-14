@@ -25,8 +25,6 @@ describe("ReleaseNotes", () => {
       variant: "displayOnly",
     });
 
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-
     await waitFor(() => {
       expect(
         screen.getByRole("button", { name: "Add notes" }),

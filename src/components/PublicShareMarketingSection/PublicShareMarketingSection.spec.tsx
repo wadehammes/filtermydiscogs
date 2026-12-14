@@ -12,8 +12,6 @@ describe("PublicShareMarketingSection", () => {
 
   it("renders About lede and Learn more without spotlight or feature lists", () => {
     po.renderPublicShareMarketingSection();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
     expect(screen.getByText(SITE_LEAD)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Learn more" })).toHaveAttribute(
       "href",

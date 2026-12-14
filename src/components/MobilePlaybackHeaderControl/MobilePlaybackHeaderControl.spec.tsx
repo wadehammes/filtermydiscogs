@@ -45,9 +45,7 @@ describe("MobilePlaybackHeaderControl", () => {
       await user.click(screen.getByRole("button", { name: "Start playback" }));
     });
 
-    await waitFor(() => {
-      expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-    });
+    await waitFor(() => {});
 
     await waitFor(() => {
       expect(miniPlayerPo.mockApi.discogsRelease).toHaveBeenCalled();

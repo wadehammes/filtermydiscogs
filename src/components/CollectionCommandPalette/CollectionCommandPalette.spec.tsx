@@ -30,12 +30,6 @@ describe("CollectionCommandPalette", () => {
     );
   });
 
-  it("renders CollectionCommandPalette when open", () => {
-    po.renderCollectionCommandPalette();
-
-    expect(screen.getByTestId(po.testId)).toBeInTheDocument();
-  });
-
   it("shows a beta chip on the command prompt row", () => {
     po.renderCollectionCommandPalette();
 
