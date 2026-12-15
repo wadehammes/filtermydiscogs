@@ -5,8 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag (must start with v, e.g. v1.2.3)
-        required: true
+        description: Calendar tag (vYYYY.MM.DD or vYYYY.MM.DD.N). Leave empty for next tag today (ET).
+        required: false
+        default: ""
         type: string
       ref:
         description: Branch name or commit SHA to tag (default staging tip)
@@ -37,12 +38,20 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Validate tag name
+      - name: Resolve and validate release tag
+        id: release_tag
         run: |
-          tag="${{ inputs.tag }}"
-          if [[ ! "${tag}" =~ ^v ]]; then
-            echo "::error::Tag must start with v (got ${tag})"
-            exit 1
+          set -euo pipefail
+          git fetch --tags origin
+          if [ -n "${{ inputs.tag }}" ]; then
+            node scripts/releaseTag.mjs validate "${{ inputs.tag }}"
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            RELEASE_TAG_LIST="$(git tag -l 'v*' | LC_ALL=C sort -V)"
+            export RELEASE_TAG_LIST
+            tag="$(node scripts/releaseTag.mjs next)"
+            echo "Resolved tag: ${tag}"
+            echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Ensure ref is on staging lineage
@@ -62,8 +71,8 @@ jobs:
             exit 1
           fi
           if git ls-remote --tags "https://x-access-token:${RELEASE_PUSH_TOKEN}@github.com/${{ github.repository }}.git" \
-            "refs/tags/${{ inputs.tag }}" | grep -q .; then
-            echo "::error::Tag ${{ inputs.tag }} already exists on origin."
+            "refs/tags/${{ steps.release_tag.outputs.tag }}" | grep -q .; then
+            echo "::error::Tag ${{ steps.release_tag.outputs.tag }} already exists on origin."
             exit 1
           fi
 
@@ -80,5 +89,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${RELEASE_PUSH_TOKEN}@github.com/${{ github.repository }}.git"
-          git tag "${{ inputs.tag }}"
-          git push origin "${{ inputs.tag }}"
+          git tag "${{ steps.release_tag.outputs.tag }}"
+          git push origin "${{ steps.release_tag.outputs.tag }}"
