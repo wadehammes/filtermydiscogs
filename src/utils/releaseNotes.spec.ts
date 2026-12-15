@@ -22,6 +22,18 @@ describe("releaseNotes", () => {
     expect(parseReleaseId(release)).toBe(12345);
   });
 
+  it("coerces a numeric string basic_information.id before top-level id", () => {
+    const release = releaseFactory.build({
+      id: 99999,
+      basic_information: {
+        id: "12345" as unknown as number,
+        resource_url: "https://api.discogs.com/releases/12345",
+      },
+    });
+
+    expect(parseReleaseId(release)).toBe(12345);
+  });
+
   it("prefers basic_information.id over top-level id", () => {
     const release = releaseFactory.build({
       id: 99999,
