@@ -39,24 +39,40 @@ export const startAxeDevScanner = (debounceMs: number): (() => void) => {
   let runAxe: AxeCoreRun | undefined;
   let cancelled = false;
   let observer: MutationObserver | undefined;
+  let scanTail: Promise<void> = Promise.resolve();
+
+  const enqueueScan = () => {
+    if (!runAxe) {
+      return;
+    }
+
+    scanTail = scanTail.then(async () => {
+      if (!runAxe || cancelled) {
+        return;
+      }
+
+      try {
+        const results = await runAxe(document);
+        logAxeResults(results);
+      } catch (error: unknown) {
+        console.error("[axe dev] scan failed", error);
+      }
+    });
+  };
 
   const flushScan = () => {
     if (!runAxe) {
       return;
     }
 
-    const run = () => {
-      void runAxe?.(document)
-        .then(logAxeResults)
-        .catch((error: unknown) => {
-          console.error("[axe dev] scan failed", error);
-        });
+    const schedule = () => {
+      enqueueScan();
     };
 
     if (typeof requestIdleCallback === "function") {
-      requestIdleCallback(run, { timeout: debounceMs * 2 });
+      requestIdleCallback(schedule, { timeout: debounceMs * 2 });
     } else {
-      run();
+      schedule();
     }
   };
 
