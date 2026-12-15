@@ -37,6 +37,24 @@ describe("fetchDiscogsRelease", () => {
     });
   });
 
+  it("requests consumer-backed release detail for public share surfaces", async () => {
+    mockFetchJsonOnce(
+      "get",
+      "/api/release/123",
+      discogsReleaseJsonFactory.forReleaseId(123),
+    );
+
+    await fetchDiscogsRelease("123", { publicShare: true });
+
+    expectLastFetchCalledWith("/api/release/123?publicShare=1", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
+  });
+
   it("bypasses the HTTP cache when bypassCache is true", async () => {
     mockFetchJsonOnce(
       "get",

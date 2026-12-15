@@ -1,7 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { DISCOGS_THROTTLE_CALLERS } from "src/constants/discogsThrottleCaller.constants";
 import { buildDiscogsProxyErrorPayload } from "src/lib/discogs-api-error";
-import { resolveDiscogsReleaseProxyAuthFromRequest } from "src/lib/discogs-release-proxy-auth.server";
+import {
+  isPublicShareDiscogsReleaseProxyRequest,
+  resolveDiscogsReleaseProxyAuthFromRequest,
+} from "src/lib/discogs-release-proxy-auth.server";
 import { fetchDiscogsReleaseRecord } from "src/lib/fetchDiscogsReleaseRecord.server";
 import {
   DISCOGS_RELEASE_PROXY_RATE_LIMIT_CONFIG,
@@ -49,8 +52,13 @@ export async function GET(
     const fresh = request.nextUrl.searchParams.get("fresh") === "1";
     const releaseUrl = `https://api.discogs.com/releases/${releaseId}`;
 
+    const forcePublicShareConsumer =
+      isPublicShareDiscogsReleaseProxyRequest(request);
+    const resolvedAuth = forcePublicShareConsumer
+      ? { useAuthenticatedSession: false as const }
+      : await resolveDiscogsReleaseProxyAuthFromRequest(request);
     const { useAuthenticatedSession, accessToken, accessTokenSecret } =
-      await resolveDiscogsReleaseProxyAuthFromRequest(request);
+      resolvedAuth;
 
     const release = await fetchDiscogsReleaseRecord({
       releaseUrl,

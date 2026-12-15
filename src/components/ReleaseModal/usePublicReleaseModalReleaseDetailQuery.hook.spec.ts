@@ -36,7 +36,9 @@ describe("usePublicReleaseModalReleaseDetailQuery", () => {
     );
 
     expect(result.current.isLoading).toBe(true);
-    expect(mockApi.discogsRelease).toHaveBeenCalledWith(RELEASE_ID);
+    expect(mockApi.discogsRelease).toHaveBeenCalledWith(RELEASE_ID, {
+      publicShare: true,
+    });
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);

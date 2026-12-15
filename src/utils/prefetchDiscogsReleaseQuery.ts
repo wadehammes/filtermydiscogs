@@ -10,13 +10,16 @@ import { parseReleaseId } from "src/utils/releaseNotes";
 export const prefetchDiscogsReleaseQuery = (
   queryClient: QueryClient,
   release: DiscogsRelease,
+  { publicShare = false }: { publicShare?: boolean } = {},
 ): void => {
   const releaseId = parseReleaseId(release);
   if (releaseId === null) {
     return;
   }
 
-  const releaseQuery = discogsReleaseQueryOptions(String(releaseId));
+  const releaseQuery = discogsReleaseQueryOptions(String(releaseId), {
+    publicShare,
+  });
 
   if (isQueryKeyFetching(queryClient, releaseQuery.queryKey)) {
     return;

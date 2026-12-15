@@ -27,6 +27,7 @@ export const usePublicReleaseModalReleaseDetailQuery = ({
   } = useDiscogsReleaseQuery({
     releaseId: releaseIdString,
     enabled: enabled && !!releaseIdString,
+    publicShare: true,
   });
 
   const isLoading =
