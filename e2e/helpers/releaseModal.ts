@@ -19,7 +19,28 @@ const waitForReleaseDetailFetch = (page: Page) =>
     { timeout: 30_000 },
   );
 
+const waitForPublicShareReleaseDetailFetch = (page: Page) =>
+  page.waitForResponse(
+    (response) => {
+      try {
+        const url = new URL(response.url());
+        return (
+          url.pathname.startsWith("/api/release/") &&
+          response.request().method() === "GET" &&
+          url.searchParams.get("publicShare") === "1" &&
+          response.ok()
+        );
+      } catch {
+        return false;
+      }
+    },
+    { timeout: 30_000 },
+  );
+
 export const releaseModal = (page: Page) => page.getByTestId("fmdReleaseModal");
+
+export const publicReleaseModal = (page: Page) =>
+  page.getByTestId("fmdPublicReleaseModal");
 
 export const openReleaseModalFromCard = async (
   page: Page,
@@ -40,6 +61,29 @@ export const openReleaseModalByTitle = async (
     .click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await releaseDetailLoaded;
+};
+
+export const openPublicReleaseModalByTitle = async (
+  page: Page,
+  albumTitle: string,
+  root: Locator | Page = page,
+) => {
+  const releaseDetailLoaded = waitForPublicShareReleaseDetailFetch(page);
+  await root
+    .getByRole("button", { name: `Open release details for ${albumTitle}` })
+    .click();
+  await expect(publicReleaseModal(page)).toBeVisible();
+  await releaseDetailLoaded;
+};
+
+export const expectPublicReleaseModalInPlaybackOverlayPortal = async (
+  page: Page,
+) => {
+  const portal = page.locator("[data-playback-overlay-portal]");
+  await expect(portal).toBeVisible();
+  await expect(
+    portal.locator('[data-testid="fmdPublicReleaseModal"]'),
+  ).toBeVisible();
 };
 
 export const expectReleaseModalShowsE2eTracklist = async (
