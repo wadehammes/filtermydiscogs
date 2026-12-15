@@ -23,6 +23,10 @@ export const getDiscogsApiErrorStatus = (error: unknown): number | undefined =>
 export const isDiscogsInvalidTokenStatus = (status?: number): boolean =>
   status === 401 || status === 403;
 
+export const isDiscogsReleaseProxyCredentialFallbackStatus = (
+  status?: number,
+): boolean => status === 404 || isDiscogsInvalidTokenStatus(status);
+
 export const isDiscogsFetchTimeoutError = (error: unknown): boolean => {
   if (!(error instanceof Error)) {
     return false;

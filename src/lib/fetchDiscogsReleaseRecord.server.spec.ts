@@ -71,7 +71,10 @@ describe("fetchDiscogsReleaseRecord", () => {
         useAuthenticatedSession: true,
         ...TOKENS,
       }),
-    ).resolves.toEqual(releaseDetail);
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: false,
+    });
 
     expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
       RELEASE_URL,
@@ -100,7 +103,10 @@ describe("fetchDiscogsReleaseRecord", () => {
         useAuthenticatedSession: true,
         ...TOKENS,
       }),
-    ).resolves.toEqual(releaseDetail);
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: false,
+    });
 
     expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
       RELEASE_URL,
@@ -129,7 +135,10 @@ describe("fetchDiscogsReleaseRecord", () => {
         useAuthenticatedSession: true,
         ...TOKENS,
       }),
-    ).resolves.toEqual(releaseDetail);
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: false,
+    });
 
     expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
       RELEASE_URL,
@@ -191,7 +200,10 @@ describe("fetchDiscogsReleaseRecord", () => {
         releaseUrl: RELEASE_URL,
         useAuthenticatedSession: false,
       }),
-    ).resolves.toEqual(releaseDetail);
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: false,
+    });
 
     expect(
       mockDiscogsOAuthService.makeAuthenticatedRequest,
@@ -262,6 +274,29 @@ describe("fetchDiscogsReleaseRecord", () => {
     expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledTimes(
       1,
     );
+  });
+
+  it("when consumer returns 500 and verified OAuth is provided, does not resolve OAuth", async () => {
+    const upstreamError = new Error("Discogs API error: 500") as Error & {
+      status: number;
+    };
+    upstreamError.status = 500;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      upstreamError,
+    );
+    const resolveVerifiedOAuth = jest.fn(async () => TOKENS);
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+        resolveVerifiedOAuth,
+      }),
+    ).rejects.toMatchObject({ status: 500 });
+
+    expect(resolveVerifiedOAuth).not.toHaveBeenCalled();
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).not.toHaveBeenCalled();
   });
 
   it("when consumer fails and OAuth also fails on public share, does not call consumer again", async () => {

@@ -111,197 +111,97 @@ class DiscogsOAuthService {
     };
   }
 
-  private getOAuthHeaders(
-    url: string,
-    method: string,
-    oauthToken: string,
-    oauthTokenSecret: string,
-    _additionalData: AuthenticatedRequestData = {},
-  ): OAuthHeaders {
-    const requestData = {
-      url,
-      method,
-    };
-
-    const hasAccessToken = oauthToken.length > 0 && oauthTokenSecret.length > 0;
-    const oauthData = hasAccessToken
-      ? this.oauth.authorize(requestData, {
-          key: oauthToken,
-          secret: oauthTokenSecret,
-        })
-      : this.oauth.authorize(requestData);
-
-    const oauthHeaders = this.oauth.toHeader(oauthData);
-
-    return oauthHeaders as OAuthHeaders;
-  }
-
-  async makeConsumerRequest(
-    url: string,
-    method: string = "GET",
-    options: { skipThrottle?: boolean } = {},
+  private runDedupedGetRequest(
+    inFlightKey: string | null,
+    request: () => Promise<unknown>,
   ): Promise<unknown> {
-    const requestUrl = url;
-    const inFlightKey =
-      method === "GET" && !options.skipThrottle
-        ? `${requestUrl}:consumer`
-        : null;
-
-    if (inFlightKey) {
-      const inFlight = this.inFlightGetRequests.get(inFlightKey);
-      if (inFlight !== undefined) {
-        return inFlight;
-      }
+    if (!inFlightKey) {
+      return request();
     }
 
-    const request = this.executeConsumerRequest({
-      requestUrl,
-      method,
-      options,
-    });
-
-    if (inFlightKey) {
-      this.inFlightGetRequests.set(inFlightKey, request);
-      void request
-        .finally(() => {
-          this.inFlightGetRequests.delete(inFlightKey);
-        })
-        .catch(() => undefined);
+    const inFlight = this.inFlightGetRequests.get(inFlightKey);
+    if (inFlight !== undefined) {
+      return inFlight;
     }
 
-    return request;
+    const inFlightRequest = request();
+    this.inFlightGetRequests.set(inFlightKey, inFlightRequest);
+    void inFlightRequest
+      .finally(() => {
+        this.inFlightGetRequests.delete(inFlightKey);
+      })
+      .catch(() => undefined);
+
+    return inFlightRequest;
   }
 
-  private async executeConsumerRequest({
-    requestUrl,
-    method,
-    options,
-  }: {
-    requestUrl: string;
-    method: string;
-    options: { skipThrottle?: boolean };
-  }): Promise<unknown> {
-    const oauthHeaders = this.oauth.toHeader(
-      this.oauth.authorize({
+  private throwDiscogsHttpError(
+    response: Response,
+    bodyText: string,
+    requestUrl: string,
+  ): never {
+    const bodyPreview = bodyText.slice(0, 2000);
+    if (!isDiscogsInvalidTokenStatus(response.status)) {
+      console.error("Discogs API non-OK response:", {
+        body: bodyPreview,
+        status: response.status,
         url: requestUrl,
-        method,
-      }),
-    ) as OAuthHeaders;
-
-    const headers: Record<string, string> = {
-      "User-Agent": discogsApiUserAgent(),
-      ...oauthHeaders,
-    };
-    if (method !== "GET") {
-      headers["Content-Type"] = "application/json";
+      });
     }
 
-    const fetchOptions: FetchOptions = {
-      method,
-      headers,
-    };
+    let errorMessage = `Discogs API error: ${response.status}`;
+    try {
+      const errorData = JSON.parse(bodyText) as {
+        error?: unknown;
+        message?: unknown;
+      };
+      if (typeof errorData.message === "string") {
+        errorMessage = errorData.message;
+      } else if (typeof errorData.error === "string") {
+        errorMessage = errorData.error;
+      }
+    } catch {
+      const plainText = bodyText.trim();
+      if (isShortPlainTextErrorBody(plainText)) {
+        errorMessage = plainText;
+      }
+    }
 
-    const runFetch = () => discogsFetch(requestUrl, fetchOptions);
-    const response = options.skipThrottle
-      ? await runFetch()
-      : await runThrottledDiscogsRequest(runFetch);
-    recordDiscogsRateLimitHeaders(response.headers);
+    const error = new Error(errorMessage) as DiscogsApiError;
+    error.status = response.status;
+    const retryAfterMs = parseRetryAfterMs(response);
+    if (retryAfterMs !== undefined) {
+      error.retryAfterSeconds = Math.ceil(retryAfterMs / 1000);
+    }
 
-    if (!response.ok) {
-      const bodyText = await response.text();
-      const bodyPreview = bodyText.slice(0, 2000);
-      if (!isDiscogsInvalidTokenStatus(response.status)) {
-        console.error("Discogs API non-OK response:", {
-          body: bodyPreview,
-          status: response.status,
-          url: requestUrl,
-        });
-      }
-      let errorMessage = `Discogs API error: ${response.status}`;
-      try {
-        const errorData = JSON.parse(bodyText) as {
-          error?: unknown;
-          message?: unknown;
-        };
-        if (typeof errorData.message === "string") {
-          errorMessage = errorData.message;
-        } else if (typeof errorData.error === "string") {
-          errorMessage = errorData.error;
-        }
-      } catch {
-        const plainText = bodyText.trim();
-        if (isShortPlainTextErrorBody(plainText)) {
-          errorMessage = plainText;
-        }
-      }
-      const error = new Error(errorMessage) as DiscogsApiError;
-      error.status = response.status;
-      const retryAfterMs = parseRetryAfterMs(response);
-      if (retryAfterMs !== undefined) {
-        error.retryAfterSeconds = Math.ceil(retryAfterMs / 1000);
-      }
-      throw error;
+    throw error;
+  }
+
+  private async readDiscogsSuccessPayload(
+    response: Response,
+  ): Promise<unknown> {
+    if (response.status === 204 || response.status === 205) {
+      return null;
+    }
+
+    const bodyText = await response.text();
+    if (!bodyText.trim()) {
+      return null;
     }
 
     const contentType = response.headers.get("content-type");
     if (contentType?.includes("application/json")) {
-      return response.json();
+      return JSON.parse(bodyText) as unknown;
     }
 
-    return response.text();
+    try {
+      return JSON.parse(bodyText) as unknown;
+    } catch {
+      return bodyText;
+    }
   }
 
-  async makeAuthenticatedRequest(
-    url: string,
-    oauthToken: string,
-    oauthTokenSecret: string,
-    method: string = "GET",
-    additionalData: AuthenticatedRequestData = {},
-    options: { skipThrottle?: boolean } = {},
-  ): Promise<unknown> {
-    let requestUrl = url;
-    if (method === "GET" && Object.keys(additionalData).length > 0) {
-      const urlObj = new URL(url);
-      Object.entries(additionalData).forEach(([key, value]) => {
-        urlObj.searchParams.append(key, String(value));
-      });
-      requestUrl = urlObj.toString();
-    }
-
-    const inFlightKey =
-      method === "GET" && !options.skipThrottle
-        ? `${requestUrl}:${oauthToken || "consumer"}`
-        : null;
-
-    if (inFlightKey) {
-      const inFlight = this.inFlightGetRequests.get(inFlightKey);
-      if (inFlight !== undefined) {
-        return inFlight;
-      }
-    }
-
-    const request = this.executeAuthenticatedRequest({
-      requestUrl,
-      method,
-      oauthToken,
-      oauthTokenSecret,
-      additionalData,
-      options,
-    });
-
-    if (inFlightKey) {
-      this.inFlightGetRequests.set(inFlightKey, request);
-      void request
-        .finally(() => {
-          this.inFlightGetRequests.delete(inFlightKey);
-        })
-        .catch(() => undefined);
-    }
-
-    return request;
-  }
-
-  private async executeAuthenticatedRequest({
+  private async executeDiscogsRequest({
     requestUrl,
     method,
     oauthToken,
@@ -352,50 +252,95 @@ class DiscogsOAuthService {
 
     if (!response.ok) {
       const bodyText = await response.text();
-      const bodyPreview = bodyText.slice(0, 2000);
-      if (!isDiscogsInvalidTokenStatus(response.status)) {
-        console.error("Discogs API non-OK response:", {
-          body: bodyPreview,
-          status: response.status,
-          url: requestUrl,
-        });
-      }
-      let errorMessage = `Discogs API error: ${response.status}`;
-      try {
-        const errorData = JSON.parse(bodyText) as {
-          error?: unknown;
-          message?: unknown;
-        };
-        if (typeof errorData.message === "string") {
-          errorMessage = errorData.message;
-        } else if (typeof errorData.error === "string") {
-          errorMessage = errorData.error;
-        }
-      } catch {
-        const plainText = bodyText.trim();
-        if (isShortPlainTextErrorBody(plainText)) {
-          errorMessage = plainText;
-        }
-      }
-      const error = new Error(errorMessage) as DiscogsApiError;
-      error.status = response.status;
-      const retryAfterMs = parseRetryAfterMs(response);
-      if (retryAfterMs !== undefined) {
-        error.retryAfterSeconds = Math.ceil(retryAfterMs / 1000);
-      }
-      throw error;
+      this.throwDiscogsHttpError(response, bodyText, requestUrl);
     }
 
-    if (response.status === 204 || response.status === 205) {
-      return null;
+    return this.readDiscogsSuccessPayload(response);
+  }
+
+  private getOAuthHeaders(
+    url: string,
+    method: string,
+    oauthToken: string,
+    oauthTokenSecret: string,
+    _additionalData: AuthenticatedRequestData = {},
+  ): OAuthHeaders {
+    const requestData = {
+      url,
+      method,
+    };
+
+    const hasAccessToken = oauthToken.length > 0 && oauthTokenSecret.length > 0;
+    const oauthData = hasAccessToken
+      ? this.oauth.authorize(requestData, {
+          key: oauthToken,
+          secret: oauthTokenSecret,
+        })
+      : this.oauth.authorize(requestData);
+
+    const oauthHeaders = this.oauth.toHeader(oauthData);
+
+    return oauthHeaders as OAuthHeaders;
+  }
+
+  async makeConsumerRequest(
+    url: string,
+    method: string = "GET",
+    options: { skipThrottle?: boolean } = {},
+  ): Promise<unknown> {
+    const requestUrl = url;
+    const inFlightKey =
+      method === "GET" && !options.skipThrottle
+        ? `${requestUrl}:consumer`
+        : null;
+
+    return this.runDedupedGetRequest(inFlightKey, () =>
+      this.executeDiscogsRequest({
+        requestUrl,
+        method,
+        oauthToken: "",
+        oauthTokenSecret: "",
+        additionalData: {},
+        options,
+      }),
+    );
+  }
+
+  async makeAuthenticatedRequest(
+    url: string,
+    oauthToken: string,
+    oauthTokenSecret: string,
+    method: string = "GET",
+    additionalData: AuthenticatedRequestData = {},
+    options: { skipThrottle?: boolean } = {},
+  ): Promise<unknown> {
+    let requestUrl = url;
+    if (method === "GET" && Object.keys(additionalData).length > 0) {
+      const urlObj = new URL(url);
+      Object.entries(additionalData).forEach(([key, value]) => {
+        urlObj.searchParams.append(key, String(value));
+      });
+      requestUrl = urlObj.toString();
     }
 
-    const bodyText = await response.text();
-    if (!bodyText.trim()) {
-      return null;
-    }
+    const inFlightKey =
+      method === "GET" &&
+      !options.skipThrottle &&
+      oauthToken.length > 0 &&
+      oauthTokenSecret.length > 0
+        ? `${requestUrl}:${oauthToken}`
+        : null;
 
-    return JSON.parse(bodyText) as unknown;
+    return this.runDedupedGetRequest(inFlightKey, () =>
+      this.executeDiscogsRequest({
+        requestUrl,
+        method,
+        oauthToken,
+        oauthTokenSecret,
+        additionalData,
+        options,
+      }),
+    );
   }
 
   async getRequestToken(callbackUrl?: string): Promise<DiscogsTokens> {

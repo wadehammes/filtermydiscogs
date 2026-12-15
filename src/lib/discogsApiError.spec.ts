@@ -2,6 +2,7 @@ import { describe, expect, it } from "@jest/globals";
 import {
   isDiscogsFetchTimeoutError,
   isDiscogsInvalidTokenStatus,
+  isDiscogsReleaseProxyCredentialFallbackStatus,
   resolveDiscogsVerificationFailureStatus,
 } from "src/lib/discogsApiError";
 
@@ -29,6 +30,16 @@ describe("discogsApiError helpers", () => {
     expect(isDiscogsInvalidTokenStatus(403)).toBe(true);
     expect(isDiscogsInvalidTokenStatus(502)).toBe(false);
     expect(isDiscogsInvalidTokenStatus(undefined)).toBe(false);
+  });
+
+  it("treats 404 and invalid token statuses as release proxy credential fallback", () => {
+    expect(isDiscogsReleaseProxyCredentialFallbackStatus(404)).toBe(true);
+    expect(isDiscogsReleaseProxyCredentialFallbackStatus(401)).toBe(true);
+    expect(isDiscogsReleaseProxyCredentialFallbackStatus(403)).toBe(true);
+    expect(isDiscogsReleaseProxyCredentialFallbackStatus(500)).toBe(false);
+    expect(isDiscogsReleaseProxyCredentialFallbackStatus(undefined)).toBe(
+      false,
+    );
   });
 
   it("maps fetch timeouts to 504 for OAuth verification handling", () => {

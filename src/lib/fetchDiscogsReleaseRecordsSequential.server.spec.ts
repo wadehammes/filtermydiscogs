@@ -44,10 +44,10 @@ describe("fetchDiscogsReleaseRecordsSequential", () => {
       inflight -= 1;
 
       if (releaseUrl.endsWith("/101")) {
-        return detailA;
+        return { release: detailA, usedAuthenticatedSession: false };
       }
 
-      return detailB;
+      return { release: detailB, usedAuthenticatedSession: false };
     });
 
     const result = await fetchDiscogsReleaseRecordsSequential({
@@ -70,7 +70,10 @@ describe("fetchDiscogsReleaseRecordsSequential", () => {
     });
 
     mockFetchDiscogsReleaseRecord
-      .mockResolvedValueOnce(detailA)
+      .mockResolvedValueOnce({
+        release: detailA,
+        usedAuthenticatedSession: false,
+      })
       .mockRejectedValueOnce(new DiscogsThrottleQueueError());
 
     const result = await fetchDiscogsReleaseRecordsSequential({
@@ -92,11 +95,15 @@ describe("fetchDiscogsReleaseRecordsSequential", () => {
     });
 
     mockFetchDiscogsReleaseRecord
-      .mockResolvedValueOnce(detailA)
+      .mockResolvedValueOnce({
+        release: detailA,
+        usedAuthenticatedSession: false,
+      })
       .mockRejectedValueOnce(rateLimited)
-      .mockResolvedValueOnce(
-        discogsReleaseJsonFactory.withTracklistAndVideos({ id: 303 }),
-      );
+      .mockResolvedValueOnce({
+        release: discogsReleaseJsonFactory.withTracklistAndVideos({ id: 303 }),
+        usedAuthenticatedSession: false,
+      });
 
     const result = await fetchDiscogsReleaseRecordsSequential({
       releaseIds: ["101", "202", "303"],

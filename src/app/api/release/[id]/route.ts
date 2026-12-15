@@ -60,43 +60,44 @@ export async function GET(
     const releaseUrl = `https://api.discogs.com/releases/${releaseId}`;
 
     forcePublicShareConsumer = isPublicShareDiscogsReleaseProxyRequest(request);
-    const resolvedAuth =
-      await resolveDiscogsReleaseProxyAuthFromRequest(request);
 
     let usedAuthenticatedSession = false;
     let release: unknown;
 
     if (forcePublicShareConsumer) {
-      const verifiedOAuth =
-        resolvedAuth.useAuthenticatedSession &&
-        resolvedAuth.accessToken &&
-        resolvedAuth.accessTokenSecret
-          ? {
-              accessToken: resolvedAuth.accessToken,
-              accessTokenSecret: resolvedAuth.accessTokenSecret,
-            }
-          : undefined;
-
       const publicShareResult = await fetchDiscogsReleaseRecordForPublicShare({
         releaseUrl,
         throttleCaller: DISCOGS_THROTTLE_CALLERS.apiRelease,
-        ...definedProps({ verifiedOAuth }),
+        resolveVerifiedOAuth: async () => {
+          const resolved =
+            await resolveDiscogsReleaseProxyAuthFromRequest(request);
+          if (
+            resolved.useAuthenticatedSession &&
+            resolved.accessToken &&
+            resolved.accessTokenSecret
+          ) {
+            return {
+              accessToken: resolved.accessToken,
+              accessTokenSecret: resolved.accessTokenSecret,
+            };
+          }
+
+          return undefined;
+        },
       });
       release = publicShareResult.release;
       usedAuthenticatedSession = publicShareResult.usedAuthenticatedSession;
     } else {
       const { useAuthenticatedSession, accessToken, accessTokenSecret } =
-        resolvedAuth;
-      release = await fetchDiscogsReleaseRecord({
+        await resolveDiscogsReleaseProxyAuthFromRequest(request);
+      const fetchResult = await fetchDiscogsReleaseRecord({
         releaseUrl,
         useAuthenticatedSession,
         throttleCaller: DISCOGS_THROTTLE_CALLERS.apiRelease,
         ...definedProps({ accessToken, accessTokenSecret }),
       });
-      usedAuthenticatedSession =
-        useAuthenticatedSession &&
-        accessToken !== undefined &&
-        accessTokenSecret !== undefined;
+      release = fetchResult.release;
+      usedAuthenticatedSession = fetchResult.usedAuthenticatedSession;
     }
 
     const hasAuthenticatedReleaseSession = usedAuthenticatedSession;
@@ -108,10 +109,15 @@ export async function GET(
       cacheControl = AUTHENTICATED_RELEASE_CACHE;
     }
 
+    const responseHeaders: Record<string, string> = {
+      "Cache-Control": cacheControl,
+    };
+    if (forcePublicShareConsumer && !fresh) {
+      responseHeaders.Vary = "Cookie";
+    }
+
     return NextResponse.json(release, {
-      headers: {
-        "Cache-Control": cacheControl,
-      },
+      headers: responseHeaders,
     });
   } catch (error) {
     rethrowNextInternalError(error);
