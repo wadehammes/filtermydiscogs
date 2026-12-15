@@ -86,6 +86,17 @@ export const rewritePrismaPostgresDirectHostToPooled = (
   }
 };
 
+const readPostgresDatabaseIdentity = (
+  connectionString: string,
+): string | undefined => {
+  try {
+    const url = new URL(connectionString);
+    return `${url.username}@${url.pathname}`;
+  } catch {
+    return undefined;
+  }
+};
+
 export const readRuntimeDatabaseUrlFromEnv = (): string | undefined => {
   if (process.env.NEXT_PHASE === "phase-production-build") {
     const migrateUrl = readMainDatabaseUrlFromEnv();
@@ -94,15 +105,36 @@ export const readRuntimeDatabaseUrlFromEnv = (): string | undefined => {
     }
   }
 
-  const pooled = process.env.DATABASE_URL_POOLED;
-  if (isUsablePostgresConnectionString(pooled)) {
-    return pooled.trim();
+  const mainDatabaseUrl = readMainDatabaseUrlFromEnv();
+  const derivedPooledUrl = isUsablePostgresConnectionString(mainDatabaseUrl)
+    ? rewritePrismaPostgresDirectHostToPooled(mainDatabaseUrl.trim())
+    : undefined;
+
+  const explicitPooledUrl = process.env.DATABASE_URL_POOLED;
+  if (isUsablePostgresConnectionString(explicitPooledUrl)) {
+    const trimmedExplicitPooled = explicitPooledUrl.trim();
+    if (derivedPooledUrl) {
+      const explicitIdentity = readPostgresDatabaseIdentity(
+        trimmedExplicitPooled,
+      );
+      const derivedIdentity = readPostgresDatabaseIdentity(derivedPooledUrl);
+      if (
+        explicitIdentity &&
+        derivedIdentity &&
+        explicitIdentity === derivedIdentity
+      ) {
+        return trimmedExplicitPooled;
+      }
+
+      return derivedPooledUrl;
+    }
+
+    return trimmedExplicitPooled;
   }
 
-  const databaseUrl = process.env.DATABASE_URL?.trim();
-  if (!isUsablePostgresConnectionString(databaseUrl)) {
-    return undefined;
+  if (derivedPooledUrl) {
+    return derivedPooledUrl;
   }
 
-  return rewritePrismaPostgresDirectHostToPooled(databaseUrl);
+  return undefined;
 };

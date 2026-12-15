@@ -92,6 +92,18 @@ describe("databaseUrlEnv", () => {
     );
   });
 
+  it("when DATABASE_URL_POOLED identity disagrees with POSTGRES_URL, readRuntimeDatabaseUrlFromEnv uses pooled URL derived from POSTGRES_URL", () => {
+    process.env.POSTGRES_URL =
+      "postgres://prod_user:pass@db.prisma.io:5432/postgres?sslmode=require";
+    process.env.DATABASE_URL = process.env.POSTGRES_URL;
+    process.env.DATABASE_URL_POOLED =
+      "postgres://stale_user:pass@pooled.db.prisma.io:5432/postgres?sslmode=require";
+
+    expect(readRuntimeDatabaseUrlFromEnv()).toBe(
+      "postgres://prod_user:pass@pooled.db.prisma.io:5432/postgres?sslmode=require",
+    );
+  });
+
   it("when only direct Prisma Postgres DATABASE_URL is set, readRuntimeDatabaseUrlFromEnv returns pooled host", () => {
     process.env.DATABASE_URL =
       "postgres://user:pass@db.prisma.io:5432/postgres?sslmode=require";
