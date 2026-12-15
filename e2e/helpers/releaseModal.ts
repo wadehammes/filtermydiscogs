@@ -76,6 +76,17 @@ export const openPublicReleaseModalByTitle = async (
   await releaseDetailLoaded;
 };
 
+export const openPublicReleaseModalByArtwork = async (
+  page: Page,
+  albumTitle: string,
+  root: Locator | Page = page,
+) => {
+  const releaseDetailLoaded = waitForPublicShareReleaseDetailFetch(page);
+  await root.getByRole("button", { name: `Open ${albumTitle}` }).click();
+  await expect(publicReleaseModal(page)).toBeVisible();
+  await releaseDetailLoaded;
+};
+
 export const expectPublicReleaseModalInPlaybackOverlayPortal = async (
   page: Page,
 ) => {

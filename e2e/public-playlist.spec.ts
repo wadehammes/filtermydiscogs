@@ -6,6 +6,7 @@ import {
   createE2eTransient503ThenOkReleaseBatchHandler,
 } from "src/tests/msw/e2eReleaseHandlers";
 import {
+  E2E_ALBUM_ONE,
   E2E_DISCOGS_RELEASE_ID_TWO,
   E2E_TRACK_ONE,
 } from "src/tests/msw/e2eSession.constants";
@@ -18,6 +19,8 @@ import {
   waitForDiscogsReleaseBatchPosts,
 } from "./helpers/discogsReleaseBatchResilience";
 import { gotoPublicDemoPlaylist } from "./helpers/publicPlaylist";
+import { runPublicShareReleaseModalSmoke } from "./helpers/publicShareReleaseModalSmoke";
+import { openPublicReleaseModalByArtwork } from "./helpers/releaseModal";
 
 test.describe("public shared playlist (MSW)", () => {
   test("loads the demo public playlist without login", async ({ page }) => {
@@ -36,6 +39,16 @@ test.describe("public shared playlist (MSW)", () => {
     await expect(
       page.getByRole("link", { name: "Learn more" }),
     ).toHaveAttribute("href", "/about");
+  });
+
+  test("opens the release modal from track artwork with publicShare detail", async ({
+    page,
+  }) => {
+    await gotoPublicDemoPlaylist(page);
+    await runPublicShareReleaseModalSmoke(page, {
+      albumTitle: E2E_ALBUM_ONE,
+      openModal: () => openPublicReleaseModalByArtwork(page, E2E_ALBUM_ONE),
+    });
   });
 
   test("starts playback from Play All without a provider error", async ({

@@ -58,6 +58,7 @@ export const PublicPlaylistTrackItem = ({
     useReleaseCardOpenHandler({
       release,
       onReleaseClick,
+      prefetchPublicShare: true,
     });
 
   const imageUrl = release

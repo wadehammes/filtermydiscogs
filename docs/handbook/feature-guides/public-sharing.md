@@ -112,6 +112,19 @@ flowchart TD
   D -->|no| G
 ```
 
+## E2E smoke (PR CI)
+
+Parity with [`authenticated-release-modal.spec.ts`](../../../e2e/authenticated-release-modal.spec.ts): every surface that opens **`fmdPublicReleaseModal`** should call **`runPublicShareReleaseModalSmoke`** ([`publicShareReleaseModalSmoke.ts`](../../../e2e/helpers/publicShareReleaseModalSmoke.ts)) in the matching **`public-*.spec.ts`** listed in [`smokeSpecs.constants.ts`](../../../e2e/smokeSpecs.constants.ts).
+
+Contract the smoke enforces:
+
+1. Open control works (crate card **`openPublicReleaseModalByTitle`**, playlist artwork **`openPublicReleaseModalByArtwork`**).
+2. Successful **`GET /api/release/:id?publicShare=1`** (waited in the open helpers — consumer-backed detail for signed-in or signed-out visitors).
+3. **`fmdPublicReleaseModal`** renders inside **`[data-playback-overlay-portal]`** (same shell positioning as collection modals).
+4. MSW tracklist + play row visible via **`expectReleaseModalShowsE2eTracklist`**.
+
+Add a smoke row when a new public share route gains a release modal entry point.
+
 ## Related reading
 
 - [patterns.md → Public share vs authenticated app](../patterns.md#public-share-vs-authenticated-app)
