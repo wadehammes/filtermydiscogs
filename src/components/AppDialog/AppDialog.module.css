@@ -87,7 +87,9 @@
 
 :global(html:has([data-global-playback-dock])) .popupAboveWorkspaceOverlay {
   max-height: calc(
-    100dvh - var(--space-8) - var(--release-mini-player-stack-offset, 0px)
+    100dvh -
+    var(--space-8) -
+    var(--release-mini-player-stack-offset, 0px)
   );
 }
 
