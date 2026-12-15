@@ -488,7 +488,7 @@ Production promotion is **tag-driven**, not a merge into **`main`**:
 
 1. Merge and validate work on **`staging`** (CI green on the PR).
 2. If the release includes **Prisma contract or migration** changes, complete the **production** database checklist in [database.md → Production / preview database (releases)](database.md#production--preview-database-releases) **before** tagging (migrate → verify → sign on the real prod Postgres; align **`DATABASE_URL_POOLED`** with **`POSTGRES_URL`**). App-only releases skip this step.
-3. Push a calendar **`v*`** tag on the commit you want in production — locally **`make release`** or **`make release tag=vYYYY.MM.DD[.N]`** ([`Makefile`](../../Makefile)) from **`staging`**, or **Actions → `release-tag` → Run workflow** / **`gh workflow run release-tag.yml`** ([`release-tag.yml`](../../.github/workflows/release-tag.yml)) — see [Release tag naming](#release-tag-naming-calendar-us-eastern).
+3. Push a calendar **`v*`** tag on the commit you want in production — locally **`pnpm release`** from **`staging`** ([`release-local.sh`](../../scripts/release-local.sh); **`make release`** is a thin alias), or **Actions → `release-tag` → Run workflow** / **`gh workflow run release-tag.yml`** ([`release-tag.yml`](../../.github/workflows/release-tag.yml)) — see [Release tag naming](#release-tag-naming-calendar-us-eastern).
 4. [`.github/workflows/release.yml`](../../.github/workflows/release.yml) (**`create-release`**) on tag push: updates **`main`** to that ref, generates changelog, creates the GitHub Release.
 
 Vercel Production then builds **`main`** with **`pnpm contract:emit`** + **`next build`**; no extra manual sign step per deploy unless step 2 applied.
@@ -509,18 +509,18 @@ Legacy tags (**`v8.*`**, **`v9.0.0`**, …) stay on **`main`** history; **new** 
 
 **Automated next tag**
 
-- Local: **`pnpm make:release`** suggests the next ET-day tag, prints it, validates, then pushes ([`release-local.sh`](../../scripts/release-local.sh)).
-- Explicit tag: **`RELEASE_TAG=v2026.12.15.1 pnpm make:release`** or **`pnpm make:release v2026.12.15.1`** (must pass [`validate-release-tag.sh`](../../scripts/validate-release-tag.sh)).
-- **`make release`** / **`make release tag=…`** delegates to **`pnpm make:release`** ([`Makefile`](../../Makefile)).
+- Local: **`pnpm release`** suggests the next ET-day tag, prints it, validates, then pushes ([`release-local.sh`](../../scripts/release-local.sh)).
+- Explicit tag: **`RELEASE_TAG=v2026.12.15.1 pnpm release`** or **`pnpm release v2026.12.15.1`** (must pass [`validate-release-tag.sh`](../../scripts/validate-release-tag.sh)).
+- **`make release`** / **`make release tag=…`** delegates to **`pnpm release`** ([`Makefile`](../../Makefile)).
 - Actions / phone: **`release-tag`** with **empty `tag` input** resolves the same way; or pass a specific calendar tag.
 - Preview: **`pnpm release:tag:suggest`**.
 
 **Examples**
 
 ```bash
-pnpm make:release                         # next tag for today (ET)
-pnpm make:release v2026.12.15.1
-RELEASE_TAG=v2026.12.15.1 pnpm make:release
+pnpm release                         # next tag for today (ET)
+pnpm release v2026.12.15.1
+RELEASE_TAG=v2026.12.15.1 pnpm release
 pnpm release:tag:suggest
 gh workflow run release-tag.yml -f ref=staging          # auto tag
 gh workflow run release-tag.yml -f tag=v2026.12.15.1 -f ref=<sha>
