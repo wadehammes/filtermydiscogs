@@ -46,7 +46,7 @@ You are a **test coverage automation** for **filtermydiscogs** (Next.js App Rout
 
 Reduce regressions by closing gaps in the test suite: new behavior, bug fixes without specs, and high-blast-radius utils/routes that lack meaningful assertions. **Suite target:** **90%** Jest line coverage ([`platform.md → Codecov`](../../docs/handbook/platform.md#codecov-jest-coverage-badge)); use **`pnpm coverage:gap`** after **`pnpm test:coverage`** to rank files below target. Raise [`jest.config.ts`](../../jest.config.ts) **`coverageThreshold`** when globals sustainably exceed the floor.
 
-**This automation adds tests; it does not refactor features for coverage theater.**
+**This automation adds tests; it does not refactor features for coverage theater.** Every new assertion must describe **user-visible or API-contract outcomes** ([decisions/testing.md → Non-negotiables](../../docs/handbook/decisions/testing.md#non-negotiables-behavior-and-outcomes), [conventions → Behavior first](../../docs/handbook/conventions.md#testing)) — not “document whatever the code does today.”
 
 ## Handbook (source of truth)
 
@@ -72,7 +72,8 @@ Treat [conventions.md → Non-negotiables (Testing)](../../docs/handbook/convent
 
 | Layer you are testing | Open these anchors first (match structure, imports, mocks, naming)                                                                                                                                                                                      |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Util                  | Colocated **`*.spec.ts`** in the same folder, or handbook-named peers in [conventions → TDD table](../../docs/handbook/conventions.md#test-driven-development-tdd) (e.g. **`collectionCommandPromptScenarioMatrix.spec.ts`**, **`milestones.spec.ts`**) |
+| Util                  | Colocated **`*.spec.ts`** in the same folder, or handbook-named peers in [conventions → TDD table](../../docs/handbook/conventions.md#test-driven-development-tdd) (e.g. **`collectionCommandPromptScenarioMatrix.spec.ts`**, **`milestones.spec.ts`**) — skip file if the util is a trivial pass-through already asserted downstream |
+| Zod **`*.schemas.spec.ts`** | [`userTrack.schemas.spec.ts`](../../src/lib/validation/userTrack.schemas.spec.ts) (single **`describe("userTrack.schemas")`**) — only when custom refine/transform/parser logic is not covered by component or route specs |
 | API route             | Neighbor **`route.spec.ts`** under the same **`src/app/api/`** tree                                                                                                                                                                                     |
 | Hook                  | Handbook reference hooks in [hook-feature-specs](../../.cursor/skills/hook-feature-specs/SKILL.md) + colocated **`*.hook.spec.ts(x)`** for the same feature area                                                                                        |
 | Component + PO        | Colocated **`<Name>.po.tsx`** + **`<Name>.spec.tsx`**; skills [component-and-po-specs](../../.cursor/skills/component-and-po-specs/SKILL.md)                                                                                                            |
@@ -92,7 +93,8 @@ Copy **import style**, **`describe`/`it` naming**, mock placement, **`renderFeat
 
 ### 3. Forbidden (automation must not introduce)
 
-- **Nested `describe`** in hook or util specs — one flat **`describe`**; scenarios in **`it("when …, …")`** only
+- **Nested or multiple top-level `describe`** blocks per file — **one** flat **`describe`** (util, hook, and **`*.schemas.spec.ts`** — anchor [`userTrack.schemas.spec.ts`](../../src/lib/validation/userTrack.schemas.spec.ts)); scenarios in **`it("when …, …")`** only
+- **Low-signal characterization** — generic Zod (**.trim()**, **`.email()`**, min/max), “factory **`build()`** accepts **`safeParse`”**, one-line object wrappers already covered by caller/builder specs, or validation duplicated in **`route.spec.ts`** + component **`userEvent`** specs ([conventions → RHF Tests](../../docs/handbook/conventions.md#react-hook-form--zod-typing-non-negotiable))
 - **`mockApiResponse`**, **`jest.mocked(api.*)`**, or **`jest.mock("src/api/urls")`** inside **`.spec.tsx`** — mocks live in **`.po.tsx`** (**`setupMocks()`**, **`mock…()`** methods); hook specs without a PO wire **`api.*`** in **`beforeEach`** at file top only
 - Mocking **`src/hooks/queries/*`** or **`src/hooks/mutations/*`**
 - New specs under **`src/hooks/queries/`** or **`src/hooks/mutations/`**
@@ -114,6 +116,8 @@ Re-read the **full spec/PO diff** against:
 
 If the diff introduces a **new** pattern (helper shape, mock layout, nested **`describe`**, spec-only API wiring), **revert and rewrite** to match the anchor — or **abort the PR** and list the gap under **Deferred** (convention unclear).
 
+Before opening a **validation** or **thin util** PR, confirm the backlog entry is **not** already covered by a component spec, **`route.spec.ts`**, or a downstream builder test — if it is, **skip the slot** (do not add parallel Zod/wrapper specs for coverage %).
+
 ## Scope each run
 
 1. **Discover candidates** (prefer merged → `staging`, not open WIP):
@@ -125,7 +129,7 @@ If the diff introduces a **new** pattern (helper shape, mock layout, nested **`d
    - `pnpm fallow:health --coverage-gaps` or Fallow MCP **`check_health`** with coverage when `coverage/coverage-final.json` exists after `pnpm test:coverage`
    - `bash scripts/spec-pair-check.sh origin/staging` — production files missing paired specs in recent diff
 
-3. **Build a ranked backlog** — list every gap that clears the Prioritization table (P0 first). **Deprioritize** the rest in the run summary with one-line reasons.
+3. **Build a ranked backlog** — list every gap that clears the Prioritization table (P0 first). **Grep** for existing **`*.spec.tsx`**, **`route.spec.ts`**, and builder specs before queueing colocated util/schema tests. **Deprioritize** the rest in the run summary with one-line reasons.
 
 4. **Cap per run:** up to **`max_prs`** separate PRs (default **6**; trigger body may set `max_prs: 1` for a single-theme run). **Each PR = one theme** (one util family, one API route, one hook)—never a repo-wide test dump or one PR bundling unrelated gaps.
 
@@ -150,23 +154,31 @@ If the diff introduces a **new** pattern (helper shape, mock layout, nested **`d
 - Tests for **cosmetic-only** CSS/copy unless a user-facing contract is documented
 - Refactor-only PRs unless **critical behavior** is now untested
 - Mocking **React Query hooks** in feature specs — mock **`api.*`** per handbook
-- Nested **`describe`** in hook specs — **one flat `describe`** per file
+- Nested or **multiple** top-level **`describe`** per file — **one flat `describe`** (hooks, utils, schema specs)
+- **`*.schemas.spec.ts`** when **`ContactForm.spec.tsx`** / **`route.spec.ts`** already cover the same validation outcomes
+- Coverage for **thin wrappers** (e.g. JSON-LD graph shell) when integration/builder specs already assert **`@context`** / **`@graph`**
 - Inline `{ id: 1, title: "x" }` — use **`src/tests/factories/`**
-- Weakening assertions to greenwash CI
+- Weakening assertions to greenwash CI, or **changing a failing backfill spec** to match wrong product behavior instead of fixing the app
+- Specs written by **reading production source** to assert current branches (characterization theater) with no user/API outcome
 - Flaky timers without **`jest.useFakeTimers`** / documented async patterns (Discogs throttle specs use **`jest.mock("src/lib/discogs-request-throttle")`** for sync work where established)
 
-## Testing mode (TDD vs characterization)
+## Testing mode (TDD vs backfill)
 
 | Mode | When | Workflow |
 | ---- | ---- | -------- |
-| **Characterization / backfill** (default for this automation) | Behavior already merged on **`staging`**; PR is **tests-only** | Read anchor specs; write contract tests from code + handbook. First run may be green — expected. Do **not** add production code except a tiny pure-function extract for testability. Do **not** weaken assertions to force green. |
-| **Red-first TDD** | Same PR must change production behavior, or a spec exposes a **real bug** still on **`staging`** | Failing **`it`** first, then minimal production fix; factories; same convention anchors. |
+| **Red-first TDD** (preferred whenever semantics are unclear) | New/changed production on **`staging`**, playback/queue, hooks, or you are tightening an outcome | Failing **`it`** first (outcome named after user/API contract), then minimal production fix; factories; convention anchors. |
+| **Behavior-first backfill** (automation default when gap is “no spec yet”) | Merged work with a **clear** expected outcome and a stable anchor spec | Add tests at the **right layer** (component **`userEvent`**, **`route.spec.ts`**, hook/integration, pure util) that would **fail if the user-visible contract broke**. First run may be green when the product already matches the contract — that is fine. |
+| **Red on backfill → fix product** | A new backfill **`it`** fails and setup/mocks are correct | **Fix production** in the **same PR** (or same stack layer). Do **not** rewrite the test to match broken behavior, drop assertions, or add parallel low-level specs that greenwash the bug. |
 
-Production **bug fixes** with tests belong in [sentry-incident-investigation.md](./sentry-incident-investigation.md) (TDD required). This automation’s typical output is **characterization** on merged work.
+**Backfill is not “read the implementation and assert it.”** Before writing util or Zod-only specs, check whether **`*.spec.tsx`** + **`route.spec.ts`** already own the user flow ([`ContactForm.spec.tsx`](../../src/components/ContactForm/ContactForm.spec.tsx), [`public/contact/route.spec.ts`](../../src/app/api/public/contact/route.spec.ts)). Extend those when the gap is validation copy, submit payload, or HTTP status — not a duplicate schema matrix.
+
+**Characterization** means locking the **contract users rely on** (what they see, what the API returns, what gets persisted), aligned with handbook **Behavior first** — not locking private helpers or generic library behavior.
+
+Production **bug fixes** with tests belong in [sentry-incident-investigation.md](./sentry-incident-investigation.md) (TDD required).
 
 ## Implementation rules (non-negotiable)
 
-1. **Testing mode:** Follow [Testing mode (TDD vs characterization)](#testing-mode-tdd-vs-characterization) above — default is backfill, not red-first on already-shipped behavior.
+1. **Testing mode:** Follow [Testing mode (TDD vs backfill)](#testing-mode-tdd-vs-backfill) — outcome-first specs; **red → fix product**, never greenwash ([conventions §10](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)).
 2. **Factories** for domain/API data ([factories.md](../../docs/handbook/factories.md)).
 3. **Layer → spec location** ([conventions TDD table](../../docs/handbook/conventions.md#test-driven-development-tdd)):
    - Utils → `src/utils/*.spec.ts`
