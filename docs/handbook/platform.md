@@ -509,16 +509,18 @@ Legacy tags (**`v8.*`**, **`v9.0.0`**, …) stay on **`main`** history; **new** 
 
 **Automated next tag**
 
-- Local: omit **`tag=`** — **`make release`** suggests the next ET-day tag, prints it, validates, then pushes.
-- Explicit: **`make release tag=v2026.12.15.1`** (must pass [`validate-release-tag.sh`](../../scripts/validate-release-tag.sh)).
+- Local: **`pnpm make:release`** suggests the next ET-day tag, prints it, validates, then pushes ([`release-local.sh`](../../scripts/release-local.sh)).
+- Explicit tag: **`RELEASE_TAG=v2026.12.15.1 pnpm make:release`** or **`pnpm make:release v2026.12.15.1`** (must pass [`validate-release-tag.sh`](../../scripts/validate-release-tag.sh)).
+- **`make release`** / **`make release tag=…`** delegates to **`pnpm make:release`** ([`Makefile`](../../Makefile)).
 - Actions / phone: **`release-tag`** with **empty `tag` input** resolves the same way; or pass a specific calendar tag.
 - Preview: **`pnpm release:tag:suggest`**.
 
 **Examples**
 
 ```bash
-make release                              # next tag for today (ET)
-make release tag=v2026.12.15.1
+pnpm make:release                         # next tag for today (ET)
+pnpm make:release v2026.12.15.1
+RELEASE_TAG=v2026.12.15.1 pnpm make:release
 pnpm release:tag:suggest
 gh workflow run release-tag.yml -f ref=staging          # auto tag
 gh workflow run release-tag.yml -f tag=v2026.12.15.1 -f ref=<sha>
