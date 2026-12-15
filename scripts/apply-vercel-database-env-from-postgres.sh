@@ -50,7 +50,8 @@ if [ "$pg_user" != "$db_user" ] || [ "$pg_user" != "$pool_user" ]; then
 fi
 
 printf '%s' "$DIRECT" | vercel env update DATABASE_URL "$TARGET" --yes
-printf '%s' "$POOLED" | vercel env update DATABASE_URL_POOLED "$TARGET" --yes 2>/dev/null \
-  || printf '%s' "$POOLED" | vercel env add DATABASE_URL_POOLED "$TARGET"
+if ! printf '%s' "$POOLED" | vercel env update DATABASE_URL_POOLED "$TARGET" --type secret --yes; then
+  printf '%s' "$POOLED" | vercel env add DATABASE_URL_POOLED "$TARGET" --type secret --yes
+fi
 
 echo "Updated DATABASE_URL (direct) and DATABASE_URL_POOLED for $TARGET (user prefix ${pg_user:0:8}…)."
