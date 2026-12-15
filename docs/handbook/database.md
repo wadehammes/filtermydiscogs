@@ -30,7 +30,7 @@ Domain models use **PascalCase** plural names (`Users`, `Crates`, `CrateReleases
 
 **Not every build.** Vercel already runs **`contract:emit`** + **`next build`**. Touch the live database only when the **contract or migrations** in the release change, or when runtime logs show **`CONTRACT_SIGNATURE_*`** / **`contract-signature-verification`** warnings.
 
-The app prefers **`DATABASE_URL_POOLED`** at runtime ([`readRuntimeDatabaseUrlFromEnv`](../../src/lib/databaseUrlEnv.ts)). If that secret points at a different Postgres than **`POSTGRES_URL`** / **`DATABASE_URL`**, APIs keep working against the wrong DB and signature checks warn even after **`db:sign`** on the direct URL.
+Runtime uses **`DATABASE_URL_POOLED`** when its DB identity (user + database path) matches **`POSTGRES_URL`** / **`DATABASE_URL`**; otherwise [`readRuntimeDatabaseUrlFromEnv`](../../src/lib/databaseUrlEnv.ts) derives the pooled host from the integration URL so a stale pooled secret cannot route traffic to a different Postgres. Still run **`pnpm db:apply-vercel-database-env`** when secrets drift; misaligned **`DATABASE_URL_POOLED`** previously caused **`CONTRACT_SIGNATURE_*`** warnings after **`db:sign`** on the real database.
 
 **When `src/prisma/contract.prisma` or migrations ship (per environment):**
 

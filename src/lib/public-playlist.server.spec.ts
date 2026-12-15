@@ -65,6 +65,8 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
   afterEach(() => {
     delete process.env.DATABASE_URL;
     delete process.env.DATABASE_URL_POOLED;
+    delete process.env.DIRECT_URL;
+    delete process.env.POSTGRES_URL;
     delete process.env.NEXT_PHASE;
     delete process.env.NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED;
   });
@@ -73,6 +75,7 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
     delete process.env.DATABASE_URL;
     delete process.env.DATABASE_URL_POOLED;
     delete process.env.DIRECT_URL;
+    delete process.env.POSTGRES_URL;
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
@@ -182,6 +185,7 @@ describe("getPublicPlaylistForPage", () => {
     delete process.env.DATABASE_URL;
     delete process.env.DATABASE_URL_POOLED;
     delete process.env.DIRECT_URL;
+    delete process.env.POSTGRES_URL;
   });
 
   it("when the playlist id is invalid, returns null without loading tracks", async () => {
@@ -227,6 +231,7 @@ describe("getPublicPlaylistForOg", () => {
     delete process.env.DATABASE_URL;
     delete process.env.DATABASE_URL_POOLED;
     delete process.env.DIRECT_URL;
+    delete process.env.POSTGRES_URL;
   });
 
   it("when loadPublicPlaylist succeeds, returns name, username, and up to four cover urls", async () => {
@@ -268,6 +273,7 @@ describe("when no runtime database URL is configured", () => {
     delete process.env.DATABASE_URL;
     delete process.env.DATABASE_URL_POOLED;
     delete process.env.DIRECT_URL;
+    delete process.env.POSTGRES_URL;
   });
 
   it("getPublicPlaylistMetadataForPage returns null without querying Prisma", async () => {
