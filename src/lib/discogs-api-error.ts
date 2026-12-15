@@ -21,6 +21,7 @@ export {
   getDiscogsRateLimitRetryAfterSeconds,
   isDiscogsFetchTimeoutError,
   isDiscogsInvalidTokenStatus,
+  isDiscogsReleaseProxyCredentialFallbackStatus,
   mapDiscogsUpstreamToProxyStatus,
   resolveDiscogsVerificationFailureStatus,
 } from "src/lib/discogsApiError";

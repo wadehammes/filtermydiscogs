@@ -5,7 +5,10 @@ import {
   isPublicShareDiscogsReleaseProxyRequest,
   resolveDiscogsReleaseProxyAuthFromRequest,
 } from "src/lib/discogs-release-proxy-auth.server";
-import { fetchDiscogsReleaseRecord } from "src/lib/fetchDiscogsReleaseRecord.server";
+import {
+  fetchDiscogsReleaseRecord,
+  fetchDiscogsReleaseRecordForPublicShare,
+} from "src/lib/fetchDiscogsReleaseRecord.server";
 import {
   DISCOGS_RELEASE_PROXY_RATE_LIMIT_CONFIG,
   getIpRateLimitResponse,
@@ -57,23 +60,47 @@ export async function GET(
     const releaseUrl = `https://api.discogs.com/releases/${releaseId}`;
 
     forcePublicShareConsumer = isPublicShareDiscogsReleaseProxyRequest(request);
-    const resolvedAuth = forcePublicShareConsumer
-      ? { useAuthenticatedSession: false as const }
-      : await resolveDiscogsReleaseProxyAuthFromRequest(request);
-    const { useAuthenticatedSession, accessToken, accessTokenSecret } =
-      resolvedAuth;
 
-    const release = await fetchDiscogsReleaseRecord({
-      releaseUrl,
-      useAuthenticatedSession,
-      throttleCaller: DISCOGS_THROTTLE_CALLERS.apiRelease,
-      ...definedProps({ accessToken, accessTokenSecret }),
-    });
+    let usedAuthenticatedSession = false;
+    let release: unknown;
 
-    const hasAuthenticatedReleaseSession =
-      useAuthenticatedSession &&
-      accessToken !== undefined &&
-      accessTokenSecret !== undefined;
+    if (forcePublicShareConsumer) {
+      const publicShareResult = await fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl,
+        throttleCaller: DISCOGS_THROTTLE_CALLERS.apiRelease,
+        resolveVerifiedOAuth: async () => {
+          const resolved =
+            await resolveDiscogsReleaseProxyAuthFromRequest(request);
+          if (
+            resolved.useAuthenticatedSession &&
+            resolved.accessToken &&
+            resolved.accessTokenSecret
+          ) {
+            return {
+              accessToken: resolved.accessToken,
+              accessTokenSecret: resolved.accessTokenSecret,
+            };
+          }
+
+          return undefined;
+        },
+      });
+      release = publicShareResult.release;
+      usedAuthenticatedSession = publicShareResult.usedAuthenticatedSession;
+    } else {
+      const { useAuthenticatedSession, accessToken, accessTokenSecret } =
+        await resolveDiscogsReleaseProxyAuthFromRequest(request);
+      const fetchResult = await fetchDiscogsReleaseRecord({
+        releaseUrl,
+        useAuthenticatedSession,
+        throttleCaller: DISCOGS_THROTTLE_CALLERS.apiRelease,
+        ...definedProps({ accessToken, accessTokenSecret }),
+      });
+      release = fetchResult.release;
+      usedAuthenticatedSession = fetchResult.usedAuthenticatedSession;
+    }
+
+    const hasAuthenticatedReleaseSession = usedAuthenticatedSession;
     let cacheControl = PUBLIC_RELEASE_CACHE;
 
     if (fresh) {
@@ -82,10 +109,15 @@ export async function GET(
       cacheControl = AUTHENTICATED_RELEASE_CACHE;
     }
 
+    const responseHeaders: Record<string, string> = {
+      "Cache-Control": cacheControl,
+    };
+    if (forcePublicShareConsumer && !fresh) {
+      responseHeaders.Vary = "Cookie";
+    }
+
     return NextResponse.json(release, {
-      headers: {
-        "Cache-Control": cacheControl,
-      },
+      headers: responseHeaders,
     });
   } catch (error) {
     rethrowNextInternalError(error);

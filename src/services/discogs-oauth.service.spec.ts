@@ -92,6 +92,41 @@ describe("discogsOAuthService", () => {
     mathRandom.mockRestore();
   });
 
+  it("consumer GET signs without an access token in the Authorization header", async () => {
+    mockDiscogsFetch.mockResolvedValue(
+      new Response("{}", {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    await discogsOAuthService.makeConsumerRequest(
+      "https://api.discogs.com/releases/1",
+      "GET",
+    );
+
+    const [, init] = mockDiscogsFetch.mock.calls[0] ?? [];
+    const authorization = (init?.headers as Record<string, string>)
+      ?.Authorization;
+
+    expect(authorization).toContain("oauth_consumer_key=");
+    expect(authorization).not.toMatch(/oauth_token="/);
+  });
+
+  it("authenticated GET includes oauth_token in the Authorization header", async () => {
+    mockDiscogsFetch.mockResolvedValue(
+      jsonOk(discogsIdentityFactory.forUser({ id: 1, username: "dj" })),
+    );
+
+    await discogsOAuthService.getIdentity("user-token", "user-secret");
+
+    const [, init] = mockDiscogsFetch.mock.calls[0] ?? [];
+    const authorization = (init?.headers as Record<string, string>)
+      ?.Authorization;
+
+    expect(authorization).toMatch(/oauth_token="user-token"/);
+  });
+
   it("uses the Discogs JSON message when the error body is JSON", async () => {
     mockDiscogsFetch.mockResolvedValue(
       new Response(JSON.stringify({ message: "You must authenticate." }), {

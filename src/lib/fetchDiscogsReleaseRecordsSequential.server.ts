@@ -61,7 +61,7 @@ export const fetchDiscogsReleaseRecordsSequential = async ({
     const releaseUrl = `https://api.discogs.com/releases/${releaseId}`;
 
     try {
-      const detail = await fetchDiscogsReleaseRecord({
+      const { release: detail } = await fetchDiscogsReleaseRecord({
         releaseUrl,
         useAuthenticatedSession,
         ...definedProps({ accessToken, accessTokenSecret, throttleCaller }),

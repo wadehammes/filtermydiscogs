@@ -3,7 +3,7 @@ import "server-only";
 import type { DiscogsThrottleCaller } from "src/constants/discogsThrottleCaller.constants";
 import {
   getDiscogsApiErrorStatus,
-  isDiscogsInvalidTokenStatus,
+  isDiscogsReleaseProxyCredentialFallbackStatus,
 } from "src/lib/discogs-api-error";
 import { runWithDiscogsThrottleCaller } from "src/lib/discogs-throttle-caller";
 import { discogsOAuthService } from "src/services/discogs-oauth.service";
@@ -15,7 +15,13 @@ export interface FetchDiscogsReleaseRecordParams {
   accessTokenSecret?: string | undefined;
   throttleCaller?: DiscogsThrottleCaller | undefined;
   skipDiscogsThrottle?: boolean | undefined;
+  authenticatedRequestOnly?: boolean | undefined;
 }
+
+export type FetchDiscogsReleaseRecordResult = {
+  release: unknown;
+  usedAuthenticatedSession: boolean;
+};
 
 const fetchDiscogsReleaseRecordInner = async ({
   releaseUrl,
@@ -23,13 +29,14 @@ const fetchDiscogsReleaseRecordInner = async ({
   accessToken,
   accessTokenSecret,
   skipDiscogsThrottle,
+  authenticatedRequestOnly,
 }: Omit<
   FetchDiscogsReleaseRecordParams,
   "throttleCaller"
->): Promise<unknown> => {
+>): Promise<FetchDiscogsReleaseRecordResult> => {
   if (useAuthenticatedSession && accessToken && accessTokenSecret) {
     try {
-      return skipDiscogsThrottle
+      const release = skipDiscogsThrottle
         ? await discogsOAuthService.makeAuthenticatedRequest(
             releaseUrl,
             accessToken,
@@ -43,26 +50,31 @@ const fetchDiscogsReleaseRecordInner = async ({
             accessToken,
             accessTokenSecret,
           );
+
+      return { release, usedAuthenticatedSession: true };
     } catch (error) {
       const status = getDiscogsApiErrorStatus(error);
-      const releaseMissingOrRejectedToken =
-        status === 404 || isDiscogsInvalidTokenStatus(status);
-      if (!releaseMissingOrRejectedToken) {
+      if (
+        authenticatedRequestOnly ||
+        !isDiscogsReleaseProxyCredentialFallbackStatus(status)
+      ) {
         throw error;
       }
     }
   }
 
-  return skipDiscogsThrottle
-    ? discogsOAuthService.makeConsumerRequest(releaseUrl, "GET", {
+  const release = skipDiscogsThrottle
+    ? await discogsOAuthService.makeConsumerRequest(releaseUrl, "GET", {
         skipThrottle: true,
       })
-    : discogsOAuthService.makeConsumerRequest(releaseUrl, "GET");
+    : await discogsOAuthService.makeConsumerRequest(releaseUrl, "GET");
+
+  return { release, usedAuthenticatedSession: false };
 };
 
 export const fetchDiscogsReleaseRecord = async (
   params: FetchDiscogsReleaseRecordParams,
-): Promise<unknown> => {
+): Promise<FetchDiscogsReleaseRecordResult> => {
   const { throttleCaller, ...rest } = params;
 
   if (throttleCaller) {
@@ -72,4 +84,86 @@ export const fetchDiscogsReleaseRecord = async (
   }
 
   return fetchDiscogsReleaseRecordInner(rest);
+};
+
+export type VerifiedDiscogsOAuthCredentials = {
+  accessToken: string;
+  accessTokenSecret: string;
+};
+
+export type FetchDiscogsReleaseRecordForPublicShareParams = {
+  releaseUrl: string;
+  throttleCaller?: DiscogsThrottleCaller | undefined;
+  skipDiscogsThrottle?: boolean | undefined;
+  verifiedOAuth?: VerifiedDiscogsOAuthCredentials | undefined;
+  resolveVerifiedOAuth?:
+    | (() => Promise<VerifiedDiscogsOAuthCredentials | undefined>)
+    | undefined;
+};
+
+export type FetchDiscogsReleaseRecordForPublicShareResult = {
+  release: unknown;
+  usedAuthenticatedSession: boolean;
+};
+
+const resolveVerifiedOAuthForPublicShareFallback = async ({
+  verifiedOAuth,
+  resolveVerifiedOAuth,
+}: Pick<
+  FetchDiscogsReleaseRecordForPublicShareParams,
+  "verifiedOAuth" | "resolveVerifiedOAuth"
+>): Promise<VerifiedDiscogsOAuthCredentials | undefined> => {
+  if (verifiedOAuth !== undefined) {
+    return verifiedOAuth;
+  }
+
+  if (resolveVerifiedOAuth === undefined) {
+    return undefined;
+  }
+
+  return resolveVerifiedOAuth();
+};
+
+export const fetchDiscogsReleaseRecordForPublicShare = async ({
+  releaseUrl,
+  throttleCaller,
+  skipDiscogsThrottle,
+  verifiedOAuth,
+  resolveVerifiedOAuth,
+}: FetchDiscogsReleaseRecordForPublicShareParams): Promise<FetchDiscogsReleaseRecordForPublicShareResult> => {
+  try {
+    const { release, usedAuthenticatedSession } =
+      await fetchDiscogsReleaseRecord({
+        releaseUrl,
+        useAuthenticatedSession: false,
+        throttleCaller,
+        skipDiscogsThrottle,
+      });
+
+    return { release, usedAuthenticatedSession };
+  } catch (consumerError) {
+    const status = getDiscogsApiErrorStatus(consumerError);
+    if (!isDiscogsReleaseProxyCredentialFallbackStatus(status)) {
+      throw consumerError;
+    }
+
+    const oauthForFallback = await resolveVerifiedOAuthForPublicShareFallback({
+      verifiedOAuth,
+      resolveVerifiedOAuth,
+    });
+
+    if (!oauthForFallback) {
+      throw consumerError;
+    }
+
+    return fetchDiscogsReleaseRecord({
+      releaseUrl,
+      useAuthenticatedSession: true,
+      accessToken: oauthForFallback.accessToken,
+      accessTokenSecret: oauthForFallback.accessTokenSecret,
+      throttleCaller,
+      skipDiscogsThrottle,
+      authenticatedRequestOnly: true,
+    });
+  }
 };

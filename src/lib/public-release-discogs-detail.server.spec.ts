@@ -56,10 +56,13 @@ describe("loadPublicReleaseDiscogsDetailForPage", () => {
 
   it("awaits connection before fetching Discogs release detail", async () => {
     mockFetchDiscogsReleaseRecord.mockResolvedValue({
-      id: 12_345,
-      uri: "https://www.discogs.com/release/12345",
-      title: "Test Release",
-      artists: [{ name: "Artist" }],
+      release: {
+        id: 12_345,
+        uri: "https://www.discogs.com/release/12345",
+        title: "Test Release",
+        artists: [{ name: "Artist" }],
+      },
+      usedAuthenticatedSession: false,
     });
 
     const detail = await loadPublicReleaseDiscogsDetailForPage("12345");
@@ -89,9 +92,12 @@ describe("loadPublicReleaseDiscogsDetailForPage", () => {
       accessTokenSecret: "secret",
     });
     mockFetchDiscogsReleaseRecord.mockResolvedValue({
-      id: 12_345,
-      title: "OAuth Release",
-      artists: [{ name: "Artist" }],
+      release: {
+        id: 12_345,
+        title: "OAuth Release",
+        artists: [{ name: "Artist" }],
+      },
+      usedAuthenticatedSession: true,
     });
 
     await loadPublicReleaseDiscogsDetailForPage("12345");

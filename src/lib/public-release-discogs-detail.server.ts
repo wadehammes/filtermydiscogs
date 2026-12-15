@@ -29,7 +29,7 @@ const loadPublicReleaseDiscogsDetailUncached = async (
     await resolveDiscogsReleaseProxyAuthFromCookies();
 
   try {
-    const payloadUnknown = await fetchDiscogsReleaseRecord({
+    const { release: payloadUnknown } = await fetchDiscogsReleaseRecord({
       releaseUrl,
       useAuthenticatedSession,
       throttleCaller: DISCOGS_THROTTLE_CALLERS.publicReleasePage,

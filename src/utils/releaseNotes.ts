@@ -20,6 +20,16 @@ export const parseReleaseId = (release: DiscogsRelease): number | null => {
     return basicInformationId;
   }
 
+  if (
+    typeof basicInformationId === "string" &&
+    /^\d+$/.test(basicInformationId)
+  ) {
+    const parsedBasicInformationId = Number.parseInt(basicInformationId, 10);
+    if (parsedBasicInformationId > 0) {
+      return parsedBasicInformationId;
+    }
+  }
+
   if (typeof release.id === "number" && release.id > 0) {
     return release.id;
   }

@@ -100,7 +100,10 @@ describe("backfillMissingDisplayArtInSnapshotMap", () => {
       ],
     });
 
-    mockFetchDiscogsReleaseRecord.mockResolvedValue(detail);
+    mockFetchDiscogsReleaseRecord.mockResolvedValue({
+      release: detail,
+      usedAuthenticatedSession: false,
+    });
 
     const snapshot = releaseFactory.build({
       instance_id: "instance-9001",
@@ -184,7 +187,10 @@ describe("hydratePublicPlaylistReleases", () => {
       thumb: "https://i.discogs.com/fetched.jpg",
     });
 
-    mockFetchDiscogsReleaseRecord.mockResolvedValue(detail);
+    mockFetchDiscogsReleaseRecord.mockResolvedValue({
+      release: detail,
+      usedAuthenticatedSession: false,
+    });
 
     const tracks = [
       playlistTrackRowFactory.opening({
@@ -239,7 +245,10 @@ describe("hydratePublicPlaylistReleases", () => {
       title: "Fetched for B",
     });
 
-    mockFetchDiscogsReleaseRecord.mockResolvedValue(detail);
+    mockFetchDiscogsReleaseRecord.mockResolvedValue({
+      release: detail,
+      usedAuthenticatedSession: false,
+    });
 
     const tracks = [
       playlistTrackRowFactory.opening({
@@ -267,10 +276,13 @@ describe("hydratePublicPlaylistReleases", () => {
     mockFetchDiscogsReleaseRecord.mockImplementation(
       async (params: { releaseUrl: string }) => {
         const id = params.releaseUrl.split("/").pop() ?? "";
-        return discogsReleaseJsonFactory.withTracklistAndVideos({
-          id: Number(id),
-          title: `Release ${id}`,
-        });
+        return {
+          release: discogsReleaseJsonFactory.withTracklistAndVideos({
+            id: Number(id),
+            title: `Release ${id}`,
+          }),
+          usedAuthenticatedSession: false,
+        };
       },
     );
 
@@ -301,7 +313,10 @@ describe("hydratePublicPlaylistReleases", () => {
         setTimeout(resolve, 10);
       });
       inflight -= 1;
-      return discogsReleaseJsonFactory.withTracklistAndVideos();
+      return {
+        release: discogsReleaseJsonFactory.withTracklistAndVideos(),
+        usedAuthenticatedSession: false,
+      };
     });
 
     const tracks = [

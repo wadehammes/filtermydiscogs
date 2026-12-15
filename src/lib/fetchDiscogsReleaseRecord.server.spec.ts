@@ -39,11 +39,11 @@ const TOKENS = { accessToken: "access", accessTokenSecret: "secret" };
 
 describe("fetchDiscogsReleaseRecord", () => {
   let fetchDiscogsReleaseRecord: typeof import("src/lib/fetchDiscogsReleaseRecord.server").fetchDiscogsReleaseRecord;
+  let fetchDiscogsReleaseRecordForPublicShare: typeof import("src/lib/fetchDiscogsReleaseRecord.server").fetchDiscogsReleaseRecordForPublicShare;
 
   beforeAll(async () => {
-    ({ fetchDiscogsReleaseRecord } = await import(
-      "src/lib/fetchDiscogsReleaseRecord.server"
-    ));
+    ({ fetchDiscogsReleaseRecord, fetchDiscogsReleaseRecordForPublicShare } =
+      await import("src/lib/fetchDiscogsReleaseRecord.server"));
   });
 
   beforeEach(() => {
@@ -71,7 +71,10 @@ describe("fetchDiscogsReleaseRecord", () => {
         useAuthenticatedSession: true,
         ...TOKENS,
       }),
-    ).resolves.toEqual(releaseDetail);
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: false,
+    });
 
     expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
       RELEASE_URL,
@@ -100,7 +103,10 @@ describe("fetchDiscogsReleaseRecord", () => {
         useAuthenticatedSession: true,
         ...TOKENS,
       }),
-    ).resolves.toEqual(releaseDetail);
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: false,
+    });
 
     expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
       RELEASE_URL,
@@ -129,7 +135,10 @@ describe("fetchDiscogsReleaseRecord", () => {
         useAuthenticatedSession: true,
         ...TOKENS,
       }),
-    ).resolves.toEqual(releaseDetail);
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: false,
+    });
 
     expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
       RELEASE_URL,
@@ -191,10 +200,129 @@ describe("fetchDiscogsReleaseRecord", () => {
         releaseUrl: RELEASE_URL,
         useAuthenticatedSession: false,
       }),
-    ).resolves.toEqual(releaseDetail);
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: false,
+    });
 
     expect(
       mockDiscogsOAuthService.makeAuthenticatedRequest,
     ).not.toHaveBeenCalled();
+  });
+
+  it("when consumer returns 401 and verified OAuth is provided, falls back to OAuth without a second consumer call", async () => {
+    const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 7564990,
+    });
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockResolvedValue(
+      releaseDetail,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+        verifiedOAuth: TOKENS,
+      }),
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: true,
+    });
+
+    expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledTimes(
+      1,
+    );
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).toHaveBeenCalledTimes(1);
+  });
+
+  it("when consumer returns 404 and verified OAuth is provided, falls back to OAuth", async () => {
+    const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 7564990,
+    });
+    const notFoundError = new Error(
+      "That release does not exist or may have been deleted.",
+    ) as Error & { status: number };
+    notFoundError.status = 404;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      notFoundError,
+    );
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockResolvedValue(
+      releaseDetail,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+        verifiedOAuth: TOKENS,
+      }),
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: true,
+    });
+
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).toHaveBeenCalledTimes(1);
+    expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledTimes(
+      1,
+    );
+  });
+
+  it("when consumer returns 500 and verified OAuth is provided, does not resolve OAuth", async () => {
+    const upstreamError = new Error("Discogs API error: 500") as Error & {
+      status: number;
+    };
+    upstreamError.status = 500;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      upstreamError,
+    );
+    const resolveVerifiedOAuth = jest.fn(async () => TOKENS);
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+        resolveVerifiedOAuth,
+      }),
+    ).rejects.toMatchObject({ status: 500 });
+
+    expect(resolveVerifiedOAuth).not.toHaveBeenCalled();
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("when consumer fails and OAuth also fails on public share, does not call consumer again", async () => {
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+        verifiedOAuth: TOKENS,
+      }),
+    ).rejects.toMatchObject({ status: 401 });
+
+    expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledTimes(
+      1,
+    );
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).toHaveBeenCalledTimes(1);
   });
 });
