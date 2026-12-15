@@ -98,4 +98,71 @@ export const STACKING_CONTENT_SMOKE_CASES = [
     specPath: "src/components/ReleaseMiniPlayer/ReleaseMiniPlayer.spec.tsx",
     testTitle: "portals the crate menu above the playback dock",
   },
+  {
+    id: "crate-detail-actions-menu",
+    specPath: "src/components/Crates/CrateDetailActionsMenu.spec.tsx",
+    testTitle: "portals the crate actions menu to document.body",
+  },
+  {
+    id: "settings-default-view-select",
+    specPath: "src/components/Settings/SettingsClient.spec.tsx",
+    testTitle: "portals the default view select listbox to document.body",
+  },
+  {
+    id: "release-summary-hero-crate-menu",
+    specPath: "src/components/ReleaseSummaryHero/ReleaseSummaryHero.spec.tsx",
+    testTitle: "portals the crate menu to document.body",
+  },
+  {
+    id: "releases-table-crate-menu",
+    specPath: "src/components/ReleasesTable/ReleasesTable.spec.tsx",
+    testTitle: "portals the crate menu outside the clipped table cell",
+  },
+  {
+    id: "release-notes-select",
+    specPath: "src/components/ReleaseNotes/ReleaseNotesFormFields.spec.tsx",
+    testTitle: "portals the note field select listbox to document.body",
+  },
+  {
+    id: "release-similar-crate-menu",
+    specPath:
+      "src/components/ReleaseSimilarReleaseItem/ReleaseSimilarReleaseItem.spec.tsx",
+    testTitle: "portals the crate menu to document.body",
+  },
+  {
+    id: "release-list-item-crate-menu",
+    specPath: "src/components/ReleaseListItem/ReleaseListItem.spec.tsx",
+    testTitle: "portals the crate menu to document.body",
+  },
+  {
+    id: "mobile-release-card-crate-menu",
+    specPath: "src/components/ReleaseCard/MobileReleaseCard.spec.tsx",
+    testTitle: "portals the crate menu to document.body",
+  },
+  {
+    id: "filters-drawer-select",
+    specPath: "src/components/FiltersDrawer/FiltersDrawer.spec.tsx",
+    testTitle: "portals select popups into the bottom drawer overlay stack",
+  },
+  {
+    id: "filters-drawer-views-menu",
+    specPath: "src/components/FiltersDrawer/FiltersDrawer.spec.tsx",
+    testTitle: "portals the Views menu into the bottom drawer overlay stack",
+  },
+  {
+    id: "crate-section-accent-picker",
+    specPath: "src/components/Crates/CrateSectionAccentPicker.spec.tsx",
+    testTitle: "portals the section color menu to document.body",
+  },
+  {
+    id: "crates-client-select",
+    specPath: "src/components/Crates/CratesClient.spec.tsx",
+    testTitle: "portals the crate selector listbox to document.body",
+  },
+  {
+    id: "crate-drawer-desktop-sidebar",
+    specPath: "src/components/CrateDrawer/CrateDrawer.spec.tsx",
+    testTitle:
+      "portals the crate selector listbox above the desktop releases sidebar shell",
+  },
 ] as const satisfies readonly StackingContentSmokeCase[];
