@@ -1,0 +1,84 @@
+name: release-tag
+# Push a v* tag on a staging commit (phone-friendly alternative to `make release`).
+# Triggers create-release (release.yml) the same as a local tag push.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (must start with v, e.g. v1.2.3)
+        required: true
+        type: string
+      ref:
+        description: Branch name or commit SHA to tag (default staging tip)
+        required: false
+        default: staging
+        type: string
+      skip_vercel_verify:
+        description: Skip Vercel team membership check (break-glass only)
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ref to tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate tag name
+        run: |
+          tag="${{ inputs.tag }}"
+          if [[ ! "${tag}" =~ ^v ]]; then
+            echo "::error::Tag must start with v (got ${tag})"
+            exit 1
+          fi
+
+      - name: Ensure ref is on staging lineage
+        run: |
+          git fetch origin staging
+          if ! git merge-base --is-ancestor HEAD "origin/staging"; then
+            echo "::error::Ref must be merged to staging (ancestor of origin/staging)."
+            exit 1
+          fi
+
+      - name: Verify tag does not exist
+        env:
+          RELEASE_PUSH_TOKEN: ${{ secrets.RELEASE_PUSH_TOKEN }}
+        run: |
+          if [ -z "${RELEASE_PUSH_TOKEN}" ]; then
+            echo "::error::Add repository secret RELEASE_PUSH_TOKEN. See docs/handbook/platform.md → Releases."
+            exit 1
+          fi
+          if git ls-remote --tags "https://x-access-token:${RELEASE_PUSH_TOKEN}@github.com/${{ github.repository }}.git" \
+            "refs/tags/${{ inputs.tag }}" | grep -q .; then
+            echo "::error::Tag ${{ inputs.tag }} already exists on origin."
+            exit 1
+          fi
+
+      - name: Verify Vercel release permission
+        if: ${{ inputs.skip_vercel_verify != true }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: bash scripts/verify-vercel-for-release.sh
+
+      - name: Create and push tag
+        env:
+          RELEASE_PUSH_TOKEN: ${{ secrets.RELEASE_PUSH_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${RELEASE_PUSH_TOKEN}@github.com/${{ github.repository }}.git"
+          git tag "${{ inputs.tag }}"
+          git push origin "${{ inputs.tag }}"

@@ -115,6 +115,8 @@ Success looks like **`Bypassed rule violations`** (same as a manual admin push),
 
 **Local `make release`:** run from **`staging`** only ([`Makefile`](../../Makefile)); **`verify-vercel-team`** then tag push (Git may print **Bypassed rule violations** on tag create — expected). After the push, [`scripts/watch-release.sh`](../../scripts/watch-release.sh) polls **`create-release`** and runs **`gh run watch`** when the **GitHub CLI** is installed; without **`gh`**, the tag still releases and the script prints the Actions URL. Ensure **`RELEASE_PUSH_TOKEN`** is configured so Reset Main can update **`main`**.
 
+**GitHub Actions `release-tag`** ([`release-tag.yml`](../../.github/workflows/release-tag.yml)): **`workflow_dispatch`** alternative when you are not on a machine with **`vercel login`**. Inputs: **`tag`** (required, **`v*`**), **`ref`** (branch or SHA to tag — default **`staging`**; use the promoted preview SHA after a Vercel hotfix), optional **`skip_vercel_verify`** (break-glass only). The job checks the ref is an ancestor of **`origin/staging`**, runs [`verify-vercel-for-release.sh`](../../scripts/verify-vercel-for-release.sh) when verify is on (**`VERCEL_TOKEN`** repo secret), then creates and pushes the tag with **`RELEASE_PUSH_TOKEN`** (PAT owner needs **`v*`** tag ruleset bypass, same as local). Example from a phone with **`gh`**: **`gh workflow run release-tag.yml -f tag=v1.2.3 -f ref=staging`** or **`-f ref=<full-sha>`**.
+
 **Maintain rulesets (API):** canonical JSON under [`.github/rulesets/`](../../.github/rulesets/). Re-apply after edits:
 
 ```bash
@@ -138,6 +140,7 @@ List live rulesets: **`gh api repos/wadehammes/filtermydiscogs/rulesets`**
 | PR into **`main`** | Blocked or non-mergeable for contributors |
 | PR into **`staging`** without green **`Unit gates`** + **`E2E smoke`** | Blocked |
 | `make release tag=vX.Y.Z` from an allowed maintainer | Tag push → **`create-release`** → **`main`** updates → GitHub Release |
+| **Actions → `release-tag`** workflow dispatch (or **`gh workflow run release-tag.yml`**) | Same tag push → **`create-release`** → **`main`** updates → GitHub Release |
 
 Local Biome “changed files” checks use **`origin/staging`** as the baseline ([`package.json`](../../package.json) **`lint:check`**) so they match trunk, not production.
 
@@ -485,9 +488,24 @@ Production promotion is **tag-driven**, not a merge into **`main`**:
 
 1. Merge and validate work on **`staging`** (CI green on the PR).
 2. If the release includes **Prisma contract or migration** changes, complete the **production** database checklist in [database.md → Production / preview database (releases)](database.md#production--preview-database-releases) **before** tagging (migrate → verify → sign on the real prod Postgres; align **`DATABASE_URL_POOLED`** with **`POSTGRES_URL`**). App-only releases skip this step.
-3. From **`staging`** (or a release commit reachable from it), run **`make release tag=vX.Y.Z`** ([`Makefile`](../../Makefile)) — pushes a **`v*`** tag.
+3. Push a **`v*`** tag on the commit you want in production — locally **`make release tag=vX.Y.Z`** ([`Makefile`](../../Makefile)) from **`staging`**, or **Actions → `release-tag` → Run workflow** / **`gh workflow run release-tag.yml`** ([`release-tag.yml`](../../.github/workflows/release-tag.yml)).
 4. [`.github/workflows/release.yml`](../../.github/workflows/release.yml) (**`create-release`**) on tag push: updates **`main`** to that ref, generates changelog, creates the GitHub Release.
 
 Vercel Production then builds **`main`** with **`pnpm contract:emit`** + **`next build`**; no extra manual sign step per deploy unless step 2 applied.
 
 See [Branching and GitHub rulesets](#branching-and-github-rulesets) for protecting **`main`**.
+
+### Mobile hotfix vs canonical release
+
+Two intentional paths when you are away from your desk:
+
+| Phase | What to do | Git / Vercel truth |
+| ----- | ---------- | ------------------ |
+| **Urgent — prod must move now** | Merge fix to **`staging`**, confirm preview, **Promote to Production** in Vercel for that deployment | Users see the preview SHA; **`main`** and **`v*`** tags are **behind** until you reconcile |
+| **Reconcile (canonical)** | Tag the **same commit** you shipped (or **`staging`** tip if unchanged): **`make release`**, **`release-tag`**, or **`gh workflow run`** | **`main`**, GitHub Release, and Vercel Production align again |
+
+**Checklist before Vercel promote (hotfix):** CI green on **`staging`** for that commit; no pending **Prisma/migration** work unless you already ran the [production database checklist](database.md#production--preview-database-releases).
+
+**Checklist when reconciling:** Note the promoted deployment’s **commit SHA**; run **`release-tag`** with **`ref=<sha>`** and a new **`tag=v…`** (or checkout **`staging`**, pull, **`make release`**) so **`create-release`** fast-forwards **`main`** to that ref. If you only promoted and never tag, the next production build from **`main`** can overwrite the hotfix.
+
+**Repo secrets for `release-tag`:** **`RELEASE_PUSH_TOKEN`** (required — same PAT as **`create-release`** Reset Main); **`VERCEL_TOKEN`** (required unless **`skip_vercel_verify`** — team **Member+** on **`worldwadeweb`** per [`verify-vercel-for-release.sh`](../../scripts/verify-vercel-for-release.sh)).

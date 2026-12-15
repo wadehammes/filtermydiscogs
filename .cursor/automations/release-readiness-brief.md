@@ -44,7 +44,7 @@ Answer: “Is it reasonable to cut a release this week?” in one Slack message�
 
 ## Handbook
 
-[platform.md → Release](../../docs/handbook/platform.md) — who may update **`main`**, `make release`, `RELEASE_PUSH_TOKEN`
+[platform.md → Releases](../../docs/handbook/platform.md#releases) — who may update **`main`**, **`make release`**, **`release-tag`** workflow, mobile hotfix reconcile, **`RELEASE_PUSH_TOKEN`** / **`VERCEL_TOKEN`**
 
 ## Workflow
 
