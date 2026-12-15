@@ -1,0 +1,46 @@
+@property --animated-primary-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes animatedPrimaryBorderRotate {
+  to {
+    --animated-primary-border-angle: 360deg;
+  }
+}
+
+.highlightSurface {
+  --animated-primary-border-angle: 0deg;
+
+  border: 2px solid transparent;
+  animation: animatedPrimaryBorderRotate 6s linear infinite;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--primary) 10%, var(--card)),
+      color-mix(in srgb, var(--primary) 5%, var(--card))
+    )
+    padding-box,
+    conic-gradient(
+      from var(--animated-primary-border-angle),
+      var(--primary),
+      color-mix(in srgb, var(--warning) 75%, var(--primary)),
+      var(--primary)
+    )
+    border-box;
+  box-shadow:
+    var(--shadow-lg),
+    0 0 20px color-mix(in srgb, var(--primary) 18%, transparent);
+  position: relative;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--primary) 10%, var(--card)),
+      color-mix(in srgb, var(--primary) 5%, var(--card))
+    );
+  }
+}
