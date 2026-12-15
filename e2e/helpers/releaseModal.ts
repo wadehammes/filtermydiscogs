@@ -87,18 +87,6 @@ export const openPublicReleaseModalByArtwork = async (
   await releaseDetailLoaded;
 };
 
-export const expectPublicReleaseModalInPlaybackOverlayPortal = async (
-  page: Page,
-) => {
-  const modal = publicReleaseModal(page);
-  await expect(modal).toBeVisible();
-  await expect(
-    page
-      .locator("[data-playback-overlay-portal]:visible")
-      .filter({ has: modal }),
-  ).toHaveCount(1);
-};
-
 export const expectReleaseModalShowsE2eTracklist = async (
   page: Page,
   albumTitle: string,

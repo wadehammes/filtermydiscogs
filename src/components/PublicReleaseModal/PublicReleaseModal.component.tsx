@@ -25,6 +25,7 @@ export const PublicReleaseModal = ({
   return (
     <ScrollModal
       ariaLabelledBy="public-release-modal-title"
+      abovePlaybackDock
       isOpen={isOpen}
       onClose={onClose}
       testId="fmdPublicReleaseModal"

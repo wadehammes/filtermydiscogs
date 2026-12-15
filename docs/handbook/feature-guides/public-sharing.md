@@ -120,7 +120,7 @@ Contract the smoke enforces:
 
 1. Open control works (crate card **`openPublicReleaseModalByTitle`**, playlist artwork **`openPublicReleaseModalByArtwork`**).
 2. Successful **`GET /api/release/:id?publicShare=1`** (waited in the open helpers — consumer-backed detail for signed-in or signed-out visitors).
-3. **`fmdPublicReleaseModal`** renders inside **`[data-playback-overlay-portal]`** (same shell positioning as collection modals).
+3. **`fmdPublicReleaseModal`** opens as a viewport-fixed body portal above the playback dock (**`abovePlaybackDock`**).
 4. MSW tracklist + play row visible via **`expectReleaseModalShowsE2eTracklist`**.
 
 Add a smoke row when a new public share route gains a release modal entry point.
