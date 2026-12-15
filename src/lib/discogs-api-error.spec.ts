@@ -74,7 +74,7 @@ describe("discogs-api-error", () => {
     });
   });
 
-  it("when reportReleaseProxyAuthFailure is set and status is 401, reports to Sentry", () => {
+  it("when reportReleaseProxyAuthFailure is set and publicShare is true, does not report 401 to Sentry", () => {
     const unauthorizedError = Object.assign(
       new Error("You must authenticate to access this resource."),
       { status: 401 },
@@ -92,10 +92,39 @@ describe("discogs-api-error", () => {
       unauthorizedError,
       expect.objectContaining({
         status: 401,
-        alsoReportStatuses: [401, 403],
         extra: expect.objectContaining({
           releaseId: "30354314",
           publicShare: true,
+        }),
+      }),
+    );
+    expect(mockReportApiRouteFailure.mock.calls[0]?.[2]).not.toHaveProperty(
+      "alsoReportStatuses",
+    );
+  });
+
+  it("when reportReleaseProxyAuthFailure is set and publicShare is false, reports 401 to Sentry", () => {
+    const unauthorizedError = Object.assign(
+      new Error("You must authenticate to access this resource."),
+      { status: 401 },
+    );
+
+    buildDiscogsProxyErrorPayload({
+      error: unauthorizedError,
+      fallbackMessage: "Failed to fetch release",
+      reportReleaseProxyAuthFailure: true,
+      sentryExtra: { releaseId: "30354314", publicShare: false },
+    });
+
+    expect(mockReportApiRouteFailure).toHaveBeenCalledWith(
+      "discogs-proxy",
+      unauthorizedError,
+      expect.objectContaining({
+        status: 401,
+        alsoReportStatuses: [401, 403],
+        extra: expect.objectContaining({
+          releaseId: "30354314",
+          publicShare: false,
         }),
       }),
     );

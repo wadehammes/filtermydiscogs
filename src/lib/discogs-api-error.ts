@@ -55,8 +55,11 @@ export const buildDiscogsProxyErrorPayload = ({
     body.details = errorMessage;
   }
 
+  const publicShareRequest = sentryExtra?.publicShare === true;
   const alsoReportStatuses =
-    reportReleaseProxyAuthFailure && (status === 401 || status === 403)
+    reportReleaseProxyAuthFailure &&
+    !publicShareRequest &&
+    (status === 401 || status === 403)
       ? DISCOGS_PROXY_RELEASE_AUTH_FAILURE_STATUSES
       : undefined;
 
