@@ -2,10 +2,9 @@
 
 name: create-pr
 description: >-
-  Open or refresh a stacked PR with handbook review, st ss --auto, and gh pr
-  title/body. Use when the user asks to create a PR, open a PR, submit the
-  stack, @create-pr, or create-pr after feature work — always run gh, never
-  paste-only title/description.
+  Open or refresh a stacked PR with handbook review, st ss --auto, gh pr
+  title/body, then watch CI and fix failures in-session. Use for create/open
+  PR, submit stack, @create-pr, or create-pr — always run gh, never paste-only.
 ---
 
 # Create PR (handbook review → stack → GitHub)
@@ -25,7 +24,8 @@ Trunk is **`staging`**. Stack rules: [stacked-prs](../stacked-prs/SKILL.md), [`.
 2. **`pnpm lint:all`** must pass — fix failures in the **same turn** before push (see [lint-all-before-finish](../../.cursor/rules/lint-all-before-finish.mdc)).
 3. Handbook + README sync if the branch touched **`src/`** (post-work in [handbook-routing](../handbook-routing/SKILL.md)).
 4. **`git status`** — intended files committed (`./scripts/git-commit.sh`; user must ask to commit if still uncommitted).
-5. **Open PR dedup** — before **`st ss --auto`** on a **new** branch, follow [`.cursor/automations/automation-pr-dedup.md`](../../.cursor/automations/automation-pr-dedup.md): search open PRs to **`staging`**; defer or comment instead of duplicating the same fix.
+5. **`src/`** or test-infra changes → run **`pnpm handbook:check`** (or at least **`bash scripts/handbook-sync-check.sh origin/staging`**) so CI **Handbook sync** does not fail after open.
+6. **Open PR dedup** — before **`st ss --auto`** on a **new** branch, follow [`.cursor/automations/automation-pr-dedup.md`](../../.cursor/automations/automation-pr-dedup.md): search open PRs to **`staging`**; defer or comment instead of duplicating the same fix.
 
 ## Workflow
 
@@ -101,19 +101,54 @@ EOF
 )"
 ```
 
-Return the **PR URL** in the final reply.
+Capture **`number`**, **`url`**, and **`headRefName`** for step 5.
 
-### 5. Final reply
+### 5. Watch CI and fix (same session — do not stop at open)
+
+**create-pr is not done** when the PR exists. Keep working until **required checks** on GitHub finish (**pass**) or you are **blocked** (needs user secret/dashboard action).
+
+```bash
+gh pr checks <number> --watch --fail-fast
+```
+
+- **`--fail-fast`**: stop watching on first failure so you can diagnose immediately.
+- Exit **0** = green; **1** = failed check; **8** = still pending when watch ends — run **`gh pr checks <number>`** once more; if still pending, say which checks are in flight and **`Await`** / poll again in the same session when reasonable.
+
+**On failure:**
+
+```bash
+gh pr checks <number>
+gh run list --branch <headRefName> --limit 5 --json databaseId,conclusion,displayTitle,workflowName
+gh run view <run-id> --log-failed
+```
+
+Use log job names (e.g. **Unit gates**, **E2E smoke**, **Handbook sync vs staging**) — do not re-read whole handbook chapters; fix from stderr + **`git diff`**.
+
+| Typical CI failure | Agent action |
+| ------------------ | ------------- |
+| **Handbook sync vs staging** | Add/update suggested **`docs/handbook/*.md`** (or run **`handbook-sync-check.sh`** locally); commit; push; re-watch |
+| **Biome / tsc / Knip / Jest** in Unit gates | Reproduce from log; **`pnpm lint:all`** or targeted test; fix; push; re-watch |
+| **E2E smoke** | Read failed spec from log; fix or run **`pnpm test:e2e:smoke:ci`** locally when feasible |
+
+Loop: **fix → `./scripts/git-commit.sh` → push → `gh pr checks <number> --watch --fail-fast`** until green.
+
+Optional: launch **ci-investigator** subagent only when the log is unclear after one **`--log-failed`** pass.
+
+**Do not** end with only “CI is running” if checks were red and fixable without the user.
+
+### 6. Final reply
 
 - PR link
+- CI outcome (**green** / what you fixed and re-pushed / what is still pending)
 - One-line handbook review outcome (clean / N low findings noted in body)
-- Anything the user must do locally (push if blocked, resolve Sentry after deploy)
+- Anything only the user can do (push if hooks blocked locally, secrets, Sentry after deploy)
 
 ## Do not
 
 - Paste-only title/description without **`gh pr edit`** / **`gh pr create`**
 - **`git checkout -b`** for stack work; use **`st`**
 - Skip **`pnpm lint:all`** before saying the PR is ready
+- Stop after **`gh pr edit`** while CI is still running or failed without attempting fix + **`gh pr checks --watch`**
 - **`st view`** without **`--json`**
 - Force-push **`staging`** / **`main`** unless the user explicitly asks
 
