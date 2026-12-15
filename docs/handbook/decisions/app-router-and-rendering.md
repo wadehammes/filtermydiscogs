@@ -1,5 +1,7 @@
 # App Router and rendering
 
+Vercel global skills (**next-dev-loop**, **vercel-react-best-practices**, …): route via [nextjs-agent-skills/SKILL.md](../../.cursor/skills/nextjs-agent-skills/SKILL.md). **This file and [conventions.md](../conventions.md) win** over generic skill advice.
+
 ## Routes and shells
 
 | If you need… | Use | Not |

@@ -69,12 +69,22 @@ export const resolvePrepChangedExtras = (paths) => {
   };
 };
 
+import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const isMain =
-  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const invokedAsMain = (() => {
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  try {
+    return import.meta.url === pathToFileURL(path.resolve(entry)).href;
+  } catch {
+    return false;
+  }
+})();
 
-if (isMain) {
+if (invokedAsMain) {
   const text = await readStdin();
   const paths = text.split("\n");
   const result = resolvePrepChangedExtras(paths);

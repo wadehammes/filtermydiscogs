@@ -40,18 +40,28 @@ jobs:
 
       - name: Resolve and validate release tag
         id: release_tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           git fetch --tags origin
-          if [ -n "${{ inputs.tag }}" ]; then
-            node scripts/releaseTag.mjs validate "${{ inputs.tag }}"
-            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          if [ -n "${INPUT_TAG}" ]; then
+            node scripts/releaseTag.mjs validate "${INPUT_TAG}"
+            {
+              echo "tag<<RELEASE_TAG_EOF"
+              printf '%s\n' "${INPUT_TAG}"
+              echo "RELEASE_TAG_EOF"
+            } >> "${GITHUB_OUTPUT}"
           else
             RELEASE_TAG_LIST="$(git tag -l 'v*' | LC_ALL=C sort -V)"
             export RELEASE_TAG_LIST
             tag="$(node scripts/releaseTag.mjs next)"
             echo "Resolved tag: ${tag}"
-            echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+            {
+              echo "tag<<RELEASE_TAG_EOF"
+              printf '%s\n' "${tag}"
+              echo "RELEASE_TAG_EOF"
+            } >> "${GITHUB_OUTPUT}"
           fi
 
       - name: Ensure ref is on staging lineage
@@ -65,14 +75,15 @@ jobs:
       - name: Verify tag does not exist
         env:
           RELEASE_PUSH_TOKEN: ${{ secrets.RELEASE_PUSH_TOKEN }}
+          RELEASE_TAG: ${{ steps.release_tag.outputs.tag }}
         run: |
           if [ -z "${RELEASE_PUSH_TOKEN}" ]; then
             echo "::error::Add repository secret RELEASE_PUSH_TOKEN. See docs/handbook/platform.md → Releases."
             exit 1
           fi
           if git ls-remote --tags "https://x-access-token:${RELEASE_PUSH_TOKEN}@github.com/${{ github.repository }}.git" \
-            "refs/tags/${{ steps.release_tag.outputs.tag }}" | grep -q .; then
-            echo "::error::Tag ${{ steps.release_tag.outputs.tag }} already exists on origin."
+            "refs/tags/${RELEASE_TAG}" | grep -q .; then
+            echo "::error::Tag ${RELEASE_TAG} already exists on origin."
             exit 1
           fi
 
@@ -85,9 +96,10 @@ jobs:
       - name: Create and push tag
         env:
           RELEASE_PUSH_TOKEN: ${{ secrets.RELEASE_PUSH_TOKEN }}
+          RELEASE_TAG: ${{ steps.release_tag.outputs.tag }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${RELEASE_PUSH_TOKEN}@github.com/${{ github.repository }}.git"
-          git tag "${{ steps.release_tag.outputs.tag }}"
-          git push origin "${{ steps.release_tag.outputs.tag }}"
+          git tag "${RELEASE_TAG}"
+          git push origin "${RELEASE_TAG}"

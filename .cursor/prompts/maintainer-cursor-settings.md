@@ -53,6 +53,19 @@ To shorten them you’d use the **Cursor editor app** once (**Customize → Rule
 
 `~/.cursor/cli-config.json` or **`/config`** inside `agent` — shell/MCP allowlists, not handbook content.
 
+### 7. Vercel Next.js global skills (once per machine)
+
+Official workflow skills live under **`~/.agents/skills/`** (not committed). Repo router: [`.cursor/skills/nextjs-agent-skills/SKILL.md`](../skills/nextjs-agent-skills/SKILL.md) — **llms.md** points agents there for App Router / bundle / runtime verify work.
+
+```bash
+mise run agent-skills-install   # or: bash scripts/install-vercel-agent-skills.sh
+npx skills ls -g
+```
+
+Skills CLI may flag Snyk audits (e.g. **next-bundle-optimizer**). Read the linked **skills.sh** security page before first use; handbook + project skills still win over generic Tailwind or repo-forbidden patterns.
+
+**Everyday:** agents load **one** global skill via the router table (not all six). Typecheck is **`pnpm lint:all`** / **`tsc --strict`** — no separate `auto-type-checking` skill.
+
 ## Optional
 
 Scope tightening: [cheap-session.md](./cheap-session.md). Cloud schedulers: [automation-model-tier.md](../automations/automation-model-tier.md) (**Composer 2.5** on each automation in Cursor UI).

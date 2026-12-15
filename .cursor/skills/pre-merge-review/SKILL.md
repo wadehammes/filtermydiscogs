@@ -37,7 +37,7 @@ Use that absolute path as **Full Repository Path** (not a machine-specific path 
 | # | Subagent | Notes |
 | - | -------- | ----- |
 | 1 | `generalPurpose` | Simplify / quality |
-| 2 | `generalPurpose` | Simplify / performance |
+| 2 | `generalPurpose` | Simplify / performance — when diff touches **`src/app`**, layouts, or RSC data loading, read [nextjs-agent-skills](../nextjs-agent-skills/SKILL.md) and apply **`next-performance`** / **`vercel-react-best-practices`** heuristics (handbook still wins) |
 | 3 | `generalPurpose` | Simplify / reuse |
 | 4 | `bugbot` | `description: "Bugbot"` · review-bugbot skill prompt shape |
 | 5 | `security-review` | `description: "Security Review"` · review-security skill prompt shape |

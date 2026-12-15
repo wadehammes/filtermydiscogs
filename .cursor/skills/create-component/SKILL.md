@@ -16,6 +16,7 @@ Existing components decide whether anything needs building. The handbook decides
 - `src/constants/userFacingCopy.registry.ts` when the UI shows governed marketing or product copy
 - [scaffold-components](../scaffold-components/SKILL.md), [component-and-po-specs](../component-and-po-specs/SKILL.md)
 - [overlays-and-base-ui](../overlays-and-base-ui/SKILL.md) when the UI is a dialog, menu, select, or portaled surface
+- [nextjs-agent-skills](../nextjs-agent-skills/SKILL.md) when wiring into **`src/app`** or verifying a page in **`pnpm dev`** (→ **`vercel/next.js@next-dev-loop`**)
 
 ## 1. Check what exists
 
@@ -49,7 +50,7 @@ When two choices both fit, ask the engineer.
 
 ## 4. Review it
 
-Run **`styling-reviewer`** and **`testing-reviewer`** (`.cursor/agents/`) on changed CSS, specs, and POs. Fix findings, then **`pnpm lint:all`**. Update handbook in the same PR when you introduce a pattern worth documenting.
+Run **`styling-reviewer`** and **`testing-reviewer`** (`.cursor/agents/`) on changed CSS, specs, and POs. Fix findings, then **`pnpm lint:all`**. If the component mounts from **`src/app`** or a layout segment, run **`next-dev-loop`** against the affected route with **`pnpm dev`** up. Update handbook in the same PR when you introduce a pattern worth documenting.
 
 ## 5. Report
 

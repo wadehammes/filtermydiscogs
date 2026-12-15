@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import { resolvePrepChangedExtras } from "./prep-changed-extra-targets.mjs";
+
+const repoRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 
 describe("resolvePrepChangedExtras", () => {
   it("flags prisma when schema changes", () => {
@@ -32,5 +40,20 @@ describe("resolvePrepChangedExtras", () => {
   it("suggests smoke e2e when e2e tree changes", () => {
     const r = resolvePrepChangedExtras(["e2e/collection.spec.ts"]);
     assert.equal(r.suggestSmokeE2e, true);
+  });
+
+  it("CLI runs when argv uses a relative script path", () => {
+    const result = spawnSync(
+      process.execPath,
+      ["scripts/prep-changed-extra-targets.mjs"],
+      {
+        cwd: repoRoot,
+        encoding: "utf8",
+        input: "prisma/schema.prisma\n",
+      },
+    );
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const payload = JSON.parse(result.stdout.trim());
+    assert.equal(payload.prisma, true);
   });
 });

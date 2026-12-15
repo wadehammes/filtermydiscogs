@@ -1,3 +1,6 @@
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
 const RELEASE_TAG_PATTERN =
   /^v(20\d{2})\.(0[1-9]|1[0-2])\.(0[1-9]|[12]\d|3[01])(?:\.([1-9]\d*))?$/;
 
@@ -34,14 +37,18 @@ export const formatReleaseTagDatePrefix = (date) =>
 export const resolveNextReleaseTag = (existingTags, date) => {
   const base = formatReleaseTagDatePrefix(date);
   const baseExists = existingTags.includes(base);
-  const suffixPattern = new RegExp(`^${base.replace(/\./g, "\\.")}\\.(\\d+)$`);
+  const suffixPrefix = `${base}.`;
 
   let maxSuffix = 0;
   for (const tag of existingTags) {
-    const match = tag.match(suffixPattern);
-    if (match) {
-      maxSuffix = Math.max(maxSuffix, Number(match[1]));
+    if (!tag.startsWith(suffixPrefix)) {
+      continue;
     }
+    const suffixPart = tag.slice(suffixPrefix.length);
+    if (!/^\d+$/.test(suffixPart)) {
+      continue;
+    }
+    maxSuffix = Math.max(maxSuffix, Number(suffixPart));
   }
 
   if (!baseExists && maxSuffix === 0) {
@@ -97,6 +104,18 @@ const runCli = () => {
   process.exit(1);
 };
 
-if (import.meta.url === new URL(process.argv[1], "file:").href) {
+const invokedAsMain = (() => {
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  try {
+    return import.meta.url === pathToFileURL(path.resolve(entry)).href;
+  } catch {
+    return false;
+  }
+})();
+
+if (invokedAsMain) {
   runCli();
 }

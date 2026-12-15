@@ -32,7 +32,7 @@ Cursor automation settings: **Repository branch = `staging`** (match GitHub defa
 | 4 | [automation-pr-dedup.md](./automation-pr-dedup.md) | Before first PR and each new layer; includes **multi-PR stack** policy when **`max_prs` > 1** (Slack-only: skip) |
 | 4b | [automation-trigger-scope.md](./automation-trigger-scope.md) | **First turn** when the scheduler passes JSON — apply `open_pr`, `max_prs`, pinned Sentry issue/theme before discovery |
 | 5 | Handbook | **Only** rows listed in the runbook’s **Handbook** / **Handbook routing** bullet — open **that chapter once**, matching section headings only. Start from [non-negotiables.md](../../docs/handbook/non-negotiables.md) **only before the first `src/` edit**. Route via [llms.md](../../docs/handbook/llms.md) core table + [llms-tasks.md](../../docs/handbook/llms-tasks.md) **one section** — never load every handbook chapter. |
-| 6 | Skills | **One** skill when the runbook names it (e.g. `sentry`, `ops-health-check`, `stacked-prs`, `create-pr`). Do not read [`.cursor/skills/README.md`](../skills/README.md) or unrelated skills. |
+| 6 | Skills | **One** skill when the runbook names it (e.g. `sentry`, `ops-health-check`, `stacked-prs`, `create-pr`, `nextjs-agent-skills` when editing `src/app` or layouts). Do not read [`.cursor/skills/README.md`](../skills/README.md) or unrelated skills. |
 | 7 | `AGENTS.md` | Rely on runbook + repo workspace rules unless the run explicitly debugs agent config |
 
 **Do not** “read the entire runbook” into context upfront if **Run path** lists section headings — jump to those sections.

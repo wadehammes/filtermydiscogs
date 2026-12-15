@@ -76,6 +76,10 @@ Paths are relative to **`docs/handbook/`**.
 | Add release to crate / multi-crate UI | [components-features.md](components-features.md) (`ReleaseCrateMenu`) + [patterns.md](patterns.md) (Crates) |
 | Release/crate/playback UI tables | [components-features.md](components-features.md) |
 | Responsive `matchMedia` / viewport presets | [conventions.md](conventions.md) (Mobile-first breakpoints) + [`layoutMediaQueries.ts`](../../src/constants/layoutMediaQueries.ts) |
+| Runtime verify after `src/app` / layout edits (`pnpm dev`) | [nextjs-agent-skills skill](../../.cursor/skills/nextjs-agent-skills/SKILL.md) → `vercel/next.js@next-dev-loop` |
+| Client bundle size / dynamic imports | [nextjs-agent-skills skill](../../.cursor/skills/nextjs-agent-skills/SKILL.md) → `next-bundle-optimizer` + `pnpm analyze` |
+| Server waterfalls, caching, slow navigations | [nextjs-agent-skills skill](../../.cursor/skills/nextjs-agent-skills/SKILL.md) → `next-performance` + [app-router-and-rendering.md](decisions/app-router-and-rendering.md) |
+| RSC boundaries, parallel fetches, minimize `use client` | [nextjs-agent-skills skill](../../.cursor/skills/nextjs-agent-skills/SKILL.md) → `vercel-react-best-practices` + [typescript-react-guardrails skill](../../.cursor/skills/typescript-react-guardrails/SKILL.md) |
 
 ## Code style and testing
 
@@ -101,4 +105,5 @@ Paths are relative to **`docs/handbook/`**.
 | Sentry / prod errors / Vercel CWV | [platform.md#error-monitoring-sentry](platform.md#error-monitoring-sentry) + [sentry skill](../../.cursor/skills/sentry/SKILL.md) |
 | Dependabot / `pnpm audit` | [ops-health-check skill](../../.cursor/skills/ops-health-check/SKILL.md), `mise run ops-health` |
 | Cursor hooks, skills, MCP, `.cursorignore` | [platform.md#cursor-agents](platform.md#cursor-agents) + [`.cursor/skills/README.md`](../../.cursor/skills/README.md) |
+| Vercel Next.js global skills (`next-dev-loop`, bundle, perf) | [nextjs-agent-skills skill](../../.cursor/skills/nextjs-agent-skills/SKILL.md) · `mise run agent-skills-install` |
 | Where files live under `src/` | [source-layout.md](source-layout.md) |
