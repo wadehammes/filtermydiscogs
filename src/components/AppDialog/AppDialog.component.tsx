@@ -27,21 +27,28 @@ interface AppDialogProps {
   aboveBottomDrawer?: boolean;
   abovePlaybackDock?: boolean;
   aboveCollectionCommandPalette?: boolean;
+  aboveWorkspaceOverlay?: boolean;
 }
 
 const popupClassByPlacement = ({
   aboveBottomDrawer,
   aboveCollectionCommandPalette,
   abovePlaybackDock,
+  aboveWorkspaceOverlay,
   usesShellPortal,
   backdropVariant,
 }: {
   aboveBottomDrawer: boolean;
   aboveCollectionCommandPalette: boolean;
   abovePlaybackDock: boolean;
+  aboveWorkspaceOverlay: boolean;
   usesShellPortal: boolean;
   backdropVariant: AppDialogBackdropVariant;
 }): string => {
+  if (aboveWorkspaceOverlay) {
+    return styles.popupAboveWorkspaceOverlay;
+  }
+
   if (aboveBottomDrawer) {
     return classNames({
       [styles.popupAboveDrawerModal]: backdropVariant === "modal",
@@ -112,6 +119,7 @@ export const AppDialog = ({
   aboveBottomDrawer = false,
   abovePlaybackDock = false,
   aboveCollectionCommandPalette = false,
+  aboveWorkspaceOverlay = false,
 }: AppDialogProps) => {
   usePlaybackPageScrollLock(open);
   const overlayPortal = usePlaybackPageOverlayPortal();
@@ -119,7 +127,8 @@ export const AppDialog = ({
     overlayPortal !== null &&
     !aboveBottomDrawer &&
     !abovePlaybackDock &&
-    !aboveCollectionCommandPalette;
+    !aboveCollectionCommandPalette &&
+    !aboveWorkspaceOverlay;
   const panelClassOnPopupForBodyPortalModal =
     (aboveCollectionCommandPalette || abovePlaybackDock) && !aboveBottomDrawer;
   const panelClassOnPopup =
@@ -153,7 +162,9 @@ export const AppDialog = ({
     backdropVariant,
     usesShellPortal,
   );
-  if (aboveBottomDrawer) {
+  if (aboveWorkspaceOverlay) {
+    dialogBackdropClass = portalStyles.backdropAboveWorkspaceOverlay;
+  } else if (aboveBottomDrawer) {
     dialogBackdropClass = portalStyles.backdropAboveDrawer;
   } else if (aboveCollectionCommandPalette) {
     dialogBackdropClass = portalStyles.backdropAboveCollectionCommand;
@@ -182,6 +193,7 @@ export const AppDialog = ({
               aboveBottomDrawer,
               aboveCollectionCommandPalette,
               abovePlaybackDock,
+              aboveWorkspaceOverlay,
               usesShellPortal,
               backdropVariant,
             }),

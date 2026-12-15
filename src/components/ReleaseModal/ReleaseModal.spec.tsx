@@ -7,6 +7,7 @@ import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.cons
 import portalStyles from "src/styles/modules/base-ui-portal.module.css";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
 import { dispatchYoutubeEmbedIframeMessage } from "src/tests/utils/dispatchYoutubeEmbedIframeMessage";
+import { expectWorkspaceOverlayFormDialogVisible } from "src/tests/utils/overlayStackingTestHelpers";
 import { act, fireEvent, screen, waitFor, within } from "test-utils";
 
 const trackATitle = "Never Gonna Give You Up";
@@ -154,6 +155,48 @@ describe("ReleaseModal", () => {
     expect(screen.getByTestId(`${po.testId}-backdrop`)).toHaveClass(
       portalStyles.backdropAboveCollectionCommand,
     );
+  });
+
+  it("stacks the YouTube override dialog visibly above an open release modal", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const trackALabel = `A - ${trackATitle}`;
+
+    po.mockReleaseDetailWithoutMatchedVideos();
+    po.renderReleaseModalInPlaybackShell({ aboveBottomDrawer: true });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("fmdReleaseTracklist")).toBeInTheDocument();
+    });
+
+    const actionsTrigger = screen.getByRole("button", {
+      name: `Actions for ${trackALabel}`,
+    });
+    const row = actionsTrigger.closest("li");
+    expect(row).not.toBeNull();
+    await user.hover(row as HTMLElement);
+    await user.click(actionsTrigger);
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("fmdReleaseTrackRowMenuPanel"),
+      ).toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("menuitem", {
+          hidden: true,
+          name: "Add YouTube URL",
+        }),
+      ).toBeInTheDocument();
+    });
+    await user.click(
+      screen.getByRole("menuitem", { hidden: true, name: "Add YouTube URL" }),
+    );
+
+    await waitFor(() => {
+      expectWorkspaceOverlayFormDialogVisible("fmdTrackYoutubeOverrideDialog");
+    });
   });
 
   it("when opened above Collection Ask and the bottom drawer, keeps drawer shell and inner panel classes", () => {

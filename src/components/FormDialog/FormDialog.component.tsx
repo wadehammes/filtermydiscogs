@@ -34,6 +34,7 @@ type FormDialogProps = {
   backdropVariant?: AppDialogProps["backdropVariant"];
   aboveBottomDrawer?: boolean;
   aboveCollectionCommandPalette?: boolean;
+  aboveWorkspaceOverlay?: boolean;
 };
 
 export const FormDialogRoot = ({
@@ -56,6 +57,7 @@ export const FormDialogRoot = ({
   backdropVariant,
   aboveBottomDrawer = false,
   aboveCollectionCommandPalette = false,
+  aboveWorkspaceOverlay = false,
 }: FormDialogProps) => {
   const generatedTitleId = useId();
   const generatedDescriptionId = useId();
@@ -75,6 +77,7 @@ export const FormDialogRoot = ({
       )}
       aboveBottomDrawer={aboveBottomDrawer}
       aboveCollectionCommandPalette={aboveCollectionCommandPalette}
+      aboveWorkspaceOverlay={aboveWorkspaceOverlay}
       {...definedProps({
         testId,
         backdropVariant,
