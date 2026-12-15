@@ -6,12 +6,8 @@ import {
 import { expect, test } from "./fixtures/publicMsw.fixture";
 import { expectNotOnLogin } from "./helpers/authenticatedExpectations";
 import { gotoPublicDemoCrate } from "./helpers/publicCrate";
-import {
-  closeReleaseModal,
-  expectPublicReleaseModalInPlaybackOverlayPortal,
-  expectReleaseModalShowsE2eTracklist,
-  openPublicReleaseModalByTitle,
-} from "./helpers/releaseModal";
+import { runPublicShareReleaseModalSmoke } from "./helpers/publicShareReleaseModalSmoke";
+import { openPublicReleaseModalByTitle } from "./helpers/releaseModal";
 
 test.describe("public shared crate (MSW)", () => {
   test("loads the demo public crate without login", async ({ page }) => {
@@ -38,9 +34,9 @@ test.describe("public shared crate (MSW)", () => {
     page,
   }) => {
     await gotoPublicDemoCrate(page);
-    await openPublicReleaseModalByTitle(page, E2E_ALBUM_ONE);
-    await expectPublicReleaseModalInPlaybackOverlayPortal(page);
-    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
-    await closeReleaseModal(page);
+    await runPublicShareReleaseModalSmoke(page, {
+      albumTitle: E2E_ALBUM_ONE,
+      openModal: () => openPublicReleaseModalByTitle(page, E2E_ALBUM_ONE),
+    });
   });
 });
