@@ -34,6 +34,30 @@ describe("releaseNotes", () => {
     expect(parseReleaseId(release)).toBe(12345);
   });
 
+  it("ignores a zero numeric string basic_information.id", () => {
+    const release = releaseFactory.build({
+      id: 777,
+      basic_information: {
+        id: "0" as unknown as number,
+        resource_url: "https://api.discogs.com/releases/777",
+      },
+    });
+
+    expect(parseReleaseId(release)).toBe(777);
+  });
+
+  it("ignores a non-numeric string basic_information.id", () => {
+    const release = releaseFactory.build({
+      id: 888,
+      basic_information: {
+        id: "not-a-release-id" as unknown as number,
+        resource_url: "https://api.discogs.com/releases/888",
+      },
+    });
+
+    expect(parseReleaseId(release)).toBe(888);
+  });
+
   it("prefers basic_information.id over top-level id", () => {
     const release = releaseFactory.build({
       id: 99999,

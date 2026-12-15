@@ -113,6 +113,20 @@ describe("discogsOAuthService", () => {
     expect(authorization).not.toMatch(/oauth_token="/);
   });
 
+  it("authenticated GET includes oauth_token in the Authorization header", async () => {
+    mockDiscogsFetch.mockResolvedValue(
+      jsonOk(discogsIdentityFactory.forUser({ id: 1, username: "dj" })),
+    );
+
+    await discogsOAuthService.getIdentity("user-token", "user-secret");
+
+    const [, init] = mockDiscogsFetch.mock.calls[0] ?? [];
+    const authorization = (init?.headers as Record<string, string>)
+      ?.Authorization;
+
+    expect(authorization).toMatch(/oauth_token="user-token"/);
+  });
+
   it("uses the Discogs JSON message when the error body is JSON", async () => {
     mockDiscogsFetch.mockResolvedValue(
       new Response(JSON.stringify({ message: "You must authenticate." }), {
