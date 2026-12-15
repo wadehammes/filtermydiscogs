@@ -228,7 +228,8 @@ Wire-up: **`pnpm exec fallow agent install --harness cursor --without hooks --wi
 | `DISCOGS_FETCH_TIMEOUT_MS` | Abort hung Discogs HTTP after this many ms ([`discogsFetch`](../../src/lib/discogs-fetch.ts); default **20000**). Covers OAuth token/identity and throttled API calls so `/api/auth/callback` cannot wait forever. |
 | `DISCOGS_THROTTLE_QUEUE_TIMEOUT_MS` | Max time a caller may wait for the in-memory Discogs throttle slot ([`discogs-request-throttle.ts`](../../src/lib/discogs-request-throttle.ts); default **30000**). |
 | `IDENTITY_CACHE_TTL_MS` / `IDENTITY_CACHE_STALE_MS` | In-memory OAuth identity cache fresh/stale windows (defaults **5 min** / **30 min**) |
-| `DATABASE_URL` | Postgres connection string for Prisma runtime (prefer **pooled** `pooled.db.prisma.io` when using Prisma Postgres) |
+| `DATABASE_URL` | Postgres direct connection (Prisma Postgres: `db.prisma.io`). Used by CLI **`prisma db sign`** / migrate when loading **`.env.local`**. |
+| `DATABASE_URL_POOLED` | **Runtime first choice** ([`readRuntimeDatabaseUrlFromEnv`](../../src/lib/databaseUrlEnv.ts)): pooled host `pooled.db.prisma.io` with the **same DB identity** as **`POSTGRES_URL`**. Keep in sync via [`sync-pooled-database-url-from-postgres.ts`](../../scripts/sync-pooled-database-url-from-postgres.ts) locally and **`pnpm db:apply-vercel-database-env`** on Vercel; verify with **`pnpm db:verify-env-alignment`**. |
 | `NEXT_PUBLIC_SITE_URL` | Public site URL for metadata/OG (optional; defaults to `https://www.filtermydisco.gs`). Vercel domain settings redirect apex → `www`. |
 | `NEXT_PUBLIC_APP_BUILD_VERSION` | Injected at build time from **`VERCEL_GIT_COMMIT_SHA`** or **`VERCEL_DEPLOYMENT_ID`** (falls back to **`development`** locally). Baked into the client bundle; compared against **`GET /api/build-version`** for production deploy toasts. |
 | `NEXT_PUBLIC_VERCEL_ENV` | Exposed copy of **`VERCEL_ENV`** (`production`, `preview`, or **`development`** locally). **`DeploymentUpdateToast`** polls only when this is **`production`**. |
@@ -482,7 +483,10 @@ Cursor builds a **semantic search** index when you open the repo ([overview](htt
 Production promotion is **tag-driven**, not a merge into **`main`**:
 
 1. Merge and validate work on **`staging`** (CI green on the PR).
-2. From **`staging`** (or a release commit reachable from it), run **`make release tag=vX.Y.Z`** ([`Makefile`](../../Makefile)) — pushes a **`v*`** tag.
-3. [`.github/workflows/release.yml`](../../.github/workflows/release.yml) (**`create-release`**) on tag push: updates **`main`** to that ref, generates changelog, creates the GitHub Release.
+2. If the release includes **Prisma contract or migration** changes, complete the **production** database checklist in [database.md → Production / preview database (releases)](database.md#production--preview-database-releases) **before** tagging (migrate → verify → sign on the real prod Postgres; align **`DATABASE_URL_POOLED`** with **`POSTGRES_URL`**). App-only releases skip this step.
+3. From **`staging`** (or a release commit reachable from it), run **`make release tag=vX.Y.Z`** ([`Makefile`](../../Makefile)) — pushes a **`v*`** tag.
+4. [`.github/workflows/release.yml`](../../.github/workflows/release.yml) (**`create-release`**) on tag push: updates **`main`** to that ref, generates changelog, creates the GitHub Release.
 
-See root **[README.md → Release](../../README.md#release)** and [Branching and GitHub rulesets](#branching-and-github-rulesets) for protecting **`main`**.
+Vercel Production then builds **`main`** with **`pnpm contract:emit`** + **`next build`**; no extra manual sign step per deploy unless step 2 applied.
+
+See [Branching and GitHub rulesets](#branching-and-github-rulesets) for protecting **`main`**.
