@@ -95,6 +95,10 @@ export const PlaylistQueryKeys = {
     [...PlaylistQueryKeys.all(), userId, playlistId] as const,
 };
 
+export const AdminPulseQueryKeys = {
+  all: () => ["adminPulse"] as const,
+};
+
 export const AdminStatsQueryKeys = {
   all: () => ["adminStats"] as const,
 };

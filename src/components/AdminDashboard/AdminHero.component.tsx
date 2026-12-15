@@ -7,19 +7,14 @@ import {
   TickerNumber,
 } from "src/components/ScrollReveal/ScrollReveal.component";
 import { formatCommunityStatValue } from "src/lib/formatCommunityStatValue";
-import type { AdminStats } from "src/types/dashboard.types";
+import type { AdminPulseWindows, AdminStats } from "src/types/dashboard.types";
 
 interface AdminHeroProps {
   overview: AdminStats["overview"];
-  engagement: AdminStats["engagement"];
-  last7Days: AdminStats["recentActivity"]["last7Days"];
+  liveWindows: AdminPulseWindows | null;
 }
 
-export const AdminHero = ({
-  overview,
-  engagement,
-  last7Days,
-}: AdminHeroProps) => {
+export const AdminHero = ({ overview, liveWindows }: AdminHeroProps) => {
   return (
     <ScrollReveal
       animateOnView={false}
@@ -28,8 +23,8 @@ export const AdminHero = ({
       data-testid="fmdAdminHero"
     >
       <ScrollRevealItem className={heroStyles.intro}>
-        <p className={heroStyles.eyebrow}>Platform overview</p>
-        <h1 className={heroStyles.title}>Admin dashboard</h1>
+        <p className={heroStyles.eyebrow}>Operations</p>
+        <h1 className={heroStyles.title}>Admin</h1>
 
         <div className={heroStyles.countBlock}>
           <div className={heroStyles.countRow}>
@@ -67,46 +62,46 @@ export const AdminHero = ({
 
       <ScrollRevealItem
         as="aside"
-        aria-label="Recent platform activity"
+        aria-label="Live platform snapshot"
         className={heroStyles.metricsPanel}
         index={1}
       >
         <dl className={heroStyles.metricsList}>
           <div className={heroStyles.metricItem}>
-            <dt className={heroStyles.metricLabel}>Opened the app (7d)</dt>
+            <dt className={heroStyles.metricLabel}>Online now</dt>
             <dd className={heroStyles.metricValue}>
               <TickerNumber
                 active
                 format={formatCommunityStatValue}
-                value={engagement.seenUsers.last7Days}
+                value={liveWindows?.onlineNow ?? 0}
               />
             </dd>
             <dd className={heroStyles.metricMeta}>
               <TickerNumber
                 active
                 format={formatCommunityStatValue}
-                value={engagement.activeUsers.last7Days}
+                value={liveWindows?.openedToday ?? 0}
               />{" "}
-              edited a collection
+              opened today
             </dd>
           </div>
 
           <div className={heroStyles.metricItem}>
-            <dt className={heroStyles.metricLabel}>New accounts (7d)</dt>
+            <dt className={heroStyles.metricLabel}>Signups today</dt>
             <dd className={heroStyles.metricValue}>
               <TickerNumber
                 active
                 format={formatCommunityStatValue}
-                value={last7Days.newUsers}
+                value={liveWindows?.signupsToday ?? 0}
               />
             </dd>
             <dd className={heroStyles.metricMeta}>
               <TickerNumber
                 active
                 format={formatCommunityStatValue}
-                value={last7Days.newReleases}
+                value={liveWindows?.playbackUsersLastHour ?? 0}
               />{" "}
-              releases saved
+              played in the last hour
             </dd>
           </div>
         </dl>

@@ -28,6 +28,7 @@ import {
   updateCrateLayout,
 } from "src/api/endpoints/crates";
 import {
+  fetchAdminPulse,
   fetchAdminStats,
   fetchAdminUserLookup,
   fetchAdminWelcomeEmailPending,
@@ -74,6 +75,7 @@ import { fetchYoutubeOembed } from "src/api/endpoints/youtube";
 
 export const api = {
   addReleaseToCrate,
+  adminPulse: fetchAdminPulse,
   adminStats: fetchAdminStats,
   adminUserLookup: fetchAdminUserLookup,
   adminWelcomeEmailPending: fetchAdminWelcomeEmailPending,

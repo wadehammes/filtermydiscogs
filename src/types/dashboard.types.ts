@@ -268,6 +268,32 @@ export interface AdminStatsEngagement {
   staleAccounts: number;
 }
 
+export type AdminPulseEventKind =
+  "signup" | "opened_app" | "new_crate" | "new_playlist" | "playback";
+
+export interface AdminPulseEvent {
+  id: string;
+  kind: AdminPulseEventKind;
+  occurredAt: string;
+  username: string;
+  userId: number;
+  detail?: string;
+}
+
+export interface AdminPulseWindows {
+  onlineNow: number;
+  openedToday: number;
+  signupsToday: number;
+  newCratesToday: number;
+  playbackUsersLastHour: number;
+}
+
+export interface AdminPulse {
+  generatedAt: string;
+  windows: AdminPulseWindows;
+  events: AdminPulseEvent[];
+}
+
 export interface AdminStats {
   overview: {
     totalUsers: number;

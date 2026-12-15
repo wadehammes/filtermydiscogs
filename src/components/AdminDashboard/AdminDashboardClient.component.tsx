@@ -4,6 +4,7 @@ import classNames from "classnames";
 import type { ReactNode } from "react";
 import { AdminDashboardSkeleton } from "src/components/AdminDashboard/AdminDashboardSkeleton.component";
 import { AdminHero } from "src/components/AdminDashboard/AdminHero.component";
+import { AdminLivePanel } from "src/components/AdminDashboard/AdminLivePanel.component";
 import { AdminMetricTable } from "src/components/AdminDashboard/AdminMetricTable.component";
 import { AdminPreferenceBreakdownPanel } from "src/components/AdminDashboard/AdminPreferenceBreakdownPanel.component";
 import { AdminUserLookupPanel } from "src/components/AdminDashboard/AdminUserLookupPanel.component";
@@ -18,6 +19,7 @@ import { Page } from "src/components/Page/Page.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
 import { StatCard } from "src/components/StatCard/StatCard.component";
 import { StatsGrid } from "src/components/StatsGrid/StatsGrid.component";
+import { useAdminPulseQuery } from "src/hooks/queries/useAdminPulseQuery";
 import { useAdminStatsQuery } from "src/hooks/queries/useAdminStatsQuery";
 import { useRedirectIfUnauthenticated } from "src/hooks/useRedirectIfUnauthenticated.hook";
 import { formatCommunityStatValue } from "src/lib/formatCommunityStatValue";
@@ -90,6 +92,10 @@ const formatTopUserLabel = (row: {
 );
 const ADMIN_SECTION_LINKS = [
   {
+    href: "#live",
+    label: "Live",
+  },
+  {
     href: "#people",
     label: "People",
   },
@@ -106,20 +112,12 @@ const ADMIN_SECTION_LINKS = [
     label: "Playlists",
   },
   {
-    href: "#usage",
-    label: "Usage",
+    href: "#adoption",
+    label: "Adoption",
   },
   {
-    href: "#welcome-email",
-    label: "Welcome",
-  },
-  {
-    href: "#user-lookup",
-    label: "Lookup",
-  },
-  {
-    href: "#youtube-embed-test",
-    label: "Embed test",
+    href: "#tools",
+    label: "Tools",
   },
 ] as const;
 const ANALYTICS_CONSENT_LABELS: Record<string, string> = {
@@ -262,7 +260,23 @@ const renderTopUserTrackLeaderboard = (
 );
 const AdminDashboardClient = ({ deployment }: AdminDashboardClientProps) => {
   const { shouldRedirectHome, isCheckingAuth } = useRedirectIfUnauthenticated();
-  const { data: stats, isLoading, error } = useAdminStatsQuery();
+  const {
+    data: pulse,
+    isLoading: isPulseLoading,
+    isFetching: isPulseFetching,
+    error: pulseError,
+  } = useAdminPulseQuery({
+    enabled: !(shouldRedirectHome || isCheckingAuth),
+  });
+  const {
+    data: stats,
+    isLoading: isStatsLoading,
+    error: statsError,
+  } = useAdminStatsQuery({
+    liveRefresh: !(shouldRedirectHome || isCheckingAuth),
+  });
+  const isLoading = isStatsLoading && !stats;
+  const error = statsError;
   if (shouldRedirectHome || isCheckingAuth) {
     return null;
   }
@@ -293,8 +307,7 @@ const AdminDashboardClient = ({ deployment }: AdminDashboardClientProps) => {
           {stats ? (
             <div className={dashboardStyles.content}>
               <AdminHero
-                engagement={stats.engagement}
-                last7Days={stats.recentActivity.last7Days}
+                liveWindows={pulse?.windows ?? null}
                 overview={stats.overview}
               />
 
@@ -309,6 +322,19 @@ const AdminDashboardClient = ({ deployment }: AdminDashboardClientProps) => {
                   </a>
                 ))}
               </nav>
+
+              <DashboardSection
+                id="live"
+                lede="Auto-refreshing counts and a rolling feed you can leave open on a second monitor."
+                title="Live"
+              >
+                <AdminLivePanel
+                  error={pulseError}
+                  isFetching={isPulseFetching}
+                  isLoading={isPulseLoading}
+                  pulse={pulse}
+                />
+              </DashboardSection>
 
               <DashboardSection
                 id="people"
@@ -762,13 +788,52 @@ const AdminDashboardClient = ({ deployment }: AdminDashboardClientProps) => {
               </DashboardSection>
 
               <DashboardSection
-                id="usage"
-                lede="Account settings, contact email, and which pages opted-in visitors open."
-                title="Usage"
+                id="adoption"
+                lede="Contact email and settings adoption — expand when you need a breakdown."
+                title="Adoption"
               >
-                <div className={styles.preferenceGroups}>
-                  <div className={styles.preferenceGroup}>
-                    <p className={styles.panelEyebrow}>Contact email</p>
+                <details className={styles.adoptionDetails}>
+                  <summary className={styles.adoptionSummary}>
+                    Settings and contact breakdown
+                  </summary>
+                  <div className={styles.preferenceGroups}>
+                    <div className={styles.preferenceGroup}>
+                      <p className={styles.panelEyebrow}>Contact email</p>
+                      <StatsGrid
+                        columns={{
+                          mobile: 1,
+                          tablet: 2,
+                          desktop: 3,
+                        }}
+                      >
+                        <StatCard
+                          label="Saved email address"
+                          subtext={formatPercent(
+                            stats.accountContact.usersWithEmail,
+                            stats.overview.totalUsers,
+                            "of users",
+                          )}
+                          value={formatCommunityStatValue(
+                            stats.accountContact.usersWithEmail,
+                          )}
+                        />
+                        <StatCard
+                          label="Marketing opt-in"
+                          subtext={`${formatPercent(stats.accountContact.marketingOptInEnabled, stats.accountContact.usersWithEmail, "of users with email")}. Requires a saved address in Settings.`}
+                          value={formatCommunityStatValue(
+                            stats.accountContact.marketingOptInEnabled,
+                          )}
+                        />
+                        <StatCard
+                          label="Welcome email sent"
+                          subtext={`${formatPercent(stats.accountContact.welcomeEmailSent, stats.overview.totalUsers, "of users")}. One-time Resend note after OAuth when eligible.`}
+                          value={formatCommunityStatValue(
+                            stats.accountContact.welcomeEmailSent,
+                          )}
+                        />
+                      </StatsGrid>
+                    </div>
+
                     <StatsGrid
                       columns={{
                         mobile: 1,
@@ -777,167 +842,144 @@ const AdminDashboardClient = ({ deployment }: AdminDashboardClientProps) => {
                       }}
                     >
                       <StatCard
-                        label="Saved email address"
+                        label="Remember filter selections"
                         subtext={formatPercent(
-                          stats.accountContact.usersWithEmail,
+                          stats.accountPreferences.persistFiltersEnabled,
                           stats.overview.totalUsers,
                           "of users",
                         )}
                         value={formatCommunityStatValue(
-                          stats.accountContact.usersWithEmail,
+                          stats.accountPreferences.persistFiltersEnabled,
                         )}
                       />
                       <StatCard
-                        label="Marketing opt-in"
-                        subtext={`${formatPercent(stats.accountContact.marketingOptInEnabled, stats.accountContact.usersWithEmail, "of users with email")}. Requires a saved address in Settings.`}
+                        label="Autoplay on queue add"
+                        subtext={`${formatPercent(stats.accountPreferences.autoPlayOnQueueAddEnabled, stats.overview.totalUsers, "of users")}. Missing setting counts as on.`}
                         value={formatCommunityStatValue(
-                          stats.accountContact.marketingOptInEnabled,
+                          stats.accountPreferences.autoPlayOnQueueAddEnabled,
                         )}
                       />
                       <StatCard
-                        label="Welcome email sent"
-                        subtext={`${formatPercent(stats.accountContact.welcomeEmailSent, stats.overview.totalUsers, "of users")}. One-time Resend note after OAuth when eligible.`}
+                        label="Similar releases in queue"
+                        subtext={`${formatPercent(stats.accountPreferences.extendQueueWithSimilarReleasesEnabled, stats.overview.totalUsers, "of users")}. Missing setting counts as off.`}
                         value={formatCommunityStatValue(
-                          stats.accountContact.welcomeEmailSent,
+                          stats.accountPreferences
+                            .extendQueueWithSimilarReleasesEnabled,
                         )}
                       />
                     </StatsGrid>
-                  </div>
 
-                  <StatsGrid
-                    columns={{
-                      mobile: 1,
-                      tablet: 2,
-                      desktop: 3,
-                    }}
-                  >
-                    <StatCard
-                      label="Remember filter selections"
-                      subtext={formatPercent(
-                        stats.accountPreferences.persistFiltersEnabled,
-                        stats.overview.totalUsers,
-                        "of users",
-                      )}
-                      value={formatCommunityStatValue(
-                        stats.accountPreferences.persistFiltersEnabled,
-                      )}
-                    />
-                    <StatCard
-                      label="Autoplay on queue add"
-                      subtext={`${formatPercent(stats.accountPreferences.autoPlayOnQueueAddEnabled, stats.overview.totalUsers, "of users")}. Missing setting counts as on.`}
-                      value={formatCommunityStatValue(
-                        stats.accountPreferences.autoPlayOnQueueAddEnabled,
-                      )}
-                    />
-                    <StatCard
-                      label="Similar releases in queue"
-                      subtext={`${formatPercent(stats.accountPreferences.extendQueueWithSimilarReleasesEnabled, stats.overview.totalUsers, "of users")}. Missing setting counts as off.`}
-                      value={formatCommunityStatValue(
-                        stats.accountPreferences
-                          .extendQueueWithSimilarReleasesEnabled,
-                      )}
-                    />
-                  </StatsGrid>
-
-                  <div className={styles.preferenceGroup}>
-                    <p className={styles.panelEyebrow}>Saved filter views</p>
-                    <StatsGrid
-                      columns={{
-                        mobile: 1,
-                        tablet: 2,
-                        desktop: 2,
-                      }}
-                    >
-                      <StatCard
-                        label="Users with saved views"
-                        subtext={formatPercent(
-                          stats.accountPreferences.savedViews
-                            .usersWithSavedViews,
-                          stats.overview.totalUsers,
-                          "of users",
-                        )}
-                        value={formatCommunityStatValue(
-                          stats.accountPreferences.savedViews
-                            .usersWithSavedViews,
-                        )}
-                      />
-                      <StatCard
-                        label="Total saved views"
-                        subtext={
-                          stats.accountPreferences.savedViews
-                            .usersWithSavedViews > 0
-                            ? `${formatCommunityStatValue(Math.round(stats.accountPreferences.savedViews.totalSavedViews / stats.accountPreferences.savedViews.usersWithSavedViews))} avg per saving user`
-                            : "Across all users"
+                    <div className={styles.preferenceGroup}>
+                      <p className={styles.panelEyebrow}>Saved filter views</p>
+                      <StatsGrid
+                        columns={{
+                          mobile: 1,
+                          tablet: 2,
+                          desktop: 2,
+                        }}
+                      >
+                        <StatCard
+                          label="Users with saved views"
+                          subtext={formatPercent(
+                            stats.accountPreferences.savedViews
+                              .usersWithSavedViews,
+                            stats.overview.totalUsers,
+                            "of users",
+                          )}
+                          value={formatCommunityStatValue(
+                            stats.accountPreferences.savedViews
+                              .usersWithSavedViews,
+                          )}
+                        />
+                        <StatCard
+                          label="Total saved views"
+                          subtext={
+                            stats.accountPreferences.savedViews
+                              .usersWithSavedViews > 0
+                              ? `${formatCommunityStatValue(Math.round(stats.accountPreferences.savedViews.totalSavedViews / stats.accountPreferences.savedViews.usersWithSavedViews))} avg per saving user`
+                              : "Across all users"
+                          }
+                          value={formatCommunityStatValue(
+                            stats.accountPreferences.savedViews.totalSavedViews,
+                          )}
+                        />
+                      </StatsGrid>
+                      <AdminPreferenceBreakdownPanel
+                        labelForKey={(key) =>
+                          SAVED_VIEW_COUNT_LABELS[key] ?? key
                         }
-                        value={formatCommunityStatValue(
-                          stats.accountPreferences.savedViews.totalSavedViews,
-                        )}
+                        rows={
+                          stats.accountPreferences.savedViews.countBreakdown
+                        }
+                        title="Saved views per user"
+                        totalUsers={stats.overview.totalUsers}
                       />
-                    </StatsGrid>
-                    <AdminPreferenceBreakdownPanel
-                      labelForKey={(key) => SAVED_VIEW_COUNT_LABELS[key] ?? key}
-                      rows={stats.accountPreferences.savedViews.countBreakdown}
-                      title="Saved views per user"
-                      totalUsers={stats.overview.totalUsers}
-                    />
-                  </div>
+                    </div>
 
-                  <div className={styles.cardGrid}>
-                    <AdminPreferenceBreakdownPanel
-                      labelForKey={(key) =>
-                        ANALYTICS_CONSENT_LABELS[key] ?? key
-                      }
-                      rows={[
-                        {
-                          key: "enabled",
-                          count:
-                            stats.accountPreferences.analyticsConsent.enabled,
-                        },
-                        {
-                          key: "disabled",
-                          count:
-                            stats.accountPreferences.analyticsConsent.disabled,
-                        },
-                        {
-                          key: "unset",
-                          count:
-                            stats.accountPreferences.analyticsConsent.unset,
-                        },
-                      ]}
-                      title="Analytics cookies"
-                      totalUsers={stats.overview.totalUsers}
-                    />
-                    <AdminPreferenceBreakdownPanel
-                      labelForKey={(key) =>
-                        THEME_LABELS[key as StoredTheme] ?? key
-                      }
-                      rows={stats.accountPreferences.themes}
-                      title="Themes"
-                      totalUsers={stats.overview.totalUsers}
-                    />
-                    <AdminPreferenceBreakdownPanel
-                      labelForKey={(key) => DEFAULT_VIEW_LABELS[key] ?? key}
-                      rows={stats.accountPreferences.defaultViews}
-                      title="Default view"
-                      totalUsers={stats.overview.totalUsers}
-                    />
-                    <AdminPreferenceBreakdownPanel
-                      labelForKey={(key) =>
-                        DEFAULT_SIDE_PANEL_LABELS[key] ?? key
-                      }
-                      rows={stats.accountPreferences.defaultSidePanels}
-                      title="Default collection side panel"
-                      totalUsers={stats.overview.totalUsers}
-                    />
+                    <div className={styles.cardGrid}>
+                      <AdminPreferenceBreakdownPanel
+                        labelForKey={(key) =>
+                          ANALYTICS_CONSENT_LABELS[key] ?? key
+                        }
+                        rows={[
+                          {
+                            key: "enabled",
+                            count:
+                              stats.accountPreferences.analyticsConsent.enabled,
+                          },
+                          {
+                            key: "disabled",
+                            count:
+                              stats.accountPreferences.analyticsConsent
+                                .disabled,
+                          },
+                          {
+                            key: "unset",
+                            count:
+                              stats.accountPreferences.analyticsConsent.unset,
+                          },
+                        ]}
+                        title="Analytics cookies"
+                        totalUsers={stats.overview.totalUsers}
+                      />
+                      <AdminPreferenceBreakdownPanel
+                        labelForKey={(key) =>
+                          THEME_LABELS[key as StoredTheme] ?? key
+                        }
+                        rows={stats.accountPreferences.themes}
+                        title="Themes"
+                        totalUsers={stats.overview.totalUsers}
+                      />
+                      <AdminPreferenceBreakdownPanel
+                        labelForKey={(key) => DEFAULT_VIEW_LABELS[key] ?? key}
+                        rows={stats.accountPreferences.defaultViews}
+                        title="Default view"
+                        totalUsers={stats.overview.totalUsers}
+                      />
+                      <AdminPreferenceBreakdownPanel
+                        labelForKey={(key) =>
+                          DEFAULT_SIDE_PANEL_LABELS[key] ?? key
+                        }
+                        rows={stats.accountPreferences.defaultSidePanels}
+                        title="Default collection side panel"
+                        totalUsers={stats.overview.totalUsers}
+                      />
+                    </div>
                   </div>
-                </div>
+                </details>
               </DashboardSection>
 
-              <AdminWelcomeEmailPanel enabled={Boolean(stats)} />
+              <DashboardSection
+                id="tools"
+                lede="Welcome email queue, per-user lookup, and YouTube embed debugging."
+                title="Tools"
+              >
+                <AdminWelcomeEmailPanel enabled={Boolean(stats)} />
 
-              <AdminUserLookupPanel />
+                <AdminUserLookupPanel />
 
-              <AdminYoutubeEmbedTestPanel />
+                <AdminYoutubeEmbedTestPanel />
+              </DashboardSection>
             </div>
           ) : null}
         </div>

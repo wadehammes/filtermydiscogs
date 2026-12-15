@@ -1,0 +1,142 @@
+.panel {
+  composes: card from "../../styles/modules/dashboard-card.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  width: 100%;
+}
+
+.status {
+  align-items: center;
+  color: var(--muted-foreground);
+  display: flex;
+  font-family: var(--font-family-meta);
+  font-size: var(--text-meta-xs);
+  gap: var(--space-2);
+  letter-spacing: 0.06em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.statusLive {
+  color: var(--primary);
+}
+
+.statusDot {
+  background: var(--muted-foreground);
+  border-radius: var(--radius-full);
+  display: inline-block;
+  height: 0.5rem;
+  width: 0.5rem;
+
+  .statusLive & {
+    animation: admin-live-pulse 1.4s ease-in-out infinite;
+    background: var(--primary);
+  }
+}
+
+@keyframes admin-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.feedCard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 22rem;
+  overflow: hidden;
+  padding: var(--space-4);
+}
+
+.feedEyebrow {
+  color: var(--muted-foreground);
+  font-family: var(--font-family-meta);
+  font-size: var(--text-meta-xs);
+  letter-spacing: 0.1em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.feedEmpty {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.feedList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.feedItem {
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  display: grid;
+  font-size: var(--text-sm);
+  grid-template-columns: 4.5rem 6.5rem minmax(4rem, auto) 1fr;
+
+  @media (width >= 768px) {
+    grid-template-columns: 4.5rem 7rem minmax(5rem, max-content) minmax(0, 1fr);
+  }
+}
+
+.feedTime {
+  color: var(--muted-foreground);
+  font-family: var(--font-family-meta);
+  font-size: var(--text-meta-xs);
+  white-space: nowrap;
+}
+
+.feedKind {
+  font-weight: 600;
+}
+
+.feedUser {
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.feedDetail {
+  color: var(--muted-foreground);
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @media (width >= 768px) {
+    grid-column: auto;
+  }
+}
+
+.loading,
+.error {
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.error {
+  color: var(--destructive);
+}

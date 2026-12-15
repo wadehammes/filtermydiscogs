@@ -1,4 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
+import { adminPulseFactory } from "src/tests/factories/AdminPulse.factory";
 import { adminStatsFactory } from "src/tests/factories/AdminStats.factory";
 import { adminUserLookupStatsFactory } from "src/tests/factories/AdminUserLookupStats.factory";
 import { adminWelcomeEmailPendingResponseFactory } from "src/tests/factories/AdminWelcomeEmailPendingResponse.factory";
@@ -11,6 +12,7 @@ import {
   mockFetchJsonOnce,
 } from "src/tests/msw/mswFetchTestHelpers";
 import {
+  fetchAdminPulse,
   fetchAdminStats,
   fetchAdminUserLookup,
   fetchAdminWelcomeEmailPending,
@@ -39,6 +41,23 @@ describe("fetchTopUserTracks", () => {
     mockFetchJsonOnce("get", "/api/dashboard/top-tracks", body);
 
     await expect(fetchTopUserTracks(10)).resolves.toEqual(body);
+  });
+});
+
+describe("fetchAdminPulse", () => {
+  it("returns admin pulse", async () => {
+    const pulse = adminPulseFactory.build();
+    mockFetchJsonOnce("get", "/api/admin/pulse", pulse);
+
+    await expect(fetchAdminPulse()).resolves.toEqual(pulse);
+  });
+
+  it("throws forbidden when admin access is required", async () => {
+    mockFetchErrorOnce("get", "/api/admin/pulse", 403);
+
+    await expect(fetchAdminPulse()).rejects.toThrow(
+      "Forbidden: Admin access required",
+    );
   });
 });
 

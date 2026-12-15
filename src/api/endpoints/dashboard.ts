@@ -4,6 +4,7 @@ import type {
   AdminWelcomeEmailSendResponse,
 } from "src/types/adminWelcomeEmail.types";
 import type {
+  AdminPulse,
   AdminStats,
   MostCratedRelease,
   TopUserTracksResponse,
@@ -64,6 +65,38 @@ export const fetchTopUserTracks = async (
       throw error;
     }
     throw new Error("Failed to fetch top tracks");
+  }
+};
+
+export const fetchAdminPulse = async (): Promise<AdminPulse> => {
+  try {
+    const response = await fetch("/api/admin/pulse", {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        "Cache-Control": "no-cache",
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 403) {
+        throw new Error("Forbidden: Admin access required");
+      }
+
+      if (response.status === 401) {
+        throw new Error("Unauthorized: Please log in");
+      }
+
+      throw new Error(`Failed to fetch admin pulse: ${response.statusText}`);
+    }
+
+    return response.json();
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+
+    throw new Error("Failed to fetch admin pulse");
   }
 };
 

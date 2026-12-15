@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { api } from "src/api/urls";
 import {
+  AdminPulseQueryKeys,
   AdminStatsQueryKeys,
   AdminWelcomeEmailPendingQueryKeys,
 } from "src/hooks/queries/querykeys.constants";
@@ -12,6 +13,7 @@ export const useSendAdminWelcomeEmailMutation = () => {
     meta: {
       invalidates: [
         AdminWelcomeEmailPendingQueryKeys.all(),
+        AdminPulseQueryKeys.all(),
         AdminStatsQueryKeys.all(),
       ],
     },

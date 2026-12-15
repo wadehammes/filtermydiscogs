@@ -1,0 +1,11 @@
+import { USER_LAST_SEEN_TOUCH_INTERVAL_MS } from "src/constants/userEngagement.constants";
+
+export const ADMIN_PULSE_POLL_INTERVAL_MS = 30_000;
+
+export const ADMIN_STATS_POLL_INTERVAL_MS = 90_000;
+
+export const ADMIN_PULSE_ONLINE_WINDOW_MS = USER_LAST_SEEN_TOUCH_INTERVAL_MS;
+
+export const ADMIN_PULSE_PLAYBACK_WINDOW_MS = 60 * 60 * 1000;
+
+export const ADMIN_PULSE_FEED_LIMIT = 30;
