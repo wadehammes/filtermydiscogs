@@ -1,5 +1,6 @@
 import {
   type BuildDiscogsProxyErrorPayloadParams,
+  DISCOGS_PROXY_RELEASE_AUTH_FAILURE_STATUSES,
   DISCOGS_THROTTLE_QUEUE_BUSY_MESSAGE,
   discogsRateLimitResponseInit,
   discogsThrottleQueueResponseInit,
@@ -27,6 +28,8 @@ export {
 export const buildDiscogsProxyErrorPayload = ({
   error,
   fallbackMessage,
+  reportReleaseProxyAuthFailure = false,
+  sentryExtra,
 }: BuildDiscogsProxyErrorPayloadParams): {
   body: { details?: string; error: string };
   status: number;
@@ -52,9 +55,15 @@ export const buildDiscogsProxyErrorPayload = ({
     body.details = errorMessage;
   }
 
+  const alsoReportStatuses =
+    reportReleaseProxyAuthFailure && (status === 401 || status === 403)
+      ? DISCOGS_PROXY_RELEASE_AUTH_FAILURE_STATUSES
+      : undefined;
+
   reportApiRouteFailure("discogs-proxy", error, {
     status,
-    extra: { fallbackMessage },
+    extra: { fallbackMessage, ...sentryExtra },
+    ...(alsoReportStatuses !== undefined ? { alsoReportStatuses } : {}),
   });
 
   return {

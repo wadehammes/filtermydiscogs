@@ -32,8 +32,12 @@ export async function GET(
     return rateLimitResponse;
   }
 
+  let releaseId: string | undefined;
+  let forcePublicShareConsumer = false;
+
   try {
-    const { id: releaseId } = await params;
+    const { id } = await params;
+    releaseId = id;
 
     if (!releaseId) {
       return NextResponse.json(
@@ -52,8 +56,7 @@ export async function GET(
     const fresh = request.nextUrl.searchParams.get("fresh") === "1";
     const releaseUrl = `https://api.discogs.com/releases/${releaseId}`;
 
-    const forcePublicShareConsumer =
-      isPublicShareDiscogsReleaseProxyRequest(request);
+    forcePublicShareConsumer = isPublicShareDiscogsReleaseProxyRequest(request);
     const resolvedAuth = forcePublicShareConsumer
       ? { useAuthenticatedSession: false as const }
       : await resolveDiscogsReleaseProxyAuthFromRequest(request);
@@ -89,6 +92,12 @@ export async function GET(
     const { body, status, rateLimitInit } = buildDiscogsProxyErrorPayload({
       error,
       fallbackMessage: "Failed to fetch release",
+      reportReleaseProxyAuthFailure: true,
+      sentryExtra: {
+        releaseId,
+        publicShare: forcePublicShareConsumer,
+        route: "GET /api/release/[id]",
+      },
     });
 
     return NextResponse.json(body, {

@@ -1,15 +1,46 @@
-import { describe, expect, it } from "@jest/globals";
-import { DiscogsThrottleQueueError } from "src/lib/discogsThrottleQueueError";
 import {
-  buildDiscogsProxyErrorPayload,
-  DISCOGS_RATE_LIMIT_RETRY_AFTER_SECONDS,
-  DISCOGS_THROTTLE_QUEUE_BUSY_MESSAGE,
-  DISCOGS_UPSTREAM_UNAVAILABLE_MESSAGE,
-  getDiscogsRateLimitRetryAfterSeconds,
-  mapDiscogsUpstreamToProxyStatus,
-} from "./discogs-api-error";
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals";
+import { DiscogsThrottleQueueError } from "src/lib/discogsThrottleQueueError";
+import type { reportApiRouteFailure } from "src/lib/sentry/reportApiRouteFailure";
+import { getMockedExport } from "src/tests/mocks/getMockedExport";
+
+jest.mock("src/lib/sentry/reportApiRouteFailure", () => ({
+  reportApiRouteFailure: jest.fn(),
+}));
+
+const mockReportApiRouteFailure = getMockedExport<typeof reportApiRouteFailure>(
+  "src/lib/sentry/reportApiRouteFailure",
+  "reportApiRouteFailure",
+);
 
 describe("discogs-api-error", () => {
+  let buildDiscogsProxyErrorPayload: typeof import("./discogs-api-error").buildDiscogsProxyErrorPayload;
+  let DISCOGS_RATE_LIMIT_RETRY_AFTER_SECONDS: typeof import("./discogs-api-error").DISCOGS_RATE_LIMIT_RETRY_AFTER_SECONDS;
+  let DISCOGS_THROTTLE_QUEUE_BUSY_MESSAGE: typeof import("./discogs-api-error").DISCOGS_THROTTLE_QUEUE_BUSY_MESSAGE;
+  let DISCOGS_UPSTREAM_UNAVAILABLE_MESSAGE: typeof import("./discogs-api-error").DISCOGS_UPSTREAM_UNAVAILABLE_MESSAGE;
+  let getDiscogsRateLimitRetryAfterSeconds: typeof import("./discogs-api-error").getDiscogsRateLimitRetryAfterSeconds;
+  let mapDiscogsUpstreamToProxyStatus: typeof import("./discogs-api-error").mapDiscogsUpstreamToProxyStatus;
+
+  beforeAll(async () => {
+    ({
+      buildDiscogsProxyErrorPayload,
+      DISCOGS_RATE_LIMIT_RETRY_AFTER_SECONDS,
+      DISCOGS_THROTTLE_QUEUE_BUSY_MESSAGE,
+      DISCOGS_UPSTREAM_UNAVAILABLE_MESSAGE,
+      getDiscogsRateLimitRetryAfterSeconds,
+      mapDiscogsUpstreamToProxyStatus,
+    } = await import("./discogs-api-error"));
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
   it("returns upstream retry-after seconds when present on the error", () => {
     const error = Object.assign(new Error("Too many requests"), {
       status: 429,
@@ -41,6 +72,33 @@ describe("discogs-api-error", () => {
       status: 503,
       rateLimitInit: { headers: { "Retry-After": "5" } },
     });
+  });
+
+  it("when reportReleaseProxyAuthFailure is set and status is 401, reports to Sentry", () => {
+    const unauthorizedError = Object.assign(
+      new Error("You must authenticate to access this resource."),
+      { status: 401 },
+    );
+
+    buildDiscogsProxyErrorPayload({
+      error: unauthorizedError,
+      fallbackMessage: "Failed to fetch release",
+      reportReleaseProxyAuthFailure: true,
+      sentryExtra: { releaseId: "30354314", publicShare: true },
+    });
+
+    expect(mockReportApiRouteFailure).toHaveBeenCalledWith(
+      "discogs-proxy",
+      unauthorizedError,
+      expect.objectContaining({
+        status: 401,
+        alsoReportStatuses: [401, 403],
+        extra: expect.objectContaining({
+          releaseId: "30354314",
+          publicShare: true,
+        }),
+      }),
+    );
   });
 
   it("builds proxy error payloads for release-style routes", () => {
