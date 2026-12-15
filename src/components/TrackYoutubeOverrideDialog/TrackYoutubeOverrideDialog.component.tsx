@@ -45,6 +45,7 @@ export type TrackYoutubeOverrideDialogProps = {
   target: TrackYoutubeOverrideTarget | null;
   onClose: () => void;
   onSaved?: (youtubeId: string | null) => void;
+  aboveWorkspaceOverlay?: boolean;
 };
 
 export const TrackYoutubeOverrideDialog = ({
@@ -52,6 +53,7 @@ export const TrackYoutubeOverrideDialog = ({
   target,
   onClose,
   onSaved,
+  aboveWorkspaceOverlay = false,
 }: TrackYoutubeOverrideDialogProps) => {
   const inputId = useId();
   const { mutate, isPending } = useSaveTrackYoutubeOverrideMutation();
@@ -188,6 +190,7 @@ export const TrackYoutubeOverrideDialog = ({
     <FormDialog
       open={open}
       onClose={onClose}
+      aboveWorkspaceOverlay={aboveWorkspaceOverlay}
       testId="fmdTrackYoutubeOverrideDialog"
       title={dialogTitle}
       description={

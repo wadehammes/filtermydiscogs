@@ -172,6 +172,16 @@ export class ReleaseModalPageObject extends BasePageObject {
     mockAllReleases.push(...releases);
   }
 
+  mockReleaseDetailWithoutMatchedVideos() {
+    setupFetchDiscogsReleaseMock(
+      mockApi,
+      discogsReleaseJsonFactory.withTracklistAndVideos({
+        id: RELEASE_ID,
+        videos: [],
+      }),
+    );
+  }
+
   private releaseModalElement(
     overrides: ReleaseModalRenderProps = {},
     options: { includeMiniPlayer?: boolean } = {},

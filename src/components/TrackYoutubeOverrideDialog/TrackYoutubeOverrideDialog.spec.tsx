@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import { TrackYoutubeOverrideDialogPageObject } from "src/components/TrackYoutubeOverrideDialog/TrackYoutubeOverrideDialog.po";
 import { trackYoutubeOverrideTargetFactory } from "src/tests/factories/TrackYoutubeOverrideTarget.factory";
+import { expectWorkspaceOverlayFormDialogVisible } from "src/tests/utils/overlayStackingTestHelpers";
 import { fireEvent, screen, waitFor } from "test-utils";
 
 const unplayableTrackTarget = trackYoutubeOverrideTargetFactory.unplayable();
@@ -21,6 +22,15 @@ let po: TrackYoutubeOverrideDialogPageObject;
 describe("TrackYoutubeOverrideDialog", () => {
   beforeEach(() => {
     po = new TrackYoutubeOverrideDialogPageObject();
+  });
+
+  it("when aboveWorkspaceOverlay is set, paints the form dialog above workspace release chrome", () => {
+    po.renderTrackYoutubeOverrideDialog({
+      target: unplayableTrackTarget,
+      aboveWorkspaceOverlay: true,
+    });
+
+    expectWorkspaceOverlayFormDialogVisible(po.testId);
   });
 
   it("links to the Discogs release video upload page for community sharing", () => {
