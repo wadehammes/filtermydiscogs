@@ -73,18 +73,12 @@ describe("discogsOAuthService", () => {
 
   it("uses crypto.randomInt for OAuth nonces instead of Math.random", async () => {
     mockDiscogsFetch.mockResolvedValue(
-      new Response("{}", {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
+      oauthTokenResponse("req-token", "req-secret"),
     );
     const mathRandom = jest.spyOn(Math, "random");
     const randomInt = jest.spyOn(crypto, "randomInt");
 
-    await discogsOAuthService.makeConsumerRequest(
-      "https://api.discogs.com/releases/1",
-      "GET",
-    );
+    await discogsOAuthService.getRequestToken();
 
     expect(randomInt).toHaveBeenCalled();
     expect(mathRandom).not.toHaveBeenCalled();
@@ -92,7 +86,7 @@ describe("discogsOAuthService", () => {
     mathRandom.mockRestore();
   });
 
-  it("consumer GET signs without an access token in the Authorization header", async () => {
+  it("consumer GET uses Discogs key/secret Authorization instead of OAuth 1.0a signing", async () => {
     mockDiscogsFetch.mockResolvedValue(
       new Response("{}", {
         status: 200,
@@ -109,8 +103,9 @@ describe("discogsOAuthService", () => {
     const authorization = (init?.headers as Record<string, string>)
       ?.Authorization;
 
-    expect(authorization).toContain("oauth_consumer_key=");
-    expect(authorization).not.toMatch(/oauth_token="/);
+    expect(authorization).toBe(
+      "Discogs key=test-consumer-key, secret=test-consumer-secret",
+    );
   });
 
   it("authenticated GET includes oauth_token in the Authorization header", async () => {

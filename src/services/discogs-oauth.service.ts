@@ -201,6 +201,10 @@ class DiscogsOAuthService {
     }
   }
 
+  private buildDiscogsConsumerAuthorizationHeader(): string {
+    return `Discogs key=${this.consumerKey}, secret=${this.consumerSecret}`;
+  }
+
   private async executeDiscogsRequest({
     requestUrl,
     method,
@@ -208,6 +212,7 @@ class DiscogsOAuthService {
     oauthTokenSecret,
     additionalData,
     options,
+    useDiscogsConsumerAuthorization,
   }: {
     requestUrl: string;
     method: string;
@@ -215,14 +220,19 @@ class DiscogsOAuthService {
     oauthTokenSecret: string;
     additionalData: AuthenticatedRequestData;
     options: { skipThrottle?: boolean };
+    useDiscogsConsumerAuthorization?: boolean;
   }): Promise<unknown> {
-    const oauthHeaders = this.getOAuthHeaders(
-      requestUrl,
-      method,
-      oauthToken,
-      oauthTokenSecret,
-      additionalData,
-    );
+    const oauthHeaders = useDiscogsConsumerAuthorization
+      ? {
+          Authorization: this.buildDiscogsConsumerAuthorizationHeader(),
+        }
+      : this.getOAuthHeaders(
+          requestUrl,
+          method,
+          oauthToken,
+          oauthTokenSecret,
+          additionalData,
+        );
 
     const headers: Record<string, string> = {
       "User-Agent": discogsApiUserAgent(),
@@ -302,6 +312,7 @@ class DiscogsOAuthService {
         oauthTokenSecret: "",
         additionalData: {},
         options,
+        useDiscogsConsumerAuthorization: true,
       }),
     );
   }

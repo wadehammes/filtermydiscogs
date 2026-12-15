@@ -1,4 +1,5 @@
 import {
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -8,6 +9,11 @@ import {
 } from "@jest/globals";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
 import { getMockedModule } from "src/tests/mocks/getMockedExport";
+
+const PUBLIC_SHARE_ENV_KEYS = [
+  "DISCOGS_PUBLIC_SHARE_ACCESS_TOKEN",
+  "DISCOGS_PUBLIC_SHARE_ACCESS_TOKEN_SECRET",
+] as const;
 
 jest.mock("src/services/discogs-oauth.service", () => ({
   discogsOAuthService: {
@@ -48,6 +54,12 @@ describe("fetchDiscogsReleaseRecord", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    for (const key of PUBLIC_SHARE_ENV_KEYS) {
+      delete process.env[key];
+    }
   });
 
   it("when authenticated Discogs returns 404, falls back to consumer credentials", async () => {
@@ -274,6 +286,37 @@ describe("fetchDiscogsReleaseRecord", () => {
     expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledTimes(
       1,
     );
+  });
+
+  it("when consumer returns 401 and public-share env tokens are set, falls back without session OAuth", async () => {
+    const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 7564990,
+    });
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockResolvedValue(
+      releaseDetail,
+    );
+    process.env.DISCOGS_PUBLIC_SHARE_ACCESS_TOKEN = "env-access";
+    process.env.DISCOGS_PUBLIC_SHARE_ACCESS_TOKEN_SECRET = "env-secret";
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+      }),
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: true,
+    });
+
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).toHaveBeenCalledWith(RELEASE_URL, "env-access", "env-secret");
   });
 
   it("when consumer returns 500 and verified OAuth is provided, does not resolve OAuth", async () => {
