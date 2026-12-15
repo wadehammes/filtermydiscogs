@@ -45,6 +45,26 @@ export const resolveWhatsNewBulletText = (
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "v2026.12.15",
+    highlights: [
+      {
+        id: "public-crate-release-tracklist",
+        badge: "fixed",
+        text: "Public crate pages: opening a release from a shared link shows the full tracklist again, including when you are still signed in.",
+      },
+      {
+        id: "public-share-release-modal-layout",
+        badge: "fixed",
+        text: "Public crate and playlist shares: release modals size and stack correctly above the mini player on mobile.",
+      },
+      {
+        id: "public-share-release-loading",
+        badge: "improved",
+        text: "Shared listen pages: release details keep loading when an outdated sign-in cookie would previously have blocked the request.",
+      },
+    ],
+  },
+  {
     version: "v2026.12.13",
     highlights: [
       {

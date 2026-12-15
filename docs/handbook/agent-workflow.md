@@ -78,7 +78,7 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 | Command | Read | Purpose |
 | ------- | ---- | ------- |
 | **`/handbook-review`** | [handbook-review/SKILL.md](../../.cursor/skills/handbook-review/SKILL.md) (slash: [command stub](../../.cursor/commands/handbook-review.md)) | Review-only vs handbook; rhythm-style §5 report; **cheap default** (no agent reviewers). **`with-reviewers`** / **`PR-ready`** / **`full staging snapshot`** for **`.cursor/agents/`**. Base = PR parent; trunk monthly: **`full staging snapshot`**. |
-| **`/create-pr`** | [`.cursor/commands/create-pr.md`](../../.cursor/commands/create-pr.md) + [create-pr skill](../../.cursor/skills/create-pr/SKILL.md) | Handbook review → **`st ss --auto`** → **`gh pr edit`** title/body |
+| **`/create-pr`** | [`.cursor/commands/create-pr.md`](../../.cursor/commands/create-pr.md) + [create-pr skill](../../.cursor/skills/create-pr/SKILL.md) | Handbook review → **`st ss --auto`** → **`gh pr edit`** → **`gh pr checks --watch --fail-fast`**; fix CI in-session |
 
 ## Cursor automations (scheduled agents)
 
