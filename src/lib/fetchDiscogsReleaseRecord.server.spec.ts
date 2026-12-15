@@ -6,8 +6,20 @@ import {
   it,
   jest,
 } from "@jest/globals";
+import { DISCOGS_THROTTLE_CALLERS } from "src/constants/discogsThrottleCaller.constants";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
 import { getMockedModule } from "src/tests/mocks/getMockedExport";
+
+const mockRunWithDiscogsThrottleCaller = jest.fn(
+  async (_caller: unknown, work: () => Promise<unknown>) => work(),
+);
+
+jest.mock("src/lib/discogs-throttle-caller", () => ({
+  runWithDiscogsThrottleCaller: (
+    caller: unknown,
+    work: () => Promise<unknown>,
+  ) => mockRunWithDiscogsThrottleCaller(caller, work),
+}));
 
 jest.mock("src/services/discogs-oauth.service", () => ({
   discogsOAuthService: {
@@ -48,6 +60,53 @@ describe("fetchDiscogsReleaseRecord", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it("when throttleCaller is set, runs the fetch inside the Discogs throttle caller scope", async () => {
+    const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 7564990,
+    });
+    mockDiscogsOAuthService.makeConsumerRequest.mockResolvedValue(
+      releaseDetail,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecord({
+        releaseUrl: RELEASE_URL,
+        useAuthenticatedSession: false,
+        throttleCaller: DISCOGS_THROTTLE_CALLERS.apiRelease,
+      }),
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: false,
+    });
+
+    expect(mockRunWithDiscogsThrottleCaller).toHaveBeenCalledWith(
+      DISCOGS_THROTTLE_CALLERS.apiRelease,
+      expect.any(Function),
+    );
+  });
+
+  it("when OAuth succeeds on the first attempt, marks usedAuthenticatedSession true", async () => {
+    const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 7564990,
+    });
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockResolvedValue(
+      releaseDetail,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecord({
+        releaseUrl: RELEASE_URL,
+        useAuthenticatedSession: true,
+        ...TOKENS,
+      }),
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: true,
+    });
+
+    expect(mockDiscogsOAuthService.makeConsumerRequest).not.toHaveBeenCalled();
   });
 
   it("when authenticated Discogs returns 404, falls back to consumer credentials", async () => {
@@ -205,6 +264,100 @@ describe("fetchDiscogsReleaseRecord", () => {
       usedAuthenticatedSession: false,
     });
 
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("when consumer succeeds on public share, does not resolve OAuth lazily", async () => {
+    const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 7564990,
+    });
+    mockDiscogsOAuthService.makeConsumerRequest.mockResolvedValue(
+      releaseDetail,
+    );
+    const resolveVerifiedOAuth = jest.fn(async () => TOKENS);
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+        resolveVerifiedOAuth,
+      }),
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: false,
+    });
+
+    expect(resolveVerifiedOAuth).not.toHaveBeenCalled();
+  });
+
+  it("when consumer returns 401, resolves OAuth lazily via callback", async () => {
+    const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 7564990,
+    });
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockResolvedValue(
+      releaseDetail,
+    );
+    const resolveVerifiedOAuth = jest.fn(async () => TOKENS);
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+        resolveVerifiedOAuth,
+      }),
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: true,
+    });
+
+    expect(resolveVerifiedOAuth).toHaveBeenCalledTimes(1);
+  });
+
+  it("when consumer fails and no OAuth resolver is provided, rethrows consumer error", async () => {
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+      }),
+    ).rejects.toMatchObject({ status: 401 });
+
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("when consumer fails and lazy OAuth resolve returns undefined, rethrows consumer error", async () => {
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+    const resolveVerifiedOAuth = jest.fn(async () => undefined);
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+        resolveVerifiedOAuth,
+      }),
+    ).rejects.toMatchObject({ status: 401 });
+
+    expect(resolveVerifiedOAuth).toHaveBeenCalledTimes(1);
     expect(
       mockDiscogsOAuthService.makeAuthenticatedRequest,
     ).not.toHaveBeenCalled();

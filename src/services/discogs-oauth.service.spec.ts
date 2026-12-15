@@ -358,6 +358,43 @@ describe("discogsOAuthService", () => {
     ).resolves.toBeNull();
   });
 
+  it("returns plain-text success bodies when the response is not JSON", async () => {
+    mockDiscogsFetch.mockResolvedValue(
+      new Response("ok", {
+        status: 200,
+        headers: { "Content-Type": "text/plain" },
+      }),
+    );
+
+    await expect(
+      discogsOAuthService.makeConsumerRequest(
+        "https://api.discogs.com/releases/1",
+        "GET",
+      ),
+    ).resolves.toBe("ok");
+  });
+
+  it("when skipThrottle is set on consumer GET, does not dedupe parallel requests", async () => {
+    mockDiscogsFetch.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          setTimeout(() => resolve(jsonOk({ id: 1 })), 10);
+        }),
+    );
+
+    const url = "https://api.discogs.com/releases/99";
+    await Promise.all([
+      discogsOAuthService.makeConsumerRequest(url, "GET", {
+        skipThrottle: true,
+      }),
+      discogsOAuthService.makeConsumerRequest(url, "GET", {
+        skipThrottle: true,
+      }),
+    ]);
+
+    expect(mockDiscogsFetch).toHaveBeenCalledTimes(2);
+  });
+
   it("uses the JSON error field when message is absent", async () => {
     mockDiscogsFetch.mockResolvedValue(
       new Response(JSON.stringify({ error: "Invalid consumer." }), {

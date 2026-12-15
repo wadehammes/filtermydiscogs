@@ -202,6 +202,51 @@ describe("GET /api/release/[id]", () => {
     );
   });
 
+  it("when publicShare=1 and consumer returns 401 without a session, returns 401", async () => {
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    jest
+      .spyOn(discogsOAuthService, "makeConsumerRequest")
+      .mockRejectedValue(unauthorizedError);
+    const makeAuthenticatedRequest = jest.spyOn(
+      discogsOAuthService,
+      "makeAuthenticatedRequest",
+    );
+
+    const response = await GET(
+      new NextRequest(
+        `http://localhost/api/release/${RELEASE_ID}?publicShare=1`,
+      ),
+      {
+        params: Promise.resolve({ id: RELEASE_ID }),
+      },
+    );
+
+    expect(response.status).toBe(401);
+    expect(makeAuthenticatedRequest).not.toHaveBeenCalled();
+  });
+
+  it("when publicShare=1 and fresh=1, omits Vary Cookie on success", async () => {
+    jest
+      .spyOn(discogsOAuthService, "makeConsumerRequest")
+      .mockResolvedValue(releaseDetail);
+
+    const response = await GET(
+      new NextRequest(
+        `http://localhost/api/release/${RELEASE_ID}?publicShare=1&fresh=1`,
+      ),
+      {
+        params: Promise.resolve({ id: RELEASE_ID }),
+      },
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Vary")).toBeNull();
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
   it("when publicShare=1 and consumer returns 401, falls back to OAuth for a verified session", async () => {
     jest
       .spyOn(discogsOAuthService, "getIdentity")
