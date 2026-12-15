@@ -26,6 +26,33 @@ Domain models use **PascalCase** plural names (`Users`, `Crates`, `CrateReleases
 
 `postinstall` and **`pnpm build`** run **`contract:emit`** only (no **`DATABASE_URL`** required — [`prisma.config.ts`](../../prisma.config.ts) omits `db.connection` when unset). DB sign/verify and other `db:*` scripts load **`.env.local`** via `dotenv-cli`.
 
+### Production / preview database (releases)
+
+**Not every build.** Vercel already runs **`contract:emit`** + **`next build`**. Touch the live database only when the **contract or migrations** in the release change, or when runtime logs show **`CONTRACT_SIGNATURE_*`** / **`contract-signature-verification`** warnings.
+
+The app prefers **`DATABASE_URL_POOLED`** at runtime ([`readRuntimeDatabaseUrlFromEnv`](../../src/lib/databaseUrlEnv.ts)). If that secret points at a different Postgres than **`POSTGRES_URL`** / **`DATABASE_URL`**, APIs keep working against the wrong DB and signature checks warn even after **`db:sign`** on the direct URL.
+
+**When `src/prisma/contract.prisma` or migrations ship (per environment):**
+
+| Target | Steps |
+|--------|--------|
+| **Preview** (staging branch deploys) | `pnpm db:pull:staging` → [`pnpm db:verify-env-alignment`](../../package.json) (or sync below) → `pnpm migration:status` → `pnpm db:migrate:deploy` when pending → `pnpm db:verify` → `pnpm db:sign` |
+| **Production** (after `main` / tag release) | `pnpm db:pull:prod` → alignment → migrate → verify → sign |
+
+**Alignment before sign** (local `.env.local` after pull):
+
+```bash
+pnpm db:verify-env-alignment    # fails if POSTGRES_URL vs DATABASE_URL_POOLED disagree
+# or fix in file:
+node --experimental-strip-types scripts/sync-pooled-database-url-from-postgres.ts .env.local
+# on Vercel (integration source of truth):
+pnpm db:apply-vercel-database-env production   # or preview
+```
+
+After **updating Vercel env** without a git deploy, trigger a **new Production deployment** so functions read the new **`DATABASE_URL_POOLED`**.
+
+**`make release`** ([platform.md → Releases](platform.md#releases)) does not run migrate/sign — run the production row above when the release diff includes contract work; skip when the release is app-only.
+
 Legacy timestamp SQL under [`prisma/migrations/`](../../prisma/migrations/) remains applied on existing databases; new schema changes use the P8 graph migration CLI.
 
 Query pattern (fluent chaining): `orm.Crates.where((crate) => crate.userId.eq(userId)).orderBy(...).all()`. Per-crate release totals for list UIs: [`fetchCrateReleaseCountsByCrateId`](../../src/lib/crate-release-counts.server.ts) (`CrateReleases` **`groupBy("crateId")`** + **`aggregate.count()`**). Pagination: **`.offset(n).limit(m)`** (not `.skip`/`.take`). Row counts: `countRows(orm.Users.where(...))`. Transactions: `db.transaction(async (tx) => tx.orm.public.…)`.
