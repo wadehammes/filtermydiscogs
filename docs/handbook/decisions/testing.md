@@ -14,6 +14,8 @@ These apply to **all** Jest and Playwright work — component PO specs, hook spe
 
 **Numbered handbook item:** [conventions → Non-negotiables §10](../conventions.md#non-negotiables-substantive-work-and-agents) (agents read [non-negotiables.md → Tests](../non-negotiables.md#tests) first).
 
+**Scheduled test-coverage automation** ([test-coverage.md](../../.cursor/automations/test-coverage.md)): backfill gaps with the same outcome bar—prefer component, route, and hook specs that encode what users and clients experience. A red backfill test is a bug signal, not an invitation to edit the spec until CI is green.
+
 ---
 
 | If you are testing… | Prefer | Avoid |
