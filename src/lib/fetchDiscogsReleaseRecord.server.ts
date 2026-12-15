@@ -15,6 +15,7 @@ export interface FetchDiscogsReleaseRecordParams {
   accessTokenSecret?: string | undefined;
   throttleCaller?: DiscogsThrottleCaller | undefined;
   skipDiscogsThrottle?: boolean | undefined;
+  authenticatedRequestOnly?: boolean | undefined;
 }
 
 const fetchDiscogsReleaseRecordInner = async ({
@@ -23,6 +24,7 @@ const fetchDiscogsReleaseRecordInner = async ({
   accessToken,
   accessTokenSecret,
   skipDiscogsThrottle,
+  authenticatedRequestOnly,
 }: Omit<
   FetchDiscogsReleaseRecordParams,
   "throttleCaller"
@@ -47,7 +49,7 @@ const fetchDiscogsReleaseRecordInner = async ({
       const status = getDiscogsApiErrorStatus(error);
       const releaseMissingOrRejectedToken =
         status === 404 || isDiscogsInvalidTokenStatus(status);
-      if (!releaseMissingOrRejectedToken) {
+      if (authenticatedRequestOnly || !releaseMissingOrRejectedToken) {
         throw error;
       }
     }
@@ -117,6 +119,7 @@ export const fetchDiscogsReleaseRecordForPublicShare = async ({
       accessTokenSecret: verifiedOAuth.accessTokenSecret,
       throttleCaller,
       skipDiscogsThrottle,
+      authenticatedRequestOnly: true,
     });
     return { release, usedAuthenticatedSession: true };
   }

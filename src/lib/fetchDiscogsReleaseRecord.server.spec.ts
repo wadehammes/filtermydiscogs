@@ -178,6 +178,39 @@ describe("fetchDiscogsReleaseRecord", () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 
+  it("when consumer returns 401 and verified OAuth is provided, falls back to OAuth without a second consumer call", async () => {
+    const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 7564990,
+    });
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockResolvedValue(
+      releaseDetail,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+        verifiedOAuth: TOKENS,
+      }),
+    ).resolves.toEqual({
+      release: releaseDetail,
+      usedAuthenticatedSession: true,
+    });
+
+    expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledTimes(
+      1,
+    );
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).toHaveBeenCalledTimes(1);
+  });
+
   it("when consumer returns 404 and verified OAuth is provided, falls back to OAuth", async () => {
     const releaseDetail = discogsReleaseJsonFactory.withTracklistAndVideos({
       id: 7564990,
@@ -203,7 +236,39 @@ describe("fetchDiscogsReleaseRecord", () => {
       usedAuthenticatedSession: true,
     });
 
-    expect(mockDiscogsOAuthService.makeAuthenticatedRequest).toHaveBeenCalled();
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).toHaveBeenCalledTimes(1);
+    expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledTimes(
+      1,
+    );
+  });
+
+  it("when consumer fails and OAuth also fails on public share, does not call consumer again", async () => {
+    const unauthorizedError = new Error(
+      "You must authenticate to access this resource.",
+    ) as Error & { status: number };
+    unauthorizedError.status = 401;
+    mockDiscogsOAuthService.makeConsumerRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+    mockDiscogsOAuthService.makeAuthenticatedRequest.mockRejectedValue(
+      unauthorizedError,
+    );
+
+    await expect(
+      fetchDiscogsReleaseRecordForPublicShare({
+        releaseUrl: RELEASE_URL,
+        verifiedOAuth: TOKENS,
+      }),
+    ).rejects.toMatchObject({ status: 401 });
+
+    expect(mockDiscogsOAuthService.makeConsumerRequest).toHaveBeenCalledTimes(
+      1,
+    );
+    expect(
+      mockDiscogsOAuthService.makeAuthenticatedRequest,
+    ).toHaveBeenCalledTimes(1);
   });
 
   it("uses consumer credentials when the session is not authenticated", async () => {
