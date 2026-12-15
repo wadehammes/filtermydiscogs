@@ -222,6 +222,23 @@ Wire-up: **`pnpm exec fallow agent install --harness cursor --without hooks --wi
 
 ## Environment variables
 
+### Production domains
+
+**Canonical URL:** **`https://www.filtermydisco.gs`** ([`DEFAULT_SITE_URL`](../../src/constants/siteMetadata.ts) / production **`NEXT_PUBLIC_SITE_URL`**). Metadata, sitemap, OAuth callbacks, and **`public/llms*.txt`** use this host only. The real apex is **`filtermydisco.gs`** — **`gs`** is the **TLD**, not a second label after **`.com`**.
+
+**`.com` aliases** (**`filtermydisco.com`**, **`filtermydiscogs.com`**) catch traffic from people who do not realize **`.gs`** is a country code TLD: they type **`.com`**, or they read **`filtermydisco.gs`** as **`filtermydiscogs`** (same spelling as the repo name) on **`.com`**. Both redirect to **`https://www.filtermydisco.gs`**.
+
+On **Vercel** (**`filtermydiscogs`**, team **`worldwadeweb`**), redirects are configured in **Project → Domains** (not **`next.config`** or **`vercel.json`**):
+
+| Host | Role |
+|------|------|
+| **`filtermydisco.gs`** | Primary apex; redirects to **`www`** |
+| **`www.filtermydisco.gs`** | Canonical production URL |
+| **`filtermydisco.com`** | **`.com`** guess for **`filtermydisco`** → **`https://www.filtermydisco.gs`** |
+| **`filtermydiscogs.com`** | **`.com`** guess for **`filtermydiscogs`** → **`https://www.filtermydisco.gs`** |
+
+Do not set **`NEXT_PUBLIC_SITE_URL`** (or Discogs callback URLs) to typo hosts. Add **`www`** variants of typo domains the same way if you register them.
+
 | Variable | Purpose |
 |----------|---------|
 | `DISCOGS_CONSUMER_KEY` / `DISCOGS_CONSUMER_SECRET` | OAuth app credentials |
