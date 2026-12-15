@@ -123,14 +123,15 @@ class DiscogsOAuthService {
       method,
     };
 
-    const token = {
-      key: oauthToken,
-      secret: oauthTokenSecret,
-    };
+    const oauthData =
+      oauthToken.length > 0 && oauthTokenSecret.length > 0
+        ? this.oauth.authorize(requestData, {
+            key: oauthToken,
+            secret: oauthTokenSecret,
+          })
+        : this.oauth.authorize(requestData);
 
-    const oauthHeaders = this.oauth.toHeader(
-      this.oauth.authorize(requestData, token),
-    );
+    const oauthHeaders = this.oauth.toHeader(oauthData);
 
     return oauthHeaders as OAuthHeaders;
   }
