@@ -51,6 +51,10 @@ deny_tool() {
   }'
 }
 
+allow_shell() {
+  jq -n '{ permission: "allow" }'
+}
+
 advise_context() {
   local ctx="$1"
   jq -n --arg c "$ctx" '{ additional_context: $c }'

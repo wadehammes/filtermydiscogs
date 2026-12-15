@@ -11,6 +11,10 @@ export type DiscogsReleaseProxyAuth = {
   accessTokenSecret?: string;
 };
 
+export const isPublicShareDiscogsReleaseProxyRequest = (
+  request: NextRequest,
+): boolean => request.nextUrl.searchParams.get("publicShare") === "1";
+
 export const resolveDiscogsReleaseProxyAuthFromRequest = async (
   request: NextRequest,
 ): Promise<DiscogsReleaseProxyAuth> => {

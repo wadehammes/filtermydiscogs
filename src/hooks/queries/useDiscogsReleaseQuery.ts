@@ -14,12 +14,16 @@ export interface UseDiscogsReleaseQueryParams {
   releaseId: string;
   enabled?: boolean;
   initialDiscogsReleaseDetail?: DiscogsReleaseDetail;
+  publicShare?: boolean;
 }
 
-export const discogsReleaseQueryOptions = (releaseId: string) =>
+export const discogsReleaseQueryOptions = (
+  releaseId: string,
+  { publicShare = false }: { publicShare?: boolean } = {},
+) =>
   queryOptions({
-    queryKey: DiscogsReleaseQueryKeys.byId(releaseId),
-    queryFn: () => api.discogsRelease(releaseId),
+    queryKey: DiscogsReleaseQueryKeys.byId(releaseId, publicShare),
+    queryFn: () => api.discogsRelease(releaseId, { publicShare }),
     staleTime: DISCOGS_RELEASE_DETAIL_STALE_MS,
     gcTime: DISCOGS_RELEASE_DETAIL_GC_MS,
     retry: discogsTransientProxyShouldRetry,
@@ -30,13 +34,14 @@ export const useDiscogsReleaseQuery = ({
   releaseId,
   enabled = false,
   initialDiscogsReleaseDetail,
+  publicShare = false,
 }: UseDiscogsReleaseQueryParams) => {
   const hasInitialPayload =
     initialDiscogsReleaseDetail !== undefined &&
     String(initialDiscogsReleaseDetail.id) === releaseId;
 
   return useQuery({
-    ...discogsReleaseQueryOptions(releaseId),
+    ...discogsReleaseQueryOptions(releaseId, { publicShare }),
     enabled: enabled && !!releaseId,
     ...(hasInitialPayload
       ? {

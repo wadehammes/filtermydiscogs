@@ -16,9 +16,15 @@ export const reportApiRouteFailure = (
   context?: {
     status?: number;
     extra?: Record<string, unknown>;
+    alsoReportStatuses?: readonly number[];
   },
 ) => {
-  if (!shouldReportHttpFailure(context?.status)) {
+  const shouldReportOptions =
+    context?.alsoReportStatuses !== undefined
+      ? { alsoReportStatuses: context.alsoReportStatuses }
+      : undefined;
+
+  if (!shouldReportHttpFailure(context?.status, shouldReportOptions)) {
     return;
   }
 

@@ -43,7 +43,9 @@ describe("prefetchReleaseOpenData", () => {
       queryKey: DiscogsReleaseQueryKeys.byId(String(releaseId)),
     });
 
-    expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId));
+    expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId), {
+      publicShare: false,
+    });
   });
 
   it("does not prefetch release detail when it is already cached", () => {

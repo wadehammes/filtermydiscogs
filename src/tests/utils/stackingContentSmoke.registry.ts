@@ -72,7 +72,7 @@ export const STACKING_CONTENT_SMOKE_CASES = [
     id: "public-release-modal-dock",
     specPath: "src/components/PublicReleaseModal/PublicReleaseModal.spec.tsx",
     testTitle:
-      "body-portals above the playback dock with modalPublic width on the popup",
+      "shell-portals with modalPublic width on the popup when a playback overlay portal is mounted",
   },
   {
     id: "workspace-overlay-scroll-modal",

@@ -105,6 +105,6 @@ Hooks enforce one edit at a time; before a PR, run **`/handbook-review`** (loads
 1. Add or edit a script under `.cursor/hooks/` (read JSON from **stdin**; use `_lib.sh` helpers). **Stop** checks: add a `stop_section_*` in **`_stop_checks.sh`** and call it from **`session-stop-checks.sh`** (do not add another `stop` entry in **`hooks.json`** — one orchestrator only).
 2. Wire it in `.cursor/hooks.json` with the right event and matcher.
 3. `chmod +x` the script and document it in the table above.
-4. Blocking hooks return `{ "permission": "deny", ... }` on `preToolUse`; advisory hooks return `{ "additional_context": "..." }` on `postToolUse`; `stop` uses `{ "followup_message": "..." }`.
+4. `beforeShellExecution` hooks with `failClosed: true` must print `{ "permission": "allow" }` (or `deny`) on stdout for every matched command — silent `exit 0` is treated as hook failure and blocks the shell command. Use `allow_shell` / `deny` JSON from `_lib.sh`. Other blocking hooks return `{ "permission": "deny", ... }` on `preToolUse`; advisory hooks return `{ "additional_context": "..." }` on `postToolUse`; `stop` uses `{ "followup_message": "..." }`.
 
 Debug via Cursor **Settings → Hooks** or the **Hooks** output channel. Reload happens on `hooks.json` save; restart Cursor if hooks do not pick up.
