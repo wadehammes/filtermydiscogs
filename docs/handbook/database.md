@@ -24,7 +24,7 @@ Domain models use **PascalCase** plural names (`Users`, `Crates`, `CrateReleases
 | Verify marker + schema | `pnpm db:verify` |
 | Plan next migration | `pnpm migration:plan` |
 
-`postinstall` and **`pnpm build`** run **`contract:emit`** only (no **`DATABASE_URL`** required — [`prisma.config.ts`](../../prisma.config.ts) omits `db.connection` when unset). DB sign/verify and other `db:*` scripts load **`.env.local`** via `dotenv-cli`.
+`postinstall` and **`pnpm build`** run **`contract:emit`** only (no **`DATABASE_URL`** required — [`prisma.config.ts`](../../prisma.config.ts) omits `db.connection` when unset). DB sign/verify and other `db:*` scripts load **`.env.local`** via **`dotenv-cli -o`** (override shell/mise exports). **`pnpm db:verify-env-alignment`** checks the file **and** warns when **`DATABASE_URL`** / **`POSTGRES_URL`** / **`DATABASE_URL_POOLED`** already in the environment disagree with that file.
 
 ### Production / preview database (releases)
 
@@ -42,7 +42,7 @@ The app prefers **`DATABASE_URL_POOLED`** at runtime ([`readRuntimeDatabaseUrlFr
 **Alignment before sign** (local `.env.local` after pull):
 
 ```bash
-pnpm db:verify-env-alignment    # fails if POSTGRES_URL vs DATABASE_URL_POOLED disagree
+pnpm db:verify-env-alignment    # file + shell: POSTGRES_URL vs DATABASE_URL_POOLED; stale mise exports
 # or fix in file:
 node --experimental-strip-types scripts/sync-pooled-database-url-from-postgres.ts .env.local
 # on Vercel (integration source of truth):

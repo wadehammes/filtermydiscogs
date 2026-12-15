@@ -3,21 +3,41 @@ import { rewritePrismaPostgresDirectHostToPooled } from "../src/lib/databaseUrlE
 
 const envPath = process.argv[2] ?? ".env.local";
 
-const readEnv = (text, key) => {
-  const match = text.match(new RegExp(`^${key}=(.+)$`, "m"));
-  if (!match) {
-    return undefined;
-  }
-  const raw = match[1].replace(/^["']|["']$/g, "");
+const isUsablePostgresUrl = (raw) => {
   if (
     !raw ||
     raw.startsWith("[") ||
     raw.includes("[SENSITIVE]") ||
     raw.startsWith("eyJ")
   ) {
+    return false;
+  }
+  try {
+    const url = new URL(raw);
+    return (
+      (url.protocol === "postgres:" || url.protocol === "postgresql:") &&
+      url.hostname.length > 0
+    );
+  } catch {
+    return false;
+  }
+};
+
+const readEnv = (text, key) => {
+  const match = text.match(new RegExp(`^${key}=(.+)$`, "m"));
+  if (!match) {
     return undefined;
   }
-  return raw;
+  const raw = match[1].replace(/^["']|["']$/g, "");
+  return isUsablePostgresUrl(raw) ? raw : undefined;
+};
+
+const readProcessEnv = (key) => {
+  const raw = process.env[key]?.trim();
+  if (!raw) {
+    return undefined;
+  }
+  return isUsablePostgresUrl(raw) ? raw : undefined;
 };
 
 const postgresUser = (urlString) => {
@@ -81,6 +101,24 @@ if (pooledUrl && pooledUrl !== expectedPooled) {
   }
 }
 
+const shellKeys = ["POSTGRES_URL", "DATABASE_URL", "DATABASE_URL_POOLED"];
+
+for (const key of shellKeys) {
+  const shellValue = readProcessEnv(key);
+  if (!shellValue) {
+    continue;
+  }
+  const fileValue = readEnv(text, key);
+  if (!fileValue) {
+    continue;
+  }
+  if (postgresUser(shellValue) !== postgresUser(fileValue)) {
+    mismatches.push(
+      `${key} in the shell environment does not match ${envPath} (stale mise/exported env?)`,
+    );
+  }
+}
+
 if (mismatches.length > 0) {
   console.error(
     `Database env alignment failed for ${envPath}:\n- ${mismatches.join("\n- ")}`,
@@ -90,9 +128,12 @@ if (mismatches.length > 0) {
     envPath,
   );
   console.error("Vercel: pnpm db:apply-vercel-database-env production|preview");
+  console.error(
+    "Shell: unset DATABASE_URL DATABASE_URL_POOLED POSTGRES_URL or open a fresh shell after db:pull:*",
+  );
   process.exit(1);
 }
 
 console.log(
-  `OK: POSTGRES_URL, DATABASE_URL, and DATABASE_URL_POOLED align (${pgUser?.slice(0, 8)}…).`,
+  `OK: POSTGRES_URL, DATABASE_URL, and DATABASE_URL_POOLED align in ${envPath} (${pgUser?.slice(0, 8)}…).`,
 );
