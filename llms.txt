@@ -8,6 +8,7 @@ Trunk branch: **staging**. Stack work: **`st`** / gh-stack ([docs/handbook/platf
 
 - **Humans:** [docs/handbook/for-humans.md](docs/handbook/for-humans.md)
 - **Agents:** [AGENTS.md](AGENTS.md) · [non-negotiables.md](docs/handbook/non-negotiables.md) · [llms.md](docs/handbook/llms.md) (core table) · [llms-tasks.md](docs/handbook/llms-tasks.md) (detail, one section)
+- **Next.js App Router / bundle / dev verify:** [.cursor/skills/nextjs-agent-skills/SKILL.md](.cursor/skills/nextjs-agent-skills/SKILL.md) · `mise run agent-skills-install` (global skills, maintainer)
 - **Patterns:** [decisions.md](docs/handbook/decisions.md) hub · [decisions/](docs/handbook/decisions/README.md) topic files · [false choices](docs/handbook/decisions/false-choices.md)
 
 ## Handbook index

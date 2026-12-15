@@ -77,3 +77,7 @@ run = "bash scripts/weekly-ops.sh"
 [tasks.ci-smoke]
 description = "Playwright smoke only (not full mise ci)"
 run = "pnpm test:e2e:smoke"
+
+[tasks.agent-skills-install]
+description = "Install Vercel Next.js global agent skills for Cursor (see nextjs-agent-skills skill)"
+run = "bash scripts/install-vercel-agent-skills.sh"

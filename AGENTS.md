@@ -22,6 +22,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Next.js agent skills (on demand)
+
+App Router pages, RSC/`use client`, bundles, or runtime verify: **llms.md** → [nextjs-agent-skills](./.cursor/skills/nextjs-agent-skills/SKILL.md) (then **one** Vercel global skill from its table). Maintainer: **`mise run agent-skills-install`**. Handbook + conventions beat generic Tailwind or repo-forbidden patterns.
+
 ## MCP integrations (on demand)
 
 Load via **llms.md** only — [sentry](./.cursor/skills/sentry/SKILL.md), [resend](./.cursor/skills/resend/SKILL.md), [ops-health-check](./.cursor/skills/ops-health-check/SKILL.md).

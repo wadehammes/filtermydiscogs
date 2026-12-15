@@ -27,6 +27,7 @@ Reuse existing hooks, components, and `api.*`—no parallel implementations. Con
 | Branches / PRs | [conventions.md → Non-negotiables §8](conventions.md#non-negotiables-substantive-work-and-agents) + [platform.md → Stacked pull requests](platform.md#stacked-pull-requests-st) — **`st`** / gh-stack; plan layers before the first edit |
 | Tests | [conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents) (TDD, factories, flat hook `describe`, mocks in POs) |
 | CSS / layout | [conventions.md](conventions.md) mobile-first, Stylelint nesting |
+| App Router pages, RSC/`use client`, bundle, runtime verify | [nextjs-agent-skills/SKILL.md](../../.cursor/skills/nextjs-agent-skills/SKILL.md) (then one Vercel global skill from its table) + [decisions/app-router-and-rendering.md](decisions/app-router-and-rendering.md) |
 | New API | [api-routes.md](api-routes.md) + [database.md](database.md) |
 | Storage / privacy | [data-storage.md](data-storage.md) |
 
@@ -153,4 +154,4 @@ Read-only agents in **`.cursor/agents/`** return a verdict + one line per findin
 
 ## Skills
 
-Kickoff-style workflows live under **`.cursor/skills/`** — load one when the task matches (**`create-component`** for new UI: reuse check → scaffold → spec → **`styling-reviewer`**). Index: [`.cursor/skills/README.md`](../../.cursor/skills/README.md).
+Kickoff-style workflows live under **`.cursor/skills/`** — load one when the task matches (**`create-component`** for new UI: reuse check → scaffold → spec → **`styling-reviewer`**; **`nextjs-agent-skills`** when touching **`src/app`**, layouts, client boundaries, or bundle/runtime verify — pair with at most **one** global skill from its table). Index: [`.cursor/skills/README.md`](../../.cursor/skills/README.md). Maintainer install: **`mise run agent-skills-install`** ([maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md)).

@@ -10,6 +10,7 @@ Short task checklists; **`docs/handbook/`** stays canonical. Load **one** skill 
 | [handbook-review](./handbook-review/SKILL.md)                           | Read-only diff vs handbook (`/handbook-review`, create-pr, pre-merge) |
 | [pre-merge-review](./pre-merge-review/SKILL.md)                       | Simplify + Bugbot + security + handbook-review before commit/PR |
 | [typescript-react-guardrails](./typescript-react-guardrails/SKILL.md) | TS/TSX style, props, Link, classNames                      |
+| [nextjs-agent-skills](./nextjs-agent-skills/SKILL.md)                 | Vercel global Next skills (dev loop, bundle, perf, RSC) + handbook precedence |
 | [hook-feature-specs](./hook-feature-specs/SKILL.md)                   | `src/hooks/*.hook.spec`, TDD, `api.*` mocks                |
 | [component-and-po-specs](./component-and-po-specs/SKILL.md)           | Component/context specs, POs, TestProviders                |
 | [factories](./factories/SKILL.md)                                     | Test data from `src/tests/factories`                       |

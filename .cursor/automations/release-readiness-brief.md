@@ -32,7 +32,7 @@ Cron runs should **`git fetch origin staging`** and **`git fetch --tags`**. Merg
 
 ---
 
-**Read-only** checklist before **`make release tag=vX.Y.Z`** from **`staging`**. Does **not** tag, push, or run **`verify-vercel-for-release.sh`** (maintainer-local gate).
+**Read-only** checklist before **`make release`** / calendar tag from **`staging`**. Does **not** tag, push, or run **`verify-vercel-for-release.sh`** (maintainer-local gate). Suggest next tag with **`pnpm release:tag:suggest`** ([platform.md → Release tag naming](../../docs/handbook/platform.md#release-tag-naming-calendar-us-eastern)).
 
 **Repo:** `wadehammes/filtermydiscogs`  
 **Production:** Vercel `filtermydiscogs` / team `worldwadeweb`  
@@ -44,7 +44,7 @@ Answer: “Is it reasonable to cut a release this week?” in one Slack message�
 
 ## Handbook
 
-[platform.md → Release](../../docs/handbook/platform.md) — who may update **`main`**, `make release`, `RELEASE_PUSH_TOKEN`
+[platform.md → Releases](../../docs/handbook/platform.md#releases) — who may update **`main`**, **`make release`**, **`release-tag`** workflow, mobile hotfix reconcile, **`RELEASE_PUSH_TOKEN`** / **`VERCEL_TOKEN`**
 
 ## Workflow
 
@@ -95,7 +95,7 @@ _{Weekday, Month D, YYYY}_ · `staging` → `main`
 • <https://vercel.com/worldwadeweb/filtermydiscogs|Vercel>
 • <https://filtermydiscogs.sentry.io/issues/?project=fmd-nextjs&query=is%3Aunresolved+environment%3Aproduction+user.visible%3Atrue|User-visible issues>
 
-_Read-only. Cut release: `make release tag=vX.Y.Z` from `staging` per platform.md._
+_Read-only. Cut release: `make release` (auto ET tag) or `make release tag=vYYYY.MM.DD[.N]` from `staging` per platform.md._
 ```
 
 ## Safety

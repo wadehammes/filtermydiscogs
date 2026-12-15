@@ -1,0 +1,105 @@
+name: release-tag
+# Push a v* tag on a staging commit (phone-friendly alternative to `make release`).
+# Triggers create-release (release.yml) the same as a local tag push.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Calendar tag (vYYYY.MM.DD or vYYYY.MM.DD.N). Leave empty for next tag today (ET).
+        required: false
+        default: ""
+        type: string
+      ref:
+        description: Branch name or commit SHA to tag (default staging tip)
+        required: false
+        default: staging
+        type: string
+      skip_vercel_verify:
+        description: Skip Vercel team membership check (break-glass only)
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ref to tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve and validate release tag
+        id: release_tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          git fetch --tags origin
+          if [ -n "${INPUT_TAG}" ]; then
+            node scripts/releaseTag.mjs validate "${INPUT_TAG}"
+            {
+              echo "tag<<RELEASE_TAG_EOF"
+              printf '%s\n' "${INPUT_TAG}"
+              echo "RELEASE_TAG_EOF"
+            } >> "${GITHUB_OUTPUT}"
+          else
+            RELEASE_TAG_LIST="$(git tag -l 'v*' | LC_ALL=C sort -V)"
+            export RELEASE_TAG_LIST
+            tag="$(node scripts/releaseTag.mjs next)"
+            echo "Resolved tag: ${tag}"
+            {
+              echo "tag<<RELEASE_TAG_EOF"
+              printf '%s\n' "${tag}"
+              echo "RELEASE_TAG_EOF"
+            } >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Ensure ref is on staging lineage
+        run: |
+          git fetch origin staging
+          if ! git merge-base --is-ancestor HEAD "origin/staging"; then
+            echo "::error::Ref must be merged to staging (ancestor of origin/staging)."
+            exit 1
+          fi
+
+      - name: Verify tag does not exist
+        env:
+          RELEASE_PUSH_TOKEN: ${{ secrets.RELEASE_PUSH_TOKEN }}
+          RELEASE_TAG: ${{ steps.release_tag.outputs.tag }}
+        run: |
+          if [ -z "${RELEASE_PUSH_TOKEN}" ]; then
+            echo "::error::Add repository secret RELEASE_PUSH_TOKEN. See docs/handbook/platform.md → Releases."
+            exit 1
+          fi
+          if git ls-remote --tags "https://x-access-token:${RELEASE_PUSH_TOKEN}@github.com/${{ github.repository }}.git" \
+            "refs/tags/${RELEASE_TAG}" | grep -q .; then
+            echo "::error::Tag ${RELEASE_TAG} already exists on origin."
+            exit 1
+          fi
+
+      - name: Verify Vercel release permission
+        if: ${{ inputs.skip_vercel_verify != true }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: bash scripts/verify-vercel-for-release.sh
+
+      - name: Create and push tag
+        env:
+          RELEASE_PUSH_TOKEN: ${{ secrets.RELEASE_PUSH_TOKEN }}
+          RELEASE_TAG: ${{ steps.release_tag.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${RELEASE_PUSH_TOKEN}@github.com/${{ github.repository }}.git"
+          git tag "${RELEASE_TAG}"
+          git push origin "${RELEASE_TAG}"

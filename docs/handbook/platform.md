@@ -98,7 +98,7 @@ Do **not** add an **`update`** rule on **`staging`**: it restricts *all* ref upd
 | Require a pull request | **Off** (production is not merge-driven) |
 | Restrict who can push | On — **no human teams** on the allow list |
 
-**Who may update `main`:** only [`.github/workflows/release.yml`](../../.github/workflows/release.yml) after **`make release tag=vX.Y.Z`**. The **`Production — main`** ruleset **`update`** rule blocks the default **`GITHUB_TOKEN`** push; the **Reset Main** step uses repository secret **`RELEASE_PUSH_TOKEN`** (fine-grained or classic **PAT** with **Contents** read/write on this repo). The PAT **owner** must appear on the ruleset **bypass** list ([`production-main.json`](../../.github/rulesets/production-main.json) includes repo **admin** role and the maintainer user used for release automation). **`GITHUB_TOKEN`** is **not** a bypass for **`update`** (do not rely on **`github-actions[bot]`** on the bypass list). Repo **admins** can also push **`refs/tags/vX.Y.Z:main`** locally (ruleset bypass).
+**Who may update `main`:** only [`.github/workflows/release.yml`](../../.github/workflows/release.yml) after a calendar **`v*`** tag push ([`make release`](../../Makefile) or **`release-tag`**). The **`Production — main`** ruleset **`update`** rule blocks the default **`GITHUB_TOKEN`** push; the **Reset Main** step uses repository secret **`RELEASE_PUSH_TOKEN`** (fine-grained or classic **PAT** with **Contents** read/write on this repo). The PAT **owner** must appear on the ruleset **bypass** list ([`production-main.json`](../../.github/rulesets/production-main.json) includes repo **admin** role and the maintainer user used for release automation). **`GITHUB_TOKEN`** is **not** a bypass for **`update`** (do not rely on **`github-actions[bot]`** on the bypass list). Repo **admins** can also push **`refs/tags/vX.Y.Z:main`** locally (ruleset bypass).
 
 **If Reset Main fails with `Cannot update this protected ref` but the secret is set:** first confirm the job is not still pushing as **`github-actions[bot]`** — [`release.yml`](../../.github/workflows/release.yml) checkout must use **`persist-credentials: false`** (otherwise the default checkout credential overrides the PAT in the remote URL). Then confirm the PAT owner is on the bypass list: regenerate on the **same GitHub user** listed in **`production-main.json`** (or add that user on ruleset **23658577**), and re-test locally before re-running Actions:
 
@@ -114,6 +114,8 @@ Success looks like **`Bypassed rule violations`** (same as a manual admin push),
 **Who can cut a release.** GitHub tag push needs repo **admin** (or ruleset bypass) for **`v*`** tags. The workflow push to **`main`** uses **`RELEASE_PUSH_TOKEN`**, not the tagger’s identity. The local gate for production impact is **Vercel**: **`make release`** runs [`scripts/verify-vercel-for-release.sh`](../../scripts/verify-vercel-for-release.sh) first and refuses anyone whose Vercel team role on **`worldwadeweb`** (override with **`VERCEL_TEAM_ID`**) is below **Member** — **Developer** and lower cannot run release. That person also needs **`vercel login`** or **`VERCEL_TOKEN`** locally.
 
 **Local `make release`:** run from **`staging`** only ([`Makefile`](../../Makefile)); **`verify-vercel-team`** then tag push (Git may print **Bypassed rule violations** on tag create — expected). After the push, [`scripts/watch-release.sh`](../../scripts/watch-release.sh) polls **`create-release`** and runs **`gh run watch`** when the **GitHub CLI** is installed; without **`gh`**, the tag still releases and the script prints the Actions URL. Ensure **`RELEASE_PUSH_TOKEN`** is configured so Reset Main can update **`main`**.
+
+**GitHub Actions `release-tag`** ([`release-tag.yml`](../../.github/workflows/release-tag.yml)): **`workflow_dispatch`** alternative when you are not on a machine with **`vercel login`**. Inputs: **`tag`** (optional calendar tag — empty = next ET-day tag via [`releaseTag.mjs`](../../scripts/releaseTag.mjs)), **`ref`** (branch or SHA to tag — default **`staging`**; use the promoted preview SHA after a Vercel hotfix), optional **`skip_vercel_verify`** (break-glass only). The job checks the ref is an ancestor of **`origin/staging`**, runs [`verify-vercel-for-release.sh`](../../scripts/verify-vercel-for-release.sh) when verify is on (**`VERCEL_TOKEN`** repo secret), then creates and pushes the tag with **`RELEASE_PUSH_TOKEN`** (PAT owner needs **`v*`** tag ruleset bypass, same as local). Example from a phone with **`gh`**: **`gh workflow run release-tag.yml -f ref=staging`** (auto tag) or **`-f tag=v2026.12.15.1 -f ref=<full-sha>`**.
 
 **Maintain rulesets (API):** canonical JSON under [`.github/rulesets/`](../../.github/rulesets/). Re-apply after edits:
 
@@ -137,7 +139,8 @@ List live rulesets: **`gh api repos/wadehammes/filtermydiscogs/rulesets`**
 | `git push origin main` (human) | Denied |
 | PR into **`main`** | Blocked or non-mergeable for contributors |
 | PR into **`staging`** without green **`Unit gates`** + **`E2E smoke`** | Blocked |
-| `make release tag=vX.Y.Z` from an allowed maintainer | Tag push → **`create-release`** → **`main`** updates → GitHub Release |
+| `make release` / calendar **`v*`** tag from an allowed maintainer | Tag push → **`create-release`** → **`main`** updates → GitHub Release |
+| **Actions → `release-tag`** workflow dispatch (or **`gh workflow run release-tag.yml`**) | Same tag push → **`create-release`** → **`main`** updates → GitHub Release |
 
 Local Biome “changed files” checks use **`origin/staging`** as the baseline ([`package.json`](../../package.json) **`lint:check`**) so they match trunk, not production.
 
@@ -464,6 +467,7 @@ Manual follow-up (out of repo): configure **Google Consent Mode v2** in the GTM 
 | Maintainer cost (Herdr + `agent`) | [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md) — repo root cwd, **`composer-2.5`**, [Herdr and Zed](#herdr-and-zed-maintainer-workflow) |
 | Scheduled automations | [`.cursor/automations/`](../../.cursor/automations/) — policy in git; index [agent-workflow.md → Cursor automations](agent-workflow.md#cursor-automations-scheduled-agents); [automation-session-start.md](../../.cursor/automations/automation-session-start.md) + **Run path** + [templates/](../../.cursor/automations/templates/); trigger JSON [automation-trigger-scope.md](../../.cursor/automations/automation-trigger-scope.md); models [automation-model-tier.md](../../.cursor/automations/automation-model-tier.md); PR dedup [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md) |
 | Project skills | [`.cursor/skills/README.md`](../../.cursor/skills/README.md) — load **one** skill when **llms.md** routes there |
+| Vercel Next.js global skills | [`.cursor/skills/nextjs-agent-skills/SKILL.md`](../../.cursor/skills/nextjs-agent-skills/SKILL.md) — install **`mise run agent-skills-install`** (global **`~/.agents/skills/`**, not committed) |
 | Fallow MCP | [`.cursor/mcp.json`](../../.cursor/mcp.json) — wire-up under [Fallow vs Knip](#fallow-vs-knip) |
 | Zed (human editor) | [`.zed/settings.json`](../../.zed/settings.json) — vtsls **`tsdk`**, CSS **`composes`** custom data |
 | Codebase index exclusions | [`.cursorignore`](../../.cursorignore) — semantic search scope (see below) |
@@ -485,9 +489,55 @@ Production promotion is **tag-driven**, not a merge into **`main`**:
 
 1. Merge and validate work on **`staging`** (CI green on the PR).
 2. If the release includes **Prisma contract or migration** changes, complete the **production** database checklist in [database.md → Production / preview database (releases)](database.md#production--preview-database-releases) **before** tagging (migrate → verify → sign on the real prod Postgres; align **`DATABASE_URL_POOLED`** with **`POSTGRES_URL`**). App-only releases skip this step.
-3. From **`staging`** (or a release commit reachable from it), run **`make release tag=vX.Y.Z`** ([`Makefile`](../../Makefile)) — pushes a **`v*`** tag.
+3. Push a calendar **`v*`** tag on the commit you want in production — locally **`pnpm release`** from **`staging`** ([`release-local.sh`](../../scripts/release-local.sh); **`make release`** is a thin alias), or **Actions → `release-tag` → Run workflow** / **`gh workflow run release-tag.yml`** ([`release-tag.yml`](../../.github/workflows/release-tag.yml)) — see [Release tag naming](#release-tag-naming-calendar-us-eastern).
 4. [`.github/workflows/release.yml`](../../.github/workflows/release.yml) (**`create-release`**) on tag push: updates **`main`** to that ref, generates changelog, creates the GitHub Release.
 
 Vercel Production then builds **`main`** with **`pnpm contract:emit`** + **`next build`**; no extra manual sign step per deploy unless step 2 applied.
 
 See [Branching and GitHub rulesets](#branching-and-github-rulesets) for protecting **`main`**.
+
+### Release tag naming (calendar, US Eastern)
+
+New production tags use the **calendar date in `America/New_York` (ET)**, not semver:
+
+| Order that ET day | Tag example |
+| ----------------- | ----------- |
+| First release | **`v2026.12.15`** |
+| Second same day | **`v2026.12.15.1`** |
+| Third same day | **`v2026.12.15.2`** |
+
+Legacy tags (**`v8.*`**, **`v9.0.0`**, …) stay on **`main`** history; **new** tags must match **`vYYYY.MM.DD`** or **`vYYYY.MM.DD.N`** (**`N ≥ 1`**). Validation and “next tag” logic live in [`releaseTag.mjs`](../../scripts/releaseTag.mjs) (**`pnpm release:tag:suggest`** / [`suggest-release-tag.sh`](../../scripts/suggest-release-tag.sh)).
+
+**Automated next tag**
+
+- Local: **`pnpm release`** suggests the next ET-day tag, prints it, validates, then pushes ([`release-local.sh`](../../scripts/release-local.sh)).
+- Explicit tag: **`RELEASE_TAG=v2026.12.15.1 pnpm release`** or **`pnpm release v2026.12.15.1`** (must pass [`validate-release-tag.sh`](../../scripts/validate-release-tag.sh)).
+- **`make release`** / **`make release tag=…`** delegates to **`pnpm release`** ([`Makefile`](../../Makefile)).
+- Actions / phone: **`release-tag`** with **empty `tag` input** resolves the same way; or pass a specific calendar tag.
+- Preview: **`pnpm release:tag:suggest`**.
+
+**Examples**
+
+```bash
+pnpm release                         # next tag for today (ET)
+pnpm release v2026.12.15.1
+RELEASE_TAG=v2026.12.15.1 pnpm release
+pnpm release:tag:suggest
+gh workflow run release-tag.yml -f ref=staging          # auto tag
+gh workflow run release-tag.yml -f tag=v2026.12.15.1 -f ref=<sha>
+```
+
+### Mobile hotfix vs canonical release
+
+Two intentional paths when you are away from your desk:
+
+| Phase | What to do | Git / Vercel truth |
+| ----- | ---------- | ------------------ |
+| **Urgent — prod must move now** | Merge fix to **`staging`**, confirm preview, **Promote to Production** in Vercel for that deployment | Users see the preview SHA; **`main`** and **`v*`** tags are **behind** until you reconcile |
+| **Reconcile (canonical)** | Tag the **same commit** you shipped (or **`staging`** tip if unchanged): **`make release`**, **`release-tag`**, or **`gh workflow run`** | **`main`**, GitHub Release, and Vercel Production align again |
+
+**Checklist before Vercel promote (hotfix):** CI green on **`staging`** for that commit; no pending **Prisma/migration** work unless you already ran the [production database checklist](database.md#production--preview-database-releases).
+
+**Checklist when reconciling:** Note the promoted deployment’s **commit SHA**; run **`release-tag`** with **`ref=<sha>`** and a new **`tag=v…`** (or checkout **`staging`**, pull, **`make release`**) so **`create-release`** fast-forwards **`main`** to that ref. If you only promoted and never tag, the next production build from **`main`** can overwrite the hotfix.
+
+**Repo secrets for `release-tag`:** **`RELEASE_PUSH_TOKEN`** (required — same PAT as **`create-release`** Reset Main); **`VERCEL_TOKEN`** (required unless **`skip_vercel_verify`** — team **Member+** on **`worldwadeweb`** per [`verify-vercel-for-release.sh`](../../scripts/verify-vercel-for-release.sh)).

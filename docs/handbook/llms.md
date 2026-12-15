@@ -24,6 +24,7 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Client state (Jotai, context, React Query) | [decisions/client-state.md](decisions/client-state.md) + [patterns.md](patterns.md) |
 | Crates, playlists, Prisma | [database.md](database.md) |
 | Components and UI primitives | [components.md](components.md) · [components-catalog.md](components-catalog.md) · [components-features.md](components-features.md) |
+| App Router pages/layouts, RSC/`use client`, bundle or runtime verify | [`.cursor/skills/nextjs-agent-skills/SKILL.md`](../../.cursor/skills/nextjs-agent-skills/SKILL.md) + [decisions/app-router-and-rendering.md](decisions/app-router-and-rendering.md) |
 | Playback / queue / embed contract | [playback-embed-invariants.md](playback-embed-invariants.md) + [patterns.md](patterns.md#release-playback-queue) |
 | Collection Command palette (Ask) | [feature-guides/collection-command-palette.md](feature-guides/collection-command-palette.md) |
 | localStorage, clear-data, privacy copy | [data-storage.md](data-storage.md) |
