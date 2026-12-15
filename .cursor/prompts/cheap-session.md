@@ -8,9 +8,8 @@ Use the blocks below only to **tighten scope** (single path, investigation-only,
 
 | Task | Model |
 | ---- | ----- |
-| Single-file fix, CSS, copy, obvious test update | Fast / Composer-class |
-| New hook, API route, playback, auth, cross-module refactor | Default or higher reasoning |
-| “Read the whole app and redesign” | Split the task first — then fast per slice |
+| Routine work (fixes, hooks, routes, refactors, automations policy) | **Composer 2.5** |
+| “Read the whole app and redesign” | Split the task first — **Composer 2.5** per slice |
 
 **New chat** when you change stack layer, feature area, or the thread is long. Attach only `@` paths you need.
 
@@ -56,7 +55,7 @@ Do not implement. Do not load conventions.md/patterns.md. Cite paths as startLin
 
 ## Cloud automations
 
-Do **not** use this file as automation Instructions. Use the runbook bootstrap + [automation-session-start.md](../automations/automation-session-start.md). Model: Digest / Ops / Fix per [automation-model-tier.md](../automations/automation-model-tier.md).
+Do **not** use this file as automation Instructions. Use the runbook bootstrap + [automation-session-start.md](../automations/automation-session-start.md). Model: **Composer 2.5** per [automation-model-tier.md](../automations/automation-model-tier.md).
 
 ```text
 Token budget (same as interactive): Grep/diff before Read. Assigned runbook **Run path** once — no re-read whole runbook or other automations each turn. Handbook: one subsection when editing src/, not whole chapters. git diff -U20 on touched paths.
