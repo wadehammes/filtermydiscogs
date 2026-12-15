@@ -106,6 +106,21 @@ export type FetchDiscogsReleaseRecordForPublicShareResult = {
   usedAuthenticatedSession: boolean;
 };
 
+export const readPublicShareServerOAuthFromEnv = ():
+  | VerifiedDiscogsOAuthCredentials
+  | undefined => {
+  const accessToken =
+    process.env.DISCOGS_PUBLIC_SHARE_ACCESS_TOKEN?.trim() ?? "";
+  const accessTokenSecret =
+    process.env.DISCOGS_PUBLIC_SHARE_ACCESS_TOKEN_SECRET?.trim() ?? "";
+
+  if (!(accessToken && accessTokenSecret)) {
+    return undefined;
+  }
+
+  return { accessToken, accessTokenSecret };
+};
+
 const resolveVerifiedOAuthForPublicShareFallback = async ({
   verifiedOAuth,
   resolveVerifiedOAuth,
@@ -117,11 +132,14 @@ const resolveVerifiedOAuthForPublicShareFallback = async ({
     return verifiedOAuth;
   }
 
-  if (resolveVerifiedOAuth === undefined) {
-    return undefined;
+  if (resolveVerifiedOAuth !== undefined) {
+    const fromSession = await resolveVerifiedOAuth();
+    if (fromSession) {
+      return fromSession;
+    }
   }
 
-  return resolveVerifiedOAuth();
+  return readPublicShareServerOAuthFromEnv();
 };
 
 export const fetchDiscogsReleaseRecordForPublicShare = async ({
