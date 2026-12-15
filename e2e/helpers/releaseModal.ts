@@ -90,11 +90,13 @@ export const openPublicReleaseModalByArtwork = async (
 export const expectPublicReleaseModalInPlaybackOverlayPortal = async (
   page: Page,
 ) => {
-  const portal = page.locator("[data-playback-overlay-portal]");
-  await expect(portal).toBeVisible();
+  const modal = publicReleaseModal(page);
+  await expect(modal).toBeVisible();
   await expect(
-    portal.locator('[data-testid="fmdPublicReleaseModal"]'),
-  ).toBeVisible();
+    page
+      .locator("[data-playback-overlay-portal]:visible")
+      .filter({ has: modal }),
+  ).toHaveCount(1);
 };
 
 export const expectReleaseModalShowsE2eTracklist = async (
