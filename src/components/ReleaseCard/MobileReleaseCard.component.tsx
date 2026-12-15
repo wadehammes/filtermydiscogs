@@ -29,6 +29,7 @@ import titleStyles from "./ReleaseCardTitle.module.css";
 type MobileReleaseCardProps = BaseReleaseCardProps & {
   showOverlayActions?: boolean;
   rootTestId?: string;
+  prefetchPublicShare?: boolean;
 };
 
 const MobileReleaseCardComponent = ({
@@ -41,6 +42,7 @@ const MobileReleaseCardComponent = ({
   priority = false,
   showOverlayActions = true,
   rootTestId = "fmdMobileReleaseCard",
+  prefetchPublicShare = false,
 }: MobileReleaseCardProps) => {
   "use memo";
   const selectedStyles = useSelectedStyles();
@@ -146,6 +148,7 @@ const MobileReleaseCardComponent = ({
     useReleaseCardOpenHandler({
       release,
       onReleaseClick,
+      prefetchPublicShare,
     });
 
   const imageActivateProps = canOpen

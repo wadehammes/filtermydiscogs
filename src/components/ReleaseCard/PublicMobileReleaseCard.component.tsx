@@ -15,6 +15,7 @@ const PublicMobileReleaseCardComponent = (
       {...props}
       showOverlayActions={false}
       rootTestId="fmdPublicMobileReleaseCard"
+      prefetchPublicShare
     />
   );
 };
