@@ -11,7 +11,10 @@ command="$(printf '%s' "$INPUT" | jq -r '.command // empty')"
 
 case "$command" in
   *git\ commit*) ;;
-  *) exit 0 ;;
+  *)
+    allow_shell
+    exit 0
+    ;;
 esac
 
 if printf '%s' "$command" | grep -qiE 'co-authored-by:|cursoragent@cursor\.com'; then
@@ -25,6 +28,7 @@ if printf '%s' "$command" | grep -qiE 'co-authored-by:|cursoragent@cursor\.com';
 fi
 
 if printf '%s' "$command" | grep -qE 'core\.hooksPath=\.githooks|scripts/git-commit\.sh'; then
+  allow_shell
   exit 0
 fi
 
