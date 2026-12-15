@@ -16,7 +16,7 @@
 
 Playback: logged-out visitors use [`PublicSharePlaybackShell`](../../../src/components/PublicSharePlaybackShell/PublicSharePlaybackShell.component.tsx) (playback providers plus a fixed full-viewport overlay portal for release modals); signed-in users share the same provider via [`AuthenticatedProvidersGate`](../../../src/components/AuthenticatedProvidersGate.component.tsx). See [playback.md](playback.md).
 
-Public modal open from URL or grid click prefetches **`GET /api/release/:id?publicShare=1`** (same lane as [`usePublicReleaseModalReleaseDetailQuery`](../../../src/components/ReleaseModal/usePublicReleaseModalReleaseDetailQuery.hook.ts)) so stale OAuth cookies do not prime the wrong React Query cache entry.
+Public modal open from URL or grid click prefetches **`GET /api/release/:id?publicShare=1`** (same consumer lane as [`usePublicReleaseModalReleaseDetailQuery`](../../../src/components/ReleaseModal/usePublicReleaseModalReleaseDetailQuery.hook.ts) and [`PublicReleaseSummaryHero`](../../../src/components/PublicReleaseSummaryHero/PublicReleaseSummaryHero.component.tsx)) so stale OAuth cookies do not prime the wrong React Query cache entry or mix OAuth/private cache with tracklist fetches.
 
 ## Decisions & rationale
 

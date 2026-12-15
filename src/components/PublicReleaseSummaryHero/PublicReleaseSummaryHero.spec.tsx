@@ -18,6 +18,23 @@ describe("PublicReleaseSummaryHero", () => {
     jest.restoreAllMocks();
   });
 
+  it("loads hero metadata via the public discogs release query", async () => {
+    const release = releaseFactory.build({
+      basic_information: {
+        id: 249504,
+        resource_url: "https://api.discogs.com/releases/249504",
+      },
+    });
+
+    po.renderHero(release);
+
+    await waitFor(() => {
+      expect(po.mockApi.discogsRelease).toHaveBeenCalledWith("249504", {
+        publicShare: true,
+      });
+    });
+  });
+
   it("renders format and genre/style pills as static labels", () => {
     const release = releaseFactory.build({
       basic_information: {
