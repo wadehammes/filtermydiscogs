@@ -55,4 +55,4 @@ To shorten them you’d use the **Cursor editor app** once (**Customize → Rule
 
 ## Optional
 
-Scope tightening: [cheap-session.md](./cheap-session.md). Cloud schedulers: [automation-model-tier.md](../automations/automation-model-tier.md).
+Scope tightening: [cheap-session.md](./cheap-session.md). Cloud schedulers: [automation-model-tier.md](../automations/automation-model-tier.md) (**Composer 2.5** on each automation in Cursor UI).

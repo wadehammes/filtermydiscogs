@@ -69,7 +69,7 @@ Keeps long examples out of early turns.
 
 ## Maintainer Cursor UI
 
-- **Model:** [automation-model-tier.md](./automation-model-tier.md) — Digest vs Fix tiers per runbook.
+- **Model:** [automation-model-tier.md](./automation-model-tier.md) — **Composer 2.5** for every scheduled automation.
 - **Trigger JSON:** [automation-trigger-scope.md](./automation-trigger-scope.md) — pass `open_pr`, `max_prs`, `sentry_issue_url`, `theme` from the scheduler when possible.
 
 Bootstrap paragraph in each runbook should **not** say “read the entire file …”. Use the shared bootstrap in [maintainer-locale.md](./maintainer-locale.md#automation-bootstrap-blurb) or the runbook’s **Cursor Instructions** block.
