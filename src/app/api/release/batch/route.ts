@@ -101,6 +101,10 @@ export async function POST(request: NextRequest) {
     const { body, status, rateLimitInit } = buildDiscogsProxyErrorPayload({
       error,
       fallbackMessage: "Failed to fetch releases",
+      reportReleaseProxyAuthFailure: true,
+      sentryExtra: {
+        route: "POST /api/release/batch",
+      },
     });
 
     return NextResponse.json(body, {

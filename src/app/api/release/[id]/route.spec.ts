@@ -162,6 +162,47 @@ describe("GET /api/release/[id]", () => {
     );
   });
 
+  it("uses consumer credentials when publicShare=1 even with a verified session", async () => {
+    jest
+      .spyOn(discogsOAuthService, "getIdentity")
+      .mockResolvedValue(
+        discogsIdentityFactory.forUser({ id: 42, username: "crate-digger" }),
+      );
+    const makeAuthenticatedRequest = jest.spyOn(
+      discogsOAuthService,
+      "makeAuthenticatedRequest",
+    );
+    jest
+      .spyOn(discogsOAuthService, "makeConsumerRequest")
+      .mockResolvedValue(releaseDetail);
+
+    const response = await GET(
+      new NextRequest(
+        `http://localhost/api/release/${RELEASE_ID}?publicShare=1`,
+        {
+          headers: {
+            cookie: Object.entries(authenticatedCookies)
+              .map(([key, value]) => `${key}=${value}`)
+              .join("; "),
+          },
+        },
+      ),
+      {
+        params: Promise.resolve({ id: RELEASE_ID }),
+      },
+    );
+
+    expect(response.status).toBe(200);
+    expect(makeAuthenticatedRequest).not.toHaveBeenCalled();
+    expect(discogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
+      `https://api.discogs.com/releases/${RELEASE_ID}`,
+      "GET",
+    );
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=3600, stale-while-revalidate=7200",
+    );
+  });
+
   it("returns release detail from Discogs for visitors without OAuth cookies", async () => {
     jest
       .spyOn(discogsOAuthService, "makeConsumerRequest")

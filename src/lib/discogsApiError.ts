@@ -107,9 +107,13 @@ export const mapDiscogsUpstreamToProxyStatus = (
   return 500;
 };
 
+export const DISCOGS_PROXY_RELEASE_AUTH_FAILURE_STATUSES = [401, 403] as const;
+
 export interface BuildDiscogsProxyErrorPayloadParams {
   error: unknown;
   fallbackMessage: string;
+  reportReleaseProxyAuthFailure?: boolean;
+  sentryExtra?: Record<string, unknown>;
 }
 
 export const discogsThrottleQueueResponseInit = (

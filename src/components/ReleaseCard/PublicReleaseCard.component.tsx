@@ -25,6 +25,7 @@ const PublicReleaseCardComponent = ({
     useReleaseCardOpenHandler({
       release,
       onReleaseClick,
+      prefetchPublicShare: true,
     });
   const {
     labels,

@@ -7,7 +7,8 @@ import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJso
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { createMockAppRouter } from "src/tests/mocks/mockAppRouter.mock";
 import { setupFetchDiscogsReleaseMock } from "src/tests/mocks/setupFetchDiscogsReleaseMock";
-import { act, renderHookWithTestProviders } from "test-utils";
+import { parseReleaseId } from "src/utils/releaseNotes";
+import { act, renderHookWithTestProviders, waitFor } from "test-utils";
 
 jest.mock("src/api/urls");
 
@@ -58,7 +59,7 @@ describe("usePublicSelectedReleaseModal", () => {
     applyUrl("/crate/demo-crate-id");
   });
 
-  it("resolves the selected release from public crate fallback data only", () => {
+  it("resolves the selected release from public crate fallback data only", async () => {
     const releases = releaseFactory.buildList(1);
     const mockPush = jest.fn();
     const mockRouter = createMockAppRouter({ push: mockPush });
@@ -77,6 +78,12 @@ describe("usePublicSelectedReleaseModal", () => {
       releases[0]?.instance_id,
     );
     expect(mockApi.discogsCollection).not.toHaveBeenCalled();
+    const releaseId = releases[0] ? parseReleaseId(releases[0]) : null;
+    await waitFor(() => {
+      expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId), {
+        publicShare: true,
+      });
+    });
   });
 
   it("ignores unknown instance ids without touching the collection API", () => {

@@ -8,11 +8,13 @@ export const RELEASE_OPEN_PREFETCH_HOVER_MS = 50;
 interface UseReleaseOpenHandlerParams {
   release: DiscogsRelease | null | undefined;
   onReleaseClick?: ((instanceId: string) => void) | undefined;
+  prefetchPublicShare?: boolean;
 }
 
 export const useReleaseOpenHandler = ({
   release,
   onReleaseClick,
+  prefetchPublicShare = false,
 }: UseReleaseOpenHandlerParams) => {
   const queryClient = useQueryClient();
   const hoverPrefetchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -31,8 +33,10 @@ export const useReleaseOpenHandler = ({
       return;
     }
 
-    prefetchDiscogsReleaseQuery(queryClient, release);
-  }, [onReleaseClick, queryClient, release]);
+    prefetchDiscogsReleaseQuery(queryClient, release, {
+      publicShare: prefetchPublicShare,
+    });
+  }, [onReleaseClick, prefetchPublicShare, queryClient, release]);
 
   const schedulePrefetchReleaseOpen = useCallback(() => {
     if (!(onReleaseClick && release)) {
@@ -42,9 +46,17 @@ export const useReleaseOpenHandler = ({
     clearHoverPrefetch();
     hoverPrefetchTimeoutRef.current = setTimeout(() => {
       hoverPrefetchTimeoutRef.current = null;
-      prefetchDiscogsReleaseQuery(queryClient, release);
+      prefetchDiscogsReleaseQuery(queryClient, release, {
+        publicShare: prefetchPublicShare,
+      });
     }, RELEASE_OPEN_PREFETCH_HOVER_MS);
-  }, [clearHoverPrefetch, onReleaseClick, queryClient, release]);
+  }, [
+    clearHoverPrefetch,
+    onReleaseClick,
+    prefetchPublicShare,
+    queryClient,
+    release,
+  ]);
 
   useEffect(() => clearHoverPrefetch, [clearHoverPrefetch]);
 

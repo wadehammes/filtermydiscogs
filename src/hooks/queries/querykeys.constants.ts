@@ -24,7 +24,10 @@ export const CollectionValueQueryKeys = {
 };
 
 export const DiscogsReleaseQueryKeys = {
-  byId: (releaseId: string) => ["discogsRelease", releaseId] as const,
+  byId: (releaseId: string, publicShare = false) =>
+    publicShare
+      ? (["discogsRelease", releaseId, "publicShare"] as const)
+      : (["discogsRelease", releaseId] as const),
 };
 
 export const DiscogsReleaseBatchQueryKeys = {

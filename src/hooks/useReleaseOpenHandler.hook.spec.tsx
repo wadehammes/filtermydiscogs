@@ -28,13 +28,16 @@ const apiError = new Error("API request failed");
 
 const ReleaseOpenPrefetchProbe = ({
   onReleaseClick,
+  prefetchPublicShare = false,
 }: {
   onReleaseClick?: (instanceId: string) => void;
+  prefetchPublicShare?: boolean;
 }) => {
   const release = releaseFactory.withTitle("Hook Prefetch Album", 249504);
   const { prefetchPointerProps } = useReleaseOpenHandler({
     release,
     onReleaseClick,
+    prefetchPublicShare,
   });
 
   return (
@@ -110,8 +113,45 @@ describe("useReleaseOpenHandler", () => {
     });
 
     await waitFor(() => {
-      expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId));
+      expect(mockApi.discogsRelease).toHaveBeenCalledWith(String(releaseId), {
+        publicShare: false,
+      });
     });
+  });
+
+  it("prefetches release detail with publicShare when prefetchPublicShare is true", async () => {
+    const onReleaseClick = jest.fn();
+    const user = setupReleaseOpenPrefetchHoverTimers();
+
+    render(
+      <ReleaseOpenPrefetchProbe
+        onReleaseClick={onReleaseClick}
+        prefetchPublicShare
+      />,
+      {
+        wrapper: ({ children }) => (
+          <TestProviders
+            authInitialState={testAuthenticatedAuthState}
+            includeCollectionSync={false}
+          >
+            {children}
+          </TestProviders>
+        ),
+      },
+    );
+
+    try {
+      await expectReleaseOpenPrefetchAfterHover({
+        hoverTarget: screen.getByTestId("fmdReleaseOpenPrefetchProbe"),
+        mockDiscogsRelease: mockApi.discogsRelease,
+        user,
+      });
+      expect(mockApi.discogsRelease).toHaveBeenCalledWith("249504", {
+        publicShare: true,
+      });
+    } finally {
+      teardownReleaseOpenPrefetchHoverTimers();
+    }
   });
 
   it("does not prefetch release detail when onReleaseClick is omitted", async () => {

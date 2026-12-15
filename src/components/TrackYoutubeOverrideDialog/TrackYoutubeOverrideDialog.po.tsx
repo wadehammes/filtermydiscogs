@@ -26,6 +26,7 @@ export type TrackYoutubeOverrideDialogRenderProps = {
   target: TrackYoutubeOverrideTarget;
   onClose?: () => void;
   onSaved?: (youtubeVideoId: string | null) => void;
+  aboveWorkspaceOverlay?: boolean;
 };
 
 export class TrackYoutubeOverrideDialogPageObject extends BasePageObject {
@@ -65,6 +66,7 @@ export class TrackYoutubeOverrideDialogPageObject extends BasePageObject {
       onClose = () => undefined,
       onSaved,
       target,
+      aboveWorkspaceOverlay,
     } = overrides;
 
     return render(
@@ -73,6 +75,7 @@ export class TrackYoutubeOverrideDialogPageObject extends BasePageObject {
         target={target}
         onClose={onClose}
         {...(onSaved ? { onSaved } : {})}
+        {...(aboveWorkspaceOverlay ? { aboveWorkspaceOverlay } : {})}
       />,
     );
   }

@@ -37,6 +37,32 @@ describe("reportApiRouteFailure", () => {
     expect(mockReportTaggedAppError).not.toHaveBeenCalled();
   });
 
+  it("when alsoReportStatuses includes 401, reports discogs-proxy consumer auth failures", () => {
+    const error = new Error("Discogs consumer rejected");
+
+    reportApiRouteFailure("discogs-proxy", error, {
+      status: 401,
+      alsoReportStatuses: [401, 403],
+      extra: { releaseId: "30354314", publicShare: true },
+    });
+
+    expect(mockReportTaggedAppError).toHaveBeenCalledWith(
+      {
+        "api.route": "discogs-proxy",
+        httpStatus: "401",
+        "user.visible": "false",
+      },
+      error,
+      {
+        extra: {
+          releaseId: "30354314",
+          publicShare: true,
+          httpStatus: 401,
+        },
+      },
+    );
+  });
+
   it("when status is 503 and the error is a transient database connection failure, does not report", () => {
     reportApiRouteFailure(
       "/api/tracks/stats",

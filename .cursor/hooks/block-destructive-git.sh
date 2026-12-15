@@ -34,4 +34,5 @@ if printf '%s' "$command" | grep -qE 'git push'; then
   fi
 fi
 
+allow_shell
 exit 0

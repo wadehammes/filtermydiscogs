@@ -9,12 +9,20 @@ describe("PublicSharePlaybackShell", () => {
     po = new PublicSharePlaybackShellPageObject();
   });
 
-  it("mounts playback providers for public share pages without an outer shell", () => {
+  it("mounts playback providers and a viewport-fixed overlay portal for public share pages", () => {
     po.renderPublicSharePlaybackShell({
       children: <span data-testid={po.childProbeTestId}>share content</span>,
     });
     expect(screen.getByTestId(po.childProbeTestId)).toBeInTheDocument();
     expect(screen.getByTestId("fmdPlaybackDockBar")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("fmdPublicSharePlaybackShell"),
+    ).toBeInTheDocument();
+    expect(
+      screen
+        .getByTestId("fmdPublicSharePlaybackShell")
+        .querySelector("[data-playback-overlay-portal]"),
+    ).toBeInTheDocument();
   });
 
   it("passes children through when ReleasePlaybackProvider is already mounted", () => {

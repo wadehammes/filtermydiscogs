@@ -14,7 +14,9 @@
 | `/crate/[id]` | Public crate server helpers + `usePublicCrateQuery` | [`PublicCrateClient`](../../../src/components/PublicCrate/PublicCrateClient.component.tsx) |
 | `/release/[id]` | [`loadPublicReleaseDiscogsDetailForPage`](../../../src/lib/public-release-discogs-detail.server.ts) | [`PublicReleasePage`](../../../src/components/PublicReleasePage/PublicReleasePage.component.tsx) |
 
-Playback: logged-out visitors use [`PublicSharePlaybackShell`](../../../src/components/PublicSharePlaybackShell/PublicSharePlaybackShell.component.tsx); signed-in users share the same provider via [`AuthenticatedProvidersGate`](../../../src/components/AuthenticatedProvidersGate.component.tsx). See [playback.md](playback.md).
+Playback: logged-out visitors use [`PublicSharePlaybackShell`](../../../src/components/PublicSharePlaybackShell/PublicSharePlaybackShell.component.tsx) (playback providers plus a fixed full-viewport overlay portal for release modals); signed-in users share the same provider via [`AuthenticatedProvidersGate`](../../../src/components/AuthenticatedProvidersGate.component.tsx). See [playback.md](playback.md).
+
+Public modal open from URL or grid click prefetches **`GET /api/release/:id?publicShare=1`** (same consumer lane as [`usePublicReleaseModalReleaseDetailQuery`](../../../src/components/ReleaseModal/usePublicReleaseModalReleaseDetailQuery.hook.ts) and [`PublicReleaseSummaryHero`](../../../src/components/PublicReleaseSummaryHero/PublicReleaseSummaryHero.component.tsx)) so stale OAuth cookies do not prime the wrong React Query cache entry or mix OAuth/private cache with tracklist fetches.
 
 ## Decisions & rationale
 
@@ -111,6 +113,19 @@ flowchart TD
   F -->|no| G[Pulse / empty placeholder]
   D -->|no| G
 ```
+
+## E2E smoke (PR CI)
+
+Parity with [`authenticated-release-modal.spec.ts`](../../../e2e/authenticated-release-modal.spec.ts): every surface that opens **`fmdPublicReleaseModal`** should call **`runPublicShareReleaseModalSmoke`** ([`publicShareReleaseModalSmoke.ts`](../../../e2e/helpers/publicShareReleaseModalSmoke.ts)) in the matching **`public-*.spec.ts`** listed in [`smokeSpecs.constants.ts`](../../../e2e/smokeSpecs.constants.ts).
+
+Contract the smoke enforces:
+
+1. Open control works (crate card **`openPublicReleaseModalByTitle`**, playlist artwork **`openPublicReleaseModalByArtwork`**).
+2. Successful **`GET /api/release/:id?publicShare=1`** (waited in the open helpers — consumer-backed detail for signed-in or signed-out visitors).
+3. **`fmdPublicReleaseModal`** portals into **`PublicSharePlaybackShell`**’s viewport-fixed **`data-playback-overlay-portal`** (above the mini player z-index stack).
+4. MSW tracklist + play row visible via **`expectReleaseModalShowsE2eTracklist`**.
+
+Add a smoke row when a new public share route gains a release modal entry point.
 
 ## Related reading
 

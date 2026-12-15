@@ -1,7 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { DISCOGS_THROTTLE_CALLERS } from "src/constants/discogsThrottleCaller.constants";
 import { buildDiscogsProxyErrorPayload } from "src/lib/discogs-api-error";
-import { resolveDiscogsReleaseProxyAuthFromRequest } from "src/lib/discogs-release-proxy-auth.server";
+import {
+  isPublicShareDiscogsReleaseProxyRequest,
+  resolveDiscogsReleaseProxyAuthFromRequest,
+} from "src/lib/discogs-release-proxy-auth.server";
 import { fetchDiscogsReleaseRecord } from "src/lib/fetchDiscogsReleaseRecord.server";
 import {
   DISCOGS_RELEASE_PROXY_RATE_LIMIT_CONFIG,
@@ -29,8 +32,12 @@ export async function GET(
     return rateLimitResponse;
   }
 
+  let releaseId: string | undefined;
+  let forcePublicShareConsumer = false;
+
   try {
-    const { id: releaseId } = await params;
+    const { id } = await params;
+    releaseId = id;
 
     if (!releaseId) {
       return NextResponse.json(
@@ -49,8 +56,12 @@ export async function GET(
     const fresh = request.nextUrl.searchParams.get("fresh") === "1";
     const releaseUrl = `https://api.discogs.com/releases/${releaseId}`;
 
+    forcePublicShareConsumer = isPublicShareDiscogsReleaseProxyRequest(request);
+    const resolvedAuth = forcePublicShareConsumer
+      ? { useAuthenticatedSession: false as const }
+      : await resolveDiscogsReleaseProxyAuthFromRequest(request);
     const { useAuthenticatedSession, accessToken, accessTokenSecret } =
-      await resolveDiscogsReleaseProxyAuthFromRequest(request);
+      resolvedAuth;
 
     const release = await fetchDiscogsReleaseRecord({
       releaseUrl,
@@ -81,6 +92,12 @@ export async function GET(
     const { body, status, rateLimitInit } = buildDiscogsProxyErrorPayload({
       error,
       fallbackMessage: "Failed to fetch release",
+      reportReleaseProxyAuthFailure: true,
+      sentryExtra: {
+        releaseId,
+        publicShare: forcePublicShareConsumer,
+        route: "GET /api/release/[id]",
+      },
     });
 
     return NextResponse.json(body, {

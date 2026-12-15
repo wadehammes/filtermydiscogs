@@ -1,0 +1,19 @@
+.shell {
+  position: relative;
+  width: 100%;
+}
+
+.overlayPortal {
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: calc(var(--z-9-playback-dock) + 3);
+
+  &:empty {
+    display: none;
+  }
+
+  & > * {
+    pointer-events: auto;
+  }
+}

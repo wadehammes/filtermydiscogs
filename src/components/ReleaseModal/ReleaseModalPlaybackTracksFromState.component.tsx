@@ -150,6 +150,7 @@ export const ReleaseModalPlaybackTracksFromState = ({
       <TrackYoutubeOverrideDialog
         open={youtubeOverrideTarget !== null}
         target={youtubeOverrideTarget}
+        aboveWorkspaceOverlay
         onClose={closeTrackYoutubeOverride}
         onSaved={(youtubeVideoId) => {
           const target = youtubeOverrideTarget;

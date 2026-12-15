@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import type { ReactNode } from "react";
 import dialogStyles from "src/components/AppDialog/AppDialog.module.css";
+import { PlaybackPageShellProvider } from "src/components/PlaybackPageShell/PlaybackPageShell.context";
+import { usePlaybackPageShellMountSetters } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
 import releaseModalStyles from "src/components/ReleaseModal/ReleaseModal.module.css";
 import { ReleasePlaybackProvider } from "src/context/releasePlayback.context";
 import portalStyles from "src/styles/modules/base-ui-portal.module.css";
@@ -26,12 +29,27 @@ jest.mock(
   }),
 );
 
+const PublicReleaseModalShellHost = ({ children }: { children: ReactNode }) => {
+  const { setOverlayPortalElement } = usePlaybackPageShellMountSetters();
+
+  return (
+    <>
+      {children}
+      <div
+        ref={setOverlayPortalElement}
+        data-playback-overlay-portal
+        data-testid="fmdPlaybackOverlayPortalHost"
+      />
+    </>
+  );
+};
+
 describe("PublicReleaseModal", () => {
   beforeEach(() => {
     setupDefaultTrackStatsApiMock();
   });
 
-  it("body-portals above the playback dock with modalPublic width on the popup", () => {
+  it("shell-portals with modalPublic width on the popup when a playback overlay portal is mounted", () => {
     const release = releaseFactory.withDisplayDefaults({
       instance_id: "instance-1",
       basic_information: { id: 1, title: "First Album" },
@@ -39,17 +57,24 @@ describe("PublicReleaseModal", () => {
 
     render(
       <ReleasePlaybackProvider>
-        <PublicReleaseModal isOpen release={release} onClose={jest.fn()} />
+        <PlaybackPageShellProvider scrollElement={null}>
+          <PublicReleaseModalShellHost>
+            <PublicReleaseModal isOpen release={release} onClose={jest.fn()} />
+          </PublicReleaseModalShellHost>
+        </PlaybackPageShellProvider>
       </ReleasePlaybackProvider>,
       { includeCollectionSync: false },
     );
 
     const dialog = screen.getByTestId("fmdPublicReleaseModal");
 
-    expect(dialog).toHaveClass(dialogStyles.popupAbovePlaybackDockModal);
+    expect(dialog).toHaveClass(dialogStyles.popupModalShell);
     expect(dialog.className).toContain(releaseModalStyles.modalPublic);
     expect(screen.getByTestId("fmdPublicReleaseModal-backdrop")).toHaveClass(
-      portalStyles.backdropAbovePlaybackDock,
+      portalStyles.backdropshellmodal,
+    );
+    expect(screen.getByTestId("fmdPlaybackOverlayPortalHost")).toContainElement(
+      dialog,
     );
   });
 });
