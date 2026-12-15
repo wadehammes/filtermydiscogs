@@ -162,22 +162,19 @@ describe("GET /api/release/[id]", () => {
     );
   });
 
-  it("when publicShare=1 and consumer returns 404, falls back to OAuth for a verified session", async () => {
+  it("when publicShare=1 with a verified session, uses OAuth like the default release proxy", async () => {
     jest
       .spyOn(discogsOAuthService, "getIdentity")
       .mockResolvedValue(
         discogsIdentityFactory.forUser({ id: 42, username: "crate-digger" }),
       );
-    const notFoundError = new Error(
-      "That release does not exist or may have been deleted.",
-    ) as Error & { status: number };
-    notFoundError.status = 404;
-    jest
-      .spyOn(discogsOAuthService, "makeConsumerRequest")
-      .mockRejectedValue(notFoundError);
-    jest
+    const makeAuthenticatedRequest = jest
       .spyOn(discogsOAuthService, "makeAuthenticatedRequest")
       .mockResolvedValue(releaseDetail);
+    const makeConsumerRequest = jest.spyOn(
+      discogsOAuthService,
+      "makeConsumerRequest",
+    );
 
     const response = await GET(
       new NextRequest(
@@ -196,50 +193,10 @@ describe("GET /api/release/[id]", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(discogsOAuthService.makeAuthenticatedRequest).toHaveBeenCalled();
+    expect(makeAuthenticatedRequest).toHaveBeenCalled();
+    expect(makeConsumerRequest).not.toHaveBeenCalled();
     expect(response.headers.get("Cache-Control")).toBe(
       "private, max-age=3600, stale-while-revalidate=7200",
-    );
-  });
-
-  it("uses consumer credentials when publicShare=1 even with a verified session", async () => {
-    jest
-      .spyOn(discogsOAuthService, "getIdentity")
-      .mockResolvedValue(
-        discogsIdentityFactory.forUser({ id: 42, username: "crate-digger" }),
-      );
-    const makeAuthenticatedRequest = jest.spyOn(
-      discogsOAuthService,
-      "makeAuthenticatedRequest",
-    );
-    jest
-      .spyOn(discogsOAuthService, "makeConsumerRequest")
-      .mockResolvedValue(releaseDetail);
-
-    const response = await GET(
-      new NextRequest(
-        `http://localhost/api/release/${RELEASE_ID}?publicShare=1`,
-        {
-          headers: {
-            cookie: Object.entries(authenticatedCookies)
-              .map(([key, value]) => `${key}=${value}`)
-              .join("; "),
-          },
-        },
-      ),
-      {
-        params: Promise.resolve({ id: RELEASE_ID }),
-      },
-    );
-
-    expect(response.status).toBe(200);
-    expect(makeAuthenticatedRequest).not.toHaveBeenCalled();
-    expect(discogsOAuthService.makeConsumerRequest).toHaveBeenCalledWith(
-      `https://api.discogs.com/releases/${RELEASE_ID}`,
-      "GET",
-    );
-    expect(response.headers.get("Cache-Control")).toBe(
-      "public, max-age=3600, stale-while-revalidate=7200",
     );
   });
 

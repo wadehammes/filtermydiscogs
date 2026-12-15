@@ -5,10 +5,7 @@ import {
   isPublicShareDiscogsReleaseProxyRequest,
   resolveDiscogsReleaseProxyAuthFromRequest,
 } from "src/lib/discogs-release-proxy-auth.server";
-import {
-  fetchDiscogsReleaseRecord,
-  fetchDiscogsReleaseRecordForPublicShare,
-} from "src/lib/fetchDiscogsReleaseRecord.server";
+import { fetchDiscogsReleaseRecord } from "src/lib/fetchDiscogsReleaseRecord.server";
 import {
   DISCOGS_RELEASE_PROXY_RATE_LIMIT_CONFIG,
   getIpRateLimitResponse,
@@ -63,41 +60,18 @@ export async function GET(
     const resolvedAuth =
       await resolveDiscogsReleaseProxyAuthFromRequest(request);
 
-    let release: unknown;
-    let usedAuthenticatedSession = false;
-
-    if (forcePublicShareConsumer) {
-      const verifiedOAuth =
-        resolvedAuth.useAuthenticatedSession &&
-        resolvedAuth.accessToken &&
-        resolvedAuth.accessTokenSecret
-          ? {
-              accessToken: resolvedAuth.accessToken,
-              accessTokenSecret: resolvedAuth.accessTokenSecret,
-            }
-          : undefined;
-
-      const publicShareResult = await fetchDiscogsReleaseRecordForPublicShare({
-        releaseUrl,
-        throttleCaller: DISCOGS_THROTTLE_CALLERS.apiRelease,
-        ...definedProps({ verifiedOAuth }),
-      });
-      release = publicShareResult.release;
-      usedAuthenticatedSession = publicShareResult.usedAuthenticatedSession;
-    } else {
-      const { useAuthenticatedSession, accessToken, accessTokenSecret } =
-        resolvedAuth;
-      release = await fetchDiscogsReleaseRecord({
-        releaseUrl,
-        useAuthenticatedSession,
-        throttleCaller: DISCOGS_THROTTLE_CALLERS.apiRelease,
-        ...definedProps({ accessToken, accessTokenSecret }),
-      });
-      usedAuthenticatedSession =
-        useAuthenticatedSession &&
-        accessToken !== undefined &&
-        accessTokenSecret !== undefined;
-    }
+    const { useAuthenticatedSession, accessToken, accessTokenSecret } =
+      resolvedAuth;
+    const release = await fetchDiscogsReleaseRecord({
+      releaseUrl,
+      useAuthenticatedSession,
+      throttleCaller: DISCOGS_THROTTLE_CALLERS.apiRelease,
+      ...definedProps({ accessToken, accessTokenSecret }),
+    });
+    const usedAuthenticatedSession =
+      useAuthenticatedSession &&
+      accessToken !== undefined &&
+      accessTokenSecret !== undefined;
 
     const hasAuthenticatedReleaseSession = usedAuthenticatedSession;
     let cacheControl = PUBLIC_RELEASE_CACHE;
