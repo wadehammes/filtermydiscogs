@@ -56,10 +56,8 @@
 }
 
 .ctaCard {
-  background: var(--card);
-  border: 1px solid var(--border);
+  composes: highlightsurface from "../../styles/modules/animated-primary-border.module.css";
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -67,8 +65,8 @@
   min-width: 0;
   padding: var(--space-5);
 
-  @media (width >= 1024px) {
-    border-top: 3px solid var(--primary);
+  & > * {
+    position: relative;
   }
 }
 
