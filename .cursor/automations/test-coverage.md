@@ -72,7 +72,8 @@ Treat [conventions.md → Non-negotiables (Testing)](../../docs/handbook/convent
 
 | Layer you are testing | Open these anchors first (match structure, imports, mocks, naming)                                                                                                                                                                                      |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Util                  | Colocated **`*.spec.ts`** in the same folder, or handbook-named peers in [conventions → TDD table](../../docs/handbook/conventions.md#test-driven-development-tdd) (e.g. **`collectionCommandPromptScenarioMatrix.spec.ts`**, **`milestones.spec.ts`**) |
+| Util                  | Colocated **`*.spec.ts`** in the same folder, or handbook-named peers in [conventions → TDD table](../../docs/handbook/conventions.md#test-driven-development-tdd) (e.g. **`collectionCommandPromptScenarioMatrix.spec.ts`**, **`milestones.spec.ts`**) — skip file if the util is a trivial pass-through already asserted downstream |
+| Zod **`*.schemas.spec.ts`** | [`userTrack.schemas.spec.ts`](../../src/lib/validation/userTrack.schemas.spec.ts) (single **`describe("userTrack.schemas")`**) — only when custom refine/transform/parser logic is not covered by component or route specs |
 | API route             | Neighbor **`route.spec.ts`** under the same **`src/app/api/`** tree                                                                                                                                                                                     |
 | Hook                  | Handbook reference hooks in [hook-feature-specs](../../.cursor/skills/hook-feature-specs/SKILL.md) + colocated **`*.hook.spec.ts(x)`** for the same feature area                                                                                        |
 | Component + PO        | Colocated **`<Name>.po.tsx`** + **`<Name>.spec.tsx`**; skills [component-and-po-specs](../../.cursor/skills/component-and-po-specs/SKILL.md)                                                                                                            |
@@ -92,7 +93,8 @@ Copy **import style**, **`describe`/`it` naming**, mock placement, **`renderFeat
 
 ### 3. Forbidden (automation must not introduce)
 
-- **Nested `describe`** in hook or util specs — one flat **`describe`**; scenarios in **`it("when …, …")`** only
+- **Nested or multiple top-level `describe`** blocks per file — **one** flat **`describe`** (util, hook, and **`*.schemas.spec.ts`** — anchor [`userTrack.schemas.spec.ts`](../../src/lib/validation/userTrack.schemas.spec.ts)); scenarios in **`it("when …, …")`** only
+- **Low-signal characterization** — generic Zod (**.trim()**, **`.email()`**, min/max), “factory **`build()`** accepts **`safeParse`”**, one-line object wrappers already covered by caller/builder specs, or validation duplicated in **`route.spec.ts`** + component **`userEvent`** specs ([conventions → RHF Tests](../../docs/handbook/conventions.md#react-hook-form--zod-typing-non-negotiable))
 - **`mockApiResponse`**, **`jest.mocked(api.*)`**, or **`jest.mock("src/api/urls")`** inside **`.spec.tsx`** — mocks live in **`.po.tsx`** (**`setupMocks()`**, **`mock…()`** methods); hook specs without a PO wire **`api.*`** in **`beforeEach`** at file top only
 - Mocking **`src/hooks/queries/*`** or **`src/hooks/mutations/*`**
 - New specs under **`src/hooks/queries/`** or **`src/hooks/mutations/`**
@@ -125,7 +127,7 @@ If the diff introduces a **new** pattern (helper shape, mock layout, nested **`d
    - `pnpm fallow:health --coverage-gaps` or Fallow MCP **`check_health`** with coverage when `coverage/coverage-final.json` exists after `pnpm test:coverage`
    - `bash scripts/spec-pair-check.sh origin/staging` — production files missing paired specs in recent diff
 
-3. **Build a ranked backlog** — list every gap that clears the Prioritization table (P0 first). **Deprioritize** the rest in the run summary with one-line reasons.
+3. **Build a ranked backlog** — list every gap that clears the Prioritization table (P0 first). **Grep** for existing **`*.spec.tsx`**, **`route.spec.ts`**, and builder specs before queueing colocated util/schema tests. **Deprioritize** the rest in the run summary with one-line reasons.
 
 4. **Cap per run:** up to **`max_prs`** separate PRs (default **6**; trigger body may set `max_prs: 1` for a single-theme run). **Each PR = one theme** (one util family, one API route, one hook)—never a repo-wide test dump or one PR bundling unrelated gaps.
 
@@ -150,7 +152,9 @@ If the diff introduces a **new** pattern (helper shape, mock layout, nested **`d
 - Tests for **cosmetic-only** CSS/copy unless a user-facing contract is documented
 - Refactor-only PRs unless **critical behavior** is now untested
 - Mocking **React Query hooks** in feature specs — mock **`api.*`** per handbook
-- Nested **`describe`** in hook specs — **one flat `describe`** per file
+- Nested or **multiple** top-level **`describe`** per file — **one flat `describe`** (hooks, utils, schema specs)
+- **`*.schemas.spec.ts`** when **`ContactForm.spec.tsx`** / **`route.spec.ts`** already cover the same validation outcomes
+- Coverage for **thin wrappers** (e.g. JSON-LD graph shell) when integration/builder specs already assert **`@context`** / **`@graph`**
 - Inline `{ id: 1, title: "x" }` — use **`src/tests/factories/`**
 - Weakening assertions to greenwash CI
 - Flaky timers without **`jest.useFakeTimers`** / documented async patterns (Discogs throttle specs use **`jest.mock("src/lib/discogs-request-throttle")`** for sync work where established)
