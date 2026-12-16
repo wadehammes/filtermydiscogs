@@ -1,4 +1,11 @@
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals";
 import { AdminLivePanelPageObject } from "src/components/AdminDashboard/AdminLivePanel.po";
 import { adminPulseFactory } from "src/tests/factories/AdminPulse.factory";
 import { screen } from "test-utils";
@@ -41,5 +48,64 @@ describe("AdminLivePanel", () => {
       expect.stringContaining("crate-digger"),
     );
     expect(screen.getByText("Analog Dreams · Night Shift")).toBeInTheDocument();
+  });
+
+  it("when pulse is missing and not loading, renders nothing", () => {
+    const { container } = po.renderAdminLivePanel({
+      isLoading: false,
+    });
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("when pulse is still loading, shows a loading message", () => {
+    po.renderAdminLivePanel({ isLoading: true });
+
+    expect(screen.getByText("Loading live metrics…")).toBeInTheDocument();
+  });
+
+  it("when pulse fails before data arrives, shows the error message", () => {
+    po.renderAdminLivePanel({
+      error: new Error("pulse unavailable"),
+      isLoading: false,
+    });
+
+    expect(screen.getByText("pulse unavailable")).toBeInTheDocument();
+  });
+
+  it("when pulse has no events, shows the empty feed copy", () => {
+    po.renderAdminLivePanel({
+      pulse: adminPulseFactory.build({ events: [] }),
+      isLoading: false,
+    });
+
+    expect(screen.getByText("No recent events yet.")).toBeInTheDocument();
+  });
+
+  it("when an event occurred five minutes ago, shows relative time in the feed", () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date("2026-06-15T12:05:00.000Z"));
+
+    po.renderAdminLivePanel({
+      isLoading: false,
+      pulse: adminPulseFactory.build({
+        events: [
+          {
+            id: "opened:1:2026-06-15T12:00:00.000Z",
+            kind: "opened_app",
+            occurredAt: "2026-06-15T12:00:00.000Z",
+            username: "djwade",
+            userId: 1,
+          },
+        ],
+      }),
+    });
+
+    expect(screen.getByText("5m ago")).toBeInTheDocument();
+    expect(screen.getByText("Opened app")).toBeInTheDocument();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 });

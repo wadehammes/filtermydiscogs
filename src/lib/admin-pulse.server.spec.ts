@@ -107,4 +107,52 @@ describe("getAdminPulse", () => {
     ]);
     expect(pulse.generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
+
+  it("when playlists and whitespace-only playback metadata are returned, maps playlist events and omits blank playback detail", async () => {
+    mockCountRows.mockResolvedValue(0);
+    mockUserTracksAggregate.mockResolvedValue(
+      [] as unknown as Awaited<ReturnType<typeof mockUserTracksAggregate>>,
+    );
+    mockUsersAll
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+    mockCratesAll.mockResolvedValue([]);
+    mockPlaylistsAll.mockResolvedValue([
+      {
+        userId: 8,
+        username: "curator",
+        name: "Friday mix",
+        createdAt: ormTimestamp(new Date("2026-06-15T13:00:00.000Z")),
+      },
+    ] as Awaited<ReturnType<typeof mockPlaylistsAll>>);
+    mockUserTracksAll.mockResolvedValue([
+      {
+        userId: 9,
+        trackTitle: "   ",
+        artist: null,
+        lastPlayedAt: ormTimestamp(new Date("2026-06-15T12:30:00.000Z")),
+        lastListenedAt: null,
+      },
+    ] as Awaited<ReturnType<typeof mockUserTracksAll>>);
+
+    const pulse = await getAdminPulse();
+
+    const playlistEvent = pulse.events.find(
+      (event) => event.kind === "new_playlist",
+    );
+    expect(playlistEvent).toMatchObject({
+      username: "curator",
+      detail: "Friday mix",
+    });
+
+    const playbackEvent = pulse.events.find(
+      (event) => event.kind === "playback",
+    );
+    expect(playbackEvent).toMatchObject({
+      username: "9",
+      userId: 9,
+    });
+    expect(playbackEvent).not.toHaveProperty("detail");
+  });
 });

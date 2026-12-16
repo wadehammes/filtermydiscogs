@@ -73,4 +73,15 @@ describe("GET /api/admin/pulse", () => {
     expect(response.status).toBe(403);
     expect(mockGetAdminPulse).not.toHaveBeenCalled();
   });
+
+  it("returns 500 when getAdminPulse throws", async () => {
+    mockVerifyAdminFromRequest.mockResolvedValue(true);
+    mockGetAdminPulse.mockRejectedValue(new Error("database unavailable"));
+
+    const response = await Get(
+      new NextRequest("http://localhost/api/admin/pulse"),
+    );
+
+    expect(response.status).toBe(500);
+  });
 });

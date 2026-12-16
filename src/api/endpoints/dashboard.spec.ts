@@ -59,6 +59,14 @@ describe("fetchAdminPulse", () => {
       "Forbidden: Admin access required",
     );
   });
+
+  it("throws unauthorized when not logged in", async () => {
+    mockFetchErrorOnce("get", "/api/admin/pulse", 401);
+
+    await expect(fetchAdminPulse()).rejects.toThrow(
+      "Unauthorized: Please log in",
+    );
+  });
 });
 
 describe("fetchAdminStats", () => {

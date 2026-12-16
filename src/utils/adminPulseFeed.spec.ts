@@ -25,6 +25,16 @@ describe("resolveLatestPlaybackTimestampIso", () => {
     ).toBe("2026-01-01T11:00:00.000Z");
   });
 
+  it("when both timestamps are absent, returns fallbackIso", () => {
+    expect(
+      resolveLatestPlaybackTimestampIso({
+        lastPlayedAt: null,
+        lastListenedAt: null,
+        fallbackIso: "2026-01-01T09:00:00.000Z",
+      }),
+    ).toBe("2026-01-01T09:00:00.000Z");
+  });
+
   it("when play is newer than listen, uses lastPlayedAt", () => {
     expect(
       resolveLatestPlaybackTimestampIso({

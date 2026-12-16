@@ -8,7 +8,7 @@ import type { AdminPulse } from "src/types/dashboard.types";
 import { render } from "test-utils";
 
 interface AdminLivePanelRenderProps {
-  pulse?: AdminPulse;
+  pulse?: AdminPulse | undefined;
   isFetching?: boolean;
   isLoading?: boolean;
   error?: Error | null;
