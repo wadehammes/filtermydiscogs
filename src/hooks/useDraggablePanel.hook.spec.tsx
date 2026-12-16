@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { useDraggablePanel } from "src/hooks/useDraggablePanel.hook";
 import { DEFAULT_VIDEO_PANEL_INITIAL_SCALE } from "src/utils/videoPanelLayoutStorage";
-import { act, render, renderHook, screen, waitFor } from "test-utils";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "test-utils";
 
 const DraggablePanelHarness = ({
   enabled = true,
@@ -10,7 +17,14 @@ const DraggablePanelHarness = ({
   enabled?: boolean;
   storageKey?: string;
 }) => {
-  const { panelRef, position, scale, resetLayout } = useDraggablePanel({
+  const {
+    panelRef,
+    position,
+    scale,
+    resetLayout,
+    handlePointerDown,
+    isDragging,
+  } = useDraggablePanel({
     enabled,
     storageKey,
   });
@@ -20,6 +34,8 @@ const DraggablePanelHarness = ({
         ref={panelRef}
         data-testid="fmdDraggablePanelHarness"
         data-position={position ? `${position.x},${position.y}` : "null"}
+        data-dragging={isDragging ? "true" : "false"}
+        onPointerDown={handlePointerDown}
         style={{
           width: 320,
           height: 200,
@@ -36,6 +52,8 @@ const DraggablePanelHarness = ({
 describe("useDraggablePanel", () => {
   beforeEach(() => {
     sessionStorage.clear();
+    HTMLElement.prototype.setPointerCapture = jest.fn();
+    HTMLElement.prototype.releasePointerCapture = jest.fn();
     Element.prototype.getBoundingClientRect = jest.fn(function (this: Element) {
       if (this.getAttribute("data-testid") === "fmdDraggablePanelHarness") {
         return {
@@ -182,5 +200,99 @@ describe("useDraggablePanel", () => {
       String(DEFAULT_VIDEO_PANEL_INITIAL_SCALE),
     );
     expect(sessionStorage.getItem("test-panel-layout")).toBeNull();
+  });
+
+  it("when the user drags past the activation threshold, updates the floating position", async () => {
+    const { result } = renderHook(() =>
+      useDraggablePanel({
+        enabled: true,
+        storageKey: "drag-panel-layout",
+      }),
+    );
+
+    const panel = document.createElement("div");
+    document.body.appendChild(panel);
+
+    jest.spyOn(panel, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      width: 320,
+      height: 200,
+      top: 0,
+      left: 0,
+      right: 320,
+      bottom: 200,
+      toJSON: () => ({}),
+    });
+
+    const setPointerCapture = jest.fn();
+
+    act(() => {
+      result.current.panelRef.current = panel;
+      result.current.handlePointerDown({
+        preventDefault: jest.fn(),
+        currentTarget: { setPointerCapture },
+        target: panel,
+        clientX: 100,
+        clientY: 100,
+        pointerId: 1,
+      } as unknown as React.PointerEvent<HTMLElement>);
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => {
+      fireEvent.pointerMove(window, {
+        clientX: 120,
+        clientY: 130,
+        pointerId: 1,
+        buttons: 1,
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.isDragging).toBe(true);
+    });
+
+    expect(result.current.position).toEqual({ x: 20, y: 30 });
+
+    panel.remove();
+  });
+
+  it("ignores pointerdown on nested buttons so controls stay clickable", () => {
+    const { result } = renderHook(() =>
+      useDraggablePanel({
+        enabled: true,
+        storageKey: "button-panel-layout",
+      }),
+    );
+
+    const panel = document.createElement("div");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Play";
+    panel.appendChild(button);
+    document.body.appendChild(panel);
+
+    act(() => {
+      result.current.panelRef.current = panel;
+    });
+
+    act(() => {
+      result.current.handlePointerDown({
+        preventDefault: jest.fn(),
+        currentTarget: { setPointerCapture: jest.fn() },
+        target: button,
+        clientX: 50,
+        clientY: 50,
+        pointerId: 2,
+      } as unknown as React.PointerEvent<HTMLElement>);
+    });
+
+    expect(result.current.isDragging).toBe(false);
+
+    panel.remove();
   });
 });
