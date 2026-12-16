@@ -12,9 +12,32 @@ import type { AdminPulseWindows, AdminStats } from "src/types/dashboard.types";
 interface AdminHeroProps {
   overview: AdminStats["overview"];
   liveWindows: AdminPulseWindows | null;
+  isLiveWindowsLoading: boolean;
 }
 
-export const AdminHero = ({ overview, liveWindows }: AdminHeroProps) => {
+const renderLiveMetricValue = ({
+  isLiveWindowsLoading,
+  liveWindows,
+  value,
+}: {
+  isLiveWindowsLoading: boolean;
+  liveWindows: AdminPulseWindows | null;
+  value: number;
+}) => {
+  if (isLiveWindowsLoading || !liveWindows) {
+    return <span className={heroStyles.loading}>—</span>;
+  }
+
+  return (
+    <TickerNumber active format={formatCommunityStatValue} value={value} />
+  );
+};
+
+export const AdminHero = ({
+  overview,
+  liveWindows,
+  isLiveWindowsLoading,
+}: AdminHeroProps) => {
   return (
     <ScrollReveal
       animateOnView={false}
@@ -70,18 +93,18 @@ export const AdminHero = ({ overview, liveWindows }: AdminHeroProps) => {
           <div className={heroStyles.metricItem}>
             <dt className={heroStyles.metricLabel}>Online now</dt>
             <dd className={heroStyles.metricValue}>
-              <TickerNumber
-                active
-                format={formatCommunityStatValue}
-                value={liveWindows?.onlineNow ?? 0}
-              />
+              {renderLiveMetricValue({
+                isLiveWindowsLoading,
+                liveWindows,
+                value: liveWindows?.onlineNow ?? 0,
+              })}
             </dd>
             <dd className={heroStyles.metricMeta}>
-              <TickerNumber
-                active
-                format={formatCommunityStatValue}
-                value={liveWindows?.openedToday ?? 0}
-              />{" "}
+              {renderLiveMetricValue({
+                isLiveWindowsLoading,
+                liveWindows,
+                value: liveWindows?.openedToday ?? 0,
+              })}{" "}
               opened today
             </dd>
           </div>
@@ -89,18 +112,18 @@ export const AdminHero = ({ overview, liveWindows }: AdminHeroProps) => {
           <div className={heroStyles.metricItem}>
             <dt className={heroStyles.metricLabel}>Signups today</dt>
             <dd className={heroStyles.metricValue}>
-              <TickerNumber
-                active
-                format={formatCommunityStatValue}
-                value={liveWindows?.signupsToday ?? 0}
-              />
+              {renderLiveMetricValue({
+                isLiveWindowsLoading,
+                liveWindows,
+                value: liveWindows?.signupsToday ?? 0,
+              })}
             </dd>
             <dd className={heroStyles.metricMeta}>
-              <TickerNumber
-                active
-                format={formatCommunityStatValue}
-                value={liveWindows?.playbackUsersLastHour ?? 0}
-              />{" "}
+              {renderLiveMetricValue({
+                isLiveWindowsLoading,
+                liveWindows,
+                value: liveWindows?.playbackUsersLastHour ?? 0,
+              })}{" "}
               played in the last hour
             </dd>
           </div>

@@ -307,6 +307,7 @@ const AdminDashboardClient = ({ deployment }: AdminDashboardClientProps) => {
           {stats ? (
             <div className={dashboardStyles.content}>
               <AdminHero
+                isLiveWindowsLoading={isPulseLoading && !pulse}
                 liveWindows={pulse?.windows ?? null}
                 overview={stats.overview}
               />

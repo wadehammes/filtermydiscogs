@@ -1,54 +1,21 @@
 import { or } from "@prisma/orm-postgres/orm-client";
 import {
-  ADMIN_PULSE_FEED_LIMIT,
   ADMIN_PULSE_ONLINE_WINDOW_MS,
   ADMIN_PULSE_PLAYBACK_WINDOW_MS,
 } from "src/constants/adminPulse.constants";
 import { countRows, orm, ormTimestamp, toOrmDate } from "src/lib/db";
 import type { AdminPulse, AdminPulseEvent } from "src/types/dashboard.types";
+import {
+  resolveLatestPlaybackTimestampIso,
+  sortAndCapAdminPulseEvents,
+  sortAndCapRecentPlaybackRows,
+} from "src/utils/adminPulseFeed";
 import { startOfUtcDay } from "src/utils/dateHelpers";
 
 const FEED_PER_SOURCE = 10;
 
 const timestampToIso = (value: unknown): string =>
   toOrmDate(value).toISOString();
-
-const timestampToEpochMs = (value: unknown): number =>
-  toOrmDate(value).getTime();
-
-const resolveLatestPlaybackTimestampIso = ({
-  lastPlayedAt,
-  lastListenedAt,
-  fallbackIso,
-}: {
-  lastPlayedAt: unknown;
-  lastListenedAt: unknown;
-  fallbackIso: string;
-}): string => {
-  const lastPlayedMs = lastPlayedAt ? timestampToEpochMs(lastPlayedAt) : 0;
-  const lastListenedMs = lastListenedAt
-    ? timestampToEpochMs(lastListenedAt)
-    : 0;
-
-  if (lastPlayedMs >= lastListenedMs && lastPlayedAt != null) {
-    return timestampToIso(lastPlayedAt);
-  }
-
-  if (lastListenedAt != null) {
-    return timestampToIso(lastListenedAt);
-  }
-
-  if (lastPlayedAt != null) {
-    return timestampToIso(lastPlayedAt);
-  }
-
-  return fallbackIso;
-};
-
-const sortPulseEvents = (events: AdminPulseEvent[]): AdminPulseEvent[] =>
-  [...events]
-    .sort((left, right) => right.occurredAt.localeCompare(left.occurredAt))
-    .slice(0, ADMIN_PULSE_FEED_LIMIT);
 
 export const getAdminPulse = async (): Promise<AdminPulse> => {
   const generatedAt = new Date();
@@ -128,9 +95,6 @@ export const getAdminPulse = async (): Promise<AdminPulse> => {
         "lastPlayedAt",
         "lastListenedAt",
       )
-      .orderBy((track) => track.lastPlayedAt.desc())
-      .orderBy((track) => track.lastListenedAt.desc())
-      .limit(FEED_PER_SOURCE)
       .all(),
   ]);
 
@@ -195,13 +159,22 @@ export const getAdminPulse = async (): Promise<AdminPulse> => {
     };
   });
 
-  const playbackEvents: AdminPulseEvent[] = recentPlayback.map((track) => {
+  const playbackRowsForFeed = sortAndCapRecentPlaybackRows(
+    recentPlayback,
+    FEED_PER_SOURCE,
+    generatedAt.toISOString(),
+  );
+
+  const playbackEvents: AdminPulseEvent[] = playbackRowsForFeed.map((track) => {
     const occurredAt = resolveLatestPlaybackTimestampIso({
       lastPlayedAt: track.lastPlayedAt,
       lastListenedAt: track.lastListenedAt,
       fallbackIso: generatedAt.toISOString(),
     });
-    const detail = [track.trackTitle, track.artist].filter(Boolean).join(" · ");
+    const detail = [track.trackTitle, track.artist]
+      .map((part) => (typeof part === "string" ? part.trim() : ""))
+      .filter((part) => part.length > 0)
+      .join(" · ");
 
     return {
       id: `playback:${track.userId}:${track.trackTitle}:${occurredAt}`,
@@ -213,7 +186,7 @@ export const getAdminPulse = async (): Promise<AdminPulse> => {
     };
   });
 
-  const events = sortPulseEvents([
+  const events = sortAndCapAdminPulseEvents([
     ...signupEvents,
     ...openedEvents,
     ...crateEvents,
