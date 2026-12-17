@@ -2,6 +2,7 @@ import { describe, expect, it } from "@jest/globals";
 import { screen } from "@testing-library/react";
 import { PublicShareMarketingSectionPageObject } from "src/components/PublicShareMarketingSection/PublicShareMarketingSection.po";
 import { SITE_LEAD } from "src/constants/siteMetadata";
+import animatedPrimaryBorderStyles from "src/styles/modules/animated-primary-border.module.css";
 
 describe("PublicShareMarketingSection", () => {
   let po: PublicShareMarketingSectionPageObject;
@@ -22,5 +23,12 @@ describe("PublicShareMarketingSection", () => {
     expect(
       screen.getByRole("link", { name: "Terms & Privacy" }),
     ).toHaveAttribute("href", "/legal");
+  });
+
+  it("when Get started CTA renders, applies the shared animated primary border surface", () => {
+    po.renderPublicShareMarketingSection();
+    expect(
+      screen.getByRole("heading", { name: "Get started" }).parentElement,
+    ).toHaveClass(animatedPrimaryBorderStyles.highlightSurface);
   });
 });

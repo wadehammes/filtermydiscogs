@@ -56,7 +56,6 @@
 }
 
 .ctaCard {
-  composes: highlightsurface from "../../styles/modules/animated-primary-border.module.css";
   border-radius: var(--radius-card);
   box-sizing: border-box;
   display: flex;
