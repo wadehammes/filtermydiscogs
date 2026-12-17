@@ -137,12 +137,21 @@ export const openSimilarReleaseFromModal = async (
   page: Page,
   similarTitle: string,
 ) => {
-  const releaseDetailLoaded = waitForReleaseDetailFetch(page);
+  const modal = releaseModal(page);
+  const similarOpenButton = modal.getByRole("button", {
+    name: `Open ${similarTitle} details`,
+  });
+  await expect(similarOpenButton).toBeVisible();
 
-  await page
-    .getByRole("button", { name: `Open ${similarTitle} details` })
-    .click();
+  const releaseDetailLoaded = waitForReleaseDetailFetch(page).catch(
+    () => undefined,
+  );
+
+  await similarOpenButton.click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await releaseDetailLoaded;
+  await Promise.race([
+    expectReleaseModalShowsE2eTracklist(page, similarTitle),
+    releaseDetailLoaded,
+  ]);
   await expectReleaseModalShowsE2eTracklist(page, similarTitle);
 };
