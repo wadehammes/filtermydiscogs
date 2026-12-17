@@ -70,6 +70,18 @@ export const resetViewTransitionRecoverableErrorFilterForTests = (): void => {
 };
 
 let viewTransitionDocumentGuardInstalled = false;
+let originalDocumentStartViewTransition:
+  | typeof Document.prototype.startViewTransition
+  | undefined;
+
+export const resetViewTransitionDocumentGuardForTests = (): void => {
+  if (typeof document !== "undefined" && originalDocumentStartViewTransition) {
+    document.startViewTransition = originalDocumentStartViewTransition;
+  }
+
+  originalDocumentStartViewTransition = undefined;
+  viewTransitionDocumentGuardInstalled = false;
+};
 
 export const installViewTransitionDocumentGuard = (): void => {
   if (viewTransitionDocumentGuardInstalled || typeof document === "undefined") {
@@ -84,6 +96,7 @@ export const installViewTransitionDocumentGuard = (): void => {
     updateCallback: ViewTransitionUpdateCallback,
   ) => ViewTransition;
 
+  originalDocumentStartViewTransition = document.startViewTransition;
   viewTransitionDocumentGuardInstalled = true;
 
   const guardedStartViewTransition = (
