@@ -295,4 +295,48 @@ describe("useDraggablePanel", () => {
 
     panel.remove();
   });
+
+  it("when resize starts from a docked panel, anchors position and enters resizing state", () => {
+    const { result } = renderHook(() =>
+      useDraggablePanel({
+        enabled: true,
+        storageKey: "resize-panel-layout",
+      }),
+    );
+
+    const panel = document.createElement("div");
+    document.body.appendChild(panel);
+
+    jest.spyOn(panel, "getBoundingClientRect").mockReturnValue({
+      x: 100,
+      y: 120,
+      width: 320,
+      height: 200,
+      top: 120,
+      left: 100,
+      right: 420,
+      bottom: 320,
+      toJSON: () => ({}),
+    });
+
+    act(() => {
+      result.current.panelRef.current = panel;
+    });
+
+    act(() => {
+      result.current.handleResizePointerDown("se")({
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+        currentTarget: { setPointerCapture: jest.fn() },
+        clientX: 400,
+        clientY: 300,
+        pointerId: 3,
+      } as unknown as React.PointerEvent<HTMLElement>);
+    });
+
+    expect(result.current.isResizing).toBe(true);
+    expect(result.current.position).toEqual({ x: 100, y: 120 });
+
+    panel.remove();
+  });
 });
