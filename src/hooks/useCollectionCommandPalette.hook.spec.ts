@@ -310,6 +310,7 @@ describe("useCollectionCommandPalette", () => {
         expect.objectContaining({ prompt: "techno" }),
       );
       expect(result.current.previewFilters).not.toBeNull();
+      expect(result.current.canSaveFromPreview).toBe(true);
     });
   });
 
@@ -344,5 +345,39 @@ describe("useCollectionCommandPalette", () => {
       expect(result.current.previewSetListDisplay?.pickCount).toBe(8);
       expect(result.current.previewFilters).toBeNull();
     });
+  });
+
+  it("when interpret fails, clears preview state and surfaces a mutation error", async () => {
+    mockApi.interpretCollectionCommand.mockRejectedValue(
+      new Error("interpret failed"),
+    );
+
+    const { result } = renderPaletteHook();
+
+    act(() => {
+      result.current.setQuery("broken command");
+    });
+
+    act(() => {
+      result.current.runInterpret();
+    });
+
+    await waitFor(() => {
+      expect(result.current.interpretMutation.isError).toBe(true);
+    });
+
+    expect(result.current.previewFilters).toBeNull();
+    expect(result.current.previewSetList).toBeNull();
+  });
+
+  it("when runInterpret is called with only whitespace, does not call the interpret API", () => {
+    const { result } = renderPaletteHook();
+
+    act(() => {
+      result.current.setQuery("   ");
+      result.current.runInterpret();
+    });
+
+    expect(mockApi.interpretCollectionCommand).not.toHaveBeenCalled();
   });
 });
