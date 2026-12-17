@@ -28,9 +28,6 @@ jest.mock("src/components/StructuredData/JsonLdScript.server", () => ({
 
 jest.mock("src/lib/public-share-e2e.server", () => ({
   getE2eDemoPublicShareMetadataResolved: jest.fn(),
-  shouldNotFoundPublicSharePage: jest.fn(
-    ({ hasServerPayload }: { hasServerPayload: boolean }) => !hasServerPayload,
-  ),
 }));
 
 jest.mock("src/lib/public-share-metadata.server", () => ({
@@ -56,6 +53,7 @@ type BuildPublicPlaylistJsonLdModule =
 type PublicPlaylistPageComponentProps = {
   playlistId: string;
   initialPublicPlaylist?: unknown;
+  seoSummary?: unknown;
 };
 
 const findRouteChildWithProp = (
@@ -113,9 +111,6 @@ describe("PublicPlaylistPage route", () => {
     jest
       .mocked(publicShareE2e.getE2eDemoPublicShareMetadataResolved)
       .mockReturnValue(null);
-    jest
-      .mocked(publicShareE2e.shouldNotFoundPublicSharePage)
-      .mockImplementation(({ hasServerPayload }) => !hasServerPayload);
 
     ({ generateMetadata, default: PublicPlaylistRoute } = await import(
       "src/app/playlist/[id]/page"
@@ -203,10 +198,6 @@ describe("PublicPlaylistPage route", () => {
         "src/utils/structuredData/buildPublicPlaylistJsonLd",
       ).buildPublicPlaylistJsonLd;
 
-    jest
-      .mocked(publicShareE2e.shouldNotFoundPublicSharePage)
-      .mockReturnValue(false);
-
     const view = (await PublicPlaylistRoute({
       params: Promise.resolve({ id: playlistId }),
     })) as React.ReactElement<{ children?: React.ReactNode }>;
@@ -219,9 +210,19 @@ describe("PublicPlaylistPage route", () => {
     expect(buildPublicPlaylistJsonLd).toHaveBeenCalledWith(
       playlistId,
       initialPublicPlaylist,
+      expect.objectContaining({
+        facetKeywords: expect.any(Array),
+        playlistDescription: expect.any(String),
+      }),
     );
     expect(clientProps.playlistId).toBe(playlistId);
     expect(clientProps.initialPublicPlaylist).toBe(initialPublicPlaylist);
+    expect(clientProps.seoSummary).toEqual(
+      expect.objectContaining({
+        facetKeywords: expect.any(Array),
+        intro: expect.any(String),
+      }),
+    );
   });
 
   it("skips server payload load for the login demo playlist", async () => {
@@ -232,10 +233,6 @@ describe("PublicPlaylistPage route", () => {
           ? { name: "Demo", username: "demo", itemCount: 1 }
           : null,
       );
-    jest
-      .mocked(publicShareE2e.shouldNotFoundPublicSharePage)
-      .mockReturnValue(false);
-
     const view = (await PublicPlaylistRoute({
       params: Promise.resolve({ id: LOGIN_DEMO_PUBLIC_PLAYLIST_ID }),
     })) as React.ReactElement<{ children?: React.ReactNode }>;
@@ -258,8 +255,8 @@ describe("PublicPlaylistPage route", () => {
     ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
   });
 
-  it("calls notFound when payload is missing and shouldNotFoundPublicSharePage is true", async () => {
-    const playlistId = "22222222-3333-4444-5555-666666666666";
+  it("renders the metadata_only branch without initialPublicPlaylist or seoSummary", async () => {
+    const playlistId = "11111111-2222-3333-4444-555555555555";
     jest
       .mocked(playlistServer.getPublicPlaylistForPage)
       .mockRejectedValue(new Error("database unavailable"));
@@ -273,12 +270,21 @@ describe("PublicPlaylistPage route", () => {
         },
         trackCount: 2,
       });
-    jest
-      .mocked(publicShareE2e.shouldNotFoundPublicSharePage)
-      .mockReturnValue(true);
 
-    await expect(
-      PublicPlaylistRoute({ params: Promise.resolve({ id: playlistId }) }),
-    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    const buildPublicPlaylistJsonLd =
+      jest.requireMock<BuildPublicPlaylistJsonLdModule>(
+        "src/utils/structuredData/buildPublicPlaylistJsonLd",
+      ).buildPublicPlaylistJsonLd;
+
+    const view = (await PublicPlaylistRoute({
+      params: Promise.resolve({ id: playlistId }),
+    })) as React.ReactElement<{ children?: React.ReactNode }>;
+
+    const clientProps = publicPlaylistPagePropsFromRoute(view);
+
+    expect(buildPublicPlaylistJsonLd).not.toHaveBeenCalled();
+    expect(clientProps.playlistId).toBe(playlistId);
+    expect(clientProps.initialPublicPlaylist).toBeUndefined();
+    expect(clientProps.seoSummary).toBeUndefined();
   });
 });

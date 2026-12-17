@@ -14,6 +14,10 @@ import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.fa
 import { publicPlaylistInfoFactory } from "src/tests/factories/PublicPlaylistInfo.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
+import {
+  buildPublicPlaylistSeoSummary,
+  discogsReleasesForPublicPlaylistSeo,
+} from "src/utils/buildPublicPlaylistFacetSummary";
 import { PLAYLIST_HERO_MOSAIC_MAX_TILES } from "src/utils/playlistMosaic";
 import { screen, waitFor } from "test-utils";
 
@@ -173,5 +177,59 @@ describe("PublicPlaylistClient", () => {
         screen.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
       ).toBeInTheDocument();
     });
+  });
+
+  it("when tracks resolve to facet keywords, renders muted playlist facet copy", async () => {
+    const releases = [
+      releaseFactory.build({
+        basic_information: {
+          genres: ["Jazz"],
+          styles: ["Modal"],
+          artists: [{ name: "Miles Davis" }],
+        },
+      }),
+    ];
+    const release = releases[0];
+
+    if (!release) {
+      throw new Error("expected release");
+    }
+
+    const tracks = [
+      playlistTrackRowFactory.build({
+        instance_id: String(release.instance_id),
+      }),
+    ];
+    const payload = publicPlaylistResponseFactory.build({
+      playlist: publicPlaylistInfoFactory.forDemoPage({
+        id: po.playlistId,
+        name: "Facet playlist",
+      }),
+      tracks,
+      releases,
+    });
+    const seoSummary = buildPublicPlaylistSeoSummary({
+      totalTrackCount: tracks.length,
+      releases: discogsReleasesForPublicPlaylistSeo(tracks, releases),
+    });
+
+    po.mockPublicPlaylistResponse(payload);
+    po.renderPublicPlaylistClientWithPlaybackShell({
+      initialPublicPlaylist: payload,
+      seoSummary,
+    });
+
+    const facetPanels = await screen.findAllByTestId(
+      "fmdPublicPlaylistFacetSeo",
+    );
+
+    expect(facetPanels).toHaveLength(2);
+    expect(facetPanels[0]).toHaveTextContent(seoSummary.intro);
+
+    if (seoSummary.facetKeywords[0]) {
+      expect(
+        screen.getAllByText(seoSummary.facetKeywords[0]).length,
+      ).toBeGreaterThan(0);
+    }
   });
 });

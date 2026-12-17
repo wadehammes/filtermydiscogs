@@ -83,6 +83,8 @@ describe("public-playlist-page.server", () => {
       username: "dj-set",
       itemCount: payload.tracks.length,
       publicDescription: "For late listening",
+      facetSummaryLine: expect.any(String),
+      facetKeywords: expect.any(Array),
     });
   });
 

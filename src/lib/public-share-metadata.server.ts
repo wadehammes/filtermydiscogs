@@ -129,6 +129,7 @@ export const buildPublicSharePageMetadata = ({
       ? resolvePlaylistPublicShareMetaDescription(
           resolved.publicDescription,
           () => buildShareDescription({ kind, ...resolved }),
+          resolved.facetSummaryLine,
         )
       : resolvePublicCrateShareMetaDescription(
           buildShareDescription({ kind, ...resolved }),
@@ -136,9 +137,7 @@ export const buildPublicSharePageMetadata = ({
         );
 
   const keywords =
-    kind === "crate" &&
-    resolved.facetKeywords &&
-    resolved.facetKeywords.length > 0
+    resolved.facetKeywords && resolved.facetKeywords.length > 0
       ? [...resolved.facetKeywords]
       : undefined;
 

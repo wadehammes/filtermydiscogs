@@ -163,7 +163,10 @@ export const PublicShareOgImage = ({
   kind,
   updatedAt,
 }: PublicShareOgImageProps) => {
-  const collageUrls = coverThumbUrls.slice(0, PLAYLIST_HERO_MOSAIC_MAX_TILES);
+  const collageUrls = coverThumbUrls
+    .map((url) => url.trim())
+    .filter((url) => url.length > 0)
+    .slice(0, PLAYLIST_HERO_MOSAIC_MAX_TILES);
   const hasCollage = collageUrls.length > 0;
   const copy = (
     <OgCopy

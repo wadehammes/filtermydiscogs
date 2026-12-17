@@ -30,6 +30,17 @@ describe("resolvePlaylistPublicShareMetaDescription", () => {
     ).toBe("fallback copy");
   });
 
+  it("when the blurb is blank and facet phrase is present, appends facets to the fallback", () => {
+    const description = resolvePlaylistPublicShareMetaDescription(
+      null,
+      () => 'Public playlist "Mix" by dj with 4 tracks on site.',
+      "A playlist rooted in Jazz.",
+    );
+
+    expect(description).toContain("Jazz");
+    expect(description.length).toBeLessThanOrEqual(160);
+  });
+
   it("truncates long blurbs for meta tags", () => {
     const long = `${"a".repeat(200)} end`;
 

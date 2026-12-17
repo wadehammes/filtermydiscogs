@@ -47,6 +47,27 @@ describe("buildPublicSharePageMetadata", () => {
     );
   });
 
+  it("when a public playlist resolves with facet summary and no owner description, appends facets to meta description", () => {
+    const playlistId = "11111111-2222-3333-4444-555555555555";
+    const metadata = buildPublicSharePageMetadata({
+      kind: "playlist",
+      id: playlistId,
+      resolved: {
+        name: "Night drive",
+        username: "dj-set",
+        itemCount: 6,
+        publicDescription: null,
+        facetSummaryLine:
+          "A playlist rooted in Electronic with Ambient styles, featuring Aphex Twin.",
+        facetKeywords: ["Electronic", "Ambient", "Aphex Twin"],
+      },
+    });
+
+    expect(metadata.description).toContain("Electronic");
+    expect(metadata.description?.length).toBeLessThanOrEqual(160);
+    expect(metadata.keywords).toEqual(["Electronic", "Ambient", "Aphex Twin"]);
+  });
+
   it("when a public playlist has an owner description, uses it for meta description", () => {
     const playlistId = "11111111-2222-3333-4444-555555555555";
     const metadata = buildPublicSharePageMetadata({

@@ -1,4 +1,5 @@
 import { PLAYLIST_PUBLIC_DESCRIPTION_META_MAX_LENGTH } from "src/constants/publicPlaylist.constants";
+import { resolvePublicCrateShareMetaDescription } from "src/utils/publicCrateDescription";
 
 export const normalizePlaylistPublicDescriptionForStorage = (
   value: string,
@@ -23,15 +24,20 @@ const truncateWithEllipsis = (text: string, maxLength: number): string => {
 export const resolvePlaylistPublicShareMetaDescription = (
   publicDescription: string | null | undefined,
   fallback: () => string,
+  facetPhrase?: string | null,
 ): string => {
   const normalized = publicDescription?.trim() ?? "";
 
-  if (!normalized) {
-    return fallback();
+  if (normalized) {
+    return truncateWithEllipsis(
+      normalized,
+      PLAYLIST_PUBLIC_DESCRIPTION_META_MAX_LENGTH,
+    );
   }
 
-  return truncateWithEllipsis(
-    normalized,
+  return resolvePublicCrateShareMetaDescription(
+    fallback(),
+    facetPhrase,
     PLAYLIST_PUBLIC_DESCRIPTION_META_MAX_LENGTH,
   );
 };

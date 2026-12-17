@@ -215,6 +215,6 @@ export const getPublicPlaylistForPage = async (
       operation: "page_payload",
       playlistId,
     });
-    return null;
+    throw error;
   }
 };

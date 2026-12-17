@@ -91,6 +91,23 @@ describe("PublicShareOgImage", () => {
     expect(markup).toContain("by collector");
   });
 
+  it("when cover urls are blank strings, renders the text-only fallback card", () => {
+    const markup = renderToStaticMarkup(
+      <PublicShareOgImage
+        coverThumbUrls={["", "  "]}
+        itemCount={2}
+        itemNoun="release"
+        kind="crate"
+        title="Failed embeds"
+        updatedAt={UPDATED_AT}
+        username="collector"
+      />,
+    );
+
+    expect(markup).toContain("Failed embeds");
+    expect(markup).not.toContain("data:image");
+  });
+
   it("when cover urls are missing, renders the text-only fallback card", () => {
     const markup = renderToStaticMarkup(
       <PublicShareOgImage

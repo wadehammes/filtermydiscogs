@@ -36,6 +36,7 @@ export interface PublicPlaylistSummaryHeroProps {
   shareStats?: PublicPlaylistShareStats;
   publicDescription?: string | null;
   actions?: ReactNode;
+  belowActions?: ReactNode;
   className?: string;
 }
 
@@ -50,6 +51,7 @@ export const PublicPlaylistSummaryHero = ({
   shareStats,
   publicDescription,
   actions,
+  belowActions,
   className,
 }: PublicPlaylistSummaryHeroProps) => {
   const trimmedDescription = publicDescription?.trim() ?? "";
@@ -153,6 +155,7 @@ export const PublicPlaylistSummaryHero = ({
         </div>
       </div>
       {actions ? <div className={styles.actions}>{actions}</div> : null}
+      {belowActions}
     </header>
   );
 };
