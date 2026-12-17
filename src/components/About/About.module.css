@@ -191,7 +191,6 @@
 }
 
 .donationSection {
-  composes: highlightsurface from "../../styles/modules/animated-primary-border.module.css";
   scroll-margin-top: calc(var(--sticky-header-height) + var(--space-16));
 
   @media (width >= 768px) {

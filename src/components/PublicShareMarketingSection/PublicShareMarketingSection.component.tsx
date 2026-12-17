@@ -1,9 +1,11 @@
 "use client";
 
+import classNames from "classnames";
 import Link from "next/link";
 import { LoginConnectButton } from "src/components/LoginConnectButton/LoginConnectButton.component";
 import { SITE_LEAD, SITE_NAME } from "src/constants/siteMetadata";
 import { useAuth } from "src/context/auth.context";
+import animatedPrimaryBorderStyles from "src/styles/modules/animated-primary-border.module.css";
 import styles from "./PublicShareMarketingSection.module.css";
 
 export const PublicShareMarketingSection = () => {
@@ -32,7 +34,10 @@ export const PublicShareMarketingSection = () => {
         </div>
 
         <aside
-          className={styles.ctaCard}
+          className={classNames(
+            styles.ctaCard,
+            animatedPrimaryBorderStyles.highlightSurface,
+          )}
           aria-labelledby="fmdPublicShareGetStartedHeading"
         >
           <h2

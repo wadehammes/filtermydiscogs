@@ -4,7 +4,7 @@ export const LOGIN_PAGE_SITE_COPY = {
   tagline: "Discover and play your Discogs collection",
   lead: "Discogs catalogs your physical media. FilterMyDisco.gs is a free companion to search and filter it, queue tracks for in-app playback, build playlists and crates, and share public listen links.",
   description:
-    "Free Discogs companion: filter your collection by genre, style, format, and year; queue in-app playback; build crates and playlists; share public listen links. Sign in with Discogs OAuth.",
+    "Free Discogs companion: filter by genre, style, format, and year; queue in-app playback; build crates and playlists; share listen links. Sign in with OAuth.",
   previewAltSuffix:
     "app preview with collection filters, release cards, in-app playback, playlists, crates, collection insights, and on-repeat stats",
 } as const;

@@ -3,8 +3,11 @@ import {
   COLLECTION_FORMATS_PHRASE,
   DEFAULT_SITE_URL,
   PAGE_DESCRIPTIONS,
+  SITE_DESCRIPTION,
   siteCanonicalUrl,
 } from "src/constants/siteMetadata";
+
+const META_DESCRIPTION_MAX_LENGTH = 160;
 
 describe("siteMetadata", () => {
   const originalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -35,5 +38,14 @@ describe("siteMetadata", () => {
 
   it("when about copy references supported formats, uses the shared collection formats phrase", () => {
     expect(PAGE_DESCRIPTIONS.about).toContain(COLLECTION_FORMATS_PHRASE);
+  });
+
+  it("when marketing meta descriptions are set, they stay within search snippet limits", () => {
+    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(
+      META_DESCRIPTION_MAX_LENGTH,
+    );
+    expect(PAGE_DESCRIPTIONS.about.length).toBeLessThanOrEqual(
+      META_DESCRIPTION_MAX_LENGTH,
+    );
   });
 });

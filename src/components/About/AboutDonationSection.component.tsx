@@ -5,6 +5,7 @@ import { DonationCheckoutForm } from "src/components/DonationCheckoutForm/Donati
 import { ABOUT_DONATION_BODY } from "src/constants/about.constants";
 import { SITE_NAME } from "src/constants/siteMetadata";
 import { SUPPORT_PROJECT_NAV_LABEL } from "src/constants/supportProjectToast.constants";
+import animatedPrimaryBorderStyles from "src/styles/modules/animated-primary-border.module.css";
 import marketingPublicPage from "src/styles/modules/marketing-public-page.module.css";
 import typography from "src/styles/modules/typography.module.css";
 import styles from "./About.module.css";
@@ -16,6 +17,7 @@ export const AboutDonationSection = () => (
       marketingPublicPage.tile,
       styles.tileSupport,
       styles.donationSection,
+      animatedPrimaryBorderStyles.highlightSurface,
     )}
     aria-labelledby="about-support"
   >
