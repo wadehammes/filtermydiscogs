@@ -9,8 +9,11 @@ import {
 export const createPublicShareOgImageResponse = async (
   props: PublicShareOgImageProps,
 ) => {
-  const coverThumbUrls = await embedDiscogsCoverUrlsForPublicShareOg(
+  const embeddedCoverUrls = await embedDiscogsCoverUrlsForPublicShareOg(
     props.coverThumbUrls,
+  );
+  const coverThumbUrls = embeddedCoverUrls.filter(
+    (url) => url.trim().length > 0,
   );
 
   return new ImageResponse(

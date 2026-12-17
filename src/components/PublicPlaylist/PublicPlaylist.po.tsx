@@ -13,6 +13,7 @@ import {
   testUnauthenticatedAuthState,
 } from "src/tests/utils/testProviders";
 import type { PublicPlaylistResponse } from "src/types/playlist.types";
+import type { PublicPlaylistSeoSummary } from "src/utils/buildPublicPlaylistFacetSummary";
 import type { RenderResult } from "test-utils";
 import { render } from "test-utils";
 import {
@@ -106,6 +107,7 @@ export class PublicPlaylistPageObject extends BasePageObject {
 
   renderPublicPlaylistClientWithPlaybackShell(options?: {
     initialPublicPlaylist?: PublicPlaylistResponse;
+    seoSummary?: PublicPlaylistSeoSummary;
   }): RenderResult {
     return render(
       <PlaybackProvidersShell>
@@ -113,6 +115,9 @@ export class PublicPlaylistPageObject extends BasePageObject {
           playlistId={this.playlistId}
           {...(options?.initialPublicPlaylist !== undefined
             ? { initialPublicPlaylist: options.initialPublicPlaylist }
+            : {})}
+          {...(options?.seoSummary !== undefined
+            ? { seoSummary: options.seoSummary }
             : {})}
         />
       </PlaybackProvidersShell>,

@@ -254,6 +254,15 @@ describe("getPublicPlaylistForPage", () => {
       discogsHydration: "snapshotsOnly",
     });
   });
+
+  it("when loadPublicPlaylist throws, rethrows so page loaders can fall back to metadata", async () => {
+    const playlistId = "22222222-3333-4444-5555-666666666666";
+    mockLoadPublicPlaylist.mockRejectedValue(new Error("database unavailable"));
+
+    await expect(getPublicPlaylistForPage(playlistId)).rejects.toThrow(
+      "database unavailable",
+    );
+  });
 });
 
 describe("getPublicPlaylistForOg", () => {

@@ -11,8 +11,8 @@ import {
   loadPublicPlaylistPageData,
   resolvePublicPlaylistPageMetadata,
 } from "src/lib/public-playlist-page.server";
-import { shouldNotFoundPublicSharePage } from "src/lib/public-share-e2e.server";
 import { buildPublicShareIdStaticParams } from "src/lib/public-share-static-params.server";
+import { definedProps } from "src/utils/definedProps";
 import { buildPublicPlaylistJsonLd } from "src/utils/structuredData/buildPublicPlaylistJsonLd";
 
 export const generateStaticParams = () =>
@@ -43,30 +43,43 @@ export default async function PublicPlaylistRoute({
     notFound();
   }
 
-  const initialPublicPlaylist = loaded.kind === "full" ? loaded.payload : null;
-
-  if (
-    shouldNotFoundPublicSharePage({
-      kind: "playlist",
-      id,
-      hasServerPayload: initialPublicPlaylist !== null,
-    })
-  ) {
-    notFound();
+  if (loaded.kind === "e2e") {
+    return (
+      <PublicAuthLayout footer={<PageFooter />} omitMainLandmark>
+        <PublicPlaylistPage playlistId={id} />
+      </PublicAuthLayout>
+    );
   }
+
+  if (loaded.kind === "metadata_only") {
+    return (
+      <PublicAuthLayout footer={<PageFooter />} omitMainLandmark>
+        <PublicPlaylistPage playlistId={id} />
+      </PublicAuthLayout>
+    );
+  }
+
+  const { payload, seoSummary } = loaded;
 
   return (
     <>
-      {initialPublicPlaylist !== null ? (
-        <JsonLdScript
-          id={`playlist-json-ld-${id}`}
-          data={buildPublicPlaylistJsonLd(id, initialPublicPlaylist)}
-        />
-      ) : null}
+      <JsonLdScript
+        id={`playlist-json-ld-${id}`}
+        data={buildPublicPlaylistJsonLd(
+          id,
+          payload,
+          definedProps({
+            playlistDescription:
+              seoSummary.facetLine ?? seoSummary.intro ?? null,
+            facetKeywords: seoSummary.facetKeywords,
+          }),
+        )}
+      />
       <PublicAuthLayout footer={<PageFooter />} omitMainLandmark>
         <PublicPlaylistPage
           playlistId={id}
-          {...(initialPublicPlaylist ? { initialPublicPlaylist } : {})}
+          initialPublicPlaylist={payload}
+          seoSummary={seoSummary}
         />
       </PublicAuthLayout>
     </>

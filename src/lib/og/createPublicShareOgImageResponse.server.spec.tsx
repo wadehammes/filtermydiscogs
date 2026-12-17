@@ -90,4 +90,42 @@ describe("createPublicShareOgImageResponse", () => {
       }),
     );
   });
+
+  it("when embed returns only empty strings, passes an empty cover list for the text-only OG layout", async () => {
+    const embedModule = jest.requireMock<
+      typeof import("src/lib/og/embedDiscogsCoverUrlsForPublicShareOg.server")
+    >("src/lib/og/embedDiscogsCoverUrlsForPublicShareOg.server");
+    const fontsModule = jest.requireMock<
+      typeof import("src/lib/og/loadDmSansOgFonts.server")
+    >("src/lib/og/loadDmSansOgFonts.server");
+
+    jest
+      .mocked(embedModule.embedDiscogsCoverUrlsForPublicShareOg)
+      .mockResolvedValue(["", "  "]);
+    jest.mocked(fontsModule.loadDmSansOgFonts).mockResolvedValue([]);
+
+    const { createPublicShareOgImageResponse } = await import(
+      "src/lib/og/createPublicShareOgImageResponse.server"
+    );
+
+    await createPublicShareOgImageResponse({
+      title: "Fallback crate",
+      username: null,
+      coverThumbUrls: [
+        "https://i.discogs.com/missing.jpg",
+        "https://i.discogs.com/missing-2.jpg",
+      ],
+      itemCount: 4,
+      itemNoun: "release",
+      kind: "crate",
+      updatedAt: null,
+    });
+
+    const [element] = MockImageResponse.calls[0] ?? [];
+    expect(React.isValidElement(element)).toBe(true);
+    expect(
+      (element as React.ReactElement<{ coverThumbUrls: string[] }>).props
+        .coverThumbUrls,
+    ).toEqual([]);
+  });
 });

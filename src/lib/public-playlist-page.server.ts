@@ -13,6 +13,12 @@ import {
   type PublicSharePageMetadataResolved,
 } from "src/lib/public-share-metadata.server";
 import type { PublicPlaylistResponse } from "src/types/playlist.types";
+import {
+  buildPublicPlaylistSeoSummary,
+  discogsReleasesForPublicPlaylistSeo,
+  type PublicPlaylistSeoSummary,
+} from "src/utils/buildPublicPlaylistFacetSummary";
+import { orderPlaylistTracks } from "src/utils/playlistPlayback";
 
 export type PublicPlaylistPageLoadResult =
   | {
@@ -22,6 +28,7 @@ export type PublicPlaylistPageLoadResult =
   | {
       kind: "full";
       payload: PublicPlaylistResponse;
+      seoSummary: PublicPlaylistSeoSummary;
     }
   | {
       kind: "metadata_only";
@@ -50,7 +57,17 @@ const loadPublicPlaylistPageDataUncached = async (
       return { kind: "not_found" };
     }
 
-    return { kind: "full", payload };
+    const orderedTracks = orderPlaylistTracks(payload.tracks);
+    const releases = discogsReleasesForPublicPlaylistSeo(
+      orderedTracks,
+      payload.releases,
+    );
+    const seoSummary = buildPublicPlaylistSeoSummary({
+      totalTrackCount: orderedTracks.length,
+      releases,
+    });
+
+    return { kind: "full", payload, seoSummary };
   } catch (error) {
     console.error(
       `Failed to load public playlist page data for ${playlistId}:`,
@@ -92,6 +109,8 @@ export const resolvePublicPlaylistShareMetadataResolved = (
         username: loaded.payload.playlist.username,
         itemCount: loaded.payload.tracks.length,
         publicDescription: loaded.payload.playlist.publicDescription,
+        facetSummaryLine: loaded.seoSummary.facetLine,
+        facetKeywords: loaded.seoSummary.facetKeywords,
       };
     case "metadata_only":
       return {

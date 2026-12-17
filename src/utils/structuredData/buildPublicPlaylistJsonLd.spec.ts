@@ -61,6 +61,25 @@ describe("buildPublicPlaylistJsonLd", () => {
     expect(recordings[1]?.url).toBeUndefined();
   });
 
+  it("when facet options are provided and there is no owner blurb, uses generated description and keywords", () => {
+    const playlistId = "cccccccc-bbbb-cccc-dddd-eeeeeeeeeeee";
+    const payload = publicPlaylistResponseFactory.build({
+      playlist: publicPlaylistInfoFactory.build({
+        id: playlistId,
+        publicDescription: null,
+      }),
+    });
+
+    const jsonLd = buildPublicPlaylistJsonLd(playlistId, payload, {
+      playlistDescription: "A playlist rooted in Electronic.",
+      facetKeywords: ["Electronic", "Ambient"],
+    });
+    const playlist = graphNode(jsonLd);
+
+    expect(playlist.description).toBe("A playlist rooted in Electronic.");
+    expect(playlist.keywords).toBe("Electronic, Ambient");
+  });
+
   it("when public description is only whitespace, omits description on the playlist", () => {
     const playlistId = "bbbbbbbb-bbbb-cccc-dddd-eeeeeeeeeeee";
     const payload = publicPlaylistResponseFactory.build({

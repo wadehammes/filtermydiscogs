@@ -25,21 +25,29 @@ import type {
   PlaylistTrackRow,
   PublicPlaylistResponse,
 } from "src/types/playlist.types";
+import {
+  buildPublicPlaylistSeoSummary,
+  discogsReleasesForPublicPlaylistSeo,
+  type PublicPlaylistSeoSummary,
+} from "src/utils/buildPublicPlaylistFacetSummary";
 import { formatDate } from "src/utils/dateHelpers";
 import { writeLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";
 import { PLAYLIST_HERO_MOSAIC_MAX_TILES } from "src/utils/playlistMosaic";
 import { orderPlaylistTracks } from "src/utils/playlistPlayback";
 import { resolvePublicPlaylistHeroThumbUrls } from "src/utils/publicPlaylistHeroThumbUrls";
 import styles from "./PublicPlaylist.module.css";
+import { PublicPlaylistFacetSeo } from "./PublicPlaylistFacetSeo.component";
 
 interface PublicPlaylistClientProps {
   playlistId: string;
   initialPublicPlaylist?: PublicPlaylistResponse;
+  seoSummary?: PublicPlaylistSeoSummary;
 }
 
 export const PublicPlaylistClient = ({
   playlistId,
   initialPublicPlaylist,
+  seoSummary: initialSeoSummary,
 }: PublicPlaylistClientProps) => {
   const { data, isPending, isError, error } = usePublicPlaylistQuery({
     playlistId,
@@ -50,6 +58,22 @@ export const PublicPlaylistClient = ({
     () => orderPlaylistTracks(data?.tracks ?? []),
     [data?.tracks],
   );
+
+  const seoSummary = useMemo(() => {
+    if (!data || orderedTracks.length === 0) {
+      return undefined;
+    }
+
+    return buildPublicPlaylistSeoSummary({
+      totalTrackCount: orderedTracks.length,
+      releases: discogsReleasesForPublicPlaylistSeo(
+        orderedTracks,
+        data.releases,
+      ),
+    });
+  }, [data, orderedTracks]);
+
+  const resolvedSeoSummary = seoSummary ?? initialSeoSummary;
 
   const apiReleases = useMemo(() => data?.releases ?? [], [data?.releases]);
 
@@ -150,6 +174,26 @@ export const PublicPlaylistClient = ({
   const { playlist } = data;
   const resolvedShareStats = data.shareStats;
   const trackCount = orderedTracks.length;
+  const facetSeoAside =
+    resolvedSeoSummary !== undefined ? (
+      <PublicPlaylistFacetSeo
+        className={styles.facetSeoDesktop}
+        headingId={`public-playlist-facet-${playlistId}-aside`}
+        intro={resolvedSeoSummary.intro}
+        facetKeywords={resolvedSeoSummary.facetKeywords}
+      />
+    ) : null;
+
+  const facetSeoBelowTracklist =
+    resolvedSeoSummary !== undefined ? (
+      <PublicPlaylistFacetSeo
+        className={styles.facetSeoMobile}
+        headingId={`public-playlist-facet-${playlistId}-tracklist`}
+        intro={resolvedSeoSummary.intro}
+        facetKeywords={resolvedSeoSummary.facetKeywords}
+      />
+    ) : null;
+
   const heroMetaParts = [
     playlist.username ? `By ${playlist.username}` : null,
     `${trackCount} track${trackCount !== 1 ? "s" : ""}`,
@@ -186,6 +230,7 @@ export const PublicPlaylistClient = ({
                     Play All
                   </Button>
                 }
+                belowActions={facetSeoAside}
               />
 
               <div className={styles.playlistMain}>
@@ -215,6 +260,7 @@ export const PublicPlaylistClient = ({
                 ) : (
                   <p className={styles.text}>This playlist is empty.</p>
                 )}
+                {facetSeoBelowTracklist}
               </div>
             </section>
 
@@ -253,6 +299,7 @@ export const PublicPlaylistRouteLoading = () => (
 export const PublicPlaylistPage = ({
   playlistId,
   initialPublicPlaylist,
+  seoSummary,
 }: PublicPlaylistClientProps) => (
   <main
     data-testid="fmdPublicPlaylist"
@@ -264,6 +311,7 @@ export const PublicPlaylistPage = ({
         {...(initialPublicPlaylist !== undefined
           ? { initialPublicPlaylist }
           : {})}
+        {...(seoSummary !== undefined ? { seoSummary } : {})}
       />
     </PublicSharePlaybackShell>
   </main>
