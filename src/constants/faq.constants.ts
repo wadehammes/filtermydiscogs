@@ -37,7 +37,7 @@ export type SiteFaqEntry = SiteFaqEntryDraft & {
 
 export const FAQ_PAGE_TITLE = "Frequently asked questions";
 
-export const FAQ_PAGE_LEDE = `How ${SITE_NAME} works: sign-in, features, sharing, and your data.`;
+export const FAQ_PAGE_LEDE = `How ${SITE_NAME} works: Discogs sign-in, collection filters, sharing, and your data.`;
 
 const SITE_FAQ_ENTRY_DRAFTS: readonly SiteFaqEntryDraft[] = [
   {
@@ -62,6 +62,16 @@ const SITE_FAQ_ENTRY_DRAFTS: readonly SiteFaqEntryDraft[] = [
         "No. It is an independent app by Wade Hammes. Discogs hosts your catalog; we use the official API and OAuth with your permission.",
       ),
     ],
+  },
+  {
+    id: "sign-in-with-discogs",
+    question: "Where do I sign in?",
+    answerParts: [
+      text(
+        `You sign in on ${SITE_NAME} with Discogs OAuth. That is separate from logging in at discogs.com in another tab. We never ask for your Discogs password on our site.`,
+      ),
+    ],
+    seeAlso: [faqSeeAlsoLink("account-required", "Discogs account required")],
   },
   {
     id: "account-required",
@@ -164,6 +174,21 @@ const SITE_FAQ_ENTRY_DRAFTS: readonly SiteFaqEntryDraft[] = [
     ],
   },
   {
+    id: "sharing-vs-discogs-profile",
+    question: `How is sharing on ${SITE_NAME} different from a public Discogs collection?`,
+    answerParts: [
+      text(
+        "A public Discogs profile shows your catalog the way Discogs lists it. ",
+      ),
+      text(`${SITE_NAME} lets you share one `),
+      link("/crates", "crate"),
+      text(
+        " or playlist as a listen link: a curated set with in-app playback. Listeners do not need an account. You can make a link private again anytime.",
+      ),
+    ],
+    seeAlso: [faqSeeAlsoLink("public-sharing", "How to share a link")],
+  },
+  {
     id: "public-sharing",
     question: "How do I share a crate or playlist publicly?",
     answerParts: [
@@ -171,7 +196,10 @@ const SITE_FAQ_ENTRY_DRAFTS: readonly SiteFaqEntryDraft[] = [
         "In your crate or playlist workspace, turn on public sharing, then copy the link. You can make it private again anytime; view and play totals stay on that crate or playlist.",
       ),
     ],
-    seeAlso: [faqSeeAlsoLink("without-sign-in", "What listeners see")],
+    seeAlso: [
+      faqSeeAlsoLink("without-sign-in", "What listeners see"),
+      faqSeeAlsoLink("sharing-vs-discogs-profile", "Versus a Discogs profile"),
+    ],
   },
   {
     id: "playback",
@@ -191,7 +219,7 @@ const SITE_FAQ_ENTRY_DRAFTS: readonly SiteFaqEntryDraft[] = [
       text(": collection stats and trends. "),
       link("/mosaic", "Mosaic"),
       text(
-        ": cover grid from your collection, a crate, or playlist; export JPEG or PNG. Sign-in required.",
+        ": cover grid and collection visualizer from your collection, a crate, or playlist; export JPEG or PNG. Sign-in required.",
       ),
     ],
   },

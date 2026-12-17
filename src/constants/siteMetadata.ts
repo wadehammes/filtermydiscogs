@@ -54,7 +54,7 @@ export const PAGE_DESCRIPTIONS = {
   dashboard:
     "Explore collection insights: milestones, style evolution, growth trends, on-repeat tracks, and more.",
   mosaic:
-    "Create cover-art mosaic grids from your collection, crates, or playlists for social sharing.",
+    "Discogs collection visualizer: cover-art collage and mosaic grids from your collection, crates, or playlists for social sharing.",
   crates:
     "Open your crates to drag reorder, add sections, edit set notes, and track gig packing.",
   cratesDetail:
@@ -65,7 +65,7 @@ export const PAGE_DESCRIPTIONS = {
   about: `About ${SITE_NAME}: search and filter your Discogs collection, playlists and crates, in-app playback, collection stats, mosaics, and how we handle your data. Includes ${COLLECTION_FORMATS_PHRASE}.`,
   contact: `Contact the ${SITE_NAME} team: send a message, feature ideas, or find GitHub, email, and support links.`,
   legal: `Terms of Service and Privacy Policy for ${SITE_NAME}.`,
-  faq: `Frequently asked questions about ${SITE_NAME}: sign-in, Collection Ask, filters, sharing, playback, your data, and account deletion.`,
+  faq: `Frequently asked questions about ${SITE_NAME}: Discogs sign-in, collection filters, sharing listen links, Collection Ask, playback, your data, and account deletion.`,
   admin: "Admin statistics and analytics dashboard.",
   crateFallback: `A shared crate on ${SITE_NAME}.`,
   playlistFallback: `A shared playlist on ${SITE_NAME}.`,
