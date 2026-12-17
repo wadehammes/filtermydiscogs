@@ -56,16 +56,38 @@ type PublicReleasePageProps = {
   initialDiscogsReleaseDetail?: DiscogsReleaseDetail;
 };
 
+const findRouteChildWithProp = (
+  node: React.ReactNode,
+  prop: string,
+): React.ReactElement<{ children: React.ReactElement }> | undefined => {
+  for (const child of React.Children.toArray(node)) {
+    if (!React.isValidElement(child)) {
+      continue;
+    }
+
+    const props = child.props as Record<string, unknown>;
+
+    if (prop in props) {
+      return child as React.ReactElement<{ children: React.ReactElement }>;
+    }
+
+    const nested = findRouteChildWithProp(
+      props.children as React.ReactNode | undefined,
+      prop,
+    );
+
+    if (nested !== undefined) {
+      return nested;
+    }
+  }
+
+  return undefined;
+};
+
 const publicReleasePageFromRoute = (
   view: React.ReactElement<{ children?: React.ReactNode }>,
 ) => {
-  const layout = React.Children.toArray(view.props.children).find(
-    (child): child is React.ReactElement<{ children: React.ReactElement }> =>
-      React.isValidElement(child) &&
-      typeof child.props === "object" &&
-      child.props !== null &&
-      "omitMainLandmark" in child.props,
-  );
+  const layout = findRouteChildWithProp(view, "omitMainLandmark");
 
   if (layout === undefined) {
     throw new Error("Expected PublicAuthLayout in release route tree");
@@ -154,16 +176,13 @@ describe("public release page metadata", () => {
     expect(publicReleaseProps.initialDiscogsReleaseDetail).toBe(detail);
   });
 
-  it("omits the initial detail when Discogs returns nothing", async () => {
+  it("calls notFound when Discogs returns nothing", async () => {
     mockLoadDetail.mockResolvedValue(null);
 
-    const view = (await PublicReleaseRoute({
-      params: Promise.resolve({ id: "238229" }),
-    })) as React.ReactElement<{ children?: React.ReactNode }>;
-
-    const publicReleaseProps = publicReleasePageFromRoute(view);
-
-    expect(publicReleaseProps.releaseId).toBe("238229");
-    expect(publicReleaseProps.initialDiscogsReleaseDetail).toBeUndefined();
+    await expect(
+      PublicReleaseRoute({
+        params: Promise.resolve({ id: "238229" }),
+      }),
+    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
   });
 });

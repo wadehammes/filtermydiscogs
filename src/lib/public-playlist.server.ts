@@ -1,32 +1,63 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { isE2eMockYoutubeEmbedEnabled } from "src/constants/e2ePlayback.constants";
-import {
-  LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
-  PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
-} from "src/constants/publicPlaylist.constants";
+import { LOGIN_DEMO_PUBLIC_PLAYLIST_ID } from "src/constants/publicPlaylist.constants";
 import { isValidCrateId } from "src/lib/crate-id";
 import { readRuntimeDatabaseUrlFromEnv } from "src/lib/databaseUrlEnv";
 import { orm } from "src/lib/db";
 import { loadPublicPlaylist } from "src/lib/public-playlist-load.server";
 import { findPublicPlaylistSummaryById } from "src/lib/public-playlist-query.server";
 import { publicPlaylistCacheTag } from "src/lib/public-share-cache.server";
+import { listCanonicalOwnerPublicPlaylistSeedIds } from "src/lib/public-share-canonical-owner.server";
 import { reportInfrastructureFailure } from "src/lib/sentry/reportInfrastructureFailure";
 import type { PublicPlaylistResponse } from "src/types/playlist.types";
 import { PLAYLIST_HERO_MOSAIC_MAX_TILES } from "src/utils/playlistMosaic";
 export const PUBLIC_PLAYLIST_BUILD_PRERENDER_LIMIT = 25;
-const publicPlaylistStaticParamFallbackIds = (): string[] => {
-  const demoIds =
-    isE2eMockYoutubeEmbedEnabled() ||
-    process.env.NEXT_PHASE === "phase-production-build"
-      ? [LOGIN_DEMO_PUBLIC_PLAYLIST_ID]
-      : [];
-  return [...demoIds, PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID];
+const listE2ePublicPlaylistStaticParamIds = (): string[] =>
+  isE2eMockYoutubeEmbedEnabled() ||
+  process.env.NEXT_PHASE === "phase-production-build"
+    ? [LOGIN_DEMO_PUBLIC_PLAYLIST_ID]
+    : [];
+
+const listCanonicalOwnerPlaylistSeedIdsForStaticParams = async (): Promise<
+  string[]
+> => {
+  if (!readRuntimeDatabaseUrlFromEnv()) {
+    return [];
+  }
+
+  try {
+    return await listCanonicalOwnerPublicPlaylistSeedIds();
+  } catch (error) {
+    console.error(
+      "Failed to load canonical owner playlist seeds for static params:",
+      error,
+    );
+    reportInfrastructureFailure("public_playlist", error, {
+      operation: "static_param_canonical_owner_playlist_seeds",
+    });
+    return [];
+  }
 };
-export const mergePublicPlaylistStaticParamIds = (
+
+export const listPublicPlaylistStaticParamFallbackIds = async (): Promise<
+  string[]
+> => {
+  const demoIds = listE2ePublicPlaylistStaticParamIds();
+  const ownerSeedIds = await listCanonicalOwnerPlaylistSeedIdsForStaticParams();
+
+  const merged = [
+    ...demoIds,
+    ...ownerSeedIds.filter((id) => !demoIds.includes(id)),
+  ];
+
+  return merged;
+};
+
+export const mergePublicPlaylistStaticParamIds = async (
   ids: string[],
   limit: number,
-): string[] => {
-  const fallbacks = publicPlaylistStaticParamFallbackIds();
+): Promise<string[]> => {
+  const fallbacks = await listPublicPlaylistStaticParamFallbackIds();
   const merged = [...fallbacks, ...ids.filter((id) => !fallbacks.includes(id))];
   return merged.slice(0, Math.max(limit, fallbacks.length));
 };
@@ -44,11 +75,11 @@ export const getPublicPlaylistIdsForStaticGeneration = async (
   limit = PUBLIC_PLAYLIST_BUILD_PRERENDER_LIMIT,
 ): Promise<string[]> => {
   if (!readRuntimeDatabaseUrlFromEnv()) {
-    return publicPlaylistStaticParamFallbackIds();
+    return await listPublicPlaylistStaticParamFallbackIds();
   }
   try {
     const ids = await listRecentPublicPlaylistIds(limit);
-    return mergePublicPlaylistStaticParamIds(ids, limit);
+    return await mergePublicPlaylistStaticParamIds(ids, limit);
   } catch (error) {
     console.error(
       "Failed to list public playlists for static generation:",
@@ -57,7 +88,14 @@ export const getPublicPlaylistIdsForStaticGeneration = async (
     reportInfrastructureFailure("public_playlist", error, {
       operation: "static_generation",
     });
-    return publicPlaylistStaticParamFallbackIds();
+
+    const fallbacks = await listPublicPlaylistStaticParamFallbackIds();
+
+    if (fallbacks.length > 0) {
+      return fallbacks;
+    }
+
+    return listE2ePublicPlaylistStaticParamIds();
   }
 };
 export const getPublicPlaylistForOg = async (

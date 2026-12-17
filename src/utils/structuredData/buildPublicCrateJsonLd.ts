@@ -6,27 +6,42 @@ export type PublicCrateJsonLdInput = {
   name: string;
   username: string | null;
   releaseCount: number;
+  collectionDescription?: string | null;
+  facetKeywords?: readonly string[];
 };
+
+const buildPublicCrateJsonLdFallbackDescription = (
+  username: string | null,
+): string =>
+  username !== null
+    ? `Public crate by ${username} on FilterMyDisco.gs`
+    : "Public crate on FilterMyDisco.gs";
 
 export const buildPublicCrateJsonLd = (
   crateId: string,
   input: PublicCrateJsonLdInput,
 ): Record<string, unknown> => {
   const canonical = siteCanonicalUrl(`/crate/${crateId}`);
+  const trimmedCollectionDescription =
+    input.collectionDescription?.trim() ?? "";
   const description =
-    input.username !== null
-      ? `Public crate by ${input.username} on FilterMyDisco.gs`
-      : "Public crate on FilterMyDisco.gs";
+    trimmedCollectionDescription.length > 0
+      ? trimmedCollectionDescription
+      : buildPublicCrateJsonLdFallbackDescription(input.username);
 
-  return buildSchemaOrgGraph([
-    {
-      "@type": "CollectionPage",
-      "@id": `${canonical}#crate`,
-      name: input.name,
-      url: canonical,
-      description,
-      numberOfItems: input.releaseCount,
-      publisher: { "@id": siteGraphIds().website },
-    },
-  ]);
+  const collectionPage: Record<string, unknown> = {
+    "@type": "CollectionPage",
+    "@id": `${canonical}#crate`,
+    name: input.name,
+    url: canonical,
+    description,
+    numberOfItems: input.releaseCount,
+    publisher: { "@id": siteGraphIds().website },
+  };
+
+  if (input.facetKeywords && input.facetKeywords.length > 0) {
+    collectionPage.keywords = input.facetKeywords.join(", ");
+  }
+
+  return buildSchemaOrgGraph([collectionPage]);
 };

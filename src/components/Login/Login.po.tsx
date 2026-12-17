@@ -21,6 +21,8 @@ jest.mock("src/components/Page/PageFooter.server", () => {
 
 import { PageFooter } from "src/components/Page/PageFooter.server";
 import { PublicAuthLayout } from "src/components/PublicAuthLayout/PublicAuthLayout.component";
+import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constants";
+import { HOME_SAMPLE_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
 import type { AuthState } from "src/context/auth.context";
 import {
   BasePageObject,
@@ -41,7 +43,10 @@ export class LoginPageObject extends BasePageObject {
   renderLogin(authInitialState?: AuthState): RenderResult {
     return render(
       <PublicAuthLayout currentPage="home" footer={<PageFooter />}>
-        <Login />
+        <Login
+          publicSamplePlaylistPath={HOME_SAMPLE_PUBLIC_PLAYLIST_PATH}
+          publicSampleCratePath={LOGIN_DEMO_PUBLIC_CRATE_PATH}
+        />
       </PublicAuthLayout>,
       {
         skipInitialAuthCheck: true,

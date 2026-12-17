@@ -1,20 +1,17 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageFooter } from "src/components/Page/PageFooter.server";
 import { PublicAuthLayout } from "src/components/PublicAuthLayout/PublicAuthLayout.component";
 import { PublicPlaylistPage } from "src/components/PublicPlaylist/PublicPlaylist.component";
 import { JsonLdScript } from "src/components/StructuredData/JsonLdScript.server";
 import {
-  getPublicPlaylistForPage,
   getPublicPlaylistIdsForStaticGeneration,
-  getPublicPlaylistMetadataForPage,
   PUBLIC_PLAYLIST_BUILD_PRERENDER_LIMIT,
 } from "src/lib/public-playlist.server";
 import {
-  getE2eDemoPublicShareMetadataResolved,
-  shouldNotFoundPublicSharePage,
-} from "src/lib/public-share-e2e.server";
-import { buildPublicSharePageMetadata } from "src/lib/public-share-metadata.server";
+  loadPublicPlaylistPageData,
+  resolvePublicPlaylistPageMetadata,
+} from "src/lib/public-playlist-page.server";
+import { shouldNotFoundPublicSharePage } from "src/lib/public-share-e2e.server";
 import { buildPublicShareIdStaticParams } from "src/lib/public-share-static-params.server";
 import { buildPublicPlaylistJsonLd } from "src/utils/structuredData/buildPublicPlaylistJsonLd";
 
@@ -24,41 +21,15 @@ export const generateStaticParams = () =>
     PUBLIC_PLAYLIST_BUILD_PRERENDER_LIMIT,
   );
 
-export async function generateMetadata({
+export const generateMetadata = async ({
   params,
 }: {
   params: Promise<{ id: string }>;
-}): Promise<Metadata> {
+}) => {
   const { id } = await params;
 
-  let data: Awaited<ReturnType<typeof getPublicPlaylistMetadataForPage>> = null;
-
-  try {
-    data = await getPublicPlaylistMetadataForPage(id);
-  } catch (error) {
-    console.error(`Failed to load public playlist metadata for ${id}:`, error);
-  }
-
-  const resolved =
-    data !== null
-      ? {
-          name: data.playlist.name,
-          username: data.playlist.username,
-          itemCount: data.trackCount,
-          publicDescription: data.playlist.publicDescription,
-        }
-      : getE2eDemoPublicShareMetadataResolved("playlist", id);
-
-  if (resolved === null) {
-    notFound();
-  }
-
-  return buildPublicSharePageMetadata({
-    kind: "playlist",
-    id,
-    resolved,
-  });
-}
+  return resolvePublicPlaylistPageMetadata(id);
+};
 
 export default async function PublicPlaylistRoute({
   params,
@@ -66,11 +37,13 @@ export default async function PublicPlaylistRoute({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const isE2eDemoPlaylist =
-    getE2eDemoPublicShareMetadataResolved("playlist", id) !== null;
-  const initialPublicPlaylist = isE2eDemoPlaylist
-    ? null
-    : await getPublicPlaylistForPage(id);
+  const loaded = await loadPublicPlaylistPageData(id);
+
+  if (loaded.kind === "not_found") {
+    notFound();
+  }
+
+  const initialPublicPlaylist = loaded.kind === "full" ? loaded.payload : null;
 
   if (
     shouldNotFoundPublicSharePage({

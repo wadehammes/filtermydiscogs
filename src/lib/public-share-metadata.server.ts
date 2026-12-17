@@ -8,21 +8,24 @@ import {
   siteCanonicalUrl,
   sitePageTitle,
 } from "src/constants/siteMetadata";
+import { resolvePublicCrateShareMetaDescription } from "src/utils/publicCrateDescription";
 import { resolvePlaylistPublicShareMetaDescription } from "src/utils/publicPlaylistDescription";
 
 export type PublicShareMetadataKind = "crate" | "playlist";
 
-type PublicShareMetadataResolved = {
+export type PublicSharePageMetadataResolved = {
   name: string;
   username: string | null;
   itemCount: number;
   publicDescription?: string | null;
+  facetSummaryLine?: string | null;
+  facetKeywords?: readonly string[];
 };
 
 type BuildPublicSharePageMetadataInput = {
   kind: PublicShareMetadataKind;
   id: string;
-  resolved: PublicShareMetadataResolved | null;
+  resolved: PublicSharePageMetadataResolved | null;
 };
 
 const SHARE_COPY: Record<
@@ -56,7 +59,9 @@ const buildShareDescription = ({
   name,
   username,
   itemCount,
-}: PublicShareMetadataResolved & { kind: PublicShareMetadataKind }): string => {
+}: PublicSharePageMetadataResolved & {
+  kind: PublicShareMetadataKind;
+}): string => {
   const { entityLabel, itemNoun } = SHARE_COPY[kind];
   const countLabel = `${itemCount} ${itemNoun}${itemCount !== 1 ? "s" : ""}`;
 
@@ -125,11 +130,22 @@ export const buildPublicSharePageMetadata = ({
           resolved.publicDescription,
           () => buildShareDescription({ kind, ...resolved }),
         )
-      : buildShareDescription({ kind, ...resolved });
+      : resolvePublicCrateShareMetaDescription(
+          buildShareDescription({ kind, ...resolved }),
+          resolved.facetSummaryLine,
+        );
+
+  const keywords =
+    kind === "crate" &&
+    resolved.facetKeywords &&
+    resolved.facetKeywords.length > 0
+      ? [...resolved.facetKeywords]
+      : undefined;
 
   return {
     title,
     description,
+    ...(keywords ? { keywords } : {}),
     robots: PUBLIC_SHARE_PAGE_ROBOTS,
     alternates: {
       canonical,

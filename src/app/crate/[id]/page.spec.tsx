@@ -53,18 +53,41 @@ type BuildPublicCrateJsonLdModule =
 type PublicCrateClientPageProps = {
   crateId: string;
   initialPublicCrate?: unknown;
+  seoSummary?: unknown;
+};
+
+const findRouteChildWithProp = (
+  node: React.ReactNode,
+  prop: string,
+): React.ReactElement<{ children: React.ReactElement }> | undefined => {
+  for (const child of React.Children.toArray(node)) {
+    if (!React.isValidElement(child)) {
+      continue;
+    }
+
+    const props = child.props as Record<string, unknown>;
+
+    if (prop in props) {
+      return child as React.ReactElement<{ children: React.ReactElement }>;
+    }
+
+    const nested = findRouteChildWithProp(
+      props.children as React.ReactNode | undefined,
+      prop,
+    );
+
+    if (nested !== undefined) {
+      return nested;
+    }
+  }
+
+  return undefined;
 };
 
 const publicCrateClientPropsFromRoute = (
   view: React.ReactElement<{ children?: React.ReactNode }>,
 ): PublicCrateClientPageProps => {
-  const layout = React.Children.toArray(view.props.children).find(
-    (child): child is React.ReactElement<{ children: React.ReactElement }> =>
-      React.isValidElement(child) &&
-      typeof child.props === "object" &&
-      child.props !== null &&
-      "omitMainLandmark" in child.props,
-  );
+  const layout = findRouteChildWithProp(view, "omitMainLandmark");
 
   if (layout === undefined) {
     throw new Error("Expected PublicAuthLayout in crate route tree");
@@ -110,14 +133,29 @@ describe("PublicCratePage", () => {
     );
   });
 
-  it("builds share metadata from the cached metadata loader", async () => {
+  it("builds share metadata from the server crate payload when available", async () => {
     const crateId = "11111111-2222-3333-4444-555555555555";
+    const payload = crateWithReleasesResponseFactory.build(
+      {
+        crate: crateFactory.build({
+          id: crateId,
+          name: "Weekend picks",
+          username: "collector",
+        }),
+        pagination: {
+          total: 3,
+          page: 1,
+          pageSize: 3,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
+        },
+      },
+      { releaseCount: 3 },
+    );
     jest
-      .mocked(publicCrateServer.getPublicCrateMetadataForPage)
-      .mockResolvedValue({
-        crate: { name: "Weekend picks", username: "collector" },
-        pagination: { total: 3 },
-      });
+      .mocked(publicCrateServer.getPublicCrateForPage)
+      .mockResolvedValue(payload);
     const { buildPublicSharePageMetadata } = jest.requireMock<
       typeof import("src/lib/public-share-metadata.server")
     >("src/lib/public-share-metadata.server");
@@ -127,16 +165,21 @@ describe("PublicCratePage", () => {
     expect(buildPublicSharePageMetadata).toHaveBeenCalledWith({
       kind: "crate",
       id: crateId,
-      resolved: {
+      resolved: expect.objectContaining({
         name: "Weekend picks",
         username: "collector",
         itemCount: 3,
-      },
+        facetSummaryLine: expect.any(String),
+        facetKeywords: expect.any(Array),
+      }),
     });
   });
 
   it("calls notFound when metadata cannot resolve for a non-demo crate", async () => {
     const crateId = "99999999-9999-9999-9999-999999999999";
+    jest
+      .mocked(publicCrateServer.getPublicCrateForPage)
+      .mockResolvedValue(null);
     jest
       .mocked(publicCrateServer.getPublicCrateMetadataForPage)
       .mockResolvedValue(null);
@@ -151,21 +194,24 @@ describe("PublicCratePage", () => {
 
   it("passes server-loaded crate data into the client page", async () => {
     const crateId = "11111111-2222-3333-4444-555555555555";
-    const initialPublicCrate = crateWithReleasesResponseFactory.build({
-      crate: crateFactory.build({
-        id: crateId,
-        name: "Weekend picks",
-        username: "collector",
-      }),
-      pagination: {
-        total: 2,
-        page: 1,
-        pageSize: 2,
-        totalPages: 1,
-        hasNextPage: false,
-        hasPreviousPage: false,
+    const initialPublicCrate = crateWithReleasesResponseFactory.build(
+      {
+        crate: crateFactory.build({
+          id: crateId,
+          name: "Weekend picks",
+          username: "collector",
+        }),
+        pagination: {
+          total: 2,
+          page: 1,
+          pageSize: 2,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
+        },
       },
-    });
+      { releaseCount: 2 },
+    );
 
     jest
       .mocked(publicCrateServer.getPublicCrateForPage)
@@ -185,16 +231,29 @@ describe("PublicCratePage", () => {
     expect(publicCrateServer.getPublicCrateForPage).toHaveBeenCalledWith(
       crateId,
     );
-    expect(buildPublicCrateJsonLd).toHaveBeenCalledWith(crateId, {
-      name: "Weekend picks",
-      username: "collector",
-      releaseCount: 2,
-    });
+    expect(buildPublicCrateJsonLd).toHaveBeenCalledWith(
+      crateId,
+      expect.objectContaining({
+        name: "Weekend picks",
+        username: "collector",
+        releaseCount: 2,
+        collectionDescription: expect.stringContaining("A collection"),
+        facetKeywords: expect.any(Array),
+      }),
+    );
     expect(clientProps.crateId).toBe(crateId);
     expect(clientProps.initialPublicCrate).toBe(initialPublicCrate);
+    expect(clientProps.seoSummary).toEqual(
+      expect.objectContaining({
+        intro: expect.stringMatching(/A collection (rooted in|centered on)/),
+        facetHighlights: expect.objectContaining({
+          styles: expect.any(Array),
+        }),
+      }),
+    );
   });
 
-  it("skips server payload load for the login demo crate", async () => {
+  it("renders the e2e branch without JSON-LD when demo metadata resolves", async () => {
     jest
       .mocked(publicShareE2e.getE2eDemoPublicShareMetadataResolved)
       .mockImplementation((kind, id) =>
@@ -203,15 +262,19 @@ describe("PublicCratePage", () => {
           : null,
       );
 
+    const buildPublicCrateJsonLd =
+      jest.requireMock<BuildPublicCrateJsonLdModule>(
+        "src/utils/structuredData/buildPublicCrateJsonLd",
+      ).buildPublicCrateJsonLd;
+
     const view = (await PublicCratePage({
       params: Promise.resolve({ id: LOGIN_DEMO_PUBLIC_CRATE_ID }),
     })) as React.ReactElement<{ children?: React.ReactNode }>;
 
-    expect(publicCrateServer.getPublicCrateForPage).not.toHaveBeenCalled();
-
-    const clientProps = publicCrateClientPropsFromRoute(view);
-    expect(clientProps.crateId).toBe(LOGIN_DEMO_PUBLIC_CRATE_ID);
-    expect(clientProps.initialPublicCrate).toBeUndefined();
+    expect(buildPublicCrateJsonLd).not.toHaveBeenCalled();
+    expect(publicCrateClientPropsFromRoute(view).crateId).toBe(
+      LOGIN_DEMO_PUBLIC_CRATE_ID,
+    );
   });
 
   it("calls notFound when the server payload loader returns null", async () => {
@@ -225,12 +288,11 @@ describe("PublicCratePage", () => {
     ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
   });
 
-  it("renders without SSR data when payload load fails but metadata resolves", async () => {
+  it("renders the metadata_only branch without initialPublicCrate or seoSummary", async () => {
     const crateId = "11111111-2222-3333-4444-555555555555";
-    const loadError = new Error("database unavailable");
     jest
       .mocked(publicCrateServer.getPublicCrateForPage)
-      .mockRejectedValue(loadError);
+      .mockRejectedValue(new Error("database unavailable"));
     jest
       .mocked(publicCrateServer.getPublicCrateMetadataForPage)
       .mockResolvedValue({
@@ -238,13 +300,21 @@ describe("PublicCratePage", () => {
         pagination: { total: 1 },
       });
 
+    const buildPublicCrateJsonLd =
+      jest.requireMock<BuildPublicCrateJsonLdModule>(
+        "src/utils/structuredData/buildPublicCrateJsonLd",
+      ).buildPublicCrateJsonLd;
+
     const view = (await PublicCratePage({
       params: Promise.resolve({ id: crateId }),
     })) as React.ReactElement<{ children?: React.ReactNode }>;
 
     const clientProps = publicCrateClientPropsFromRoute(view);
+
+    expect(buildPublicCrateJsonLd).not.toHaveBeenCalled();
     expect(clientProps.crateId).toBe(crateId);
     expect(clientProps.initialPublicCrate).toBeUndefined();
+    expect(clientProps.seoSummary).toBeUndefined();
   });
 
   it("calls notFound when payload load fails and metadata is missing", async () => {

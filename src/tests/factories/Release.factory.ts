@@ -217,6 +217,14 @@ class ReleaseFactory extends BaseFactory<
     });
   }
 
+  withoutBasicInformation(
+    attributes: ReleaseFactoryAttributes = {},
+  ): DiscogsRelease {
+    const release = this.build(attributes);
+    Reflect.deleteProperty(release, "basic_information");
+    return release;
+  }
+
   withRuntimeNumericInstanceId(
     numericInstanceId: number,
     attributes: ReleaseFactoryAttributes = {},

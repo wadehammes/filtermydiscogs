@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import { PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID } from "src/constants/publicPlaylist.constants";
+import { LOGIN_DEMO_PUBLIC_CRATE_ID } from "src/constants/publicCrate.constants";
+import { LOGIN_DEMO_PUBLIC_PLAYLIST_ID } from "src/constants/publicPlaylist.constants";
 import {
   buildMarketingSitemapEntries,
   buildPublicCrateSitemapEntries,
@@ -18,7 +19,9 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
   const marketingEntries = buildMarketingSitemapEntries(lastModified);
 
-  const publicCrateIds = await getPublicCrateIdsForStaticGeneration();
+  const publicCrateIds = (await getPublicCrateIdsForStaticGeneration()).filter(
+    (id) => id !== LOGIN_DEMO_PUBLIC_CRATE_ID,
+  );
   const publicCrateEntries = buildPublicCrateSitemapEntries(
     publicCrateIds,
     lastModified,
@@ -26,7 +29,7 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
 
   const publicPlaylistIds = (
     await getPublicPlaylistIdsForStaticGeneration()
-  ).filter((id) => id !== PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID);
+  ).filter((id) => id !== LOGIN_DEMO_PUBLIC_PLAYLIST_ID);
   const publicPlaylistEntries = buildPublicPlaylistSitemapEntries(
     publicPlaylistIds,
     lastModified,

@@ -3,6 +3,26 @@ import { PAGE_DESCRIPTIONS, SITE_NAME } from "src/constants/siteMetadata";
 import { buildPublicSharePageMetadata } from "src/lib/public-share-metadata.server";
 
 describe("buildPublicSharePageMetadata", () => {
+  it("when a public crate resolves with facet summary, appends facets to meta description", () => {
+    const crateId = "ab65c378-fab9-42c0-96bb-c308d413cbbb";
+    const metadata = buildPublicSharePageMetadata({
+      kind: "crate",
+      id: crateId,
+      resolved: {
+        name: "Weekend picks",
+        username: "dj-crate",
+        itemCount: 12,
+        facetSummaryLine:
+          "A collection rooted in Jazz and Soul with Modal styles, on Vinyl, featuring Miles Davis, spanning the 1960s through the 1970s.",
+        facetKeywords: ["Jazz", "Soul", "Miles Davis", "Modal"],
+      },
+    });
+
+    expect(metadata.description).toContain("rooted in Jazz");
+    expect(metadata.description?.length).toBeLessThanOrEqual(160);
+    expect(metadata.keywords).toEqual(["Jazz", "Soul", "Miles Davis", "Modal"]);
+  });
+
   it("when a public crate resolves, sets indexable robots and canonical URL", () => {
     const crateId = "ab65c378-fab9-42c0-96bb-c308d413cbbb";
     const metadata = buildPublicSharePageMetadata({

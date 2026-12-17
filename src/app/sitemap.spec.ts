@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { LOGIN_DEMO_PUBLIC_CRATE_ID } from "src/constants/publicCrate.constants";
+import { LOGIN_DEMO_PUBLIC_PLAYLIST_ID } from "src/constants/publicPlaylist.constants";
 
 const mockGetPublicCrateIds = jest.fn<() => Promise<string[]>>();
 const mockGetPublicPlaylistIds = jest.fn<() => Promise<string[]>>();
@@ -19,30 +21,32 @@ jest.mock("src/lib/public-playlist.server", () => ({
 describe("sitemap", () => {
   beforeEach(() => {
     mockGetPublicCrateIds.mockResolvedValue([
-      "11111111-2222-3333-4444-555555555555",
+      "cccccccc-cccc-cccc-cccc-cccccccccccc",
+      LOGIN_DEMO_PUBLIC_CRATE_ID,
     ]);
     mockGetPublicPlaylistIds.mockResolvedValue([
       "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
-      "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+      LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
     ]);
   });
 
-  it("merges marketing, crate, and playlist entries and drops the build placeholder playlist id", async () => {
+  it("merges marketing, crate, and playlist entries and drops E2E demo share ids", async () => {
     const { default: sitemap } = await import("src/app/sitemap");
     const entries = await sitemap();
 
     const urls = entries.map((entry) => entry.url);
     expect(urls).toContain("https://www.filtermydisco.gs/faq");
     expect(urls).toContain(
-      "https://www.filtermydisco.gs/crate/11111111-2222-3333-4444-555555555555",
+      "https://www.filtermydisco.gs/crate/cccccccc-cccc-cccc-cccc-cccccccccccc",
     );
     expect(urls).toContain(
       "https://www.filtermydisco.gs/playlist/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
     );
-    expect(
-      urls.filter((url) =>
-        url.includes("a1b2c3d4-e5f6-4789-a012-3456789abcde"),
-      ),
-    ).toHaveLength(0);
+    expect(urls).not.toContain(
+      `https://www.filtermydisco.gs/crate/${LOGIN_DEMO_PUBLIC_CRATE_ID}`,
+    );
+    expect(urls).not.toContain(
+      `https://www.filtermydisco.gs/playlist/${LOGIN_DEMO_PUBLIC_PLAYLIST_ID}`,
+    );
   });
 });

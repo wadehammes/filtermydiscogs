@@ -15,18 +15,22 @@ import { usePublicSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import type { DiscogsRelease } from "src/types";
 import type { CrateWithReleasesResponse } from "src/types/crate.types";
+import type { PublicCrateSeoSummary } from "src/utils/buildPublicCrateFacetSummary";
 import { formatDate } from "src/utils/dateHelpers";
 import styles from "./PublicCrate.module.css";
+import { PublicCrateFacetPanel } from "./PublicCrateFacetPanel.component";
 
 interface PublicCrateClientProps {
   crateId: string;
   initialPublicCrate?: CrateWithReleasesResponse;
+  seoSummary?: PublicCrateSeoSummary;
 }
 
 const PublicCrateLoadedContent = ({
   crate,
   releases,
   pagination,
+  seoSummary,
 }: {
   crate: NonNullable<
     ReturnType<typeof usePublicCrateQuery>["data"]
@@ -37,6 +41,7 @@ const PublicCrateLoadedContent = ({
   pagination: NonNullable<
     ReturnType<typeof usePublicCrateQuery>["data"]
   >["pagination"];
+  seoSummary?: PublicCrateSeoSummary;
 }) => {
   const { selectedRelease, handleReleaseClick, handleCloseModal } =
     usePublicSelectedReleaseModal({ fallbackReleases: releases });
@@ -89,6 +94,12 @@ const PublicCrateLoadedContent = ({
                     releases={releases}
                     onReleaseClick={handleReleaseClick}
                   />
+                  {seoSummary ? (
+                    <PublicCrateFacetPanel
+                      intro={seoSummary.intro}
+                      facetKeywords={seoSummary.facetKeywords}
+                    />
+                  ) : null}
                 </>
               ) : (
                 <p className={styles.text}>This crate is empty.</p>
@@ -112,6 +123,7 @@ const PublicCrateLoadedContent = ({
 const PublicCrateClientContent = ({
   crateId,
   initialPublicCrate,
+  seoSummary,
 }: PublicCrateClientProps) => {
   const { data, isPending, isError, error } = usePublicCrateQuery({
     crateId,
@@ -169,6 +181,7 @@ const PublicCrateClientContent = ({
       crate={crateWithUsername}
       releases={releases}
       pagination={pagination}
+      {...(seoSummary ? { seoSummary } : {})}
     />
   );
 };
@@ -176,6 +189,7 @@ const PublicCrateClientContent = ({
 export const PublicCrateClient = ({
   crateId,
   initialPublicCrate,
+  seoSummary,
 }: PublicCrateClientProps) => {
   return (
     <main
@@ -186,6 +200,7 @@ export const PublicCrateClient = ({
         <PublicCrateClientContent
           crateId={crateId}
           {...(initialPublicCrate !== undefined ? { initialPublicCrate } : {})}
+          {...(seoSummary ? { seoSummary } : {})}
         />
       </PublicSharePlaybackShell>
     </main>

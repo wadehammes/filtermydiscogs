@@ -10,7 +10,7 @@ import {
   sitePageTitle,
 } from "src/constants/siteMetadata";
 import { isValidDiscogsReleaseIdParam } from "src/lib/fetchDiscogsReleaseRecordsSequential.server";
-import { loadPublicReleaseDiscogsDetailForPage } from "src/lib/public-release-discogs-detail.server";
+import { loadPublicReleasePageData } from "src/lib/public-release-page.server";
 import { rethrowNextInternalError } from "src/lib/rethrowNextInternalError";
 import { definedProps } from "src/utils/definedProps";
 import { resolvePublicReleaseCatalogNumbers } from "src/utils/publicReleaseTracks";
@@ -77,11 +77,13 @@ export const buildPublicReleasePageMetadata = ({
 export const getPublicReleaseMetadataForPage = async (
   releaseId: string,
 ): Promise<PublicReleasePageMetadataResolved | null> => {
-  const detail = await loadPublicReleaseDiscogsDetailForPage(releaseId);
+  const loaded = await loadPublicReleasePageData(releaseId);
 
-  if (detail === null) {
+  if (loaded.kind !== "ok") {
     return null;
   }
+
+  const detail = loaded.detail;
 
   const title = detail.title.trim();
 
