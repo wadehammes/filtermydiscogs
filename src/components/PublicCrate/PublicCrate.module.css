@@ -81,6 +81,51 @@
   margin-bottom: var(--space-4);
 }
 
+.seoPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.seoPanelTitle {
+  color: var(--foreground);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  margin: 0;
+}
+
+.seoPanelIntro {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  margin: 0;
+  max-width: 42rem;
+}
+
+.facetPillRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.facetTag {
+  background: color-mix(in srgb, var(--muted) 10%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: var(--radius-full);
+  color: var(--muted-foreground);
+  cursor: default;
+  display: inline-flex;
+  font-family: var(--font-family-meta);
+  font-size: var(--text-xxs);
+  font-weight: var(--font-normal);
+  line-height: 1.4;
+  padding: var(--space-1) var(--space-2);
+  white-space: nowrap;
+}
+
 .metaContainer {
   display: flex;
   flex-direction: column;

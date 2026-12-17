@@ -11,8 +11,6 @@ import { LoginFeatureRow } from "src/components/LoginFeatureRow/LoginFeatureRow.
 import { LoginSwitchAccountLink } from "src/components/LoginSwitchAccountLink/LoginSwitchAccountLink.component";
 import { SIGN_IN_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
 import { LOGIN_PAGE_UI_COPY } from "src/constants/loginPageCopy.registry";
-import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constants";
-import { HOME_SAMPLE_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
 import { SITE_LEAD, SITE_NAME, SITE_TAGLINE } from "src/constants/siteMetadata";
 import { useAuth } from "src/context/auth.context";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
@@ -21,7 +19,15 @@ import styles from "./Login.module.css";
 import { LoginPreviewDemo } from "./LoginPreviewDemo.component";
 import { LOGIN_FEATURES } from "./loginFeatures.constants";
 
-export const Login = () => {
+export type LoginProps = {
+  publicSamplePlaylistPath: string;
+  publicSampleCratePath?: string;
+};
+
+export const Login = ({
+  publicSamplePlaylistPath,
+  publicSampleCratePath,
+}: LoginProps) => {
   const { state, login } = useAuth();
   const {
     isLoading,
@@ -81,18 +87,22 @@ export const Login = () => {
               >
                 {LOGIN_PAGE_UI_COPY.publicShareTeaserLead}
                 <Link
-                  href={HOME_SAMPLE_PUBLIC_PLAYLIST_PATH}
+                  href={publicSamplePlaylistPath}
                   className={styles.publicSampleLink}
                 >
                   {LOGIN_PAGE_UI_COPY.publicShareTeaserPlaylistLinkLabel}
                 </Link>
-                {LOGIN_PAGE_UI_COPY.publicShareTeaserJoiner}
-                <Link
-                  href={LOGIN_DEMO_PUBLIC_CRATE_PATH}
-                  className={styles.publicSampleLink}
-                >
-                  {LOGIN_PAGE_UI_COPY.publicShareTeaserCrateLinkLabel}
-                </Link>
+                {publicSampleCratePath ? (
+                  <>
+                    {LOGIN_PAGE_UI_COPY.publicShareTeaserJoiner}
+                    <Link
+                      href={publicSampleCratePath}
+                      className={styles.publicSampleLink}
+                    >
+                      {LOGIN_PAGE_UI_COPY.publicShareTeaserCrateLinkLabel}
+                    </Link>
+                  </>
+                ) : null}
                 {LOGIN_PAGE_UI_COPY.publicShareTeaserSuffix}
               </p>
             </hgroup>

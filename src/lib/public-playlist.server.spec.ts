@@ -6,10 +6,7 @@ import {
   it,
   jest,
 } from "@jest/globals";
-import {
-  LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
-  PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
-} from "src/constants/publicPlaylist.constants";
+import { LOGIN_DEMO_PUBLIC_PLAYLIST_ID } from "src/constants/publicPlaylist.constants";
 import { playlistIdRowFactory } from "src/tests/factories/PlaylistQueryPrisma.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
 import { createDbModuleMock } from "src/tests/mocks/mockDb";
@@ -21,6 +18,9 @@ jest.mock("next/cache", () => ({
 
 const dbMock = createDbModuleMock();
 
+const CANONICAL_OWNER_PUBLIC_PLAYLIST_SEED_ID =
+  "dddddddd-dddd-dddd-dddd-dddddddddddd";
+
 jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/sentry/reportInfrastructureFailure", () => ({
@@ -29,6 +29,12 @@ jest.mock("src/lib/sentry/reportInfrastructureFailure", () => ({
 
 jest.mock("src/lib/public-playlist-load.server", () => ({
   loadPublicPlaylist: jest.fn(),
+}));
+
+jest.mock("src/lib/public-share-canonical-owner.server", () => ({
+  listCanonicalOwnerPublicPlaylistSeedIds: jest.fn(async () => [
+    "dddddddd-dddd-dddd-dddd-dddddddddddd",
+  ]),
 }));
 
 let getPublicPlaylistIdsForStaticGeneration: typeof import("src/lib/public-playlist.server")["getPublicPlaylistIdsForStaticGeneration"];
@@ -60,6 +66,13 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
     mockPlaylistsAll.mockReset();
     mockPlaylistsAll.mockResolvedValue([]);
     mockLoadPublicPlaylist.mockReset();
+
+    const ownerModule = await import(
+      "src/lib/public-share-canonical-owner.server"
+    );
+    jest
+      .mocked(ownerModule.listCanonicalOwnerPublicPlaylistSeedIds)
+      .mockResolvedValue([CANONICAL_OWNER_PUBLIC_PLAYLIST_SEED_ID]);
   });
 
   afterEach(() => {
@@ -71,23 +84,23 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
     delete process.env.NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED;
   });
 
-  it("when no runtime database URL is configured, returns placeholder id", async () => {
+  it("when no runtime database URL is configured, returns an empty fallback list", async () => {
     delete process.env.DATABASE_URL;
     delete process.env.DATABASE_URL_POOLED;
     delete process.env.DIRECT_URL;
     delete process.env.POSTGRES_URL;
 
-    await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
-      PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
-    ]);
+    await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual(
+      [],
+    );
     expect(mockPlaylistsAll).not.toHaveBeenCalled();
   });
 
-  it("when query returns no public playlists, returns placeholder id", async () => {
+  it("when query returns no public playlists, returns canonical owner seed id", async () => {
     mockPlaylistsAll.mockResolvedValue([]);
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
-      PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
+      CANONICAL_OWNER_PUBLIC_PLAYLIST_SEED_ID,
     ]);
   });
 
@@ -97,11 +110,11 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
-      PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
+      CANONICAL_OWNER_PUBLIC_PLAYLIST_SEED_ID,
     ]);
   });
 
-  it("when query fails, returns placeholder id for generateStaticParams", async () => {
+  it("when query fails, returns canonical owner seed id for generateStaticParams", async () => {
     const { reportInfrastructureFailure } = await import(
       "src/lib/sentry/reportInfrastructureFailure"
     );
@@ -109,7 +122,7 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
     mockPlaylistsAll.mockRejectedValue(new Error("too many connections"));
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
-      PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
+      CANONICAL_OWNER_PUBLIC_PLAYLIST_SEED_ID,
     ]);
 
     expect(reportFailure).toHaveBeenCalledWith(
@@ -129,7 +142,7 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
-      PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
+      CANONICAL_OWNER_PUBLIC_PLAYLIST_SEED_ID,
     ]);
 
     expect(reportFailure).toHaveBeenCalledWith(
@@ -139,6 +152,37 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
     );
   });
 
+  it("when list fails and fallbacks are empty, returns an empty id list", async () => {
+    mockPlaylistsAll.mockRejectedValue(new Error("too many connections"));
+
+    const ownerModule = await import(
+      "src/lib/public-share-canonical-owner.server"
+    );
+    jest
+      .mocked(ownerModule.listCanonicalOwnerPublicPlaylistSeedIds)
+      .mockResolvedValue([]);
+
+    await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual(
+      [],
+    );
+  });
+
+  it("when list and canonical owner lookups fail during production build, still returns demo playlist id", async () => {
+    process.env.NEXT_PHASE = "phase-production-build";
+    mockPlaylistsAll.mockRejectedValue(new Error("too many connections"));
+
+    const ownerModule = await import(
+      "src/lib/public-share-canonical-owner.server"
+    );
+    jest
+      .mocked(ownerModule.listCanonicalOwnerPublicPlaylistSeedIds)
+      .mockRejectedValue(new Error("connection reset"));
+
+    await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
+      LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
+    ]);
+  });
+
   it("when public playlists exist, returns fallback ids plus playlist ids", async () => {
     mockPlaylistsAll.mockResolvedValue([
       playlistIdRowFactory.build({ id: "playlist-a" }),
@@ -146,7 +190,7 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
     ] as Awaited<ReturnType<typeof mockPlaylistsAll>>);
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
-      PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
+      CANONICAL_OWNER_PUBLIC_PLAYLIST_SEED_ID,
       "playlist-a",
       "playlist-b",
     ]);
@@ -160,7 +204,7 @@ describe("getPublicPlaylistIdsForStaticGeneration", () => {
 
     await expect(getPublicPlaylistIdsForStaticGeneration(25)).resolves.toEqual([
       LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
-      PUBLIC_PLAYLIST_STATIC_PARAM_PLACEHOLDER_ID,
+      CANONICAL_OWNER_PUBLIC_PLAYLIST_SEED_ID,
       "playlist-a",
     ]);
   });

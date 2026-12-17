@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
+import { Login } from "src/components/Login/Login.component";
 import { LoginPageObject } from "src/components/Login/Login.po";
 import { LOGIN_FEATURES } from "src/components/Login/loginFeatures.constants";
+import { PublicAuthLayout } from "src/components/PublicAuthLayout/PublicAuthLayout.component";
 import { SIGN_IN_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
 import { LOGIN_PAGE_UI_COPY } from "src/constants/loginPageCopy.registry";
 import { LOGIN_PREVIEW_VIDEO_URL } from "src/constants/loginPreviewMedia";
@@ -9,7 +11,7 @@ import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constant
 import { HOME_SAMPLE_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
 import { SITE_LEAD, SITE_TAGLINE } from "src/constants/siteMetadata";
 import { testUnauthenticatedAuthState } from "src/tests/utils/testAuthStates";
-import { screen, waitFor, within } from "test-utils";
+import { render, screen, waitFor, within } from "test-utils";
 
 jest.mock("youtube-video-element/react", () => {
   const React = require("react");
@@ -143,6 +145,21 @@ describe("Login", () => {
         name: LOGIN_PAGE_UI_COPY.publicShareTeaserCrateLinkLabel,
       }),
     ).toHaveAttribute("href", LOGIN_DEMO_PUBLIC_CRATE_PATH);
+  });
+
+  it("when no public sample crate path is provided, omits the crate teaser link", () => {
+    render(
+      <PublicAuthLayout currentPage="home" footer={null}>
+        <Login publicSamplePlaylistPath={HOME_SAMPLE_PUBLIC_PLAYLIST_PATH} />
+      </PublicAuthLayout>,
+      { skipInitialAuthCheck: true },
+    );
+
+    expect(
+      screen.queryByRole("link", {
+        name: LOGIN_PAGE_UI_COPY.publicShareTeaserCrateLinkLabel,
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders feature rows and footer links", () => {

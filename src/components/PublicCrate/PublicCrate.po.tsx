@@ -14,6 +14,7 @@ import type {
   CrateWithReleasesResponse,
   PaginationInfo,
 } from "src/types/crate.types";
+import type { PublicCrateSeoSummary } from "src/utils/buildPublicCrateFacetSummary";
 import type { RenderResult } from "test-utils";
 import { render } from "test-utils";
 
@@ -74,7 +75,10 @@ export class PublicCratePageObject extends BasePageObject {
 
   renderPublicCrate(
     crateId = this.crateId,
-    options?: { initialPublicCrate?: CrateWithReleasesResponse },
+    options?: {
+      initialPublicCrate?: CrateWithReleasesResponse;
+      seoSummary?: PublicCrateSeoSummary;
+    },
   ): RenderResult {
     return render(
       <PlaybackProvidersShell>
@@ -82,6 +86,9 @@ export class PublicCratePageObject extends BasePageObject {
           crateId={crateId}
           {...(options?.initialPublicCrate !== undefined
             ? { initialPublicCrate: options.initialPublicCrate }
+            : {})}
+          {...(options?.seoSummary !== undefined
+            ? { seoSummary: options.seoSummary }
             : {})}
         />
       </PlaybackProvidersShell>,

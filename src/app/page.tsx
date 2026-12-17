@@ -12,6 +12,7 @@ import {
   SITE_NAME,
   siteCanonicalUrl,
 } from "src/constants/siteMetadata";
+import { resolvePublicShareMarketingPaths } from "src/lib/public-share-marketing-paths.server";
 
 const baseUrl = getMetadataSiteUrl();
 
@@ -39,7 +40,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+export default async function Home() {
+  const publicShareMarketingPaths = await resolvePublicShareMarketingPaths();
+
   return (
     <>
       <HomeJsonLd />
@@ -48,7 +51,7 @@ export default function Home() {
         currentPage="home"
         footer={<PageFooter communityStats="client" />}
       >
-        <Login />
+        <Login {...publicShareMarketingPaths} />
       </PublicAuthLayout>
     </>
   );

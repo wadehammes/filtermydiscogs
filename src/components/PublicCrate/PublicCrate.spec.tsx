@@ -14,6 +14,7 @@ import {
   TestProviders,
   testUnauthenticatedAuthState,
 } from "src/tests/utils/testProviders";
+import { buildPublicCrateSeoSummary } from "src/utils/buildPublicCrateFacetSummary";
 import { render, screen, waitFor } from "test-utils";
 
 jest.mock("src/api/urls");
@@ -191,6 +192,38 @@ describe("PublicCrateClient", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("Loading crate...")).not.toBeInTheDocument();
     expect(po.mockApi.publicCrate).toHaveBeenCalledTimes(1);
+  });
+
+  it("when seoSummary is provided, renders the about-this-crate facet panel", () => {
+    const crate = crateFactory.build({
+      id: po.crateId,
+      name: "Facet crate",
+      private: false,
+    });
+    const releases = releaseFactory.buildList(2);
+    const initialPublicCrate = crateWithReleasesResponseFactory.withReleases(
+      crate,
+      releases,
+      {
+        pagination: buildPublicCratePagination(releases.length),
+      },
+    );
+    const seoSummary = buildPublicCrateSeoSummary({
+      crateName: crate.name,
+      username: "collector",
+      totalReleaseCount: releases.length,
+      releases,
+    });
+
+    po.renderPublicCrate(po.crateId, { initialPublicCrate, seoSummary });
+
+    expect(
+      screen.getByRole("heading", { name: "About this crate" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(seoSummary.intro)).toBeInTheDocument();
+    if (seoSummary.facetKeywords[0]) {
+      expect(screen.getByText(seoSummary.facetKeywords[0])).toBeInTheDocument();
+    }
   });
 
   it("shows a not-found state when the public crate API fails", async () => {

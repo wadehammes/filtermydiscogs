@@ -32,4 +32,22 @@ describe("buildPublicCrateJsonLd", () => {
     const page = (jsonLd["@graph"] as Record<string, unknown>[])[0];
     expect(page?.description).toBe("Public crate on FilterMyDisco.gs");
   });
+
+  it("when facet SEO is present, uses collection copy and keywords on CollectionPage", () => {
+    const jsonLd = buildPublicCrateJsonLd(
+      "bbbbbbbb-cccc-dddd-eeee-ffffffffffff",
+      {
+        name: "Night drives",
+        username: "collector",
+        releaseCount: 8,
+        collectionDescription:
+          "A collection rooted in Electronic with Ambient styles, on Vinyl, featuring Aphex Twin, with releases from 1992.",
+        facetKeywords: ["Electronic", "Ambient", "Aphex Twin", '12"'],
+      },
+    );
+
+    const page = (jsonLd["@graph"] as Record<string, unknown>[])[0];
+    expect(page?.description).toContain("rooted in Electronic");
+    expect(page?.keywords).toBe('Electronic, Ambient, Aphex Twin, 12"');
+  });
 });

@@ -12,6 +12,9 @@ import { crateIdRowFactory } from "src/tests/factories/CrateQueryPrisma.factory"
 import { publicCrateRowFactory } from "src/tests/factories/PublicCrateRow.factory";
 import { createDbModuleMock } from "src/tests/mocks/mockDb";
 
+const CANONICAL_OWNER_PUBLIC_CRATE_SEED_ID =
+  "cccccccc-cccc-cccc-cccc-cccccccccccc";
+
 jest.mock("next/cache", () => ({
   cacheLife: jest.fn(),
   cacheTag: jest.fn(),
@@ -40,6 +43,12 @@ jest.mock("src/lib/crate-preview.server", () => ({
 
 jest.mock("src/lib/public-share-username.server", () => ({
   resolvePublicShareUsername: jest.fn(),
+}));
+
+jest.mock("src/lib/public-share-canonical-owner.server", () => ({
+  listCanonicalOwnerPublicCrateSeedIds: jest.fn(async () => [
+    "cccccccc-cccc-cccc-cccc-cccccccccccc",
+  ]),
 }));
 
 type DbModule = typeof import("src/lib/db");
@@ -71,6 +80,13 @@ describe("getPublicCrateIdsForStaticGeneration", () => {
     getPublicCrateIdsForStaticGeneration =
       serverModule.getPublicCrateIdsForStaticGeneration;
     mockCratesAll = jest.mocked(db.orm.Crates.all);
+
+    const ownerModule = await import(
+      "src/lib/public-share-canonical-owner.server"
+    );
+    jest
+      .mocked(ownerModule.listCanonicalOwnerPublicCrateSeedIds)
+      .mockResolvedValue([CANONICAL_OWNER_PUBLIC_CRATE_SEED_ID]);
   });
 
   afterEach(() => {
@@ -80,7 +96,7 @@ describe("getPublicCrateIdsForStaticGeneration", () => {
     delete process.env.NEXT_PHASE;
   });
 
-  it("when no runtime database URL is configured, returns an empty list", async () => {
+  it("when no runtime database URL is configured, returns an empty fallback list", async () => {
     delete process.env.POSTGRES_URL;
     delete process.env.DATABASE_URL;
     delete process.env.DATABASE_URL_POOLED;
@@ -90,7 +106,15 @@ describe("getPublicCrateIdsForStaticGeneration", () => {
     expect(mockCratesAll).not.toHaveBeenCalled();
   });
 
-  it("when the database returns public crate ids, returns those ids", async () => {
+  it("when query returns no public crates, returns canonical owner seed id", async () => {
+    mockCratesAll.mockResolvedValue([]);
+
+    await expect(getPublicCrateIdsForStaticGeneration(25)).resolves.toEqual([
+      CANONICAL_OWNER_PUBLIC_CRATE_SEED_ID,
+    ]);
+  });
+
+  it("when public crates exist, returns fallback ids plus crate ids", async () => {
     delete process.env.POSTGRES_URL;
     process.env.DATABASE_URL =
       "postgres://user:pass@pooled.db.prisma.io:5432/postgres?sslmode=require";
@@ -99,12 +123,13 @@ describe("getPublicCrateIdsForStaticGeneration", () => {
       crateIdRowFactory.build({ id: "ffffffff-1111-2222-3333-444444444444" }),
     ] as Awaited<ReturnType<typeof mockCratesAll>>);
 
-    await expect(getPublicCrateIdsForStaticGeneration(2)).resolves.toEqual([
+    await expect(getPublicCrateIdsForStaticGeneration(25)).resolves.toEqual([
+      CANONICAL_OWNER_PUBLIC_CRATE_SEED_ID,
       "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
       "ffffffff-1111-2222-3333-444444444444",
     ]);
     expect(dbMock.orm.Crates.where).toHaveBeenCalledWith({ private: false });
-    expect(dbMock.orm.Crates.limit).toHaveBeenCalledWith(2);
+    expect(dbMock.orm.Crates.limit).toHaveBeenCalledWith(25);
   });
 
   it("when build query returns no public crates, returns demo crate id", async () => {
@@ -113,21 +138,65 @@ describe("getPublicCrateIdsForStaticGeneration", () => {
 
     await expect(getPublicCrateIdsForStaticGeneration(25)).resolves.toEqual([
       LOGIN_DEMO_PUBLIC_CRATE_ID,
+      CANONICAL_OWNER_PUBLIC_CRATE_SEED_ID,
     ]);
   });
 
-  it("when build query fails, returns demo crate id for generateStaticParams", async () => {
-    process.env.NEXT_PHASE = "phase-production-build";
+  it("when query fails, returns canonical owner seed id for generateStaticParams", async () => {
     mockCratesAll.mockRejectedValue(new Error("too many connections"));
 
     await expect(getPublicCrateIdsForStaticGeneration(25)).resolves.toEqual([
-      LOGIN_DEMO_PUBLIC_CRATE_ID,
+      CANONICAL_OWNER_PUBLIC_CRATE_SEED_ID,
     ]);
 
     const { reportInfrastructureFailure } = await import(
       "src/lib/sentry/reportInfrastructureFailure"
     );
     expect(reportInfrastructureFailure).toHaveBeenCalled();
+  });
+
+  it("when build query fails during production build, returns demo crate id", async () => {
+    process.env.NEXT_PHASE = "phase-production-build";
+    mockCratesAll.mockRejectedValue(new Error("too many connections"));
+
+    await expect(getPublicCrateIdsForStaticGeneration(25)).resolves.toEqual([
+      LOGIN_DEMO_PUBLIC_CRATE_ID,
+      CANONICAL_OWNER_PUBLIC_CRATE_SEED_ID,
+    ]);
+
+    const { reportInfrastructureFailure } = await import(
+      "src/lib/sentry/reportInfrastructureFailure"
+    );
+    expect(reportInfrastructureFailure).toHaveBeenCalled();
+  });
+
+  it("when list fails and fallbacks are empty, returns an empty id list", async () => {
+    mockCratesAll.mockRejectedValue(new Error("too many connections"));
+
+    const ownerModule = await import(
+      "src/lib/public-share-canonical-owner.server"
+    );
+    jest
+      .mocked(ownerModule.listCanonicalOwnerPublicCrateSeedIds)
+      .mockResolvedValue([]);
+
+    await expect(getPublicCrateIdsForStaticGeneration(25)).resolves.toEqual([]);
+  });
+
+  it("when list and canonical owner lookups fail during production build, still returns demo crate id", async () => {
+    process.env.NEXT_PHASE = "phase-production-build";
+    mockCratesAll.mockRejectedValue(new Error("too many connections"));
+
+    const ownerModule = await import(
+      "src/lib/public-share-canonical-owner.server"
+    );
+    jest
+      .mocked(ownerModule.listCanonicalOwnerPublicCrateSeedIds)
+      .mockRejectedValue(new Error("connection reset"));
+
+    await expect(getPublicCrateIdsForStaticGeneration(25)).resolves.toEqual([
+      LOGIN_DEMO_PUBLIC_CRATE_ID,
+    ]);
   });
 });
 
