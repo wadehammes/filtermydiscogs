@@ -56,7 +56,7 @@ export const LOGIN_FEATURES: LoginFeature[] = [
     eyebrow: "Mosaics",
     title: "Cover-art mosaics",
     description:
-      "Turn your collection, a crate, or playlist into a cover grid for social or print. Pick a size and export JPEG or PNG.",
+      "Build a cover-art collage from your Discogs collection, a crate, or playlist: a collection visualizer for social or print. Pick a size and export JPEG or PNG.",
     imageBase: "mosaic",
     imageAlt:
       "Cover-art mosaic grid generated from a collection of release artwork",

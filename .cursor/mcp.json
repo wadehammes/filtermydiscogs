@@ -9,6 +9,9 @@
     },
     "vercel": {
       "url": "https://mcp.vercel.com"
+    },
+    "openseo": {
+      "url": "https://app.openseo.so/mcp"
     }
   }
 }

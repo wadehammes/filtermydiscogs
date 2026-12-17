@@ -1,10 +1,10 @@
 import { LOGIN_FEATURES } from "src/components/Login/loginFeatures.constants";
 
 export const LOGIN_PAGE_SITE_COPY = {
-  tagline: "Discover and play your collection",
-  lead: "Discogs catalogs your physical media. FilterMyDisco.gs is a free companion app to search and filter it, queue tracks for in-app playback, build playlists and crates, and more.",
+  tagline: "Discover and play your Discogs collection",
+  lead: "Discogs catalogs your physical media. FilterMyDisco.gs is a free companion to search and filter it, queue tracks for in-app playback, build playlists and crates, and share public listen links.",
   description:
-    "Discogs catalogs your physical media. FilterMyDisco.gs is a free companion app to search and filter it, queue tracks for in-app playback, build playlists and crates, and more.",
+    "Free Discogs companion: filter your collection by genre, style, format, and year; queue in-app playback; build crates and playlists; share public listen links. Sign in with Discogs OAuth.",
   previewAltSuffix:
     "app preview with collection filters, release cards, in-app playback, playlists, crates, collection insights, and on-repeat stats",
 } as const;
@@ -13,7 +13,7 @@ export const LOGIN_PAGE_UI_COPY = {
   bottomCtaHeading: "Connect your collection",
   featuresSectionHeading: "Features",
   featuresSectionLede:
-    "Search your collection, play from a queue, share crates and playlists.",
+    "Filter your Discogs collection, play from a queue, and share crates and playlists as public listen links.",
   publicShareTeaserLead: "Listen to a ",
   publicShareTeaserPlaylistLinkLabel: "shared playlist",
   publicShareTeaserJoiner: " or browse a ",
