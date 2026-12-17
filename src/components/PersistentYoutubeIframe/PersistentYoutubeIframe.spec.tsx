@@ -30,6 +30,10 @@ const mockRequestYoutubeEmbedPlaybackSync = getMockedExport<
   typeof requestYoutubeEmbedPlaybackSync
 >("src/utils/postYoutubePlayerCommand", "requestYoutubeEmbedPlaybackSync");
 
+const dispatchIframeLoad = (iframe: HTMLElement) => {
+  iframe.dispatchEvent(new Event("load"));
+};
+
 const createWrapper = () => {
   return ({ children }: { children: ReactNode }) => (
     <TestProviders
@@ -77,6 +81,24 @@ const LoadingHarness = () => {
         videoTitle="Test video"
         variant="visible"
         isPlaybackVideoLoading={isPlaybackVideoLoading}
+      />
+    </>
+  );
+};
+
+const AutoplayPropHarness = () => {
+  const [autoplay, setAutoplay] = useState(true);
+
+  return (
+    <>
+      <button type="button" onClick={() => setAutoplay(false)}>
+        Drop autoplay prop
+      </button>
+      <PersistentYoutubeIframe
+        autoplay={autoplay}
+        videoId="te2jJncBVG4"
+        videoTitle="Test video"
+        variant="hidden"
       />
     </>
   );
@@ -159,7 +181,7 @@ describe("PersistentYoutubeIframe", () => {
     setDocumentVisibilityState("visible");
   });
 
-  it("imperatively loads the initial video instead of assuming the bootstrap src already played it", () => {
+  it("imperatively loads the initial video after iframe load instead of assuming bootstrap src initialized the API", () => {
     render(
       <PersistentYoutubeIframe
         videoId="te2jJncBVG4"
@@ -173,10 +195,111 @@ describe("PersistentYoutubeIframe", () => {
     expect(iframe).toHaveAttribute("id", PERSISTENT_YOUTUBE_IFRAME_ID);
     expect(iframe).toHaveAttribute(GTM_YOUTUBE_IFRAME_INSPECTED_ATTR, "true");
 
+    expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
+
+    iframe.dispatchEvent(new Event("load"));
+
     expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledWith({
       iframe: expect.any(HTMLIFrameElement),
       videoId: "te2jJncBVG4",
     });
+    expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalledWith(
+      expect.any(HTMLIFrameElement),
+    );
+  });
+
+  it("imperatively loads hidden embeds after iframe load so dock progress and controls stay wired", () => {
+    render(
+      <PersistentYoutubeIframe
+        videoId="te2jJncBVG4"
+        videoTitle="Test video"
+        variant="hidden"
+      />,
+      { wrapper: createWrapper() },
+    );
+
+    const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
+    expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
+
+    iframe.dispatchEvent(new Event("load"));
+
+    expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledWith({
+      iframe: expect.any(HTMLIFrameElement),
+      videoId: "te2jJncBVG4",
+    });
+    expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalledWith(
+      expect.any(HTMLIFrameElement),
+    );
+  });
+
+  it("when autoplay is present on the iframe src, still imperatively loadAndPlay after load so IFrame API progress works", () => {
+    render(
+      <PersistentYoutubeIframe
+        autoplay
+        videoId="te2jJncBVG4"
+        videoTitle="Test video"
+        variant="hidden"
+      />,
+      { wrapper: createWrapper() },
+    );
+
+    const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
+    iframe.dispatchEvent(new Event("load"));
+
+    expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledWith({
+      iframe: expect.any(HTMLIFrameElement),
+      videoId: "te2jJncBVG4",
+    });
+    expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalledWith(
+      expect.any(HTMLIFrameElement),
+    );
+  });
+
+  it("keeps bootstrap autoplay in iframe src when the autoplay prop drops after mount", async () => {
+    const user = userEvent.setup();
+
+    render(<AutoplayPropHarness />, { wrapper: createWrapper() });
+
+    const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
+    const initialSrc = iframe.getAttribute("src");
+
+    expect(initialSrc).toContain("autoplay=1");
+
+    await user.click(
+      screen.getByRole("button", { name: "Drop autoplay prop" }),
+    );
+
+    expect(iframe.getAttribute("src")).toBe(initialSrc);
+  });
+
+  it("when the embed document is already complete on subscribe, runs the load handler once", () => {
+    const props = {
+      videoId: "te2jJncBVG4",
+      videoTitle: "Test video",
+      variant: "hidden" as const,
+    };
+
+    const { rerender } = render(<PersistentYoutubeIframe {...props} />, {
+      wrapper: createWrapper(),
+    });
+
+    const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
+    Object.defineProperty(iframe, "contentDocument", {
+      configurable: true,
+      value: { readyState: "complete" },
+    });
+
+    mockLoadAndPlayYoutubeVideo.mockClear();
+    mockRequestYoutubeEmbedPlaybackSync.mockClear();
+
+    rerender(<PersistentYoutubeIframe {...props} />);
+
+    expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledTimes(1);
+    expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalled();
+
+    dispatchIframeLoad(iframe);
+
+    expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledTimes(1);
   });
 
   it("refreshes embed layout when the iframe mounts visible so YouTube controls render", () => {
@@ -255,6 +378,7 @@ describe("PersistentYoutubeIframe", () => {
     expect(initialSrc).toContain("te2jJncBVG4");
     expect(iframe).toHaveAttribute("data-variant", "hidden");
 
+    dispatchIframeLoad(iframe);
     mockLoadAndPlayYoutubeVideo.mockClear();
 
     await user.click(screen.getByRole("button", { name: "Show iframe" }));
@@ -272,6 +396,7 @@ describe("PersistentYoutubeIframe", () => {
     const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
     const initialSrc = iframe.getAttribute("src");
 
+    dispatchIframeLoad(iframe);
     mockLoadAndPlayYoutubeVideo.mockClear();
     mockRefreshYoutubeEmbedPlayerLayout.mockClear();
 
@@ -301,6 +426,7 @@ describe("PersistentYoutubeIframe", () => {
     const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
     const initialSrc = iframe.getAttribute("src");
 
+    dispatchIframeLoad(iframe);
     mockLoadAndPlayYoutubeVideo.mockClear();
     mockRefreshYoutubeEmbedPlayerLayout.mockClear();
 
@@ -339,12 +465,34 @@ describe("PersistentYoutubeIframe", () => {
 
     render(<DeferredLoadHarness />, { wrapper: createWrapper() });
 
+    const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
+    dispatchIframeLoad(iframe);
+
     mockLoadAndPlayYoutubeVideo.mockClear();
 
     await user.click(screen.getByRole("button", { name: "Switch video" }));
 
     expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
 
+    await user.click(screen.getByRole("button", { name: "Allow load" }));
+
+    expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledWith({
+      iframe: expect.any(HTMLIFrameElement),
+      videoId: "abc12345678",
+    });
+  });
+
+  it("when deferVideoLoad was true during iframe load, syncs after defer clears and videoId changes", async () => {
+    const user = userEvent.setup();
+
+    render(<DeferredLoadHarness />, { wrapper: createWrapper() });
+
+    const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
+    dispatchIframeLoad(iframe);
+
+    expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Switch video" }));
     await user.click(screen.getByRole("button", { name: "Allow load" }));
 
     expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledWith({

@@ -14,9 +14,11 @@ import { useReleasePlaybackPlayFromGesture } from "src/hooks/useReleasePlaybackP
 import type { DiscogsTrack, DiscogsVideo } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import { definedProps } from "src/utils/definedProps";
+import { markPersistentYoutubeIframeImperativeLoadDispatched } from "src/utils/persistentYoutubeIframeImperativeLoadMark";
 import {
   beginPlaybackDockVolumeForVideo,
   commitPlaybackDockVolumeOnPlayerEvent,
+  restorePlaybackDockVolumeWhenEmbedAudible,
 } from "src/utils/playbackDockVolumeReapply";
 import { PLAYBACK_EMBED_PROGRESS_THROTTLE_MS } from "src/utils/playbackEmbedProgress";
 import {
@@ -48,7 +50,11 @@ import {
   PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
   resolveAudibleEmbedConfirmTransport,
 } from "src/utils/releasePlaybackEmbedConfirm";
-import { shouldPersistentIframeOwnEmbedLoad } from "src/utils/releasePlaybackEmbedLoadOwnership";
+import {
+  shouldDeferProviderEmbedImperativeSync,
+  shouldKickEmbedPlaybackOnInitialIframeRegister,
+  shouldPersistentIframeOwnEmbedLoad,
+} from "src/utils/releasePlaybackEmbedLoadOwnership";
 import {
   isWithinEmbedTrackSwitchGrace,
   nextEmbedTrackSwitchGraceUntil,
@@ -314,6 +320,9 @@ export const useReleasePlaybackYoutubeEmbed = ({
       }
 
       completeEmbedPlaybackHandshake();
+      restorePlaybackDockVolumeWhenEmbedAudible(
+        embedVideoIdRef.current ?? matchedActiveVideoIdRef.current,
+      );
       refreshYoutubeEmbedPlayerLayout({ iframe: playbackIframeRef.current });
       syncYoutubeEmbedPlaybackProgress(playbackIframeRef.current);
       return true;
@@ -416,7 +425,14 @@ export const useReleasePlaybackYoutubeEmbed = ({
       }
 
       markEmbedTrackSwitchGrace();
-      beginPlaybackDockVolumeForVideo(videoId);
+
+      if (
+        shouldDeferProviderEmbedImperativeSync({
+          playbackIframe: playbackIframeRef.current,
+        })
+      ) {
+        return;
+      }
 
       if (
         shouldPersistentIframeOwnEmbedLoad({
@@ -425,9 +441,11 @@ export const useReleasePlaybackYoutubeEmbed = ({
         }) &&
         !options?.forceReload
       ) {
+        beginPlaybackDockVolumeForVideo(videoId);
         return;
       }
 
+      beginPlaybackDockVolumeForVideo(videoId);
       pendingPlayFromGestureRef.current = true;
       loadAndPlayYoutubeVideo({
         iframe: playbackIframeRef.current,
@@ -987,9 +1005,23 @@ export const useReleasePlaybackYoutubeEmbed = ({
   ]);
 
   const notifyPlaybackIframeLoaded = useCallback(() => {
-    enableYoutubeIframeListening(playbackIframeRef.current);
+    const iframe = playbackIframeRef.current;
+    enableYoutubeIframeListening(iframe);
+    refreshYoutubeEmbedPlayerLayout({ iframe });
+    syncYoutubeEmbedPlaybackProgress(iframe);
+
+    if (isPlayingRef.current && !isPausedRef.current) {
+      pendingPlayFromGestureRef.current = true;
+    }
+
     schedulePlayFromGestureAttempts();
-  }, [playbackIframeRef, schedulePlayFromGestureAttempts]);
+  }, [
+    isPausedRef,
+    isPlayingRef,
+    pendingPlayFromGestureRef,
+    playbackIframeRef,
+    schedulePlayFromGestureAttempts,
+  ]);
 
   const registerPlaybackIframe = useCallback(
     (iframe: HTMLIFrameElement | null) => {
@@ -1020,6 +1052,32 @@ export const useReleasePlaybackYoutubeEmbed = ({
       playbackIframeRef.current = iframe;
       enableYoutubeIframeListening(iframe);
 
+      if (isPlayingRef.current && !isPausedRef.current) {
+        refreshYoutubeEmbedPlayerLayout({ iframe });
+        syncYoutubeEmbedPlaybackProgress(iframe);
+      }
+
+      const embedVideoId = embedVideoIdRef.current;
+      const kickEmbedVideoId =
+        embedVideoId !== null &&
+        shouldKickEmbedPlaybackOnInitialIframeRegister({
+          previousIframe,
+          iframe,
+          embedVideoId,
+          isPaused: isPausedRef.current,
+          isPlaying: isPlayingRef.current || isPlaying,
+        })
+          ? embedVideoId
+          : null;
+
+      if (kickEmbedVideoId) {
+        pendingPlayFromGestureRef.current = true;
+        markPersistentYoutubeIframeImperativeLoadDispatched(kickEmbedVideoId);
+        beginPlaybackDockVolumeForVideo(kickEmbedVideoId);
+        loadAndPlayYoutubeVideo({ iframe, videoId: kickEmbedVideoId });
+        schedulePlayFromGestureAttempts();
+      }
+
       const isIframeElementSwap =
         previousIframe !== null && previousIframe !== iframe;
 
@@ -1038,9 +1096,14 @@ export const useReleasePlaybackYoutubeEmbed = ({
       clearEmbedLoadStateSyncTimeout,
       clearEmbedProgressResyncTimeout,
       clearPlayFromGestureRetries,
+      embedVideoIdRef,
+      isPausedRef,
       isPlaybackEmbedMounted,
+      isPlayingRef,
       pendingPlayFromGestureRef,
       playbackIframeRef,
+      schedulePlayFromGestureAttempts,
+      isPlaying,
       setIsPlaybackEmbedMounted,
       setShouldAutoplayEmbed,
     ],

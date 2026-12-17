@@ -1,10 +1,23 @@
 import { describe, expect, it } from "@jest/globals";
 import {
+  shouldDeferProviderEmbedImperativeSync,
+  shouldKickEmbedPlaybackOnInitialIframeRegister,
   shouldProviderImperativeLoadEmbed,
   shouldRegisterIframeImperativeLoadEmbed,
 } from "src/utils/releasePlaybackEmbedLoadOwnership";
 
 describe("releasePlaybackEmbedLoadOwnership", () => {
+  it("when the dock iframe is not registered yet, defers provider imperative embed sync", () => {
+    expect(
+      shouldDeferProviderEmbedImperativeSync({ playbackIframe: null }),
+    ).toBe(true);
+    expect(
+      shouldDeferProviderEmbedImperativeSync({
+        playbackIframe: {} as HTMLIFrameElement,
+      }),
+    ).toBe(false);
+  });
+
   it("shouldProviderImperativeLoadEmbed loads via provider postMessage when no persistent iframe is registered yet", () => {
     expect(
       shouldProviderImperativeLoadEmbed({
@@ -61,6 +74,34 @@ describe("releasePlaybackEmbedLoadOwnership", () => {
         isRebindAfterUnregister: false,
         pendingPlayFromGesture: true,
         embedVideoId: "abc12345678",
+      }),
+    ).toBe(false);
+  });
+
+  it("shouldKickEmbedPlaybackOnInitialIframeRegister when the iframe first registers during active transport", () => {
+    const iframe = {} as HTMLIFrameElement;
+
+    expect(
+      shouldKickEmbedPlaybackOnInitialIframeRegister({
+        previousIframe: null,
+        iframe,
+        embedVideoId: "abc12345678",
+        isPaused: false,
+        isPlaying: true,
+      }),
+    ).toBe(true);
+  });
+
+  it("shouldKickEmbedPlaybackOnInitialIframeRegister does not load when transport is paused", () => {
+    const iframe = {} as HTMLIFrameElement;
+
+    expect(
+      shouldKickEmbedPlaybackOnInitialIframeRegister({
+        previousIframe: null,
+        iframe,
+        embedVideoId: "abc12345678",
+        isPaused: true,
+        isPlaying: false,
       }),
     ).toBe(false);
   });

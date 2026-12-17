@@ -35,17 +35,42 @@ export const skipE2ePlaybackDockForward = async (page: Page) => {
     .click();
 };
 
+const playbackDockElapsedSpan = (page: Page) =>
+  nowPlayingRegion(page)
+    .getByTestId("fmdPlaybackDockTimeLabel")
+    .locator("span")
+    .first();
+
+const parsePlaybackDockElapsedLabelSeconds = (label: string): number => {
+  const [minutesPart, secondsPart] = label.trim().split(":");
+
+  return Number(minutesPart) * 60 + Number(secondsPart);
+};
+
 export const expectE2ePlaybackDockElapsedTime = async (
   page: Page,
   elapsedLabel: string,
 ) => {
-  const timeLabel = nowPlayingRegion(page).getByTestId(
-    "fmdPlaybackDockTimeLabel",
-  );
-
-  await expect(timeLabel.getByText(elapsedLabel, { exact: true })).toBeVisible({
+  await expect(playbackDockElapsedSpan(page)).toHaveText(elapsedLabel, {
     timeout: 15_000,
   });
+};
+
+export const expectE2ePlaybackDockElapsedTimeEventuallyAtLeast = async (
+  page: Page,
+  elapsedLabel: string,
+) => {
+  const minSeconds = parsePlaybackDockElapsedLabelSeconds(elapsedLabel);
+
+  await expect
+    .poll(
+      async () =>
+        parsePlaybackDockElapsedLabelSeconds(
+          await playbackDockElapsedSpan(page).innerText(),
+        ),
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThanOrEqual(minSeconds);
 };
 
 export const openE2ePlaybackVolumePopover = async (page: Page) => {

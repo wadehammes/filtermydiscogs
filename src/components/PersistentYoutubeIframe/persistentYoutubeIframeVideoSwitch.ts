@@ -1,3 +1,4 @@
+import { shouldSkipPersistentYoutubeIframeImperativeLoad } from "src/utils/persistentYoutubeIframeImperativeLoadMark";
 import { beginPlaybackDockVolumeForVideo } from "src/utils/playbackDockVolumeReapply";
 
 export const imperativelySyncPersistentYoutubeIframeToVideoId = ({
@@ -28,6 +29,16 @@ export const imperativelySyncPersistentYoutubeIframeToVideoId = ({
 }): string | null => {
   if (!iframe) {
     return loadedVideoId;
+  }
+
+  if (shouldSkipPersistentYoutubeIframeImperativeLoad(targetVideoId)) {
+    notifyPlaybackVideoLoadStarted(targetVideoId);
+    enableYoutubeIframeListening(iframe);
+    refreshYoutubeEmbedPlayerLayout({ iframe });
+    if (!deferPresentationReadyWhenVideoUiLoading) {
+      notifyPlaybackVideoPresentationReady();
+    }
+    return targetVideoId;
   }
 
   if (targetVideoId === loadedVideoId) {

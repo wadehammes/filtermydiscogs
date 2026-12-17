@@ -152,7 +152,7 @@ describe("PublicPlaylistClient", () => {
     );
   });
 
-  it("starts playback from Play All when PublicPlaylistPage supplies PublicSharePlaybackShell", async () => {
+  it("when the listener clicks Play All, reaches playing transport without opening the video panel", async () => {
     const payload = publicPlaylistResponseFactory.build({
       playlist: publicPlaylistInfoFactory.forDemoPage({
         id: po.playlistId,
@@ -177,6 +177,14 @@ describe("PublicPlaylistClient", () => {
         screen.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
       ).toBeInTheDocument();
     });
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole("button", { name: "Hide video" }),
+    ).not.toBeInTheDocument();
   });
 
   it("when tracks resolve to facet keywords, renders muted playlist facet copy", async () => {

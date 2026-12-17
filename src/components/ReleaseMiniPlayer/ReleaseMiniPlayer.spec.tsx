@@ -140,6 +140,18 @@ const startPlaybackAndWaitForPlayer = async (
   await waitFor(() => {
     expect(po.mockApi.discogsRelease).toHaveBeenCalled();
   });
+
+  await waitFor(() => {
+    expect(
+      screen.getByTestId("fmdPersistentYoutubeIframe"),
+    ).toBeInTheDocument();
+  });
+
+  act(() => {
+    screen
+      .getByTestId("fmdPersistentYoutubeIframe")
+      .dispatchEvent(new Event("load"));
+  });
 };
 
 const showDockVideo = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -179,7 +191,7 @@ describe("ReleaseMiniPlayer", () => {
     });
   });
 
-  it("renders the dock and hidden iframe when autoplay playback is active", async () => {
+  it("when gesture cold start is active, mounts a hidden iframe without URL autoplay on the embed src", async () => {
     const user = userEvent.setup();
 
     render(<PlaybackStarter />, { wrapper: po.createWrapper() });
@@ -190,6 +202,9 @@ describe("ReleaseMiniPlayer", () => {
       "src",
       expect.stringContaining("youtube-nocookie.com/embed/te2jJncBVG4"),
     );
+    expect(
+      screen.getByTestId("fmdPersistentYoutubeIframe"),
+    ).not.toHaveAttribute("src", expect.stringMatching(/autoplay=1/));
     expect(screen.getByTestId("fmdPersistentYoutubeIframe")).toHaveAttribute(
       "data-variant",
       "hidden",

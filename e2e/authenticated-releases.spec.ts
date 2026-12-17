@@ -42,9 +42,7 @@ test.describe("authenticated releases (MSW)", () => {
         page.getByRole("combobox", { name: "Select crate" }),
       ).toBeVisible();
     } else {
-      await expect(
-        page.getByRole("button", { name: /Open crate with/i }),
-      ).toBeVisible();
+      await expect(page.getByTestId("fmdReleaseSidePanelFab")).toBeVisible();
     }
     await expect(
       e2eReleaseCards(page).filter({ hasText: E2E_ALBUM_ONE }),

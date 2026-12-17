@@ -76,18 +76,18 @@ export const ReleasesHeader = ({
             <span>Loading releases...</span>
           </span>
         ) : (
-          <p role="status" aria-live="polite" className={styles.releaseCount}>
+          <p role="status" className={styles.releaseCount}>
             Showing {releaseCount} releases
           </p>
         )}
         {showLoadingMore ? (
-          <span className={styles.loadingIcon} role="status" aria-live="polite">
+          <span className={styles.loadingIcon} role="status">
             <Spinner size="xs" aria-label="Loading more" />
             <span>Loading more...</span>
           </span>
         ) : null}
         {!isCollectionLoading && showAllLoadedMessage ? (
-          <span className={styles.loadingIcon} role="status" aria-live="polite">
+          <span className={styles.loadingIcon} role="status">
             <CheckThinIcon aria-hidden />
             <span>All releases loaded</span>
           </span>

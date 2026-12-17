@@ -24,7 +24,7 @@ test.describe("authenticated settings (MSW)", () => {
     await autoPlayToggle.click();
     await expect(autoPlayToggle).not.toBeChecked();
     await expect(
-      page.getByRole("status", { name: "Preferences saved" }),
+      page.getByText("Preferences saved", { exact: true }),
     ).toBeVisible({
       timeout: 15_000,
     });

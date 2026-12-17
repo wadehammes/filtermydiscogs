@@ -38,7 +38,6 @@ describe("CratesClient", () => {
     expect(screen.getByText(/2 crates/i)).toBeInTheDocument();
     const crateCountStatus = screen.getByRole("status", { name: "2 crates" });
     expect(crateCountStatus).toBeInTheDocument();
-    expect(crateCountStatus).toHaveAttribute("aria-live", "polite");
   });
 
   it("announces a singular crate count in the hub header status", async () => {

@@ -7,6 +7,8 @@ cd "$ROOT"
 E2E_PORT=6767
 # Keep in sync with LOGIN_DEMO_PUBLIC_CRATE_* in publicCrate.constants.ts
 E2E_DEMO_CRATE_PATH="/crate/ab65c378-fab9-42c0-96bb-c308d413cbbb"
+# LOGIN_DEMO_PUBLIC_CRATE_TITLE in src/constants/publicCrate.constants.ts
+E2E_DEMO_CRATE_TITLE_MARK="E2E Public Demo Crate"
 
 assert_e2e_web_server_env() {
   if ! lsof -nP -iTCP:"${E2E_PORT}" -sTCP:LISTEN >/dev/null 2>&1; then
@@ -14,21 +16,24 @@ assert_e2e_web_server_env() {
   fi
 
   local body
-  body="$(curl -fsS "http://127.0.0.1:${E2E_PORT}${E2E_DEMO_CRATE_PATH}" 2>/dev/null || true)"
+  # Do not use curl -f: without E2E mock env Next returns 404 and -f drops the HTML body.
+  body="$(curl -sS --max-time 15 "http://127.0.0.1:${E2E_PORT}${E2E_DEMO_CRATE_PATH}" 2>/dev/null || true)"
 
-  if printf '%s' "${body}" | grep -q "Page not found"; then
-    cat <<'EOF' >&2
+  if printf '%s' "${body}" | grep -q "${E2E_DEMO_CRATE_TITLE_MARK}"; then
+    return 0
+  fi
+
+  cat <<'EOF' >&2
 
 E2E preflight failed: something is already listening on port 6767 without
-NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED=1. Demo public share routes render "Page not found".
+NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED=1 (demo public crate/playlist routes are missing).
 
-Stop that process and re-run, or start dev with:
+Stop that process and re-run, use pnpm test:e2e:ci (build:e2e + next start), or start dev with:
   NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED=1 pnpm dev -p 6767
 
 See docs/handbook/platform.md (Playwright / public-crate E2E).
 EOF
     exit 1
-  fi
 }
 
 assert_e2e_web_server_env

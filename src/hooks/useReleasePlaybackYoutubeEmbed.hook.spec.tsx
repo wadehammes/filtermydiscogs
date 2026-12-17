@@ -16,6 +16,7 @@ import { discogsVideoFactory } from "src/tests/factories/DiscogsVideo.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { createTestQueryClient } from "src/tests/utils/testQueryClient";
 import { definedProps } from "src/utils/definedProps";
+import { resetPersistentYoutubeIframeImperativeLoadMark } from "src/utils/persistentYoutubeIframeImperativeLoadMark";
 import {
   registerPlaybackDockVolumeRestore,
   registerPlaybackDockVolumeSilence,
@@ -30,10 +31,14 @@ import { act, renderHook, waitFor } from "test-utils";
 
 jest.mock("src/utils/postYoutubePlayerCommand");
 
+const postYoutubePlayerCommandModule = jest.requireMock<
+  typeof import("src/utils/postYoutubePlayerCommand")
+>("src/utils/postYoutubePlayerCommand");
 const mockRequestYoutubeEmbedPlaybackSync = jest.mocked(
-  jest.requireMock<typeof import("src/utils/postYoutubePlayerCommand")>(
-    "src/utils/postYoutubePlayerCommand",
-  ).requestYoutubeEmbedPlaybackSync,
+  postYoutubePlayerCommandModule.requestYoutubeEmbedPlaybackSync,
+);
+const mockLoadAndPlayYoutubeVideo = jest.mocked(
+  postYoutubePlayerCommandModule.loadAndPlayYoutubeVideo,
 );
 const expectAudibleConfirmSyncedEmbed = (postMessage: jest.Mock) => {
   const commands = postMessage.mock.calls.map((call) => {
@@ -296,6 +301,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     registerPlaybackDockVolumeRestore(() => {});
     registerPlaybackDockVolumeSilence(() => {});
     resetPlaybackDockVolumeApplyMemory();
+    resetPersistentYoutubeIframeImperativeLoadMark();
     setDocumentVisibilityState("visible");
     jest.useRealTimers();
   });
@@ -400,7 +406,9 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(lastSyncedActiveVideoIdRef.current).toBe(playingVideoId);
   });
 
-  it("syncEmbedToVideoId updates embed state and requests gesture unlock when no iframe is registered", () => {
+  it("when the listener commits an upload id before the dock iframe exists, does not mute dock volume or loadAndPlay early", () => {
+    const silencePlaybackDockVolume = jest.fn();
+    registerPlaybackDockVolumeSilence(silencePlaybackDockVolume);
     const {
       embedVideoIdRef,
       pendingPlayFromGestureRef,
@@ -412,7 +420,9 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
 
     expect(setEmbedVideoId).toHaveBeenCalledWith("embed-video-id");
     expect(embedVideoIdRef.current).toBe("embed-video-id");
-    expect(pendingPlayFromGestureRef.current).toBe(true);
+    expect(pendingPlayFromGestureRef.current).toBe(false);
+    expect(silencePlaybackDockVolume).not.toHaveBeenCalled();
+    expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
   });
 
   it("syncEmbedToVideoId does not request gesture unlock when the youtube video id is unchanged", () => {
@@ -429,6 +439,8 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
   });
 
   it("syncEmbedToVideoId only updates embed state when the persistent iframe owns postMessage loads", () => {
+    const silencePlaybackDockVolume = jest.fn();
+    registerPlaybackDockVolumeSilence(silencePlaybackDockVolume);
     const {
       embedVideoIdRef,
       pendingPlayFromGestureRef,
@@ -445,6 +457,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(setEmbedVideoId).toHaveBeenCalledWith("next-video-id");
     expect(embedVideoIdRef.current).toBe("next-video-id");
     expect(pendingPlayFromGestureRef.current).toBe(false);
+    expect(silencePlaybackDockVolume).toHaveBeenCalledTimes(1);
   });
 
   it("applies the remembered dock volume on the first playing state change for the current video", () => {
@@ -461,7 +474,9 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
       result,
     } = buildHarness({
       isPaused: false,
+      isPlaybackEmbedMounted: false,
     });
+
     playbackIframeRef.current = { contentWindow } as HTMLIFrameElement;
 
     result.current.syncEmbedToVideoId("embed-video-id");
@@ -514,6 +529,64 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
 
     expect(setIsPlaybackEmbedMounted).toHaveBeenCalledWith(true);
     expect(iframe.contentWindow?.postMessage).toHaveBeenCalled();
+  });
+
+  it("when registerPlaybackIframe runs during active transport, refreshes layout and requests playback sync", () => {
+    const postMessage = jest.fn();
+    const iframe = {
+      contentWindow: { postMessage },
+    } as unknown as HTMLIFrameElement;
+    const { result } = buildHarness({
+      isPaused: false,
+      isPlaying: true,
+    });
+
+    result.current.registerPlaybackIframe(iframe);
+
+    expectAudibleConfirmSyncedEmbed(postMessage);
+  });
+
+  it("when registerPlaybackIframe runs while transport is paused, does not request layout or playback sync", () => {
+    const postMessage = jest.fn();
+    const iframe = {
+      contentWindow: { postMessage },
+    } as unknown as HTMLIFrameElement;
+    const { result } = buildHarness({
+      isPaused: true,
+      isPlaying: true,
+    });
+
+    result.current.registerPlaybackIframe(iframe);
+
+    const commands = postMessage.mock.calls.map((call) => {
+      const payload = JSON.parse(String(call[0])) as { func?: string };
+
+      return payload.func;
+    });
+
+    expect(commands).not.toEqual(
+      expect.arrayContaining([
+        "setSize",
+        "getPlayerState",
+        "getCurrentTime",
+        "getDuration",
+      ]),
+    );
+  });
+
+  it("when notifyPlaybackIframeLoaded runs, refreshes layout and requests playback sync", () => {
+    const postMessage = jest.fn();
+    const iframe = {
+      contentWindow: { postMessage },
+    } as unknown as HTMLIFrameElement;
+    const { playbackIframeRef, result } = buildHarness();
+
+    playbackIframeRef.current = iframe;
+    postMessage.mockClear();
+
+    result.current.notifyPlaybackIframeLoaded();
+
+    expectAudibleConfirmSyncedEmbed(postMessage);
   });
 
   it("forwards infoDelivery payloads to onEmbedInfoDelivery", () => {

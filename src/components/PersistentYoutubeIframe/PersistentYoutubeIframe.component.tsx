@@ -15,6 +15,14 @@ import { buildClientYoutubeEmbedUrl } from "src/utils/releasePlayback";
 import { enableYoutubeIframeListening } from "src/utils/youtubeIframeEvents";
 import styles from "./PersistentYoutubeIframe.module.css";
 
+const isIframeEmbedDocumentComplete = (iframe: HTMLIFrameElement): boolean => {
+  try {
+    return iframe.contentDocument?.readyState === "complete";
+  } catch {
+    return false;
+  }
+};
+
 interface PersistentYoutubeIframeProps {
   videoId: string;
   videoTitle: string;
@@ -37,27 +45,76 @@ export const PersistentYoutubeIframe = ({
     notifyPlaybackIframeLoaded,
     notifyPlaybackVideoLoadStarted,
     notifyPlaybackVideoPresentationReady,
+    resumePlaybackFromGesture,
   } = useReleasePlaybackIframeActions();
 
   const registerPlaybackIframeRef = useRef(registerPlaybackIframe);
   registerPlaybackIframeRef.current = registerPlaybackIframe;
 
   const [bootstrapVideoId] = useState(videoId);
+  const [bootstrapAutoplay] = useState(autoplay);
   const loadedVideoIdRef = useRef<string | null>(null);
+  const iframeHasLoadedRef = useRef(false);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const iframeLoadFallbackTimeoutRef = useRef<number | null>(null);
   const previousPlaybackVideoLoadingRef = useRef(isPlaybackVideoLoading);
+  const handleIframeLoadRef = useRef<() => void>(() => {});
 
   const embedUrl = useMemo(
     () =>
-      buildClientYoutubeEmbedUrl({ videoId: bootstrapVideoId, autoplay }) ??
-      "about:blank",
-    [autoplay, bootstrapVideoId],
+      buildClientYoutubeEmbedUrl({
+        videoId: bootstrapVideoId,
+        autoplay: bootstrapAutoplay,
+      }) ?? "about:blank",
+    [bootstrapAutoplay, bootstrapVideoId],
   );
 
-  const setIframeRef = useCallback((node: HTMLIFrameElement | null) => {
-    iframeRef.current = node;
-    registerPlaybackIframeRef.current(node);
+  const clearIframeLoadFallback = useCallback(() => {
+    if (iframeLoadFallbackTimeoutRef.current === null) {
+      return;
+    }
+
+    window.clearTimeout(iframeLoadFallbackTimeoutRef.current);
+    iframeLoadFallbackTimeoutRef.current = null;
   }, []);
+
+  const scheduleIframeLoadFallback = useCallback(
+    (iframe: HTMLIFrameElement) => {
+      clearIframeLoadFallback();
+      iframeLoadFallbackTimeoutRef.current = window.setTimeout(() => {
+        iframeLoadFallbackTimeoutRef.current = null;
+
+        if (iframeHasLoadedRef.current || iframeRef.current !== iframe) {
+          return;
+        }
+
+        handleIframeLoadRef.current();
+      }, 250);
+    },
+    [clearIframeLoadFallback],
+  );
+
+  const setIframeRef = useCallback(
+    (node: HTMLIFrameElement | null) => {
+      const previousNode = iframeRef.current;
+
+      if (previousNode && previousNode !== node) {
+        previousNode.removeEventListener("load", handleIframeLoadRef.current);
+      }
+
+      clearIframeLoadFallback();
+      iframeRef.current = node;
+      registerPlaybackIframeRef.current(node);
+
+      if (!node) {
+        return;
+      }
+
+      node.addEventListener("load", handleIframeLoadRef.current);
+      scheduleIframeLoadFallback(node);
+    },
+    [clearIframeLoadFallback, scheduleIframeLoadFallback],
+  );
 
   const refreshVisibleEmbedPlayback = useCallback(() => {
     const iframe = iframeRef.current;
@@ -88,16 +145,34 @@ export const PersistentYoutubeIframe = ({
   );
 
   const handleIframeLoad = useCallback(() => {
-    notifyPlaybackIframeLoaded();
-    refreshYoutubeEmbedPlayerLayout({ iframe: iframeRef.current });
-
-    if (loadedVideoIdRef.current === null) {
-      syncIframeToVideoId(videoId);
+    if (iframeHasLoadedRef.current) {
+      return;
     }
-  }, [notifyPlaybackIframeLoaded, syncIframeToVideoId, videoId]);
+
+    iframeHasLoadedRef.current = true;
+    clearIframeLoadFallback();
+
+    if (deferVideoLoad) {
+      notifyPlaybackIframeLoaded();
+      return;
+    }
+
+    syncIframeToVideoId(videoId);
+    notifyPlaybackIframeLoaded();
+    resumePlaybackFromGesture();
+  }, [
+    clearIframeLoadFallback,
+    deferVideoLoad,
+    notifyPlaybackIframeLoaded,
+    resumePlaybackFromGesture,
+    syncIframeToVideoId,
+    videoId,
+  ]);
+
+  handleIframeLoadRef.current = handleIframeLoad;
 
   useEffect(() => {
-    if (deferVideoLoad) {
+    if (deferVideoLoad || !iframeHasLoadedRef.current) {
       return;
     }
 
@@ -107,16 +182,16 @@ export const PersistentYoutubeIframe = ({
   useEffect(() => {
     const iframe = iframeRef.current;
 
-    if (!iframe) {
+    if (!(iframe && isIframeEmbedDocumentComplete(iframe))) {
       return undefined;
     }
 
-    iframe.addEventListener("load", handleIframeLoad);
+    handleIframeLoad();
 
-    return () => {
-      iframe.removeEventListener("load", handleIframeLoad);
-    };
+    return undefined;
   }, [handleIframeLoad]);
+
+  useEffect(() => () => clearIframeLoadFallback(), [clearIframeLoadFallback]);
 
   useEffect(() => {
     if (variant !== "visible") {
