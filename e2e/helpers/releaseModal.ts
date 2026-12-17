@@ -149,8 +149,9 @@ export const openSimilarReleaseFromModal = async (
 
   await similarOpenButton.click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await Promise.all([
-    releaseDetailLoaded,
+  await Promise.race([
     expectReleaseModalShowsE2eTracklist(page, similarTitle),
+    releaseDetailLoaded,
   ]);
+  await expectReleaseModalShowsE2eTracklist(page, similarTitle);
 };
