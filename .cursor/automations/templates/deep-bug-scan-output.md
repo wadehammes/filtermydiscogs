@@ -18,9 +18,28 @@ _{Weekday, Month D, YYYY}_ · staging `STAGING_SHA` · last {N}h merges
 • {none | MEMORIES row still open — PR #NNN awaiting review}
 ```
 
+## Multi-fix run (PRs + optional issues)
+
+```
+*FilterMyDiscogs — deep bug scan*
+_{Weekday, Month D, YYYY}_ · staging `STAGING_SHA`
+
+*TL;DR* 🔴 {N} critical bug(s) — {P} fix PR(s){, M issue(s) filed}.
+
+*Fix PRs* (stack)
+• #{N} — {one-line impact}
+• …
+
+*Filed for follow-up* (PR budget exceeded)
+• #{issue} — {summary} — {why issue not PR}
+
+*Validation*
+• {per-PR test notes}
+```
+
 ## Fix opened (PR)
 
-Use for run summary; PR body follows [create-pr/SKILL.md](../../skills/create-pr/SKILL.md).
+Use for run summary when **one** PR only; PR body follows [create-pr/SKILL.md](../../skills/create-pr/SKILL.md).
 
 ```
 *FilterMyDiscogs — deep bug scan*

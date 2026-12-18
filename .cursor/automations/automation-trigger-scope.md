@@ -46,14 +46,24 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | sentry-feedback-digest | yes | `false` | `0` | Always |
 | release-readiness-brief | yes | `false` | `0` | Always |
 | post-merge-staging-smoke | yes | `false` | `0` | `hours_lookback` after big merge |
-| deep-bug-scan | yes | `true` | `1` | `hours_lookback` (default **48**); `theme` for one area; trial → `open_pr: false` |
+| deep-bug-scan | yes | `true` | `1` | **`max_prs` ≤ 3** (hard cap in runbook); risky window → `3`; `hours_lookback`; trial → `open_pr: false` |
 
-**Deep bug scan (scheduled):**
+**Deep bug scan (scheduled — typical):**
 
 ```json
 {
   "open_pr": true,
   "max_prs": 1,
+  "hours_lookback": 48
+}
+```
+
+**Deep bug scan (risky merge window — at most 3 stacked fix PRs; further bugs → GitHub issues):**
+
+```json
+{
+  "open_pr": true,
+  "max_prs": 3,
   "hours_lookback": 48
 }
 ```

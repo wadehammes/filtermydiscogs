@@ -9,15 +9,17 @@ Do **not** paste this file into Cursor **Instructions**. Keep the UI prompt shor
 ```markdown
 You are the filtermydiscogs deep bug scan automation (trunk: staging).
 
+Repo (first): `git fetch origin staging && git checkout staging && git pull --ff-only origin staging`. Cursor automation branch must be **staging**.
+
 Token-efficient session load:
-1. Read `.cursor/automations/automation-session-start.md` once.
-2. **First:** [MEMORIES.md](./MEMORIES.md) section **`deep-bug-scan`** + [automation-memories.md](./automation-memories.md) reconcile.
+1. **Read** (exact path) `.cursor/automations/automation-session-start.md` once.
+2. **First:** `.cursor/automations/MEMORIES.md` section **deep-bug-scan** + reconcile per `.cursor/automations/automation-memories.md`.
 3. Read only `.cursor/automations/deep-bug-scan.md` — follow **Run path**.
 4. Read `.cursor/automations/automation-pr-dedup.md` only before opening a PR.
 
 Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
 
-Trigger JSON: `.cursor/automations/automation-trigger-scope.md` (`open_pr`, `max_prs`, `hours_lookback`, `theme`).
+If the trigger includes JSON, obey `.cursor/automations/automation-trigger-scope.md` (`open_pr`, `max_prs`, `hours_lookback`, `theme`) before discovery. Model: `.cursor/automations/automation-model-tier.md` (Composer 2.5).
 ```
 
 | Edit policy here | Edit Cursor UI |
@@ -35,10 +37,10 @@ Cron runs should **`git fetch origin staging`** and review merges on **`origin/s
 1. **MEMORIES** — Reconcile **`deep-bug-scan`** in [MEMORIES.md](./MEMORIES.md) per [automation-memories.md](./automation-memories.md).
 2. **Scope** — `hours_lookback` from trigger (default **48**). List merged PRs + commits on **`staging`** in that window — not full history.
 3. **Prioritize diffs** — behavioral changes with blast radius (see [High-risk areas](#high-risk-areas-filtermydiscogs)); skip pure copy/CSS/docs unless they hide a logic bug.
-4. **Investigate** — trace caller chains (Grep → narrow Read); construct a **concrete trigger** before any PR.
+4. **Investigate** — trace caller chains (Grep → narrow Read); construct a **concrete trigger** before any PR. Rank all confirmed critical bugs (severity × blast radius).
 5. **Outcome:**
    - No critical bug → short Slack/run summary ([no-bugs template](./templates/deep-bug-scan-output.md#no-critical-bugs-default)).
-   - Critical bug, high-confidence fix → TDD minimal fix + **[automation-pr-dedup](./automation-pr-dedup.md)** → PR + update MEMORIES + fix template.
+   - One or more critical bugs with high-confidence fixes → [Multi-fix budget](#multi-fix-budget-prs--issues) (stacked PRs up to cap, then GitHub issues).
    - Plausible bug, not PR-safe → Slack only ([report-only template](./templates/deep-bug-scan-output.md#report-only-no-pr--confidence-or-policy)).
 6. **Do not** duplicate [sentry-incident-investigation.md](./sentry-incident-investigation.md) (production Sentry backlog) or [post-merge-staging-smoke.md](./post-merge-staging-smoke.md) (deploy advisor). Use Sentry only to **confirm** a commit regression when stack/tags already point at `src/`.
 
@@ -108,6 +110,33 @@ If the bug is already a **top unresolved Sentry production** issue with the same
 
 [automation-memories.md](./automation-memories.md) — section **`deep-bug-scan`**. Also run [automation-pr-dedup.md](./automation-pr-dedup.md) before **`st create`**.
 
+## Multi-fix budget (PRs + issues)
+
+**Do not open unbounded PRs in one run.** Maintainer review and CI matter as much as finding bugs.
+
+| Knob | Value |
+| ---- | ----- |
+| **Scheduled default** | **`max_prs: 1`** — fix the single worst confirmed bug (typical day). |
+| **Hard cap** | **`3`** stacked fix PRs per run — even if trigger sets higher; treat extra as **issues only**. |
+| **Manual bad day** | Pin **`max_prs: 3`** in trigger JSON when you expect a risky merge window. |
+
+**Ranking:** Independent root causes only — do not stack unrelated fixes in one PR. Order: data loss / auth bypass → crash or corruption → major user-facing breakage.
+
+**PR slots (1 … min(`max_prs`, 3)):** Follow [automation-pr-dedup → Multi-PR stack](./automation-pr-dedup.md#multi-pr-runs-stack-in-one-chain):
+
+1. Fix #1: `st create fix/deep-bug-<slug>` from **`staging`**
+2. Fix #2+: `st add fix/deep-bug-<slug>` after each commit — **never** return to **`staging`** between fixes
+3. Each layer: TDD minimal fix, MEMORIES row, **`st ss --auto`**, assign **`wadehammes`**
+4. Run summary: all PR URLs + `st print-stack-list -c` when ≥2 PRs
+
+**Beyond the PR budget:** For each remaining **confirmed** critical bug (concrete trigger, high confidence in the defect — fix may still need human judgment):
+
+1. **`gh issue list --search "[deep-bug-scan] <key-or-route>" --state open`** — skip if an open issue already tracks the same **Key**.
+2. **`gh issue create`** — title **`[deep-bug-scan] <one-line summary>`**, label **`bug`**, assignee **`wadehammes`**, body must include: **trigger scenario**, **root cause** (`src/` paths), **introducing merge/SHA** if known, **why no PR this run** (cap / uncertain fix / defer to human), link to related open PRs from this run.
+3. **Do not** add MEMORIES rows for issues-only items (MEMORIES tracks **open fix PRs**). Cite issue URLs in the run summary under **Filed for follow-up**.
+
+Low-confidence leftovers: Slack [report-only](./templates/deep-bug-scan-output.md#report-only-no-pr--confidence-or-policy) — no issue spam.
+
 ## Fix strategy
 
 - **Minimal, high-confidence** diff only — no drive-by refactors.
@@ -138,7 +167,7 @@ If a fix PR opened, run summary must include **bug, impact, root cause, fix, val
 | Field | Default | Use |
 | ----- | ------- | --- |
 | `open_pr` | `true` | `false` for Slack-only trial runs |
-| `max_prs` | `1` | At most **one** critical fix per run |
+| `max_prs` | `1` | Fix PRs this run (**hard cap 3**, stacked); surplus → **`[deep-bug-scan]`** GitHub issues |
 | `hours_lookback` | `48` | Commit/merge window on **`staging`** |
 | `theme` | `""` | Optional area filter — see [High-risk areas](#high-risk-areas-filtermydiscogs) |
 

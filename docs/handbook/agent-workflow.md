@@ -104,7 +104,7 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 | [pr-stack-hygiene.md](../../.cursor/automations/pr-stack-hygiene.md) | Open PRs → **`staging`**, CI, stale stacks | Summary / comment | true (trivial CI) | Weekly |
 | [test-coverage.md](../../.cursor/automations/test-coverage.md) | Test gaps on recent merges | Slack; ≤**`max_prs`** (default **6**) | true | Weekly |
 | [handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md) | **`/handbook-review full staging snapshot`** | Slack; ≤1 fix PR | true (≤1 cluster) | Monthly (1st Sun PM) |
-| [deep-bug-scan.md](../../.cursor/automations/deep-bug-scan.md) | Recent **`staging`** commits — critical correctness | Slack; ≤1 fix PR | true (≤1 bug) | Daily off-peak ET |
+| [deep-bug-scan.md](../../.cursor/automations/deep-bug-scan.md) | Recent **`staging`** commits — critical correctness | Slack; ≤**3** stacked fix PRs; surplus → **`[deep-bug-scan]`** issues | true (default `max_prs` **1**) | Daily off-peak ET |
 
 **Ops vs prod:** **npm/Dependabot** → [weekly-ops-health.md](../../.cursor/automations/weekly-ops-health.md) + [ops-health-check skill](../../.cursor/skills/ops-health-check/SKILL.md). **Production errors/traffic/CWV** → [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) + [production-health-check skill](../../.cursor/skills/production-health-check/SKILL.md).
 
