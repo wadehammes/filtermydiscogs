@@ -1,7 +1,6 @@
 import "server-only";
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { cache } from "react";
 import {
   getPublicCrateForPage,
@@ -12,6 +11,7 @@ import {
   buildPublicSharePageMetadata,
   type PublicSharePageMetadataResolved,
 } from "src/lib/public-share-metadata.server";
+import { getPublicShareUnavailableMetadata } from "src/lib/public-share-unavailable-metadata.server";
 import type { CrateWithReleasesResponse } from "src/types/crate.types";
 import {
   buildPublicCrateSeoSummary,
@@ -128,7 +128,7 @@ export const resolvePublicCratePageMetadata = async (
   const resolved = resolvePublicCrateShareMetadataResolved(loaded);
 
   if (resolved === null) {
-    notFound();
+    return getPublicShareUnavailableMetadata("crate");
   }
 
   return buildPublicSharePageMetadata({

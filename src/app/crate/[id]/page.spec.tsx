@@ -175,7 +175,7 @@ describe("PublicCratePage", () => {
     });
   });
 
-  it("calls notFound when metadata cannot resolve for a non-demo crate", async () => {
+  it("returns unavailable metadata when share data cannot resolve for a non-demo crate", async () => {
     const crateId = "99999999-9999-9999-9999-999999999999";
     jest
       .mocked(publicCrateServer.getPublicCrateForPage)
@@ -187,9 +187,12 @@ describe("PublicCratePage", () => {
       .mocked(publicShareE2e.getE2eDemoPublicShareMetadataResolved)
       .mockReturnValue(null);
 
-    await expect(
-      generateMetadata({ params: Promise.resolve({ id: crateId }) }),
-    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ id: crateId }),
+    });
+
+    expect(metadata.title).toContain("Public crate unavailable");
+    expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 
   it("passes server-loaded crate data into the client page", async () => {

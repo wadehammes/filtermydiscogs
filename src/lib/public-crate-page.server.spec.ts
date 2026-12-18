@@ -169,7 +169,7 @@ describe("public-crate-page.server", () => {
     expect(resolvePublicCrateShareMetadataResolved(loaded)).toBeNull();
   });
 
-  it("resolvePublicCratePageMetadata calls notFound when share metadata is missing", async () => {
+  it("resolvePublicCratePageMetadata returns unavailable metadata when share metadata is missing", async () => {
     const publicCrateServer = jest.requireMock<
       typeof import("src/lib/public-crate.server")
     >("src/lib/public-crate.server");
@@ -184,9 +184,12 @@ describe("public-crate-page.server", () => {
       "src/lib/public-crate-page.server"
     );
 
-    await expect(
-      resolvePublicCratePageMetadata("99999999-9999-9999-9999-999999999999"),
-    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    const metadata = await resolvePublicCratePageMetadata(
+      "99999999-9999-9999-9999-999999999999",
+    );
+
+    expect(metadata.title).toContain("Public crate unavailable");
+    expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 
   it("resolvePublicCratePageMetadata builds share page metadata", async () => {

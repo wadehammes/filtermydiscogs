@@ -70,7 +70,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
       {
         id: "public-share-release-loading",
         badge: "improved",
-        text: "Shared listen pages: release details keep loading when an outdated sign-in cookie would previously have blocked the request.",
+        text: "Public release pages: release details keep loading when an outdated sign-in cookie would previously have blocked the request.",
       },
     ],
   },
@@ -355,7 +355,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
       {
         id: "public-release-pages",
         badge: "new",
-        text: "Public release listen pages for shared links.",
+        text: "Public release pages anyone can open from a link.",
       },
       {
         id: "mobile-release-page",

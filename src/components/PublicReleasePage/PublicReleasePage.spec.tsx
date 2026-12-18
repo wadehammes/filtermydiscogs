@@ -5,7 +5,7 @@ import {
   mockDiscogsReleaseApi,
   PublicReleasePageObject,
 } from "src/components/PublicReleasePage/PublicReleasePage.po";
-import { PUBLIC_RELEASE_LISTEN_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
+import { PUBLIC_RELEASE_PAGE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import { screen, waitFor } from "test-utils";
 
 jest.mock(
@@ -36,7 +36,7 @@ describe("PublicReleasePage", () => {
     });
 
     expect(
-      screen.getByRole("main", { name: PUBLIC_RELEASE_LISTEN_MAIN_LABEL }),
+      screen.getByRole("main", { name: PUBLIC_RELEASE_PAGE_MAIN_LABEL }),
     ).toBeInTheDocument();
   });
 

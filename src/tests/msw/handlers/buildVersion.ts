@@ -6,5 +6,13 @@ export const createDefaultBuildVersionApiHandlers = (options?: {
 }) => {
   const version = options?.version ?? E2E_SERVER_LATEST_BUILD_VERSION;
 
-  return [http.get("/api/build-version", () => HttpResponse.json({ version }))];
+  const paths = [
+    "/api/build-version",
+    "http://localhost:6767/api/build-version",
+    "http://127.0.0.1:6767/api/build-version",
+  ] as const;
+
+  return paths.map((path) =>
+    http.get(path, () => HttpResponse.json({ version })),
+  );
 };

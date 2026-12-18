@@ -162,7 +162,7 @@ describe("public-playlist-page.server", () => {
     expect(resolvePublicPlaylistShareMetadataResolved(loaded)).toBeNull();
   });
 
-  it("resolvePublicPlaylistPageMetadata calls notFound when share metadata is missing", async () => {
+  it("resolvePublicPlaylistPageMetadata returns unavailable metadata when share metadata is missing", async () => {
     const playlistServer = jest.requireMock<
       typeof import("src/lib/public-playlist.server")
     >("src/lib/public-playlist.server");
@@ -178,9 +178,10 @@ describe("public-playlist-page.server", () => {
       "src/lib/public-playlist-page.server"
     );
 
-    await expect(resolvePublicPlaylistPageMetadata(playlistId)).rejects.toThrow(
-      "NEXT_HTTP_ERROR_FALLBACK;404",
-    );
+    const metadata = await resolvePublicPlaylistPageMetadata(playlistId);
+
+    expect(metadata.title).toContain("Public playlist unavailable");
+    expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 
   it("resolvePublicPlaylistPageMetadata builds share page metadata", async () => {

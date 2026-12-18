@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import { PlaybackScrollSpacer } from "src/components/PlaybackScrollSpacer/PlaybackScrollSpacer.component";
 import { PublicReleaseModal } from "src/components/PublicReleaseModal/PublicReleaseModal.component";
 import { PublicShareMarketingSection } from "src/components/PublicShareMarketingSection/PublicShareMarketingSection.component";
 import { PublicSharePlaybackShell } from "src/components/PublicSharePlaybackShell/PublicSharePlaybackShell.component";
+import { PublicShareUnavailablePage } from "src/components/PublicShareUnavailable/PublicShareUnavailablePage.component";
 import { ReleaseCardGrid } from "src/components/ReleaseCardGrid/ReleaseCardGrid.component";
 import { PUBLIC_SHARED_CRATE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import { useRegisterPlaybackReleaseClick } from "src/context/playbackReleaseClick.context";
@@ -120,12 +120,12 @@ const PublicCrateLoadedContent = ({
   );
 };
 
-const PublicCrateClientContent = ({
+export const PublicCrateClient = ({
   crateId,
   initialPublicCrate,
   seoSummary,
 }: PublicCrateClientProps) => {
-  const { data, isPending, isError, error } = usePublicCrateQuery({
+  const { data, isPending, isError } = usePublicCrateQuery({
     crateId,
     ...(initialPublicCrate !== undefined ? { initialPublicCrate } : {}),
   });
@@ -137,38 +137,23 @@ const PublicCrateClientContent = ({
 
   if (isPending && !data && initialPublicCrate === undefined) {
     return (
-      <div className={styles.container}>
-        <div className={styles.content}>
-          <PageLoader message="Loading crate..." />
-        </div>
-      </div>
+      <PublicSharePlaybackShell>
+        <main
+          data-testid="fmdPublicCrate"
+          aria-label={PUBLIC_SHARED_CRATE_MAIN_LABEL}
+        >
+          <div className={styles.container}>
+            <div className={styles.content}>
+              <PageLoader message="Loading crate..." />
+            </div>
+          </div>
+        </main>
+      </PublicSharePlaybackShell>
     );
   }
 
   if (isError || !data) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Failed to load crate";
-
-    return (
-      <div className={styles.container}>
-        <div className={styles.content}>
-          <div className={styles.section}>
-            <h2 className={styles.heading}>Crate Not Found</h2>
-            <p className={styles.text}>
-              {errorMessage.includes("private")
-                ? "This crate is private and cannot be viewed."
-                : "This crate doesn't exist or has been removed."}
-            </p>
-            <p className={styles.text}>
-              <Link href="/" className={styles.inlineLink}>
-                Return to home
-              </Link>
-            </p>
-          </div>
-          <PublicShareMarketingSection />
-        </div>
-      </div>
-    );
+    return <PublicShareUnavailablePage kind="crate" />;
   }
 
   const { crate, pagination } = data;
@@ -177,32 +162,18 @@ const PublicCrateClientContent = ({
   };
 
   return (
-    <PublicCrateLoadedContent
-      crate={crateWithUsername}
-      releases={releases}
-      pagination={pagination}
-      {...(seoSummary ? { seoSummary } : {})}
-    />
-  );
-};
-
-export const PublicCrateClient = ({
-  crateId,
-  initialPublicCrate,
-  seoSummary,
-}: PublicCrateClientProps) => {
-  return (
-    <main
-      data-testid="fmdPublicCrate"
-      aria-label={PUBLIC_SHARED_CRATE_MAIN_LABEL}
-    >
-      <PublicSharePlaybackShell>
-        <PublicCrateClientContent
-          crateId={crateId}
-          {...(initialPublicCrate !== undefined ? { initialPublicCrate } : {})}
+    <PublicSharePlaybackShell>
+      <main
+        data-testid="fmdPublicCrate"
+        aria-label={PUBLIC_SHARED_CRATE_MAIN_LABEL}
+      >
+        <PublicCrateLoadedContent
+          crate={crateWithUsername}
+          releases={releases}
+          pagination={pagination}
           {...(seoSummary ? { seoSummary } : {})}
         />
-      </PublicSharePlaybackShell>
-    </main>
+      </main>
+    </PublicSharePlaybackShell>
   );
 };

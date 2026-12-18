@@ -59,7 +59,7 @@ export const openReleaseModalByTitle = async (
   await root
     .getByRole("button", { name: `Open release details for ${albumTitle}` })
     .click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(releaseModal(page)).toBeVisible();
   await releaseDetailLoaded;
 };
 
@@ -117,7 +117,7 @@ export const addAllPlayableTracksToQueueFromReleaseModal = async (
 
 export const closeReleaseModal = async (page: Page) => {
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0, {
+  await expect(releaseModal(page)).toBeHidden({
     timeout: 15_000,
   });
 };
@@ -128,7 +128,7 @@ export const closeReleaseModalWithOpenCrateMenu = async (
 ) => {
   await page.keyboard.press("Escape");
   await modal.getByRole("button", { name: "Close modal" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0, {
+  await expect(releaseModal(page)).toBeHidden({
     timeout: 15_000,
   });
 };
@@ -148,7 +148,7 @@ export const openSimilarReleaseFromModal = async (
   );
 
   await similarOpenButton.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(releaseModal(page)).toBeVisible();
   await Promise.race([
     expectReleaseModalShowsE2eTracklist(page, similarTitle),
     releaseDetailLoaded,

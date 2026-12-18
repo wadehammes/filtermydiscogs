@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
+import { useRouter } from "next/navigation";
 import { Login } from "src/components/Login/Login.component";
 import { LoginPageObject } from "src/components/Login/Login.po";
 import { LOGIN_FEATURES } from "src/components/Login/loginFeatures.constants";
@@ -10,8 +11,14 @@ import { LOGIN_PREVIEW_VIDEO_URL } from "src/constants/loginPreviewMedia";
 import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constants";
 import { HOME_SAMPLE_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
 import { SITE_HERO_LEAD, SITE_TAGLINE } from "src/constants/siteMetadata";
-import { testUnauthenticatedAuthState } from "src/tests/utils/testAuthStates";
+import { createMockAppRouter } from "src/tests/mocks/mockAppRouter.mock";
+import {
+  testAuthenticatedAuthState,
+  testUnauthenticatedAuthState,
+} from "src/tests/utils/testAuthStates";
 import { render, screen, waitFor, within } from "test-utils";
+
+const mockUseRouter = jest.mocked(useRouter);
 
 jest.mock("youtube-video-element/react", () => {
   const React = require("react");
@@ -29,8 +36,11 @@ jest.mock("youtube-video-element/react", () => {
 let po: LoginPageObject;
 
 describe("Login", () => {
+  const mockRouter = createMockAppRouter();
+
   beforeEach(() => {
     po = new LoginPageObject();
+    mockUseRouter.mockReturnValue(mockRouter);
   });
 
   it("labels the sign-in landing region for screen readers", () => {
@@ -39,6 +49,101 @@ describe("Login", () => {
     expect(
       screen.getByRole("region", { name: SIGN_IN_REGION_LABEL }),
     ).toBeInTheDocument();
+  });
+
+  it("when the session is already authenticated, redirects to collection", () => {
+    po.renderLogin(testAuthenticatedAuthState);
+
+    expect(mockRouter.replace).toHaveBeenCalledWith("/collection");
+    expect(screen.getByTestId(po.testId)).toHaveAttribute("aria-busy", "true");
+    expect(
+      screen.queryByRole("region", { name: SIGN_IN_REGION_LABEL }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("when auth reports an error, shows the message in the hero", () => {
+    po.renderLogin({
+      ...testUnauthenticatedAuthState,
+      error: "OAuth failed",
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("OAuth failed");
+  });
+
+  it("when reconnect username is set, switch account starts forced OAuth", async () => {
+    const user = userEvent.setup();
+    let locationHref = "http://localhost/";
+
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      window.location,
+      "href",
+    );
+
+    try {
+      Object.defineProperty(window.location, "href", {
+        configurable: true,
+        get: () => locationHref,
+        set: (value: string) => {
+          locationHref = value;
+        },
+      });
+    } catch {
+      return;
+    }
+
+    po.renderLogin({
+      ...testUnauthenticatedAuthState,
+      reconnectUsername: "crateuser",
+    });
+
+    expect(screen.getByTestId("fmdLoginSwitchAccountLink")).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Use a different Discogs account?" }),
+    );
+
+    expect(locationHref).toBe("/api/auth/discogs?force=1");
+
+    if (originalDescriptor) {
+      Object.defineProperty(window.location, "href", originalDescriptor);
+    }
+  });
+
+  it("when reconnect username is set, bottom switch account starts forced OAuth", async () => {
+    const user = userEvent.setup();
+    let locationHref = "http://localhost/";
+
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      window.location,
+      "href",
+    );
+
+    try {
+      Object.defineProperty(window.location, "href", {
+        configurable: true,
+        get: () => locationHref,
+        set: (value: string) => {
+          locationHref = value;
+        },
+      });
+    } catch {
+      return;
+    }
+
+    po.renderLogin({
+      ...testUnauthenticatedAuthState,
+      reconnectUsername: "crateuser",
+    });
+
+    const switchButtons = screen.getAllByRole("button", {
+      name: "Use a different Discogs account?",
+    });
+    await user.click(switchButtons[switchButtons.length - 1]!);
+
+    expect(locationHref).toBe("/api/auth/discogs?force=1");
+
+    if (originalDescriptor) {
+      Object.defineProperty(window.location, "href", originalDescriptor);
+    }
   });
 
   it("keeps the landing visible while the session is checked", () => {

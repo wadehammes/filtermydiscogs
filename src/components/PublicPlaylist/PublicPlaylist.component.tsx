@@ -1,7 +1,6 @@
 "use client";
 
 import classNames from "classnames";
-import Link from "next/link";
 import { useCallback, useMemo } from "react";
 import Button from "src/components/Button/Button.component";
 import { PageLoader } from "src/components/PageLoader/PageLoader.component";
@@ -11,6 +10,7 @@ import { PublicPlaylistTrackItem } from "src/components/PublicPlaylistTrackItem/
 import { PublicReleaseModal } from "src/components/PublicReleaseModal/PublicReleaseModal.component";
 import { PublicShareMarketingSection } from "src/components/PublicShareMarketingSection/PublicShareMarketingSection.component";
 import { PublicSharePlaybackShell } from "src/components/PublicSharePlaybackShell/PublicSharePlaybackShell.component";
+import { PublicShareUnavailablePage } from "src/components/PublicShareUnavailable/PublicShareUnavailablePage.component";
 import tracklistStyles from "src/components/ReleaseTracklist/ReleaseTracklist.module.css";
 import { PUBLIC_SHARED_PLAYLIST_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import { useAuth } from "src/context/auth.context";
@@ -49,7 +49,7 @@ export const PublicPlaylistClient = ({
   initialPublicPlaylist,
   seoSummary: initialSeoSummary,
 }: PublicPlaylistClientProps) => {
-  const { data, isPending, isError, error } = usePublicPlaylistQuery({
+  const { data, isPending, isError } = usePublicPlaylistQuery({
     playlistId,
     ...(initialPublicPlaylist !== undefined ? { initialPublicPlaylist } : {}),
   });
@@ -138,37 +138,22 @@ export const PublicPlaylistClient = ({
 
   if (isPending && !data && initialPublicPlaylist === undefined) {
     return (
-      <div className={styles.container}>
-        <div className={styles.content}>
-          <PageLoader message="Loading playlist..." />
+      <main
+        aria-busy="true"
+        data-testid="fmdPublicPlaylist"
+        aria-label={PUBLIC_SHARED_PLAYLIST_MAIN_LABEL}
+      >
+        <div className={styles.container}>
+          <div className={styles.content}>
+            <PageLoader message="Loading playlist..." />
+          </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (isError || !data) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Failed to load playlist";
-
-    return (
-      <div className={styles.container}>
-        <div className={styles.content}>
-          <div className={styles.section}>
-            <h2 className={styles.heading}>Playlist not found</h2>
-            <p className={styles.text}>
-              {errorMessage.includes("private")
-                ? "This playlist is private and cannot be viewed."
-                : "This playlist doesn't exist or has been removed."}
-            </p>
-            <p className={styles.text}>
-              <Link href="/" className={styles.inlineLink}>
-                Return to home
-              </Link>
-            </p>
-          </div>
-        </div>
-      </div>
-    );
+    return <PublicShareUnavailablePage kind="playlist" />;
   }
 
   const { playlist } = data;
@@ -203,7 +188,10 @@ export const PublicPlaylistClient = ({
   ].filter(Boolean);
 
   return (
-    <>
+    <main
+      data-testid="fmdPublicPlaylist"
+      aria-label={PUBLIC_SHARED_PLAYLIST_MAIN_LABEL}
+    >
       <div className={styles.container}>
         <div className={styles.content}>
           <div className={styles.publicShareStack}>
@@ -275,7 +263,7 @@ export const PublicPlaylistClient = ({
         release={selectedRelease}
         onClose={handleCloseModal}
       />
-    </>
+    </main>
   );
 };
 
@@ -301,18 +289,13 @@ export const PublicPlaylistPage = ({
   initialPublicPlaylist,
   seoSummary,
 }: PublicPlaylistClientProps) => (
-  <main
-    data-testid="fmdPublicPlaylist"
-    aria-label={PUBLIC_SHARED_PLAYLIST_MAIN_LABEL}
-  >
-    <PublicSharePlaybackShell>
-      <PublicPlaylistClient
-        playlistId={playlistId}
-        {...(initialPublicPlaylist !== undefined
-          ? { initialPublicPlaylist }
-          : {})}
-        {...(seoSummary !== undefined ? { seoSummary } : {})}
-      />
-    </PublicSharePlaybackShell>
-  </main>
+  <PublicSharePlaybackShell>
+    <PublicPlaylistClient
+      playlistId={playlistId}
+      {...(initialPublicPlaylist !== undefined
+        ? { initialPublicPlaylist }
+        : {})}
+      {...(seoSummary !== undefined ? { seoSummary } : {})}
+    />
+  </PublicSharePlaybackShell>
 );
