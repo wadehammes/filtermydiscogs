@@ -28,10 +28,6 @@
       "model": "PlaylistReleaseSnapshots",
       "namespace": "public"
     },
-    "playlist_track_votes": {
-      "model": "PlaylistTrackVotes",
-      "namespace": "public"
-    },
     "playlist_tracks": {
       "model": "PlaylistTracks",
       "namespace": "public"
@@ -717,123 +713,8 @@
               "table": "playlist_release_snapshots"
             }
           },
-          "PlaylistTrackVotes": {
-            "fields": {
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamp-string@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "playlistId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "trackKey": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamp-string@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "userId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "vote": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "voterKey": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "playlistTrack": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "userId",
-                    "playlistId",
-                    "trackKey"
-                  ],
-                  "targetFields": [
-                    "userId",
-                    "playlistId",
-                    "trackKey"
-                  ]
-                },
-                "to": {
-                  "model": "PlaylistTracks",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "createdAt": {
-                  "column": "created_at"
-                },
-                "playlistId": {
-                  "column": "playlist_id"
-                },
-                "trackKey": {
-                  "column": "track_key"
-                },
-                "updatedAt": {
-                  "column": "updated_at"
-                },
-                "userId": {
-                  "column": "user_id"
-                },
-                "vote": {
-                  "column": "vote"
-                },
-                "voterKey": {
-                  "column": "voter_key"
-                }
-              },
-              "namespaceId": "public",
-              "table": "playlist_track_votes"
-            }
-          },
           "PlaylistTracks": {
             "fields": {
-              "downCount": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
               "playlistId": {
                 "nullable": false,
                 "type": {
@@ -852,13 +733,6 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "upCount": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -906,32 +780,10 @@
                   "model": "UserTracks",
                   "namespace": "public"
                 }
-              },
-              "votes": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "userId",
-                    "playlistId",
-                    "trackKey"
-                  ],
-                  "targetFields": [
-                    "userId",
-                    "playlistId",
-                    "trackKey"
-                  ]
-                },
-                "to": {
-                  "model": "PlaylistTrackVotes",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
               "fields": {
-                "downCount": {
-                  "column": "down_count"
-                },
                 "playlistId": {
                   "column": "playlist_id"
                 },
@@ -940,9 +792,6 @@
                 },
                 "trackKey": {
                   "column": "track_key"
-                },
-                "upCount": {
-                  "column": "up_count"
                 },
                 "userId": {
                   "column": "user_id"
@@ -2339,116 +2188,8 @@
               },
               "uniques": []
             },
-            "playlist_track_votes": {
-              "columns": {
-                "created_at": {
-                  "codecId": "pg/timestamp-string@1",
-                  "dataType": "pg/timestamp",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "playlist_id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "track_key": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "updated_at": {
-                  "codecId": "pg/timestamp-string@1",
-                  "dataType": "pg/timestamp",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "user_id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "vote": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "voter_key": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "playlist_track_votes_user_id_playlist_id_track_key_idx_0c3bc139"
-                  },
-                  "name": "playlist_track_votes_user_id_playlist_id_track_key_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "user_id",
-                      "playlist_id",
-                      "track_key"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "playlist_track_votes"
-                  },
-                  "target": {
-                    "columns": [
-                      "user_id",
-                      "playlist_id",
-                      "track_key"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "playlist_tracks"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "user_id",
-                    "playlist_id",
-                    "track_key"
-                  ],
-                  "name": "playlist_track_votes_user_id_playlist_id_track_key_idx_0c3bc139",
-                  "prefix": "playlist_track_votes_user_id_playlist_id_track_key_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "user_id",
-                  "playlist_id",
-                  "track_key",
-                  "voter_key"
-                ],
-                "name": "playlist_track_votes_pkey"
-              },
-              "uniques": []
-            },
             "playlist_tracks": {
               "columns": {
-                "down_count": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
-                  "nullable": false
-                },
                 "playlist_id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2466,15 +2207,6 @@
                 "track_key": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
-                },
-                "up_count": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
                   "nullable": false
                 },
                 "user_id": {
@@ -3008,7 +2740,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7b1a50101dbda255e6abfd72da4685d60de8850a9275f20e824708feeff6c79e"
+    "storageHash": "cf893bfaabf4bef5e3a3a2a386208c2ab23ef95675d562881dabd76e6a4f3e24"
   },
   "execution": {
     "executionHash": "34e04802801efbf73b78e5a9fc53658ed1cd91e033f4273a9bd878709b53dc46",

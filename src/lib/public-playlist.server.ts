@@ -199,13 +199,7 @@ export const getPublicPlaylistForPage = async (
     if (!payload) {
       return null;
     }
-    return {
-      ...payload,
-      tracks: payload.tracks.map((track) => ({
-        ...track,
-        viewerVote: track.viewerVote ?? null,
-      })),
-    };
+    return payload;
   } catch (error) {
     console.error(
       `Failed to load public playlist for page ${playlistId}:`,

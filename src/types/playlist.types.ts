@@ -1,7 +1,4 @@
-import type { PlaylistTrackVoteDirection } from "src/constants/playlistTrackVote.constants";
 import type { DiscogsRelease } from "src/types";
-
-export type { PlaylistTrackVoteDirection };
 
 export type PublicPlaylistShareStats = {
   publicViewCount: number;
@@ -26,11 +23,6 @@ export type PlaylistSummary = {
   publicPlayCount?: number;
 };
 
-export type PlaylistTrackVoteCounts = {
-  upCount: number;
-  downCount: number;
-};
-
 export type PlaylistTrackRow = {
   track_key: string;
   sort_order: number;
@@ -41,17 +33,6 @@ export type PlaylistTrackRow = {
   release_title: string | null;
   youtube_id: string | null;
   discogs_release_id: number | null;
-  upCount: number;
-  downCount: number;
-  viewerVote?: PlaylistTrackVoteDirection | null;
-};
-
-export type PlaylistTrackVoteResponse = {
-  ok: true;
-  track_key: string;
-  upCount: number;
-  downCount: number;
-  viewerVote: PlaylistTrackVoteDirection | null;
 };
 
 export type PlaylistDetail = {

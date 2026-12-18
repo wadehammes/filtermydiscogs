@@ -4,7 +4,7 @@
 
 - **Crates** are curated subsets of a Discogs collection (Postgres), with layout, public share links, and release snapshots in JSON.
 - **Playlists** are ordered **tracks** (`UserTrack` rows), not just albums—each row points at a collection **instance** and optional YouTube override.
-- Public playlist pages show views/plays engagement only; listener track voting UI is not rendered (vote API and stored counts remain). Owners see edit flows on authenticated routes.
+- Public playlist pages show views/plays engagement only (no listener track voting). Owners see edit flows on authenticated routes.
 
 ## Domain vocabulary
 

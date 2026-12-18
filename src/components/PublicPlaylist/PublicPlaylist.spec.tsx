@@ -48,7 +48,7 @@ describe("PublicPlaylistClient", () => {
     ).toBeInTheDocument();
   });
 
-  it("when initialPublicPlaylist is provided, renders from SSR and hydrates viewer votes once", async () => {
+  it("when initialPublicPlaylist is provided, renders from SSR and hydrates from the public API once", async () => {
     const payload = publicPlaylistResponseFactory.build({
       playlist: publicPlaylistInfoFactory.forDemoPage({
         id: po.playlistId,

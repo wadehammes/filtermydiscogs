@@ -171,11 +171,8 @@ model PlaylistTracks {
   playlistId   String                @map("playlist_id")
   trackKey     String                @map("track_key")
   sortOrder    Int                   @default(0) @map("sort_order")
-  upCount      Int                   @default(0) @map("up_count")
-  downCount    Int                   @default(0) @map("down_count")
   playlist     Playlists             @relation(fields: [userId, playlistId], references: [userId, id], onDelete: Cascade, onUpdate: Cascade, map: "playlist_tracks_user_id_playlist_id_fkey")
   userTrack    UserTracks            @relation(fields: [userId, trackKey], references: [userId, trackKey], onDelete: Cascade, onUpdate: Cascade, map: "playlist_tracks_user_id_track_key_fkey")
-  votes        PlaylistTrackVotes[]
 
   @@id([userId, playlistId, trackKey], map: "playlist_tracks_pkey")
   @@index([userId, playlistId, sortOrder], map: "playlist_tracks_user_id_playlist_id_sort_order_idx")
@@ -195,17 +192,4 @@ model PlaylistReleaseSnapshots {
   @@map("playlist_release_snapshots")
 }
 
-model PlaylistTrackVotes {
-  userId       Int                @map("user_id")
-  playlistId   String             @map("playlist_id")
-  trackKey     String             @map("track_key")
-  voterKey     String             @map("voter_key")
-  vote         Int
-  createdAt    TimestampString(3) @default(now()) @map("created_at")
-  updatedAt    TimestampString(3) @map("updated_at")
-  playlistTrack PlaylistTracks    @relation(fields: [userId, playlistId, trackKey], references: [userId, playlistId, trackKey], onDelete: Cascade, onUpdate: Cascade, map: "playlist_track_votes_user_id_playlist_id_track_key_fkey")
-
-  @@id([userId, playlistId, trackKey, voterKey], map: "playlist_track_votes_pkey")
-  @@map("playlist_track_votes")
-}
 

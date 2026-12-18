@@ -3,8 +3,6 @@ import type { PlaylistTrackRow } from "src/types/playlist.types";
 export const mapPlaylistTrackRow = (row: {
   sortOrder: number;
   trackKey: string;
-  upCount: number;
-  downCount: number;
   userTrack: {
     trackTitle: string;
     trackPosition: string;
@@ -29,7 +27,5 @@ export const mapPlaylistTrackRow = (row: {
     release_title: row.userTrack.releaseTitle,
     youtube_id: row.userTrack.youtubeId,
     discogs_release_id: row.userTrack.discogsReleaseId,
-    upCount: row.upCount ?? 0,
-    downCount: row.downCount ?? 0,
   };
 };

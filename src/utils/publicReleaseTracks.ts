@@ -121,8 +121,6 @@ export const buildPlaylistRowsFromDiscogsReleaseDetail = ({
       release_title: title || null,
       youtube_id: youtubeId,
       discogs_release_id: releaseId,
-      upCount: 0,
-      downCount: 0,
     });
   }
 

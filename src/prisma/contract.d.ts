@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'7b1a50101dbda255e6abfd72da4685d60de8850a9275f20e824708feeff6c79e'>;
+  StorageHashBase<'cf893bfaabf4bef5e3a3a2a386208c2ab23ef95675d562881dabd76e6a4f3e24'>;
 export type ExecutionHash =
   ExecutionHashBase<'34e04802801efbf73b78e5a9fc53658ed1cd91e033f4273a9bd878709b53dc46'>;
 export type ProfileHash =
@@ -372,28 +372,14 @@ export namespace Models {
     playlist: public_Playlists;
     readonly [RelationKeys]?: 'playlist';
   };
-  export type public_PlaylistTrackVotes = {
-    createdAt: FieldOutputTypes['public']['PlaylistTrackVotes']['createdAt'];
-    playlistId: FieldOutputTypes['public']['PlaylistTrackVotes']['playlistId'];
-    trackKey: FieldOutputTypes['public']['PlaylistTrackVotes']['trackKey'];
-    updatedAt: FieldOutputTypes['public']['PlaylistTrackVotes']['updatedAt'];
-    userId: FieldOutputTypes['public']['PlaylistTrackVotes']['userId'];
-    vote: FieldOutputTypes['public']['PlaylistTrackVotes']['vote'];
-    voterKey: FieldOutputTypes['public']['PlaylistTrackVotes']['voterKey'];
-    playlistTrack: public_PlaylistTracks;
-    readonly [RelationKeys]?: 'playlistTrack';
-  };
   export type public_PlaylistTracks = {
-    downCount: FieldOutputTypes['public']['PlaylistTracks']['downCount'];
     playlistId: FieldOutputTypes['public']['PlaylistTracks']['playlistId'];
     sortOrder: FieldOutputTypes['public']['PlaylistTracks']['sortOrder'];
     trackKey: FieldOutputTypes['public']['PlaylistTracks']['trackKey'];
-    upCount: FieldOutputTypes['public']['PlaylistTracks']['upCount'];
     userId: FieldOutputTypes['public']['PlaylistTracks']['userId'];
     playlist: public_Playlists;
     userTrack: public_UserTracks;
-    votes: public_PlaylistTrackVotes[];
-    readonly [RelationKeys]?: 'playlist' | 'userTrack' | 'votes';
+    readonly [RelationKeys]?: 'playlist' | 'userTrack';
   };
   export type public_Playlists = {
     createdAt: FieldOutputTypes['public']['Playlists']['createdAt'];
@@ -474,7 +460,6 @@ export declare const models: {
     CrateSetMarkers: Models.public_CrateSetMarkers;
     Crates: Models.public_Crates;
     PlaylistReleaseSnapshots: Models.public_PlaylistReleaseSnapshots;
-    PlaylistTrackVotes: Models.public_PlaylistTrackVotes;
     PlaylistTracks: Models.public_PlaylistTracks;
     Playlists: Models.public_Playlists;
     PrismaMigrations: Models.public_PrismaMigrations;
@@ -1068,95 +1053,8 @@ type ContractBase = Omit<
                 },
               ];
             };
-            readonly playlist_track_votes: {
-              columns: {
-                readonly created_at: {
-                  readonly dataType: 'pg/timestamp';
-                  readonly codecId: 'pg/timestamp-string@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly playlist_id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly track_key: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly updated_at: {
-                  readonly dataType: 'pg/timestamp';
-                  readonly codecId: 'pg/timestamp-string@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly user_id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly vote: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly voter_key: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: {
-                readonly columns: readonly ['user_id', 'playlist_id', 'track_key', 'voter_key'];
-                readonly name: 'playlist_track_votes_pkey';
-              };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'playlist_track_votes_user_id_playlist_id_track_key_idx_0c3bc139';
-                  readonly prefix: 'playlist_track_votes_user_id_playlist_id_track_key_idx';
-                  readonly columns: readonly ['user_id', 'playlist_id', 'track_key'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'playlist_track_votes';
-                    readonly columns: readonly ['user_id', 'playlist_id', 'track_key'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'playlist_tracks';
-                    readonly columns: readonly ['user_id', 'playlist_id', 'track_key'];
-                  };
-                  readonly name: 'playlist_track_votes_user_id_playlist_id_track_key_fkey';
-                },
-              ];
-            };
             readonly playlist_tracks: {
               columns: {
-                readonly down_count: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
-                  };
-                  readonly many: false;
-                };
                 readonly playlist_id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1177,16 +1075,6 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly up_count: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
-                  };
                   readonly many: false;
                 };
                 readonly user_id: {
@@ -1680,10 +1568,6 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PlaylistReleaseSnapshots';
     };
-    readonly playlist_track_votes: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'PlaylistTrackVotes';
-    };
     readonly playlist_tracks: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PlaylistTracks';
@@ -2103,79 +1987,8 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly PlaylistTrackVotes: {
-            readonly fields: {
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamp-string@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly playlistId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly trackKey: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamp-string@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly userId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly vote: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly voterKey: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-            };
-            readonly relations: {
-              readonly playlistTrack: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PlaylistTracks';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId', 'playlistId', 'trackKey'];
-                  readonly targetFields: readonly ['userId', 'playlistId', 'trackKey'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'playlist_track_votes';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly createdAt: { readonly column: 'created_at' };
-                readonly playlistId: { readonly column: 'playlist_id' };
-                readonly trackKey: { readonly column: 'track_key' };
-                readonly updatedAt: { readonly column: 'updated_at' };
-                readonly userId: { readonly column: 'user_id' };
-                readonly vote: { readonly column: 'vote' };
-                readonly voterKey: { readonly column: 'voter_key' };
-              };
-            };
-          };
           readonly PlaylistTracks: {
             readonly fields: {
-              readonly downCount: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
               readonly playlistId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2187,10 +2000,6 @@ type ContractBase = Omit<
               readonly trackKey: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly upCount: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly userId: {
                 readonly nullable: false;
@@ -2222,27 +2031,14 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId', 'trackKey'];
                 };
               };
-              readonly votes: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PlaylistTrackVotes';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['userId', 'playlistId', 'trackKey'];
-                  readonly targetFields: readonly ['userId', 'playlistId', 'trackKey'];
-                };
-              };
             };
             readonly storage: {
               readonly table: 'playlist_tracks';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly downCount: { readonly column: 'down_count' };
                 readonly playlistId: { readonly column: 'playlist_id' };
                 readonly sortOrder: { readonly column: 'sort_order' };
                 readonly trackKey: { readonly column: 'track_key' };
-                readonly upCount: { readonly column: 'up_count' };
                 readonly userId: { readonly column: 'user_id' };
               };
             };

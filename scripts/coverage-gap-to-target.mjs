@@ -2,6 +2,31 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+const DEPRIORITIZE_PATH = resolve("scripts/coverage-gap-deprioritize.json");
+
+const loadDeprioritizeEntries = () => {
+  try {
+    const raw = JSON.parse(readFileSync(DEPRIORITIZE_PATH, "utf8"));
+    return Array.isArray(raw.entries) ? raw.entries : [];
+  } catch {
+    return [];
+  }
+};
+
+const isDeprioritizedPath = (file, entries) =>
+  entries.some(
+    (entry) =>
+      typeof entry.pathSuffix === "string" && file.endsWith(entry.pathSuffix),
+  );
+
+const deprioritizeReason = (file, entries) => {
+  const match = entries.find(
+    (entry) =>
+      typeof entry.pathSuffix === "string" && file.endsWith(entry.pathSuffix),
+  );
+  return match?.reason ?? "listed in coverage-gap-deprioritize.json";
+};
+
 const TARGET = Number.parseInt(process.argv[2] ?? "90", 10);
 const SHOW_FULL_PATHS =
   process.argv.includes("--full-paths") ||
@@ -45,12 +70,21 @@ const rows = Object.entries(summary)
   .filter((row) => row.lines >= 20 && row.pct < TARGET && row.missToTarget > 0)
   .sort((a, b) => b.missToTarget - a.missToTarget);
 
+const deprioritizeEntries = loadDeprioritizeEntries();
+const deprioritized = rows.filter((row) =>
+  isDeprioritizedPath(row.file, deprioritizeEntries),
+);
+const actionable = rows.filter(
+  (row) => !isDeprioritizedPath(row.file, deprioritizeEntries),
+);
+
 const topN = 30;
-const displayed = rows.slice(0, topN);
+const displayed = actionable.slice(0, topN);
 
 const termWidth = process.stdout.columns ?? 100;
+const pathWidthSource = [...displayed, ...deprioritized.slice(0, 15)];
 const pathWidth = SHOW_FULL_PATHS
-  ? Math.max(...displayed.map((row) => row.file.length), 40)
+  ? Math.max(...pathWidthSource.map((row) => row.file.length), 40)
   : Math.max(40, Math.min(72, termWidth - 18));
 
 console.log(
@@ -58,18 +92,24 @@ console.log(
 );
 console.log(`About ${gap} more covered lines needed to reach ${TARGET}%.\n`);
 
-if (displayed.length === 0) {
+if (actionable.length === 0 && deprioritized.length === 0) {
   console.log(`No files ≥20 lines below ${TARGET}% (by gap to target).`);
   process.exit(0);
 }
 
-console.log(
-  `Top ${displayed.length} files below ${TARGET}% (min 20 lines, by gap):\n`,
-);
-console.log(
-  `  ${"GAP".padStart(4)}  ${"cov%".padStart(5)}  ${"file".padEnd(pathWidth)}`,
-);
-console.log(`  ${"─".repeat(4)}  ${"─".repeat(5)}  ${"─".repeat(pathWidth)}`);
+if (actionable.length === 0) {
+  console.log(
+    `No actionable files below ${TARGET}% after deprioritize filter (automation backlog should be empty).\n`,
+  );
+} else {
+  console.log(
+    `Top ${displayed.length} actionable files below ${TARGET}% (min 20 lines, by gap):\n`,
+  );
+  console.log(
+    `  ${"GAP".padStart(4)}  ${"cov%".padStart(5)}  ${"file".padEnd(pathWidth)}`,
+  );
+  console.log(`  ${"─".repeat(4)}  ${"─".repeat(5)}  ${"─".repeat(pathWidth)}`);
+}
 
 for (const row of displayed) {
   const file = SHOW_FULL_PATHS
@@ -80,8 +120,25 @@ for (const row of displayed) {
   );
 }
 
-if (rows.length > topN) {
+if (actionable.length > topN) {
   console.log(
-    `\n  … ${rows.length - topN} more file(s) below ${TARGET}% (widen terminal or COVERAGE_GAP_FULL_PATHS=1 pnpm coverage:gap).`,
+    `\n  … ${actionable.length - topN} more actionable file(s) below ${TARGET}% (widen terminal or COVERAGE_GAP_FULL_PATHS=1 pnpm coverage:gap).`,
   );
+}
+
+if (deprioritized.length > 0) {
+  console.log(
+    `\nDeprioritized for test automation (${deprioritized.length} file(s) — see scripts/coverage-gap-deprioritize.json):\n`,
+  );
+  for (const row of deprioritized.slice(0, 15)) {
+    const file = SHOW_FULL_PATHS
+      ? row.file
+      : truncateMiddle(row.file, pathWidth);
+    console.log(
+      `  · ${file} — ${deprioritizeReason(row.file, deprioritizeEntries)}`,
+    );
+  }
+  if (deprioritized.length > 15) {
+    console.log(`  … ${deprioritized.length - 15} more deprioritized path(s).`);
+  }
 }

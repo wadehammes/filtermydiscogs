@@ -1,6 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
 import { ApiFetchError } from "src/api/apiFetchError";
-import { PLAYLIST_TRACK_VOTE_UP } from "src/constants/playlistTrackVote.constants";
 import { addPlaylistTrackApiResponseFactory } from "src/tests/factories/AddPlaylistTrackApiResponse.factory";
 import { addPlaylistTrackBodyFactory } from "src/tests/factories/AddPlaylistTrackBody.factory";
 import { emptyJsonResponseFactory } from "src/tests/factories/EmptyJsonResponse.factory";
@@ -9,7 +8,6 @@ import { playlistDetailApiResponseFactory } from "src/tests/factories/PlaylistDe
 import { playlistSummaryFactory } from "src/tests/factories/PlaylistSummary.factory";
 import { playlistSummaryApiResponseFactory } from "src/tests/factories/PlaylistSummaryApiResponse.factory";
 import { playlistsListApiResponseFactory } from "src/tests/factories/PlaylistsListApiResponse.factory";
-import { playlistTrackVoteResponseFactory } from "src/tests/factories/PlaylistTrackVoteResponse.factory";
 import { publicPlaylistEngagementResponseFactory } from "src/tests/factories/PublicPlaylistEngagementResponse.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
 import {
@@ -27,7 +25,6 @@ import {
   removeTrackFromPlaylist,
   reorderPlaylistTracks,
   updatePlaylist,
-  votePublicPlaylistTrack,
 } from "./playlists";
 
 describe("fetchPlaylists", () => {
@@ -115,22 +112,6 @@ describe("recordPublicPlaylistView", () => {
     mockFetchJsonOnce("post", "/api/playlists/public/pub-id/view", body);
 
     await expect(recordPublicPlaylistView("pub-id")).resolves.toEqual(body);
-  });
-});
-
-describe("votePublicPlaylistTrack", () => {
-  it("submits a vote", async () => {
-    const vote = playlistTrackVoteResponseFactory.afterUpVote({
-      track_key: "1:A1",
-    });
-    mockFetchJsonOnce("post", "/api/playlists/public/pub-id/tracks/vote", vote);
-
-    await expect(
-      votePublicPlaylistTrack("pub-id", {
-        track_key: vote.track_key,
-        vote: PLAYLIST_TRACK_VOTE_UP,
-      }),
-    ).resolves.toEqual(vote);
   });
 });
 
