@@ -116,9 +116,12 @@ export const PublicPageHeader = ({
     setIsMenuOpen(false);
   }, []);
 
-  const oauthReturnTo = currentPage
-    ? publicPageOAuthReturnTo[currentPage]
-    : undefined;
+  const oauthReturnTo =
+    currentPage && currentPage in publicPageOAuthReturnTo
+      ? publicPageOAuthReturnTo[
+          currentPage as keyof typeof publicPageOAuthReturnTo
+        ]
+      : undefined;
 
   const connect = useCallback(() => {
     login(oauthReturnTo ? { returnTo: oauthReturnTo } : undefined);
