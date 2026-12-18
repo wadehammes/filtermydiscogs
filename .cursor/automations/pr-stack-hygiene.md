@@ -27,10 +27,11 @@ Cron runs should **`git fetch origin staging`** before interpreting CI against c
 
 ## Run path (token-efficient)
 
-1. `bash scripts/pr-hygiene.sh` — use rollup; drill into **FAIL** PRs only (`gh pr checks`, log excerpt).
-2. **Process** steps 2–6 — classify; fix only **real failure** + high confidence.
-3. **automation-pr-dedup** before `st create fix/ci-*`.
-4. **Output template** — when writing the run summary.
+1. **MEMORIES** — Reconcile **`pr-stack-hygiene`** ([MEMORIES.md](./MEMORIES.md), [automation-memories.md](./automation-memories.md)).
+2. `bash scripts/pr-hygiene.sh` — use rollup; drill into **FAIL** PRs only (`gh pr checks`, log excerpt).
+3. **Process** steps 2–6 — classify; fix only **real failure** + high confidence.
+4. **automation-pr-dedup** before `st create fix/ci-*`; MEMORIES row (**Key** = `ci:<slug>`) when opening a CI/handbook fix PR.
+5. **Output template** — when writing the run summary.
 
 ---
 

@@ -9,5 +9,6 @@ Long **Slack**, **run summary**, and **PR body** examples live here so main runb
 | [morning-production-health-brief-slack.md](./morning-production-health-brief-slack.md) | [morning-production-health-brief.md](../morning-production-health-brief.md) |
 | [sentry-incident-output.md](./sentry-incident-output.md) | [sentry-incident-investigation.md](../sentry-incident-investigation.md) |
 | [test-coverage-output.md](./test-coverage-output.md) | [test-coverage.md](../test-coverage.md) |
+| [deep-bug-scan-output.md](./deep-bug-scan-output.md) | [deep-bug-scan.md](../deep-bug-scan.md) |
 
 Smaller runbooks may keep inline templates until they exceed ~80 lines of example text.

@@ -36,10 +36,12 @@ Every file under [`.cursor/automations/`](./):
 - [release-readiness-brief.md](./release-readiness-brief.md)
 - [post-merge-staging-smoke.md](./post-merge-staging-smoke.md)
 - [handbook-fallow-drift.md](./handbook-fallow-drift.md)
+- [deep-bug-scan.md](./deep-bug-scan.md)
 - [automation-session-start.md](./automation-session-start.md) (every run — token load order)
 - [automation-trigger-scope.md](./automation-trigger-scope.md) (scheduler JSON — first turn)
 - [automation-model-tier.md](./automation-model-tier.md) (maintainer model picker)
 - [automation-pr-dedup.md](./automation-pr-dedup.md) (before any automation opens a PR)
+- [automation-memories.md](./automation-memories.md) + [MEMORIES.md](./MEMORIES.md) (cross-run dedup ledger)
 - [automation-slack-readability.md](./automation-slack-readability.md) (Slack layout — compose time only)
 - [templates/](./templates/) (Slack/run-summary examples — compose time only)
 
@@ -59,7 +61,8 @@ Repo (first): `git fetch origin staging && git checkout staging && git pull --ff
 Token-efficient session load:
 1. **Read** (exact path, not search-only) `.cursor/automations/automation-session-start.md` once.
 2. Read only `.cursor/automations/<runbook>.md` — follow its **Run path** section; open other sections when needed (templates, optional PR).
-3. Read `.cursor/automations/automation-pr-dedup.md` only before opening a PR (skip on Slack-only runs).
+3. **MEMORIES:** your runbook section in `.cursor/automations/MEMORIES.md` + reconcile per `automation-memories.md` (session-start step 2b).
+4. Read `.cursor/automations/automation-pr-dedup.md` only before opening a PR (skip on Slack-only runs).
 
 Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions (Slack, open PR) set delivery channel only.
 

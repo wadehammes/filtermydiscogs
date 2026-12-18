@@ -13,6 +13,7 @@ External tools may discover [llms.txt](../../llms.txt) at the repo root ([llmstx
 | 3 | [decisions.md](decisions.md) when choosing between two patterns |
 | 4 | **Grep/Glob** → open one file or **`git diff -U20`** — not full-tree reads |
 | 5 | One **`.cursor/skills/*/SKILL.md`** when **llms.md** routes there |
+| 6 | **Bugfix / security / prod regression** — Grep [MEMORIES.md](../../.cursor/automations/MEMORIES.md); policy [automation-memories.md](../../.cursor/automations/automation-memories.md) |
 
 **Do not** load every file under [`.cursor/automations/`](../../.cursor/automations/) or [`.cursor/skills/`](../../.cursor/skills/) unless you are editing that automation/skill or debugging a scheduled run.
 
@@ -84,7 +85,7 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 
 Long runbooks live in git — **not** in the Cursor automation **Instructions** UI. Each file starts with a **Maintainer — Cursor automation prompt** block: paste only that bootstrap into Cursor; edit policy in the repo and merge to **`staging`**.
 
-**Token-efficient runs:** [`.cursor/automations/automation-session-start.md`](../../.cursor/automations/automation-session-start.md) — one assigned runbook + **Run path**; [templates/](../../.cursor/automations/templates/) at compose time; [automation-trigger-scope.md](../../.cursor/automations/automation-trigger-scope.md) when the scheduler passes JSON; [automation-model-tier.md](../../.cursor/automations/automation-model-tier.md) (**Composer 2.5** on every Cloud Automation — set in Cursor UI per job); [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md) before PRs. See [Context efficiency (tokens)](#context-efficiency-tokens).
+**Token-efficient runs:** [`.cursor/automations/automation-session-start.md`](../../.cursor/automations/automation-session-start.md) — one assigned runbook + **Run path**; [MEMORIES.md](../../.cursor/automations/MEMORIES.md) section + [automation-memories.md](../../.cursor/automations/automation-memories.md) reconcile; [templates/](../../.cursor/automations/templates/) at compose time; [automation-trigger-scope.md](../../.cursor/automations/automation-trigger-scope.md) when the scheduler passes JSON; [automation-model-tier.md](../../.cursor/automations/automation-model-tier.md) (**Composer 2.5** on every Cloud Automation — set in Cursor UI per job); [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md) before PRs. See [Context efficiency (tokens)](#context-efficiency-tokens).
 
 **Slack layout (all digests):** [`.cursor/automations/automation-slack-readability.md`](../../.cursor/automations/automation-slack-readability.md) — section breaks, mobile line length, one-metric-per-line; load at compose time with templates.
 
@@ -103,6 +104,7 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 | [pr-stack-hygiene.md](../../.cursor/automations/pr-stack-hygiene.md) | Open PRs → **`staging`**, CI, stale stacks | Summary / comment | true (trivial CI) | Weekly |
 | [test-coverage.md](../../.cursor/automations/test-coverage.md) | Test gaps on recent merges | Slack; ≤**`max_prs`** (default **6**) | true | Weekly |
 | [handbook-fallow-drift.md](../../.cursor/automations/handbook-fallow-drift.md) | **`/handbook-review full staging snapshot`** | Slack; ≤1 fix PR | true (≤1 cluster) | Monthly (1st Sun PM) |
+| [deep-bug-scan.md](../../.cursor/automations/deep-bug-scan.md) | Recent **`staging`** commits — critical correctness | Slack; ≤**3** stacked fix PRs; surplus → **`[deep-bug-scan]`** issues | true (default `max_prs` **1**) | Daily off-peak ET |
 
 **Ops vs prod:** **npm/Dependabot** → [weekly-ops-health.md](../../.cursor/automations/weekly-ops-health.md) + [ops-health-check skill](../../.cursor/skills/ops-health-check/SKILL.md). **Production errors/traffic/CWV** → [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) + [production-health-check skill](../../.cursor/skills/production-health-check/SKILL.md).
 
@@ -110,7 +112,7 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 
 Automations follow the same gates as interactive agents where they touch code: **`st`** (never **`git checkout -b`** for feature work), **`./scripts/git-commit.sh`**, **`pnpm lint:all`**, **`pnpm handbook:check`** when `src/` or pairing changes, **`pnpm test:e2e`** for substantive playback / Collection Ask / client API work ([conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents)). Cron runs should **`git fetch origin staging`** when the checkout may be stale.
 
-**Before opening a PR:** every automation that may create one must read [`.cursor/automations/automation-pr-dedup.md`](../../.cursor/automations/automation-pr-dedup.md) and **defer** when an open PR to **`staging`** already covers the same Sentry issue, advisory, handbook/Fallow cluster, or targeted `src/` fix. Record *Deferred — covered by #NNN* in the Slack/run summary instead of duplicating work. **After** open/update, assign **`wadehammes`** per the same doc ([maintainer-locale.md](../../.cursor/automations/maintainer-locale.md)).
+**Before opening a PR:** reconcile [MEMORIES.md](../../.cursor/automations/MEMORIES.md) and read [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md); **defer** when an open row or open PR to **`staging`** already covers the same key (Sentry id, GHSA, route cluster, spec file). Record *Deferred — covered by #NNN* in the Slack/run summary. When opening a **new** tracked fix, add a MEMORIES row in the same commit ([automation-memories.md](../../.cursor/automations/automation-memories.md)). **After** open/update, assign **`wadehammes`** ([maintainer-locale.md](../../.cursor/automations/maintainer-locale.md)).
 
 ## Stacked PRs
 

@@ -4,6 +4,8 @@ Shared policy for **every Cursor automation** (and interactive agents doing the 
 
 **Trunk:** `staging`. **Repo:** `wadehammes/filtermydiscogs`.
 
+**MEMORIES:** Before step 1 below, reconcile your runbook’s section in [MEMORIES.md](./MEMORIES.md) ([automation-memories.md](./automation-memories.md)) — skip duplicate work when a row is **`open`**. Interactive agents use section **`agent`** (and matching keys in other sections) the same way.
+
 ## When this applies
 
 Run the checklist **after** you have a concrete fix or test plan and **before** `st init` / `st create` / `st add` / the first commit on a new automation branch. Also run it **before** each additional PR in a multi-PR automation run ([test-coverage.md](./test-coverage.md)).

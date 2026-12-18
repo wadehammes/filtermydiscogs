@@ -2,7 +2,7 @@
 
 **Applies to:** scheduled and manual Cursor automations. Paste a **JSON body** (or key/value fields your scheduler supports) into the trigger payload so the agent does not re-discover scope every run.
 
-**Cross-run policy:** [automation-session-start.md](./automation-session-start.md). **PR dedup:** [automation-pr-dedup.md](./automation-pr-dedup.md) when `open_pr` is true.
+**Cross-run policy:** [automation-session-start.md](./automation-session-start.md). **MEMORIES:** [MEMORIES.md](./MEMORIES.md) + [automation-memories.md](./automation-memories.md). **PR dedup:** [automation-pr-dedup.md](./automation-pr-dedup.md) when `open_pr` is true.
 
 ## Payload shape
 
@@ -30,7 +30,7 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | `sentry_issue_id` | string | Short id e.g. `FMD-NEXTJS-1K` when URL omitted. |
 | `force_investigation` | boolean | Sentry automation: use full **investigation** template even when issue is resolved (default **false** → short acknowledgment on manual resolve). |
 | `theme` | string | [test-coverage.md](./test-coverage.md) — optional area hint: `playback`, `collection-command`, `api/collection`, etc. |
-| `hours_lookback` | number | Post-merge smoke / brief windows (default per runbook). |
+| `hours_lookback` | number | Post-merge smoke / brief / [deep-bug-scan](./deep-bug-scan.md) commit window (default per runbook). |
 | `pr_number` | number | [pr-stack-hygiene.md](./pr-stack-hygiene.md) — focus one failing PR instead of full rollup. |
 
 ## Per-runbook defaults
@@ -46,6 +46,27 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | sentry-feedback-digest | yes | `false` | `0` | Always |
 | release-readiness-brief | yes | `false` | `0` | Always |
 | post-merge-staging-smoke | yes | `false` | `0` | `hours_lookback` after big merge |
+| deep-bug-scan | yes | `true` | `1` | **`max_prs` ≤ 3** (hard cap in runbook); risky window → `3`; `hours_lookback`; trial → `open_pr: false` |
+
+**Deep bug scan (scheduled — typical):**
+
+```json
+{
+  "open_pr": true,
+  "max_prs": 1,
+  "hours_lookback": 48
+}
+```
+
+**Deep bug scan (risky merge window — at most 3 stacked fix PRs; further bugs → GitHub issues):**
+
+```json
+{
+  "open_pr": true,
+  "max_prs": 3,
+  "hours_lookback": 48
+}
+```
 
 **Test coverage (scheduled):**
 
