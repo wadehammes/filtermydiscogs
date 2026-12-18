@@ -18,6 +18,13 @@ import {
   waitForDiscogsReleaseBatch503ThenSuccess,
   waitForDiscogsReleaseBatchPosts,
 } from "./helpers/discogsReleaseBatchResilience";
+import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
+import { expectE2ePersistentEmbedSrcWithoutUrlAutoplay } from "./helpers/embedWatchdog";
+import {
+  expectE2ePlaybackDockDigControlsVisible,
+  expectE2ePlaybackDockElapsedTime,
+  expectE2ePlaybackDockElapsedTimeEventuallyAtLeast,
+} from "./helpers/playbackDockControls";
 import { gotoPublicDemoPlaylist } from "./helpers/publicPlaylist";
 import { runPublicShareReleaseModalSmoke } from "./helpers/publicShareReleaseModalSmoke";
 import { openPublicReleaseModalByArtwork } from "./helpers/releaseModal";
@@ -57,9 +64,11 @@ test.describe("public shared playlist (MSW)", () => {
     await gotoPublicDemoPlaylist(page);
     await page.getByRole("button", { name: "Play All" }).click();
 
-    await expect(
-      page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
-    ).toBeVisible({ timeout: 30_000 });
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2ePersistentEmbedSrcWithoutUrlAutoplay(page);
+    await expectE2ePlaybackDockDigControlsVisible(page);
+    await expectE2ePlaybackDockElapsedTime(page, "0:01");
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
   });
 
   test("posts a follow-up batch after a partial release map", async ({

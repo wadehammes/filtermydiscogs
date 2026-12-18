@@ -45,6 +45,16 @@ export const resolveWhatsNewBulletText = (
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "v2026.12.17",
+    highlights: [
+      {
+        id: "playback-dock-progress-play-all",
+        badge: "fixed",
+        text: "Playback: after a refresh, Play All, collection tracklist play, and the dock clock/scrub stay in sync with the YouTube embed instead of hanging or skipping as unavailable.",
+      },
+    ],
+  },
+  {
     version: "v2026.12.15",
     highlights: [
       {

@@ -4,6 +4,8 @@ export interface PlaybackDockVolumeApplyMemory {
   videoId: string | null;
   sawNonPlaying: boolean;
   appliedVideoId: string | null;
+  muteUntilApplied: boolean;
+  pendingRestoreOnConfirm: string | null;
 }
 
 export const EMPTY_PLAYBACK_DOCK_VOLUME_APPLY_MEMORY: PlaybackDockVolumeApplyMemory =
@@ -11,6 +13,8 @@ export const EMPTY_PLAYBACK_DOCK_VOLUME_APPLY_MEMORY: PlaybackDockVolumeApplyMem
     videoId: null,
     sawNonPlaying: false,
     appliedVideoId: null,
+    muteUntilApplied: false,
+    pendingRestoreOnConfirm: null,
   };
 
 let volumeApplyMemory: PlaybackDockVolumeApplyMemory = {
@@ -46,13 +50,59 @@ const silencePlaybackDockForTrackLoad = () => {
   silencePlaybackDockVolume();
 };
 
+const markPlaybackDockVolumeApplied = (videoId: string): void => {
+  volumeApplyMemory = {
+    ...volumeApplyMemory,
+    videoId,
+    appliedVideoId: videoId,
+    pendingRestoreOnConfirm: null,
+    muteUntilApplied: false,
+  };
+};
+
 export const beginPlaybackDockVolumeForVideo = (videoId: string): void => {
   volumeApplyMemory = {
     videoId,
     sawNonPlaying: false,
     appliedVideoId: null,
+    muteUntilApplied: true,
+    pendingRestoreOnConfirm: null,
   };
   silencePlaybackDockForTrackLoad();
+};
+
+export const armPlaybackDockVolumeRestoreOnAudibleConfirm = (
+  videoId: string,
+): void => {
+  volumeApplyMemory = {
+    videoId,
+    sawNonPlaying: false,
+    appliedVideoId: null,
+    muteUntilApplied: false,
+    pendingRestoreOnConfirm: videoId,
+  };
+};
+
+export const restorePlaybackDockVolumeWhenEmbedAudible = (
+  videoId: string | null,
+): boolean => {
+  const trimmedVideoId = videoId?.trim() ?? null;
+
+  if (!trimmedVideoId) {
+    return false;
+  }
+
+  if (volumeApplyMemory.appliedVideoId === trimmedVideoId) {
+    return false;
+  }
+
+  if (volumeApplyMemory.pendingRestoreOnConfirm !== trimmedVideoId) {
+    return false;
+  }
+
+  markPlaybackDockVolumeApplied(trimmedVideoId);
+  restorePlaybackDockVolumeAfterTrackLoad();
+  return true;
 };
 
 const readPlayerEvent = (
@@ -117,23 +167,28 @@ export const resolvePlaybackDockVolumeOnPlayerEvent = ({
           videoId,
           sawNonPlaying: false,
           appliedVideoId: null,
+          muteUntilApplied: false,
+          pendingRestoreOnConfirm: null,
         };
   const sawNonPlaying =
     nextMemory.sawNonPlaying ||
     playerEvent.playerState !== YOUTUBE_PLAYER_STATE_PLAYING;
   const awaitingRememberedVolume = nextMemory.appliedVideoId !== videoId;
   const apply =
+    nextMemory.muteUntilApplied &&
     playerEvent.playerState === YOUTUBE_PLAYER_STATE_PLAYING &&
     awaitingRememberedVolume &&
     (playerEvent.event === "onStateChange" || nextMemory.sawNonPlaying);
 
   return {
     apply,
-    silence: awaitingRememberedVolume,
+    silence: awaitingRememberedVolume && nextMemory.muteUntilApplied,
     memory: {
       videoId,
       sawNonPlaying,
       appliedVideoId: apply ? videoId : nextMemory.appliedVideoId,
+      muteUntilApplied: apply ? false : nextMemory.muteUntilApplied,
+      pendingRestoreOnConfirm: nextMemory.pendingRestoreOnConfirm,
     },
   };
 };
@@ -145,9 +200,10 @@ export const commitPlaybackDockVolumeOnPlayerEvent = ({
   data: unknown;
   videoId: string | null;
 }): void => {
+  const resolvedVideoId = videoId ?? volumeApplyMemory.videoId;
   const decision = resolvePlaybackDockVolumeOnPlayerEvent({
     data,
-    videoId: videoId ?? volumeApplyMemory.videoId,
+    videoId: resolvedVideoId,
     memory: volumeApplyMemory,
   });
   volumeApplyMemory = decision.memory;
@@ -156,7 +212,8 @@ export const commitPlaybackDockVolumeOnPlayerEvent = ({
     silencePlaybackDockForTrackLoad();
   }
 
-  if (decision.apply) {
+  if (decision.apply && resolvedVideoId) {
+    markPlaybackDockVolumeApplied(resolvedVideoId);
     restorePlaybackDockVolumeAfterTrackLoad();
   }
 };

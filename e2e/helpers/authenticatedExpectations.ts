@@ -57,3 +57,15 @@ export async function expectE2eDashboardLoaded(page: Page) {
     }),
   ).toBeVisible({ timeout: 30_000 });
 }
+
+export async function expectE2eSettingsPageReady(page: Page) {
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Settings" }),
+  ).toBeVisible({ timeout: 30_000 });
+}
+
+export async function expectE2eCratesHubReady(page: Page) {
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Crates" }),
+  ).toBeVisible({ timeout: 30_000 });
+}

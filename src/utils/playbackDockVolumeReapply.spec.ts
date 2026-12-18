@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
 import {
+  armPlaybackDockVolumeRestoreOnAudibleConfirm,
   beginPlaybackDockVolumeForVideo,
   commitPlaybackDockVolumeOnPlayerEvent,
-  EMPTY_PLAYBACK_DOCK_VOLUME_APPLY_MEMORY,
   registerPlaybackDockVolumeRestore,
   registerPlaybackDockVolumeSilence,
   resetPlaybackDockVolumeApplyMemory,
   resolvePlaybackDockVolumeOnPlayerEvent,
   restorePlaybackDockVolumeAfterTrackLoad,
+  restorePlaybackDockVolumeWhenEmbedAudible,
 } from "src/utils/playbackDockVolumeReapply";
 import {
   YOUTUBE_PLAYER_STATE_CUED,
@@ -29,6 +30,14 @@ const cuedInfoDelivery = JSON.stringify({
   info: { playerState: YOUTUBE_PLAYER_STATE_CUED },
 });
 
+const imperativeMuteMemory = (videoId: string) => ({
+  videoId,
+  sawNonPlaying: false,
+  appliedVideoId: null,
+  muteUntilApplied: true,
+  pendingRestoreOnConfirm: null,
+});
+
 describe("playbackDockVolumeReapply", () => {
   afterEach(() => {
     registerPlaybackDockVolumeRestore(() => {});
@@ -40,7 +49,7 @@ describe("playbackDockVolumeReapply", () => {
     const first = resolvePlaybackDockVolumeOnPlayerEvent({
       data: playingStateChange,
       videoId: "abc12345678",
-      memory: EMPTY_PLAYBACK_DOCK_VOLUME_APPLY_MEMORY,
+      memory: imperativeMuteMemory("abc12345678"),
     });
 
     expect(first.apply).toBe(true);
@@ -60,7 +69,7 @@ describe("playbackDockVolumeReapply", () => {
     const cued = resolvePlaybackDockVolumeOnPlayerEvent({
       data: cuedInfoDelivery,
       videoId: "abc12345678",
-      memory: EMPTY_PLAYBACK_DOCK_VOLUME_APPLY_MEMORY,
+      memory: imperativeMuteMemory("abc12345678"),
     });
 
     expect(cued.silence).toBe(true);
@@ -75,6 +84,8 @@ describe("playbackDockVolumeReapply", () => {
         videoId: "abc12345678",
         sawNonPlaying: true,
         appliedVideoId: "abc12345678",
+        muteUntilApplied: true,
+        pendingRestoreOnConfirm: null,
       },
     });
 
@@ -83,7 +94,7 @@ describe("playbackDockVolumeReapply", () => {
     const cued = resolvePlaybackDockVolumeOnPlayerEvent({
       data: cuedInfoDelivery,
       videoId: "def98765432",
-      memory: stalePlaying.memory,
+      memory: imperativeMuteMemory("def98765432"),
     });
 
     expect(cued.apply).toBe(false);
@@ -109,21 +120,26 @@ describe("playbackDockVolumeReapply", () => {
     registerPlaybackDockVolumeRestore(restoreVolume);
     registerPlaybackDockVolumeSilence(silenceVolume);
 
+    beginPlaybackDockVolumeForVideo("abc12345678");
     commitPlaybackDockVolumeOnPlayerEvent({
       data: playingStateChange,
       videoId: "abc12345678",
     });
 
-    expect(callOrder).toEqual(["silence", "restore"]);
+    expect(callOrder).toEqual(["silence", "silence", "restore"]);
     expect(restoreVolume).toHaveBeenCalledTimes(1);
 
+    beginPlaybackDockVolumeForVideo("def98765432");
+    commitPlaybackDockVolumeOnPlayerEvent({
+      data: cuedInfoDelivery,
+      videoId: "def98765432",
+    });
     commitPlaybackDockVolumeOnPlayerEvent({
       data: playingInfoDelivery,
       videoId: "def98765432",
     });
 
-    expect(restoreVolume).toHaveBeenCalledTimes(1);
-    expect(silenceVolume).toHaveBeenCalledTimes(2);
+    expect(restoreVolume).toHaveBeenCalledTimes(2);
   });
 
   it("mutes again when the same upload loads before the next playing event", () => {
@@ -174,5 +190,49 @@ describe("playbackDockVolumeReapply", () => {
     restorePlaybackDockVolumeAfterTrackLoad();
 
     expect(restore).toHaveBeenCalledTimes(1);
+  });
+
+  it("arms bootstrap autoplay restore without muting the dock on wire-up", () => {
+    const restoreVolume = jest.fn();
+    const silenceVolume = jest.fn();
+    registerPlaybackDockVolumeRestore(restoreVolume);
+    registerPlaybackDockVolumeSilence(silenceVolume);
+
+    armPlaybackDockVolumeRestoreOnAudibleConfirm("abc12345678");
+
+    expect(silenceVolume).not.toHaveBeenCalled();
+    expect(restoreVolume).not.toHaveBeenCalled();
+
+    commitPlaybackDockVolumeOnPlayerEvent({
+      data: playingInfoDelivery,
+      videoId: "abc12345678",
+    });
+
+    expect(restoreVolume).not.toHaveBeenCalled();
+
+    expect(restorePlaybackDockVolumeWhenEmbedAudible("abc12345678")).toBe(true);
+    expect(restoreVolume).toHaveBeenCalledTimes(1);
+
+    expect(restorePlaybackDockVolumeWhenEmbedAudible("abc12345678")).toBe(
+      false,
+    );
+  });
+
+  it("resolvePlaybackDockVolumeOnPlayerEvent does not apply on playing infoDelivery when only bootstrap restore is armed", () => {
+    const decision = resolvePlaybackDockVolumeOnPlayerEvent({
+      data: playingInfoDelivery,
+      videoId: "abc12345678",
+      memory: {
+        videoId: "abc12345678",
+        sawNonPlaying: false,
+        appliedVideoId: null,
+        muteUntilApplied: false,
+        pendingRestoreOnConfirm: "abc12345678",
+      },
+    });
+
+    expect(decision.apply).toBe(false);
+    expect(decision.silence).toBe(false);
+    expect(decision.memory.pendingRestoreOnConfirm).toBe("abc12345678");
   });
 });

@@ -53,8 +53,6 @@ export const ReleaseMiniPlayer = ({
     isPaused,
     isPlaying,
     isPlaybackReady,
-    shouldAutoplayEmbed,
-    isPlaybackEmbedMounted,
     playbackEmbedRemountNonce,
     canPlayPrevious,
     canPlayNext,
@@ -122,8 +120,6 @@ export const ReleaseMiniPlayer = ({
     height: 64,
     preferCoverImage: true,
   });
-
-  const shouldAutoplayIframe = shouldAutoplayEmbed && !isPlaybackEmbedMounted;
 
   const cover = thumbUrl ? (
     <Image
@@ -230,7 +226,7 @@ export const ReleaseMiniPlayer = ({
                   key={`${String(release.instance_id)}-${playbackEmbedRemountNonce}`}
                   videoId={playbackVideoId}
                   videoTitle={activePlaybackTitle ?? "Release preview"}
-                  autoplay={shouldAutoplayIframe}
+                  autoplay={false}
                   deferVideoLoad={false}
                   isPlaybackVideoLoading={isPlaybackVideoLoading}
                   variant={

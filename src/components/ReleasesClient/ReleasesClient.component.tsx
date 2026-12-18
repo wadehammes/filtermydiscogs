@@ -266,11 +266,7 @@ const ReleasesClientContent = () => {
                 className={styles.crateFab}
                 data-testid="fmdReleaseSidePanelFab"
                 onClick={toggleDrawer}
-                aria-label={
-                  sidePanel === "crates"
-                    ? `${isDrawerOpen ? "Close" : "Open"} crate with ${selectedReleases.length} items`
-                    : `${isDrawerOpen ? "Close" : "Open"} playlist with ${activePlaylist?.trackCount ?? 0} tracks`
-                }
+                aria-expanded={isDrawerOpen}
               >
                 <div className={styles.fabContent}>
                   <div className={styles.fabMain}>

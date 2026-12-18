@@ -18,7 +18,7 @@ import {
   resetRecordTrackEventBinding,
   resetUserTrackRecordingSession,
 } from "src/utils/userTrackRecording";
-import { renderHook } from "test-utils";
+import { act, renderHook } from "test-utils";
 
 jest.mock("src/analytics/productAnalyticsEvents", () => ({
   trackPlaybackQueued: jest.fn(),
@@ -105,6 +105,7 @@ const buildHarness = ({
 
   const { result } = renderHook(() =>
     useReleasePlaybackQueueActions({
+      isPlaybackEmbedMounted: false,
       resetDockEmbedProgress,
       dispatchSession,
       setNowPlayingQueueItem: jest.fn(),
@@ -243,6 +244,80 @@ describe("useReleasePlaybackQueueActions", () => {
     resetRecordTrackEventBinding();
   });
 
+  it("arms play-from-gesture retries on cold-start autoplay before the persistent iframe mounts", () => {
+    const release = releaseFactory.withDisplayDefaults();
+    const pendingPlayFromGestureRef = { current: false };
+    const syncEmbedToVideoId = jest.fn();
+
+    const { result } = renderHook(() =>
+      useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
+        resetDockEmbedProgress: jest.fn(),
+        dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
+        setNowPlayingQueueItem: jest.fn(),
+        setPlaybackTrackTitleOverride: jest.fn(),
+        setShouldAutoplayEmbed: jest.fn(),
+        setIsPlaybackEmbedMounted: jest.fn(),
+        setPlaybackVideoTransitionTargetId: jest.fn(),
+        setPlaybackVideoUiLoadingTargetId: jest.fn(),
+        clearPlaybackVideoUiLoading: jest.fn(),
+        resetEmbedSession: jest.fn(),
+        beginPlaybackVideoUiLoading: jest.fn(),
+        markEmbedTrackSwitchGrace: jest.fn(),
+        prepareQueueAdvancePlayback: jest.fn(),
+        settleSameUploadQueueAdvance: jest.fn(),
+        setEmbedVideoId: jest.fn(),
+        clearPlayFromGestureRetries: jest.fn(),
+        syncEmbedToVideoId,
+        syncEmbedForQueueItem: jest.fn(() => "te2jJncBVG4"),
+        prefetchQueueItemEmbed: jest.fn(),
+        setUpcomingQueue: jest.fn(),
+        updateUpcomingQueue: jest.fn(),
+        maybePushCurrentToHistory: jest.fn(),
+        prependCurrentToUpcoming: jest.fn(),
+        tryAutoStartOnEmptyQueue: () => false,
+        extendQueueTail: async () => false,
+        playNextRef: { current: () => {} },
+        extendQueueTailRef: { current: async () => false },
+        startPlaybackRef: { current: () => {} },
+        refs: {
+          awaitingResumeGestureRef: { current: false },
+          pendingPlayFromGestureRef,
+          shouldRebuildAlbumQueueRef: { current: false },
+          similarQueueModeRef: { current: createSimilarQueueMode(false) },
+          similarQueueGenerationRef: { current: 0 },
+          extendQueueWithSimilarReleasesRef: { current: true },
+          similarQueueTailToastShownRef: { current: false },
+          queueManuallyExtendedRef: { current: false },
+          similarQueueSuppressedAfterClearRef: { current: false },
+          releaseRef: { current: release },
+          queueRef: { current: [] },
+          playbackHistoryRef: { current: [] },
+          isPlayingRef: { current: true },
+          isPausedRef: { current: false },
+          releaseDetailIdRef: { current: release.basic_information.id },
+          tracksRef: { current: discogsTrackFactory.buildList(2) },
+          lastSyncedActiveVideoIdRef: { current: null },
+          matchedActiveVideoIdRef: { current: null },
+          activeVideoIdRef: { current: null },
+          embedVideoIdRef: { current: null },
+          activeTrackPositionRef: { current: null },
+          isReleasePreviewRef: { current: false },
+        },
+      }),
+    );
+
+    act(() => {
+      result.current.startPlayback({
+        release,
+        trackPosition: "A1",
+        rebuildAlbumQueue: false,
+      });
+    });
+
+    expect(pendingPlayFromGestureRef.current).toBe(true);
+  });
+
   it("playNext sets transition and gesture retries when the embed id was prefetched ahead of the active upload", () => {
     const release = releaseFactory.withDisplayDefaults();
     const nextItem = createQueueItem({
@@ -258,6 +333,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -343,6 +419,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -428,6 +505,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -516,6 +594,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -599,6 +678,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress,
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -675,6 +755,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress,
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -751,6 +832,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress,
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -835,6 +917,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress,
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -906,6 +989,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession,
         setNowPlayingQueueItem: jest.fn(),
@@ -1006,6 +1090,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession,
         setNowPlayingQueueItem: jest.fn(),
@@ -1111,6 +1196,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession,
         setNowPlayingQueueItem: jest.fn(),
@@ -1211,6 +1297,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession: jest.fn(),
         setNowPlayingQueueItem: jest.fn(),
@@ -1289,6 +1376,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -1387,6 +1475,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -1463,6 +1552,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession,
         setNowPlayingQueueItem: jest.fn(),
@@ -1537,6 +1627,7 @@ describe("useReleasePlaybackQueueActions", () => {
     };
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -1637,6 +1728,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress,
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -1718,6 +1810,7 @@ describe("useReleasePlaybackQueueActions", () => {
     const dispatchSession = jest.fn() as Dispatch<PlaybackSessionAction>;
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession,
         setNowPlayingQueueItem: jest.fn(),
@@ -1808,6 +1901,7 @@ describe("useReleasePlaybackQueueActions", () => {
     const dispatchSession = jest.fn() as Dispatch<PlaybackSessionAction>;
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession,
         setNowPlayingQueueItem,
@@ -2050,6 +2144,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession: dispatchSession as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),

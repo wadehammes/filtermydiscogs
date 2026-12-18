@@ -85,6 +85,7 @@ describe("collection-command-model-id.server", () => {
   });
 
   it("when set-list fallback env is set, resolves comma-separated gateway model fallbacks", async () => {
+    delete process.env[COLLECTION_COMMAND_AI_MODEL_FALLBACKS_ENV];
     process.env[COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS_ENV] =
       "google/gemini-2.5-flash, anthropic/claude-sonnet-4.6";
 
@@ -102,6 +103,7 @@ describe("collection-command-model-id.server", () => {
   });
 
   it("when shared fallback env is set, resolves filter and mode classify fallbacks", async () => {
+    delete process.env[COLLECTION_COMMAND_SET_LIST_AI_MODEL_FALLBACKS_ENV];
     process.env[COLLECTION_COMMAND_AI_MODEL_FALLBACKS_ENV] =
       "google/gemini-2.5-flash";
 

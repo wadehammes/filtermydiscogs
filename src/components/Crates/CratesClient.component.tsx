@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { AppPageLoading } from "src/components/AppPageLoading/AppPageLoading.component";
 import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { Page } from "src/components/Page/Page.component";
 import { PageLoader } from "src/components/PageLoader/PageLoader.component";
@@ -13,8 +14,15 @@ import styles from "./CratesClient.module.css";
 const CratesClient = () => {
   const { shouldRedirectHome, isCheckingAuth } = useRedirectIfUnauthenticated();
   const { crates, isLoading } = useCrate();
-  if (shouldRedirectHome || isCheckingAuth) {
+  if (shouldRedirectHome) {
     return null;
+  }
+  if (isCheckingAuth) {
+    return (
+      <Page>
+        <AppPageLoading currentPage="crates" hideFilters />
+      </Page>
+    );
   }
 
   let cratesMainContent: ReactNode;
@@ -64,7 +72,6 @@ const CratesClient = () => {
               {!isLoading && crates.length > 0 ? (
                 <p
                   aria-label={`${crates.length} crate${crates.length === 1 ? "" : "s"}`}
-                  aria-live="polite"
                   className={styles.headerMeta}
                   role="status"
                 >

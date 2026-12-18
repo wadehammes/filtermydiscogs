@@ -7,7 +7,9 @@ import { test as mswTest } from "./fixtures/msw.fixture";
 import { test as publicMswTest } from "./fixtures/publicMsw.fixture";
 import {
   expectE2eCollectionLoaded,
+  expectE2eCratesHubReady,
   expectE2eDashboardLoaded,
+  expectE2eSettingsPageReady,
   expectLoginLanding,
 } from "./helpers/authenticatedExpectations";
 import {
@@ -16,6 +18,10 @@ import {
   formatAxeRouteAuditReport,
 } from "./helpers/axeAudit";
 import { gotoPublicDemoCrate } from "./helpers/publicCrate";
+import {
+  expectAboutPageReady,
+  expectLegalPageReady,
+} from "./helpers/publicMarketingPages";
 import { gotoPublicDemoPlaylist } from "./helpers/publicPlaylist";
 
 const attachAxeAudit = async (
@@ -55,11 +61,13 @@ browserTest.describe("axe route audit — public shell", () => {
 
       await browserTest.step("/about", async () => {
         await page.goto("/about");
+        await expectAboutPageReady(page);
         results.push(await auditAxeOnPage(page, "/about"));
       });
 
       await browserTest.step("/legal", async () => {
         await page.goto("/legal");
+        await expectLegalPageReady(page);
         results.push(await auditAxeOnPage(page, "/legal"));
       });
 
@@ -120,11 +128,13 @@ mswTest.describe("axe route audit — authenticated app", () => {
 
       await mswTest.step("/settings", async () => {
         await page.goto("/settings?section=playback");
+        await expectE2eSettingsPageReady(page);
         results.push(await auditAxeOnPage(page, "/settings?section=playback"));
       });
 
       await mswTest.step("/crates", async () => {
         await page.goto("/crates");
+        await expectE2eCratesHubReady(page);
         results.push(await auditAxeOnPage(page, "/crates"));
       });
 

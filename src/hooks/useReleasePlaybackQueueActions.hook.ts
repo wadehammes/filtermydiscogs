@@ -103,6 +103,7 @@ interface QueueActionRefs {
 }
 
 interface UseReleasePlaybackQueueActionsParams {
+  isPlaybackEmbedMounted: boolean;
   resetDockEmbedProgress: () => void;
   dispatchSession: Dispatch<PlaybackSessionAction>;
   setNowPlayingQueueItem: (item: PlaybackQueueItem | null) => void;
@@ -145,6 +146,7 @@ interface UseReleasePlaybackQueueActionsParams {
 }
 
 export const useReleasePlaybackQueueActions = ({
+  isPlaybackEmbedMounted,
   resetDockEmbedProgress,
   dispatchSession,
   setNowPlayingQueueItem,
@@ -337,7 +339,10 @@ export const useReleasePlaybackQueueActions = ({
         preparedEmbedVideoId !== null &&
         needsPlaybackVideoSwitch;
       pendingPlayFromGestureRef.current =
-        autoplay && !startPaused && needsPlaybackVideoSwitch;
+        autoplay &&
+        !startPaused &&
+        preparedEmbedVideoId !== null &&
+        (needsPlaybackVideoSwitch || !isPlaybackEmbedMounted);
 
       if (autoplay && !startPaused && isVideoSwitchFromPriorUpload) {
         markEmbedTrackSwitchGrace();
@@ -408,6 +413,7 @@ export const useReleasePlaybackQueueActions = ({
       matchedActiveVideoIdRef,
       tracksRef,
       embedVideoIdRef.current,
+      isPlaybackEmbedMounted,
     ],
   );
 

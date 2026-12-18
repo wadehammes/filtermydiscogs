@@ -590,7 +590,10 @@ describe("ReleasePlaybackProvider — queue advance", () => {
 
     expect(result.current.shouldAutoplayEmbed).toBe(true);
     expect(result.current.isPaused).toBe(false);
-    expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
+    expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalled();
+    const lastLoadAndPlayCall = mockLoadAndPlayYoutubeVideo.mock.calls.at(-1);
+    expect(lastLoadAndPlayCall?.[0]?.iframe).toBe(secondIframe);
+    expect(lastLoadAndPlayCall?.[0]?.videoId).toBe("abc12345678");
   });
 
   it("applies the stored dock volume when the next track starts playing", async () => {

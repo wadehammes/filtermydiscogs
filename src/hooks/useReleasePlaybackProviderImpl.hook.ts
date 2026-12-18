@@ -53,6 +53,7 @@ import {
 import { applyPlaybackEmbedSessionEvent } from "src/utils/applyPlaybackEmbedSessionEvent";
 import { definedProps } from "src/utils/definedProps";
 import { resolveEmbedUnavailableWatchdogOutcome } from "src/utils/embedUnavailableWatchdogOutcome";
+import { restorePlaybackDockVolumeWhenEmbedAudible } from "src/utils/playbackDockVolumeReapply";
 import { shouldRemountYoutubeEmbedAfterEmbedDisabledError } from "src/utils/playbackEmbedDisabledRecovery";
 import {
   initialPlaybackEmbedSessionState,
@@ -893,6 +894,7 @@ export const useReleasePlaybackProviderImpl = (): {
     embedYoutubePlayerReadyVideoIdRef.current = readyVideoId;
 
     clearPlaybackVideoUiLoading();
+    restorePlaybackDockVolumeWhenEmbedAudible(readyVideoId);
 
     if (
       !resolveEmbedPlaybackIntentActive({
@@ -1434,6 +1436,7 @@ export const useReleasePlaybackProviderImpl = (): {
     clearQueue,
     removeAlbumTracksFromQueue,
   } = useReleasePlaybackQueueActions({
+    isPlaybackEmbedMounted,
     resetDockEmbedProgress,
     dispatchSession,
     setNowPlayingQueueItem,

@@ -11,6 +11,12 @@ export const shouldProviderImperativeLoadEmbed = (params: {
   hasRegisteredPlaybackIframe: boolean;
 }): boolean => !shouldPersistentIframeOwnEmbedLoad(params);
 
+export const shouldDeferProviderEmbedImperativeSync = ({
+  playbackIframe,
+}: {
+  playbackIframe: HTMLIFrameElement | null;
+}): boolean => playbackIframe === null;
+
 export const shouldRegisterIframeImperativeLoadEmbed = ({
   isIframeElementChange,
   isRebindAfterUnregister,
@@ -25,3 +31,22 @@ export const shouldRegisterIframeImperativeLoadEmbed = ({
   pendingPlayFromGesture &&
   embedVideoId !== null &&
   (isIframeElementChange || isRebindAfterUnregister);
+
+export const shouldKickEmbedPlaybackOnInitialIframeRegister = ({
+  previousIframe,
+  iframe,
+  embedVideoId,
+  isPaused,
+  isPlaying,
+}: {
+  previousIframe: HTMLIFrameElement | null;
+  iframe: HTMLIFrameElement | null;
+  embedVideoId: string | null;
+  isPaused: boolean;
+  isPlaying: boolean;
+}): boolean =>
+  iframe !== null &&
+  previousIframe === null &&
+  !isPaused &&
+  isPlaying &&
+  embedVideoId !== null;

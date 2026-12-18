@@ -11,6 +11,7 @@ import {
   viewDispatchAtom,
   viewStateAtom,
 } from "src/atoms/view.atoms";
+import { AppPageLoading } from "src/components/AppPageLoading/AppPageLoading.component";
 import { ClearAllDataConfirmDialog } from "src/components/ClearAllDataConfirmDialog/ClearAllDataConfirmDialog.component";
 import { ConfirmDialog } from "src/components/ConfirmDialog/ConfirmDialog.component";
 import { Page } from "src/components/Page/Page.component";
@@ -166,8 +167,15 @@ const SettingsClient = () => {
   const dispatchView = useSetAtom(viewDispatchAtom);
   const store = useStore();
   const currentView = useCurrentView();
-  if (shouldRedirectHome || isCheckingAuth) {
+  if (shouldRedirectHome) {
     return null;
+  }
+  if (isCheckingAuth) {
+    return (
+      <Page>
+        <AppPageLoading currentPage="settings" hideFilters />
+      </Page>
+    );
   }
   const activeSectionMeta = SETTINGS_SECTIONS.find(
     (section) => section.id === activeSection,

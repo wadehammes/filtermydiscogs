@@ -1,11 +1,9 @@
+import { isIntentionalInfraConsoleErrorMessage } from "src/tests/utils/intentionalInfraConsoleError";
+
 const originalError = console.error;
 
 const isSuppressedTestConsoleError = (msg: string): boolean =>
-  msg.includes("not wrapped in act") ||
-  msg.includes("not configured to support act") ||
-  msg.includes("Failed to list public crates for static generation:") ||
-  msg.includes("Failed to list public playlists for static generation:") ||
-  msg.includes("Not implemented: navigation to another Document");
+  isIntentionalInfraConsoleErrorMessage(msg);
 
 const errorLikeMessage = (value: unknown): string => {
   if (typeof value === "string") {

@@ -56,6 +56,15 @@ export const expectE2ePersistentEmbedSrcMatches = async (
   );
 };
 
+export const expectE2ePersistentEmbedSrcWithoutUrlAutoplay = async (
+  page: Page,
+) => {
+  const iframe = page.getByTestId("fmdPersistentYoutubeIframe");
+  await expect(iframe).toBeAttached({ timeout: 15_000 });
+
+  await expect(iframe).not.toHaveAttribute("src", /autoplay=1/);
+};
+
 export const stubE2eReleaseDetailWithYoutubeVideoId = (
   network: NetworkFixture,
   youtubeVideoId: string,

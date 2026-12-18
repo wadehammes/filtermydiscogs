@@ -118,7 +118,10 @@
         const emitAfterDelay = () => {
           emitPlaying();
           clearPlayingInterval();
-          playingIntervalId = window.setInterval(emitPlaying, 350);
+          playingIntervalId = window.setInterval(() => {
+            playbackTimeSeconds += 1;
+            emitPlaying();
+          }, 350);
         };
 
         window.setTimeout(emitAfterDelay, Math.max(0, delayMs));
