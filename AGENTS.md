@@ -2,6 +2,8 @@
 
 **Before substantive work:** **`st view --json`** and gh-stack via **`st`** (trunk **`staging`**, never **`git checkout -b`** for features) — [gh-stack-always.mdc](./.cursor/rules/gh-stack-always.mdc), [stacked-prs/SKILL.md](./.cursor/skills/stacked-prs/SKILL.md).
 
+**Cross-run dedup:** For bug fixes, security, or prod regressions — Grep [`.cursor/automations/MEMORIES.md`](./.cursor/automations/MEMORIES.md) and reconcile per [automation-memories.md](./.cursor/automations/automation-memories.md) before duplicating an in-flight fix; add an **`agent`** row (or the matching section key) in the same PR when you open a new tracked fix.
+
 Then read **`docs/handbook/non-negotiables.md`**, then **`docs/handbook/llms.md`** core table rows (and **one** section of **`docs/handbook/llms-tasks.md`** when needed) — do not load the whole handbook. Humans: **`docs/handbook/for-humans.md`**. External tools: repo-root **`llms.txt`**. Unsure which pattern → **`docs/handbook/decisions.md`**. Token budget is automatic ([agent-workflow.md → Context efficiency](docs/handbook/agent-workflow.md#context-efficiency-tokens)). Scheduled bots: [agent-workflow.md](docs/handbook/agent-workflow.md) — do not paste full automation runbooks into chat.
 
 Follow documented patterns.

@@ -27,17 +27,18 @@ Cron runs should **`git fetch origin staging`** at start when the checkout may b
 
 ## Run path (token-efficient)
 
-1. **`get_sentry_resource`** (pinned URL/id from trigger, else one `search_issues` pick).
-2. **Output mode** (before deep investigation):
+1. **MEMORIES** — Reconcile **`sentry-incident`** ([MEMORIES.md](./MEMORIES.md), [automation-memories.md](./automation-memories.md)); skip issues whose **Key** is `open`.
+2. **`get_sentry_resource`** (pinned URL/id from trigger, else one `search_issues` pick).
+3. **Output mode** (before deep investigation):
    - Issue **resolved** or **ignored** and trigger is maintainer close / webhook resolve (not “regressed to unresolved”) → **[Acknowledgment template](./templates/sentry-incident-output.md#resolved-or-ignored--acknowledgment-default-for-manual-resolve)** only — ≤12 lines, **TL;DR 🟢 nothing broken**, **no PR**, skip PR archaeology unless trigger has **`force_investigation: true`**.
    - **Unresolved** with high-confidence `src/` fix and gates pass → PR workflow + short **fix** summary.
    - **Unresolved**, no safe fix → **investigation** template (capped); not the long-form essay.
-3. **Investigation process** (skip or minimal for acknowledgment mode) → Grep stack frames; minimal **Read**; hypothesis before code.
-4. **Fix policy** + **Repo workflow** — only if opening a PR.
-5. **[automation-pr-dedup.md](./automation-pr-dedup.md)** immediately before `st create`.
-6. [templates/sentry-incident-output.md](./templates/sentry-incident-output.md) — only when writing the run summary / PR body; **match output mode from step 2**.
-7. **Handbook:** only before **`src/` edits** — `non-negotiables.md` + **llms.md** rows + [platform.md Sentry runbook](../../docs/handbook/platform.md#error-monitoring-sentry) (skip full pass for acknowledgment-only runs).
-8. **Skill:** [sentry/SKILL.md](../skills/sentry/SKILL.md) — MCP tool names only; no full skill index.
+4. **Investigation process** (skip or minimal for acknowledgment mode) → Grep stack frames; minimal **Read**; hypothesis before code.
+5. **Fix policy** + **Repo workflow** — only if opening a PR.
+6. **[automation-pr-dedup.md](./automation-pr-dedup.md)** immediately before `st create`.
+7. [templates/sentry-incident-output.md](./templates/sentry-incident-output.md) — only when writing the run summary / PR body; **match output mode from step 3**.
+8. **Handbook:** only before **`src/` edits** — `non-negotiables.md` + **llms.md** rows + [platform.md Sentry runbook](../../docs/handbook/platform.md#error-monitoring-sentry) (skip full pass for acknowledgment-only runs).
+9. **Skill:** [sentry/SKILL.md](../skills/sentry/SKILL.md) — MCP tool names only; no full skill index.
 
 ---
 
@@ -134,8 +135,9 @@ Apply the runbook **“Is this fatal?”** flow: production + tags + replay + fr
 6. Update **`docs/handbook/*.md`** if behavior/docs would otherwise lie (same PR when practical).
 7. Open/update PR: **`st ss --auto`**, then **`gh pr edit`** with title/body and **`--add-assignee wadehammes`** (target **`staging`**; [automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer)).
 8. PR body must include **`Fixes FMD-NEXTJS-<letter>`** for each issue fixed (enables Sentry resolve on merge via GitHub integration).
-9. **Do not** push to `main`, force-push `staging`, or merge; leave merge to humans.
-10. **Do not** call `update_issue` resolve until the fix is merged (default: resolve after merge).
+9. Add **`sentry-incident`** row to [MEMORIES.md](./MEMORIES.md) (**Key** = short id, status `open`) in the same commit when opening a new fix PR.
+10. **Do not** push to `main`, force-push `staging`, or merge; leave merge to humans.
+11. **Do not** call `update_issue` resolve until the fix is merged (default: resolve after merge).
 
 For PR structure, mirror **`.cursor/skills/create-pr/SKILL.md`**: Summary, Test plan checklist, Sentry links.
 

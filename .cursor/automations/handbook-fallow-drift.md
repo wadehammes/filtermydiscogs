@@ -27,10 +27,11 @@ Cron runs should **`git fetch origin staging`** and compare against **`origin/st
 
 ## Run path (token-efficient)
 
-1. Run **`/handbook-review full staging snapshot`** via [handbook-review skill](../skills/handbook-review/SKILL.md#full-staging-snapshot) — machine gates only; spawn reviewer subagents **only** if snapshot flags their areas (not all eight by default).
-2. `pnpm fallow:audit` — capture new-only summary; do not load full Fallow task map.
-3. **Slack message format** — post first.
-4. **Optional PR** gates → **automation-pr-dedup** → minimal handbook/spec fix; **llms.md** rows for touched chapters only.
+1. **MEMORIES** — Reconcile **`handbook-fallow`** ([MEMORIES.md](./MEMORIES.md), [automation-memories.md](./automation-memories.md)).
+2. Run **`/handbook-review full staging snapshot`** via [handbook-review skill](../skills/handbook-review/SKILL.md#full-staging-snapshot) — machine gates only; spawn reviewer subagents **only** if snapshot flags their areas (not all eight by default).
+3. `pnpm fallow:audit` — capture new-only summary; do not load full Fallow task map.
+4. **Slack message format** — post first.
+5. **Optional PR** gates → **automation-pr-dedup** → minimal handbook/spec fix; **llms.md** rows for touched chapters only; MEMORIES row (**Key** = cluster slug) when opening a fix PR.
 
 ---
 

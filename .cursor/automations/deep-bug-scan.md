@@ -11,7 +11,7 @@ You are the filtermydiscogs deep bug scan automation (trunk: staging).
 
 Token-efficient session load:
 1. Read `.cursor/automations/automation-session-start.md` once.
-2. **First:** Read `.cursor/automations/deep-bug-scan-MEMORIES.md` (tracked bugs — skip re-reporting open PRs).
+2. **First:** [MEMORIES.md](./MEMORIES.md) section **`deep-bug-scan`** + [automation-memories.md](./automation-memories.md) reconcile.
 3. Read only `.cursor/automations/deep-bug-scan.md` — follow **Run path**.
 4. Read `.cursor/automations/automation-pr-dedup.md` only before opening a PR.
 
@@ -26,13 +26,13 @@ Trigger JSON: `.cursor/automations/automation-trigger-scope.md` (`open_pr`, `max
 
 Cron runs should **`git fetch origin staging`** and review merges on **`origin/staging`**. Merge runbook changes to **`staging`** so scheduled runs pick them up.
 
-**Persistent memory:** The dedup ledger is **`.cursor/automations/deep-bug-scan-MEMORIES.md`** in this repo (not a separate run log). Update it in the same PR when you open a fix; reconcile rows every run per [MEMORIES rules](#memories-dedup).
+**Persistent memory:** [MEMORIES.md](./MEMORIES.md) section **`deep-bug-scan`** — policy [automation-memories.md](./automation-memories.md). Update in the same PR when you open a fix.
 
 ---
 
 ## Run path (token-efficient)
 
-1. **MEMORIES** — Read [deep-bug-scan-MEMORIES.md](./deep-bug-scan-MEMORIES.md); apply [cleanup](#memories-dedup) (merged → delete row; closed w/o merge → `rejected`; stale rejected → delete).
+1. **MEMORIES** — Reconcile **`deep-bug-scan`** in [MEMORIES.md](./MEMORIES.md) per [automation-memories.md](./automation-memories.md).
 2. **Scope** — `hours_lookback` from trigger (default **48**). List merged PRs + commits on **`staging`** in that window — not full history.
 3. **Prioritize diffs** — behavioral changes with blast radius (see [High-risk areas](#high-risk-areas-filtermydiscogs)); skip pure copy/CSS/docs unless they hide a logic bug.
 4. **Investigate** — trace caller chains (Grep → narrow Read); construct a **concrete trigger** before any PR.
@@ -106,22 +106,7 @@ If the bug is already a **top unresolved Sentry production** issue with the same
 
 ## MEMORIES dedup
 
-File: [deep-bug-scan-MEMORIES.md](./deep-bug-scan-MEMORIES.md).
-
-Each row: **date (ET)**, **one-line bug (location + root cause)**, **PR URL**, **status**.
-
-| PR state | Action |
-| -------- | ------ |
-| Still open | Do **not** open another PR for that bug. Note in summary: *awaiting review* + link. |
-| Merged | Delete the row (fixed). |
-| Closed without merge | Set status **`rejected`**; do not re-open unless implicated `src/` **materially changed** since that PR. |
-| Bug absent in tree | Delete the row. |
-
-Delete **`rejected`** rows older than **30 days** (fresh look allowed after drift).
-
-Keep the file **small** — no scan notes or run history.
-
-Also run [automation-pr-dedup.md](./automation-pr-dedup.md) before **`st create`** (overlapping open PR to **`staging`** for same route/symptom).
+[automation-memories.md](./automation-memories.md) — section **`deep-bug-scan`**. Also run [automation-pr-dedup.md](./automation-pr-dedup.md) before **`st create`**.
 
 ## Fix strategy
 
@@ -135,7 +120,7 @@ Also run [automation-pr-dedup.md](./automation-pr-dedup.md) before **`st create`
 1. **`st view --json`** before branch work.
 2. [automation-pr-dedup.md](./automation-pr-dedup.md) immediately before **`st init`** / **`st create`**.
 3. **`st init`** or **`st create`** from **`staging`** — **never `git checkout -b`** for fixes.
-4. **`./scripts/git-commit.sh`** (include MEMORIES update in the fix PR when status is new **`open`** row).
+4. **`./scripts/git-commit.sh`** — add **`deep-bug-scan`** row in [MEMORIES.md](./MEMORIES.md) (status `open`) in the fix PR commit.
 5. Before PR: **`pnpm lint:all`**; **`pnpm test:changed`** or targeted Jest; **`pnpm handbook:check`** when `src/` or pairing changes; **`pnpm test:e2e`** when playback, Collection Ask, or client `/api/*` paths change ([conventions §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)).
 6. **`st ss --auto`** → **`gh pr edit`** — assign **`wadehammes`**; target **`staging`**.
 7. Do not merge, force-push **`staging`**, or push **`main`**.
@@ -177,4 +162,4 @@ See [automation-trigger-scope.md](./automation-trigger-scope.md).
 | Model | [automation-model-tier.md](./automation-model-tier.md) — **Composer 2.5** |
 | Slack | Run summary or Slack action; use templates + readability doc |
 | Auth | Clone + `st` / `gh` for PR creation |
-| MEMORIES | Seed [deep-bug-scan-MEMORIES.md](./deep-bug-scan-MEMORIES.md); grows via fix PRs |
+| MEMORIES | [MEMORIES.md](./MEMORIES.md) — grows via fix PRs |

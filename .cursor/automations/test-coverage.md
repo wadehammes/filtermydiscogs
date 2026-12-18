@@ -27,11 +27,12 @@ Cron runs should **`git fetch origin staging`** at start when the checkout may b
 
 ## Run path (token-efficient)
 
-1. **Discovery** + priority table — `git log origin/staging`, `pnpm coverage:gap` (or runbook script); rank gaps; do **not** open long convention chapters yet.
-2. Per PR slot: **automation-pr-dedup** → **Multi-PR workflow** steps only for that theme.
-3. Before each spec edit: **llms.md** row for layer (Testing / factories) + anchor spec via Grep — one handbook subsection.
-4. **Forbidden** / **Avoid** — skim once at start; do not re-read each slot.
-5. [templates/test-coverage-output.md](./templates/test-coverage-output.md) — last, for run summary / PR bodies.
+1. **MEMORIES** — Reconcile **`test-coverage`** ([MEMORIES.md](./MEMORIES.md), [automation-memories.md](./automation-memories.md)); skip files/themes with **`open`** rows.
+2. **Discovery** + priority table — `git log origin/staging`, `pnpm coverage:gap` (or runbook script); rank gaps; do **not** open long convention chapters yet.
+3. Per PR slot: **automation-pr-dedup** → **Multi-PR workflow** steps only for that theme; add MEMORIES row (**Key** = primary `src/` path) when opening a new specs PR.
+4. Before each spec edit: **llms.md** row for layer (Testing / factories) + anchor spec via Grep — one handbook subsection.
+5. **Forbidden** / **Avoid** — skim once at start; do not re-read each slot.
+6. [templates/test-coverage-output.md](./templates/test-coverage-output.md) — last, for run summary / PR bodies.
 
 ---
 

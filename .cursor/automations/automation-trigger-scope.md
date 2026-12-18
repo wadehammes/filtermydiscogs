@@ -2,7 +2,7 @@
 
 **Applies to:** scheduled and manual Cursor automations. Paste a **JSON body** (or key/value fields your scheduler supports) into the trigger payload so the agent does not re-discover scope every run.
 
-**Cross-run policy:** [automation-session-start.md](./automation-session-start.md). **PR dedup:** [automation-pr-dedup.md](./automation-pr-dedup.md) when `open_pr` is true.
+**Cross-run policy:** [automation-session-start.md](./automation-session-start.md). **MEMORIES:** [MEMORIES.md](./MEMORIES.md) + [automation-memories.md](./automation-memories.md). **PR dedup:** [automation-pr-dedup.md](./automation-pr-dedup.md) when `open_pr` is true.
 
 ## Payload shape
 

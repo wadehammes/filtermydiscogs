@@ -44,11 +44,12 @@ If the commit subject already contains **`(#1636 …)`**, you may cite **`#1636`
 
 ## Run path (token-efficient)
 
-1. **Workflow** numbered list (Sentry + Vercel queries only — no MCP catalog crawl).
-2. Compose Slack — [automation-slack-readability.md](./automation-slack-readability.md) + [templates/morning-production-health-brief-slack.md](./templates/morning-production-health-brief-slack.md) + [maintainer-locale.md](./maintainer-locale.md) **Rules** only when writing output.
-3. Post Slack **first**.
-4. **Optional PR for fixable findings** — only if gates pass; then [sentry-incident-investigation.md](./sentry-incident-investigation.md) workflow + **automation-pr-dedup** (no need to load that full runbook until step 4 — use linked **Repo workflow** sections only).
-5. Skip **Handbook before first edit** until optional PR starts.
+1. **MEMORIES** — Reconcile **`sentry-incident`** ([MEMORIES.md](./MEMORIES.md), [automation-memories.md](./automation-memories.md)) before optional fixes.
+2. **Workflow** numbered list (Sentry + Vercel queries only — no MCP catalog crawl).
+3. Compose Slack — [automation-slack-readability.md](./automation-slack-readability.md) + [templates/morning-production-health-brief-slack.md](./templates/morning-production-health-brief-slack.md) + [maintainer-locale.md](./maintainer-locale.md) **Rules** only when writing output.
+4. Post Slack **first**.
+5. **Optional PR for fixable findings** — only if gates pass; then [sentry-incident-investigation.md](./sentry-incident-investigation.md) workflow + **automation-pr-dedup** + MEMORIES row (**Key** = `FMD-NEXTJS-*`) in the fix commit.
+6. Skip **Handbook before first edit** until optional PR starts.
 
 ---
 
