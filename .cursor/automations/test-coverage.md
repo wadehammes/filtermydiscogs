@@ -28,7 +28,7 @@ Cron runs should **`git fetch origin staging`** at start when the checkout may b
 ## Run path (token-efficient)
 
 1. **MEMORIES** — Reconcile **`test-coverage`** ([MEMORIES.md](./MEMORIES.md), [automation-memories.md](./automation-memories.md)); skip files/themes with **`open`** rows.
-2. **Discovery** + priority table — `git log origin/staging`, `pnpm coverage:gap` (or runbook script); rank gaps; do **not** open long convention chapters yet.
+2. **Discovery** + priority table — `git log origin/staging`, `pnpm coverage:gap` (actionable table only — ignores paths in [`scripts/coverage-gap-deprioritize.json`](../../scripts/coverage-gap-deprioritize.json)); rank gaps; do **not** open long convention chapters yet.
 3. Per PR slot: **automation-pr-dedup** → **Multi-PR workflow** steps only for that theme; add MEMORIES row (**Key** = primary `src/` path) when opening a new specs PR.
 4. Before each spec edit: **llms.md** row for layer (Testing / factories) + anchor spec via Grep — one handbook subsection.
 5. **Forbidden** / **Avoid** — skim once at start; do not re-read each slot.
@@ -130,7 +130,17 @@ Before opening a **validation** or **thin util** PR, confirm the backlog entry i
    - `pnpm fallow:health --coverage-gaps` or Fallow MCP **`check_health`** with coverage when `coverage/coverage-final.json` exists after `pnpm test:coverage`
    - `bash scripts/spec-pair-check.sh origin/staging` — production files missing paired specs in recent diff
 
-3. **Build a ranked backlog** — list every gap that clears the Prioritization table (P0 first). **Grep** for existing **`*.spec.tsx`**, **`route.spec.ts`**, and builder specs before queueing colocated util/schema tests. **Deprioritize** the rest in the run summary with one-line reasons.
+3. **Build a ranked backlog** — **only** files from the **actionable** `pnpm coverage:gap` table (never queue paths listed under *Deprioritized for test automation*). Then apply the Prioritization table (P0 first). **Grep** for existing **`*.spec.tsx`**, **`route.spec.ts`**, and builder specs before queueing colocated util/schema tests. **Deprioritize** the rest in the run summary with one-line reasons.
+
+### Product intent (mandatory before a PR slot)
+
+Coverage % alone is **not** enough. Before opening a PR for a gap file:
+
+1. **`pnpm coverage:gap`** — if the path appears only under *Deprioritized*, **skip** (log *Deferred — handbook / deprioritize list*).
+2. **Handbook** — Grep [`docs/handbook/feature-guides/`](../../docs/handbook/feature-guides/) and [`components-testing.md`](../../docs/handbook/components-testing.md) for the feature area; if docs say UI/flow is **not rendered** or **removed**, do **not** backfill server/libs “for coverage” unless the same PR **removes** dead API or restores the documented user contract.
+3. **UI signal** — **Grep** `src/components/**` for user-facing usage of the behavior; dead code with no component consumer → **defer** (or maintainer cleanup PR), not characterization tests.
+
+Add new rows to [`scripts/coverage-gap-deprioritize.json`](../../scripts/coverage-gap-deprioritize.json) when product retires UI but leaves server/API stubs (same PR as handbook update when practical).
 
 4. **Cap per run:** up to **`max_prs`** separate PRs (default **6**; trigger body may set `max_prs: 1` for a single-theme run). **Each PR = one theme** (one util family, one API route, one hook)—never a repo-wide test dump or one PR bundling unrelated gaps.
 
@@ -161,6 +171,7 @@ Before opening a **validation** or **thin util** PR, confirm the backlog entry i
 - Inline `{ id: 1, title: "x" }` — use **`src/tests/factories/`**
 - Weakening assertions to greenwash CI, or **changing a failing backfill spec** to match wrong product behavior instead of fixing the app
 - Specs written by **reading production source** to assert current branches (characterization theater) with no user/API outcome
+- **Backfill for retired product** — modules on [`coverage-gap-deprioritize.json`](../../scripts/coverage-gap-deprioritize.json) or handbook-marked “not rendered” / removed UX (e.g. public playlist listener votes per [crates-and-playlists.md](../../docs/handbook/feature-guides/crates-and-playlists.md))
 - Flaky timers without **`jest.useFakeTimers`** / documented async patterns (Discogs throttle specs use **`jest.mock("src/lib/discogs-request-throttle")`** for sync work where established)
 
 ## Testing mode (TDD vs backfill)
