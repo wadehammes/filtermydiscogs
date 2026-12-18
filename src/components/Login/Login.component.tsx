@@ -11,7 +11,11 @@ import { LoginFeatureRow } from "src/components/LoginFeatureRow/LoginFeatureRow.
 import { LoginSwitchAccountLink } from "src/components/LoginSwitchAccountLink/LoginSwitchAccountLink.component";
 import { SIGN_IN_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
 import { LOGIN_PAGE_UI_COPY } from "src/constants/loginPageCopy.registry";
-import { SITE_LEAD, SITE_NAME, SITE_TAGLINE } from "src/constants/siteMetadata";
+import {
+  SITE_HERO_LEAD,
+  SITE_NAME,
+  SITE_TAGLINE,
+} from "src/constants/siteMetadata";
 import { useAuth } from "src/context/auth.context";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import typography from "src/styles/modules/typography.module.css";
@@ -76,67 +80,64 @@ export const Login = ({
                 </span>
                 {SITE_TAGLINE}
               </h1>
-              <p className={classNames(typography.lead, styles.subtitle)}>
-                {SITE_LEAD}
-              </p>
-              <p
-                className={classNames(
-                  typography.metaCaption,
-                  styles.publicSampleTeaser,
-                )}
-              >
-                {LOGIN_PAGE_UI_COPY.publicShareTeaserLead}
-                <Link
-                  href={publicSamplePlaylistPath}
-                  className={styles.publicSampleLink}
-                >
-                  {LOGIN_PAGE_UI_COPY.publicShareTeaserPlaylistLinkLabel}
-                </Link>
-                {publicSampleCratePath ? (
-                  <>
-                    {LOGIN_PAGE_UI_COPY.publicShareTeaserJoiner}
-                    <Link
-                      href={publicSampleCratePath}
-                      className={styles.publicSampleLink}
-                    >
-                      {LOGIN_PAGE_UI_COPY.publicShareTeaserCrateLinkLabel}
-                    </Link>
-                  </>
-                ) : null}
-                {LOGIN_PAGE_UI_COPY.publicShareTeaserSuffix}
-              </p>
+              <p className={styles.subtitle}>{SITE_HERO_LEAD}</p>
             </hgroup>
 
             <section className={styles.hero} aria-labelledby="login-heading">
-              {error ? <ErrorMessage message={error} /> : null}
+              <div className={styles.heroPrimary}>
+                {error ? <ErrorMessage message={error} /> : null}
 
-              <LoginConnectButton
-                onClick={connect}
-                disabled={isLoading}
-                isLoading={isLoading}
-                reconnectUsername={reconnectUsername}
-              />
-
-              {reconnectUsername ? (
-                <LoginSwitchAccountLink
-                  onClick={connectDifferentAccount}
+                <LoginConnectButton
+                  onClick={connect}
                   disabled={isLoading}
+                  isLoading={isLoading}
+                  reconnectUsername={reconnectUsername}
+                  className={styles.heroConnectButton}
                 />
-              ) : null}
 
-              <p
-                className={classNames(typography.metaCaption, styles.finePrint)}
-              >
-                <Link href="/legal" className={styles.termsLink}>
-                  {LOGIN_PAGE_UI_COPY.termsPrivacyLink}
-                </Link>
-                <span aria-hidden="true"> · </span>
-                {LOGIN_PAGE_UI_COPY.finePrintFreePrefix}
-                <Link href="/about" className={styles.supportLink}>
-                  {LOGIN_PAGE_UI_COPY.finePrintSupportLink}
-                </Link>
-                {LOGIN_PAGE_UI_COPY.finePrintFreeSuffix}
-              </p>
+                {reconnectUsername ? (
+                  <LoginSwitchAccountLink
+                    onClick={connectDifferentAccount}
+                    disabled={isLoading}
+                  />
+                ) : null}
+              </div>
+
+              <div className={styles.heroFootnotes}>
+                <p className={styles.publicSampleTeaser}>
+                  {LOGIN_PAGE_UI_COPY.publicShareTeaserLead}
+                  <Link
+                    href={publicSamplePlaylistPath}
+                    className={styles.publicSampleLink}
+                  >
+                    {LOGIN_PAGE_UI_COPY.publicShareTeaserPlaylistLinkLabel}
+                  </Link>
+                  {publicSampleCratePath ? (
+                    <>
+                      {LOGIN_PAGE_UI_COPY.publicShareTeaserJoiner}
+                      <Link
+                        href={publicSampleCratePath}
+                        className={styles.publicSampleLink}
+                      >
+                        {LOGIN_PAGE_UI_COPY.publicShareTeaserCrateLinkLabel}
+                      </Link>
+                    </>
+                  ) : null}
+                  {LOGIN_PAGE_UI_COPY.publicShareTeaserSuffix}
+                </p>
+
+                <p className={styles.finePrint}>
+                  <Link href="/legal" className={styles.termsLink}>
+                    {LOGIN_PAGE_UI_COPY.termsPrivacyLink}
+                  </Link>
+                  <span aria-hidden="true"> · </span>
+                  {LOGIN_PAGE_UI_COPY.finePrintFreePrefix}
+                  <Link href="/about" className={styles.supportLink}>
+                    {LOGIN_PAGE_UI_COPY.finePrintSupportLink}
+                  </Link>
+                  {LOGIN_PAGE_UI_COPY.finePrintFreeSuffix}
+                </p>
+              </div>
             </section>
           </div>
 

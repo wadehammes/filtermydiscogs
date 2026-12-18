@@ -11,6 +11,7 @@ export const SITE_INSTAGRAM_URL = "https://www.instagram.com/filtermydiscogs";
 
 export const SITE_TAGLINE = LOGIN_PAGE_SITE_COPY.tagline;
 export const SITE_DESCRIPTION = LOGIN_PAGE_SITE_COPY.description;
+export const SITE_HERO_LEAD = LOGIN_PAGE_SITE_COPY.heroLead;
 export const SITE_LEAD = LOGIN_PAGE_SITE_COPY.lead;
 
 export const COLLECTION_FORMATS_PHRASE =
