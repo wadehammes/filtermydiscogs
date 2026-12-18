@@ -69,7 +69,6 @@ export const createDbModuleMock = () => {
   const Playlists = createOrmCollectionMock();
   const PlaylistTracks = createOrmCollectionMock();
   const PlaylistReleaseSnapshots = createOrmCollectionMock();
-  const PlaylistTrackVotes = createOrmCollectionMock();
   const CollectionCommandFeedback = createOrmCollectionMock();
 
   const publicOrm = {
@@ -81,7 +80,6 @@ export const createDbModuleMock = () => {
     Playlists,
     PlaylistTracks,
     PlaylistReleaseSnapshots,
-    PlaylistTrackVotes,
     CollectionCommandFeedback,
   };
 

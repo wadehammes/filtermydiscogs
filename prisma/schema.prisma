@@ -91,12 +91,9 @@ model PlaylistTrack {
   playlist_id String
   track_key   String
   sort_order  Int      @default(0)
-  up_count    Int      @default(0)
-  down_count  Int      @default(0)
 
   playlist  Playlist  @relation(fields: [user_id, playlist_id], references: [user_id, id], onDelete: Cascade)
   user_track UserTrack @relation(fields: [user_id, track_key], references: [user_id, track_key], onDelete: Cascade)
-  votes     PlaylistTrackVote[]
 
   @@id([user_id, playlist_id, track_key])
   @@index([user_id, playlist_id, sort_order])
@@ -115,21 +112,6 @@ model PlaylistReleaseSnapshot {
   @@id([user_id, playlist_id, instance_id])
   @@index([user_id, playlist_id])
   @@map("playlist_release_snapshots")
-}
-
-model PlaylistTrackVote {
-  user_id     Int
-  playlist_id String
-  track_key   String
-  voter_key   String
-  vote        Int
-  created_at  DateTime @default(now())
-  updated_at  DateTime @updatedAt
-
-  playlist_track PlaylistTrack @relation(fields: [user_id, playlist_id, track_key], references: [user_id, playlist_id, track_key], onDelete: Cascade)
-
-  @@id([user_id, playlist_id, track_key, voter_key])
-  @@map("playlist_track_votes")
 }
 
 model UserTrack {

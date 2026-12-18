@@ -243,13 +243,7 @@ describe("getPublicPlaylistForPage", () => {
 
     await expect(
       getPublicPlaylistForPage(payload.playlist.id),
-    ).resolves.toEqual({
-      ...payload,
-      tracks: payload.tracks.map((track) => ({
-        ...track,
-        viewerVote: track.viewerVote ?? null,
-      })),
-    });
+    ).resolves.toEqual(payload);
     expect(mockLoadPublicPlaylist).toHaveBeenCalledWith(payload.playlist.id, {
       discogsHydration: "snapshotsOnly",
     });

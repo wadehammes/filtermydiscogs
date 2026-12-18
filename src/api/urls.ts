@@ -47,7 +47,6 @@ import {
   removeTrackFromPlaylist,
   reorderPlaylistTracks,
   updatePlaylist,
-  votePublicPlaylistTrack,
 } from "src/api/endpoints/playlists";
 import { submitPublicContactForm } from "src/api/endpoints/publicContact";
 import {
@@ -108,7 +107,6 @@ export const api = {
   publicPlaylist: fetchPublicPlaylist,
   recordPublicPlaylistPlay,
   recordPublicPlaylistView,
-  votePublicPlaylistTrack,
   removeTrackFromPlaylist,
   reorderPlaylistTracks,
   releaseCrateMembership: fetchReleaseCrateMembership,

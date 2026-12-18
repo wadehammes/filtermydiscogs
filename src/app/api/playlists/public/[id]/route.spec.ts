@@ -33,12 +33,6 @@ jest.mock("src/lib/public-playlist-load.server", () => ({
   loadPublicPlaylist: jest.fn(),
 }));
 
-jest.mock("src/lib/playlist-track-vote.server", () => ({
-  attachViewerVotesToPlaylistTracks: jest.fn(
-    async (_ownerUserId, _playlistId, tracks) => tracks,
-  ),
-}));
-
 jest.mock("src/lib/db", () => dbMock);
 
 type RouteModule = typeof import("src/app/api/playlists/public/[id]/route");
@@ -143,7 +137,7 @@ describe("GET /api/playlists/public/[id]", () => {
     expect(body.viewerIsOwner).toBe(false);
   });
 
-  it("when the viewer owns the playlist, does not attach viewer vote state", async () => {
+  it("when the viewer owns the playlist, sets viewerIsOwner on the payload", async () => {
     const playlistRow = publicPlaylistRowFactory.build({
       user_id: 42,
       id: PUBLIC_PLAYLIST_ID,
@@ -166,17 +160,11 @@ describe("GET /api/playlists/public/[id]", () => {
       }),
     );
 
-    const voteModule = await import("src/lib/playlist-track-vote.server");
-    const mockAttach = jest.mocked(
-      voteModule.attachViewerVotesToPlaylistTracks,
-    );
-
     const response = await Get(new NextRequest("http://localhost/api"), {
       params: Promise.resolve({ id: PUBLIC_PLAYLIST_ID }),
     });
 
     expect(response.status).toBe(200);
-    expect(mockAttach).not.toHaveBeenCalled();
     expect(mockLoadPublicPlaylist).toHaveBeenCalledWith(PUBLIC_PLAYLIST_ID, {
       playlist: playlistRow,
       discogsHydration: "snapshotsOnly",

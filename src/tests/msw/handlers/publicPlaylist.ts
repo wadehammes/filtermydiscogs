@@ -97,8 +97,6 @@ export const buildE2eDemoPublicPlaylistResponse =
           null,
         youtube_id: E2E_EMBED_MOCK_VIDEO_IDS.normal,
         discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
-        upCount: 0,
-        downCount: 0,
       },
       {
         track_key: `e2e-release-2:${E2E_RELEASE_TRACK_POSITION}`,
@@ -112,8 +110,6 @@ export const buildE2eDemoPublicPlaylistResponse =
           null,
         youtube_id: E2E_EMBED_MOCK_VIDEO_IDS.normal,
         discogs_release_id: E2E_DISCOGS_RELEASE_ID_TWO,
-        upCount: 0,
-        downCount: 0,
       },
     ];
 
