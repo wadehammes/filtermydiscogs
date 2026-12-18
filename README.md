@@ -71,7 +71,7 @@ CRON_SECRET=
 # AI_GATEWAY_API_KEY=            # optional, Collection Ask
 ```
 
-Database: `pnpm contract:emit`, then `pnpm db:push` locally or `pnpm db:migrate:deploy` for migrations. Pull Vercel env with `pnpm db:pull:dev` or `db:pull:staging`. Production releases that change the contract: [database release checklist](./docs/handbook/database.md#production--preview-database-releases). See [Prisma workflow](./docs/handbook/database.md#prisma-8-workflow).
+Database: `pnpm contract:emit`, then `pnpm db:push` locally or `pnpm db:migrate:deploy` for graph migrations. Vercel **`pnpm build`** applies pending **`prisma db migrate`** when **`DATABASE_URL`** is set, then **`prisma db verify`** (build fails on contract signature mismatch). Pull Vercel env with `pnpm db:pull:dev` or `db:pull:staging`; before a production tag run **`pnpm db:release-preflight:production`**. Contract or migration releases: [database release checklist](./docs/handbook/database.md#production--preview-database-releases). See [Prisma workflow](./docs/handbook/database.md#prisma-8-workflow).
 
 Editors: day-to-day in [Zed](.zed/settings.json). Cursor agents use [`.cursor/environment.json`](./.cursor/environment.json) (secrets mirror `.env.local`; builds target `staging`). Details: [platform.md → Cursor](./docs/handbook/platform.md#cursor-agents).
 

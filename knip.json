@@ -6,7 +6,8 @@
     "tools/biome/handbookBuiltinRules.mjs",
     "prisma/schema.prisma",
     "src/tests/factories/ReleaseValidationResult.factory.ts",
-    "src/tests/helpers/crateLayoutPrismaTransaction.ts"
+    "src/tests/helpers/crateLayoutPrismaTransaction.ts",
+    "migrations/app/**/migration.ts"
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {

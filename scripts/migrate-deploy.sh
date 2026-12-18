@@ -38,14 +38,14 @@ RETRY_DELAY_SEC="${PRISMA_MIGRATE_DEPLOY_RETRY_DELAY_SEC:-5}"
 
 attempt=1
 while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
-  echo "Running prisma migrate deploy (attempt ${attempt}/${MAX_ATTEMPTS})..."
-  if pnpm exec prisma migrate deploy; then
+  echo "Running prisma db migrate (attempt ${attempt}/${MAX_ATTEMPTS})..."
+  if pnpm exec prisma db migrate --yes; then
     echo "Migrations applied successfully."
     exit 0
   fi
 
   if [ "$attempt" -eq "$MAX_ATTEMPTS" ]; then
-    echo "prisma migrate deploy failed after ${MAX_ATTEMPTS} attempts."
+    echo "prisma db migrate failed after ${MAX_ATTEMPTS} attempts."
     exit 1
   fi
 
