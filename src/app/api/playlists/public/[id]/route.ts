@@ -1,8 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
 import { logSanitizedApiRouteFailure } from "src/lib/api-helpers";
 import {
-  getOptionalVerifiedUserFromRequest,
   getReadOnlyVerifiedUserFromRequest,
   hasActiveDiscogsSession,
 } from "src/lib/auth-request";
@@ -12,17 +10,8 @@ import {
   getIpRateLimitResponse,
   PUBLIC_CRATE_RATE_LIMIT_CONFIG,
 } from "src/lib/ip-rate-limit";
-import {
-  attachViewerVotesToPlaylistTracks,
-  mergeAnonymousPlaylistVoterVotes,
-} from "src/lib/playlist-track-vote.server";
 import { loadPublicPlaylist } from "src/lib/public-playlist-load.server";
 import { findPublicPlaylistById } from "src/lib/public-playlist-query.server";
-import {
-  buildPlaylistTrackVoterLookupKeys,
-  readPublicPlaylistAnonymousVoterId,
-  setPublicPlaylistAnonymousVoterCookie,
-} from "src/lib/public-playlist-voter.server";
 import { publicPlaylistGetQuerySchema } from "src/lib/validation/playlist.schemas";
 
 export async function GET(
@@ -70,7 +59,6 @@ export async function GET(
       );
     }
 
-    const viewer = await getOptionalVerifiedUserFromRequest(request);
     let verifiedOwnerUsername: string | null = null;
 
     if (hasActiveDiscogsSession(request)) {
@@ -109,37 +97,7 @@ export async function GET(
       payload.playlist.username = verifiedOwnerUsername;
     }
 
-    let anonymousVoterId = readPublicPlaylistAnonymousVoterId(request);
-    let issuedAnonymousVoterId: string | null = null;
-
-    if (!(isOwner || viewer?.userId || anonymousVoterId)) {
-      issuedAnonymousVoterId = randomUUID();
-      anonymousVoterId = issuedAnonymousVoterId;
-    }
-
-    if (!isOwner) {
-      if (viewer?.userId && anonymousVoterId) {
-        await mergeAnonymousPlaylistVoterVotes(
-          playlistRow.user_id,
-          playlistRow.id,
-          viewer.userId,
-          anonymousVoterId,
-        );
-      }
-
-      const voterKeys = buildPlaylistTrackVoterLookupKeys(
-        viewer?.userId,
-        anonymousVoterId,
-      );
-      payload.tracks = await attachViewerVotesToPlaylistTracks(
-        playlistRow.user_id,
-        playlistRow.id,
-        payload.tracks,
-        voterKeys.length > 0 ? voterKeys : null,
-      );
-    }
-
-    const response = NextResponse.json(
+    return NextResponse.json(
       {
         ...payload,
         viewerIsOwner: isOwner,
@@ -151,12 +109,6 @@ export async function GET(
         },
       },
     );
-
-    if (issuedAnonymousVoterId) {
-      setPublicPlaylistAnonymousVoterCookie(response, issuedAnonymousVoterId);
-    }
-
-    return response;
   } catch (error) {
     const sanitized = logSanitizedApiRouteFailure(
       "/api/playlists/public/[id]",

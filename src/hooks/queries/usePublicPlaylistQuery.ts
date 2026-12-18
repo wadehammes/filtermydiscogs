@@ -2,11 +2,6 @@ import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { api } from "src/api/urls";
 import type { PublicPlaylistResponse } from "src/types/playlist.types";
-import {
-  mergePublicPlaylistResponsePreservingLocalVotes,
-  publicPlaylistQueryDataEqualsForRender,
-  publicPlaylistViewerContextIsHydrated,
-} from "src/utils/publicPlaylistTrackVoteQueryCache";
 import { PublicPlaylistQueryKeys } from "./querykeys.constants";
 
 const PUBLIC_PLAYLIST_STALE_MS = 5 * 60 * 1000;
@@ -66,9 +61,6 @@ export const usePublicPlaylistQuery = ({
 
     const enrichFromApi = () => {
       void (async () => {
-        const localBefore =
-          queryClient.getQueryData<PublicPlaylistResponse>(queryKey);
-
         try {
           const serverData = await api.publicPlaylist(playlistId);
 
@@ -78,33 +70,7 @@ export const usePublicPlaylistQuery = ({
 
           queryClient.setQueryData<PublicPlaylistResponse>(
             queryKey,
-            (current) => {
-              const base = current ?? localBefore ?? serverData;
-              const merged = mergePublicPlaylistResponsePreservingLocalVotes(
-                base,
-                serverData,
-              );
-              const previous = current ?? localBefore;
-
-              if (previous) {
-                const renderUnchanged = publicPlaylistQueryDataEqualsForRender(
-                  previous,
-                  merged,
-                );
-                const viewerContextAlreadyHydrated =
-                  publicPlaylistViewerContextIsHydrated(previous);
-
-                if (renderUnchanged && viewerContextAlreadyHydrated) {
-                  return previous;
-                }
-
-                if (renderUnchanged) {
-                  return merged;
-                }
-              }
-
-              return merged;
-            },
+            serverData,
           );
         } catch {}
       })();

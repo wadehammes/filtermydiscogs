@@ -1,10 +1,8 @@
 import { ApiFetchError, parseRetryAfterMs } from "src/api/apiFetchError";
 import type { AddPlaylistTrackBody } from "src/lib/validation/playlist.schemas";
-import type { PlaylistTrackVoteBody } from "src/lib/validation/playlistTrackVote.schemas";
 import type {
   PlaylistDetail,
   PlaylistSummary,
-  PlaylistTrackVoteResponse,
   PublicPlaylistEngagementResponse,
   PublicPlaylistResponse,
 } from "src/types/playlist.types";
@@ -148,31 +146,6 @@ export const recordPublicPlaylistView = async (
   }
 
   return response.json() as Promise<PublicPlaylistEngagementResponse>;
-};
-
-export const votePublicPlaylistTrack = async (
-  playlistId: string,
-  body: PlaylistTrackVoteBody,
-): Promise<PlaylistTrackVoteResponse> => {
-  const response = await fetch(
-    `/api/playlists/public/${encodeURIComponent(playlistId)}/tracks/vote`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(body),
-    },
-  );
-
-  if (response.status === 404) {
-    throw new ApiFetchError(404, "Playlist or track not found");
-  }
-
-  if (!response.ok) {
-    await throwPlaylistApiError(response);
-  }
-
-  return response.json() as Promise<PlaylistTrackVoteResponse>;
 };
 
 export const recordPublicPlaylistPlay = async (

@@ -9,45 +9,14 @@ import type { PlaylistTrackRow } from "src/types/playlist.types";
 type PlaylistTrackOrmRow = Models.public_PlaylistTracks;
 type UserTrackOrmRow = Models.public_UserTracks;
 
-export type PlaylistTrackVoteCountsRow = {
-  upCount: PlaylistTrackOrmRow["upCount"];
-  downCount: PlaylistTrackOrmRow["downCount"];
-};
-
 export type PlaylistTrackCreateResultRow = {
   userId: PlaylistTrackOrmRow["userId"];
   playlistId: PlaylistTrackOrmRow["playlistId"];
   trackKey: PlaylistTrackOrmRow["trackKey"];
   sortOrder: PlaylistTrackOrmRow["sortOrder"];
-  upCount: PlaylistTrackOrmRow["upCount"];
-  downCount: PlaylistTrackOrmRow["downCount"];
 };
 
 type PlaylistTrackPrismaFactoryOptions = Record<string, never>;
-
-class PlaylistTrackVoteCountsRowFactory extends BaseFactory<
-  PlaylistTrackVoteCountsRow,
-  PlaylistTrackPrismaFactoryOptions
-> {
-  build(
-    attributes?: Partial<PlaylistTrackVoteCountsRow>,
-    _options?: PlaylistTrackPrismaFactoryOptions,
-  ): PlaylistTrackVoteCountsRow {
-    const instance: PlaylistTrackVoteCountsRow = {
-      upCount: 0,
-      downCount: 0,
-    };
-
-    const factoryBuilt = mergeFactoryAttributes(instance, attributes);
-
-    const _allKeysMustBeInTheInstance: KeysMatch<
-      PlaylistTrackVoteCountsRow,
-      typeof instance
-    > = undefined;
-
-    return factoryBuilt;
-  }
-}
 
 class PlaylistTrackCreateResultRowFactory extends BaseFactory<
   PlaylistTrackCreateResultRow,
@@ -62,8 +31,6 @@ class PlaylistTrackCreateResultRowFactory extends BaseFactory<
       playlistId: faker.string.uuid(),
       trackKey: `${faker.string.numeric(4)}:A1`,
       sortOrder: faker.number.int({ min: 1, max: 50 }),
-      upCount: 0,
-      downCount: 0,
     };
 
     const factoryBuilt = mergeFactoryAttributes(instance, attributes);
@@ -106,13 +73,8 @@ export type PlaylistDetailTrackJoinUserTrackRow = {
 export type PlaylistDetailTrackJoinRow = {
   sortOrder: PlaylistTrackOrmRow["sortOrder"];
   trackKey: PlaylistTrackOrmRow["trackKey"];
-  upCount: PlaylistTrackOrmRow["upCount"];
-  downCount: PlaylistTrackOrmRow["downCount"];
   userTrack: PlaylistDetailTrackJoinUserTrackRow | null;
 };
-
-export const playlistTrackVoteCountsRowFactory =
-  new PlaylistTrackVoteCountsRowFactory();
 
 export const playlistTrackCreateResultRowFactory =
   new PlaylistTrackCreateResultRowFactory();
@@ -122,8 +84,6 @@ export const playlistDetailTrackJoinRowFromDomain = (
 ): PlaylistDetailTrackJoinRow => ({
   sortOrder: track.sort_order,
   trackKey: track.track_key,
-  upCount: track.upCount,
-  downCount: track.downCount,
   userTrack: {
     trackTitle: track.track_title,
     trackPosition: track.track_position,
