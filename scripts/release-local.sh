@@ -24,6 +24,7 @@ run_release() {
   fi
 
   run_verify_vercel_team
+  bash "${root}/scripts/db-release-preflight.sh" production
 
   if [[ -z "${release_tag}" ]]; then
     release_tag="$(bash "${root}/scripts/suggest-release-tag.sh")"

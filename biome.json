@@ -30,7 +30,8 @@
       "!!src/styles/global/prose-scope.css",
       "!!src/styles/global/theming.css",
       "!src/prisma/contract.d.ts",
-      "!src/prisma/contract.json"
+      "!src/prisma/contract.json",
+      "!!migrations"
     ]
   },
   "formatter": {

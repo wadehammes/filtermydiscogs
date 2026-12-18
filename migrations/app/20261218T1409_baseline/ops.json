@@ -1,0 +1,1897 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table._prisma_migrations",
+    "label": "Create table \"_prisma_migrations\"",
+    "summary": "Creates table \"_prisma_migrations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "_prisma_migrations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"_prisma_migrations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"_prisma_migrations\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"_prisma_migrations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"_prisma_migrations\"",
+        "sql": "CREATE TABLE \"public\".\"_prisma_migrations\" (\n  \"applied_steps_count\" int4 DEFAULT 0 NOT NULL,\n  \"checksum\" character varying(64) NOT NULL,\n  \"finished_at\" timestamptz,\n  \"id\" character varying(36) NOT NULL,\n  \"logs\" text,\n  \"migration_name\" character varying(255) NOT NULL,\n  \"rolled_back_at\" timestamptz,\n  \"started_at\" timestamptz DEFAULT (now()) NOT NULL,\n  CONSTRAINT \"_prisma_migrations_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"_prisma_migrations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"_prisma_migrations\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"_prisma_migrations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.collection_command_feedback",
+    "label": "Create table \"collection_command_feedback\"",
+    "summary": "Creates table \"collection_command_feedback\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "collection_command_feedback"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"collection_command_feedback\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"collection_command_feedback\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"collection_command_feedback\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"collection_command_feedback\"",
+        "sql": "CREATE TABLE \"public\".\"collection_command_feedback\" (\n  \"category\" text NOT NULL,\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"details\" text,\n  \"id\" text NOT NULL,\n  \"mode\" text NOT NULL,\n  \"model_id\" text NOT NULL,\n  \"output_snapshot\" jsonb NOT NULL,\n  \"output_snapshot_version\" int4 DEFAULT 1 NOT NULL,\n  \"pick_position\" int4,\n  \"pick_rationale\" text,\n  \"pick_role\" text,\n  \"prompt\" text NOT NULL,\n  \"release_id\" int4,\n  \"user_id\" int4 NOT NULL,\n  CONSTRAINT \"collection_command_feedback_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"collection_command_feedback\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"collection_command_feedback\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"collection_command_feedback\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.crate_releases",
+    "label": "Create table \"crate_releases\"",
+    "summary": "Creates table \"crate_releases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "crate_releases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"crate_releases\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"crate_releases\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"crate_releases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"crate_releases\"",
+        "sql": "CREATE TABLE \"public\".\"crate_releases\" (\n  \"added_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"crate_id\" text NOT NULL,\n  \"found_at\" timestamp(3),\n  \"instance_id\" text NOT NULL,\n  \"release_data\" jsonb NOT NULL,\n  \"section_id\" text,\n  \"sort_order\" int4 DEFAULT 0 NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  CONSTRAINT \"crate_releases_pkey\" PRIMARY KEY (\"user_id\", \"crate_id\", \"instance_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"crate_releases\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"crate_releases\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"crate_releases\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.crate_set_markers",
+    "label": "Create table \"crate_set_markers\"",
+    "summary": "Creates table \"crate_set_markers\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "crate_set_markers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"crate_set_markers\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"crate_set_markers\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"crate_set_markers\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"crate_set_markers\"",
+        "sql": "CREATE TABLE \"public\".\"crate_set_markers\" (\n  \"accent_key\" text,\n  \"crate_id\" text NOT NULL,\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"label\" text NOT NULL,\n  \"parent_id\" text,\n  \"sort_order\" int4 NOT NULL,\n  \"updated_at\" timestamp(3) NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  CONSTRAINT \"crate_set_markers_pkey\" PRIMARY KEY (\"user_id\", \"crate_id\", \"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"crate_set_markers\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"crate_set_markers\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"crate_set_markers\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.crates",
+    "label": "Create table \"crates\"",
+    "summary": "Creates table \"crates\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "crates"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"crates\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"crates\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"crates\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"crates\"",
+        "sql": "CREATE TABLE \"public\".\"crates\" (\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"is_default\" bool DEFAULT false NOT NULL,\n  \"name\" text NOT NULL,\n  \"notes\" text,\n  \"packed_enabled\" bool DEFAULT false NOT NULL,\n  \"private\" bool DEFAULT true NOT NULL,\n  \"updated_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  \"username\" text,\n  CONSTRAINT \"crates_pkey\" PRIMARY KEY (\"user_id\", \"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"crates\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"crates\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"crates\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.playlist_release_snapshots",
+    "label": "Create table \"playlist_release_snapshots\"",
+    "summary": "Creates table \"playlist_release_snapshots\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "playlist_release_snapshots"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"playlist_release_snapshots\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"playlist_release_snapshots\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"playlist_release_snapshots\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"playlist_release_snapshots\"",
+        "sql": "CREATE TABLE \"public\".\"playlist_release_snapshots\" (\n  \"instance_id\" text NOT NULL,\n  \"playlist_id\" text NOT NULL,\n  \"release_data\" jsonb NOT NULL,\n  \"updated_at\" timestamp(3) NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  CONSTRAINT \"playlist_release_snapshots_pkey\" PRIMARY KEY (\"user_id\", \"playlist_id\", \"instance_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"playlist_release_snapshots\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"playlist_release_snapshots\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"playlist_release_snapshots\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.playlist_tracks",
+    "label": "Create table \"playlist_tracks\"",
+    "summary": "Creates table \"playlist_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "playlist_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"playlist_tracks\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"playlist_tracks\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"playlist_tracks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"playlist_tracks\"",
+        "sql": "CREATE TABLE \"public\".\"playlist_tracks\" (\n  \"playlist_id\" text NOT NULL,\n  \"sort_order\" int4 DEFAULT 0 NOT NULL,\n  \"track_key\" text NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  CONSTRAINT \"playlist_tracks_pkey\" PRIMARY KEY (\"user_id\", \"playlist_id\", \"track_key\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"playlist_tracks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"playlist_tracks\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"playlist_tracks\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.playlists",
+    "label": "Create table \"playlists\"",
+    "summary": "Creates table \"playlists\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "playlists"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"playlists\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"playlists\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"playlists\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"playlists\"",
+        "sql": "CREATE TABLE \"public\".\"playlists\" (\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"private\" bool DEFAULT true NOT NULL,\n  \"public_description\" text,\n  \"public_play_count\" int4 DEFAULT 0 NOT NULL,\n  \"public_view_count\" int4 DEFAULT 0 NOT NULL,\n  \"updated_at\" timestamp(3) NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  \"username\" text,\n  CONSTRAINT \"playlists_pkey\" PRIMARY KEY (\"user_id\", \"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"playlists\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"playlists\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"playlists\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.user_tracks",
+    "label": "Create table \"user_tracks\"",
+    "summary": "Creates table \"user_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "user_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user_tracks\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"user_tracks\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user_tracks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user_tracks\"",
+        "sql": "CREATE TABLE \"public\".\"user_tracks\" (\n  \"artist\" text,\n  \"discogs_release_id\" int4,\n  \"first_played_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"instance_id\" text NOT NULL,\n  \"last_listened_at\" timestamp(3),\n  \"last_played_at\" timestamp(3),\n  \"listen_count\" int4 DEFAULT 0 NOT NULL,\n  \"play_count\" int4 DEFAULT 0 NOT NULL,\n  \"release_title\" text,\n  \"track_key\" text NOT NULL,\n  \"track_position\" text NOT NULL,\n  \"track_title\" text NOT NULL,\n  \"updated_at\" timestamp(3) NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  \"youtube_id\" text,\n  CONSTRAINT \"user_tracks_pkey\" PRIMARY KEY (\"user_id\", \"track_key\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user_tracks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"user_tracks\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user_tracks\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.users",
+    "label": "Create table \"users\"",
+    "summary": "Creates table \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"users\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"users\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"users\"",
+        "sql": "CREATE TABLE \"public\".\"users\" (\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"discogs_user_id\" int4 NOT NULL,\n  \"email\" text,\n  \"email_pending\" text,\n  \"email_verification_expires_at\" timestamp(3),\n  \"email_verification_token_hash\" text,\n  \"email_verified_at\" timestamp(3),\n  \"last_seen_at\" timestamp(3),\n  \"login_count\" int4 DEFAULT 0 NOT NULL,\n  \"marketing_emails_opt_in\" bool DEFAULT false NOT NULL,\n  \"preferences\" jsonb DEFAULT ('{}'::jsonb) NOT NULL,\n  \"support_toast_dismissed\" bool DEFAULT false NOT NULL,\n  \"support_toast_pending\" bool DEFAULT false NOT NULL,\n  \"updated_at\" timestamp(3) NOT NULL,\n  \"username\" text NOT NULL,\n  \"welcome_email_sent\" bool DEFAULT false NOT NULL,\n  CONSTRAINT \"users_pkey\" PRIMARY KEY (\"discogs_user_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"users\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"users\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.collection_command_feedback.collection_command_feedback_user_id_created_at_idx",
+    "label": "Create index \"collection_command_feedback_user_id_created_at_idx\" on \"collection_command_feedback\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "collection_command_feedback_user_id_created_at_idx",
+        "table": "collection_command_feedback"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"collection_command_feedback_user_id_created_at_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"collection_command_feedback_user_id_created_at_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"collection_command_feedback_user_id_created_at_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"collection_command_feedback_user_id_created_at_idx\"",
+        "sql": "CREATE INDEX \"collection_command_feedback_user_id_created_at_idx\" ON \"public\".\"collection_command_feedback\" (\"user_id\", \"created_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"collection_command_feedback_user_id_created_at_idx\" exists on \"collection_command_feedback\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"collection_command_feedback_user_id_created_at_idx\"",
+          "i",
+          "I",
+          "\"public\".\"collection_command_feedback\"",
+          "btree",
+          "[\"user_id\",\"created_at\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.collection_command_feedback.collection_command_feedback_user_id_idx_6c952402",
+    "label": "Create index \"collection_command_feedback_user_id_idx_6c952402\" on \"collection_command_feedback\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "collection_command_feedback_user_id_idx_6c952402",
+        "table": "collection_command_feedback"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"collection_command_feedback_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"collection_command_feedback_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"collection_command_feedback_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"collection_command_feedback_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"collection_command_feedback_user_id_idx_6c952402\" ON \"public\".\"collection_command_feedback\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"collection_command_feedback_user_id_idx_6c952402\" exists on \"collection_command_feedback\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"collection_command_feedback_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"collection_command_feedback\"",
+          "btree",
+          "[\"user_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.crate_releases.crate_releases_added_at_idx",
+    "label": "Create index \"crate_releases_added_at_idx\" on \"crate_releases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "crate_releases_added_at_idx",
+        "table": "crate_releases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crate_releases_added_at_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"crate_releases_added_at_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crate_releases_added_at_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crate_releases_added_at_idx\"",
+        "sql": "CREATE INDEX \"crate_releases_added_at_idx\" ON \"public\".\"crate_releases\" (\"added_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crate_releases_added_at_idx\" exists on \"crate_releases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"crate_releases_added_at_idx\"",
+          "i",
+          "I",
+          "\"public\".\"crate_releases\"",
+          "btree",
+          "[\"added_at\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.crate_releases.crate_releases_user_id_crate_id_added_at_idx",
+    "label": "Create index \"crate_releases_user_id_crate_id_added_at_idx\" on \"crate_releases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "crate_releases_user_id_crate_id_added_at_idx",
+        "table": "crate_releases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crate_releases_user_id_crate_id_added_at_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"crate_releases_user_id_crate_id_added_at_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crate_releases_user_id_crate_id_added_at_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crate_releases_user_id_crate_id_added_at_idx\"",
+        "sql": "CREATE INDEX \"crate_releases_user_id_crate_id_added_at_idx\" ON \"public\".\"crate_releases\" (\"user_id\", \"crate_id\", \"added_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crate_releases_user_id_crate_id_added_at_idx\" exists on \"crate_releases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"crate_releases_user_id_crate_id_added_at_idx\"",
+          "i",
+          "I",
+          "\"public\".\"crate_releases\"",
+          "btree",
+          "[\"user_id\",\"crate_id\",\"added_at\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.crate_releases.crate_releases_user_id_crate_id_idx",
+    "label": "Create index \"crate_releases_user_id_crate_id_idx\" on \"crate_releases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "crate_releases_user_id_crate_id_idx",
+        "table": "crate_releases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crate_releases_user_id_crate_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"crate_releases_user_id_crate_id_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crate_releases_user_id_crate_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crate_releases_user_id_crate_id_idx\"",
+        "sql": "CREATE INDEX \"crate_releases_user_id_crate_id_idx\" ON \"public\".\"crate_releases\" (\"user_id\", \"crate_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crate_releases_user_id_crate_id_idx\" exists on \"crate_releases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"crate_releases_user_id_crate_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"crate_releases\"",
+          "btree",
+          "[\"user_id\",\"crate_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.crate_releases.crate_releases_user_id_crate_id_sort_order_idx",
+    "label": "Create index \"crate_releases_user_id_crate_id_sort_order_idx\" on \"crate_releases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "crate_releases_user_id_crate_id_sort_order_idx",
+        "table": "crate_releases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crate_releases_user_id_crate_id_sort_order_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"crate_releases_user_id_crate_id_sort_order_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crate_releases_user_id_crate_id_sort_order_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crate_releases_user_id_crate_id_sort_order_idx\"",
+        "sql": "CREATE INDEX \"crate_releases_user_id_crate_id_sort_order_idx\" ON \"public\".\"crate_releases\" (\"user_id\", \"crate_id\", \"sort_order\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crate_releases_user_id_crate_id_sort_order_idx\" exists on \"crate_releases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"crate_releases_user_id_crate_id_sort_order_idx\"",
+          "i",
+          "I",
+          "\"public\".\"crate_releases\"",
+          "btree",
+          "[\"user_id\",\"crate_id\",\"sort_order\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.crate_releases.crate_releases_user_id_instance_id_idx",
+    "label": "Create index \"crate_releases_user_id_instance_id_idx\" on \"crate_releases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "crate_releases_user_id_instance_id_idx",
+        "table": "crate_releases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crate_releases_user_id_instance_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"crate_releases_user_id_instance_id_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crate_releases_user_id_instance_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crate_releases_user_id_instance_id_idx\"",
+        "sql": "CREATE INDEX \"crate_releases_user_id_instance_id_idx\" ON \"public\".\"crate_releases\" (\"user_id\", \"instance_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crate_releases_user_id_instance_id_idx\" exists on \"crate_releases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"crate_releases_user_id_instance_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"crate_releases\"",
+          "btree",
+          "[\"user_id\",\"instance_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.crate_set_markers.crate_set_markers_user_id_crate_id_sort_order_idx",
+    "label": "Create index \"crate_set_markers_user_id_crate_id_sort_order_idx\" on \"crate_set_markers\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "crate_set_markers_user_id_crate_id_sort_order_idx",
+        "table": "crate_set_markers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crate_set_markers_user_id_crate_id_sort_order_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"crate_set_markers_user_id_crate_id_sort_order_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crate_set_markers_user_id_crate_id_sort_order_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crate_set_markers_user_id_crate_id_sort_order_idx\"",
+        "sql": "CREATE INDEX \"crate_set_markers_user_id_crate_id_sort_order_idx\" ON \"public\".\"crate_set_markers\" (\"user_id\", \"crate_id\", \"sort_order\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crate_set_markers_user_id_crate_id_sort_order_idx\" exists on \"crate_set_markers\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"crate_set_markers_user_id_crate_id_sort_order_idx\"",
+          "i",
+          "I",
+          "\"public\".\"crate_set_markers\"",
+          "btree",
+          "[\"user_id\",\"crate_id\",\"sort_order\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.crates.crates_id_private_idx",
+    "label": "Create index \"crates_id_private_idx\" on \"crates\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "crates_id_private_idx",
+        "table": "crates"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crates_id_private_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"crates_id_private_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crates_id_private_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crates_id_private_idx\"",
+        "sql": "CREATE INDEX \"crates_id_private_idx\" ON \"public\".\"crates\" (\"id\", \"private\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crates_id_private_idx\" exists on \"crates\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"crates_id_private_idx\"",
+          "i",
+          "I",
+          "\"public\".\"crates\"",
+          "btree",
+          "[\"id\",\"private\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.crates.crates_user_id_idx",
+    "label": "Create index \"crates_user_id_idx\" on \"crates\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "crates_user_id_idx",
+        "table": "crates"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crates_user_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"crates_user_id_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crates_user_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crates_user_id_idx\"",
+        "sql": "CREATE INDEX \"crates_user_id_idx\" ON \"public\".\"crates\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crates_user_id_idx\" exists on \"crates\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"crates_user_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"crates\"",
+          "btree",
+          "[\"user_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.crates.crates_user_id_is_default_idx",
+    "label": "Create index \"crates_user_id_is_default_idx\" on \"crates\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "crates_user_id_is_default_idx",
+        "table": "crates"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crates_user_id_is_default_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"crates_user_id_is_default_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crates_user_id_is_default_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crates_user_id_is_default_idx\"",
+        "sql": "CREATE INDEX \"crates_user_id_is_default_idx\" ON \"public\".\"crates\" (\"user_id\", \"is_default\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crates_user_id_is_default_idx\" exists on \"crates\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"crates_user_id_is_default_idx\"",
+          "i",
+          "I",
+          "\"public\".\"crates\"",
+          "btree",
+          "[\"user_id\",\"is_default\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.playlist_release_snapshots.playlist_release_snapshots_user_id_playlist_id_idx",
+    "label": "Create index \"playlist_release_snapshots_user_id_playlist_id_idx\" on \"playlist_release_snapshots\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "playlist_release_snapshots_user_id_playlist_id_idx",
+        "table": "playlist_release_snapshots"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"playlist_release_snapshots_user_id_playlist_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"playlist_release_snapshots_user_id_playlist_id_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"playlist_release_snapshots_user_id_playlist_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"playlist_release_snapshots_user_id_playlist_id_idx\"",
+        "sql": "CREATE INDEX \"playlist_release_snapshots_user_id_playlist_id_idx\" ON \"public\".\"playlist_release_snapshots\" (\"user_id\", \"playlist_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"playlist_release_snapshots_user_id_playlist_id_idx\" exists on \"playlist_release_snapshots\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"playlist_release_snapshots_user_id_playlist_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"playlist_release_snapshots\"",
+          "btree",
+          "[\"user_id\",\"playlist_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.playlist_tracks.playlist_tracks_user_id_playlist_id_idx_69361f54",
+    "label": "Create index \"playlist_tracks_user_id_playlist_id_idx_69361f54\" on \"playlist_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "playlist_tracks_user_id_playlist_id_idx_69361f54",
+        "table": "playlist_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"playlist_tracks_user_id_playlist_id_idx_69361f54\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"playlist_tracks_user_id_playlist_id_idx_69361f54\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"playlist_tracks_user_id_playlist_id_idx_69361f54\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"playlist_tracks_user_id_playlist_id_idx_69361f54\"",
+        "sql": "CREATE INDEX \"playlist_tracks_user_id_playlist_id_idx_69361f54\" ON \"public\".\"playlist_tracks\" (\"user_id\", \"playlist_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"playlist_tracks_user_id_playlist_id_idx_69361f54\" exists on \"playlist_tracks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"playlist_tracks_user_id_playlist_id_idx_69361f54\"",
+          "i",
+          "I",
+          "\"public\".\"playlist_tracks\"",
+          "btree",
+          "[\"user_id\",\"playlist_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.playlist_tracks.playlist_tracks_user_id_playlist_id_sort_order_idx",
+    "label": "Create index \"playlist_tracks_user_id_playlist_id_sort_order_idx\" on \"playlist_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "playlist_tracks_user_id_playlist_id_sort_order_idx",
+        "table": "playlist_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"playlist_tracks_user_id_playlist_id_sort_order_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"playlist_tracks_user_id_playlist_id_sort_order_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"playlist_tracks_user_id_playlist_id_sort_order_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"playlist_tracks_user_id_playlist_id_sort_order_idx\"",
+        "sql": "CREATE INDEX \"playlist_tracks_user_id_playlist_id_sort_order_idx\" ON \"public\".\"playlist_tracks\" (\"user_id\", \"playlist_id\", \"sort_order\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"playlist_tracks_user_id_playlist_id_sort_order_idx\" exists on \"playlist_tracks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"playlist_tracks_user_id_playlist_id_sort_order_idx\"",
+          "i",
+          "I",
+          "\"public\".\"playlist_tracks\"",
+          "btree",
+          "[\"user_id\",\"playlist_id\",\"sort_order\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.playlist_tracks.playlist_tracks_user_id_track_key_idx_afc73da8",
+    "label": "Create index \"playlist_tracks_user_id_track_key_idx_afc73da8\" on \"playlist_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "playlist_tracks_user_id_track_key_idx_afc73da8",
+        "table": "playlist_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"playlist_tracks_user_id_track_key_idx_afc73da8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"playlist_tracks_user_id_track_key_idx_afc73da8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"playlist_tracks_user_id_track_key_idx_afc73da8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"playlist_tracks_user_id_track_key_idx_afc73da8\"",
+        "sql": "CREATE INDEX \"playlist_tracks_user_id_track_key_idx_afc73da8\" ON \"public\".\"playlist_tracks\" (\"user_id\", \"track_key\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"playlist_tracks_user_id_track_key_idx_afc73da8\" exists on \"playlist_tracks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"playlist_tracks_user_id_track_key_idx_afc73da8\"",
+          "i",
+          "I",
+          "\"public\".\"playlist_tracks\"",
+          "btree",
+          "[\"user_id\",\"track_key\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.playlists.playlists_id_private_idx",
+    "label": "Create index \"playlists_id_private_idx\" on \"playlists\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "playlists_id_private_idx",
+        "table": "playlists"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"playlists_id_private_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"playlists_id_private_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"playlists_id_private_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"playlists_id_private_idx\"",
+        "sql": "CREATE INDEX \"playlists_id_private_idx\" ON \"public\".\"playlists\" (\"id\", \"private\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"playlists_id_private_idx\" exists on \"playlists\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"playlists_id_private_idx\"",
+          "i",
+          "I",
+          "\"public\".\"playlists\"",
+          "btree",
+          "[\"id\",\"private\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.playlists.playlists_user_id_idx",
+    "label": "Create index \"playlists_user_id_idx\" on \"playlists\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "playlists_user_id_idx",
+        "table": "playlists"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"playlists_user_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"playlists_user_id_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"playlists_user_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"playlists_user_id_idx\"",
+        "sql": "CREATE INDEX \"playlists_user_id_idx\" ON \"public\".\"playlists\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"playlists_user_id_idx\" exists on \"playlists\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"playlists_user_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"playlists\"",
+          "btree",
+          "[\"user_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.user_tracks.user_tracks_user_id_idx_6c952402",
+    "label": "Create index \"user_tracks_user_id_idx_6c952402\" on \"user_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "user_tracks_user_id_idx_6c952402",
+        "table": "user_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_tracks_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"user_tracks_user_id_idx_6c952402\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_tracks_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_tracks_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"user_tracks_user_id_idx_6c952402\" ON \"public\".\"user_tracks\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_tracks_user_id_idx_6c952402\" exists on \"user_tracks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"user_tracks_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"user_tracks\"",
+          "btree",
+          "[\"user_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.user_tracks.user_tracks_user_id_last_listened_at_idx",
+    "label": "Create index \"user_tracks_user_id_last_listened_at_idx\" on \"user_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "user_tracks_user_id_last_listened_at_idx",
+        "table": "user_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_tracks_user_id_last_listened_at_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"user_tracks_user_id_last_listened_at_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_tracks_user_id_last_listened_at_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_tracks_user_id_last_listened_at_idx\"",
+        "sql": "CREATE INDEX \"user_tracks_user_id_last_listened_at_idx\" ON \"public\".\"user_tracks\" (\"user_id\", \"last_listened_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_tracks_user_id_last_listened_at_idx\" exists on \"user_tracks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"user_tracks_user_id_last_listened_at_idx\"",
+          "i",
+          "I",
+          "\"public\".\"user_tracks\"",
+          "btree",
+          "[\"user_id\",\"last_listened_at\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.user_tracks.user_tracks_user_id_last_played_at_idx",
+    "label": "Create index \"user_tracks_user_id_last_played_at_idx\" on \"user_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "user_tracks_user_id_last_played_at_idx",
+        "table": "user_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_tracks_user_id_last_played_at_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"user_tracks_user_id_last_played_at_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_tracks_user_id_last_played_at_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"user_tracks_user_id_last_played_at_idx\"",
+        "sql": "CREATE INDEX \"user_tracks_user_id_last_played_at_idx\" ON \"public\".\"user_tracks\" (\"user_id\", \"last_played_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_tracks_user_id_last_played_at_idx\" exists on \"user_tracks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"user_tracks_user_id_last_played_at_idx\"",
+          "i",
+          "I",
+          "\"public\".\"user_tracks\"",
+          "btree",
+          "[\"user_id\",\"last_played_at\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.users.users_email_verification_token_hash_idx",
+    "label": "Create index \"users_email_verification_token_hash_idx\" on \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "users_email_verification_token_hash_idx",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"users_email_verification_token_hash_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"users_email_verification_token_hash_idx\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"users_email_verification_token_hash_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"users_email_verification_token_hash_idx\"",
+        "sql": "CREATE INDEX \"users_email_verification_token_hash_idx\" ON \"public\".\"users\" (\"email_verification_token_hash\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"users_email_verification_token_hash_idx\" exists on \"users\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"users_email_verification_token_hash_idx\"",
+          "i",
+          "I",
+          "\"public\".\"users\"",
+          "btree",
+          "[\"email_verification_token_hash\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.collection_command_feedback.collection_command_feedback_user_id_fkey",
+    "label": "Add foreign key \"collection_command_feedback_user_id_fkey\" on \"collection_command_feedback\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "collection_command_feedback_user_id_fkey",
+        "table": "collection_command_feedback"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"collection_command_feedback_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "collection_command_feedback_user_id_fkey",
+          "public",
+          "\"public\".\"collection_command_feedback\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"collection_command_feedback_user_id_fkey\" on \"collection_command_feedback\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"collection_command_feedback_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"collection_command_feedback\"\nADD CONSTRAINT \"collection_command_feedback_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"discogs_user_id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"collection_command_feedback_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "collection_command_feedback_user_id_fkey",
+          "public",
+          "\"public\".\"collection_command_feedback\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"discogs_user_id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.crate_releases.crate_releases_user_id_crate_id_fkey",
+    "label": "Add foreign key \"crate_releases_user_id_crate_id_fkey\" on \"crate_releases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "crate_releases_user_id_crate_id_fkey",
+        "table": "crate_releases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"crate_releases_user_id_crate_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "crate_releases_user_id_crate_id_fkey",
+          "public",
+          "\"public\".\"crate_releases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"crate_releases_user_id_crate_id_fkey\" on \"crate_releases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"crate_releases_user_id_crate_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"crate_releases\"\nADD CONSTRAINT \"crate_releases_user_id_crate_id_fkey\"\nFOREIGN KEY (\"user_id\", \"crate_id\")\nREFERENCES \"public\".\"crates\" (\"user_id\", \"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"crate_releases_user_id_crate_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "crate_releases_user_id_crate_id_fkey",
+          "public",
+          "\"public\".\"crate_releases\"",
+          "f",
+          "[\"user_id\",\"crate_id\"]",
+          "\"public\".\"crates\"",
+          "[\"user_id\",\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.crate_set_markers.crate_set_markers_user_id_crate_id_fkey",
+    "label": "Add foreign key \"crate_set_markers_user_id_crate_id_fkey\" on \"crate_set_markers\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "crate_set_markers_user_id_crate_id_fkey",
+        "table": "crate_set_markers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"crate_set_markers_user_id_crate_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "crate_set_markers_user_id_crate_id_fkey",
+          "public",
+          "\"public\".\"crate_set_markers\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"crate_set_markers_user_id_crate_id_fkey\" on \"crate_set_markers\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"crate_set_markers_user_id_crate_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"crate_set_markers\"\nADD CONSTRAINT \"crate_set_markers_user_id_crate_id_fkey\"\nFOREIGN KEY (\"user_id\", \"crate_id\")\nREFERENCES \"public\".\"crates\" (\"user_id\", \"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"crate_set_markers_user_id_crate_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "crate_set_markers_user_id_crate_id_fkey",
+          "public",
+          "\"public\".\"crate_set_markers\"",
+          "f",
+          "[\"user_id\",\"crate_id\"]",
+          "\"public\".\"crates\"",
+          "[\"user_id\",\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.crates.crates_user_id_fkey",
+    "label": "Add foreign key \"crates_user_id_fkey\" on \"crates\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "crates_user_id_fkey",
+        "table": "crates"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"crates_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": ["crates_user_id_fkey", "public", "\"public\".\"crates\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"crates_user_id_fkey\" on \"crates\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"crates_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"crates\"\nADD CONSTRAINT \"crates_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"discogs_user_id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"crates_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "crates_user_id_fkey",
+          "public",
+          "\"public\".\"crates\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"discogs_user_id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.playlist_release_snapshots.playlist_release_snapshots_user_id_playlist_id_fkey",
+    "label": "Add foreign key \"playlist_release_snapshots_user_id_playlist_id_fkey\" on \"playlist_release_snapshots\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "playlist_release_snapshots_user_id_playlist_id_fkey",
+        "table": "playlist_release_snapshots"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"playlist_release_snapshots_user_id_playlist_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "playlist_release_snapshots_user_id_playlist_id_fkey",
+          "public",
+          "\"public\".\"playlist_release_snapshots\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"playlist_release_snapshots_user_id_playlist_id_fkey\" on \"playlist_release_snapshots\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"playlist_release_snapshots_user_id_playlist_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"playlist_release_snapshots\"\nADD CONSTRAINT \"playlist_release_snapshots_user_id_playlist_id_fkey\"\nFOREIGN KEY (\"user_id\", \"playlist_id\")\nREFERENCES \"public\".\"playlists\" (\"user_id\", \"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"playlist_release_snapshots_user_id_playlist_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "playlist_release_snapshots_user_id_playlist_id_fkey",
+          "public",
+          "\"public\".\"playlist_release_snapshots\"",
+          "f",
+          "[\"user_id\",\"playlist_id\"]",
+          "\"public\".\"playlists\"",
+          "[\"user_id\",\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.playlist_tracks.playlist_tracks_user_id_playlist_id_fkey",
+    "label": "Add foreign key \"playlist_tracks_user_id_playlist_id_fkey\" on \"playlist_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "playlist_tracks_user_id_playlist_id_fkey",
+        "table": "playlist_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"playlist_tracks_user_id_playlist_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "playlist_tracks_user_id_playlist_id_fkey",
+          "public",
+          "\"public\".\"playlist_tracks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"playlist_tracks_user_id_playlist_id_fkey\" on \"playlist_tracks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"playlist_tracks_user_id_playlist_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"playlist_tracks\"\nADD CONSTRAINT \"playlist_tracks_user_id_playlist_id_fkey\"\nFOREIGN KEY (\"user_id\", \"playlist_id\")\nREFERENCES \"public\".\"playlists\" (\"user_id\", \"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"playlist_tracks_user_id_playlist_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "playlist_tracks_user_id_playlist_id_fkey",
+          "public",
+          "\"public\".\"playlist_tracks\"",
+          "f",
+          "[\"user_id\",\"playlist_id\"]",
+          "\"public\".\"playlists\"",
+          "[\"user_id\",\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.playlist_tracks.playlist_tracks_user_id_track_key_fkey",
+    "label": "Add foreign key \"playlist_tracks_user_id_track_key_fkey\" on \"playlist_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "playlist_tracks_user_id_track_key_fkey",
+        "table": "playlist_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"playlist_tracks_user_id_track_key_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "playlist_tracks_user_id_track_key_fkey",
+          "public",
+          "\"public\".\"playlist_tracks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"playlist_tracks_user_id_track_key_fkey\" on \"playlist_tracks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"playlist_tracks_user_id_track_key_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"playlist_tracks\"\nADD CONSTRAINT \"playlist_tracks_user_id_track_key_fkey\"\nFOREIGN KEY (\"user_id\", \"track_key\")\nREFERENCES \"public\".\"user_tracks\" (\"user_id\", \"track_key\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"playlist_tracks_user_id_track_key_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "playlist_tracks_user_id_track_key_fkey",
+          "public",
+          "\"public\".\"playlist_tracks\"",
+          "f",
+          "[\"user_id\",\"track_key\"]",
+          "\"public\".\"user_tracks\"",
+          "[\"user_id\",\"track_key\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.playlists.playlists_user_id_fkey",
+    "label": "Add foreign key \"playlists_user_id_fkey\" on \"playlists\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "playlists_user_id_fkey",
+        "table": "playlists"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"playlists_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "playlists_user_id_fkey",
+          "public",
+          "\"public\".\"playlists\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"playlists_user_id_fkey\" on \"playlists\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"playlists_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"playlists\"\nADD CONSTRAINT \"playlists_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"discogs_user_id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"playlists_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "playlists_user_id_fkey",
+          "public",
+          "\"public\".\"playlists\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"discogs_user_id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.user_tracks.user_tracks_user_id_fkey",
+    "label": "Add foreign key \"user_tracks_user_id_fkey\" on \"user_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "user_tracks_user_id_fkey",
+        "table": "user_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"user_tracks_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_tracks_user_id_fkey",
+          "public",
+          "\"public\".\"user_tracks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"user_tracks_user_id_fkey\" on \"user_tracks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"user_tracks_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"user_tracks\"\nADD CONSTRAINT \"user_tracks_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"discogs_user_id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"user_tracks_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "user_tracks_user_id_fkey",
+          "public",
+          "\"public\".\"user_tracks\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"discogs_user_id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  }
+]
