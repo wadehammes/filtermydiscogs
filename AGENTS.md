@@ -32,6 +32,8 @@ App Router pages, RSC/`use client`, bundles, or runtime verify: **llms.md** → 
 
 Load via **llms.md** only — [sentry](./.cursor/skills/sentry/SKILL.md), [resend](./.cursor/skills/resend/SKILL.md), [ops-health-check](./.cursor/skills/ops-health-check/SKILL.md).
 
+**Production database / schema releases:** **llms.md** → [production-database-release](./.cursor/skills/production-database-release/SKILL.md) ([handbook runbook](docs/handbook/database.md#production-database-release-runbook)). Never manual prod **`prisma db update`** — DDL only in Vercel **`pnpm build`**.
+
 <!-- fallow:setup-hooks:start -->
 ## Fallow (ad-hoc analysis)
 

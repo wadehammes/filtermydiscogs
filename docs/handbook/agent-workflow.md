@@ -80,6 +80,7 @@ Dedupe state: **`.cursor/hooks-state/`** (gitignored); fingerprint hashes **chan
 | ------- | ---- | ------- |
 | **`/handbook-review`** | [handbook-review/SKILL.md](../../.cursor/skills/handbook-review/SKILL.md) (slash: [command stub](../../.cursor/commands/handbook-review.md)) | Review-only vs handbook; rhythm-style §5 report; **cheap default** (no agent reviewers). **`with-reviewers`** / **`PR-ready`** / **`full staging snapshot`** for **`.cursor/agents/`**. Base = PR parent; trunk monthly: **`full staging snapshot`**. |
 | **`/create-pr`** | [`.cursor/commands/create-pr.md`](../../.cursor/commands/create-pr.md) + [create-pr skill](../../.cursor/skills/create-pr/SKILL.md) | Handbook review → **`st ss --auto`** → **`gh pr edit`** → **`gh pr checks --watch --fail-fast`**; fix CI in-session |
+| **`/production-database-release`** | [production-database-release/SKILL.md](../../.cursor/skills/production-database-release/SKILL.md) (slash: [command stub](../../.cursor/commands/production-database-release.md)) | Prisma 8 prod/preview releases — preflight, migrate via Vercel build, **no** manual prod **`db update`** |
 
 ## Cursor automations (scheduled agents)
 

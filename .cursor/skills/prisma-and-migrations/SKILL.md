@@ -8,7 +8,7 @@ description: >-
 
 # Prisma and migrations
 
-Handbook: [database.md](../../docs/handbook/database.md).
+Handbook: [database.md](../../docs/handbook/database.md). **Production releases:** [production-database-release](../production-database-release/SKILL.md) (do not improvise prod DDL).
 
 ## After `schema.prisma` changes
 
@@ -24,8 +24,9 @@ Session stop hook nudges **`db:generate`** when schema changed. CI/build run gen
 | Task                 | Command                                                                                       |
 | -------------------- | --------------------------------------------------------------------------------------------- |
 | Local migrate        | `pnpm db:migrate`                                                                             |
-| Prototype push       | `pnpm db:push` (sparingly)                                                                    |
-| Staging DB env       | `pnpm db:pull:staging` then `pnpm db:migrate:staging`                                         |
+| Prototype push (preview/local) | `pnpm db:push` — **never** after `pnpm db:pull:prod` (guard blocks)                  |
+| Staging DB env       | `pnpm db:pull:staging` then `pnpm db:migrate:staging` / `db:push`                             |
+| Production DDL       | **Vercel `pnpm build` only** — `migrate-deploy.sh` → `db migrate --to production`              |
 | Studio               | `pnpm db:studio`                                                                              |
 | Migrations vs schema | `pnpm db:diff:migrations` (requires **`SHADOW_DATABASE_URL`** or localhost **`{db}_shadow`**) |
 
@@ -38,4 +39,4 @@ Generated client is **not committed** — run generate after pull.
 
 ## Deploy
 
-Vercel runs migrate deploy before build ([platform.md / database.md migrations section](../../docs/handbook/database.md#migrations)). Preview and Production are **separate** Postgres instances.
+Vercel runs **`prisma migration check`**, **`db migrate --to production|preview`**, and **`db verify`** before `next build` ([database.md → releases](../../docs/handbook/database.md#production--preview-database-releases)). Preview and Production are **separate** Postgres instances.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Read-only release gate: pull target env, verify contract + dry-run reconcile/migrate plan.
+# Read-only release gate: migration check, advisory db verify, status + migrate dry-run (permit-policy-change).
+# Hard-fail: env alignment, migration check, migrate dry-run. Verify is enforced in db-verify-build.sh after migrate.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -18,8 +19,10 @@ fi
 
 ENV_FILE="${ROOT}/.env.release-preflight-${TARGET}"
 VERCEL_ENV="preview"
+MIGRATE_REF="preview"
 if [[ "${TARGET}" == "production" ]]; then
   VERCEL_ENV="production"
+  MIGRATE_REF="production"
 fi
 
 echo "db-release-preflight: pulling ${VERCEL_ENV} env → ${ENV_FILE}"
@@ -44,16 +47,25 @@ if ! node --experimental-strip-types \
   exit 1
 fi
 
-echo "db-release-preflight: prisma db verify (${TARGET})"
-if ! pnpm exec dotenv-cli -o -e "${ENV_FILE}" -- prisma db verify; then
-  echo "db-release-preflight: verify failed — apply database.md checklist before release." >&2
-  exit 1
+echo "db-release-preflight: prisma migration check"
+pnpm exec prisma migration check
+
+echo "db-release-preflight: prisma db verify (${TARGET}) (informational — deploy build enforces after migrate)"
+if pnpm exec dotenv-cli -o -e "${ENV_FILE}" -- prisma db verify; then
+  echo "db-release-preflight: verify OK (${TARGET})"
+else
+  echo "db-release-preflight: verify not aligned yet (expected when pending migrations ship the contract) — Vercel pnpm build runs migrate then db-verify-build.sh." >&2
 fi
 
-echo "db-release-preflight: migration status (${TARGET})"
-pnpm exec dotenv-cli -o -e "${ENV_FILE}" -- prisma migration status
+echo "db-release-preflight: migration status --to ${MIGRATE_REF} (${TARGET})"
+pnpm exec dotenv-cli -o -e "${ENV_FILE}" -- prisma migration status --to "${MIGRATE_REF}"
 
-echo "db-release-preflight: db update dry-run (${TARGET})"
-pnpm exec dotenv-cli -o -e "${ENV_FILE}" -- prisma db update --dry-run
+echo "db-release-preflight: db migrate dry-run --to ${MIGRATE_REF} --permit-policy-change (${TARGET})"
+pnpm exec dotenv-cli -o -e "${ENV_FILE}" -- prisma db migrate --dry-run --to "${MIGRATE_REF}" --permit-policy-change
 
-echo "db-release-preflight: OK (${TARGET})"
+if [[ "${TARGET}" == "preview" ]]; then
+  echo "db-release-preflight: db update dry-run (preview reconcile path only — not for production)"
+  pnpm exec dotenv-cli -o -e "${ENV_FILE}" -- prisma db update --dry-run
+fi
+
+echo "db-release-preflight: OK (${TARGET}) — apply DDL only on Vercel build (pnpm build), not manually on production."

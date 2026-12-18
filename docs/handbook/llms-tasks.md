@@ -32,6 +32,7 @@ Paths are relative to **`docs/handbook/`**.
 | ---------------- | ---------- |
 | OAuth login, Discogs API, username format, cookies | [discogs.md](discogs.md) |
 | Crates, Prisma, Postgres, crate API routes | [database.md](database.md) |
+| Production/preview DB release, `db:release-preflight`, migrate-only policy | [database.md → Production database release runbook](database.md#production-database-release-runbook) + [production-database-release/SKILL.md](../../.cursor/skills/production-database-release/SKILL.md) · slash **`/production-database-release`** |
 | Playlists, playlist drawer, playlist API | [database.md](database.md) (Playlists), [patterns.md](patterns.md) (Playlists) |
 | Owner crate layout DnD, section groups, packed hide | [database.md](database.md) (`CrateSetMarker` / layout lib) + [source-layout.md](source-layout.md) + [conventions.md](conventions.md) (Testing → `@dnd-kit`) + [factories.md](factories.md) (`crateLayoutItemFactory`) |
 | Collection notes (read/write, card UI, search) | [discogs.md](discogs.md) + [patterns.md](patterns.md) (provider) + [components.md](components.md) (`ReleaseNotes/`) |

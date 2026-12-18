@@ -26,7 +26,7 @@ How the app is structured, how we write code, how Discogs OAuth and the API feed
 | [decisions/](decisions/README.md) | Topic X vs Y files + [playbooks.md](decisions/playbooks.md) |
 | [api-routes.md](api-routes.md) | Auth tiers and `api.*` → route map |
 | [discogs.md](discogs.md) | OAuth, API service, cookies |
-| [database.md](database.md) | Prisma, crates, route handlers |
+| [database.md](database.md) | Prisma, crates, route handlers · [Production DB release runbook](database.md#production-database-release-runbook) |
 | [patterns.md](patterns.md) | Jotai, contexts, React Query, auth, filters |
 | [components.md](components.md) | UI hub (naming, scaffold, primitives summary) |
 | [components-catalog.md](components-catalog.md) | Primitive / provider / public module catalogs |
