@@ -30,7 +30,7 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | `sentry_issue_id` | string | Short id e.g. `FMD-NEXTJS-1K` when URL omitted. |
 | `force_investigation` | boolean | Sentry automation: use full **investigation** template even when issue is resolved (default **false** → short acknowledgment on manual resolve). |
 | `theme` | string | [test-coverage.md](./test-coverage.md) — optional area hint: `playback`, `collection-command`, `api/collection`, etc. |
-| `hours_lookback` | number | Post-merge smoke / brief windows (default per runbook). |
+| `hours_lookback` | number | Post-merge smoke / brief / [deep-bug-scan](./deep-bug-scan.md) commit window (default per runbook). |
 | `pr_number` | number | [pr-stack-hygiene.md](./pr-stack-hygiene.md) — focus one failing PR instead of full rollup. |
 
 ## Per-runbook defaults
@@ -46,6 +46,17 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | sentry-feedback-digest | yes | `false` | `0` | Always |
 | release-readiness-brief | yes | `false` | `0` | Always |
 | post-merge-staging-smoke | yes | `false` | `0` | `hours_lookback` after big merge |
+| deep-bug-scan | yes | `true` | `1` | `hours_lookback` (default **48**); `theme` for one area; trial → `open_pr: false` |
+
+**Deep bug scan (scheduled):**
+
+```json
+{
+  "open_pr": true,
+  "max_prs": 1,
+  "hours_lookback": 48
+}
+```
 
 **Test coverage (scheduled):**
 

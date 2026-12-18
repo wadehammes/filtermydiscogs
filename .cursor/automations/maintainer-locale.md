@@ -36,6 +36,7 @@ Every file under [`.cursor/automations/`](./):
 - [release-readiness-brief.md](./release-readiness-brief.md)
 - [post-merge-staging-smoke.md](./post-merge-staging-smoke.md)
 - [handbook-fallow-drift.md](./handbook-fallow-drift.md)
+- [deep-bug-scan.md](./deep-bug-scan.md)
 - [automation-session-start.md](./automation-session-start.md) (every run — token load order)
 - [automation-trigger-scope.md](./automation-trigger-scope.md) (scheduler JSON — first turn)
 - [automation-model-tier.md](./automation-model-tier.md) (maintainer model picker)

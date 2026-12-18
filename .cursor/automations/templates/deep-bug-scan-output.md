@@ -1,0 +1,60 @@
+# Deep bug scan — output templates
+
+Load only when composing the run summary or Slack (see [deep-bug-scan.md](../deep-bug-scan.md) **Run path**). Apply [automation-slack-readability.md](../automation-slack-readability.md) + [maintainer-locale.md](../maintainer-locale.md).
+
+## No critical bugs (default)
+
+```
+*FilterMyDiscogs — deep bug scan*
+_{Weekday, Month D, YYYY}_ · staging `STAGING_SHA` · last {N}h merges
+
+*TL;DR* 🟢 No critical bugs found in reviewed commits.
+
+*Window*
+• {N} commits on `staging` · {M} merged PRs inspected
+• High-risk areas touched: {list or “none in window”}
+
+*Deferred / tracked*
+• {none | MEMORIES row still open — PR #NNN awaiting review}
+```
+
+## Fix opened (PR)
+
+Use for run summary; PR body follows [create-pr/SKILL.md](../../skills/create-pr/SKILL.md).
+
+```
+*FilterMyDiscogs — deep bug scan*
+_{Weekday, Month D, YYYY}_ · fix PR #{N}
+
+*TL;DR* 🔴 Critical bug fixed — {one-line impact}.
+
+*Bug*
+• {user-visible impact}
+
+*Root cause*
+• {location + mechanism}
+
+*Fix*
+• {minimal change summary}
+
+*Validation*
+• {tests run: pnpm test:changed | targeted path | lint:all | e2e if applicable}
+```
+
+## Report only (no PR — confidence or policy)
+
+```
+*FilterMyDiscogs — deep bug scan*
+_{Weekday, Month D, YYYY}_
+
+*TL;DR* 🟡 Possible critical issue — no PR (see why).
+
+*Hypothesis*
+• {concrete trigger scenario}
+
+*Why no PR*
+• {uncertain fix | overlaps #NNN | deferred per MEMORIES | wrong layer for automation}
+
+*Suggested*
+• {human next step}
+```
