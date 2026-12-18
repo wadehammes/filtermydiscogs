@@ -23,7 +23,7 @@ export const parseOAuthReturnTo = (
 
   try {
     const url = new URL(trimmed, "http://localhost");
-    if (!url.pathname) {
+    if (!url.pathname || url.pathname === "/") {
       return DEFAULT_OAUTH_RETURN_TO;
     }
     return `${url.pathname}${url.search}${url.hash}`;

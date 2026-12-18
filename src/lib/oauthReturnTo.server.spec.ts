@@ -22,6 +22,10 @@ describe("oauthReturnTo", () => {
     expect(parseOAuthReturnTo("/about#support")).toBe("/about#support");
   });
 
+  it("maps the marketing home path to collection after login", () => {
+    expect(parseOAuthReturnTo("/")).toBe(DEFAULT_OAUTH_RETURN_TO);
+  });
+
   it("appends auth=success to the redirect path", () => {
     expect(buildOAuthSuccessRedirectPath("/contact")).toBe(
       "/contact?auth=success",
