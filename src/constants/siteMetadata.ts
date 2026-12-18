@@ -66,7 +66,7 @@ export const PAGE_DESCRIPTIONS = {
   about: `About ${SITE_NAME}: search and filter your Discogs collection and in-app playback. Includes ${COLLECTION_FORMATS_PHRASE}.`,
   contact: `Contact the ${SITE_NAME} team: send a message, feature ideas, or find GitHub, email, and support links.`,
   legal: `Terms of Service and Privacy Policy for ${SITE_NAME}.`,
-  faq: `Frequently asked questions about ${SITE_NAME}: Discogs sign-in, collection filters, sharing listen links, Collection Ask, playback, your data, and account deletion.`,
+  faq: `Frequently asked questions about ${SITE_NAME}: Discogs sign-in, collection filters, public crates and playlists, Collection Ask, playback, your data, and account deletion.`,
   admin: "Admin statistics and analytics dashboard.",
   crateFallback: `A shared crate on ${SITE_NAME}.`,
   playlistFallback: `A shared playlist on ${SITE_NAME}.`,

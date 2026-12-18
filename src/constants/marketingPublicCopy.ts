@@ -10,7 +10,7 @@ export const MARKETING_COLLECTION_INSIGHTS_BULLET = {
 
 export const MARKETING_PLAYLIST_BULLET = {
   label: "Build and share playlists",
-  text: "Build playlists from tracks across your collection, reorder and play in-app, and share a link listeners can open without signing in.",
+  text: "Build playlists from tracks across your collection, reorder and play in-app, and publish a public page visitors can open without signing in.",
 } as const;
 
 export const MARKETING_CRATE_ORGANIZE_BULLET_GENERIC = {

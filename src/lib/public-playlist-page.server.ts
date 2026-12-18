@@ -1,7 +1,6 @@
 import "server-only";
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { cache } from "react";
 import {
   getPublicPlaylistForPage,
@@ -12,6 +11,7 @@ import {
   buildPublicSharePageMetadata,
   type PublicSharePageMetadataResolved,
 } from "src/lib/public-share-metadata.server";
+import { getPublicShareUnavailableMetadata } from "src/lib/public-share-unavailable-metadata.server";
 import type { PublicPlaylistResponse } from "src/types/playlist.types";
 import {
   buildPublicPlaylistSeoSummary,
@@ -133,7 +133,7 @@ export const resolvePublicPlaylistPageMetadata = async (
   const resolved = resolvePublicPlaylistShareMetadataResolved(loaded);
 
   if (resolved === null) {
-    notFound();
+    return getPublicShareUnavailableMetadata("playlist");
   }
 
   return buildPublicSharePageMetadata({

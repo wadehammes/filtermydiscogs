@@ -62,6 +62,16 @@ import {
 import { formatPlaylistSkippedNotInCollectionToast } from "src/constants/playlistPlaybackCopy.constants";
 import { PUBLIC_RELEASE_NO_PLAYABLE_TRACKS_INFO_TOOLTIP } from "src/constants/publicReleaseListen.constants";
 import {
+  PUBLIC_SHARE_UNAVAILABLE_BODY,
+  PUBLIC_SHARE_UNAVAILABLE_HOME_LINK_LABEL,
+  PUBLIC_SHARE_UNAVAILABLE_SAMPLE_LINK,
+  type PublicShareUnavailableKind,
+  publicShareUnavailableHeading,
+  publicShareUnavailableLoginFeature,
+  publicShareUnavailableMetadataDescription,
+  publicShareUnavailablePageTitle,
+} from "src/constants/publicShareUnavailable.constants";
+import {
   formatSimilarReleaseCountLabel,
   formatSimilarReleasePageLabel,
   RELEASE_SIMILAR_COUNT_TOOLTIP,
@@ -95,6 +105,11 @@ import {
 } from "src/constants/whatsNew.constants";
 
 export type UserFacingCopyEntry = LoginPageCopyEntry;
+
+const PUBLIC_SHARE_UNAVAILABLE_KINDS = [
+  "crate",
+  "playlist",
+] as const satisfies readonly PublicShareUnavailableKind[];
 
 const MARKETING_BULLETS = [
   { id: "marketing.filter", bullet: MARKETING_FILTER_BULLET },
@@ -379,6 +394,52 @@ export const getUserFacingCopyEntries = (
       source: "publicReleaseListen.constants.ts",
     },
     {
+      id: "publicShareUnavailable.body",
+      text: PUBLIC_SHARE_UNAVAILABLE_BODY,
+      source: "publicShareUnavailable.constants.ts",
+    },
+    {
+      id: "publicShareUnavailable.homeLink",
+      text: PUBLIC_SHARE_UNAVAILABLE_HOME_LINK_LABEL,
+      source: "publicShareUnavailable.constants.ts",
+    },
+    ...PUBLIC_SHARE_UNAVAILABLE_KINDS.flatMap((kind) => {
+      const feature = publicShareUnavailableLoginFeature(kind);
+      const sample = PUBLIC_SHARE_UNAVAILABLE_SAMPLE_LINK[kind];
+      return [
+        {
+          id: `publicShareUnavailable.heading.${kind}`,
+          text: publicShareUnavailableHeading(kind),
+          source: "publicShareUnavailable.constants.ts",
+        },
+        {
+          id: `publicShareUnavailable.metadataDescription.${kind}`,
+          text: publicShareUnavailableMetadataDescription(kind),
+          source: "publicShareUnavailable.constants.ts",
+        },
+        {
+          id: `publicShareUnavailable.pageTitle.${kind}`,
+          text: publicShareUnavailablePageTitle(kind),
+          source: "publicShareUnavailable.constants.ts",
+        },
+        {
+          id: `publicShareUnavailable.feature.${kind}.teaserHeading`,
+          text: feature.title,
+          source: "loginFeatures.constants.ts",
+        },
+        {
+          id: `publicShareUnavailable.feature.${kind}.teaserBody`,
+          text: feature.description,
+          source: "loginFeatures.constants.ts",
+        },
+        {
+          id: `publicShareUnavailable.feature.${kind}.sampleLinkLabel`,
+          text: sample.sampleLinkLabel,
+          source: "publicShareUnavailable.constants.ts",
+        },
+      ];
+    }),
+    {
       id: "playlist.skippedNotInCollectionToast",
       text: formatPlaylistSkippedNotInCollectionToast(2),
       source: "playlistPlaybackCopy.constants.ts",
@@ -441,6 +502,7 @@ export const USER_FACING_COPY_SOURCE_FILES = [
   "src/constants/sentryUserFeedbackForm.constants.ts",
   "src/constants/collectionCommand.constants.ts",
   "src/constants/publicReleaseListen.constants.ts",
+  "src/constants/publicShareUnavailable.constants.ts",
   "src/constants/playlistPlaybackCopy.constants.ts",
   "src/constants/releaseSimilarSidebar.constants.ts",
   "src/constants/whatsNew.constants.ts",

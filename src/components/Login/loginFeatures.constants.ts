@@ -38,7 +38,7 @@ export const LOGIN_FEATURES: LoginFeature[] = [
     eyebrow: "Playlists",
     title: "Build and share playlists",
     description:
-      "Pull tracks from across your collection into a playlist. Reorder, play through the in-app queue, and share a public link. Listeners can hit play without signing in.",
+      "Pull tracks from across your collection into a playlist. Reorder, play through the in-app queue, and publish a public page. Listeners can hit play without signing in.",
     imageBase: "playlist",
     imageAlt:
       "Public playlist page with a cover collage, Play All, and a numbered track list",
@@ -47,7 +47,7 @@ export const LOGIN_FEATURES: LoginFeature[] = [
     eyebrow: "Crates",
     title: "Organize and share crates",
     description:
-      "Build crates for gigs, themed lists, or favorites. Stage albums while you browse, then reorder, add sections, set notes, and check off gig packing. Share a public link when you want someone else to browse your picks.",
+      "Build crates for gigs, themed lists, or favorites. Stage albums while you browse, then reorder, add sections, set notes, and check off gig packing. Publish a public page when you want someone else to browse your picks.",
     imageBase: "crates",
     imageAlt:
       "Crate page with drag reorder, section groups, set notes, and gig packing checklist",

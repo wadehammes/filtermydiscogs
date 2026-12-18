@@ -165,7 +165,7 @@ describe("PublicPlaylistPage route", () => {
     });
   });
 
-  it("calls notFound when metadata cannot resolve for a non-demo playlist", async () => {
+  it("returns unavailable metadata when share data cannot resolve for a non-demo playlist", async () => {
     const playlistId = "99999999-9999-9999-9999-999999999999";
     jest
       .mocked(playlistServer.getPublicPlaylistForPage)
@@ -174,9 +174,12 @@ describe("PublicPlaylistPage route", () => {
       .mocked(playlistServer.getPublicPlaylistMetadataForPage)
       .mockResolvedValue(null);
 
-    await expect(
-      generateMetadata({ params: Promise.resolve({ id: playlistId }) }),
-    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ id: playlistId }),
+    });
+
+    expect(metadata.title).toContain("Public playlist unavailable");
+    expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 
   it("passes server-loaded playlist data into the client page", async () => {

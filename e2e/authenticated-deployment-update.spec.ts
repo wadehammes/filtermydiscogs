@@ -46,7 +46,7 @@ test.describe("authenticated deployment update toast (MSW)", () => {
   test("refresh keeps the session and paints the collection workspace", async ({
     page,
   }) => {
-    await gotoReleasesWorkspace(page);
+    await gotoReleasesWorkspace(page, { dismissPostDeployOverlays: false });
     await expectDeploymentUpdateToast(page);
 
     const reloadDone = page.waitForLoadState("load");

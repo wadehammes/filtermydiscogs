@@ -85,6 +85,52 @@ describe("AuthProvider", () => {
     mockGetUsernameFromCookies.mockReturnValue(null);
   });
 
+  it("seeds session and UI error when skipInitialAuthCheck passes initialState", () => {
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider
+            skipInitialAuthCheck
+            initialState={{
+              isAuthenticated: false,
+              username: null,
+              userId: null,
+              avatarUrl: null,
+              reconnectUsername: "cached_user",
+              isCheckingAuth: false,
+              isLoading: false,
+              isLoggingOut: false,
+              rateLimited: false,
+              discogsUnavailable: false,
+              error: "OAuth handshake failed",
+            }}
+          >
+            {children}
+          </AuthProvider>
+        </QueryClientProvider>
+      ),
+    });
+
+    expect(result.current.state.reconnectUsername).toBe("cached_user");
+    expect(result.current.state.error).toBe("OAuth handshake failed");
+    expect(result.current.state.isCheckingAuth).toBe(false);
+    expect(mockCheckAuth).not.toHaveBeenCalled();
+  });
+
+  it("skips the auth query when skipInitialAuthCheck is set without initialState", () => {
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider skipInitialAuthCheck>{children}</AuthProvider>
+        </QueryClientProvider>
+      ),
+    });
+
+    expect(result.current.state.isAuthenticated).toBe(false);
+    expect(result.current.state.reconnectUsername).toBeNull();
+    expect(mockCheckAuth).not.toHaveBeenCalled();
+  });
+
   it("provides initial state", async () => {
     const { result } = renderAuthHook();
 

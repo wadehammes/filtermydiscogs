@@ -11,6 +11,7 @@ import {
 } from "src/tests/msw/e2eSession.constants";
 import { expect, test } from "./fixtures/msw.fixture";
 import { expectNotOnLogin } from "./helpers/authenticatedExpectations";
+import { dismissPostDeployOverlays } from "./helpers/deploymentUpdateToast";
 
 test.describe("authenticated dashboard (MSW)", () => {
   test("renders dashboard sections after collection loads", async ({
@@ -107,6 +108,7 @@ test.describe("authenticated dashboard duplicate collection (MSW)", () => {
   test("opens exact duplicates modal", async ({ page }) => {
     await page.goto("/dashboard");
     await expectNotOnLogin(page);
+    await dismissPostDeployOverlays(page);
     await expect(
       page.getByRole("group", { name: "Exact Duplicates" }),
     ).toBeVisible({ timeout: 30_000 });

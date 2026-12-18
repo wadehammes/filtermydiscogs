@@ -183,7 +183,7 @@ const SITE_FAQ_ENTRY_DRAFTS: readonly SiteFaqEntryDraft[] = [
       text(`${SITE_NAME} lets you share one `),
       link("/crates", "crate"),
       text(
-        " or playlist as a listen link: a curated set with in-app playback. Listeners do not need an account. You can make a link private again anytime.",
+        " or playlist as a public page: a curated set with in-app playback. Visitors do not need an account. You can make it private again anytime.",
       ),
     ],
     seeAlso: [faqSeeAlsoLink("public-sharing", "How to share a link")],

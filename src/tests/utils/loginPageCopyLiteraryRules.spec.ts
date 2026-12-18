@@ -66,6 +66,7 @@ describe("loginPageCopyLiteraryRules", () => {
       expect.arrayContaining([
         "src/constants/userFacingCopy.registry.ts",
         "src/constants/marketingPublicCopy.ts",
+        "src/constants/publicShareUnavailable.constants.ts",
       ]),
     );
   });

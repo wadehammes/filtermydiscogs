@@ -29,7 +29,7 @@ Search, filter, and play your Discogs collection. Crates, playlists, dashboard s
 - Release modal: tracklist, similar releases, rating, Discogs notes; in-app queue; Discogs and YouTube playback with per-track overrides
 - Playlists: cross-release lists in the side panel; reorder and play; public `/playlist/[id]` for logged-out listeners; report wrong embeds on public pages
 - Crates: stage releases from collection; owner hub at `/crates`; packing checklist; public `/crate/[id]`
-- Public listen: `/release/[id]` without signing in
+- Public release page: `/release/[id]` without signing in
 - Dashboard and mosaic: collection insights; cover grids with JPEG/PNG export
 - Settings: theme, layout, sync, playback options, verified email, optional Stripe donation, analytics consent, delete account
 - When Discogs or deploys misbehave: outage toast ([status](https://status.discogs.com)), “new build” refresh toast, consent-gated analytics

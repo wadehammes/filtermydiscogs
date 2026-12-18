@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
 import {
   mockPrivatePlaylistApi,
@@ -7,9 +7,15 @@ import {
 } from "src/components/PublicPlaylist/PublicPlaylist.po";
 import {
   NOW_PLAYING_REGION_LABEL,
+  PUBLIC_PLAYLIST_SHARE_UNAVAILABLE_MAIN_LABEL,
   PUBLIC_SHARED_PLAYLIST_MAIN_LABEL,
 } from "src/constants/accessibilityLabels.constants";
 import { E2E_EMBED_MOCK_VIDEO_IDS } from "src/constants/e2eEmbedMock.constants";
+import { LOGIN_DEMO_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
+import {
+  publicShareUnavailableHeading,
+  publicShareUnavailableLoginFeature,
+} from "src/constants/publicShareUnavailable.constants";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { publicPlaylistInfoFactory } from "src/tests/factories/PublicPlaylistInfo.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
@@ -27,6 +33,10 @@ describe("PublicPlaylistClient", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     po = new PublicPlaylistPageObject();
+  });
+
+  afterEach(() => {
+    mockPublicPlaylistApi.mockReset();
   });
 
   it("labels the public shared playlist main landmark for screen readers", async () => {
@@ -239,5 +249,52 @@ describe("PublicPlaylistClient", () => {
         screen.getAllByText(seoSummary.facetKeywords[0]).length,
       ).toBeGreaterThan(0);
     }
+  });
+
+  it("shows a loading state while the public playlist query is pending", () => {
+    po.setupPublicPlaylistApiMocks();
+    mockPublicPlaylistApi.mockReturnValue(new Promise(() => {}));
+
+    po.renderPublicPlaylistPage();
+
+    expect(
+      screen.getByRole("main", {
+        name: PUBLIC_SHARED_PLAYLIST_MAIN_LABEL,
+      }),
+    ).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByText("Loading playlist...")).toBeInTheDocument();
+  });
+
+  it("shows unavailable state when the public playlist API fails", async () => {
+    po.setupPublicPlaylistApiMocks();
+    mockPublicPlaylistApi.mockReset();
+    mockPublicPlaylistApi.mockRejectedValue(
+      new Error("Playlist not found or is private"),
+    );
+
+    po.renderPublicPlaylistPage();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: publicShareUnavailableHeading("playlist"),
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("main", {
+        name: PUBLIC_PLAYLIST_SHARE_UNAVAILABLE_MAIN_LABEL,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "See a public playlist example" }),
+    ).toHaveAttribute("href", LOGIN_DEMO_PUBLIC_PLAYLIST_PATH);
+    expect(
+      screen.getByTestId("fmdPublicShareUnavailableFeatureCard-playlist"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: publicShareUnavailableLoginFeature("playlist").title,
+      }),
+    ).toBeInTheDocument();
   });
 });

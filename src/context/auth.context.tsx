@@ -151,7 +151,15 @@ export const AuthProvider = ({
   initialState: initialStateOverride,
   skipInitialAuthCheck = false,
 }: AuthProviderProps) => {
-  const [uiState, dispatch] = useReducer(authUiReducer, initialUiState);
+  const [uiState, dispatch] = useReducer(
+    authUiReducer,
+    initialStateOverride,
+    (override) => ({
+      ...initialUiState,
+      ...(override?.error != null ? { error: override.error } : {}),
+      ...(override?.isLoading ? { isLoading: override.isLoading } : {}),
+    }),
+  );
   const queryClient = useQueryClient();
   const router = useRouter();
   const prevRateLimitedRef = useRef(false);

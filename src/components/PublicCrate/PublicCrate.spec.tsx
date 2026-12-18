@@ -5,7 +5,11 @@ import {
   PublicCratePageObject,
 } from "src/components/PublicCrate/PublicCrate.po";
 import { PublicCrateClient } from "src/components/PublicCrate/PublicCrateClient.component";
-import { PUBLIC_SHARED_CRATE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
+import {
+  PUBLIC_CRATE_SHARE_UNAVAILABLE_MAIN_LABEL,
+  PUBLIC_SHARED_CRATE_MAIN_LABEL,
+} from "src/constants/accessibilityLabels.constants";
+import { publicShareUnavailableLoginFeature } from "src/constants/publicShareUnavailable.constants";
 import { authStatusFactory } from "src/tests/factories/AuthStatus.factory";
 import { crateFactory } from "src/tests/factories/Crate.factory";
 import { crateWithReleasesResponseFactory } from "src/tests/factories/CrateWithReleasesResponse.factory";
@@ -235,12 +239,28 @@ describe("PublicCrateClient", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole("heading", { name: "Crate Not Found" }),
+        screen.getByRole("heading", {
+          name: "This crate isn't available",
+        }),
       ).toBeInTheDocument();
     });
 
     expect(
-      screen.getByText("This crate is private and cannot be viewed."),
+      screen.getByRole("main", {
+        name: PUBLIC_CRATE_SHARE_UNAVAILABLE_MAIN_LABEL,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "See a public crate example" }),
+    ).toHaveAttribute("href", expect.stringContaining("/crate/"));
+    expect(
+      screen.getByTestId("fmdPublicShareUnavailableFeatureCard-crate"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: publicShareUnavailableLoginFeature("crate").title,
+      }),
     ).toBeInTheDocument();
   });
 });

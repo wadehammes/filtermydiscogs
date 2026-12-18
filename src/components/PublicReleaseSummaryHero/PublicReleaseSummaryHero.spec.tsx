@@ -74,7 +74,7 @@ describe("PublicReleaseSummaryHero", () => {
     ).toHaveAttribute("href", "https://www.discogs.com/release/249504");
   });
 
-  it("when copy listen link is activated, copies the public listen link", async () => {
+  it("when copy public link is activated, copies the public release URL", async () => {
     const { execCommandMock, restore } = setupExecCommandCopyMock(
       "https://filtermydisco.gs/release/249504",
     );
@@ -91,7 +91,7 @@ describe("PublicReleaseSummaryHero", () => {
       po.renderHero(release);
 
       await user.click(
-        screen.getByRole("button", { name: "Copy listen link" }),
+        screen.getByRole("button", { name: "Copy public link" }),
       );
 
       await waitFor(() => {

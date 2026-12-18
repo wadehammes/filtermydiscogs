@@ -4,9 +4,9 @@ export const LOGIN_PAGE_SITE_COPY = {
   tagline: "Discover and play your Discogs collection",
   heroLead:
     "Deep sorting and filtering, natural-language search, crates and playlists with in-app playback, cover-art mosaics, and more.",
-  lead: "Discogs catalogs your physical media. FilterMyDisco.gs is a free companion to search and filter it, queue tracks for in-app playback, build playlists and crates, and share public listen links.",
+  lead: "Discogs catalogs your physical media. FilterMyDisco.gs is a free companion to search and filter it, queue tracks for in-app playback, build playlists and crates, and publish public pages for crates and playlists.",
   description:
-    "Free Discogs companion: filter by genre, style, format, and year; queue in-app playback; build crates and playlists; share listen links. Sign in with OAuth.",
+    "Free Discogs companion: filter by genre, style, format, and year; queue in-app playback; build and publish public crates and playlists. Sign in with OAuth.",
   previewAltSuffix:
     "app preview with collection filters, release cards, in-app playback, playlists, crates, collection insights, and on-repeat stats",
 } as const;
@@ -15,11 +15,11 @@ export const LOGIN_PAGE_UI_COPY = {
   bottomCtaHeading: "Connect your collection",
   featuresSectionHeading: "Features",
   featuresSectionLede:
-    "The same Discogs sync underneath: crates, playlists, insights, mosaics, Collection Ask, and in-app playback from a queue.",
-  publicShareTeaserLead: "Listen to a ",
-  publicShareTeaserPlaylistLinkLabel: "shared playlist",
+    "Once your collection is synced from Discogs, you get search and filters, Collection Ask, insights, crates, playlists, cover-art mosaics, and queued in-app playback.",
+  publicShareTeaserLead: "Open a ",
+  publicShareTeaserPlaylistLinkLabel: "public playlist",
   publicShareTeaserJoiner: " or browse a ",
-  publicShareTeaserCrateLinkLabel: "shared crate",
+  publicShareTeaserCrateLinkLabel: "public crate",
   publicShareTeaserSuffix: " (no sign-in required).",
   termsPrivacyLink: "Terms & Privacy",
   finePrintFreePrefix: "Free to use (",

@@ -1,8 +1,8 @@
 # FilterMyDisco.gs
 
-> Free web companion for your Discogs collection: search and filter releases, queue in-app playback, build crates and playlists, and share public listen links. Not affiliated with Discogs.
+> Free web companion for your Discogs collection: search and filter releases, queue in-app playback, build crates and playlists, and publish public pages for crates and playlists. Not affiliated with Discogs.
 
-FilterMyDisco.gs is independent software by Wade Hammes. Sign in with Discogs OAuth to use your own collection. Public crates, playlists, and release listen pages work without sign-in when shared.
+FilterMyDisco.gs is independent software by Wade Hammes. Sign in with Discogs OAuth to use your own collection. Public crates, playlists, and release pages work without sign-in when someone sends you a link.
 
 ## Pages
 
@@ -11,7 +11,7 @@ FilterMyDisco.gs is independent software by Wade Hammes. Sign in with Discogs OA
 - [FAQ](https://www.filtermydisco.gs/faq): Common questions (sign-in, playback, data, sharing)
 - [Contact](https://www.filtermydisco.gs/contact): Message the team
 - [Legal](https://www.filtermydisco.gs/legal): Terms, privacy, cookies, delete account
-- [Public playlist example](https://www.filtermydisco.gs/playlist/cc096211-f8c8-4121-84d0-c7019e4350f9): Listen without sign-in
+- [Public playlist example](https://www.filtermydisco.gs/playlist/cc096211-f8c8-4121-84d0-c7019e4350f9): Open without sign-in
 
 ## More detail
 

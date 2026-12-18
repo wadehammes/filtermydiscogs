@@ -1,3 +1,5 @@
+export const COPY_PUBLIC_RELEASE_LINK_LABEL = "Copy public link";
+
 export const PUBLIC_RELEASE_NO_PLAYABLE_TRACKS_NOTE =
   "No tracks on this release have playable videos yet.";
 

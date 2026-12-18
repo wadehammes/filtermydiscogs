@@ -17,7 +17,7 @@ import { usePublicReleaseListenPageState } from "src/components/PublicReleasePag
 import { PublicShareMarketingSection } from "src/components/PublicShareMarketingSection/PublicShareMarketingSection.component";
 import { PublicSharePlaybackShell } from "src/components/PublicSharePlaybackShell/PublicSharePlaybackShell.component";
 import tracklistStyles from "src/components/ReleaseTracklist/ReleaseTracklist.module.css";
-import { PUBLIC_RELEASE_LISTEN_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
+import { PUBLIC_RELEASE_PAGE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import { TABLET_UP_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import skeletonPulseStyles from "src/styles/modules/skeleton-pulse.module.css";
@@ -297,7 +297,7 @@ export const PublicReleasePage = ({
 }: PublicReleasePageProps) => (
   <main
     data-testid="fmdPublicReleasePage"
-    aria-label={PUBLIC_RELEASE_LISTEN_MAIN_LABEL}
+    aria-label={PUBLIC_RELEASE_PAGE_MAIN_LABEL}
   >
     <PublicSharePlaybackShell>
       <PublicReleaseClient releaseId={releaseId} {...rest} />

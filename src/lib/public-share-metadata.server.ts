@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { PublicShareUnavailableKind } from "src/constants/publicShareUnavailable.constants";
 import {
   getMetadataSiteUrl,
   PAGE_DESCRIPTIONS,
@@ -11,7 +12,7 @@ import {
 import { resolvePublicCrateShareMetaDescription } from "src/utils/publicCrateDescription";
 import { resolvePlaylistPublicShareMetaDescription } from "src/utils/publicPlaylistDescription";
 
-export type PublicShareMetadataKind = "crate" | "playlist";
+export type PublicShareMetadataKind = PublicShareUnavailableKind;
 
 export type PublicSharePageMetadataResolved = {
   name: string;

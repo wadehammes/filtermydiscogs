@@ -8,7 +8,13 @@ export const PUBLIC_SHARED_CRATE_MAIN_LABEL = "Public shared crate";
 
 export const PUBLIC_SHARED_PLAYLIST_MAIN_LABEL = "Public shared playlist";
 
-export const PUBLIC_RELEASE_LISTEN_MAIN_LABEL = "Public release listen page";
+export const PUBLIC_CRATE_SHARE_UNAVAILABLE_MAIN_LABEL =
+  "Unavailable public crate";
+
+export const PUBLIC_PLAYLIST_SHARE_UNAVAILABLE_MAIN_LABEL =
+  "Unavailable public playlist";
+
+export const PUBLIC_RELEASE_PAGE_MAIN_LABEL = "Public release page";
 
 export const NOW_PLAYING_REGION_LABEL = "Now playing";
 
