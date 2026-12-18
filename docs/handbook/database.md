@@ -43,6 +43,7 @@ Runtime uses **`DATABASE_URL_POOLED`** when its DB identity (user + database pat
 
 ```bash
 pnpm db:verify-env-alignment    # file + shell: POSTGRES_URL vs DATABASE_URL_POOLED; stale mise exports
+pnpm db:local-env-check         # sync pooled URLs in .env.local + verify (clears stale shell DATABASE_URL*); pnpm db:local-env -- prisma … for prod DDL after db:pull:prod
 # or fix in file:
 node --experimental-strip-types scripts/sync-pooled-database-url-from-postgres.ts .env.local
 # on Vercel (integration source of truth):
