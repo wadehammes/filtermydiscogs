@@ -339,4 +339,80 @@ describe("useDraggablePanel", () => {
 
     panel.remove();
   });
+
+  it("when drag ends, persists the floating position to sessionStorage", async () => {
+    const { result } = renderHook(() =>
+      useDraggablePanel({
+        enabled: true,
+        storageKey: "drag-persist-panel-layout",
+      }),
+    );
+
+    const panel = document.createElement("div");
+    document.body.appendChild(panel);
+
+    jest.spyOn(panel, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      width: 320,
+      height: 200,
+      top: 0,
+      left: 0,
+      right: 320,
+      bottom: 200,
+      toJSON: () => ({}),
+    });
+
+    const setPointerCapture = jest.fn();
+
+    act(() => {
+      result.current.panelRef.current = panel;
+      result.current.handlePointerDown({
+        preventDefault: jest.fn(),
+        currentTarget: { setPointerCapture },
+        target: panel,
+        clientX: 100,
+        clientY: 100,
+        pointerId: 6,
+      } as unknown as React.PointerEvent<HTMLElement>);
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => {
+      fireEvent.pointerMove(window, {
+        clientX: 120,
+        clientY: 130,
+        pointerId: 6,
+        buttons: 1,
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.isDragging).toBe(true);
+    });
+
+    act(() => {
+      fireEvent.pointerUp(window, { pointerId: 6 });
+    });
+
+    await waitFor(() => {
+      expect(result.current.isDragging).toBe(false);
+    });
+
+    await waitFor(() => {
+      const stored = sessionStorage.getItem("drag-persist-panel-layout");
+      expect(stored).not.toBeNull();
+      const parsed = JSON.parse(stored ?? "{}") as {
+        position: { x: number; y: number };
+        scale: number;
+      };
+      expect(parsed.position).toEqual({ x: 20, y: 30 });
+      expect(parsed.scale).toBe(DEFAULT_VIDEO_PANEL_INITIAL_SCALE);
+    });
+
+    panel.remove();
+  });
 });
