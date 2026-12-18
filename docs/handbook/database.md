@@ -19,27 +19,135 @@ Domain models use **PascalCase** plural names (`Users`, `Crates`, `CrateReleases
 | Emit contract types | `pnpm contract:emit` |
 | Re-infer contract from live DB | `pnpm contract:infer` |
 | Apply contract to DB | `pnpm db:push` (`prisma db update`) |
-| Deploy pending graph migrations | `pnpm db:migrate:deploy` |
-| Sign DB after contract changes | `pnpm db:sign` |
+| Deploy pending graph migrations (preview/local only) | `pnpm db:migrate:deploy` |
+| Sign DB (preview/local reconcile path only) | `pnpm db:sign` |
 | Verify marker + schema | `pnpm db:verify` |
+| Validate migration files (no DB) | `pnpm migration:check` |
 | Plan next migration | `pnpm migration:plan` |
 
-`postinstall` runs **`contract:emit`** only (no **`DATABASE_URL`** required — [`prisma.config.ts`](../../prisma.config.ts) omits `db.connection` when unset). **`pnpm build`** on Vercel runs **`contract:emit`**, **[`scripts/migrate-deploy.sh`](../../scripts/migrate-deploy.sh)** (**`prisma db migrate --yes`** when **`DATABASE_URL`** is set), **[`scripts/db-verify-build.sh`](../../scripts/db-verify-build.sh)** (**`prisma db verify`** — fails the build on **`CONTRACT.SIGNATURE_MISMATCH`**), then **`next build`**. DB sign/verify and other `db:*` scripts load **`.env.local`** via **`dotenv-cli -o`** (override shell/mise exports). **`pnpm db:verify-env-alignment`** checks the file **and** warns when **`DATABASE_URL`** / **`POSTGRES_URL`** / **`DATABASE_URL_POOLED`** already in the environment disagree with that file.
+`postinstall` runs **`contract:emit`** only (no **`DATABASE_URL`** required — [`prisma.config.ts`](../../prisma.config.ts) omits `db.connection` when unset). **`pnpm build`** on Vercel runs **`contract:emit`**, **[`scripts/migrate-deploy.sh`](../../scripts/migrate-deploy.sh)** (**`prisma migration check`**, then **`prisma db migrate --yes --to production|preview --permit-policy-change`** when **`VERCEL_ENV`** is set), **[`scripts/db-verify-build.sh`](../../scripts/db-verify-build.sh)** (**`prisma db verify`** — fails the build on **`CONTRACT.SIGNATURE_MISMATCH`**), then **`next build`**. **Production Postgres never uses `prisma db update` (reconcile).** Refs **[`migrations/app/refs/production.json`](../../migrations/app/refs/production.json)** (`change: ["migrate"]`) and **`preview.json`** (`migrate` + `reconcile`) declare Prisma 8 change policy; the production build applies the production ref so **`db update`** / **`db sign`** are refused at the database after the first successful production deploy with this wiring.
+
+Mutating **`db:*`** scripts against **`.env.local`** go through **[`scripts/run-prisma-with-local-env.sh`](../../scripts/run-prisma-with-local-env.sh)** and **[`scripts/guard-local-database-mutation.sh`](../../scripts/guard-local-database-mutation.sh)** — blocked when **`pnpm db:pull:prod`** stamped **`FMD_DATABASE_TARGET=production`**. DDL on production runs **only** inside **`pnpm build`** on Vercel (same release as the app). **`pnpm db:verify-env-alignment`** checks the file **and** warns when **`DATABASE_URL`** / **`POSTGRES_URL`** / **`DATABASE_URL_POOLED`** already in the environment disagree with that file.
 
 ### Production / preview database (releases)
 
-**Not every release needs manual DDL.** Automated migrate + verify on deploy block promoting a new contract ahead of Postgres. Still run the checklist when **`db update --dry-run`** shows destructive consent flags, when **`migration status`** reports **`SIGNATURE_NOT_IN_GRAPH`**, or when logs show **`CONTRACT_SIGNATURE_*`** / **`contract-signature-verification`** warnings. Before a **`v*`** tag, **`scripts/release-local.sh`** runs **`pnpm db:release-preflight:production`** ( **`db verify`** + **`db update --dry-run`** + **`migration status`** on pulled production env). Use **`pnpm db:release-preflight:preview`** for preview/staging.
+**Not every release needs manual DDL.** Ship contract + migration files in git; **Vercel `pnpm build` applies pending migrations and verifies** before **`next build`**. That keeps schema and app on the same deployment (avoid running reconcile/`db update` on production from a laptop — it changes Postgres immediately while old app code may still be live).
 
-Runtime uses **`DATABASE_URL_POOLED`** when its DB identity (user + database path) matches **`POSTGRES_URL`** / **`DATABASE_URL`**; otherwise [`readRuntimeDatabaseUrlFromEnv`](../../src/lib/databaseUrlEnv.ts) derives the pooled host from the integration URL so a stale pooled secret cannot route traffic to a different Postgres. Still run **`pnpm db:apply-vercel-database-env`** when secrets drift; misaligned **`DATABASE_URL_POOLED`** previously caused **`CONTRACT_SIGNATURE_*`** warnings after **`db:sign`** on the real database.
+Before a **`v*`** tag, **`scripts/release-local.sh`** runs **`pnpm db:release-preflight:production`** (read-only: **`migration check`**, informational **`db verify`**, **`migration status --to production`**, **`db migrate --dry-run --to production --permit-policy-change`** on pulled production env — same **`--permit-policy-change`** as **`migrate-deploy.sh`**). Preflight **does not** block the tag on **`db verify`** mismatch; under migrate-only, production stays on the old contract until the deploy build applies migrations — **`db-verify-build.sh`** enforces verify **after** migrate. Use **`pnpm db:release-preflight:preview`** for preview/staging. Investigate when preflight migrate dry-run or build logs show **`SIGNATURE_NOT_IN_GRAPH`**, destructive pending migrations, or **`CONTRACT_SIGNATURE_*`** warnings — fix with **`migration plan`** + commit, not production **`db update`**.
 
-**When `src/prisma/contract.prisma` or migrations ship (per environment):**
+Runtime uses **`DATABASE_URL_POOLED`** when its DB identity (user + database path) matches **`POSTGRES_URL`** / **`DATABASE_URL`**; otherwise [`readRuntimeDatabaseUrlFromEnv`](../../src/lib/databaseUrlEnv.ts) derives the pooled host from the integration URL so a stale pooled secret cannot route traffic to a different Postgres. Still run **`pnpm db:apply-vercel-database-env`** when secrets drift; misaligned **`DATABASE_URL_POOLED`** previously caused **`CONTRACT_SIGNATURE_*`** warnings after signing on the real database.
 
-| Target | Steps |
-|--------|--------|
-| **Preview** (staging branch deploys) | `pnpm db:pull:staging` → [`pnpm db:verify-env-alignment`](../../package.json) (or sync below) → `pnpm migration:status` → `pnpm db:migrate:deploy` when pending → `pnpm db:verify` → `pnpm db:sign` |
-| **Production** (after `main` / tag release) | `pnpm db:pull:prod` → alignment → migrate → verify → sign |
+**When `src/prisma/contract.prisma` or migrations ship:**
 
-**Alignment before sign** (local `.env.local` after pull):
+| Target | Local / preflight | Applies DDL |
+|--------|-------------------|-------------|
+| **Preview** (staging branch → Vercel Preview) | `pnpm db:pull:staging` → alignment → **`pnpm migration:status`** / **`db:release-preflight:preview`**. Optional: **`pnpm db:push`** or **`pnpm db:migrate:deploy`** against preview when iterating. | **Vercel Preview `pnpm build`** (`--to preview`) |
+| **Production** (tag → **`main`** → Vercel Production) | **`pnpm db:release-preflight:production`** before tag only. **`pnpm db:pull:prod`** is for read-only verify/status — **no** local **`db:push`**, **`db sign`**, or **`db migrate`**. | **Vercel Production `pnpm build`** (`--to production`) |
+
+After **`migration plan`** commits a new package, point refs at the new head: **`pnpm exec prisma migration ref set production <migration-dir>`** and the same for **`preview`** (or update both ref **`hash`** fields to the destination contract). **`make release`** ([platform.md → Releases](platform.md#releases)) runs production preflight and tags; it does **not** migrate — production DDL is always the production deploy build.
+
+### Production database release runbook
+
+**Agents:** load **[`.cursor/skills/production-database-release/SKILL.md`](../../.cursor/skills/production-database-release/SKILL.md)** and follow it end-to-end when the user mentions production DB release, preflight, contract migrations, `db:pull:prod`, or avoiding manual prod DDL. Humans can use this section or ask the agent to run **`/production-database-release`**.
+
+This matches **Prisma 8** guidance: production changes **only** through committed **`migration plan`** + **`db migrate`** in the deploy pipeline — never **`prisma db update` (reconcile)** on production. Preview/local may still **`db update`** (`pnpm db:push`) when the preview ref allows **`reconcile`**.
+
+#### Principles
+
+| Rule | Why |
+|------|-----|
+| **Production DDL only in Vercel `pnpm build`** | Schema and app ship on the same deployment; manual prod DDL ahead of deploy breaks live traffic (missing columns → API 500s). |
+| **`migration plan` + git + `db migrate` on deploy** | Reviewable, replayable history; Prisma migrate-only policy on prod refuses reconcile. |
+| **Preflight is read-only on production** | `db:release-preflight:production` checks migration graph/plan; it does not apply DDL or block on pre-migrate **`db verify`**. |
+| **Never reset prod** | Recover with new migrations or off-graph procedures in Prisma docs — not `db update` on migrate-only databases. |
+
+#### Policy refs (repo)
+
+| Ref file | `change` policy | Used by |
+|----------|----------------|---------|
+| [`migrations/app/refs/production.json`](../../migrations/app/refs/production.json) | **`migrate` only** | Vercel **Production** build (`migrate-deploy.sh` → `--to production --permit-policy-change`) |
+| [`migrations/app/refs/preview.json`](../../migrations/app/refs/preview.json) | **`migrate` + `reconcile`** | Vercel **Preview** build; local **`db:push`** after `db:pull:staging` |
+
+After the first successful production deploy with this wiring, Postgres records migrate-only policy; **`prisma db update`** and **`db sign`** against production fail with **`MIGRATION.CHANGE_POLICY_FORBIDS`** even if someone bypasses the local guard.
+
+#### Local guard (laptop)
+
+| Mechanism | Behavior |
+|-----------|----------|
+| **`pnpm db:pull:prod`** | Stamps **`FMD_DATABASE_TARGET=production`** in **`.env.local`** via [`stamp-fmd-database-target.sh`](../../scripts/stamp-fmd-database-target.sh). |
+| **`run-prisma-with-local-env.sh`** | All mutating **`db:*`** scripts route through here. |
+| **`guard-local-database-mutation.sh`** | Blocks **`db push`**, **`db sign`**, **`db migrate:*`** when target is production (unless **`FMD_PRISMA_DEPLOY_PIPELINE=1`** in CI/Vercel build). |
+
+**Removed:** one-off **`db:reconcile-production-vote-removal`** and **`db:migrate:prod`** — do not reintroduce.
+
+#### Flow (contract or migration release)
+
+```mermaid
+flowchart TD
+  A[Edit contract.prisma] --> B[pnpm contract:emit]
+  B --> C[pnpm migration:plan on preview DB]
+  C --> D[Commit migrations/ + snapshots + refs]
+  D --> E[Merge to staging — Preview build applies migrate --to preview]
+  E --> F[pnpm db:release-preflight:production]
+  F --> G{Green?}
+  G -->|no| H[Fix graph or migrations — never prod db update]
+  G -->|yes| I[pnpm release / tag v*]
+  I --> J[main Production build: migrate --to production + verify + next build]
+```
+
+#### Authoring a new migration (preview)
+
+1. **`pnpm db:pull:staging`** (preview DB; **`FMD_DATABASE_TARGET=preview`**).
+2. **`pnpm db:verify-env-alignment`** (or sync pooled URL — see Alignment below).
+3. Edit [`src/prisma/contract.prisma`](../../src/prisma/contract.prisma) → **`pnpm contract:emit`**.
+4. **`pnpm migration:plan`** — answer data-loss flags (`--delete` / `--rename` / `--convert` as prompted). Edit **`migration.ts`** placeholders if needed; self-emit with `node migrations/app/<dir>/migration.ts`.
+5. **`pnpm migration:check`** (no DB).
+6. **`pnpm exec prisma migration ref set preview <migration-dir>`** and **`… ref set production <migration-dir>`** (or update both ref **`hash`** fields to the destination contract).
+7. Apply on preview: merge to **`staging`** and let Preview **`pnpm build`** run, *or* locally **`pnpm db:migrate:deploy`** / **`pnpm db:push`** when iterating.
+8. **`pnpm test:changed`** / **`pnpm lint:all`**; PR stack per [platform.md → Stacked PRs](platform.md#stacked-pull-requests-st).
+
+#### Shipping to production (human or agent)
+
+1. Confirm Preview deploy green after merge.
+2. From **`staging`**: **`pnpm db:release-preflight:production`** (or **`pnpm release`**, which runs it before tagging).
+3. If preflight fails on migrate dry-run (**`SIGNATURE_NOT_IN_GRAPH`**, **`MIGRATION.POLICY_MISMATCH`** without **`--permit-policy-change`**, destructive pending steps): fix with **new committed migrations** — **do not** run **`prisma db update`** on production. **`db verify`** may warn before tag when migrations are pending; the Production build must show **`db-verify-build: OK`** after migrate.
+4. **`pnpm release`** (or **`release-tag`** workflow) — tag only; **no** local prod migrate.
+5. Watch Vercel Production build: **`migrate-deploy.sh`** → **`db migrate --to production`** → **`db-verify-build.sh`** → **`next build`**.
+6. Smoke critical routes; watch Sentry for SQL / contract errors.
+
+#### Allowed vs forbidden (production)
+
+| Allowed locally (after `db:pull:prod`) | Forbidden on production |
+|--------------------------------------|-------------------------|
+| **`pnpm db:verify`** | **`pnpm db:push`** (`db update`) |
+| **`pnpm exec dotenv-cli -o -e .env.local -- prisma migration status --to production`** | **`pnpm db:sign`** |
+| **`pnpm db:release-preflight:production`** | **`pnpm db:migrate:deploy`** with prod-stamped `.env.local` |
+| Read-only **`prisma db migrate --dry-run --to production --permit-policy-change`** (preflight file) | Any custom script wrapping **`prisma db update --delete …`** |
+
+#### Scripts and package commands
+
+| Command | Role |
+|---------|------|
+| **`pnpm migration:check`** | No DB — validate migration files before PR/release. |
+| **`pnpm db:release-preflight:preview`** | Read-only preview gate. |
+| **`pnpm db:release-preflight:production`** | Read-only production gate before tag (hard-fail migrate dry-run; advisory verify). |
+| **`pnpm release`** | Vercel team verify + production preflight + tag push ([`release-local.sh`](../../scripts/release-local.sh)). |
+| **`scripts/migrate-deploy.sh`** | **`migration check`** + **`db migrate --to production|preview`** during **`pnpm build`**. |
+| **`scripts/db-verify-build.sh`** | **`db verify`** during **`pnpm build`**. |
+
+#### Incidents and diagnostics
+
+| Symptom | Likely cause | Response |
+|---------|--------------|----------|
+| **`column … does not exist`** right after manual prod DDL | DB ahead of deployed app | **Deploy** matching app from **`staging`**/`main`; do not run more DDL. |
+| **`CONTRACT.SIGNATURE_MISMATCH`** on build | Pending migration not applied | Fix graph; ensure Production build runs **`db migrate`** (check build logs). |
+| **`SIGNATURE_NOT_IN_GRAPH`** | DB signature not on migration path | **`migration plan`** from signature to target — [Prisma P8 migrations reference](https://www.prisma.io/docs/orm/migrations/applying-a-migration); never prod **`db update`**. |
+| **`MIGRATION.CHANGE_POLICY_FORBIDS`** on `db update` | Migrate-only policy (expected) | Use **`db migrate`** via deploy only. |
+| **`MIGRATION.POLICY_MISMATCH`** on preflight dry-run | Dry-run without **`--permit-policy-change`** while DB has no migrate-only policy yet | Preflight and **`migrate-deploy.sh`** both pass **`--permit-policy-change`**; first production deploy records policy. |
+
+Official Prisma CLI: [db migrate](https://www.prisma.io/docs/cli/db-migrate), [db update](https://www.prisma.io/docs/cli/db-update) (preview/local reconcile only), [Applying a migration](https://www.prisma.io/docs/orm/migrations/applying-a-migration).
+
+**Alignment** (when pulling env for preflight or preview work):
 
 ```bash
 pnpm db:verify-env-alignment    # file + shell: POSTGRES_URL vs DATABASE_URL_POOLED; stale mise exports
@@ -50,8 +158,6 @@ pnpm db:apply-vercel-database-env production   # or preview
 ```
 
 After **updating Vercel env** without a git deploy, trigger a **new Production deployment** so functions read the new **`DATABASE_URL_POOLED`**.
-
-**`make release`** ([platform.md → Releases](platform.md#releases)) does not run migrate/sign — run the production row above when the release diff includes contract work; skip when the release is app-only.
 
 Legacy timestamp SQL under [`prisma/migrations/`](../../prisma/migrations/) remains applied on existing databases; new schema changes use the P8 graph migration CLI.
 
@@ -160,7 +266,7 @@ pnpm db:verify          # confirm contract matches DB
 pnpm dev                # app uses .env.local
 ```
 
-**`db:pull:dev`** pulls the **Development** target (same **`DATABASE_URL`** as Preview on this project). Use **`db:pull:prod`** / **`db:migrate:prod`** only when intentionally touching production.
+**`db:pull:dev`** pulls the **Development** target (same **`DATABASE_URL`** as Preview on this project). **`db:pull:prod`** stamps **`FMD_DATABASE_TARGET=production`** and enables the local mutation guard — use only for **read-only** **`db:verify`** / **`migration status`** / preflight, not for DDL.
 
 **Commit** [`src/prisma/contract.json`](../../src/prisma/contract.json) and [`src/prisma/contract.d.ts`](../../src/prisma/contract.d.ts) (regenerated by **`pnpm contract:emit`**).
 

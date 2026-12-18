@@ -19,6 +19,7 @@ Local setup (Node, OAuth app, database) stays in the root **[README.md](../../RE
 | Filters, collection view, auth session | [patterns.md](patterns.md), [feature-guides/client-state.md](feature-guides/client-state.md) |
 | Playback, queue, YouTube embed | [feature-guides/playback.md](feature-guides/playback.md), [playback-embed-invariants.md](playback-embed-invariants.md) |
 | Crates, playlists, Prisma | [database.md](database.md), [feature-guides/crates-and-playlists.md](feature-guides/crates-and-playlists.md) |
+| Production database / schema releases | [database.md → Production database release runbook](database.md#production-database-release-runbook) · Cursor **`/production-database-release`** |
 | `src/app/api/*` | [api-routes.md](api-routes.md), [database.md](database.md#api-routes) |
 | Discogs OAuth or upstream API | [discogs.md](discogs.md) |
 | CI, env, deploy, `next.config` | [platform.md](platform.md) |

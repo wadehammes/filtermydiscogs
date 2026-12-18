@@ -18,6 +18,7 @@ Trunk branch: **staging**. Stack work: **`st`** / gh-stack ([docs/handbook/platf
 - [docs/handbook/architecture.md](docs/handbook/architecture.md): Five-minute orientation.
 - [docs/handbook/conventions.md](docs/handbook/conventions.md): TypeScript, React, CSS, testing (authoritative detail).
 - [docs/handbook/api-routes.md](docs/handbook/api-routes.md): Auth tiers and `api.*` → routes.
+- [docs/handbook/database.md#production-database-release-runbook](docs/handbook/database.md#production-database-release-runbook): Production DB releases (migrate-only). Agent skill: [.cursor/skills/production-database-release/SKILL.md](.cursor/skills/production-database-release/SKILL.md).
 
 ## Humans
 

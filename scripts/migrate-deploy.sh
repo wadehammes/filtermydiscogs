@@ -32,6 +32,39 @@ if [ -z "${MIGRATE_URL:-}" ]; then
 fi
 
 export DATABASE_URL="$(append_connect_timeout "$MIGRATE_URL")"
+export FMD_PRISMA_DEPLOY_PIPELINE=1
+
+echo "migrate-deploy: prisma migration check"
+pnpm exec prisma migration check
+
+MIGRATE_REF=""
+MIGRATE_EXTRA=()
+case "${VERCEL_ENV:-}" in
+  production)
+    MIGRATE_REF="production"
+    MIGRATE_EXTRA=(--to production --permit-policy-change)
+    ;;
+  preview)
+    MIGRATE_REF="preview"
+    MIGRATE_EXTRA=(--to preview --permit-policy-change)
+    ;;
+  development)
+    MIGRATE_REF="preview"
+    MIGRATE_EXTRA=(--to preview --permit-policy-change)
+    ;;
+  *)
+    if [[ -n "${CI:-}" && "${CI:-}" != "false" ]]; then
+      MIGRATE_REF="preview"
+      MIGRATE_EXTRA=(--to preview --permit-policy-change)
+    fi
+    ;;
+esac
+
+if [[ -n "${MIGRATE_REF}" ]]; then
+  echo "migrate-deploy: targeting ref ${MIGRATE_REF} (VERCEL_ENV=${VERCEL_ENV:-unset})"
+else
+  echo "migrate-deploy: no VERCEL_ENV — applying pending migrations to emitted contract"
+fi
 
 MAX_ATTEMPTS="${PRISMA_MIGRATE_DEPLOY_ATTEMPTS:-5}"
 RETRY_DELAY_SEC="${PRISMA_MIGRATE_DEPLOY_RETRY_DELAY_SEC:-5}"
@@ -39,7 +72,7 @@ RETRY_DELAY_SEC="${PRISMA_MIGRATE_DEPLOY_RETRY_DELAY_SEC:-5}"
 attempt=1
 while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
   echo "Running prisma db migrate (attempt ${attempt}/${MAX_ATTEMPTS})..."
-  if pnpm exec prisma db migrate --yes; then
+  if pnpm exec prisma db migrate --yes "${MIGRATE_EXTRA[@]}"; then
     echo "Migrations applied successfully."
     exit 0
   fi
