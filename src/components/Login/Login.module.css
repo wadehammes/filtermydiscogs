@@ -36,12 +36,15 @@
 .heroPanel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-5);
   min-width: 0;
   width: 100%;
 
+  @media (width >= 768px) {
+    gap: var(--space-6);
+  }
+
   @media (width >= 1024px) {
-    gap: var(--space-8);
     grid-column: 1;
     grid-row: 1;
     padding-block-start: var(--space-2);
@@ -63,11 +66,15 @@
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   margin-inline: auto;
   max-width: min(100%, 36rem);
   text-align: center;
   width: 100%;
+
+  @media (width >= 768px) {
+    gap: var(--space-5);
+  }
 
   @media (width >= 1024px) {
     align-items: flex-start;
@@ -79,30 +86,43 @@
 }
 
 .tagline {
-  font-size: clamp(2.75rem, 7vw + 1rem, 4.75rem);
-  line-height: 1.08;
+  font-size: clamp(2rem, 5.5vw + 0.5rem, 2.75rem);
+  line-height: 1.1;
   margin: 0;
   text-wrap: balance;
   width: 100%;
+
+  @media (width >= 768px) {
+    font-size: clamp(2.75rem, 7vw + 1rem, 4.75rem);
+    line-height: 1.08;
+  }
 }
 
 .subtitle {
   color: var(--muted-foreground);
-  line-height: 1.55;
+  font-family: var(--font-family-body);
+  font-size: var(--text-base);
+  font-weight: var(--font-normal);
+  line-height: 1.5;
   margin: 0;
+  max-width: 34rem;
+  text-wrap: pretty;
   width: 100%;
+
+  @media (width >= 768px) {
+    font-size: var(--text-lg);
+    line-height: 1.55;
+  }
 }
 
 .publicSampleTeaser {
-  font-size: var(--text-meta-base);
+  color: var(--muted-foreground);
+  font-family: var(--font-family-body);
+  font-size: var(--text-sm);
   line-height: 1.45;
   margin: 0;
   max-width: min(100%, 34rem);
-  text-wrap: balance;
-
-  @media (width >= 1024px) {
-    text-wrap: wrap;
-  }
+  text-wrap: pretty;
 }
 
 .publicSampleLink {
@@ -121,7 +141,7 @@
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-6);
   margin-inline: auto;
   max-width: min(100%, 36rem);
   text-align: center;
@@ -135,10 +155,39 @@
   }
 }
 
+.heroPrimary {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+
+  @media (width >= 1024px) {
+    align-items: flex-start;
+  }
+}
+
+.heroConnectButton {
+  max-width: 100%;
+  min-width: min(100%, 20rem);
+  width: min(100%, 20rem);
+}
+
+.heroFootnotes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
 .finePrint {
+  color: var(--muted-foreground);
+  font-family: var(--font-family-body);
+  font-size: var(--text-sm);
   line-height: 1.45;
+  margin: 0;
   max-width: min(100%, 34rem);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .termsLink,

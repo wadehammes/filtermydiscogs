@@ -9,7 +9,7 @@ import { LOGIN_PAGE_UI_COPY } from "src/constants/loginPageCopy.registry";
 import { LOGIN_PREVIEW_VIDEO_URL } from "src/constants/loginPreviewMedia";
 import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constants";
 import { HOME_SAMPLE_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
-import { SITE_LEAD, SITE_TAGLINE } from "src/constants/siteMetadata";
+import { SITE_HERO_LEAD, SITE_TAGLINE } from "src/constants/siteMetadata";
 import { testUnauthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import { render, screen, waitFor, within } from "test-utils";
 
@@ -128,7 +128,7 @@ describe("Login", () => {
         name: new RegExp(SITE_TAGLINE),
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(SITE_LEAD)).toBeInTheDocument();
+    expect(screen.getByText(SITE_HERO_LEAD)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByTestId("mockYoutubeVideo")).toHaveAttribute(
         "data-src",

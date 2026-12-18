@@ -2,6 +2,8 @@ import { LOGIN_FEATURES } from "src/components/Login/loginFeatures.constants";
 
 export const LOGIN_PAGE_SITE_COPY = {
   tagline: "Discover and play your Discogs collection",
+  heroLead:
+    "Deep sorting and filtering, natural-language search, crates and playlists with in-app playback, cover-art mosaics, and more.",
   lead: "Discogs catalogs your physical media. FilterMyDisco.gs is a free companion to search and filter it, queue tracks for in-app playback, build playlists and crates, and share public listen links.",
   description:
     "Free Discogs companion: filter by genre, style, format, and year; queue in-app playback; build crates and playlists; share listen links. Sign in with OAuth.",
@@ -13,7 +15,7 @@ export const LOGIN_PAGE_UI_COPY = {
   bottomCtaHeading: "Connect your collection",
   featuresSectionHeading: "Features",
   featuresSectionLede:
-    "Filter your Discogs collection, play from a queue, and share crates and playlists as public listen links.",
+    "The same Discogs sync underneath: crates, playlists, insights, mosaics, Collection Ask, and in-app playback from a queue.",
   publicShareTeaserLead: "Listen to a ",
   publicShareTeaserPlaylistLinkLabel: "shared playlist",
   publicShareTeaserJoiner: " or browse a ",
@@ -41,6 +43,11 @@ export const getLoginPageCopyEntries = (
     {
       id: "site.tagline",
       text: LOGIN_PAGE_SITE_COPY.tagline,
+      source: "loginPageCopy.registry",
+    },
+    {
+      id: "site.heroLead",
+      text: LOGIN_PAGE_SITE_COPY.heroLead,
       source: "loginPageCopy.registry",
     },
     {
