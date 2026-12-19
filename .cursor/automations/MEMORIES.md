@@ -44,3 +44,4 @@ Interactive sessions: same keys as other sections when applicable (`FMD-NEXTJS-*
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
 | 2026-12-19 | playback-watchdog-sentry | `reportPlaybackSkipToSentry` dropped all watchdog skips before the not_embeddable probe | https://github.com/wadehammes/filtermydiscogs/pull/1727 | open |
+| 2026-12-19 | playback-iframe-load-harden | `PersistentYoutubeIframe` ignored the real load event after the 250ms fallback | https://github.com/wadehammes/filtermydiscogs/pull/1728 | open |
