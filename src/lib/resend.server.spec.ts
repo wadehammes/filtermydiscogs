@@ -107,4 +107,38 @@ describe("resend.server", () => {
       "Resend down",
     );
   });
+
+  it("retries once when Resend returns a transient API resolution error", async () => {
+    jest.useFakeTimers();
+    mockEmailsSend
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          message: "Unable to fetch data. The request could not be resolved.",
+          name: "application_error",
+        },
+      })
+      .mockResolvedValueOnce({ data: { id: "msg-2" } });
+
+    const pending = sendResendEmail(resendStub, baseInput);
+
+    await jest.advanceTimersByTimeAsync(600);
+    await pending;
+
+    expect(mockEmailsSend).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
+  });
+
+  it("does not retry when Resend returns a validation error", async () => {
+    mockEmailsSend.mockResolvedValue({
+      data: null,
+      error: { message: "Domain not verified", name: "validation_error" },
+    });
+
+    await expect(sendResendEmail(resendStub, baseInput)).rejects.toThrow(
+      "Domain not verified",
+    );
+
+    expect(mockEmailsSend).toHaveBeenCalledTimes(1);
+  });
 });
