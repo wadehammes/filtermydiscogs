@@ -75,19 +75,38 @@ export type ResendSendEmailInput = {
 
 const RESEND_SEND_RETRY_DELAY_MS = 500;
 
+export const RESEND_SEND_REQUEST_TIMEOUT_MS = 25_000;
+
 const TRANSIENT_RESEND_DELIVERY_MARKERS = [
   "unable to fetch data",
   "could not be resolved",
   "fetch failed",
+  "headers timeout",
   "econnreset",
   "etimedout",
   "enotfound",
   "socket hang up",
   "network error",
+  "the operation was aborted",
 ] as const;
 
+const collectDeliveryFailureText = (error: Error): string => {
+  const parts: string[] = [];
+  let current: unknown = error;
+
+  while (current instanceof Error) {
+    parts.push(current.message.trim().toLowerCase());
+    if (current.name.trim()) {
+      parts.push(current.name.trim().toLowerCase());
+    }
+    current = current.cause;
+  }
+
+  return parts.join(" ");
+};
+
 export const isTransientResendDeliveryFailure = (error: Error): boolean => {
-  const normalized = error.message.trim().toLowerCase();
+  const normalized = collectDeliveryFailureText(error);
 
   return TRANSIENT_RESEND_DELIVERY_MARKERS.some((marker) =>
     normalized.includes(marker),
@@ -103,14 +122,19 @@ const resendSendAttempt = async (
       ? { reply_to: input.replyTo }
       : resendReplyToSendFields();
 
-    const result = await resend.emails.send({
-      from: input.from,
-      to: input.to,
-      subject: input.subject,
-      text: input.text,
-      html: input.html,
-      ...replyFields,
-    });
+    const result = await resend.emails.send(
+      {
+        from: input.from,
+        to: input.to,
+        subject: input.subject,
+        text: input.text,
+        html: input.html,
+        ...replyFields,
+      },
+      {
+        signal: AbortSignal.timeout(RESEND_SEND_REQUEST_TIMEOUT_MS),
+      },
+    );
 
     if (result.error) {
       return new Error(
