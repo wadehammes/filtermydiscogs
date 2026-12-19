@@ -6,6 +6,7 @@ import {
   PUBLIC_CONTACT_FORM_RATE_LIMIT_CONFIG,
 } from "src/lib/ip-rate-limit";
 import { sendContactFormEmails } from "src/lib/sendContactFormEmails.server";
+import { sendContactFormSlackNotification } from "src/lib/sendContactFormSlackNotification.server";
 import { publicContactFormBodySchema } from "src/lib/validation/contactForm.schemas";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
 import { definedProps } from "src/utils/definedProps";
@@ -40,15 +41,20 @@ export async function POST(request: NextRequest) {
   const body = parsedBody.data;
   const verifiedUser = verified.user;
 
-  runContactRouteSideEffect(
-    sendContactFormEmails({
-      ...body,
-      ...definedProps({
-        username: verifiedUser.username,
-        discogsUserId: String(verifiedUser.userId),
-      }),
+  const notificationInput = {
+    ...body,
+    ...definedProps({
+      username: verifiedUser.username,
+      discogsUserId: String(verifiedUser.userId),
     }),
-    "Contact form notification email failed:",
+  };
+
+  runContactRouteSideEffect(
+    Promise.all([
+      sendContactFormEmails(notificationInput),
+      sendContactFormSlackNotification(notificationInput),
+    ]).then(() => undefined),
+    "Contact form notification failed:",
     PUBLIC_CONTACT_ROUTE,
   );
 
