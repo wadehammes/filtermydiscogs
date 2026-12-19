@@ -15,6 +15,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
+| 2025-12-19 | FMD-NEXTJS-1Z | `sendResendEmail` — transient Resend API fetch-resolution on contact form receipt mail | #1736 | open |
 
 ## weekly-ops
 

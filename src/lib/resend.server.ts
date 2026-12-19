@@ -73,12 +73,31 @@ export type ResendSendEmailInput = {
   replyTo?: string;
 };
 
-export const sendResendEmail = async (
+const RESEND_SEND_RETRY_DELAY_MS = 500;
+
+const TRANSIENT_RESEND_DELIVERY_MARKERS = [
+  "unable to fetch data",
+  "could not be resolved",
+  "fetch failed",
+  "econnreset",
+  "etimedout",
+  "enotfound",
+  "socket hang up",
+  "network error",
+] as const;
+
+export const isTransientResendDeliveryFailure = (error: Error): boolean => {
+  const normalized = error.message.trim().toLowerCase();
+
+  return TRANSIENT_RESEND_DELIVERY_MARKERS.some((marker) =>
+    normalized.includes(marker),
+  );
+};
+
+const resendSendAttempt = async (
   resend: Resend,
   input: ResendSendEmailInput,
-): Promise<void> => {
-  let deliveryError: Error | null = null;
-
+): Promise<Error | null> => {
   try {
     const replyFields = input.replyTo
       ? { reply_to: input.replyTo }
@@ -94,13 +113,38 @@ export const sendResendEmail = async (
     });
 
     if (result.error) {
-      deliveryError = new Error(
+      return new Error(
         result.error.message?.trim() || "Resend rejected the email",
       );
     }
+
+    return null;
   } catch (error) {
-    deliveryError =
-      error instanceof Error ? error : new Error("Resend send failed");
+    return error instanceof Error ? error : new Error("Resend send failed");
+  }
+};
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+
+export const sendResendEmail = async (
+  resend: Resend,
+  input: ResendSendEmailInput,
+): Promise<void> => {
+  let deliveryError = await resendSendAttempt(resend, input);
+
+  if (
+    deliveryError != null &&
+    isTransientResendDeliveryFailure(deliveryError)
+  ) {
+    console.warn(
+      "[Resend] Retrying send after transient failure:",
+      deliveryError.message,
+    );
+    await sleep(RESEND_SEND_RETRY_DELAY_MS);
+    deliveryError = await resendSendAttempt(resend, input);
   }
 
   if (deliveryError != null) {
