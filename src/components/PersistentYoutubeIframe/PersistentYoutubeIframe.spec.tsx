@@ -302,6 +302,40 @@ describe("PersistentYoutubeIframe", () => {
     expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledTimes(1);
   });
 
+  it("when the load fallback fires before iframe load, a later load event re-syncs progress without reloading the video", () => {
+    jest.useFakeTimers();
+
+    try {
+      render(
+        <PersistentYoutubeIframe
+          videoId="te2jJncBVG4"
+          videoTitle="Test video"
+          variant="hidden"
+        />,
+        { wrapper: createWrapper() },
+      );
+
+      const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
+      mockLoadAndPlayYoutubeVideo.mockClear();
+      mockRequestYoutubeEmbedPlaybackSync.mockClear();
+
+      jest.advanceTimersByTime(250);
+
+      expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledTimes(1);
+      const syncCallsAfterFallback =
+        mockRequestYoutubeEmbedPlaybackSync.mock.calls.length;
+
+      dispatchIframeLoad(iframe);
+
+      expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledTimes(1);
+      expect(
+        mockRequestYoutubeEmbedPlaybackSync.mock.calls.length,
+      ).toBeGreaterThan(syncCallsAfterFallback);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it("refreshes embed layout when the iframe mounts visible so YouTube controls render", () => {
     mockRefreshYoutubeEmbedPlayerLayout.mockClear();
 
