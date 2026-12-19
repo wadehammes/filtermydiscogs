@@ -95,6 +95,7 @@ export const loadPublicPlaylist = async (
         "artist",
         "releaseTitle",
         "youtubeId",
+        "youtubeIdUserSet",
         "discogsReleaseId",
       ),
     )

@@ -30,8 +30,9 @@ model Users {
 model UserTracks {
   userId         Int                 @map("user_id")
   trackKey       String              @map("track_key")
-  youtubeId      String?             @map("youtube_id")
-  trackTitle     String              @map("track_title")
+  youtubeId         String?             @map("youtube_id")
+  youtubeIdUserSet  Boolean             @default(false) @map("youtube_id_user_set")
+  trackTitle        String              @map("track_title")
   trackPosition  String              @map("track_position")
   releaseTitle   String?             @map("release_title")
   artist         String?

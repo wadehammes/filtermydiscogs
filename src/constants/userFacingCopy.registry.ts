@@ -59,7 +59,10 @@ import {
   MARKETING_PLAYLIST_BULLET,
   MARKETING_PLAYLIST_BULLET_PUBLIC_PAGE,
 } from "src/constants/marketingPublicCopy";
-import { formatPlaylistSkippedNotInCollectionToast } from "src/constants/playlistPlaybackCopy.constants";
+import {
+  formatPlaylistSkippedNotInCollectionToast,
+  PLAYLIST_TRACK_NOT_PLAYABLE_TOAST,
+} from "src/constants/playlistPlaybackCopy.constants";
 import { PUBLIC_RELEASE_NO_PLAYABLE_TRACKS_INFO_TOOLTIP } from "src/constants/publicReleaseListen.constants";
 import {
   PUBLIC_SHARE_UNAVAILABLE_BODY,
@@ -95,6 +98,14 @@ import {
   buildSupportProjectToastTitle,
   SUPPORT_PROJECT_TOAST_DESCRIPTION,
 } from "src/constants/supportProjectToast.constants";
+import {
+  TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_CLEARED_TOAST,
+  TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_FETCH_ERROR_TOAST,
+  TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_LABEL,
+  TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_LOADING_LABEL,
+  TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_SUCCESS_TOAST,
+  TRACK_YOUTUBE_OVERRIDE_SAVE_ERROR_TOAST,
+} from "src/constants/trackYoutubeOverrideCopy.constants";
 import { welcomeSignupEmailCopy } from "src/constants/welcomeSignupEmailCopy.constants";
 import {
   resolveWhatsNewBulletText,
@@ -445,6 +456,41 @@ export const getUserFacingCopyEntries = (
       source: "playlistPlaybackCopy.constants.ts",
     },
     {
+      id: "playlist.trackNotPlayableToast",
+      text: PLAYLIST_TRACK_NOT_PLAYABLE_TOAST,
+      source: "playlistPlaybackCopy.constants.ts",
+    },
+    {
+      id: "trackYoutubeOverride.discogsResetLabel",
+      text: TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_LABEL,
+      source: "trackYoutubeOverrideCopy.constants.ts",
+    },
+    {
+      id: "trackYoutubeOverride.discogsResetLoadingLabel",
+      text: TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_LOADING_LABEL,
+      source: "trackYoutubeOverrideCopy.constants.ts",
+    },
+    {
+      id: "trackYoutubeOverride.discogsResetSuccessToast",
+      text: TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_SUCCESS_TOAST,
+      source: "trackYoutubeOverrideCopy.constants.ts",
+    },
+    {
+      id: "trackYoutubeOverride.discogsResetClearedToast",
+      text: TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_CLEARED_TOAST,
+      source: "trackYoutubeOverrideCopy.constants.ts",
+    },
+    {
+      id: "trackYoutubeOverride.discogsResetFetchErrorToast",
+      text: TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_FETCH_ERROR_TOAST,
+      source: "trackYoutubeOverrideCopy.constants.ts",
+    },
+    {
+      id: "trackYoutubeOverride.saveErrorToast",
+      text: TRACK_YOUTUBE_OVERRIDE_SAVE_ERROR_TOAST,
+      source: "trackYoutubeOverrideCopy.constants.ts",
+    },
+    {
       id: "releaseSimilar.sidebarTitle",
       text: RELEASE_SIMILAR_SIDEBAR_TITLE,
       source: "releaseSimilarSidebar.constants.ts",
@@ -504,6 +550,7 @@ export const USER_FACING_COPY_SOURCE_FILES = [
   "src/constants/publicReleaseListen.constants.ts",
   "src/constants/publicShareUnavailable.constants.ts",
   "src/constants/playlistPlaybackCopy.constants.ts",
+  "src/constants/trackYoutubeOverrideCopy.constants.ts",
   "src/constants/releaseSimilarSidebar.constants.ts",
   "src/constants/whatsNew.constants.ts",
   "src/components/ReleaseSimilarSidebar/ReleaseSimilarSidebar.component.tsx",

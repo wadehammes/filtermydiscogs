@@ -24,4 +24,17 @@ describe("buildAddPlaylistTrackBody", () => {
     );
     expect(body.track_key).toBe("42:A");
   });
+
+  it("persists youtube_id on UserTrack metadata when provided", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "42" });
+
+    const body = buildAddPlaylistTrackBody({
+      release,
+      trackPosition: "A1",
+      trackTitle: "First",
+      youtubeId: "abc12345678",
+    });
+
+    expect(body.youtube_id).toBe("abc12345678");
+  });
 });

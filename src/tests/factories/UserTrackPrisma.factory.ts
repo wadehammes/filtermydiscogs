@@ -12,6 +12,7 @@ export type UserTrack = {
   userId: UserTrackRow["userId"];
   trackKey: UserTrackRow["trackKey"];
   youtubeId: UserTrackRow["youtubeId"];
+  youtubeIdUserSet: UserTrackRow["youtubeIdUserSet"];
   trackTitle: UserTrackRow["trackTitle"];
   trackPosition: UserTrackRow["trackPosition"];
   releaseTitle: UserTrackRow["releaseTitle"];
@@ -45,6 +46,7 @@ class UserTrackPrismaFactory extends BaseFactory<
       userId,
       trackKey: `${instanceId}:A1`,
       youtubeId: nullish([faker.string.alphanumeric(11)]) ?? null,
+      youtubeIdUserSet: false,
       trackTitle: faker.music.songName(),
       trackPosition: "A1",
       releaseTitle: nullish([faker.music.album()]) ?? null,

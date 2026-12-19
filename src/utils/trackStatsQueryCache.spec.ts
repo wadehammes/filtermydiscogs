@@ -165,21 +165,36 @@ describe("trackStatsQueryCache", () => {
     ).toEqual(cachedStats);
   });
 
-  it("buildYoutubeOverridesMapFromTrackStats maps trimmed youtube_id values", () => {
+  it("buildYoutubeOverridesMapFromTrackStats maps user-set trimmed youtube_id values", () => {
     expect(
       buildYoutubeOverridesMapFromTrackStats({
         "101:A1": {
           play_count: 0,
           listen_count: 0,
           youtube_id: "  dQw4w9WgXcQ  ",
+          youtube_id_user_set: true,
         },
         "101:A2": {
           play_count: 0,
           listen_count: 0,
           youtube_id: null,
+          youtube_id_user_set: false,
         },
       }),
     ).toEqual(new Map([["101:A1", "dQw4w9WgXcQ"]]));
+  });
+
+  it("buildYoutubeOverridesMapFromTrackStats omits auto-synced youtube_id values", () => {
+    expect(
+      buildYoutubeOverridesMapFromTrackStats({
+        "101:A1": {
+          play_count: 0,
+          listen_count: 0,
+          youtube_id: "dQw4w9WgXcQ",
+          youtube_id_user_set: false,
+        },
+      }),
+    ).toEqual(new Map());
   });
 
   it("resolveActiveTrackHasYoutubeOverride is true while stats are pending for an override-only track", () => {
@@ -223,6 +238,7 @@ describe("trackStatsQueryCache", () => {
           play_count: 0,
           listen_count: 0,
           youtube_id: "overrid1234",
+          youtube_id_user_set: true,
         },
       },
       fetchedStats: undefined,

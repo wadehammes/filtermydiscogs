@@ -120,7 +120,9 @@ interface UseReleasePlaybackQueueActionsParams {
     item: PlaybackQueueItem | null,
     options?: { forceEmbedReloadAfterUnavailableSkip?: boolean },
   ) => void;
-  settleSameUploadQueueAdvance: () => void;
+  settleSameUploadQueueAdvance: (options?: {
+    resetProgressForNewRelease?: boolean;
+  }) => void;
   setEmbedVideoId: (videoId: string | null) => void;
   clearPlayFromGestureRetries: () => void;
   syncEmbedToVideoId: (videoId: string) => void;
@@ -357,7 +359,9 @@ export const useReleasePlaybackQueueActions = ({
         preparedEmbedVideoId &&
         !needsPlaybackVideoSwitch
       ) {
-        settleSameUploadQueueAdvance();
+        settleSameUploadQueueAdvance({
+          resetProgressForNewRelease: !replaySameTrack,
+        });
       }
 
       if (startPaused) {

@@ -9,6 +9,7 @@ import {
   planPlaylistPlaybackStart,
   resolvePlaylistTracksToQueueItems,
   resolvePlaylistTrackToQueueItem,
+  resolvePlaylistTrackYoutubeVideoIdForQueue,
   shouldSyncUpcomingQueueToPlaylistOrder,
 } from "src/utils/playlistPlayback";
 
@@ -40,8 +41,8 @@ describe("resolvePlaylistTrackToQueueItem", () => {
       trackTitle: "Opening",
       artist: "Test Artist",
       releaseTitle: "Test Album",
-      youtubeVideoId: "dQw4w9WgXcQ",
       release,
+      youtubeVideoId: "dQw4w9WgXcQ",
     });
   });
 
@@ -67,6 +68,74 @@ describe("resolvePlaylistTrackToQueueItem", () => {
     expect(item?.release.basic_information.cover_image).toBe("");
     expect(item?.youtubeVideoId).toBe("dQw4w9WgXcQ");
     expect(item?.artist).toBe("Test Artist");
+  });
+});
+
+describe("resolvePlaylistTrackYoutubeVideoIdForQueue", () => {
+  it("returns the saved youtube_id when the row is user-set, even if the release is in the collection", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const trackRow = playlistTrackRowFactory.opening();
+
+    expect(
+      resolvePlaylistTrackYoutubeVideoIdForQueue(trackRow, [release]),
+    ).toBe("dQw4w9WgXcQ");
+  });
+
+  it("returns undefined for an in-collection row with no youtube_id and no Discogs embed", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const trackRow = playlistTrackRowFactory.opening({
+      youtube_id: null,
+      youtube_id_user_set: false,
+    });
+
+    expect(
+      resolvePlaylistTrackYoutubeVideoIdForQueue(trackRow, [release]),
+    ).toBeUndefined();
+  });
+
+  it("omits stale auto-sync youtube_id on in-collection rows until Discogs embed is known", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const trackRow = playlistTrackRowFactory.opening({
+      youtube_id: "staleId12345",
+      youtube_id_user_set: false,
+    });
+
+    expect(
+      resolvePlaylistTrackYoutubeVideoIdForQueue(trackRow, [release]),
+    ).toBeUndefined();
+    expect(
+      resolvePlaylistTrackYoutubeVideoIdForQueue(
+        trackRow,
+        [release],
+        { omitRowYoutubeWhenReleaseInMap: true },
+        "e2eNorm0001",
+      ),
+    ).toBe("e2eNorm0001");
+  });
+
+  it("returns the saved youtube_id when the release is not in the collection", () => {
+    const trackRow = playlistTrackRowFactory.opening({
+      instance_id: "4040",
+      track_key: "4040:A1",
+      youtube_id: "dQw4w9WgXcQ",
+    });
+
+    expect(resolvePlaylistTrackYoutubeVideoIdForQueue(trackRow, [])).toBe(
+      "dQw4w9WgXcQ",
+    );
+  });
+
+  it("keeps the saved youtube_id for public share when the release map is hydrated", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const trackRow = playlistTrackRowFactory.opening({
+      youtube_id: "dQw4w9WgXcQ",
+    });
+
+    expect(
+      resolvePlaylistTrackYoutubeVideoIdForQueue(trackRow, [release], {
+        omitRowYoutubeWhenReleaseInMap: false,
+      }),
+    ).toBe("dQw4w9WgXcQ");
   });
 });
 
@@ -108,6 +177,24 @@ describe("planPlaylistPlaybackStart", () => {
     expect(plan?.startItem.trackPosition).toBe("A1");
     expect(plan?.upcomingItems).toHaveLength(1);
     expect(plan?.upcomingItems[0]?.trackPosition).toBe("A2");
+  });
+
+  it("plans upcoming in-collection auto-sync rows without stale youtube_id on queue items", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const tracks = [
+      playlistTrackRowFactory.opening(),
+      playlistTrackRowFactory.opening({
+        track_key: "9001:A2",
+        track_position: "A2",
+        sort_order: 2,
+        youtube_id: "staleId12345",
+        youtube_id_user_set: false,
+      }),
+    ];
+
+    const plan = planPlaylistPlaybackStart(tracks, "9001:A1", [release]);
+
+    expect(plan?.upcomingItems[0]?.youtubeVideoId).toBeUndefined();
   });
 
   it("returns null when no playable row exists from the start key", () => {

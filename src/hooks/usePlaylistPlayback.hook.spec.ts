@@ -1,9 +1,21 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
+import { waitFor } from "@testing-library/react";
 import { api } from "src/api/urls";
+import { E2E_EMBED_MOCK_VIDEO_IDS } from "src/constants/e2eEmbedMock.constants";
+import { PLAYLIST_TRACK_NOT_PLAYABLE_TOAST } from "src/constants/playlistPlaybackCopy.constants";
+import { discogsReleaseQueryOptions } from "src/hooks/queries/useDiscogsReleaseQuery";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
-import { testUnauthenticatedAuthState } from "src/tests/utils/testAuthStates";
+import { buildE2eReleaseDetailWithYoutubeVideoId } from "src/tests/msw/e2eReleaseDetailData";
+import {
+  E2E_ALBUM_ONE,
+  E2E_DISCOGS_RELEASE_ID_ONE,
+} from "src/tests/msw/e2eSession.constants";
+import {
+  testAuthenticatedAuthState,
+  testUnauthenticatedAuthState,
+} from "src/tests/utils/testAuthStates";
 import { createTestQueryClient } from "src/tests/utils/testQueryClient";
 import type { DiscogsRelease } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
@@ -70,6 +82,8 @@ jest.mock("src/api/urls", () => ({
   api: {
     recordPublicPlaylistPlay: jest.fn(),
     recordPublicPlaylistView: jest.fn(),
+    discogsRelease: jest.fn(),
+    saveTrackYoutubeOverride: jest.fn(),
   },
 }));
 
@@ -91,6 +105,12 @@ let usePlaylistPlayback: typeof import("src/hooks/usePlaylistPlayback.hook")["us
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  mockApiResponse(
+    true,
+    mockApi.saveTrackYoutubeOverride,
+    { ok: true },
+    new Error("saveTrackYoutubeOverride failed"),
+  );
   mockApiResponse(
     true,
     mockApi.recordPublicPlaylistPlay,
@@ -122,7 +142,30 @@ beforeEach(async () => {
 });
 
 describe("usePlaylistPlayback", () => {
-  it("starts playback on the first playable row and queues the rest", () => {
+  it("passes youtubeVideoId on startPlayback when the row has a user-set link in the collection", async () => {
+    const tracks = [
+      playlistTrackRowFactory.opening({ youtube_id: "dQw4w9WgXcQ" }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTracks(tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalled();
+    });
+
+    expect(mockStartPlayback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        trackPosition: "A1",
+        rebuildAlbumQueue: false,
+        startPaused: false,
+        youtubeVideoId: "dQw4w9WgXcQ",
+      }),
+    );
+  });
+
+  it("starts playback on the first playable row and queues the rest", async () => {
     const tracks = [
       playlistTrackRowFactory.opening(),
       playlistTrackRowFactory.opening({
@@ -137,6 +180,10 @@ describe("usePlaylistPlayback", () => {
 
     result.current.playPlaylistTracks(tracks);
 
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalled();
+    });
+
     expect(mockClearQueue).toHaveBeenCalled();
     expect(mockStartPlayback).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -146,11 +193,13 @@ describe("usePlaylistPlayback", () => {
         upcomingQueue: [expect.objectContaining({ trackPosition: "A2" })],
       }),
     );
-    expect(mockReplaceUpcomingQueue).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(mockReplaceUpcomingQueue).toHaveBeenCalled();
+    });
     expect(mockAddToQueue).not.toHaveBeenCalled();
   });
 
-  it("playPlaylistTrack starts at the clicked row and queues later playlist rows", () => {
+  it("playPlaylistTrack starts at the clicked row and queues later playlist rows", async () => {
     const secondTrack = playlistTrackRowFactory.opening({
       track_key: "9001:A2",
       track_position: "A2",
@@ -172,6 +221,10 @@ describe("usePlaylistPlayback", () => {
 
     result.current.playPlaylistTrack(secondTrack, tracks);
 
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalled();
+    });
+
     expect(mockClearQueue).toHaveBeenCalled();
     expect(mockStartPlayback).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -180,10 +233,33 @@ describe("usePlaylistPlayback", () => {
         upcomingQueue: [expect.objectContaining({ trackPosition: "A3" })],
       }),
     );
-    expect(mockReplaceUpcomingQueue).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(mockReplaceUpcomingQueue).toHaveBeenCalled();
+    });
   });
 
-  it("syncPlaylistQueueToTrackOrder replaces the upcoming queue when it no longer matches playlist order", () => {
+  it("when a playlist row is not in the collection and has no saved youtube_id, shows the not-playable toast", async () => {
+    const unplayableTrack = playlistTrackRowFactory.opening({
+      track_key: "8888:A1",
+      track_position: "A1",
+      instance_id: "8888",
+      youtube_id: null,
+    });
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(unplayableTrack, [unplayableTrack]);
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        PLAYLIST_TRACK_NOT_PLAYABLE_TOAST,
+      );
+    });
+    expect(mockClearQueue).not.toHaveBeenCalled();
+    expect(mockStartPlayback).not.toHaveBeenCalled();
+  });
+
+  it("syncPlaylistQueueToTrackOrder replaces the upcoming queue when it no longer matches playlist order", async () => {
     const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const tracks = [
       playlistTrackRowFactory.opening(),
@@ -217,13 +293,17 @@ describe("usePlaylistPlayback", () => {
 
     result.current.syncPlaylistQueueToTrackOrder(tracks);
 
+    await waitFor(() => {
+      expect(mockReplaceUpcomingQueue).toHaveBeenCalled();
+    });
+
     expect(mockReplaceUpcomingQueue).toHaveBeenCalledWith([
       expect.objectContaining({ trackPosition: "A2" }),
       expect.objectContaining({ trackPosition: "A3" }),
     ]);
   });
 
-  it("addPlaylistToQueue appends playable rows without clearing or replacing the queue when transport is active", () => {
+  it("addPlaylistToQueue appends playable rows without clearing or replacing the queue when transport is active", async () => {
     const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const tracks = [
       playlistTrackRowFactory.opening(),
@@ -244,10 +324,13 @@ describe("usePlaylistPlayback", () => {
 
     result.current.addPlaylistToQueue(tracks);
 
+    await waitFor(() => {
+      expect(mockAddToQueue).toHaveBeenCalledTimes(2);
+    });
+
     expect(mockClearQueue).not.toHaveBeenCalled();
     expect(mockStartPlayback).not.toHaveBeenCalled();
     expect(mockReplaceUpcomingQueue).not.toHaveBeenCalled();
-    expect(mockAddToQueue).toHaveBeenCalledTimes(2);
     expect(mockAddToQueue).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({ trackPosition: "A1", trackTitle: "Opening" }),
@@ -258,7 +341,7 @@ describe("usePlaylistPlayback", () => {
     );
   });
 
-  it("when some playlist rows are not in the collection, shows the skipped-track toast copy", () => {
+  it("when some playlist rows are not in the collection, shows the skipped-track toast copy", async () => {
     const tracks = [
       playlistTrackRowFactory.opening(),
       playlistTrackRowFactory.opening({
@@ -275,10 +358,14 @@ describe("usePlaylistPlayback", () => {
 
     result.current.addPlaylistToQueue(tracks);
 
-    expect(mockShowPlaylistSkippedNotInCollectionToast).toHaveBeenCalledWith(1);
+    await waitFor(() => {
+      expect(mockShowPlaylistSkippedNotInCollectionToast).toHaveBeenCalledWith(
+        1,
+      );
+    });
   });
 
-  it("addPlaylistToQueue starts the first row when nothing is playing yet", () => {
+  it("addPlaylistToQueue starts the first row when nothing is playing yet", async () => {
     const tracks = [
       playlistTrackRowFactory.opening(),
       playlistTrackRowFactory.opening({
@@ -293,6 +380,10 @@ describe("usePlaylistPlayback", () => {
 
     result.current.addPlaylistToQueue(tracks);
 
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalled();
+    });
+
     expect(mockClearQueue).not.toHaveBeenCalled();
     expect(mockStartPlayback).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -303,10 +394,102 @@ describe("usePlaylistPlayback", () => {
     expect(mockStartPlayback.mock.calls[0]?.[0]).not.toHaveProperty(
       "startPaused",
     );
-    expect(mockAddToQueue).toHaveBeenCalledTimes(1);
+
+    await waitFor(() => {
+      expect(mockAddToQueue).toHaveBeenCalledTimes(1);
+    });
+
     expect(mockAddToQueue).toHaveBeenCalledWith(
       expect.objectContaining({ trackPosition: "A2" }),
     );
     expect(mockReplaceUpcomingQueue).not.toHaveBeenCalled();
+  });
+
+  it("playPlaylistTracks shows an error when no rows are playable", async () => {
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        instance_id: "8888",
+        track_key: "8888:A1",
+        youtube_id: null,
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTracks(tracks);
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        "No playlist tracks are in your collection or ready to play.",
+      );
+    });
+  });
+
+  it("records public playlist play when publicEngagementPlaylistId is set", async () => {
+    const tracks = [playlistTrackRowFactory.opening()];
+
+    const { result } = renderFeatureHook(
+      () =>
+        usePlaylistPlayback({
+          publicEngagementPlaylistId: "public-playlist-1",
+        }),
+      {
+        queryClient,
+        authInitialState: testUnauthenticatedAuthState,
+        includeCollectionSync: false,
+      },
+    );
+
+    result.current.playPlaylistTracks(tracks);
+
+    await waitFor(() => {
+      expect(mockApi.recordPublicPlaylistPlay.mock.calls[0]?.[0]).toBe(
+        "public-playlist-1",
+      );
+      expect(mockStartPlayback).toHaveBeenCalled();
+    });
+  });
+
+  it("addPlaylistToQueue syncs youtube_id from Discogs after warming release detail", async () => {
+    const detail = buildE2eReleaseDetailWithYoutubeVideoId(
+      E2E_DISCOGS_RELEASE_ID_ONE,
+      E2E_ALBUM_ONE,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+
+    queryClient.setQueryData(
+      discogsReleaseQueryOptions(String(E2E_DISCOGS_RELEASE_ID_ONE)).queryKey,
+      detail,
+    );
+
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        track_key: "9001:A",
+        track_position: "A",
+        youtube_id: null,
+        youtube_id_user_set: false,
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+      }),
+    ];
+
+    const { result } = renderFeatureHook(() => usePlaylistPlayback(), {
+      queryClient,
+      authInitialState: testAuthenticatedAuthState,
+      includeCollectionSync: false,
+    });
+
+    result.current.addPlaylistToQueue(tracks);
+
+    await waitFor(() => {
+      expect(mockApi.saveTrackYoutubeOverride).toHaveBeenCalled();
+    });
+
+    expect(mockApi.saveTrackYoutubeOverride).toHaveBeenCalledWith(
+      expect.objectContaining({
+        track_key: "9001:A",
+        youtube_id: E2E_EMBED_MOCK_VIDEO_IDS.normal,
+        youtube_id_user_set: false,
+      }),
+    );
   });
 });

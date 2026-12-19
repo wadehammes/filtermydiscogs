@@ -120,6 +120,7 @@ export const buildPlaylistRowsFromDiscogsReleaseDetail = ({
       artist: artistLine || null,
       release_title: title || null,
       youtube_id: youtubeId,
+      youtube_id_user_set: false,
       discogs_release_id: releaseId,
     });
   }

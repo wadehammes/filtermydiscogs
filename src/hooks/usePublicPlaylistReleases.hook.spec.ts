@@ -128,7 +128,7 @@ describe("usePublicPlaylistReleases", () => {
     expect(mockApi.discogsReleaseBatch).not.toHaveBeenCalled();
   });
 
-  it("when the playback dock is visible, does not call release batch", async () => {
+  it("when the playback dock is visible, still hydrates missing cover art via release batch", async () => {
     const track = playlistTrackRowFactory.opening({
       discogs_release_id: 249504,
     });
@@ -140,6 +140,17 @@ describe("usePublicPlaylistReleases", () => {
         cover_image: "",
       },
     });
+    const detail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 249504,
+      images: [
+        {
+          type: "primary",
+          uri: "https://i.discogs.com/cover.jpg",
+        },
+      ],
+    });
+
+    setupFetchDiscogsReleaseMock(mockApi, detail);
 
     const { result } = renderFeatureHook(
       () =>
@@ -151,9 +162,12 @@ describe("usePublicPlaylistReleases", () => {
     );
 
     await waitFor(() => {
-      expect(result.current.releaseByInstanceId.get("9001")).toBeDefined();
+      expect(
+        result.current.releaseByInstanceId.get("9001")?.basic_information
+          .cover_image,
+      ).toBe("https://i.discogs.com/cover.jpg");
     });
 
-    expect(mockApi.discogsReleaseBatch).not.toHaveBeenCalled();
+    expect(mockApi.discogsReleaseBatch).toHaveBeenCalledWith(["249504"]);
   });
 });

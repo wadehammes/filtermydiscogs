@@ -165,6 +165,7 @@ export class ReleaseMiniPlayerPageObject extends BasePageObject {
             play_count: 0,
             listen_count: 0,
             youtube_id: youtubeId,
+            youtube_id_user_set: true,
           },
         },
       }),

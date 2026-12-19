@@ -1,7 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { UserTrackStatsResponse } from "src/api/endpoints/tracks";
 import { TrackStatsQueryKeys } from "src/hooks/queries/querykeys.constants";
-import type { UserTrackStatCounts } from "src/utils/userTrack";
+import {
+  isUserSetTrackStatsYoutubeId,
+  type UserTrackStatCounts,
+} from "src/utils/userTrack";
 
 export const mergeTrackStatsFromQueryCache = (
   queryClient: QueryClient,
@@ -64,7 +67,7 @@ export const buildYoutubeOverridesMapFromTrackStats = (
   for (const [trackKey, row] of Object.entries(stats)) {
     const youtubeId = row.youtube_id?.trim();
 
-    if (youtubeId) {
+    if (youtubeId && isUserSetTrackStatsYoutubeId(row)) {
       overrides.set(trackKey, youtubeId);
     }
   }
@@ -152,8 +155,10 @@ export const buildTrackStatsOverridesSnapshot = (
 ): string =>
   trackKeys
     .map((trackKey) => {
-      const youtubeId = stats[trackKey]?.youtube_id?.trim() ?? "";
-      return `${trackKey}\0${youtubeId}`;
+      const row = stats[trackKey];
+      const youtubeId = row?.youtube_id?.trim() ?? "";
+      const userSet = row?.youtube_id_user_set === true ? "1" : "0";
+      return `${trackKey}\0${youtubeId}\0${userSet}`;
     })
     .join("\n");
 
@@ -174,6 +179,7 @@ export const patchTrackStatsInQueryCache = (
         play_count: 0,
         listen_count: 0,
         youtube_id: null,
+        youtube_id_user_set: false,
       };
 
       return {

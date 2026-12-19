@@ -11,6 +11,7 @@ export const buildAddPlaylistTrackBody = ({
   artist,
   releaseTitle,
   youtubeId,
+  youtubeIdUserSet,
 }: {
   release: DiscogsRelease;
   trackPosition: string;
@@ -18,6 +19,7 @@ export const buildAddPlaylistTrackBody = ({
   artist?: string;
   releaseTitle?: string;
   youtubeId?: string | null;
+  youtubeIdUserSet?: boolean;
 }): AddPlaylistTrackBody => ({
   ...buildUserTrackMetadataBody({
     release,
@@ -28,6 +30,9 @@ export const buildAddPlaylistTrackBody = ({
       releaseTitle,
       youtubeId,
     }),
+  }),
+  ...definedProps({
+    youtube_id_user_set: youtubeIdUserSet,
   }),
   release_snapshot: toPublicPlaylistReleaseSnapshot(release),
 });

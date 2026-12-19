@@ -9,8 +9,10 @@ import { E2E_RELEASE_TRACK_POSITION } from "src/tests/msw/e2eReleaseDetailData";
 import {
   E2E_AUTH_USERNAME,
   E2E_DISCOGS_RELEASE_ID_ONE,
+  E2E_DISCOGS_RELEASE_ID_THREE,
   E2E_DISCOGS_RELEASE_ID_TWO,
   E2E_TRACK_ONE,
+  E2E_TRACK_THREE,
   E2E_TRACK_TWO,
 } from "src/tests/msw/e2eSession.constants";
 import type { DiscogsRelease } from "src/types";
@@ -79,7 +81,7 @@ const recordE2eDemoPublicPlaylistPlay = (): PublicPlaylistShareStats => {
 
 export const buildE2eDemoPublicPlaylistResponse =
   (): PublicPlaylistResponse => {
-    const releases = buildE2eCollectionReleases().slice(0, 2);
+    const releases = buildE2eCollectionReleases().slice(0, 3);
     const releaseByInstanceId = new Map<string, DiscogsRelease>(
       releases.map((release) => [String(release.instance_id), release]),
     );
@@ -96,6 +98,7 @@ export const buildE2eDemoPublicPlaylistResponse =
           releaseByInstanceId.get("e2e-release-1")?.basic_information.title ??
           null,
         youtube_id: E2E_EMBED_MOCK_VIDEO_IDS.normal,
+        youtube_id_user_set: false,
         discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
       },
       {
@@ -109,7 +112,22 @@ export const buildE2eDemoPublicPlaylistResponse =
           releaseByInstanceId.get("e2e-release-2")?.basic_information.title ??
           null,
         youtube_id: E2E_EMBED_MOCK_VIDEO_IDS.normal,
+        youtube_id_user_set: false,
         discogs_release_id: E2E_DISCOGS_RELEASE_ID_TWO,
+      },
+      {
+        track_key: `e2e-release-3:${E2E_RELEASE_TRACK_POSITION}`,
+        sort_order: 30,
+        track_title: E2E_TRACK_THREE,
+        track_position: E2E_RELEASE_TRACK_POSITION,
+        instance_id: "e2e-release-3",
+        artist: "Test Artist",
+        release_title:
+          releaseByInstanceId.get("e2e-release-3")?.basic_information.title ??
+          null,
+        youtube_id: E2E_EMBED_MOCK_VIDEO_IDS.normal,
+        youtube_id_user_set: false,
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_THREE,
       },
     ];
 

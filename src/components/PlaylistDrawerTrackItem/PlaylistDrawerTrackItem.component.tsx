@@ -5,14 +5,14 @@
 import type { DraggableAttributes } from "@dnd-kit/core";
 import classNames from "classnames";
 import Image from "next/image";
-import type { MouseEvent, Ref } from "react";
+import type { Ref } from "react";
 import crateItemStyles from "src/components/CrateDrawerReleaseItem/CrateDrawerReleaseItem.module.css";
 import { IconButton } from "src/components/IconButton/IconButton.component";
 import { PlayingIndicator } from "src/components/PlayingIndicator/PlayingIndicator.component";
+import { PlaylistDrawerTrackRowMenu } from "src/components/PlaylistDrawerTrackRowMenu/PlaylistDrawerTrackRowMenu.component";
 import { useReleasePlaybackState } from "src/context/releasePlayback.context";
 import { useReleaseCardOpenHandler } from "src/hooks/useReleaseCardOpenHandler.hook";
 import GripVerticalIcon from "src/styles/icons/grip-vertical-thin.svg";
-import MinusIcon from "src/styles/icons/minus-thin.svg";
 import drawerSortableDragStyles from "src/styles/modules/drawer-sortable-drag.module.css";
 import stackStyles from "src/styles/modules/vertical-action-stack.module.css";
 import type { DiscogsRelease } from "src/types";
@@ -29,6 +29,7 @@ export interface PlaylistDrawerTrackItemProps {
   release: DiscogsRelease | null;
   onReleaseClick?: (instanceId: string) => void;
   onPlayTrack: (track: PlaylistTrackRow) => void;
+  onEditYoutube?: () => void;
   onRemove: () => void;
   isRemovePending?: boolean;
   setDragHandleRef?: Ref<HTMLButtonElement>;
@@ -42,6 +43,7 @@ export const PlaylistDrawerTrackItem = ({
   release,
   onReleaseClick,
   onPlayTrack,
+  onEditYoutube,
   onRemove,
   isRemovePending = false,
   setDragHandleRef,
@@ -69,12 +71,6 @@ export const PlaylistDrawerTrackItem = ({
       })
     : null;
 
-  const handleRemove = (event: MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    onRemove();
-  };
-
   const handlePlay = () => {
     onPlayTrack(track);
   };
@@ -84,6 +80,8 @@ export const PlaylistDrawerTrackItem = ({
     track.track_title,
   );
   const metaLine = resolvePlaylistTrackReleaseMetaLine(track, release);
+  const hasSavedYoutubeId =
+    track.youtube_id_user_set && Boolean(track.youtube_id?.trim());
 
   return (
     <div
@@ -199,20 +197,14 @@ export const PlaylistDrawerTrackItem = ({
             </div>
           ) : null}
           <div className={stackStyles.overlayActionSlot}>
-            <IconButton
-              variant="minus"
-              className={classNames(
-                stackStyles.overlayAction,
-                crateItemStyles.removeAction,
-              )}
-              iconClassName={stackStyles.actionIcon}
-              onClick={handleRemove}
-              disabled={isRemovePending}
-              aria-label={`Remove ${trackLabel} from playlist`}
-              title="Remove from playlist"
-            >
-              <MinusIcon />
-            </IconButton>
+            <PlaylistDrawerTrackRowMenu
+              trackLabel={trackLabel}
+              hasSavedYoutubeId={hasSavedYoutubeId}
+              onRemove={onRemove}
+              isRemovePending={isRemovePending}
+              {...(onEditYoutube ? { onEditYoutube } : {})}
+              triggerClassName={stackStyles.overlayAction}
+            />
           </div>
         </div>
       </div>

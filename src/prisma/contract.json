@@ -1187,6 +1187,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "youtubeIdUserSet": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -1270,6 +1277,9 @@
                 },
                 "youtubeId": {
                   "column": "youtube_id"
+                },
+                "youtubeIdUserSet": {
+                  "column": "youtube_id_user_set"
                 }
               },
               "namespaceId": "public",
@@ -2529,6 +2539,15 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "youtube_id_user_set": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
@@ -2740,7 +2759,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cf893bfaabf4bef5e3a3a2a386208c2ab23ef95675d562881dabd76e6a4f3e24"
+    "storageHash": "bd22ad7b06eaf541723e1cdea3f66caaf0e8588bac9cf0c04dab6ed16bb84c9a"
   },
   "execution": {
     "executionHash": "34e04802801efbf73b78e5a9fc53658ed1cd91e033f4273a9bd878709b53dc46",

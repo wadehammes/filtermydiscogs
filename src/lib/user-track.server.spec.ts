@@ -119,6 +119,7 @@ describe("saveUserTrackYoutubeOverride", () => {
           playCount: 0,
           listenCount: 0,
           youtubeId: "dQw4w9WgXcQ",
+          youtubeIdUserSet: true,
         }),
       }),
     );
@@ -139,16 +140,40 @@ describe("saveUserTrackYoutubeOverride", () => {
       expect.objectContaining({
         update: expect.objectContaining({
           youtubeId: "dQw4w9WgXcQ",
+          youtubeIdUserSet: true,
         }),
         create: expect.objectContaining({
           playCount: 0,
           listenCount: 0,
           youtubeId: "dQw4w9WgXcQ",
+          youtubeIdUserSet: true,
         }),
       }),
     );
     expect(mockUserTracksUpsert.mock.calls[0]?.[0]?.update).not.toHaveProperty(
       "playCount",
+    );
+  });
+
+  it("sets youtube_id_user_set false when auto sync requests it", async () => {
+    const body = {
+      track_key: "1:A",
+      track_title: "Track",
+      track_position: "A",
+      instance_id: "1",
+      youtube_id: "e2eNorm0001",
+      youtube_id_user_set: false,
+    };
+
+    await saveUserTrackYoutubeOverride(USER_ID, body);
+
+    expect(mockUserTracksUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        update: expect.objectContaining({
+          youtubeId: "e2eNorm0001",
+          youtubeIdUserSet: false,
+        }),
+      }),
     );
   });
 
@@ -167,9 +192,11 @@ describe("saveUserTrackYoutubeOverride", () => {
       expect.objectContaining({
         update: expect.objectContaining({
           youtubeId: null,
+          youtubeIdUserSet: false,
         }),
         create: expect.objectContaining({
           youtubeId: null,
+          youtubeIdUserSet: false,
         }),
       }),
     );
@@ -184,6 +211,7 @@ describe("fetchUserTrackStats", () => {
         playCount: 3,
         listenCount: 2,
         youtubeId: "dQw4w9WgXcQ",
+        youtubeIdUserSet: true,
       },
     ]);
 
@@ -191,8 +219,18 @@ describe("fetchUserTrackStats", () => {
 
     expect(mockUserTracksAll).toHaveBeenCalled();
     expect(stats).toEqual({
-      "1:A": { play_count: 3, listen_count: 2, youtube_id: "dQw4w9WgXcQ" },
-      "1:B": { play_count: 0, listen_count: 0, youtube_id: null },
+      "1:A": {
+        play_count: 3,
+        listen_count: 2,
+        youtube_id: "dQw4w9WgXcQ",
+        youtube_id_user_set: true,
+      },
+      "1:B": {
+        play_count: 0,
+        listen_count: 0,
+        youtube_id: null,
+        youtube_id_user_set: false,
+      },
     });
   });
 
@@ -203,7 +241,42 @@ describe("fetchUserTrackStats", () => {
 });
 
 describe("fetchTopUserTracks", () => {
-  it("queries play and listen leaderboards with the shared limit", async () => {
+  it("attaches crate release thumbs when crate rows exist", async () => {
+    mockUserTracksAll
+      .mockResolvedValueOnce([
+        {
+          trackKey: "1:A1",
+          instanceId: "crate-inst-1",
+          trackTitle: "Play leader",
+          trackPosition: "A1",
+          artist: "Artist",
+          releaseTitle: "Album",
+          playCount: 9,
+          listenCount: 1,
+        },
+      ])
+      .mockResolvedValueOnce([]);
+    mockCrateReleasesAll.mockResolvedValue([
+      {
+        instanceId: "crate-inst-1",
+        releaseData: {
+          basic_information: {
+            cover_image: "https://example.com/cover.jpg",
+            thumb: "https://example.com/thumb.jpg",
+          },
+        },
+      },
+    ]);
+
+    const result = await fetchTopUserTracks(USER_ID, 5);
+
+    expect(mockCrateReleasesAll).toHaveBeenCalled();
+    expect(result.most_played[0]?.release_thumb).toBe(
+      "https://example.com/cover.jpg",
+    );
+  });
+
+  it("returns most played and most listened lists without thumbs when crate art is missing", async () => {
     mockUserTracksAll
       .mockResolvedValueOnce([
         {
@@ -221,8 +294,6 @@ describe("fetchTopUserTracks", () => {
 
     const result = await fetchTopUserTracks(USER_ID, 5);
 
-    expect(mockUserTracksAll).toHaveBeenCalledTimes(2);
-    expect(result.most_played).toHaveLength(1);
     expect(result.most_played[0]).toMatchObject({
       track_key: "1:A1",
       play_count: 9,

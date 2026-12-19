@@ -1,0 +1,116 @@
+import type { Page } from "@playwright/test";
+import { E2E_EMBED_MOCK_VIDEO_IDS } from "src/constants/e2eEmbedMock.constants";
+import {
+  E2E_PLAYLIST_STALE_YOUTUBE_VIDEO_ID,
+  E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID,
+} from "src/tests/msw/e2ePlaylist.constants";
+import { e2eTrackTitle } from "src/tests/msw/e2eReleaseDetailData";
+import {
+  E2E_ALBUM_THREE,
+  E2E_ALBUM_TWO,
+} from "src/tests/msw/e2eSession.constants";
+import { E2E_TAG_DESKTOP_ONLY } from "./e2eProjectTags.constants";
+import { expect, test } from "./fixtures/msw.fixture";
+import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
+import { expectE2ePersistentEmbedSrcMatches } from "./helpers/embedWatchdog";
+import {
+  expectQueueTrackOrder,
+  openPlaybackQueueDrawer,
+} from "./helpers/playbackQueue";
+import {
+  clickE2eNextTrack,
+  expectE2eNowPlayingRegionContains,
+  stubE2eAlbumYoutubeVideoIds,
+} from "./helpers/playbackQueueAdvance";
+import {
+  openDesktopPlaylistDrawer,
+  playE2ePlaylistFromDrawerFooter,
+  playE2ePlaylistTrackFromRowByAlbum,
+  queueE2ePlaylistFromDrawerFooter,
+  selectE2eMultiTrackPlaylistInDrawer,
+} from "./helpers/playlistDrawer";
+import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
+
+test.describe("authenticated multi-track playlist playback (MSW + mock iframe)", () => {
+  test.describe.configure({ timeout: 90_000 });
+
+  const openE2eMultiPlaylistDrawer = async (page: Page) => {
+    await gotoReleasesWorkspace(page);
+    await openDesktopPlaylistDrawer(page);
+    await selectE2eMultiTrackPlaylistInDrawer(page);
+  };
+
+  const stubMultiAlbumDiscogsEmbeds = (
+    network: Parameters<typeof stubE2eAlbumYoutubeVideoIds>[0],
+  ) => {
+    stubE2eAlbumYoutubeVideoIds(network, {
+      albumOneYoutubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normal,
+      albumTwoYoutubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    });
+  };
+
+  test("plays a user-set saved youtube_id from the row instead of Discogs embed", {
+    tag: E2E_TAG_DESKTOP_ONLY,
+  }, async ({ page, network }) => {
+    stubMultiAlbumDiscogsEmbeds(network);
+    await openE2eMultiPlaylistDrawer(page);
+    await playE2ePlaylistTrackFromRowByAlbum(page, E2E_ALBUM_TWO);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2ePersistentEmbedSrcMatches(
+      page,
+      new RegExp(E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID),
+    );
+    await expect(
+      page.getByTestId("fmdPersistentYoutubeIframe"),
+    ).not.toHaveAttribute("src", new RegExp(E2E_EMBED_MOCK_VIDEO_IDS.normal));
+  });
+
+  test("queues multi-track playlist in order from the footer and resolves the first embed", {
+    tag: E2E_TAG_DESKTOP_ONLY,
+  }, async ({ page, network }) => {
+    stubMultiAlbumDiscogsEmbeds(network);
+    await openE2eMultiPlaylistDrawer(page);
+    await queueE2ePlaylistFromDrawerFooter(page);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2ePersistentEmbedSrcMatches(
+      page,
+      new RegExp(E2E_EMBED_MOCK_VIDEO_IDS.normal),
+    );
+    await expect(
+      page.getByTestId("fmdPersistentYoutubeIframe"),
+    ).not.toHaveAttribute(
+      "src",
+      new RegExp(E2E_PLAYLIST_STALE_YOUTUBE_VIDEO_ID),
+    );
+    await expect(
+      page.getByRole("button", { name: "Open playback queue, 2 tracks" }),
+    ).toBeVisible({ timeout: 30_000 });
+    await openPlaybackQueueDrawer(page, 2);
+    await expectQueueTrackOrder(page, [
+      e2eTrackTitle(E2E_ALBUM_TWO),
+      e2eTrackTitle(E2E_ALBUM_THREE),
+    ]);
+  });
+
+  test("advances from footer play to a user-set track on next", {
+    tag: E2E_TAG_DESKTOP_ONLY,
+  }, async ({ page, network }) => {
+    stubMultiAlbumDiscogsEmbeds(network);
+    await openE2eMultiPlaylistDrawer(page);
+    await playE2ePlaylistFromDrawerFooter(page);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2ePersistentEmbedSrcMatches(
+      page,
+      new RegExp(E2E_EMBED_MOCK_VIDEO_IDS.normal),
+    );
+    await clickE2eNextTrack(page);
+    await expectE2eNowPlayingRegionContains(page, e2eTrackTitle(E2E_ALBUM_TWO));
+    await expectE2ePersistentEmbedSrcMatches(
+      page,
+      new RegExp(E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID),
+    );
+  });
+});

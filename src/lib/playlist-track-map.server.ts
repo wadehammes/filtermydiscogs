@@ -10,6 +10,7 @@ export const mapPlaylistTrackRow = (row: {
     artist: string | null;
     releaseTitle: string | null;
     youtubeId: string | null;
+    youtubeIdUserSet: boolean;
     discogsReleaseId: number | null;
   } | null;
 }): PlaylistTrackRow => {
@@ -26,6 +27,7 @@ export const mapPlaylistTrackRow = (row: {
     artist: row.userTrack.artist,
     release_title: row.userTrack.releaseTitle,
     youtube_id: row.userTrack.youtubeId,
+    youtube_id_user_set: row.userTrack.youtubeIdUserSet,
     discogs_release_id: row.userTrack.discogsReleaseId,
   };
 };

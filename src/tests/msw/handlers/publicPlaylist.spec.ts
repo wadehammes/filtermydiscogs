@@ -15,11 +15,11 @@ describe("buildE2eDemoPublicPlaylistResponse", () => {
     const payload = buildE2eDemoPublicPlaylistResponse();
 
     expect(payload.playlist.id).toBe(LOGIN_DEMO_PUBLIC_PLAYLIST_ID);
-    expect(payload.tracks).toHaveLength(2);
+    expect(payload.tracks).toHaveLength(3);
     expect(payload.tracks.every((track) => track.youtube_id?.trim())).toBe(
       true,
     );
-    expect(payload.releases).toHaveLength(2);
+    expect(payload.releases).toHaveLength(3);
     expect(payload.shareStats).toEqual({
       publicViewCount: 0,
       publicPlayCount: 0,
@@ -29,7 +29,7 @@ describe("buildE2eDemoPublicPlaylistResponse", () => {
   it("buildE2eDemoPublicPlaylistResponseWithoutDisplayArt strips release thumbs for batch hydrate E2E", () => {
     const payload = buildE2eDemoPublicPlaylistResponseWithoutDisplayArt();
 
-    expect(payload.releases).toHaveLength(2);
+    expect(payload.releases).toHaveLength(3);
     expect(
       payload.releases.every(
         (release) =>

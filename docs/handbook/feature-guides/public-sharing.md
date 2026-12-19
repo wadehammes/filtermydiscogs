@@ -33,7 +33,7 @@ Public modal open from URL or grid click prefetches **`GET /api/release/:id?publ
 
 **`snapshotsOnly` server cap:** [`loadPublicPlaylist`](../../../src/lib/public-playlist-load.server.ts) may call [`backfillMissingDisplayArtInSnapshotMap`](../../../src/lib/public-playlist-discogs.server.ts) (at most **`PUBLIC_PLAYLIST_MISSING_ART_BACKFILL_MAX_RELEASE_IDS`** Discogs ids per load) and persist warmed rows so repeat views skip batch. Long-tail rows may still use client batch.
 
-**Client defer:** [`usePublicPlaylistReleases`](../../../src/hooks/usePublicPlaylistReleases.hook.ts) skips **`useHydrateDiscogsReleaseDetails`** while **`useIsMiniPlayerVisible`** so cover batch does not contend with YouTube embed progress sync. [`PublicPlaylistClient`](../../../src/components/PublicPlaylist/PublicPlaylist.component.tsx) passes SSR **`apiReleases`** into **`usePlaylistPlayback`**, not client-merged releases.
+**Client hydrate:** [`usePublicPlaylistReleases`](../../../src/hooks/usePublicPlaylistReleases.hook.ts) runs **`useHydrateDiscogsReleaseDetails`** whenever unique release ids still need art (including while the playback dock is visible) so **Next track** can resolve Discogs embeds after **Play All**. Same-upload **Next track** on public playlists (any new queue row that is not an exact replay per [`isQueueItemReplayOfActiveSession`](../../../src/utils/playbackQueueReplay.ts)—including row 2 → 3 on the demo upload) resets dock elapsed via **`settleSameUploadQueueAdvance({ resetProgressForNewRelease: !replaySameTrack })`** ([`useReleasePlaybackQueueActions`](../../../src/hooks/useReleasePlaybackQueueActions.hook.ts)). [`PublicPlaylistClient`](../../../src/components/PublicPlaylist/PublicPlaylist.component.tsx) passes SSR **`apiReleases`** into **`usePlaylistPlayback`**, not client-merged releases.
 
 ### Optional `discogsHydration: full` (ops / backfill)
 
@@ -113,6 +113,15 @@ flowchart TD
   F -->|no| G[Pulse / empty placeholder]
   D -->|no| G
 ```
+
+## Sentry and client error reporting
+
+| Layer | What is reported |
+| ----- | ---------------- |
+| Server load / canonical owner | [`reportInfrastructureFailure("public_playlist", …)`](../../../src/lib/sentry/reportInfrastructureFailure.ts) on Postgres / hydration failures ([`public-playlist-load.server.ts`](../../../src/lib/public-playlist-load.server.ts), [`public-playlist.server.ts`](../../../src/lib/public-playlist.server.ts)). |
+| Public API routes | [`logSanitizedApiRouteFailure`](../../../src/lib/api-helpers.ts) → [`reportApiRouteFailure`](../../../src/lib/sentry/reportApiRouteFailure.ts) in **`GET/POST /api/playlists/public/[id]/*`**. |
+| Playback embed skips / watchdog | [`reportPlaybackSkipToSentry`](../../../src/lib/sentry/reportPlaybackSkip.ts) with optional **`playback.public_playlist_id`** when [`usePlaylistPlayback`](../../../src/hooks/usePlaylistPlayback.hook.ts) sets [`playbackPublicEngagementPlaylistId`](../../../src/lib/sentry/playbackPublicEngagementPlaylistId.client.ts) on public pages; listener **Report** flows use [`buildPublicPlaybackVideoReportEntry`](../../../src/utils/buildPublicPlaybackVideoReportEntry.ts). |
+| Client share helpers | SSR background refetch failures and engagement POST failures: [`reportPublicShareClientFailure`](../../../src/lib/sentry/reportPublicShareClientFailure.ts) (**`public_share.surface`** / **`public_share.operation`** tags) from [`usePublicPlaylistQuery`](../../../src/hooks/queries/usePublicPlaylistQuery.ts) and [`usePublicPlaylistEngagementMutations`](../../../src/hooks/mutations/usePublicPlaylistEngagementMutations.ts). Discogs art batch errors surface through React Query retry; playable rows still use persisted **`youtube_id`** on track rows. |
 
 ## E2E smoke (PR CI)
 

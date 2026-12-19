@@ -71,7 +71,7 @@ export const matchesInstanceId = (
 };
 
 export const findReleaseByInstanceId = (
-  releases: DiscogsRelease[],
+  releases: readonly DiscogsRelease[],
   instanceId: string | number,
 ): DiscogsRelease | null => {
   return (

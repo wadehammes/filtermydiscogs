@@ -27,6 +27,7 @@ class PlaylistTrackRowFactory extends BaseFactory<
       artist: nullish([faker.person.fullName()]),
       release_title: nullish([faker.music.album()]),
       youtube_id: nullish(["dQw4w9WgXcQ"]),
+      youtube_id_user_set: false,
       discogs_release_id: null,
     };
 
@@ -50,6 +51,7 @@ class PlaylistTrackRowFactory extends BaseFactory<
       artist: "Test Artist",
       release_title: "Test Album",
       youtube_id: "dQw4w9WgXcQ",
+      youtube_id_user_set: true,
       ...attributes,
     });
   }

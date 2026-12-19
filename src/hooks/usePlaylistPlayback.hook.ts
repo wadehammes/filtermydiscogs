@@ -1,26 +1,43 @@
 "use client";
 
-import { useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { PLAYLIST_TRACK_NOT_PLAYABLE_TOAST } from "src/constants/playlistPlaybackCopy.constants";
+import { useAuth } from "src/context/auth.context";
 import { useReleasePlayback } from "src/context/releasePlayback.context";
 import { useRecordPublicPlaylistPlayMutation } from "src/hooks/mutations/usePublicPlaylistEngagementMutations";
+import { useSaveTrackYoutubeOverrideMutation } from "src/hooks/mutations/useTrackStatsMutations";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
+import { setPlaybackPublicEngagementPlaylistId } from "src/lib/sentry/playbackPublicEngagementPlaylistId.client";
 import type { DiscogsRelease } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
+import { createDiscogsEmbedResolver } from "src/utils/buildPlaylistTrackYoutubeOverrideTarget";
 import { definedProps } from "src/utils/definedProps";
 import { showPlaybackQueueSuccessToast } from "src/utils/playbackQueueToast";
 import {
+  applyYoutubeVideoIdToQueueItem,
   areUpcomingQueuesEqual,
   buildPlaylistUpcomingAfterTrackKey,
   collectPlayablePlaylistEntries,
   findActivePlaylistTrackKey,
+  findPlaylistTrackRowForQueueItem,
   orderPlaylistTracks,
+  type PlayablePlaylistEntry,
   planPlaylistPlaybackStart,
   resolvePlaylistTracksToQueueItems,
-  resolvePlaylistTrackYoutubeOverride,
   shouldSyncUpcomingQueueToPlaylistOrder,
 } from "src/utils/playlistPlayback";
 import { showPlaylistSkippedNotInCollectionToast } from "src/utils/playlistToast";
+import {
+  buildUserTrackYoutubeOverrideBodyFromPlaylistTrack,
+  resolvePlaylistTrackQueueYoutubeVideoId,
+  resolveYoutubeIdToSyncOnPlaylistPlay,
+} from "src/utils/playlistTrackYoutubePersist";
+import {
+  applyPlaylistTrackYoutubePersistToCaches,
+  findPlaylistTrackRowInUserCaches,
+} from "src/utils/playlistTrackYoutubeQueryCache";
 import { toast } from "src/utils/toast";
 
 export const usePlaylistPlayback = (options?: {
@@ -28,10 +45,167 @@ export const usePlaylistPlayback = (options?: {
   publicEngagementPlaylistId?: string;
 }) => {
   const playback = useReleasePlayback();
+  const queryClient = useQueryClient();
+  const {
+    state: { userId },
+  } = useAuth();
+  const { mutate: saveTrackYoutubeOverride } =
+    useSaveTrackYoutubeOverrideMutation();
   const allReleasesFromCollection = useAllReleases();
   const allReleases = options?.releases ?? allReleasesFromCollection;
+  const playlistQueueYoutubeOmitOverride = useMemo(
+    () => ({
+      omitRowYoutubeWhenReleaseInMap: !options?.publicEngagementPlaylistId,
+    }),
+    [options?.publicEngagementPlaylistId],
+  );
   const { mutate: recordPublicPlaylistPlay } =
     useRecordPublicPlaylistPlayMutation();
+  const playlistQueueSyncGenerationRef = useRef(0);
+
+  useEffect(() => {
+    setPlaybackPublicEngagementPlaylistId(
+      options?.publicEngagementPlaylistId ?? null,
+    );
+    return () => {
+      setPlaybackPublicEngagementPlaylistId(null);
+    };
+  }, [options?.publicEngagementPlaylistId]);
+
+  const resolveFreshPlaylistRow = useCallback(
+    (row: PlaylistTrackRow) => {
+      if (userId == null) {
+        return row;
+      }
+
+      return (
+        findPlaylistTrackRowInUserCaches(queryClient, userId, row.track_key) ??
+        row
+      );
+    },
+    [queryClient, userId],
+  );
+
+  const persistPlaylistTrackYoutubeFromEmbed = useCallback(
+    (row: PlaylistTrackRow, discogsEmbedVideoId: string | null) => {
+      if (userId == null) {
+        return;
+      }
+
+      const rowForSync =
+        findPlaylistTrackRowInUserCaches(queryClient, userId, row.track_key) ??
+        row;
+      const youtubeId = resolveYoutubeIdToSyncOnPlaylistPlay(
+        rowForSync,
+        discogsEmbedVideoId,
+      );
+
+      if (!youtubeId) {
+        return;
+      }
+
+      applyPlaylistTrackYoutubePersistToCaches(
+        queryClient,
+        userId,
+        rowForSync.track_key,
+        youtubeId,
+        false,
+      );
+
+      saveTrackYoutubeOverride(
+        buildUserTrackYoutubeOverrideBodyFromPlaylistTrack(
+          rowForSync,
+          youtubeId,
+          false,
+        ),
+        {
+          onError: () => {
+            applyPlaylistTrackYoutubePersistToCaches(
+              queryClient,
+              userId,
+              rowForSync.track_key,
+              rowForSync.youtube_id,
+              rowForSync.youtube_id_user_set,
+            );
+          },
+        },
+      );
+    },
+    [queryClient, saveTrackYoutubeOverride, userId],
+  );
+
+  const resolveQueueYoutubeIdForRow = useCallback(
+    async (
+      resolveEmbed: ReturnType<typeof createDiscogsEmbedResolver>,
+      row: PlaylistTrackRow,
+    ): Promise<string | undefined> => {
+      const freshRow = resolveFreshPlaylistRow(row);
+      const embed = await resolveEmbed(freshRow);
+
+      return resolvePlaylistTrackQueueYoutubeVideoId(freshRow, embed);
+    },
+    [resolveFreshPlaylistRow],
+  );
+
+  const enrichPlayableEntriesForQueue = useCallback(
+    async (entries: PlayablePlaylistEntry[]) => {
+      const resolveEmbed = createDiscogsEmbedResolver(queryClient, allReleases);
+      return Promise.all(
+        entries.map(async (entry) => {
+          const freshRow = resolveFreshPlaylistRow(entry.row);
+          const embed = await resolveEmbed(freshRow);
+          persistPlaylistTrackYoutubeFromEmbed(freshRow, embed);
+          const youtubeVideoId = resolvePlaylistTrackQueueYoutubeVideoId(
+            freshRow,
+            embed,
+          );
+
+          return { entry, youtubeVideoId };
+        }),
+      );
+    },
+    [
+      allReleases,
+      persistPlaylistTrackYoutubeFromEmbed,
+      queryClient,
+      resolveFreshPlaylistRow,
+    ],
+  );
+
+  const enrichPlaylistUpcomingQueue = useCallback(
+    async (
+      orderedTracks: PlaylistTrackRow[],
+      items: PlaybackQueueItem[],
+    ): Promise<PlaybackQueueItem[]> => {
+      const resolveEmbed = createDiscogsEmbedResolver(queryClient, allReleases);
+
+      return Promise.all(
+        items.map(async (item) => {
+          const row = findPlaylistTrackRowForQueueItem(orderedTracks, item);
+
+          if (!row) {
+            return item;
+          }
+
+          const youtubeVideoId = await resolveQueueYoutubeIdForRow(
+            resolveEmbed,
+            row,
+          );
+
+          return applyYoutubeVideoIdToQueueItem(item, youtubeVideoId);
+        }),
+      );
+    },
+    [allReleases, queryClient, resolveQueueYoutubeIdForRow],
+  );
+
+  const toastPlaylistStartFailed = useCallback(() => {
+    toast.error(
+      options?.releases
+        ? "This track is not available to play from this playlist."
+        : PLAYLIST_TRACK_NOT_PLAYABLE_TOAST,
+    );
+  }, [options?.releases]);
 
   const recordPublicPlaylistPlayIfNeeded = useCallback(() => {
     const playlistId = options?.publicEngagementPlaylistId?.trim();
@@ -44,16 +218,29 @@ export const usePlaylistPlayback = (options?: {
   }, [options?.publicEngagementPlaylistId, recordPublicPlaylistPlay]);
 
   const startPlaylistAtTrackKey = useCallback(
-    (orderedTracks: PlaylistTrackRow[], startTrackKey: string) => {
+    async (
+      orderedTracks: PlaylistTrackRow[],
+      startTrackKey: string,
+    ): Promise<boolean> => {
       const plan = planPlaylistPlaybackStart(
         orderedTracks,
         startTrackKey,
         allReleases,
+        playlistQueueYoutubeOmitOverride,
       );
 
       if (!plan) {
         return false;
       }
+
+      const startRow = resolveFreshPlaylistRow(plan.startRow);
+      const resolveEmbed = createDiscogsEmbedResolver(queryClient, allReleases);
+      const startEmbed = await resolveEmbed(startRow);
+      persistPlaylistTrackYoutubeFromEmbed(startRow, startEmbed);
+      const startYoutube = resolvePlaylistTrackQueueYoutubeVideoId(
+        startRow,
+        startEmbed,
+      );
 
       playback.clearQueue();
       playback.startPlayback({
@@ -66,93 +253,119 @@ export const usePlaylistPlayback = (options?: {
         ...definedProps({
           artist: plan.startItem.artist,
           releaseTitle: plan.startItem.releaseTitle,
-          youtubeVideoId: plan.startItem.youtubeVideoId,
+          youtubeVideoId: startYoutube,
         }),
       });
+
+      void enrichPlaylistUpcomingQueue(orderedTracks, plan.upcomingItems).then(
+        (enrichedUpcoming) => {
+          if (areUpcomingQueuesEqual(enrichedUpcoming, playback.queue)) {
+            return;
+          }
+
+          playback.replaceUpcomingQueue(enrichedUpcoming);
+        },
+      );
 
       return true;
     },
-    [allReleases, playback],
-  );
-
-  const appendPlaylistEntryToQueue = useCallback(
-    (row: PlaylistTrackRow, item: PlaybackQueueItem) => {
-      const youtubeVideoId = resolvePlaylistTrackYoutubeOverride(row);
-
-      playback.addToQueue({
-        release: item.release,
-        trackPosition: item.trackPosition,
-        trackTitle: item.trackTitle,
-        ...definedProps({
-          artist: item.artist,
-          releaseTitle: item.releaseTitle,
-          youtubeVideoId,
-        }),
-      });
-    },
-    [playback],
+    [
+      allReleases,
+      enrichPlaylistUpcomingQueue,
+      persistPlaylistTrackYoutubeFromEmbed,
+      playback,
+      playlistQueueYoutubeOmitOverride,
+      queryClient,
+      resolveFreshPlaylistRow,
+    ],
   );
 
   const addPlaylistToQueue = useCallback(
     (tracks: PlaylistTrackRow[]) => {
-      const orderedTracks = orderPlaylistTracks(tracks);
-      const playableEntries = collectPlayablePlaylistEntries(
-        orderedTracks,
-        allReleases,
-      );
-
-      if (playableEntries.length === 0) {
-        toast.error(
-          "No playlist tracks are in your collection or ready to play.",
+      void (async () => {
+        const orderedTracks = orderPlaylistTracks(tracks);
+        const playableEntries = collectPlayablePlaylistEntries(
+          orderedTracks,
+          allReleases,
+          playlistQueueYoutubeOmitOverride,
         );
-        return;
-      }
 
-      const canAppendToActivePlayback =
-        playback.isMiniPlayerVisible && playback.isPlaying;
-
-      if (canAppendToActivePlayback) {
-        for (const entry of playableEntries) {
-          appendPlaylistEntryToQueue(entry.row, entry.item);
-        }
-      } else {
-        const firstEntry = playableEntries[0];
-
-        if (!firstEntry) {
+        if (playableEntries.length === 0) {
+          toast.error(
+            "No playlist tracks are in your collection or ready to play.",
+          );
           return;
         }
 
-        const firstOverride = resolvePlaylistTrackYoutubeOverride(
-          firstEntry.row,
-        );
+        const enrichedEntries =
+          await enrichPlayableEntriesForQueue(playableEntries);
+        const canAppendToActivePlayback =
+          playback.isMiniPlayerVisible && playback.isPlaying;
 
-        playback.startPlayback({
-          release: firstEntry.item.release,
-          trackPosition: firstEntry.item.trackPosition,
-          trackTitle: firstEntry.item.trackTitle,
-          rebuildAlbumQueue: false,
-          ...(playback.autoPlayOnQueueAdd ? {} : { startPaused: true }),
-          ...definedProps({
-            artist: firstEntry.item.artist,
-            releaseTitle: firstEntry.item.releaseTitle,
-            youtubeVideoId: firstOverride,
-          }),
-        });
+        if (canAppendToActivePlayback) {
+          for (const { entry, youtubeVideoId } of enrichedEntries) {
+            playback.addToQueue({
+              release: entry.item.release,
+              trackPosition: entry.item.trackPosition,
+              trackTitle: entry.item.trackTitle,
+              ...definedProps({
+                artist: entry.item.artist,
+                releaseTitle: entry.item.releaseTitle,
+                youtubeVideoId,
+              }),
+            });
+          }
+        } else {
+          const firstEnriched = enrichedEntries[0];
 
-        for (const entry of playableEntries.slice(1)) {
-          appendPlaylistEntryToQueue(entry.row, entry.item);
+          if (!firstEnriched) {
+            return;
+          }
+
+          playback.startPlayback({
+            release: firstEnriched.entry.item.release,
+            trackPosition: firstEnriched.entry.item.trackPosition,
+            trackTitle: firstEnriched.entry.item.trackTitle,
+            rebuildAlbumQueue: false,
+            ...(playback.autoPlayOnQueueAdd ? {} : { startPaused: true }),
+            ...definedProps({
+              artist: firstEnriched.entry.item.artist,
+              releaseTitle: firstEnriched.entry.item.releaseTitle,
+              youtubeVideoId: firstEnriched.youtubeVideoId,
+            }),
+          });
+
+          for (const enriched of enrichedEntries.slice(1)) {
+            playback.addToQueue({
+              release: enriched.entry.item.release,
+              trackPosition: enriched.entry.item.trackPosition,
+              trackTitle: enriched.entry.item.trackTitle,
+              ...definedProps({
+                artist: enriched.entry.item.artist,
+                releaseTitle: enriched.entry.item.releaseTitle,
+                youtubeVideoId: enriched.youtubeVideoId,
+              }),
+            });
+          }
         }
-      }
 
-      const skippedCount = orderedTracks.length - playableEntries.length;
+        const skippedCount = orderedTracks.length - playableEntries.length;
 
-      if (skippedCount > 0) {
-        showPlaylistSkippedNotInCollectionToast(skippedCount);
-      }
+        if (skippedCount > 0) {
+          showPlaylistSkippedNotInCollectionToast(skippedCount);
+        }
 
-      showPlaybackQueueSuccessToast(playableEntries.length);
+        showPlaybackQueueSuccessToast(playableEntries.length);
+      })().catch(() => {
+        toast.error(PLAYLIST_TRACK_NOT_PLAYABLE_TOAST);
+      });
     },
-    [allReleases, appendPlaylistEntryToQueue, playback],
+    [
+      allReleases,
+      enrichPlayableEntriesForQueue,
+      playback,
+      playlistQueueYoutubeOmitOverride,
+    ],
   );
 
   const playPlaylistTracks = useCallback(
@@ -161,6 +374,7 @@ export const usePlaylistPlayback = (options?: {
       const queueItems = resolvePlaylistTracksToQueueItems(
         orderedTracks,
         allReleases,
+        playlistQueueYoutubeOmitOverride,
       );
 
       if (queueItems.length === 0) {
@@ -174,29 +388,36 @@ export const usePlaylistPlayback = (options?: {
 
       const firstOrderedTrack = orderedTracks[0];
 
-      if (
-        !(
-          firstOrderedTrack &&
-          startPlaylistAtTrackKey(orderedTracks, firstOrderedTrack.track_key)
-        )
-      ) {
+      if (!firstOrderedTrack) {
         return;
       }
 
-      const skippedCount = orderedTracks.length - queueItems.length;
+      void startPlaylistAtTrackKey(orderedTracks, firstOrderedTrack.track_key)
+        .then((started) => {
+          if (!started) {
+            return;
+          }
 
-      if (skippedCount > 0) {
-        showPlaylistSkippedNotInCollectionToast(skippedCount);
-      }
+          const skippedCount = orderedTracks.length - queueItems.length;
 
-      recordPublicPlaylistPlayIfNeeded();
-      showPlaybackQueueSuccessToast(queueItems.length);
+          if (skippedCount > 0) {
+            showPlaylistSkippedNotInCollectionToast(skippedCount);
+          }
+
+          recordPublicPlaylistPlayIfNeeded();
+          showPlaybackQueueSuccessToast(queueItems.length);
+        })
+        .catch(() => {
+          toastPlaylistStartFailed();
+        });
     },
     [
       allReleases,
       options?.releases,
+      playlistQueueYoutubeOmitOverride,
       recordPublicPlaylistPlayIfNeeded,
       startPlaylistAtTrackKey,
+      toastPlaylistStartFailed,
     ],
   );
 
@@ -212,26 +433,23 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
-      const started = startPlaylistAtTrackKey(
-        orderedTracks,
-        rowInPlaylist.track_key,
-      );
+      void startPlaylistAtTrackKey(orderedTracks, rowInPlaylist.track_key)
+        .then((started) => {
+          if (!started) {
+            toastPlaylistStartFailed();
+            return;
+          }
 
-      if (!started) {
-        toast.error(
-          options?.releases
-            ? "This track is not available to play from this playlist."
-            : "This track is not in your loaded collection.",
-        );
-        return;
-      }
-
-      recordPublicPlaylistPlayIfNeeded();
+          recordPublicPlaylistPlayIfNeeded();
+        })
+        .catch(() => {
+          toastPlaylistStartFailed();
+        });
     },
     [
-      options?.releases,
       recordPublicPlaylistPlayIfNeeded,
       startPlaylistAtTrackKey,
+      toastPlaylistStartFailed,
     ],
   );
 
@@ -257,19 +475,36 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
+      const syncGeneration = playlistQueueSyncGenerationRef.current + 1;
+      playlistQueueSyncGenerationRef.current = syncGeneration;
+
       const upcomingItems = buildPlaylistUpcomingAfterTrackKey(
         orderedTracks,
         activeTrackKey,
         allReleases,
+        playlistQueueYoutubeOmitOverride,
       );
 
-      if (areUpcomingQueuesEqual(upcomingItems, playback.queue)) {
-        return;
-      }
+      void enrichPlaylistUpcomingQueue(orderedTracks, upcomingItems).then(
+        (enrichedUpcoming) => {
+          if (syncGeneration !== playlistQueueSyncGenerationRef.current) {
+            return;
+          }
 
-      playback.replaceUpcomingQueue(upcomingItems);
+          if (areUpcomingQueuesEqual(enrichedUpcoming, playback.queue)) {
+            return;
+          }
+
+          playback.replaceUpcomingQueue(enrichedUpcoming);
+        },
+      );
     },
-    [allReleases, playback],
+    [
+      allReleases,
+      enrichPlaylistUpcomingQueue,
+      playback,
+      playlistQueueYoutubeOmitOverride,
+    ],
   );
 
   return {

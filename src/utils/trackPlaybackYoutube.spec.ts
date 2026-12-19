@@ -14,7 +14,11 @@ import {
   buildReleasePlaybackMatchIndex,
   resolvePlayableTrackAtPosition,
 } from "src/utils/releasePlayback";
-import { resolveTrackPlaybackYoutubeVideoId } from "src/utils/trackPlaybackYoutube";
+import {
+  isTrackPositionPlayableWithOverrides,
+  resolveDiscogsYoutubeVideoIdForTrackPosition,
+  resolveTrackPlaybackYoutubeVideoId,
+} from "src/utils/trackPlaybackYoutube";
 
 describe("trackPlaybackYoutube", () => {
   const release = releaseFactory.build({ instance_id: "101" });
@@ -94,6 +98,34 @@ describe("trackPlaybackYoutube", () => {
         trackPosition: "A2",
         tracks,
         playbackMatchIndex: matchIndex,
+      }),
+    ).toBeNull();
+  });
+
+  it("resolveDiscogsYoutubeVideoIdForTrackPosition returns the Discogs match for a position", () => {
+    expect(
+      resolveDiscogsYoutubeVideoIdForTrackPosition({
+        trackPosition: "A1",
+        tracklist: tracks,
+        videos,
+      }),
+    ).toBe("abc12345678");
+  });
+
+  it("isTrackPositionPlayableWithOverrides is false when the track has no user link or Discogs video", () => {
+    expect(
+      isTrackPositionPlayableWithOverrides({
+        trackPosition: "A2",
+        playbackMatchIndex: matchIndex,
+        userYoutubeIdByPosition: {},
+      }),
+    ).toBe(false);
+    expect(
+      resolveTrackPlaybackYoutubeVideoId({
+        trackPosition: "A2",
+        tracks,
+        playbackMatchIndex: matchIndex,
+        userYoutubeIdByPosition: {},
       }),
     ).toBeNull();
   });

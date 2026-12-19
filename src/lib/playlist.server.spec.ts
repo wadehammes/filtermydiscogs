@@ -65,6 +65,9 @@ let mockEnsureUserTrackMetadata: jest.MockedFunction<
 let mockEnsurePlaylistReleaseSnapshotOnTrackAdd: jest.MockedFunction<
   typeof import("src/lib/ensure-playlist-release-snapshot-on-add.server")["ensurePlaylistReleaseSnapshotOnTrackAdd"]
 >;
+let mockUserTracksFirst: jest.MockedFunction<
+  typeof import("src/lib/db")["orm"]["UserTracks"]["first"]
+>;
 
 const USER_ID = 3;
 const PLAYLIST_ID = "playlist-uuid";
@@ -91,9 +94,11 @@ beforeEach(async () => {
   mockPlaylistTracksAll = jest.mocked(db.orm.PlaylistTracks.all);
   mockPlaylistTracksCreate = jest.mocked(db.orm.PlaylistTracks.create);
   mockPlaylistTracksAggregate = jest.mocked(db.orm.PlaylistTracks.aggregate);
+  mockUserTracksFirst = jest.mocked(db.orm.UserTracks.first);
   mockTransaction = jest.mocked(db.db.transaction);
 
   mockPlaylistTracksFirst.mockResolvedValue(null);
+  mockUserTracksFirst.mockResolvedValue(null);
   mockPlaylistsUpdate.mockResolvedValue(
     null as Awaited<ReturnType<typeof mockPlaylistsUpdate>>,
   );
@@ -132,7 +137,13 @@ describe("addTrackToPlaylist", () => {
 
     const result = await addTrackToPlaylist(USER_ID, PLAYLIST_ID, metadata);
 
-    expect(mockEnsureUserTrackMetadata).toHaveBeenCalledWith(USER_ID, metadata);
+    expect(mockEnsureUserTrackMetadata).toHaveBeenCalledWith(
+      USER_ID,
+      metadata,
+      {
+        youtubeIdUserSet: false,
+      },
+    );
     expect(mockPlaylistTracksCreate).toHaveBeenCalledWith({
       userId: USER_ID,
       playlistId: PLAYLIST_ID,
@@ -186,6 +197,41 @@ describe("addTrackToPlaylist", () => {
       instanceId: metadata.instance_id,
       releaseFromRequest: release,
     });
+  });
+
+  it("preserves youtubeIdUserSet when the UserTrack row is already user-set", async () => {
+    const metadata = trackMetadataBodyFactory.opening({
+      youtube_id: "dQw4w9WgXcQ",
+    });
+    mockUserTracksFirst.mockResolvedValueOnce({
+      youtubeIdUserSet: true,
+    } as Awaited<ReturnType<typeof mockUserTracksFirst>>);
+    mockPlaylistsFirst.mockResolvedValue(
+      playlistIdRowFactory.build({ id: PLAYLIST_ID }) as Awaited<
+        ReturnType<typeof mockPlaylistsFirst>
+      >,
+    );
+    mockPlaylistTracksAggregate.mockResolvedValue(
+      playlistTrackMaxSortOrderAggregateFactory.build({ maxSortOrder: 0 }),
+    );
+    mockPlaylistTracksCreate.mockResolvedValue(
+      playlistTrackCreateResultRowFactory.fromTrackMetadata(
+        USER_ID,
+        PLAYLIST_ID,
+        metadata.track_key,
+        1,
+      ),
+    );
+
+    await addTrackToPlaylist(USER_ID, PLAYLIST_ID, metadata);
+
+    expect(mockEnsureUserTrackMetadata).toHaveBeenCalledWith(
+      USER_ID,
+      metadata,
+      {
+        youtubeIdUserSet: true,
+      },
+    );
   });
 
   it("returns duplicate when create hits a unique constraint", async () => {

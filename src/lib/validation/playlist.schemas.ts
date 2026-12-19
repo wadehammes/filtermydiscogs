@@ -47,6 +47,7 @@ export const updatePlaylistBodySchema = z
 
 export const addPlaylistTrackBodySchema = userTrackMetadataBodySchema.extend({
   release_snapshot: crateReleaseStorageSchema.optional(),
+  youtube_id_user_set: z.boolean().optional(),
 });
 
 export type AddPlaylistTrackBody = z.infer<typeof addPlaylistTrackBodySchema>;
