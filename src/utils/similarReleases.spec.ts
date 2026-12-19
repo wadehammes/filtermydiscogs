@@ -11,8 +11,19 @@ import {
 } from "src/utils/similarReleases";
 
 describe("getSimilarReleases", () => {
-  const sourceArtist = artistFactory.build({ name: "Source Artist" });
-  const sourceLabel = labelFactory.build({ name: "Source Label" });
+  const sourceArtist = artistFactory.build({
+    id: 1,
+    name: "Source Artist",
+  });
+  const sourceLabel = labelFactory.build({
+    id: 10,
+    name: "Source Label",
+  });
+  const neutralScoringLabel = labelFactory.build({
+    id: 20,
+    name: "Neutral Label",
+  });
+  const neutralScoringFormat = formatFactory.build({ name: "Vinyl" });
 
   const buildSourceLikeBasicInformation = (
     overrides: Partial<DiscogsBasicInformation> = {},
@@ -25,6 +36,7 @@ describe("getSimilarReleases", () => {
       year: 2018,
       artists: [sourceArtist],
       labels: [sourceLabel],
+      formats: [neutralScoringFormat],
       ...overrides,
     });
 
@@ -200,6 +212,16 @@ describe("getSimilarReleases", () => {
   });
 
   it("allows multiple releases from the same primary artist when release ids differ", () => {
+    const otherArtist = artistFactory.build({
+      id: 99,
+      name: "Other Artist",
+    });
+    const sharedCandidateMetadata = {
+      year: 2018,
+      labels: [neutralScoringLabel],
+      formats: [neutralScoringFormat],
+    };
+
     const sharedArtistMatch = releaseFactory.withStyles(["Techno"], {
       instance_id: "shared-artist-match",
       basic_information: {
@@ -207,6 +229,7 @@ describe("getSimilarReleases", () => {
         master_id: 203,
         title: "Shared Artist Match",
         artists: [sourceArtist],
+        ...sharedCandidateMetadata,
       },
     });
     const secondSharedArtistMatch = releaseFactory.withStyles(
@@ -218,6 +241,7 @@ describe("getSimilarReleases", () => {
           master_id: 204,
           title: "Second Shared Artist Match",
           artists: [sourceArtist],
+          ...sharedCandidateMetadata,
         },
       },
     );
@@ -227,7 +251,8 @@ describe("getSimilarReleases", () => {
         id: 205,
         master_id: 205,
         title: "Tag Only Match",
-        artists: [artistFactory.build({ name: "Other Artist" })],
+        artists: [otherArtist],
+        ...sharedCandidateMetadata,
       },
     });
 
