@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Read-only release gate: migration check, advisory db verify, status + migrate dry-run (permit-policy-change).
-# Hard-fail: env alignment, migration check, migrate dry-run. Verify is enforced in db-verify-build.sh after migrate.
+# Read-only release gate: migration check, advisory db verify, status + migrate --show (permit-policy-change).
+# Hard-fail: env alignment, migration check, migrate preview. Verify is enforced in db-verify-build.sh after migrate.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -60,8 +60,8 @@ fi
 echo "db-release-preflight: migration status --to ${MIGRATE_REF} (${TARGET})"
 pnpm exec dotenv-cli -o -e "${ENV_FILE}" -- prisma migration status --to "${MIGRATE_REF}"
 
-echo "db-release-preflight: db migrate dry-run --to ${MIGRATE_REF} --permit-policy-change (${TARGET})"
-pnpm exec dotenv-cli -o -e "${ENV_FILE}" -- prisma db migrate --dry-run --to "${MIGRATE_REF}" --permit-policy-change
+echo "db-release-preflight: db migrate --show --to ${MIGRATE_REF} --permit-policy-change (${TARGET})"
+pnpm exec dotenv-cli -o -e "${ENV_FILE}" -- prisma db migrate --show --to "${MIGRATE_REF}" --permit-policy-change --no-advance-ref
 
 if [[ "${TARGET}" == "preview" ]]; then
   echo "db-release-preflight: db update dry-run (preview reconcile path only — not for production)"
