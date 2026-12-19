@@ -1,0 +1,1 @@
+ALTER TABLE "user_tracks" ADD COLUMN "youtube_id_user_set" BOOLEAN NOT NULL DEFAULT false;

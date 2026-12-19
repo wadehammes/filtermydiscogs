@@ -1,9 +1,12 @@
 {
   "formatVersion": 1,
-  "hash": "cf893bfaabf4bef5e3a3a2a386208c2ab23ef95675d562881dabd76e6a4f3e24",
+  "hash": "bd22ad7b06eaf541723e1cdea3f66caaf0e8588bac9cf0c04dab6ed16bb84c9a",
   "invariants": [],
   "policies": {
-    "change": ["migrate", "reconcile"],
+    "change": [
+      "migrate",
+      "reconcile"
+    ],
     "dataProtection": {
       "dataLoss": "data-loss-with-consent",
       "accessWidening": "access-widening-forbidden"

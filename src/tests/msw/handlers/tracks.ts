@@ -7,5 +7,6 @@ export function createDefaultTrackApiHandlers() {
       HttpResponse.json(userTrackStatsResponseFactory.build()),
     ),
     http.post("/api/tracks/record", () => HttpResponse.json({ ok: true })),
+    http.patch("/api/tracks/youtube", () => HttpResponse.json({ ok: true })),
   ];
 }

@@ -4,6 +4,7 @@ import type { PlaylistTrackRow } from "src/types/playlist.types";
 import type { ReleasePlaybackState } from "src/types/releasePlaybackContext.types";
 import { createQueueItem, getQueueItemKey } from "src/utils/playbackQueue";
 import { buildStubReleaseForPlaylistTrack } from "src/utils/playlistTrackStubRelease";
+import { resolvePlaylistTrackQueueYoutubeVideoId } from "src/utils/playlistTrackYoutubePersist";
 import { findReleaseByInstanceId } from "src/utils/releaseNotes";
 
 export const orderPlaylistTracks = (
@@ -46,13 +47,13 @@ export type PlaylistPlaybackStartPlan = {
   startRow: PlaylistTrackRow;
   startItem: PlaybackQueueItem;
   upcomingItems: PlaybackQueueItem[];
-  youtubeVideoId?: string;
 };
 
 export const planPlaylistPlaybackStart = (
   orderedTracks: PlaylistTrackRow[],
   startTrackKey: string,
   releases: DiscogsRelease[],
+  youtubeOmitOverride: PlaylistQueueYoutubeOmitRowOverride = defaultPlaylistQueueYoutubeOmitRowOverride,
 ): PlaylistPlaybackStartPlan | null => {
   const startIndex = orderedTracks.findIndex(
     (row) => row.track_key === startTrackKey,
@@ -69,13 +70,15 @@ export const planPlaylistPlaybackStart = (
       continue;
     }
 
-    const startItem = resolvePlaylistTrackToQueueItem(row, releases);
+    const startItem = resolvePlaylistTrackToQueueItem(
+      row,
+      releases,
+      youtubeOmitOverride,
+    );
 
     if (!startItem) {
       continue;
     }
-
-    const youtubeVideoId = resolvePlaylistTrackYoutubeOverride(row);
 
     return {
       startRow: row,
@@ -84,8 +87,8 @@ export const planPlaylistPlaybackStart = (
         orderedTracks,
         row.track_key,
         releases,
+        youtubeOmitOverride,
       ),
-      ...(youtubeVideoId ? { youtubeVideoId } : {}),
     };
   }
 
@@ -96,6 +99,7 @@ export const buildPlaylistUpcomingAfterTrackKey = (
   orderedTracks: PlaylistTrackRow[],
   startTrackKey: string,
   releases: DiscogsRelease[],
+  youtubeOmitOverride: PlaylistQueueYoutubeOmitRowOverride = defaultPlaylistQueueYoutubeOmitRowOverride,
 ): PlaybackQueueItem[] => {
   const startIndex = orderedTracks.findIndex(
     (row) => row.track_key === startTrackKey,
@@ -114,7 +118,11 @@ export const buildPlaylistUpcomingAfterTrackKey = (
       continue;
     }
 
-    const item = resolvePlaylistTrackToQueueItem(row, releases);
+    const item = resolvePlaylistTrackToQueueItem(
+      row,
+      releases,
+      youtubeOmitOverride,
+    );
 
     if (item) {
       items.push(item);
@@ -181,9 +189,17 @@ export const shouldSyncUpcomingQueueToPlaylistOrder = (
   return true;
 };
 
+export type PlaylistQueueYoutubeOmitRowOverride = {
+  omitRowYoutubeWhenReleaseInMap: boolean;
+};
+
+const defaultPlaylistQueueYoutubeOmitRowOverride: PlaylistQueueYoutubeOmitRowOverride =
+  { omitRowYoutubeWhenReleaseInMap: true };
+
 export const resolvePlaylistTrackToQueueItem = (
   track: PlaylistTrackRow,
   releases: DiscogsRelease[],
+  youtubeOmitOverride: PlaylistQueueYoutubeOmitRowOverride = defaultPlaylistQueueYoutubeOmitRowOverride,
 ): PlaybackQueueItem | null => {
   const resolvedRelease =
     findReleaseByInstanceId(releases, track.instance_id) ??
@@ -195,7 +211,11 @@ export const resolvePlaylistTrackToQueueItem = (
 
   const release = resolvedRelease;
 
-  const youtubeVideoId = resolvePlaylistTrackYoutubeOverride(track);
+  const youtubeVideoId = resolvePlaylistTrackYoutubeVideoIdForQueue(
+    track,
+    releases,
+    youtubeOmitOverride,
+  );
 
   return createQueueItem({
     release,
@@ -215,12 +235,17 @@ export type PlayablePlaylistEntry = {
 export const collectPlayablePlaylistEntries = (
   tracks: PlaylistTrackRow[],
   releases: DiscogsRelease[],
+  youtubeOmitOverride: PlaylistQueueYoutubeOmitRowOverride = defaultPlaylistQueueYoutubeOmitRowOverride,
 ): PlayablePlaylistEntry[] => {
   const orderedTracks = orderPlaylistTracks(tracks);
   const entries: PlayablePlaylistEntry[] = [];
 
   for (const row of orderedTracks) {
-    const item = resolvePlaylistTrackToQueueItem(row, releases);
+    const item = resolvePlaylistTrackToQueueItem(
+      row,
+      releases,
+      youtubeOmitOverride,
+    );
 
     if (item) {
       entries.push({ row, item });
@@ -233,11 +258,16 @@ export const collectPlayablePlaylistEntries = (
 export const resolvePlaylistTracksToQueueItems = (
   tracks: PlaylistTrackRow[],
   releases: DiscogsRelease[],
+  youtubeOmitOverride: PlaylistQueueYoutubeOmitRowOverride = defaultPlaylistQueueYoutubeOmitRowOverride,
 ): PlaybackQueueItem[] => {
   const items: PlaybackQueueItem[] = [];
 
   for (const track of tracks) {
-    const item = resolvePlaylistTrackToQueueItem(track, releases);
+    const item = resolvePlaylistTrackToQueueItem(
+      track,
+      releases,
+      youtubeOmitOverride,
+    );
 
     if (item) {
       items.push(item);
@@ -247,10 +277,44 @@ export const resolvePlaylistTracksToQueueItems = (
   return items;
 };
 
-export const resolvePlaylistTrackYoutubeOverride = (
-  track: PlaylistTrackRow,
-): string | undefined => {
-  const trimmed = track.youtube_id?.trim();
+export const findPlaylistTrackRowForQueueItem = (
+  orderedTracks: PlaylistTrackRow[],
+  item: Pick<PlaybackQueueItem, "instanceId" | "trackPosition">,
+): PlaylistTrackRow | undefined =>
+  orderedTracks.find(
+    (row) =>
+      String(row.instance_id) === String(item.instanceId) &&
+      row.track_position === item.trackPosition,
+  );
 
-  return trimmed ? trimmed : undefined;
+export const applyYoutubeVideoIdToQueueItem = (
+  item: PlaybackQueueItem,
+  youtubeVideoId: string | undefined,
+): PlaybackQueueItem =>
+  youtubeVideoId
+    ? {
+        ...item,
+        youtubeVideoId,
+      }
+    : item;
+
+export const resolvePlaylistTrackYoutubeVideoIdForQueue = (
+  track: PlaylistTrackRow,
+  releases: DiscogsRelease[],
+  youtubeOmitOverride: PlaylistQueueYoutubeOmitRowOverride = defaultPlaylistQueueYoutubeOmitRowOverride,
+  discogsEmbedVideoId?: string | null,
+): string | undefined => {
+  const inCollection = Boolean(
+    findReleaseByInstanceId(releases, track.instance_id),
+  );
+  const omitStalePersistedId =
+    youtubeOmitOverride.omitRowYoutubeWhenReleaseInMap &&
+    inCollection &&
+    !track.youtube_id_user_set;
+
+  if (omitStalePersistedId && !discogsEmbedVideoId?.trim()) {
+    return undefined;
+  }
+
+  return resolvePlaylistTrackQueueYoutubeVideoId(track, discogsEmbedVideoId);
 };

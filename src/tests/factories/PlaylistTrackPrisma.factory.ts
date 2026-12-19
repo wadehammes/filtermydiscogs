@@ -67,6 +67,7 @@ export type PlaylistDetailTrackJoinUserTrackRow = {
   artist: UserTrackOrmRow["artist"];
   releaseTitle: UserTrackOrmRow["releaseTitle"];
   youtubeId: UserTrackOrmRow["youtubeId"];
+  youtubeIdUserSet: UserTrackOrmRow["youtubeIdUserSet"];
   discogsReleaseId: UserTrackOrmRow["discogsReleaseId"];
 };
 
@@ -91,6 +92,7 @@ export const playlistDetailTrackJoinRowFromDomain = (
     artist: track.artist,
     releaseTitle: track.release_title,
     youtubeId: track.youtube_id,
+    youtubeIdUserSet: track.youtube_id_user_set,
     discogsReleaseId: track.discogs_release_id,
   },
 });

@@ -22,11 +22,15 @@ const metadataFromRecordBody = (
     youtube_id?: string | null | undefined;
   },
   now: Date,
+  options?: { youtubeIdUserSet?: boolean },
 ) => ({
   trackTitle: body.track_title,
   trackPosition: body.track_position,
   instanceId: body.instance_id,
   ...(body.youtube_id !== undefined ? { youtubeId: body.youtube_id } : {}),
+  ...(body.youtube_id !== undefined && options?.youtubeIdUserSet !== undefined
+    ? { youtubeIdUserSet: options.youtubeIdUserSet }
+    : {}),
   ...(body.artist !== undefined ? { artist: body.artist } : {}),
   ...(body.release_title !== undefined
     ? { releaseTitle: body.release_title }
@@ -89,14 +93,23 @@ export type UserTrackStatsRow = {
   play_count: number;
   listen_count: number;
   youtube_id: string | null;
+  youtube_id_user_set: boolean;
 };
 
 export const ensureUserTrackMetadata = async (
   userId: number,
   body: UserTrackMetadataBody | UserTrackYoutubeOverrideBody,
+  options?: { youtubeIdUserSet?: boolean },
 ): Promise<void> => {
   const now = new Date();
-  const sharedData = metadataFromRecordBody(body, now);
+  const youtubeIdUserSet =
+    options?.youtubeIdUserSet ??
+    ("youtube_id_user_set" in body && body.youtube_id_user_set !== undefined
+      ? body.youtube_id_user_set
+      : undefined);
+  const sharedData = metadataFromRecordBody(body, now, {
+    ...(youtubeIdUserSet !== undefined ? { youtubeIdUserSet } : {}),
+  });
 
   await orm.UserTracks.upsert({
     create: {
@@ -106,6 +119,7 @@ export const ensureUserTrackMetadata = async (
       playCount: 0,
       listenCount: 0,
       firstPlayedAt: ormTimestamp(now),
+      youtubeIdUserSet: youtubeIdUserSet ?? false,
     },
     update: sharedData,
     conflictOn: { userId, trackKey: body.track_key },
@@ -116,7 +130,17 @@ export const saveUserTrackYoutubeOverride = async (
   userId: number,
   body: UserTrackYoutubeOverrideBody,
 ): Promise<void> => {
-  await ensureUserTrackMetadata(userId, body);
+  let youtubeIdUserSet = true;
+
+  if (body.youtube_id === null) {
+    youtubeIdUserSet = false;
+  } else if (body.youtube_id_user_set === false) {
+    youtubeIdUserSet = false;
+  }
+
+  await ensureUserTrackMetadata(userId, body, {
+    youtubeIdUserSet,
+  });
 };
 
 export const fetchUserTrackStats = async (
@@ -129,13 +153,24 @@ export const fetchUserTrackStats = async (
 
   const rows = await orm.UserTracks.where({ userId })
     .where((track) => track.trackKey.in(trackKeys))
-    .select("trackKey", "playCount", "listenCount", "youtubeId")
+    .select(
+      "trackKey",
+      "playCount",
+      "listenCount",
+      "youtubeId",
+      "youtubeIdUserSet",
+    )
     .all();
 
   const stats: Record<string, UserTrackStatsRow> = {};
 
   for (const key of trackKeys) {
-    stats[key] = { play_count: 0, listen_count: 0, youtube_id: null };
+    stats[key] = {
+      play_count: 0,
+      listen_count: 0,
+      youtube_id: null,
+      youtube_id_user_set: false,
+    };
   }
 
   for (const row of rows) {
@@ -143,6 +178,7 @@ export const fetchUserTrackStats = async (
       play_count: row.playCount,
       listen_count: row.listenCount,
       youtube_id: row.youtubeId,
+      youtube_id_user_set: row.youtubeIdUserSet,
     };
   }
 

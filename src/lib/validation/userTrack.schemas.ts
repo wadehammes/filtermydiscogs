@@ -48,6 +48,7 @@ export const userTrackYoutubeOverrideBodySchema = z.object({
   track_position: z.string().min(1).max(128),
   instance_id: z.string().min(1).max(64),
   youtube_id: z.union([youtubeVideoIdSchema, z.null()]),
+  youtube_id_user_set: z.boolean().optional(),
   artist: z.string().max(500).optional(),
   release_title: z.string().max(500).optional(),
 });

@@ -53,7 +53,12 @@ export type UserTrackStatCounts = {
   play_count: number;
   listen_count: number;
   youtube_id?: string | null;
+  youtube_id_user_set?: boolean;
 };
+
+export const isUserSetTrackStatsYoutubeId = (
+  stats: UserTrackStatCounts,
+): boolean => stats.youtube_id_user_set === true;
 
 export interface UserTrackRecordFields {
   track_key: string;
@@ -311,10 +316,15 @@ export const mapUserYoutubeIdsByPosition = (
   const byPosition: Record<string, string> = {};
 
   for (const track of tracks) {
-    const youtubeId =
-      stats[buildTrackKey(instanceId, track.position)]?.youtube_id?.trim();
+    const row = stats[buildTrackKey(instanceId, track.position)];
 
-    if (youtubeId) {
+    if (!row) {
+      continue;
+    }
+
+    const youtubeId = row.youtube_id?.trim();
+
+    if (youtubeId && isUserSetTrackStatsYoutubeId(row)) {
       byPosition[track.position] = youtubeId;
     }
   }

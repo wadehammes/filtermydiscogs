@@ -38,6 +38,7 @@ import {
 import { useReleasePlaybackTransportToggle } from "src/hooks/useReleasePlaybackTransportToggle.hook";
 import { useReleasePlaybackYoutubeEmbed } from "src/hooks/useReleasePlaybackYoutubeEmbed.hook";
 import type { PlaybackSkipSentryDetails } from "src/lib/sentry/buildPlaybackSkipSentryEvent";
+import { readPlaybackPublicEngagementPlaylistId } from "src/lib/sentry/playbackPublicEngagementPlaylistId.client";
 import type { DiscogsRelease, DiscogsTrack, DiscogsVideo } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type {
@@ -588,26 +589,31 @@ export const useReleasePlaybackProviderImpl = (): {
         ? buildTrackKey(activeRelease.instance_id, trackPosition)
         : undefined;
 
-    return resolvePlaybackSkipSentryDetails(
-      definedProps({
-        release: activeRelease,
-        tracks: activeTracks,
-        activeTrackIndex: activeIndex,
-        previewVideo: previewVideoRef.current,
-        youtubeVideoId:
-          embedWatchdogVideoIdRef.current ?? embedVideoIdRef.current,
-        userYoutubeOverrideId: trackKey
-          ? userYoutubeOverridesRef.current.get(trackKey)?.trim()
-          : undefined,
-        discogsMatchedYoutubeId: matchedActiveVideoIdRef.current,
-        watchdogMs:
-          embedWatchdogArmedDelayMsRef.current ??
-          resolveEmbedWatchdogDelayMsRef.current(),
-        connectionQuality: classifyNetworkConnectionQuality(
-          getNavigatorNetworkInformation(),
-        ),
-      }),
-    );
+    const publicPlaylistId = readPlaybackPublicEngagementPlaylistId();
+
+    return {
+      ...resolvePlaybackSkipSentryDetails(
+        definedProps({
+          release: activeRelease,
+          tracks: activeTracks,
+          activeTrackIndex: activeIndex,
+          previewVideo: previewVideoRef.current,
+          youtubeVideoId:
+            embedWatchdogVideoIdRef.current ?? embedVideoIdRef.current,
+          userYoutubeOverrideId: trackKey
+            ? userYoutubeOverridesRef.current.get(trackKey)?.trim()
+            : undefined,
+          discogsMatchedYoutubeId: matchedActiveVideoIdRef.current,
+          watchdogMs:
+            embedWatchdogArmedDelayMsRef.current ??
+            resolveEmbedWatchdogDelayMsRef.current(),
+          connectionQuality: classifyNetworkConnectionQuality(
+            getNavigatorNetworkInformation(),
+          ),
+        }),
+      ),
+      ...(publicPlaylistId ? { publicPlaylistId } : {}),
+    };
   };
 
   const activeTrackHasYoutubeOverride = useMemo(
@@ -1355,17 +1361,26 @@ export const useReleasePlaybackProviderImpl = (): {
     ],
   );
 
-  const settleSameUploadQueueAdvance = useCallback(() => {
-    dockEmbed.releaseStaleEmbedProgressGuard();
-    syncEmbedPlaybackState();
-    confirmEmbedPlaybackIfAudible();
-    notifyPlaybackVideoPresentationReady();
-  }, [
-    confirmEmbedPlaybackIfAudible,
-    dockEmbed.releaseStaleEmbedProgressGuard,
-    notifyPlaybackVideoPresentationReady,
-    syncEmbedPlaybackState,
-  ]);
+  const settleSameUploadQueueAdvance = useCallback(
+    (options?: { resetProgressForNewRelease?: boolean }) => {
+      if (options?.resetProgressForNewRelease) {
+        dockEmbed.resetEmbedProgress();
+      } else {
+        dockEmbed.releaseStaleEmbedProgressGuard();
+      }
+
+      syncEmbedPlaybackState();
+      confirmEmbedPlaybackIfAudible();
+      notifyPlaybackVideoPresentationReady();
+    },
+    [
+      confirmEmbedPlaybackIfAudible,
+      dockEmbed.releaseStaleEmbedProgressGuard,
+      dockEmbed.resetEmbedProgress,
+      notifyPlaybackVideoPresentationReady,
+      syncEmbedPlaybackState,
+    ],
+  );
 
   const prepareQueueAdvancePlayback = useCallback(
     (

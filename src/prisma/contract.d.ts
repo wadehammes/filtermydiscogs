@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cf893bfaabf4bef5e3a3a2a386208c2ab23ef95675d562881dabd76e6a4f3e24'>;
+  StorageHashBase<'bd22ad7b06eaf541723e1cdea3f66caaf0e8588bac9cf0c04dab6ed16bb84c9a'>;
 export type ExecutionHash =
   ExecutionHashBase<'34e04802801efbf73b78e5a9fc53658ed1cd91e033f4273a9bd878709b53dc46'>;
 export type ProfileHash =
@@ -424,6 +424,7 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['UserTracks']['updatedAt'];
     userId: FieldOutputTypes['public']['UserTracks']['userId'];
     youtubeId: FieldOutputTypes['public']['UserTracks']['youtubeId'];
+    youtubeIdUserSet: FieldOutputTypes['public']['UserTracks']['youtubeIdUserSet'];
     playlistTracks: public_PlaylistTracks[];
     user: public_Users;
     readonly [RelationKeys]?: 'playlistTracks' | 'user';
@@ -1351,6 +1352,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly youtube_id_user_set: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
               };
@@ -2297,6 +2308,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly youtubeIdUserSet: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
             };
             readonly relations: {
               readonly playlistTracks: {
@@ -2342,6 +2357,7 @@ type ContractBase = Omit<
                 readonly updatedAt: { readonly column: 'updated_at' };
                 readonly userId: { readonly column: 'user_id' };
                 readonly youtubeId: { readonly column: 'youtube_id' };
+                readonly youtubeIdUserSet: { readonly column: 'youtube_id_user_set' };
               };
             };
           };

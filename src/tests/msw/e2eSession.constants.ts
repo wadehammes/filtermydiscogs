@@ -12,6 +12,7 @@ export const E2E_DEFAULT_CRATE_NAME = "Test Crate";
 export const E2E_MOST_CRATED_CRATE_COUNT = 2;
 export const E2E_TRACK_ONE = "E2E Track One";
 export const E2E_TRACK_TWO = "E2E Track Two";
+export const E2E_TRACK_THREE = "E2E Track Three";
 
 export function e2eCollectionSummaryLabel(): string {
   return `Showing ${E2E_COLLECTION_RELEASE_COUNT} releases`;

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "column.public.user_tracks.youtube_id_user_set",
+    "label": "Add column \"youtube_id_user_set\" to \"user_tracks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "youtube_id_user_set",
+        "table": "user_tracks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"youtube_id_user_set\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user_tracks",
+          "youtube_id_user_set"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"youtube_id_user_set\" on \"user_tracks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"youtube_id_user_set\"",
+        "sql": "ALTER TABLE \"public\".\"user_tracks\" ADD COLUMN \"youtube_id_user_set\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"youtube_id_user_set\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user_tracks",
+          "youtube_id_user_set"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"youtube_id_user_set\" on \"user_tracks\""
+        }
+      },
+      {
+        "description": "verify column \"youtube_id_user_set\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "user_tracks",
+          "youtube_id_user_set",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"youtube_id_user_set\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "user_tracks",
+          "youtube_id_user_set",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

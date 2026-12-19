@@ -7,8 +7,11 @@ import {
 } from "src/tests/msw/e2eReleaseHandlers";
 import {
   E2E_ALBUM_ONE,
+  E2E_DISCOGS_RELEASE_ID_THREE,
   E2E_DISCOGS_RELEASE_ID_TWO,
   E2E_TRACK_ONE,
+  E2E_TRACK_THREE,
+  E2E_TRACK_TWO,
 } from "src/tests/msw/e2eSession.constants";
 import { formatTrackPositionTitle } from "src/utils/userTrack";
 import { expect, test } from "./fixtures/publicMsw.fixture";
@@ -25,6 +28,11 @@ import {
   expectE2ePlaybackDockElapsedTime,
   expectE2ePlaybackDockElapsedTimeEventuallyAtLeast,
 } from "./helpers/playbackDockControls";
+import {
+  clickE2eNextTrack,
+  expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance,
+  expectE2ePlaybackReadyAfterQueueAdvance,
+} from "./helpers/playbackQueueAdvance";
 import { gotoPublicDemoPlaylist } from "./helpers/publicPlaylist";
 import { runPublicShareReleaseModalSmoke } from "./helpers/publicShareReleaseModalSmoke";
 import { openPublicReleaseModalByArtwork } from "./helpers/releaseModal";
@@ -71,6 +79,58 @@ test.describe("public shared playlist (MSW)", () => {
     await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
   });
 
+  test("after Play All, Next track advances elapsed time on the shared demo upload", async ({
+    page,
+  }) => {
+    await gotoPublicDemoPlaylist(page);
+    await page.getByRole("button", { name: "Play All" }).click();
+
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
+
+    await clickE2eNextTrack(page);
+
+    await expect(
+      page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
+    ).toContainText(
+      formatTrackPositionTitle(E2E_RELEASE_TRACK_POSITION, E2E_TRACK_TWO),
+    );
+
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2ePlaybackDockElapsedTime(page, "0:01");
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
+  });
+
+  test("after Play All, two Next track steps advance elapsed on the shared demo upload", async ({
+    page,
+  }) => {
+    await gotoPublicDemoPlaylist(page);
+    await page.getByRole("button", { name: "Play All" }).click();
+
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
+
+    await clickE2eNextTrack(page);
+    await expect(
+      page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
+    ).toContainText(
+      formatTrackPositionTitle(E2E_RELEASE_TRACK_POSITION, E2E_TRACK_TWO),
+    );
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2ePlaybackDockElapsedTime(page, "0:01");
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
+
+    await clickE2eNextTrack(page);
+    await expect(
+      page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
+    ).toContainText(
+      formatTrackPositionTitle(E2E_RELEASE_TRACK_POSITION, E2E_TRACK_THREE),
+    );
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2ePlaybackDockElapsedTime(page, "0:01");
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
+  });
+
   test("posts a follow-up batch after a partial release map", async ({
     page,
     network,
@@ -95,6 +155,10 @@ test.describe("public shared playlist (MSW)", () => {
       },
       { timeout: 45_000 },
     );
+    const remainderDiscogsIds = new Set([
+      String(E2E_DISCOGS_RELEASE_ID_TWO),
+      String(E2E_DISCOGS_RELEASE_ID_THREE),
+    ]);
     const remainderBatch = page.waitForRequest(
       (request) => {
         if (
@@ -108,9 +172,11 @@ test.describe("public shared playlist (MSW)", () => {
           JSON.parse(request.postData() ?? "{}") as { ids?: string[] }
         ).ids;
 
-        return (
-          ids?.length === 1 && ids[0] === String(E2E_DISCOGS_RELEASE_ID_TWO)
-        );
+        if (!ids || ids.length === 0) {
+          return false;
+        }
+
+        return ids.every((id) => remainderDiscogsIds.has(id));
       },
       { timeout: 45_000 },
     );

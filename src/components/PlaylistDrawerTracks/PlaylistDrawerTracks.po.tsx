@@ -7,7 +7,9 @@ import {
   type BasePageObjectProps,
 } from "src/tests/BasePageObject.po";
 import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
+import { releaseFactory } from "src/tests/factories/Release.factory";
 import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
+import { setupMockMatchMedia } from "src/tests/mocks/mockMatchMedia.mock";
 import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiMocks";
 import { setupDefaultPlaylistApiMocks } from "src/tests/mocks/setupDefaultPlaylistApiMocks";
 import { E2E_PLAYLIST_ID } from "src/tests/msw/e2ePlaylist.constants";
@@ -21,12 +23,12 @@ import { render } from "test-utils";
 
 jest.mock("src/api/urls");
 
-jest.mock("src/hooks/usePlaylistPlayback.hook", () => ({
-  usePlaylistPlayback: () => ({
-    playPlaylistTracks: jest.fn(),
-    playPlaylistTrack: jest.fn(),
-    syncPlaylistQueueToTrackOrder: jest.fn(),
-  }),
+const collectionRelease = releaseFactory.withDisplayDefaults({
+  instance_id: "9001",
+});
+
+jest.mock("src/hooks/useFilterAtoms.hook", () => ({
+  useAllReleases: () => [collectionRelease],
 }));
 
 const mockApi = jest.mocked(api);
@@ -44,6 +46,7 @@ export class PlaylistDrawerTracksPageObject extends BasePageObject {
     jest.clearAllMocks();
     setupDefaultCrateApiMocks(mockApi);
     setupDefaultPlaylistApiMocks(mockApi);
+    setupMockMatchMedia({ desktop: true });
   }
 
   mockActivePlaylistWithTracks(tracks: PlaylistDetail["tracks"]): void {

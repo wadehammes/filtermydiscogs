@@ -43,6 +43,10 @@ export const useSaveTrackYoutubeOverrideMutation = () => {
         (previous) => ({
           ...previous,
           youtube_id: variables.youtube_id,
+          youtube_id_user_set:
+            variables.youtube_id_user_set !== undefined
+              ? variables.youtube_id_user_set
+              : true,
         }),
       );
     },

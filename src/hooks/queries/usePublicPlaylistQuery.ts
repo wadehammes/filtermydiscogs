@@ -1,6 +1,7 @@
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { api } from "src/api/urls";
+import { reportPublicShareClientFailure } from "src/lib/sentry/reportPublicShareClientFailure";
 import type { PublicPlaylistResponse } from "src/types/playlist.types";
 import { PublicPlaylistQueryKeys } from "./querykeys.constants";
 
@@ -72,7 +73,14 @@ export const usePublicPlaylistQuery = ({
             queryKey,
             serverData,
           );
-        } catch {}
+        } catch (error) {
+          reportPublicShareClientFailure(
+            "public_playlist",
+            "background_enrich",
+            error,
+            { playlistId },
+          );
+        }
       })();
     };
 

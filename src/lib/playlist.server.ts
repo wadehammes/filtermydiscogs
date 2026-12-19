@@ -8,7 +8,10 @@ import { reportInfrastructureFailure } from "src/lib/sentry/reportInfrastructure
 import { ensureUserTrackMetadata } from "src/lib/user-track.server";
 import type { AddPlaylistTrackBody } from "src/lib/validation/playlist.schemas";
 import type { PlaylistDetail, PlaylistSummary } from "src/types/playlist.types";
-import { toUserTrackMetadataBodyFromAddPlaylistTrack } from "src/utils/addPlaylistTrackBody";
+import {
+  resolveAddPlaylistTrackYoutubeIdUserSet,
+  toUserTrackMetadataBodyFromAddPlaylistTrack,
+} from "src/utils/addPlaylistTrackBody";
 import { normalizePlaylistPublicDescriptionForStorage } from "src/utils/publicPlaylistDescription";
 
 const toIso = (value: Date | string) =>
@@ -167,6 +170,7 @@ export const getPlaylistDetail = async (
         "artist",
         "releaseTitle",
         "youtubeId",
+        "youtubeIdUserSet",
         "discogsReleaseId",
       ),
     )
@@ -277,7 +281,23 @@ export const addTrackToPlaylist = async (
     return { created: false, reason: "playlist_not_found" };
   }
 
-  await ensureUserTrackMetadata(userId, metadata);
+  const existingUserTrack = await orm.UserTracks.where({
+    userId,
+    trackKey: metadata.track_key,
+  })
+    .select("youtubeIdUserSet")
+    .first();
+
+  const youtubeIdUserSet = resolveAddPlaylistTrackYoutubeIdUserSet(
+    body,
+    existingUserTrack?.youtubeIdUserSet,
+  );
+
+  await ensureUserTrackMetadata(
+    userId,
+    metadata,
+    youtubeIdUserSet !== undefined ? { youtubeIdUserSet } : undefined,
+  );
 
   const existing = await orm.PlaylistTracks.where({
     userId,

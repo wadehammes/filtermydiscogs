@@ -154,6 +154,7 @@ describe("userTrack utils", () => {
             play_count: 0,
             listen_count: 0,
             youtube_id: "abc12345678",
+            youtube_id_user_set: true,
           },
           "42:B1": { play_count: 1, listen_count: 0, youtube_id: null },
         },
@@ -168,9 +169,23 @@ describe("userTrack utils", () => {
           play_count: 0,
           listen_count: 0,
           youtube_id: "  abc12345678  ",
+          youtube_id_user_set: true,
         },
       }),
     ).toEqual({ A1: "abc12345678" });
+  });
+
+  it("mapUserYoutubeIdsByPosition omits auto-synced youtube_id values", () => {
+    expect(
+      mapUserYoutubeIdsByPosition("42", [{ position: "A1" }], {
+        "42:A1": {
+          play_count: 0,
+          listen_count: 0,
+          youtube_id: "abc12345678",
+          youtube_id_user_set: false,
+        },
+      }),
+    ).toEqual({});
   });
 
   it("normalizeTrackStatsKeys dedupes and caps keys for stats API", () => {

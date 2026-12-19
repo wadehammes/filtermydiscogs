@@ -32,6 +32,7 @@ export type PlaylistTrackRow = {
   artist: string | null;
   release_title: string | null;
   youtube_id: string | null;
+  youtube_id_user_set: boolean;
   discogs_release_id: number | null;
 };
 

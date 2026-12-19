@@ -34,6 +34,18 @@ describe("playlistToast", () => {
     expect(successSpy).toHaveBeenCalledWith("Removed from Weekend Set");
   });
 
+  it("when one track was skipped, shows singular skip copy", () => {
+    const errorSpy = jest
+      .spyOn(toast, "error")
+      .mockImplementation(() => "toast-id");
+
+    showPlaylistSkippedNotInCollectionToast(1);
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      formatPlaylistSkippedNotInCollectionToast(1),
+    );
+  });
+
   it("when tracks were skipped, shows the formatted error toast without queue position options", () => {
     const errorSpy = jest
       .spyOn(toast, "error")

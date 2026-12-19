@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
+import dialogStyles from "src/components/AppDialog/AppDialog.module.css";
 import { TrackYoutubeOverrideDialogPageObject } from "src/components/TrackYoutubeOverrideDialog/TrackYoutubeOverrideDialog.po";
+import portalStyles from "src/styles/modules/base-ui-portal.module.css";
 import { trackYoutubeOverrideTargetFactory } from "src/tests/factories/TrackYoutubeOverrideTarget.factory";
 import { expectWorkspaceOverlayFormDialogVisible } from "src/tests/utils/overlayStackingTestHelpers";
 import { fireEvent, screen, waitFor } from "test-utils";
@@ -31,6 +33,19 @@ describe("TrackYoutubeOverrideDialog", () => {
     });
 
     expectWorkspaceOverlayFormDialogVisible(po.testId);
+  });
+
+  it("when aboveBottomDrawer is set, paints the form dialog above the bottom drawer layer", () => {
+    po.renderTrackYoutubeOverrideDialog({
+      target: unplayableTrackTarget,
+      aboveBottomDrawer: true,
+    });
+
+    const dialog = screen.getByTestId(po.testId);
+    expect(dialog).toHaveClass(dialogStyles.popupAboveDrawer);
+    expect(screen.getByTestId(`${po.testId}-backdrop`)).toHaveClass(
+      portalStyles.backdropAboveDrawer,
+    );
   });
 
   it("links to the Discogs release video upload page for community sharing", () => {
@@ -190,6 +205,7 @@ describe("TrackYoutubeOverrideDialog", () => {
         track_title: "Second",
         instance_id: "101",
         youtube_id: "dQw4w9WgXcQ",
+        youtube_id_user_set: true,
         artist: "Artist",
         release_title: "Album",
       });
@@ -224,6 +240,7 @@ describe("TrackYoutubeOverrideDialog", () => {
         track_title: "Second",
         instance_id: "101",
         youtube_id: null,
+        youtube_id_user_set: true,
         artist: "Artist",
         release_title: "Album",
       });
@@ -231,5 +248,83 @@ describe("TrackYoutubeOverrideDialog", () => {
 
     expect(onSaved).toHaveBeenCalledWith(null);
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("when Use Discogs match is pressed, saves the current Discogs YouTube id", async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    const onSaved = jest.fn();
+
+    po.renderTrackYoutubeOverrideDialog({
+      target: {
+        ...unplayableTrackTarget,
+        initialYoutubeId: "oldvideo1111",
+      },
+      onClose,
+      onSaved,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Use Discogs match" }));
+
+    await waitFor(() => {
+      expect(po.mockSaveTrackYoutubeOverride).toHaveBeenCalledWith({
+        track_key: "101:A2",
+        track_position: "A2",
+        track_title: "Second",
+        instance_id: "101",
+        youtube_id: "discogsA2vi",
+        youtube_id_user_set: true,
+        artist: "Artist",
+        release_title: "Album",
+      });
+    });
+
+    expect(onSaved).toHaveBeenCalledWith("discogsA2vi");
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("when Use Discogs match finds no video, clears the saved link", async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    const onSaved = jest.fn();
+
+    po.mockDiscogsReleaseWithoutTrackMatch();
+
+    po.renderTrackYoutubeOverrideDialog({
+      target: {
+        ...unplayableTrackTarget,
+        initialYoutubeId: "savedoverride",
+      },
+      onClose,
+      onSaved,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Use Discogs match" }));
+
+    await waitFor(() => {
+      expect(po.mockSaveTrackYoutubeOverride).toHaveBeenCalledWith(
+        expect.objectContaining({
+          track_position: "A2",
+          youtube_id: null,
+          youtube_id_user_set: true,
+        }),
+      );
+    });
+
+    expect(onSaved).toHaveBeenCalledWith(null);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("hides Use Discogs match when the target has no Discogs release id", () => {
+    po.renderTrackYoutubeOverrideDialog({
+      target: {
+        ...unplayableTrackTarget,
+        discogsReleaseId: null,
+      },
+    });
+
+    expect(
+      screen.queryByRole("button", { name: "Use Discogs match" }),
+    ).toBeNull();
   });
 });

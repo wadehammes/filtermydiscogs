@@ -42,6 +42,7 @@ describe("usePlaybackTrackYoutubeOverrides", () => {
             play_count: 0,
             listen_count: 0,
             youtube_id: "dQw4w9WgXcQ",
+            youtube_id_user_set: true,
           },
         },
       },
@@ -83,6 +84,7 @@ describe("usePlaybackTrackYoutubeOverrides", () => {
             play_count: 0,
             listen_count: 0,
             youtube_id: "dQw4w9WgXcQ",
+            youtube_id_user_set: true,
           },
         },
       },
@@ -94,6 +96,7 @@ describe("usePlaybackTrackYoutubeOverrides", () => {
           play_count: 0,
           listen_count: 0,
           youtube_id: "refetch1234",
+          youtube_id_user_set: true,
         },
       },
     });
@@ -131,6 +134,7 @@ describe("usePlaybackTrackYoutubeOverrides", () => {
           play_count: 0,
           listen_count: 0,
           youtube_id: "abc12345678",
+          youtube_id_user_set: true,
         },
       },
     });
@@ -167,6 +171,7 @@ describe("usePlaybackTrackYoutubeOverrides", () => {
           play_count: 1,
           listen_count: 0,
           youtube_id: "abc12345678",
+          youtube_id_user_set: true,
         },
       },
     });
@@ -202,6 +207,7 @@ describe("usePlaybackTrackYoutubeOverrides", () => {
             play_count: 0,
             listen_count: 0,
             youtube_id: "overrid1234",
+            youtube_id_user_set: true,
           },
         },
       },
@@ -252,11 +258,13 @@ describe("usePlaybackTrackYoutubeOverrides", () => {
           play_count: 0,
           listen_count: 0,
           youtube_id: "overrid1234",
+          youtube_id_user_set: true,
         },
         [queuedTrackKey]: {
           play_count: 0,
           listen_count: 0,
           youtube_id: null,
+          youtube_id_user_set: false,
         },
       },
     });

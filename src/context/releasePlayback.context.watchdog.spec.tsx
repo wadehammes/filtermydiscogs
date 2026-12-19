@@ -560,6 +560,7 @@ describe("ReleasePlaybackProvider — embed watchdog", () => {
               play_count: 0,
               listen_count: 0,
               youtube_id: overrideVideoId,
+              youtube_id_user_set: true,
             },
           },
         }),
