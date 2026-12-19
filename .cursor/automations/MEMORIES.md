@@ -38,6 +38,11 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
 
+## contact-form-triage
+
+| Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
+| --------- | --- | ----------------------------------------- | --- | ------ |
+
 ## agent
 
 Interactive sessions: same keys as other sections when applicable (`FMD-NEXTJS-*`, routes, GHSA).
