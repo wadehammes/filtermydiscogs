@@ -18,6 +18,7 @@ describe("buildContactFormSlackPayload", () => {
     expect(payload.text).toContain("waxdj");
     expect(payload.text).toContain("reporter@example.com");
     expect(payload.text).toContain("Please add cassette support");
+    expect(payload.text).toContain("fmd:contact_form");
     expect(payload.blocks).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ type: "header" }),
