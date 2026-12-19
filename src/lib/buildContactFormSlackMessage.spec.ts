@@ -44,4 +44,39 @@ describe("buildContactFormSlackPayload", () => {
     expect(payload.text.length).toBeLessThan(4000);
     expect(payload.text).toContain("…");
   });
+
+  it("escapes mrkdwn metacharacters in reporter fields and message", () => {
+    const payload = buildContactFormSlackPayload({
+      category: "general",
+      name: "<!channel>",
+      email: "a@example.com",
+      message: "See <https://evil.example|fake>",
+      username: "everyone",
+    });
+
+    const serialized = JSON.stringify(payload.blocks);
+    expect(serialized).not.toContain("<!channel>");
+    expect(serialized).toContain("&lt;!channel&gt;");
+    expect(serialized).not.toContain("<https://evil.example");
+    expect(serialized).toContain("&lt;https://evil.example|fake&gt;");
+  });
+
+  it("keeps the Message block section within Slack mrkdwn size limits", () => {
+    const payload = buildContactFormSlackPayload({
+      category: "general",
+      name: "wax-head",
+      email: "reporter@example.com",
+      message: Array.from({ length: 4000 }, () => "line").join("\n"),
+    });
+
+    const messageSection = payload.blocks?.find(
+      (block) =>
+        block.type === "section" &&
+        (block.text as { text?: string } | undefined)?.text?.startsWith(
+          "*Message*",
+        ),
+    ) as { text: { text: string } } | undefined;
+
+    expect(messageSection?.text.text.length).toBeLessThanOrEqual(3000);
+  });
 });

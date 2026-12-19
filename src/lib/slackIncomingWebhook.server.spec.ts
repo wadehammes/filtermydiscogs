@@ -47,6 +47,12 @@ describe("slackIncomingWebhook.server", () => {
     );
   });
 
+  it("returns null when SLACK_CONTACT_FORM_WEBHOOK_URL is blank", () => {
+    process.env[webhookEnvKey] = "   ";
+
+    expect(getSlackContactFormWebhookUrl()).toBeNull();
+  });
+
   it("reports misconfiguration only once per area/kind", () => {
     reportSlackWebhookNotConfiguredOnce({
       area: "contact_form_slack",
@@ -72,6 +78,42 @@ describe("slackIncomingWebhook.server", () => {
         text: "hello",
       }),
     ).rejects.toThrow(/Slack webhook rejected/);
+  });
+
+  it("throws when Slack responds with a non-OK empty body", async () => {
+    globalThis.fetch = jest.fn(
+      async () => new Response("", { status: 503 }),
+    ) as typeof fetch;
+
+    await expect(
+      postSlackIncomingWebhook("https://hooks.slack.com/services/x", {
+        text: "hello",
+      }),
+    ).rejects.toThrow(/Slack webhook rejected the payload \(503\)$/);
+  });
+
+  it("throws when the webhook request fails", async () => {
+    globalThis.fetch = jest.fn(async () => {
+      throw new Error("network down");
+    }) as typeof fetch;
+
+    await expect(
+      postSlackIncomingWebhook("https://hooks.slack.com/services/x", {
+        text: "hello",
+      }),
+    ).rejects.toThrow("network down");
+  });
+
+  it("wraps non-Error fetch failures", async () => {
+    globalThis.fetch = jest.fn(async () => {
+      throw "offline";
+    }) as typeof fetch;
+
+    await expect(
+      postSlackIncomingWebhook("https://hooks.slack.com/services/x", {
+        text: "hello",
+      }),
+    ).rejects.toThrow("Slack webhook post failed");
   });
 
   it("resolves when Slack accepts the payload", async () => {
