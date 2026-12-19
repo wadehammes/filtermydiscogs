@@ -118,11 +118,16 @@ const crateLayoutReleaseRowClassName = ({
   isDragging?: boolean;
   overlayPreview?: boolean;
 }) =>
-  classNames(styles.row, styles.layoutReleaseRow, styles.releaseRowWithHandle, {
-    [styles.layoutReleaseRowPacked]: packedEnabled && packed,
-    [styles.releaseRowDragging]: isDragging,
-    [styles.releaseRowDragOverlay]: overlayPreview,
-  });
+  classNames(
+    listStyles.row,
+    styles.layoutReleaseRow,
+    styles.releaseRowWithHandle,
+    {
+      [styles.layoutReleaseRowPacked]: packedEnabled && packed,
+      [styles.releaseRowDragging]: isDragging,
+      [styles.releaseRowDragOverlay]: overlayPreview,
+    },
+  );
 
 const crateLayoutListMeasuring = {
   droppable: { strategy: MeasuringStrategy.Always },
