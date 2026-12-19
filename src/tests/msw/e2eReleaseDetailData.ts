@@ -32,6 +32,17 @@ export const e2eTrackRowTitle = (albumTitle: string) =>
 export const e2eTrackPlayButtonLabel = (albumTitle: string) =>
   `${E2E_RELEASE_TRACK_POSITION} ${e2eTrackTitle(albumTitle)}`;
 
+const E2E_RELEASE_TRACK_B_POSITION = "B";
+
+export const e2eTrackTitleB = (albumTitle: string) =>
+  `${albumTitle} (E2E Track B)`;
+
+export const e2eTrackRowTitleB = (albumTitle: string) =>
+  formatTrackPositionTitle(
+    E2E_RELEASE_TRACK_B_POSITION,
+    e2eTrackTitleB(albumTitle),
+  );
+
 function buildE2eReleaseDetail(
   id: number,
   title: string,
@@ -69,6 +80,52 @@ export function buildE2eReleaseDetailWithYoutubeVideoId(
 ): DiscogsReleaseDetail {
   return buildE2eReleaseDetail(id, title, youtubeVideoId);
 }
+
+export const buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail = ({
+  trackAYoutubeVideoId = E2E_EMBED_MOCK_VIDEO_IDS.normal,
+  trackBYoutubeVideoId = E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
+}: {
+  trackAYoutubeVideoId?: string;
+  trackBYoutubeVideoId?: string;
+} = {}): DiscogsReleaseDetail => {
+  const title = E2E_ALBUM_ONE;
+  const trackTitleA = e2eTrackTitle(title);
+  const trackTitleB = e2eTrackTitleB(title);
+
+  return discogsReleaseJsonFactory.withTracklistAndVideos({
+    id: E2E_DISCOGS_RELEASE_ID_ONE,
+    title,
+    artists: [artistFactory.build({ name: "Test Artist" })],
+    tracklist: [
+      discogsTrackFactory.build({
+        position: "A",
+        title: trackTitleA,
+        duration: "3:32",
+        type_: "track",
+      }),
+      discogsTrackFactory.build({
+        position: "B",
+        title: trackTitleB,
+        duration: "4:10",
+        type_: "track",
+      }),
+    ],
+    videos: [
+      discogsVideoFactory.youtube({
+        description: trackTitleA,
+        duration: 212,
+        title: trackTitleA,
+        uri: `https://www.youtube.com/watch?v=${trackAYoutubeVideoId}`,
+      }),
+      discogsVideoFactory.youtube({
+        description: trackTitleB,
+        duration: 250,
+        title: trackTitleB,
+        uri: `https://www.youtube.com/watch?v=${trackBYoutubeVideoId}`,
+      }),
+    ],
+  });
+};
 
 export const buildE2eReleaseDetailByDiscogsId = (): Map<
   string,

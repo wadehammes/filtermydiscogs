@@ -121,4 +121,15 @@ describe("playbackSimilarQueueEmbedGuard", () => {
       }),
     ).toBe(true);
   });
+
+  it("does not ignore load started when prefetch committed the next upload before the watchdog caught up", () => {
+    expect(
+      shouldIgnoreConfirmedEmbedLoadStarted({
+        embedPlaybackConfirmed: true,
+        resolvedVideoId: "nextVideo22222",
+        watchdogVideoId: "currentVideo1",
+        committedEmbedVideoId: "nextVideo22222",
+      }),
+    ).toBe(false);
+  });
 });
