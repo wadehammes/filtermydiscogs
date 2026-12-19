@@ -32,6 +32,8 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | `theme` | string | [test-coverage.md](./test-coverage.md) — optional area hint: `playback`, `collection-command`, `api/collection`, etc. |
 | `hours_lookback` | number | Post-merge smoke / brief / [deep-bug-scan](./deep-bug-scan.md) commit window (default per runbook). |
 | `pr_number` | number | [pr-stack-hygiene.md](./pr-stack-hygiene.md) — focus one failing PR instead of full rollup. |
+| `slack_channel_id` | string | [contact-form-slack-triage.md](./contact-form-slack-triage.md) — channel from Slack trigger when injected. |
+| `slack_message_ts` | string | [contact-form-slack-triage.md](./contact-form-slack-triage.md) — parent message to triage. |
 
 ## Per-runbook defaults
 
@@ -47,6 +49,7 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | release-readiness-brief | yes | `false` | `0` | Always |
 | post-merge-staging-smoke | yes | `false` | `0` | `hours_lookback` after big merge |
 | deep-bug-scan | yes | `true` | `1` | **`max_prs` ≤ 3** (hard cap in runbook); risky window → `3`; `hours_lookback`; trial → `open_pr: false` |
+| contact-form-slack-triage | thread | `true` | `1` | Slack event on **#contact-form**; dry run → `open_pr: false`, `test_run: true` |
 
 **Deep bug scan (scheduled — typical):**
 

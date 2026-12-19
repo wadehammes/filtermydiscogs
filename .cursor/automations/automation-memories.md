@@ -71,6 +71,7 @@ Automations still run the full [automation-pr-dedup](./automation-pr-dedup.md) c
 | [test-coverage.md](./test-coverage.md) | `test-coverage` |
 | [handbook-fallow-drift.md](./handbook-fallow-drift.md) | `handbook-fallow` |
 | [pr-stack-hygiene.md](./pr-stack-hygiene.md) | `pr-stack-hygiene` |
+| [contact-form-slack-triage.md](./contact-form-slack-triage.md) | `contact-form-triage` |
 
 ## Related
 
