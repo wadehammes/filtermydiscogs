@@ -55,10 +55,14 @@ export const PersistentYoutubeIframe = ({
   const [bootstrapAutoplay] = useState(autoplay);
   const loadedVideoIdRef = useRef<string | null>(null);
   const iframeHasLoadedRef = useRef(false);
+  const iframeLoadEventSeenRef = useRef(false);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const iframeLoadFallbackTimeoutRef = useRef<number | null>(null);
   const previousPlaybackVideoLoadingRef = useRef(isPlaybackVideoLoading);
   const handleIframeLoadRef = useRef<() => void>(() => {});
+  const applyIframeReadyRef = useRef<(fromLoadEvent: boolean) => void>(
+    () => {},
+  );
 
   const embedUrl = useMemo(
     () =>
@@ -84,11 +88,11 @@ export const PersistentYoutubeIframe = ({
       iframeLoadFallbackTimeoutRef.current = window.setTimeout(() => {
         iframeLoadFallbackTimeoutRef.current = null;
 
-        if (iframeHasLoadedRef.current || iframeRef.current !== iframe) {
+        if (iframeLoadEventSeenRef.current || iframeRef.current !== iframe) {
           return;
         }
 
-        handleIframeLoadRef.current();
+        applyIframeReadyRef.current(false);
       }, 250);
     },
     [clearIframeLoadFallback],
@@ -144,32 +148,50 @@ export const PersistentYoutubeIframe = ({
     ],
   );
 
-  const handleIframeLoad = useCallback(() => {
-    if (iframeHasLoadedRef.current) {
-      return;
-    }
+  const applyIframeReady = useCallback(
+    (fromLoadEvent: boolean) => {
+      if (fromLoadEvent) {
+        if (iframeLoadEventSeenRef.current) {
+          return;
+        }
 
-    iframeHasLoadedRef.current = true;
-    clearIframeLoadFallback();
+        iframeLoadEventSeenRef.current = true;
+        clearIframeLoadFallback();
+      } else if (iframeHasLoadedRef.current) {
+        return;
+      }
 
-    if (deferVideoLoad) {
+      const alreadyApplied = iframeHasLoadedRef.current;
+      iframeHasLoadedRef.current = true;
+
+      if (deferVideoLoad) {
+        notifyPlaybackIframeLoaded();
+        return;
+      }
+
+      if (!alreadyApplied) {
+        syncIframeToVideoId(videoId);
+      }
+
       notifyPlaybackIframeLoaded();
-      return;
-    }
+      resumePlaybackFromGesture();
+    },
+    [
+      clearIframeLoadFallback,
+      deferVideoLoad,
+      notifyPlaybackIframeLoaded,
+      resumePlaybackFromGesture,
+      syncIframeToVideoId,
+      videoId,
+    ],
+  );
 
-    syncIframeToVideoId(videoId);
-    notifyPlaybackIframeLoaded();
-    resumePlaybackFromGesture();
-  }, [
-    clearIframeLoadFallback,
-    deferVideoLoad,
-    notifyPlaybackIframeLoaded,
-    resumePlaybackFromGesture,
-    syncIframeToVideoId,
-    videoId,
-  ]);
+  const handleIframeLoad = useCallback(() => {
+    applyIframeReady(true);
+  }, [applyIframeReady]);
 
   handleIframeLoadRef.current = handleIframeLoad;
+  applyIframeReadyRef.current = applyIframeReady;
 
   useEffect(() => {
     if (deferVideoLoad || !iframeHasLoadedRef.current) {
