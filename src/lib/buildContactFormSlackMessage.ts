@@ -120,6 +120,8 @@ export const buildContactFormSlackPayload = (
       reporterEmail,
       "",
       messagePreview,
+      "",
+      "fmd:contact_form",
     ].join("\n"),
     FALLBACK_TEXT_MAX,
   );
