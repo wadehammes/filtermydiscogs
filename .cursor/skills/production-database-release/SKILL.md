@@ -24,7 +24,7 @@ description: >-
 
 1. **Never run `prisma db update` / `pnpm db:push` against production** — use committed migrations + Vercel **`pnpm build`** only.
 2. **Never run local `pnpm db:migrate:deploy` / `db sign` with `FMD_DATABASE_TARGET=production`** — guard blocks; Prisma policy refuses reconcile after first locked deploy.
-3. **Preflight and `db:pull:prod` are read-only on production** except what **`db:release-preflight`** runs (**`db migrate --show`**, verify, status).
+3. **Preflight and `db:pull:prod` are read-only on production** except what **`db:release-preflight`** runs (**`migration check`** + **`db migrate --show`** only).
 4. If production DB is wrong, fix with **`migration plan`** + merge + deploy — not one-off reconcile scripts.
 
 ## Agent workflow (run in order)
@@ -69,9 +69,9 @@ pnpm release    # or user-approved tag / release-tag workflow
 
 Tell the user: **production DDL happens in the Production Vercel build** (`migrate-deploy.sh` → `db migrate --to production`), not in this shell.
 
-If red (**`db migrate --show`** / migration check / status — not advisory **`db verify`**):
+If red (**`db migrate --show`** or **`migration check`**):
 
-- Capture **`migration status --to production`**, **`db migrate --show --to production --permit-policy-change`**, and any **`db verify`** warning output.
+- Re-run **`pnpm db:release-preflight:production`** or **`prisma db migrate --show --to production --permit-policy-change`** with prod env for full CLI output.
 - Propose **migration plan** + PR — **do not** suggest prod **`db update`**, **`db sign`**, or removed reconcile scripts.
 
 ### Path C — Incident (app errors after schema drift)
