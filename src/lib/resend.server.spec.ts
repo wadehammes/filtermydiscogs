@@ -17,6 +17,7 @@ const mockEmailsSend =
   >();
 
 let getResendReplyTo: typeof import("src/lib/resend.server").getResendReplyTo;
+let isTransientResendDeliveryFailure: typeof import("src/lib/resend.server").isTransientResendDeliveryFailure;
 let resendReplyToSendFields: typeof import("src/lib/resend.server").resendReplyToSendFields;
 let sendResendEmail: typeof import("src/lib/resend.server").sendResendEmail;
 
@@ -33,6 +34,7 @@ beforeEach(async () => {
 
   const module = await import("src/lib/resend.server");
   getResendReplyTo = module.getResendReplyTo;
+  isTransientResendDeliveryFailure = module.isTransientResendDeliveryFailure;
   resendReplyToSendFields = module.resendReplyToSendFields;
   sendResendEmail = module.sendResendEmail;
 });
@@ -140,5 +142,74 @@ describe("resend.server", () => {
     );
 
     expect(mockEmailsSend).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries once when Resend transport rejects with a transient error", async () => {
+    jest.useFakeTimers();
+    mockEmailsSend
+      .mockRejectedValueOnce(new Error("fetch failed"))
+      .mockResolvedValueOnce({ data: { id: "msg-3" } });
+
+    const pending = sendResendEmail(resendStub, baseInput);
+
+    await jest.advanceTimersByTimeAsync(600);
+    await pending;
+
+    expect(mockEmailsSend).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
+  });
+
+  it("throws when the transient retry still fails", async () => {
+    jest.useFakeTimers();
+    const transientError = {
+      data: null,
+      error: {
+        message: "Unable to fetch data. The request could not be resolved.",
+        name: "application_error",
+      },
+    };
+    mockEmailsSend
+      .mockResolvedValueOnce(transientError)
+      .mockResolvedValueOnce(transientError);
+
+    const pending = sendResendEmail(resendStub, baseInput);
+    const assertion = expect(pending).rejects.toThrow(
+      "Unable to fetch data. The request could not be resolved.",
+    );
+
+    await jest.advanceTimersByTimeAsync(600);
+    await assertion;
+    expect(mockEmailsSend).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
+  });
+
+  it("uses the default rejection message when Resend error text is empty", async () => {
+    mockEmailsSend.mockResolvedValue({
+      data: null,
+      error: { message: "   ", name: "application_error" },
+    });
+
+    await expect(sendResendEmail(resendStub, baseInput)).rejects.toThrow(
+      "Resend rejected the email",
+    );
+  });
+
+  it("wraps non-Error transport failures", async () => {
+    mockEmailsSend.mockRejectedValue("offline");
+
+    await expect(sendResendEmail(resendStub, baseInput)).rejects.toThrow(
+      "Resend send failed",
+    );
+  });
+
+  it("detects transient Resend delivery failures by message markers", () => {
+    expect(
+      isTransientResendDeliveryFailure(
+        new Error("network error contacting api.resend.com"),
+      ),
+    ).toBe(true);
+    expect(
+      isTransientResendDeliveryFailure(new Error("Domain not verified")),
+    ).toBe(false);
   });
 });
