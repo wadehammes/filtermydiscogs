@@ -46,8 +46,8 @@ Cursor may inject `slack_channel_id` and `slack_message_ts` from the Slack event
 ## Run path (token-efficient)
 
 1. **Trigger scope** — [automation-trigger-scope.md](./automation-trigger-scope.md): apply `open_pr`, `max_prs`, `test_run` before work.
-2. **Load message** — Slack MCP: `slack_read_channel` or `slack_read_thread` with trigger `channel_id` + `message_ts`; if missing, `slack_search_channels` for `contact-form`, then read the newest qualifying parent message (not this bot’s prior triage).
-3. **Eligibility** — [Message filter](#message-filter-skip-without-reply); if skip → **exit silently** (no Slack, no run spam).
+2. **Load message** — Slack MCP: `slack_read_channel` or `slack_read_thread` with trigger `slack_channel_id` + `slack_message_ts`; if missing, `slack_search_channels` for `contact-form`, then pick the newest qualifying parent (walk recent parents until one passes step 3).
+3. **Eligibility** — [Message filter](#message-filter-skip-without-reply); if skip → **exit silently** (no Slack, no run spam). **Always** `slack_read_thread` on the parent `message_ts` first — if any reply contains `fmd:contact_triage`, treat as already handled.
 4. **Parse** — category, reporter context, user message (see [Contact form shape in Slack](#contact-form-shape-in-slack)).
 5. **Classify** — exactly one of **`fix`** | **`needs_maintainer`** | **`non_issue`** ([Decision tree](#decision-tree)).
 6. **Act:**
@@ -93,32 +93,37 @@ Categories (`src/constants/contactForm.constants.ts`): `general`, `feature_reque
 
 - Missing `fmd:contact_form` context (human chat, other bots, forwarded noise).
 - Message is **your** prior triage (contains `FilterMyDiscogs — contact triage` or `fmd:contact_triage` footer you add on reply).
+- Parent submission whose thread **already has** a bot triage reply (`fmd:contact_triage` in any reply) — **one verdict per submission**; do not re-open PRs on later channel events.
 - **Thread reply** that is not the webhook root (only triage **parent** submissions unless trigger explicitly pins a `message_ts` on the parent).
 - Empty or placeholder body after parse.
 - **`test_run: true`** on a non-submission test message — post a one-line “test OK” thread only if maintainer is debugging the automation.
 
 ## Decision tree
 
-Work top to bottom; first matching bucket wins unless a later rule **upgrades** severity (e.g. clear crash report → `fix` even if category is `question`).
+Apply in **phases** (not a single first-match list — later phases can override earlier only where noted).
 
-### → `non_issue`
-
-- Pure thanks / social / “love the app” with no actionable defect.
-- **Feature idea** with no concrete bug and no small obvious UX gap (route to maintainer backlog mentally — do not open scope PRs).
-- Question answered by **FAQ** or handbook one-liner (link FAQ in thread; no code).
-- Duplicate: same reporter + substantially same message in channel within **7 days** (search `slack_search_public` / read channel) — thread “already tracking” + link prior thread if found.
-- Spam, empty category, or message that is clearly not about FilterMyDiscogs.
+1. **`fix` upgrade** — If [→ `fix`](#fix) criteria are fully met, choose **`fix`** regardless of category (e.g. clear crash in a “Question” submission).
+2. **Category handoff** — Header **`Contact — Feature idea`** → **`needs_maintainer`** (always ping Wade) unless phase 1 already chose **`fix`**. Pure thanks with **no** feature ask in the body may skip to phase 3 `non_issue`.
+3. **`needs_maintainer`** — See bullets below.
+4. **`non_issue`** — Only when phases 1–3 do not apply.
 
 ### → `needs_maintainer`
 
+- **Feature idea** category (any pitch, scope, or “wish it could…” without a PR-safe defect fix).
 - **Account / billing / data** requests (“delete my data”, “wrong collection count”) — no prod data edits by automation.
 - **Repro unclear** — missing steps, browser/env, release, or expected vs actual.
-- **Feature request** that needs product judgment or is multi-week scope.
-- **Question** needing a human opinion (roadmap, “why did you…”, partnership).
+- **Question** needing a human opinion (roadmap, “why did you…”, partnership) — not answerable from FAQ alone.
 - Suspected defect but **low confidence**, **third-party** (Discogs outage, extension), or **OAuth/token** individual cases.
 - **fix** investigation failed gates ([Fix path](#fix-path-pr)) — explain in thread what is missing.
 
-Default for **`question`** and **`feature_request`** when not `non_issue`: **`needs_maintainer`** unless a trivial doc/copy fix in-repo is obvious and PR-safe.
+Default for **`question`** and **`other`** when not `non_issue`: **`needs_maintainer`** unless FAQ-only (phase 4) or phase 1 **`fix`**.
+
+### → `non_issue`
+
+- Pure thanks / social / “love the app” with **no** feature ask, bug report, or question needing a human.
+- Question answered entirely by **FAQ** or handbook one-liner (link FAQ in thread; no code; no maintainer ping).
+- Duplicate: same reporter + substantially same message in channel within **7 days** ([Dedupe](#dedupe-private-channel) below) — thread “already tracking” + link prior thread if found.
+- Spam, empty category, or message that is clearly not about FilterMyDiscogs.
 
 ### → `fix`
 
@@ -156,10 +161,22 @@ Use **Slack MCP** (`plugin-slack-slack`). OAuth via Cursor **Plugins → Slack**
 | ---- | ---- |
 | Resolve channel | Trigger payload, or `slack_search_channels` query `contact-form` |
 | Read submission | `slack_read_channel` / `slack_read_thread` |
+| Already triaged? | `slack_read_thread` on parent — skip if any reply has `fmd:contact_triage` |
 | Reply | `slack_send_message` — **`thread_ts`** = parent `message_ts`; keep channel quiet |
-| Dedupe | `slack_search_public` with `in:#contact-form` + keywords from message |
+| Dedupe | [Dedupe (private channel)](#dedupe-private-channel) |
 
 Append footer line on **your** replies: `_fmd:contact_triage_` (so later runs skip them).
+
+### Dedupe (private channel)
+
+`#contact-form` is **private** — do **not** use `slack_search_public` (public channels only).
+
+| Approach | Tool |
+| -------- | ---- |
+| Preferred | `slack_search_public_and_private` with `in:<#channel_id>` and reporter name or distinctive message keywords (7-day window via search filters when available) |
+| Fallback | `slack_read_channel` — scan recent parent messages for same reporter email/name + similar body |
+
+Duplicates → **`non_issue`** template with link to the earlier parent `message_ts` / thread.
 
 ## Handbook (minimal)
 
