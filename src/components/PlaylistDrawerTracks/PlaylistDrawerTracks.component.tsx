@@ -16,6 +16,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { DrawerPanelBody } from "src/components/DrawerPanelBody/DrawerPanelBody.component";
@@ -24,6 +25,11 @@ import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/usePlaylistDrawerContext.hook";
 import { PlaylistDrawerSortableTrackRow } from "src/components/PlaylistDrawerTracks/PlaylistDrawerSortableTrackRow.component";
+import {
+  TrackYoutubeOverrideDialog,
+  type TrackYoutubeOverrideTarget,
+} from "src/components/TrackYoutubeOverrideDialog/TrackYoutubeOverrideDialog.component";
+import { BELOW_DESKTOP_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import {
   PLAYLIST_DRAWER_EMPTY_TRACKS_DESCRIPTION,
   PLAYLIST_DRAWER_EMPTY_TRACKS_TITLE,
@@ -35,16 +41,21 @@ import {
 } from "src/hooks/mutations/usePlaylistMutations";
 import { useActivePlaylistDetail } from "src/hooks/useActivePlaylistDetail.hook";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
+import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { usePlaylistPlayback } from "src/hooks/usePlaylistPlayback.hook";
 import drawerSortableListStyles from "src/styles/modules/drawer-sortable-list.module.css";
 import type { DiscogsRelease } from "src/types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
+import { buildPlaylistTrackYoutubeOverrideTarget } from "src/utils/buildPlaylistTrackYoutubeOverrideTarget";
 import { writeLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";
 import { applyPlaylistTrackOrder } from "src/utils/playlistTrackOrder";
+import { patchPlaylistTrackYoutubeInUserPlaylistCaches } from "src/utils/playlistTrackYoutubeQueryCache";
 
 const playlistTrackDragModifiers = [restrictToVerticalAxis];
 
 export const PlaylistDrawerTracks = () => {
+  const queryClient = useQueryClient();
+  const isBelowDesktopLayout = useMediaQuery(BELOW_DESKTOP_LAYOUT_MEDIA_QUERY);
   const { activePlaylistId, onReleaseClick } = usePlaylistDrawerContext();
   const {
     state: { userId },
@@ -74,6 +85,9 @@ export const PlaylistDrawerTracks = () => {
   const [displayTracks, setDisplayTracks] = useState<PlaylistTrackRow[] | null>(
     null,
   );
+  const [youtubeOverrideOpen, setYoutubeOverrideOpen] = useState(false);
+  const [youtubeOverrideTarget, setYoutubeOverrideTarget] =
+    useState<TrackYoutubeOverrideTarget | null>(null);
   const skipPlaylistSyncRef = useRef(false);
   const visibleTracks = displayTracks ?? playlist?.tracks ?? [];
 
@@ -93,6 +107,40 @@ export const PlaylistDrawerTracks = () => {
   const trackKeys = useMemo(
     () => visibleTracks.map((track) => track.track_key),
     [visibleTracks],
+  );
+
+  const openTrackYoutubeOverride = useCallback((track: PlaylistTrackRow) => {
+    setYoutubeOverrideTarget(buildPlaylistTrackYoutubeOverrideTarget(track));
+    setYoutubeOverrideOpen(true);
+  }, []);
+
+  const closeTrackYoutubeOverride = useCallback(() => {
+    setYoutubeOverrideOpen(false);
+  }, []);
+
+  const handlePlaylistTrackYoutubeSaved = useCallback(
+    (youtubeId: string | null) => {
+      const trackKey = youtubeOverrideTarget?.trackKey;
+
+      if (!(userId && trackKey)) {
+        return;
+      }
+
+      patchPlaylistTrackYoutubeInUserPlaylistCaches(
+        queryClient,
+        userId,
+        trackKey,
+        youtubeId,
+      );
+
+      const patchTracks = (tracks: PlaylistTrackRow[]) =>
+        tracks.map((row) =>
+          row.track_key === trackKey ? { ...row, youtube_id: youtubeId } : row,
+        );
+
+      setDisplayTracks((current) => (current ? patchTracks(current) : current));
+    },
+    [queryClient, userId, youtubeOverrideTarget?.trackKey],
   );
 
   const handlePlayTrack = useCallback(
@@ -203,36 +251,48 @@ export const PlaylistDrawerTracks = () => {
   }
 
   return (
-    <DrawerPanelBody testId="fmdPlaylistDrawerTracks">
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        modifiers={playlistTrackDragModifiers}
-        onDragEnd={handleDragEnd}
-      >
-        <SortableContext
-          items={trackKeys}
-          strategy={verticalListSortingStrategy}
+    <>
+      <DrawerPanelBody testId="fmdPlaylistDrawerTracks">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          modifiers={playlistTrackDragModifiers}
+          onDragEnd={handleDragEnd}
         >
-          <ul className={drawerSortableListStyles.list}>
-            {visibleTracks.map((track) => (
-              <PlaylistDrawerSortableTrackRow
-                key={track.track_key}
-                track={track}
-                release={
-                  releaseByInstanceId.get(String(track.instance_id)) ?? null
-                }
-                onPlayTrack={handlePlayTrack}
-                {...(onReleaseClick ? { onReleaseClick } : {})}
-                isRemovePending={removeTrackMutation.isPending}
-                onRemove={() => {
-                  removeTrackMutation.mutate(track.track_key);
-                }}
-              />
-            ))}
-          </ul>
-        </SortableContext>
-      </DndContext>
-    </DrawerPanelBody>
+          <SortableContext
+            items={trackKeys}
+            strategy={verticalListSortingStrategy}
+          >
+            <ul className={drawerSortableListStyles.list}>
+              {visibleTracks.map((track) => (
+                <PlaylistDrawerSortableTrackRow
+                  key={track.track_key}
+                  track={track}
+                  release={
+                    releaseByInstanceId.get(String(track.instance_id)) ?? null
+                  }
+                  onPlayTrack={handlePlayTrack}
+                  onEditYoutube={() => {
+                    openTrackYoutubeOverride(track);
+                  }}
+                  {...(onReleaseClick ? { onReleaseClick } : {})}
+                  isRemovePending={removeTrackMutation.isPending}
+                  onRemove={() => {
+                    removeTrackMutation.mutate(track.track_key);
+                  }}
+                />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
+      </DrawerPanelBody>
+      <TrackYoutubeOverrideDialog
+        open={youtubeOverrideOpen}
+        target={youtubeOverrideTarget}
+        onClose={closeTrackYoutubeOverride}
+        onSaved={handlePlaylistTrackYoutubeSaved}
+        aboveBottomDrawer={isBelowDesktopLayout}
+      />
+    </>
   );
 };

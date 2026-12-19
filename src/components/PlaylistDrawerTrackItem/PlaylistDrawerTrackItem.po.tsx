@@ -1,4 +1,5 @@
 import type { RenderResult } from "@testing-library/react";
+import { OverlayStack } from "src/components/OverlayStack/OverlayStack.component";
 import {
   PlaylistDrawerTrackItem,
   type PlaylistDrawerTrackItemProps,
@@ -51,7 +52,7 @@ export class PlaylistDrawerTrackItemPageObject extends BasePageObject {
 
   constructor(props: BasePageObjectProps = {}) {
     super(props);
-    jest.resetAllMocks();
+    jest.clearAllMocks();
     this.mockPlaybackState();
   }
 
@@ -67,7 +68,11 @@ export class PlaylistDrawerTrackItemPageObject extends BasePageObject {
   private playlistDrawerTrackItemElement(
     overrides: PlaylistDrawerTrackItemRenderProps = {},
   ) {
-    return <PlaylistDrawerTrackItem {...defaultProps} {...overrides} />;
+    return (
+      <OverlayStack>
+        <PlaylistDrawerTrackItem {...defaultProps} {...overrides} />
+      </OverlayStack>
+    );
   }
 
   renderPlaylistDrawerTrackItem(

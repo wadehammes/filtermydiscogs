@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { PLAYLIST_TRACK_NOT_PLAYABLE_TOAST } from "src/constants/playlistPlaybackCopy.constants";
 import { useReleasePlayback } from "src/context/releasePlayback.context";
 import { useRecordPublicPlaylistPlayMutation } from "src/hooks/mutations/usePublicPlaylistEngagementMutations";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
@@ -221,7 +222,7 @@ export const usePlaylistPlayback = (options?: {
         toast.error(
           options?.releases
             ? "This track is not available to play from this playlist."
-            : "This track is not in your loaded collection.",
+            : PLAYLIST_TRACK_NOT_PLAYABLE_TOAST,
         );
         return;
       }

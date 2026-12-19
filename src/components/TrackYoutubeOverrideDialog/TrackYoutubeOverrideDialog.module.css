@@ -60,6 +60,11 @@
   margin: 0;
 }
 
+.discogsResetRow {
+  display: flex;
+  justify-content: flex-start;
+}
+
 .communityNote {
   color: var(--muted-foreground);
   font-size: var(--text-meta-sm);

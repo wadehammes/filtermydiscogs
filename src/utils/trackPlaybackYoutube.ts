@@ -1,5 +1,10 @@
-import type { DiscogsTrack } from "src/types/discogs-release-detail.types";
+import type {
+  DiscogsTrack,
+  DiscogsVideo,
+} from "src/types/discogs-release-detail.types";
 import {
+  buildReleasePlaybackMatchIndex,
+  flattenTracklist,
   parseYoutubeVideoId,
   type ReleasePlaybackMatchIndex,
   resolvePlayableTrackAtPosition,
@@ -46,3 +51,30 @@ export const isTrackPositionPlayableWithOverrides = ({
 }): boolean =>
   Boolean(userYoutubeIdByPosition[trackPosition]) ||
   playbackMatchIndex.trackVideoByPosition.has(trackPosition);
+
+export const resolveDiscogsYoutubeVideoIdForTrackPosition = ({
+  trackPosition,
+  tracklist,
+  videos,
+}: {
+  trackPosition: string;
+  tracklist: DiscogsTrack[] | undefined;
+  videos: DiscogsVideo[] | undefined;
+}): string | null => {
+  const tracks = flattenTracklist(tracklist ?? []);
+  const playbackMatchIndex = buildReleasePlaybackMatchIndex(
+    tracks,
+    videos ?? [],
+  );
+  const resolved = resolvePlayableTrackAtPosition({
+    trackPosition,
+    tracks,
+    playbackMatchIndex,
+  });
+
+  if (!resolved) {
+    return null;
+  }
+
+  return parseYoutubeVideoId(resolved.matchedVideo.uri);
+};

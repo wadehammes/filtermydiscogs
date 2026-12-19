@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { api } from "src/api/urls";
+import { PLAYLIST_TRACK_NOT_PLAYABLE_TOAST } from "src/constants/playlistPlaybackCopy.constants";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
@@ -181,6 +182,25 @@ describe("usePlaylistPlayback", () => {
       }),
     );
     expect(mockReplaceUpcomingQueue).not.toHaveBeenCalled();
+  });
+
+  it("when a playlist row is not in the collection and has no saved youtube_id, shows the not-playable toast", () => {
+    const unplayableTrack = playlistTrackRowFactory.opening({
+      track_key: "8888:A1",
+      track_position: "A1",
+      instance_id: "8888",
+      youtube_id: null,
+    });
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(unplayableTrack, [unplayableTrack]);
+
+    expect(mockToastError).toHaveBeenCalledWith(
+      PLAYLIST_TRACK_NOT_PLAYABLE_TOAST,
+    );
+    expect(mockClearQueue).not.toHaveBeenCalled();
+    expect(mockStartPlayback).not.toHaveBeenCalled();
   });
 
   it("syncPlaylistQueueToTrackOrder replaces the upcoming queue when it no longer matches playlist order", () => {

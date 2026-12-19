@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { PlaylistDrawerTrackItemPageObject } from "src/components/PlaylistDrawerTrackItem/PlaylistDrawerTrackItem.po";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
-import { screen } from "test-utils";
+import { screen, waitFor } from "test-utils";
 
 let po: PlaylistDrawerTrackItemPageObject;
 
@@ -61,6 +61,32 @@ describe("PlaylistDrawerTrackItem", () => {
       "data-playlist-track-active",
       "",
     );
+  });
+
+  it("when the row menu Edit YouTube URL item is chosen, calls onEditYoutube", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const onEditYoutube = jest.fn();
+    const track = playlistTrackRowFactory.opening();
+
+    po.renderPlaylistDrawerTrackItem({
+      track,
+      onPlayTrack: jest.fn(),
+      onEditYoutube,
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Actions for A1 - Opening" }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByRole("menuitem", { name: "Edit YouTube URL" }),
+      ).toBeVisible();
+    });
+    await user.click(
+      screen.getByRole("menuitem", { name: "Edit YouTube URL" }),
+    );
+
+    expect(onEditYoutube).toHaveBeenCalledTimes(1);
   });
 
   it("shows drag-to-reorder helper text on the reorder grip", () => {
