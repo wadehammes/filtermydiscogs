@@ -41,15 +41,25 @@ jest.mock("src/hooks/useFilterAtoms.hook", () => ({
   ],
 }));
 
+const collectionLoadState = { isLoading: false };
+
+jest.mock("src/hooks/useCollectionData.hook", () => ({
+  useCollectionLoadState: () => collectionLoadState,
+}));
+
 jest.mock("src/utils/playbackQueueToast", () => ({
   showPlaybackQueueSuccessToast: jest.fn(),
 }));
 
 const mockShowPlaylistSkippedNotInCollectionToast = jest.fn();
 
+const mockShowPlaylistCollectionStillLoadingToast = jest.fn();
+
 jest.mock("src/utils/playlistToast", () => ({
   showPlaylistSkippedNotInCollectionToast: (...args: unknown[]) =>
     mockShowPlaylistSkippedNotInCollectionToast(...args),
+  showPlaylistCollectionStillLoadingToast: () =>
+    mockShowPlaylistCollectionStillLoadingToast(),
   showPlaylistTrackAddedToast: jest.fn(),
   showPlaylistTrackRemovedToast: jest.fn(),
   showPlaylistTracksAddedToast: jest.fn(),
@@ -116,6 +126,7 @@ beforeEach(async () => {
   playbackSession.activeTrackPosition = null;
   playbackSession.isReleasePreview = false;
   playbackSession.queue = [];
+  collectionLoadState.isLoading = false;
   ({ usePlaylistPlayback } = await import(
     "src/hooks/usePlaylistPlayback.hook"
   ));
@@ -308,5 +319,50 @@ describe("usePlaylistPlayback", () => {
       expect.objectContaining({ trackPosition: "A2" }),
     );
     expect(mockReplaceUpcomingQueue).not.toHaveBeenCalled();
+  });
+
+  it("when collection is still loading and a row is unresolved, holds playback without the skipped-track toast", () => {
+    collectionLoadState.isLoading = true;
+    const tracks = [
+      playlistTrackRowFactory.opening(),
+      playlistTrackRowFactory.opening({
+        track_key: "8888:A1",
+        track_position: "A1",
+        instance_id: "8888",
+        sort_order: 2,
+        track_title: "Off collection",
+        youtube_id: null,
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTracks(tracks);
+
+    expect(mockStartPlayback).not.toHaveBeenCalled();
+    expect(mockShowPlaylistSkippedNotInCollectionToast).not.toHaveBeenCalled();
+    expect(mockShowPlaylistCollectionStillLoadingToast).toHaveBeenCalledTimes(
+      1,
+    );
+  });
+
+  it("when collection is still loading and every row can already play, starts playback", () => {
+    collectionLoadState.isLoading = true;
+    const tracks = [
+      playlistTrackRowFactory.opening(),
+      playlistTrackRowFactory.opening({
+        track_key: "9001:A2",
+        track_position: "A2",
+        sort_order: 2,
+        track_title: "Second",
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTracks(tracks);
+
+    expect(mockStartPlayback).toHaveBeenCalled();
+    expect(mockToastError).not.toHaveBeenCalled();
   });
 });

@@ -3,12 +3,14 @@
 import { useCallback } from "react";
 import { useReleasePlayback } from "src/context/releasePlayback.context";
 import { useRecordPublicPlaylistPlayMutation } from "src/hooks/mutations/usePublicPlaylistEngagementMutations";
+import { useCollectionLoadState } from "src/hooks/useCollectionData.hook";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import type { DiscogsRelease } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
 import { definedProps } from "src/utils/definedProps";
 import { showPlaybackQueueSuccessToast } from "src/utils/playbackQueueToast";
+import { shouldHoldPlaylistPlaybackForCollectionLoad } from "src/utils/playlistCollectionLoadGate";
 import {
   areUpcomingQueuesEqual,
   buildPlaylistUpcomingAfterTrackKey,
@@ -20,7 +22,10 @@ import {
   resolvePlaylistTrackYoutubeOverride,
   shouldSyncUpcomingQueueToPlaylistOrder,
 } from "src/utils/playlistPlayback";
-import { showPlaylistSkippedNotInCollectionToast } from "src/utils/playlistToast";
+import {
+  showPlaylistCollectionStillLoadingToast,
+  showPlaylistSkippedNotInCollectionToast,
+} from "src/utils/playlistToast";
 import { toast } from "src/utils/toast";
 
 export const usePlaylistPlayback = (options?: {
@@ -30,6 +35,26 @@ export const usePlaylistPlayback = (options?: {
   const playback = useReleasePlayback();
   const allReleasesFromCollection = useAllReleases();
   const allReleases = options?.releases ?? allReleasesFromCollection;
+  const collectionLoadState = useCollectionLoadState();
+  const usesPublicReleases = options?.releases !== undefined;
+
+  const holdPlaybackWhileCollectionLoads = useCallback(
+    (unresolvedTrackCount: number) => {
+      if (
+        !shouldHoldPlaylistPlaybackForCollectionLoad({
+          usesPublicReleases,
+          collectionLoading: collectionLoadState.isLoading,
+          unresolvedTrackCount,
+        })
+      ) {
+        return false;
+      }
+
+      showPlaylistCollectionStillLoadingToast();
+      return true;
+    },
+    [collectionLoadState.isLoading, usesPublicReleases],
+  );
   const { mutate: recordPublicPlaylistPlay } =
     useRecordPublicPlaylistPlayMutation();
 
@@ -100,6 +125,11 @@ export const usePlaylistPlayback = (options?: {
         orderedTracks,
         allReleases,
       );
+      const skippedCount = orderedTracks.length - playableEntries.length;
+
+      if (holdPlaybackWhileCollectionLoads(skippedCount)) {
+        return;
+      }
 
       if (playableEntries.length === 0) {
         toast.error(
@@ -144,15 +174,18 @@ export const usePlaylistPlayback = (options?: {
         }
       }
 
-      const skippedCount = orderedTracks.length - playableEntries.length;
-
       if (skippedCount > 0) {
         showPlaylistSkippedNotInCollectionToast(skippedCount);
       }
 
       showPlaybackQueueSuccessToast(playableEntries.length);
     },
-    [allReleases, appendPlaylistEntryToQueue, playback],
+    [
+      allReleases,
+      appendPlaylistEntryToQueue,
+      holdPlaybackWhileCollectionLoads,
+      playback,
+    ],
   );
 
   const playPlaylistTracks = useCallback(
@@ -162,6 +195,12 @@ export const usePlaylistPlayback = (options?: {
         orderedTracks,
         allReleases,
       );
+
+      const skippedCount = orderedTracks.length - queueItems.length;
+
+      if (holdPlaybackWhileCollectionLoads(skippedCount)) {
+        return;
+      }
 
       if (queueItems.length === 0) {
         toast.error(
@@ -183,8 +222,6 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
-      const skippedCount = orderedTracks.length - queueItems.length;
-
       if (skippedCount > 0) {
         showPlaylistSkippedNotInCollectionToast(skippedCount);
       }
@@ -194,6 +231,7 @@ export const usePlaylistPlayback = (options?: {
     },
     [
       allReleases,
+      holdPlaybackWhileCollectionLoads,
       options?.releases,
       recordPublicPlaylistPlayIfNeeded,
       startPlaylistAtTrackKey,
@@ -209,6 +247,15 @@ export const usePlaylistPlayback = (options?: {
 
       if (!rowInPlaylist) {
         toast.error("This track is not in the playlist.");
+        return;
+      }
+
+      const unresolvedTrackCount = orderedTracks.filter(
+        (row) =>
+          resolvePlaylistTracksToQueueItems([row], allReleases).length === 0,
+      ).length;
+
+      if (holdPlaybackWhileCollectionLoads(unresolvedTrackCount)) {
         return;
       }
 
@@ -229,6 +276,8 @@ export const usePlaylistPlayback = (options?: {
       recordPublicPlaylistPlayIfNeeded();
     },
     [
+      allReleases,
+      holdPlaybackWhileCollectionLoads,
       options?.releases,
       recordPublicPlaylistPlayIfNeeded,
       startPlaylistAtTrackKey,
@@ -257,6 +306,21 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
+      const unresolvedTrackCount = orderedTracks.filter(
+        (row) =>
+          resolvePlaylistTracksToQueueItems([row], allReleases).length === 0,
+      ).length;
+
+      if (
+        shouldHoldPlaylistPlaybackForCollectionLoad({
+          usesPublicReleases,
+          collectionLoading: collectionLoadState.isLoading,
+          unresolvedTrackCount,
+        })
+      ) {
+        return;
+      }
+
       const upcomingItems = buildPlaylistUpcomingAfterTrackKey(
         orderedTracks,
         activeTrackKey,
@@ -269,7 +333,7 @@ export const usePlaylistPlayback = (options?: {
 
       playback.replaceUpcomingQueue(upcomingItems);
     },
-    [allReleases, playback],
+    [allReleases, collectionLoadState.isLoading, playback, usesPublicReleases],
   );
 
   return {

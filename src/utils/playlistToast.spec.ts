@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
-import { formatPlaylistSkippedNotInCollectionToast } from "src/constants/playlistPlaybackCopy.constants";
 import {
+  formatPlaylistSkippedNotInCollectionToast,
+  PLAYLIST_COLLECTION_STILL_LOADING_TOAST,
+} from "src/constants/playlistPlaybackCopy.constants";
+import {
+  showPlaylistCollectionStillLoadingToast,
   showPlaylistSkippedNotInCollectionToast,
   showPlaylistTrackAddedToast,
   showPlaylistTrackRemovedToast,
@@ -43,6 +47,18 @@ describe("playlistToast", () => {
 
     expect(errorSpy).toHaveBeenCalledWith(
       formatPlaylistSkippedNotInCollectionToast(2),
+    );
+  });
+
+  it("when collection is still loading, shows the loading toast without queue position options", () => {
+    const errorSpy = jest
+      .spyOn(toast, "error")
+      .mockImplementation(() => "toast-id");
+
+    showPlaylistCollectionStillLoadingToast();
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      PLAYLIST_COLLECTION_STILL_LOADING_TOAST,
     );
   });
 
