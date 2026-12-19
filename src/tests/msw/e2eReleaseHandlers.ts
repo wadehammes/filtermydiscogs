@@ -1,18 +1,23 @@
 import type { RequestHandler } from "msw";
 import { delay, HttpResponse, http } from "msw";
 import {
+  buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail,
   buildE2eReleaseDetailByDiscogsId,
   buildE2eReleaseDetailMapWithSimilarModalPeers,
   buildE2eReleaseDetailWithYoutubeVideoId,
 } from "src/tests/msw/e2eReleaseDetailData";
 import {
   E2E_ALBUM_ONE,
+  E2E_ALBUM_TWO,
   E2E_DISCOGS_RELEASE_ID_ONE,
+  E2E_DISCOGS_RELEASE_ID_TWO,
 } from "src/tests/msw/e2eSession.constants";
 import type { DiscogsReleaseDetail } from "src/types/discogs-release-detail.types";
 
 export type E2eReleaseByIdHandlerOptions = {
   albumOneYoutubeVideoId?: string;
+  albumTwoYoutubeVideoId?: string;
+  albumOneDualTrackDistinctVideos?: boolean;
   notFoundReleaseIds?: ReadonlySet<string>;
   withSimilarModalPeers?: boolean;
 };
@@ -51,6 +56,15 @@ const buildE2eReleaseByIdResponse = (
 
   if (
     releaseId === String(E2E_DISCOGS_RELEASE_ID_ONE) &&
+    options.albumOneDualTrackDistinctVideos
+  ) {
+    return HttpResponse.json(
+      buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail(),
+    );
+  }
+
+  if (
+    releaseId === String(E2E_DISCOGS_RELEASE_ID_ONE) &&
     options.albumOneYoutubeVideoId
   ) {
     return HttpResponse.json(
@@ -58,6 +72,19 @@ const buildE2eReleaseByIdResponse = (
         E2E_DISCOGS_RELEASE_ID_ONE,
         E2E_ALBUM_ONE,
         options.albumOneYoutubeVideoId,
+      ),
+    );
+  }
+
+  if (
+    releaseId === String(E2E_DISCOGS_RELEASE_ID_TWO) &&
+    options.albumTwoYoutubeVideoId
+  ) {
+    return HttpResponse.json(
+      buildE2eReleaseDetailWithYoutubeVideoId(
+        E2E_DISCOGS_RELEASE_ID_TWO,
+        E2E_ALBUM_TWO,
+        options.albumTwoYoutubeVideoId,
       ),
     );
   }
