@@ -7,7 +7,6 @@ import { capturePlaybackSkipUserFeedback } from "src/lib/sentry/capturePlaybackS
 import { capturePlaybackSkipUserReportIssue } from "src/lib/sentry/capturePlaybackSkipUserReportIssue.client";
 import { deliverSentryClientCapture } from "src/lib/sentry/deliverSentryClientCapture.client";
 import { shouldAutoReportPlaybackSkipToSentry } from "src/lib/sentry/playbackSkipSentryAutoReport.client";
-import { resolvePlaybackSkipSource } from "src/lib/sentry/playbackSkipSentrySource";
 import type { PlaybackSkipUserReportFormValues } from "src/lib/validation/playbackSkipUserReport.schemas";
 
 const MAX_PLAYBACK_SKIP_SENTRY_REPORTS = 15;
@@ -33,10 +32,6 @@ const capturePlaybackSkipReport = (payload: PlaybackSkipCapturePayload) => {
 export const reportPlaybackSkipToSentry = async (
   payload: PlaybackSkipCapturePayload,
 ) => {
-  if (resolvePlaybackSkipSource(payload.errorCode) === "watchdog") {
-    return;
-  }
-
   if (playbackSkipSentryReportCount >= MAX_PLAYBACK_SKIP_SENTRY_REPORTS) {
     return;
   }
