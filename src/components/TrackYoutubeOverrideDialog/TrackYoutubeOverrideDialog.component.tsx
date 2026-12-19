@@ -6,7 +6,12 @@ import { type MouseEvent, useEffect, useId, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import Button from "src/components/Button/Button.component";
 import { FormDialog } from "src/components/FormDialog/formDialogCompound";
+import {
+  TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_LABEL,
+  TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_LOADING_LABEL,
+} from "src/constants/trackYoutubeOverrideCopy.constants";
 import { useSaveTrackYoutubeOverrideMutation } from "src/hooks/mutations/useTrackStatsMutations";
+import { useTrackYoutubeOverrideDiscogsReset } from "src/hooks/useTrackYoutubeOverrideDiscogsReset.hook";
 import {
   type TrackYoutubeOverrideFormValues,
   trackYoutubeOverrideFormSchema,
@@ -46,6 +51,7 @@ export type TrackYoutubeOverrideDialogProps = {
   onClose: () => void;
   onSaved?: (youtubeId: string | null) => void;
   aboveWorkspaceOverlay?: boolean;
+  aboveBottomDrawer?: boolean;
 };
 
 export const TrackYoutubeOverrideDialog = ({
@@ -54,6 +60,7 @@ export const TrackYoutubeOverrideDialog = ({
   onClose,
   onSaved,
   aboveWorkspaceOverlay = false,
+  aboveBottomDrawer = false,
 }: TrackYoutubeOverrideDialogProps) => {
   const inputId = useId();
   const { mutate, isPending } = useSaveTrackYoutubeOverrideMutation();
@@ -123,6 +130,15 @@ export const TrackYoutubeOverrideDialog = ({
     };
   };
 
+  const { canResetToDiscogs, resetToDiscogsMatch, isResetToDiscogsPending } =
+    useTrackYoutubeOverrideDiscogsReset({
+      target,
+      open,
+      buildMutationBody,
+      onClose,
+      ...definedProps({ onSaved }),
+    });
+
   if (!target) {
     return null;
   }
@@ -135,7 +151,9 @@ export const TrackYoutubeOverrideDialog = ({
     : "Add a YouTube video";
   const trimmedInput = youtubeInput.trim();
   const isRemoving = hasSavedOverride && trimmedInput.length === 0;
-  const saveDisabled = isPending || (!isRemoving && trimmedInput.length === 0);
+  const dialogPending = isPending || isResetToDiscogsPending;
+  const saveDisabled =
+    dialogPending || (!isRemoving && trimmedInput.length === 0);
   const parsedInputVideoId = normalizeYoutubeVideoInput(youtubeInput);
   const previewVideoId =
     parsedInputVideoId ??
@@ -191,6 +209,7 @@ export const TrackYoutubeOverrideDialog = ({
       open={open}
       onClose={onClose}
       aboveWorkspaceOverlay={aboveWorkspaceOverlay}
+      aboveBottomDrawer={aboveBottomDrawer}
       testId="fmdTrackYoutubeOverrideDialog"
       title={dialogTitle}
       description={
@@ -216,7 +235,7 @@ export const TrackYoutubeOverrideDialog = ({
             variant="secondary"
             size="md"
             onPress={onClose}
-            disabled={isPending}
+            disabled={dialogPending}
           >
             Cancel
           </Button>
@@ -226,7 +245,7 @@ export const TrackYoutubeOverrideDialog = ({
             variant="primary"
             size="md"
             disabled={saveDisabled}
-            isLoading={isPending}
+            isLoading={isPending && !isResetToDiscogsPending}
             loadingText={isRemoving ? "Removing..." : "Saving..."}
           >
             {isRemoving ? "Remove link" : "Save link"}
@@ -253,10 +272,27 @@ export const TrackYoutubeOverrideDialog = ({
             type="text"
             placeholder="https://www.youtube.com/watch?v=…"
             autoComplete="off"
-            disabled={isPending}
+            disabled={dialogPending}
             {...register("youtubeInput")}
           />
         </FormDialog.Field>
+        {canResetToDiscogs ? (
+          <div className={styles.discogsResetRow}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="md"
+              disabled={dialogPending}
+              isLoading={isResetToDiscogsPending}
+              loadingText={TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_LOADING_LABEL}
+              onPress={() => {
+                void resetToDiscogsMatch();
+              }}
+            >
+              {TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_LABEL}
+            </Button>
+          </div>
+        ) : null}
         <div className={styles.youtubePreviewRow}>
           <TrackYoutubeOverridePreview
             key={previewVideoId ?? "empty"}

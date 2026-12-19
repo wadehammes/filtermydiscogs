@@ -11,6 +11,7 @@ import { buildAddPlaylistTrackBody } from "src/utils/buildAddPlaylistTrackBody";
 import { definedProps } from "src/utils/definedProps";
 import { formatArtistNames } from "src/utils/releaseDisplay";
 import { isSameReleaseInstance } from "src/utils/releaseNotes";
+import { resolveTrackPlaybackYoutubeVideoId } from "src/utils/trackPlaybackYoutube";
 
 interface ReleaseModalPlaybackTracksFromStateProps {
   release: DiscogsRelease;
@@ -41,7 +42,12 @@ export const ReleaseModalPlaybackTracksFromState = ({
         return undefined;
       }
 
-      const youtubeId = playback.userYoutubeIdByPosition[trackPosition];
+      const resolvedYoutubeId = resolveTrackPlaybackYoutubeVideoId({
+        trackPosition,
+        tracks: playback.tracks,
+        playbackMatchIndex: playback.playbackMatchIndex,
+        userYoutubeIdByPosition: playback.userYoutubeIdByPosition,
+      });
 
       return buildAddPlaylistTrackBody({
         release,
@@ -50,12 +56,13 @@ export const ReleaseModalPlaybackTracksFromState = ({
         artist: releaseArtistNames,
         releaseTitle,
         ...definedProps({
-          youtubeId: youtubeId ? youtubeId : undefined,
+          youtubeId: resolvedYoutubeId ?? undefined,
         }),
       });
     },
     [
       authState.userId,
+      playback.playbackMatchIndex,
       playback.tracks,
       playback.userYoutubeIdByPosition,
       release,
