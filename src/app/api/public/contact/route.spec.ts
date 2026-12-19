@@ -18,6 +18,8 @@ const mockGetVerifiedUserFromRequest =
     ) => Promise<{ user: VerifiedDiscogsUser } | { error: Response }>
   >();
 const mockSendContactFormEmails = jest.fn<(input: unknown) => Promise<void>>();
+const mockSendContactFormSlackNotification =
+  jest.fn<(input: unknown) => Promise<void>>();
 
 jest.mock("src/lib/auth-request", () => ({
   getVerifiedUserFromRequest: (request: NextRequest) =>
@@ -26,6 +28,11 @@ jest.mock("src/lib/auth-request", () => ({
 
 jest.mock("src/lib/sendContactFormEmails.server", () => ({
   sendContactFormEmails: (input: unknown) => mockSendContactFormEmails(input),
+}));
+
+jest.mock("src/lib/sendContactFormSlackNotification.server", () => ({
+  sendContactFormSlackNotification: (input: unknown) =>
+    mockSendContactFormSlackNotification(input),
 }));
 
 jest.mock("src/lib/ip-rate-limit", () => ({
@@ -61,6 +68,7 @@ describe("POST /api/public/contact", () => {
       error: unauthorizedResponse,
     });
     mockSendContactFormEmails.mockResolvedValue(undefined);
+    mockSendContactFormSlackNotification.mockResolvedValue(undefined);
     jest.spyOn(NextResponse, "json").mockImplementation((body, init) => {
       return new NextResponse(JSON.stringify(body), init);
     });
@@ -75,6 +83,7 @@ describe("POST /api/public/contact", () => {
     expect(response.status).toBe(401);
     expect(body.error).toBe("Unauthorized");
     expect(mockSendContactFormEmails).not.toHaveBeenCalled();
+    expect(mockSendContactFormSlackNotification).not.toHaveBeenCalled();
   });
 
   it("returns 400 for an invalid body", async () => {
@@ -90,9 +99,10 @@ describe("POST /api/public/contact", () => {
     expect(response.status).toBe(400);
     expect(body.error).toEqual(expect.any(String));
     expect(mockSendContactFormEmails).not.toHaveBeenCalled();
+    expect(mockSendContactFormSlackNotification).not.toHaveBeenCalled();
   });
 
-  it("accepts a valid body and queues support email", async () => {
+  it("accepts a valid body and queues support email and Slack notification", async () => {
     mockGetVerifiedUserFromRequest.mockResolvedValueOnce({
       user: verifiedDiscogsUserFactory.build({
         userId: 42,
@@ -108,6 +118,16 @@ describe("POST /api/public/contact", () => {
     expect(response.status).toBe(200);
     expect(body).toEqual({ success: true });
     expect(mockSendContactFormEmails).toHaveBeenCalledWith(
+      expect.objectContaining({
+        category: "feature_request",
+        email: payload.email,
+        message: payload.message,
+        name: payload.name,
+        discogsUserId: "42",
+        username: "waxdj",
+      }),
+    );
+    expect(mockSendContactFormSlackNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         category: "feature_request",
         email: payload.email,
@@ -134,5 +154,6 @@ describe("POST /api/public/contact", () => {
 
     expect(response.status).toBe(429);
     expect(mockSendContactFormEmails).not.toHaveBeenCalled();
+    expect(mockSendContactFormSlackNotification).not.toHaveBeenCalled();
   });
 });
