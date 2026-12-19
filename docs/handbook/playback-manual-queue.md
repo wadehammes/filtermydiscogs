@@ -35,10 +35,11 @@ Behavioral contract for **listener-curated upcoming queues** (`addToQueue`, **Ad
 
 ## Embed guard (same committed upload)
 
-| Scenario                                                                            | Expected behavior                                          | Spec                                                                                       |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Repeat load-started while embed **confirmed** and **same committed `embedVideoId`** | Ignore load-started (no confirm reset, no watchdog re-arm) | **`playbackSimilarQueueEmbedGuard.spec.ts`** (**`shouldIgnoreConfirmedEmbedLoadStarted`**) |
-| Provider wiring                                                                     | Passes **`committedEmbedVideoId`** into guard              | **`useReleasePlaybackProvider.hook.ts`** + context / hook specs above                      |
+| Scenario                                                                                                                                                     | Expected behavior                                                                               | Spec                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repeat load-started while embed **confirmed** and resolved upload equals **committed `embedVideoId`** and still equals **watchdog** (audible) upload       | Ignore load-started (no confirm reset, no watchdog re-arm)                                      | **`playbackSimilarQueueEmbedGuard.spec.ts`** (**`shouldIgnoreConfirmedEmbedLoadStarted`**)                                                     |
+| **Prefetch ahead of audible commit**: committed **`embedVideoId`** matches resolved load-started id but **watchdog** is still the **prior** upload           | **Do not** ignore — reset dock progress, imperative load gate, and confirm cycle for the switch | **`playbackSimilarQueueEmbedGuard.spec.ts`** (**`does not ignore load started when prefetch committed the next upload before the watchdog caught up`**) |
+| Provider wiring                                                                                                                                              | Passes **`committedEmbedVideoId`** into guard                                                   | **`useReleasePlaybackProviderImpl.hook.ts`** + context / hook specs above                                                                      |
 
 ## UI gating (detail load and queue building)
 
