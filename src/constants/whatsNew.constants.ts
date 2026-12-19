@@ -45,6 +45,26 @@ export const resolveWhatsNewBulletText = (
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "v2026.12.19",
+    highlights: [
+      {
+        id: "playlist-usertrack-youtube",
+        badge: "improved",
+        text: "Playlists: tracks you add from a release save their YouTube match; edit a row's video from the drawer menu; playlist playback works even when that release is not in your loaded collection.",
+      },
+      {
+        id: "playback-dock-next-prefetch",
+        badge: "fixed",
+        text: "Playback: pressing Next in the dock no longer leaves the clock and scrub stuck when the upcoming video was prefetched ahead of what you hear.",
+      },
+      {
+        id: "crate-layout-release-row-grid",
+        badge: "fixed",
+        text: "Crates: release rows on your layout page line up again, with notes in the middle and bag/remove actions on the right.",
+      },
+    ],
+  },
+  {
     version: "v2026.12.17",
     highlights: [
       {
