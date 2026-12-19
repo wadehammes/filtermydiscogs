@@ -10,7 +10,10 @@ import type { Resend } from "resend";
 
 const mockEmailsSend =
   jest.fn<
-    (input: Record<string, unknown>) => Promise<{
+    (
+      input: Record<string, unknown>,
+      requestOptions?: { signal?: AbortSignal },
+    ) => Promise<{
       data: { id: string } | null;
       error?: { message: string; name: string };
     }>
@@ -78,6 +81,21 @@ describe("resend.server", () => {
     expect(resendReplyToSendFields()).toBeUndefined();
   });
 
+  it("sends with replyTo from input when provided", async () => {
+    await sendResendEmail(resendStub, {
+      ...baseInput,
+      replyTo: "reporter@example.com",
+    });
+
+    expect(mockEmailsSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ...baseInput,
+        reply_to: "reporter@example.com",
+      }),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+  });
+
   it("sends with reply_to when RESEND_REPLY_TO is configured", async () => {
     process.env.RESEND_REPLY_TO = "noise@filtermydisco.gs";
 
@@ -88,6 +106,7 @@ describe("resend.server", () => {
         ...baseInput,
         reply_to: "noise@filtermydisco.gs",
       }),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
   });
 
@@ -211,5 +230,33 @@ describe("resend.server", () => {
     expect(
       isTransientResendDeliveryFailure(new Error("Domain not verified")),
     ).toBe(false);
+  });
+
+  it("detects transient failures from chained causes such as HTTP/2 headers timeout", () => {
+    const headersTimeout = new Error('HTTP/2: "headers timeout after 300000"');
+    const fetchFailed = new Error("fetch failed");
+    fetchFailed.cause = headersTimeout;
+
+    expect(isTransientResendDeliveryFailure(fetchFailed)).toBe(true);
+  });
+
+  it("matches transient markers on chained messages when the inner error name is blank", () => {
+    const inner = new Error('HTTP/2: "headers timeout after 300000"');
+    inner.name = "   ";
+    const outer = new Error("fetch failed");
+    outer.cause = inner;
+
+    expect(isTransientResendDeliveryFailure(outer)).toBe(true);
+  });
+
+  it("passes an AbortSignal timeout to Resend so hung HTTP/2 requests fail fast", async () => {
+    await sendResendEmail(resendStub, baseInput);
+
+    expect(mockEmailsSend).toHaveBeenCalledWith(
+      expect.objectContaining(baseInput),
+      expect.objectContaining({
+        signal: expect.any(AbortSignal),
+      }),
+    );
   });
 });
