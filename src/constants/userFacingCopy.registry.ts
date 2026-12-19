@@ -59,7 +59,10 @@ import {
   MARKETING_PLAYLIST_BULLET,
   MARKETING_PLAYLIST_BULLET_PUBLIC_PAGE,
 } from "src/constants/marketingPublicCopy";
-import { formatPlaylistSkippedNotInCollectionToast } from "src/constants/playlistPlaybackCopy.constants";
+import {
+  formatPlaylistSkippedNotInCollectionToast,
+  PLAYLIST_COLLECTION_STILL_LOADING_TOAST,
+} from "src/constants/playlistPlaybackCopy.constants";
 import { PUBLIC_RELEASE_NO_PLAYABLE_TRACKS_INFO_TOOLTIP } from "src/constants/publicReleaseListen.constants";
 import {
   PUBLIC_SHARE_UNAVAILABLE_BODY,
@@ -442,6 +445,11 @@ export const getUserFacingCopyEntries = (
     {
       id: "playlist.skippedNotInCollectionToast",
       text: formatPlaylistSkippedNotInCollectionToast(2),
+      source: "playlistPlaybackCopy.constants.ts",
+    },
+    {
+      id: "playlist.collectionStillLoadingToast",
+      text: PLAYLIST_COLLECTION_STILL_LOADING_TOAST,
       source: "playlistPlaybackCopy.constants.ts",
     },
     {

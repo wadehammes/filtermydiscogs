@@ -1,4 +1,7 @@
-import { formatPlaylistSkippedNotInCollectionToast } from "src/constants/playlistPlaybackCopy.constants";
+import {
+  formatPlaylistSkippedNotInCollectionToast,
+  PLAYLIST_COLLECTION_STILL_LOADING_TOAST,
+} from "src/constants/playlistPlaybackCopy.constants";
 import { toast } from "src/utils/toast";
 
 export const showPlaylistTrackAddedToast = (playlistName: string): void => {
@@ -13,6 +16,10 @@ export const showPlaylistSkippedNotInCollectionToast = (
   skippedCount: number,
 ): void => {
   toast.error(formatPlaylistSkippedNotInCollectionToast(skippedCount));
+};
+
+export const showPlaylistCollectionStillLoadingToast = (): void => {
+  toast.error(PLAYLIST_COLLECTION_STILL_LOADING_TOAST);
 };
 
 export const showPlaylistTracksAddedToast = (
