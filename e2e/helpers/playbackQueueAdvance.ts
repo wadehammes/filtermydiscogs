@@ -1,0 +1,61 @@
+import type { NetworkFixture } from "@msw/playwright";
+import { expect, type Page } from "@playwright/test";
+import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
+import { createE2eReleaseByIdHandler } from "src/tests/msw/e2eReleaseHandlers";
+import { expectE2eNowPlayingShowsPauseControl } from "./embedTransportSync";
+import {
+  expectE2ePlaybackDockDigControlsVisible,
+  expectE2ePlaybackDockElapsedTime,
+  expectE2ePlaybackDockElapsedTimeEventuallyAtLeast,
+} from "./playbackDockControls";
+
+export const stubE2eAlbumYoutubeVideoIds = (
+  network: NetworkFixture,
+  options: {
+    albumOneYoutubeVideoId?: string;
+    albumTwoYoutubeVideoId?: string;
+    albumOneDualTrackDistinctVideos?: boolean;
+  },
+) => network.use(createE2eReleaseByIdHandler(options));
+
+const nowPlayingRegion = (page: Page) =>
+  page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL });
+
+export const clickE2eNextTrack = async (page: Page) => {
+  const next = nowPlayingRegion(page).getByRole("button", {
+    name: "Next track",
+  });
+  await expect(next).toBeEnabled({ timeout: 30_000 });
+  await next.click();
+};
+
+export const expectE2ePlaybackDockScrubEnabled = async (page: Page) => {
+  const scrub = nowPlayingRegion(page).getByTestId(
+    "fmdReleaseMiniPlayerDigScrub",
+  );
+  await expect(scrub.getByRole("slider").first()).toBeEnabled({
+    timeout: 30_000,
+  });
+};
+
+export const expectE2eNowPlayingRegionContains = async (
+  page: Page,
+  text: string,
+) => {
+  await expect(nowPlayingRegion(page)).toContainText(text, {
+    timeout: 30_000,
+  });
+};
+
+export const expectE2ePlaybackReadyAfterQueueAdvance = async (page: Page) => {
+  await expectE2eNowPlayingShowsPauseControl(page);
+  await expectE2ePlaybackDockDigControlsVisible(page);
+  await expectE2ePlaybackDockScrubEnabled(page);
+};
+
+export const expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance = async (
+  page: Page,
+) => {
+  await expectE2ePlaybackDockElapsedTime(page, "0:01");
+  await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
+};
