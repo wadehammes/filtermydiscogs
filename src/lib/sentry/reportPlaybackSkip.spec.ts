@@ -41,12 +41,12 @@ describe("reportPlaybackSkipToSentry", () => {
     resetPlaybackSkipSentryReportCountForTests();
   });
 
-  it("does not send embed watchdog skips to Sentry", async () => {
+  it("sends embed watchdog skips to Sentry", async () => {
     await reportPlaybackSkipToSentry(
       playbackSkipLogEntryFactory.watchdogFallbackReport(),
     );
 
-    expect(getPlaybackSkipSentryReportCountForTests()).toBe(0);
+    expect(getPlaybackSkipSentryReportCountForTests()).toBe(1);
   });
 
   it("caps Sentry playback skip reports per session", async () => {
