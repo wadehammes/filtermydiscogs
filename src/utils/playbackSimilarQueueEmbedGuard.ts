@@ -81,5 +81,13 @@ export const shouldIgnoreConfirmedEmbedLoadStarted = ({
 
   const trimmedCommitted = committedEmbedVideoId?.trim();
 
-  return trimmedCommitted !== undefined && trimmedResolved === trimmedCommitted;
+  if (trimmedCommitted === undefined || trimmedResolved !== trimmedCommitted) {
+    return false;
+  }
+
+  if (watchdogVideoId !== null && trimmedResolved !== watchdogVideoId.trim()) {
+    return false;
+  }
+
+  return true;
 };

@@ -1,5 +1,6 @@
 export const E2E_EMBED_MOCK_VIDEO_IDS = {
   normal: "e2eNorm0001",
+  normalAlt: "e2eNorm0002",
   silent: "e2eSilent01",
   delayed: "e2eDelay000",
   error: "e2eError000",
@@ -13,6 +14,7 @@ export const E2E_EMBED_MOCK_DELAYED_PLAYING_MS = 7200;
 
 const VIDEO_ID_TO_MODE: Record<string, E2eEmbedMockMode> = {
   [E2E_EMBED_MOCK_VIDEO_IDS.normal]: "normal",
+  [E2E_EMBED_MOCK_VIDEO_IDS.normalAlt]: "normal",
   [E2E_EMBED_MOCK_VIDEO_IDS.silent]: "silent",
   [E2E_EMBED_MOCK_VIDEO_IDS.delayed]: "delayed",
   [E2E_EMBED_MOCK_VIDEO_IDS.error]: "error",
