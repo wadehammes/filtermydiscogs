@@ -18,7 +18,9 @@ export const LOGIN_PREVIEW_YOUTUBE_PLAYER_CONFIG = {
 } as const;
 
 type LoginPreviewYoutubeElement = HTMLElement & {
+  pause?: () => void;
   api?: {
+    pauseVideo?: () => void;
     setPlaybackQuality?: (quality: string) => void;
   };
 };
@@ -29,4 +31,40 @@ export const requestLoginPreviewHd1080 = (
   const player = playerElement as LoginPreviewYoutubeElement | null;
 
   player?.api?.setPlaybackQuality?.(LOGIN_PREVIEW_YOUTUBE_PLAYBACK_QUALITY);
+};
+
+export const pauseLoginPreviewPlayback = (
+  playerElement: HTMLElement | null,
+): void => {
+  const player = playerElement as LoginPreviewYoutubeElement | null;
+
+  if (!player) {
+    return;
+  }
+
+  if (typeof player.pause === "function") {
+    player.pause();
+    return;
+  }
+
+  player.api?.pauseVideo?.();
+};
+
+export const pauseLoginPreviewPlayersInDocument = (): void => {
+  if (typeof document === "undefined") {
+    return;
+  }
+
+  for (const element of document.querySelectorAll("youtube-video")) {
+    const player = element as HTMLElement;
+
+    if (
+      player.closest('[data-testid="fmdLoginPreviewDemo"]') ||
+      (player.getAttribute("src") ?? "").includes(
+        LOGIN_PREVIEW_YOUTUBE_VIDEO_ID,
+      )
+    ) {
+      pauseLoginPreviewPlayback(player);
+    }
+  }
 };

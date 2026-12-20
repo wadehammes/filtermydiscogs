@@ -16,7 +16,7 @@
           transparent
         )
     );
-  width: min(100%, 72rem);
+  width: min(100%, var(--public-page-content-max-width, 90rem));
 }
 
 .frame {

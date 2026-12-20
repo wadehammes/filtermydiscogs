@@ -2,6 +2,7 @@
 
 import classNames from "classnames";
 import type { ReactNode } from "react";
+import { MarketingLoginPreviewCleanup } from "src/components/PublicAuthLayout/MarketingLoginPreviewCleanup.client";
 import { PublicAuthHeader } from "src/components/PublicAuthLayout/PublicAuthHeader.component";
 import publicShellTypeScale from "src/styles/modules/public-shell-type-scale.module.css";
 import styles from "./PublicAuthLayout.module.css";
@@ -51,6 +52,7 @@ export const PublicAuthLayout = ({
           ? { "aria-label": mainAriaLabel }
           : {})}
       >
+        {currentPage !== "home" ? <MarketingLoginPreviewCleanup /> : null}
         {children}
       </MainTag>
       {footer}

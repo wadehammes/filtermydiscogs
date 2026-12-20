@@ -24,7 +24,7 @@
   gap: var(--space-3);
   justify-content: space-between;
   margin: 0 auto;
-  max-width: 90rem;
+  max-width: var(--public-page-content-max-width, 90rem);
   min-width: 0;
   width: 100%;
 

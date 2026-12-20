@@ -45,6 +45,8 @@ describe("AuthenticatedProvidersGate", () => {
 
   it.each<[string, string]>([
     ["/collection", "protected collection"],
+    ["/about", "marketing about"],
+    ["/faq", "marketing faq"],
     [publicPlaylistPath, "signed-in public playlist"],
     [publicCratePath, "signed-in public crate"],
   ])(

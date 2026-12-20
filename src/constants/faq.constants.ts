@@ -1,4 +1,5 @@
 import { DEFAULT_COLLECTION_COMMAND_SHORTCUT_DISPLAY } from "src/constants/collectionCommand.constants";
+import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
 import {
   faqEntryFullPlainText,
   faqSeeAlsoLink,
@@ -37,7 +38,11 @@ export type SiteFaqEntry = SiteFaqEntryDraft & {
 
 export const FAQ_PAGE_TITLE = "Frequently asked questions";
 
-export const FAQ_PAGE_LEDE = `How ${SITE_NAME} works: Discogs sign-in, collection filters, sharing, and your data.`;
+export const FAQ_PAGE_RELATED_LINKS = [
+  { href: "/contact", label: CONTACT_NAV_LABEL },
+  { href: "/about", label: "About" },
+  { href: "/legal", label: "Legal" },
+] as const;
 
 const SITE_FAQ_ENTRY_DRAFTS: readonly SiteFaqEntryDraft[] = [
   {

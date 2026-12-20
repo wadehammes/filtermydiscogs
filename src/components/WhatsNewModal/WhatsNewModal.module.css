@@ -6,11 +6,9 @@
 
 .content {
   padding-block: var(--space-2) var(--space-4);
-  padding-inline-end: var(--space-5);
 
   @media (width >= 768px) {
     padding-block: var(--space-3) var(--space-4);
-    padding-inline-end: var(--space-6);
   }
 }
 

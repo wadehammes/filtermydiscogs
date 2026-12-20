@@ -1,0 +1,17 @@
+.shell {
+  padding: var(--space-6) var(--public-page-padding-inline, var(--space-4))
+    var(--space-16);
+  width: 100%;
+
+  @media (width >= 768px) {
+    padding: var(--space-8) var(--public-page-padding-inline, var(--space-6))
+      var(--space-20);
+  }
+}
+
+.inner {
+  margin-inline: auto;
+  max-width: var(--public-page-content-max-width, 90rem);
+  min-width: 0;
+  width: 100%;
+}

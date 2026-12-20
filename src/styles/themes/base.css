@@ -27,6 +27,7 @@
   --space-2_6: 0.65rem;
   --space-4_5: 1.125rem;
   --public-page-padding-inline: var(--space-6);
+  --public-page-content-max-width: 90rem;
   --pill-padding: var(--space-0_5) var(--space-1_8);
   --toast-padding: var(--space-4) var(--space-4_5);
   --toast-actions-padding-inline: var(--space-4) var(--space-1);

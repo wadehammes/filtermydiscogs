@@ -30,10 +30,10 @@
   flex: 1 1 auto;
   height: auto;
   max-height: 100%;
-  max-width: 100%;
+  max-width: none;
   min-height: 0;
   min-width: 0;
-  width: 100%;
+  width: auto;
 
   @media (width >= 768px) {
     flex: 0 1 auto;

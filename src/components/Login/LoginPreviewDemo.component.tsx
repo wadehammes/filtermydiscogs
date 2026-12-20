@@ -6,6 +6,7 @@ import {
   LOGIN_PREVIEW_VIDEO_ASPECT_RATIO,
   LOGIN_PREVIEW_VIDEO_URL,
   LOGIN_PREVIEW_YOUTUBE_PLAYER_CONFIG,
+  pauseLoginPreviewPlayback,
   requestLoginPreviewHd1080,
 } from "src/constants/loginPreviewMedia";
 import FMDIcon from "src/styles/icons/fmd-icon.svg";
@@ -22,9 +23,19 @@ export const LoginPreviewDemo = ({ className }: LoginPreviewDemoProps) => {
   const previewPlayerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     scheduleIdleWork(() => {
-      setMountPlayer(true);
+      if (!cancelled) {
+        setMountPlayer(true);
+      }
     });
+
+    return () => {
+      cancelled = true;
+      pauseLoginPreviewPlayback(previewPlayerRef.current);
+      setMountPlayer(false);
+    };
   }, []);
 
   const requestHd1080 = useCallback(() => {
@@ -72,12 +83,12 @@ export const LoginPreviewDemo = ({ className }: LoginPreviewDemoProps) => {
               ref={setPreviewPlayerRef}
               className={styles.previewPlayer}
               config={LOGIN_PREVIEW_YOUTUBE_PLAYER_CONFIG}
+              autoplay
               controls
               loop
               muted
               onPlay={requestHd1080}
               playsInline
-              autoplay
               src={LOGIN_PREVIEW_VIDEO_URL}
             />
           ) : null}
