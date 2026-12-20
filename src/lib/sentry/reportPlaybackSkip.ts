@@ -7,26 +7,21 @@ import { capturePlaybackSkipUserFeedback } from "src/lib/sentry/capturePlaybackS
 import { capturePlaybackSkipUserReportIssue } from "src/lib/sentry/capturePlaybackSkipUserReportIssue.client";
 import { deliverSentryClientCapture } from "src/lib/sentry/deliverSentryClientCapture.client";
 import { resolvePlaybackSkipAutoReportDecision } from "src/lib/sentry/playbackSkipSentryAutoReport.client";
+import { createPlaybackSkipSentrySessionId } from "src/lib/sentry/playbackSkipSentrySessionId.client";
 import type { PlaybackSkipUserReportFormValues } from "src/lib/validation/playbackSkipUserReport.schemas";
 import { definedProps } from "src/utils/definedProps";
 
 const MAX_PLAYBACK_SKIP_SENTRY_REPORTS = 15;
 let playbackSkipSentryReportCount = 0;
-let playbackSkipSentrySessionIdFallbackCounter = 0;
-
-const createPlaybackSkipSentrySessionId = (): string => {
-  if (typeof globalThis.crypto?.randomUUID === "function") {
-    return globalThis.crypto.randomUUID().slice(0, 8);
-  }
-
-  playbackSkipSentrySessionIdFallbackCounter += 1;
-  return `${Date.now().toString(36)}-${playbackSkipSentrySessionIdFallbackCounter.toString(36)}`;
-};
 
 const PLAYBACK_SKIP_SENTRY_SESSION_ID = createPlaybackSkipSentrySessionId();
 
 export const resetPlaybackSkipSentryReportCountForTests = () => {
   playbackSkipSentryReportCount = 0;
+};
+
+export const setPlaybackSkipSentryReportCountForTests = (count: number) => {
+  playbackSkipSentryReportCount = count;
 };
 
 export const getPlaybackSkipSentryReportCountForTests = () =>

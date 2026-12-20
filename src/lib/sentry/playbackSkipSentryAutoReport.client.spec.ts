@@ -39,6 +39,31 @@ describe("shouldAutoReportPlaybackSkipToSentry", () => {
     ).toBe("7vKGCrd9RFk");
   });
 
+  it("when skip has no youtube id, auto-reports without embed probe", async () => {
+    await expect(
+      resolvePlaybackSkipAutoReportDecision({
+        errorCode: YOUTUBE_EMBED_ERROR_EMBED_DISABLED_ALT,
+        trackLabel: "A1",
+        reason: "Cannot play in embedded player",
+        context: {},
+      }),
+    ).resolves.toEqual({
+      shouldReport: true,
+      embedProbeResult: "skipped_no_video_id",
+    });
+  });
+
+  it("shouldAutoReportPlaybackSkipToSentry mirrors resolvePlaybackSkipAutoReportDecision", async () => {
+    await expect(
+      shouldAutoReportPlaybackSkipToSentry({
+        errorCode: PLAYBACK_EMBED_UNAVAILABLE_FALLBACK,
+        trackLabel: "A1",
+        reason: "Private, removed, blocked, or still loading",
+        context: { documentHidden: true },
+      }),
+    ).resolves.toBe(false);
+  });
+
   it("when embed watchdog skip fired in a hidden tab, does not auto-report", async () => {
     await expect(
       resolvePlaybackSkipAutoReportDecision({

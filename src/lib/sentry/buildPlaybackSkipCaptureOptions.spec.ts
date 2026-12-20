@@ -49,5 +49,7 @@ describe("buildPlaybackSkipCaptureOptions", () => {
     expect(options.tags["playback.video_ui_loading"]).toBe("true");
     expect(options.tags["playback.skip_report_index"]).toBe("1");
     expect(options.tags["playback.skip_report_session_id"]).toBe("abc12def");
+    expect(options.extra.userYoutubeOverrideId).toBeUndefined();
+    expect(options.extra.discogsMatchedYoutubeId).toBeUndefined();
   });
 });

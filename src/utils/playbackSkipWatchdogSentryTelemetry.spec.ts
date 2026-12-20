@@ -4,6 +4,7 @@ import {
   resolveEmbedConfirmGateMissingAtSkip,
   resolveInfoDeliveryCurrentTimeBucket,
   resolvePlaybackQueueLengthBucket,
+  resolvePlaybackSkipSurfaceForSentry,
   resolvePlaybackSkipWatchdogTelemetry,
   resolvePlaybackWatchdogSkipKind,
   resolvePlaybackYoutubeIdSource,
@@ -128,5 +129,142 @@ describe("playbackSkipWatchdogSentryTelemetry", () => {
     expect(resolvePlaybackQueueLengthBucket(1)).toBe("1");
     expect(resolvePlaybackQueueLengthBucket(3)).toBe("2-5");
     expect(resolvePlaybackQueueLengthBucket(8)).toBe("6+");
+  });
+
+  it("resolvePlaybackSkipSurfaceForSentry prefers playlist and preview", () => {
+    expect(
+      resolvePlaybackSkipSurfaceForSentry({
+        publicPlaylistId: "share-1",
+        previewVideoTitle: "Preview",
+        lastStartSurface: "collection",
+      }),
+    ).toBe("public_playlist");
+
+    expect(
+      resolvePlaybackSkipSurfaceForSentry({
+        lastStartSurface: "dock",
+        previewVideoTitle: "Live clip",
+      }),
+    ).toBe("release_preview");
+
+    expect(
+      resolvePlaybackSkipSurfaceForSentry({
+        lastStartSurface: "release_modal",
+      }),
+    ).toBe("release_modal");
+  });
+
+  it("resolvePlaybackYoutubeIdSource covers embed override and discogs paths", () => {
+    expect(
+      resolvePlaybackYoutubeIdSource({
+        resolvedYoutubeVideoId: "embed-id",
+        watchdogVideoId: "other",
+        embedVideoId: "embed-id",
+        discogsMatchedYoutubeId: null,
+        userYoutubeOverrideId: null,
+      }),
+    ).toBe("active_embed");
+
+    expect(
+      resolvePlaybackYoutubeIdSource({
+        resolvedYoutubeVideoId: "override-id",
+        watchdogVideoId: null,
+        embedVideoId: null,
+        discogsMatchedYoutubeId: null,
+        userYoutubeOverrideId: "override-id",
+      }),
+    ).toBe("user_override");
+
+    expect(
+      resolvePlaybackYoutubeIdSource({
+        resolvedYoutubeVideoId: "discogs-id",
+        watchdogVideoId: null,
+        embedVideoId: null,
+        discogsMatchedYoutubeId: "discogs-id",
+        userYoutubeOverrideId: null,
+      }),
+    ).toBe("discogs_matched");
+
+    expect(
+      resolvePlaybackYoutubeIdSource({
+        resolvedYoutubeVideoId: "orphan-id",
+        watchdogVideoId: "a",
+        embedVideoId: "b",
+        discogsMatchedYoutubeId: "c",
+        userYoutubeOverrideId: "d",
+      }),
+    ).toBe("unknown");
+
+    expect(
+      resolvePlaybackYoutubeIdSource({
+        resolvedYoutubeVideoId: "  ",
+        watchdogVideoId: null,
+        embedVideoId: null,
+        discogsMatchedYoutubeId: null,
+        userYoutubeOverrideId: null,
+      }),
+    ).toBeUndefined();
+  });
+
+  it("resolvePlaybackWatchdogSkipKind covers rearm and id mismatch", () => {
+    expect(
+      resolvePlaybackWatchdogSkipKind({
+        documentHidden: false,
+        embedWatchdogLoadingRearmCount: 1,
+        embedConfirmed: true,
+        loadStartedAtMs: 1,
+        videoUiLoadingCycleStartedAtMs: 1,
+        loadingTargetVideoId: "a",
+        watchdogVideoId: "a",
+        embedVideoId: "a",
+      }),
+    ).toBe("loading_rearmed");
+
+    expect(
+      resolvePlaybackWatchdogSkipKind({
+        documentHidden: false,
+        embedWatchdogLoadingRearmCount: 0,
+        embedConfirmed: true,
+        loadStartedAtMs: 1,
+        videoUiLoadingCycleStartedAtMs: 1,
+        loadingTargetVideoId: "a",
+        watchdogVideoId: "b",
+        embedVideoId: "c",
+      }),
+    ).toBe("id_mismatch");
+  });
+
+  it("resolvePlaybackSkipWatchdogTelemetry sets track switch grace and prior skip flags", () => {
+    const telemetry = resolvePlaybackSkipWatchdogTelemetry({
+      nowMs: 5000,
+      documentHidden: true,
+      embedSession: {
+        ...initialPlaybackEmbedSessionState,
+        trackSwitchGraceUntilMs: 6000,
+        imperativeLoadStartedAtMs: null,
+        loadStartedAtMs: null,
+      },
+      pendingPlayFromGesture: false,
+      embedWatchdogLoadingRearmCount: 0,
+      syncProbeAttemptedBeforeSkip: false,
+      watchdogVideoId: null,
+      embedVideoId: null,
+      discogsMatchedYoutubeId: null,
+      userYoutubeOverrideId: null,
+      resolvedYoutubeVideoId: null,
+      playbackSurface: "unknown",
+      playbackHistoryLength: 2,
+      upcomingQueueLength: 0,
+      similarTailLoading: true,
+      priorUnavailableSkipInSession: true,
+      lastInfoDeliveryCurrentTime: undefined,
+    });
+
+    expect(telemetry.withinTrackSwitchGrace).toBe(true);
+    expect(telemetry.firstPlayFromIdle).toBe(false);
+    expect(telemetry.similarTailLoading).toBe(true);
+    expect(telemetry.priorUnavailableSkipInSession).toBe(true);
+    expect(telemetry.msSinceLoadStarted).toBeUndefined();
+    expect(telemetry.watchdogSkipKind).toBe("hidden_tab");
   });
 });

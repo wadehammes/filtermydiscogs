@@ -6,6 +6,7 @@ import {
   it,
   jest,
 } from "@jest/globals";
+import type { captureAppMessage } from "src/lib/sentry/captureAppMessage.client";
 import type { deliverSentryClientCapture } from "src/lib/sentry/deliverSentryClientCapture.client";
 import type { resolvePlaybackSkipAutoReportDecision } from "src/lib/sentry/playbackSkipSentryAutoReport.client";
 import { getMockedExport } from "src/tests/mocks/getMockedExport";
@@ -44,11 +45,17 @@ const mockDeliverSentryClientCapture = getMockedExport<
   "deliverSentryClientCapture",
 );
 
+const mockCaptureAppMessage = getMockedExport<typeof captureAppMessage>(
+  "src/lib/sentry/captureAppMessage.client",
+  "captureAppMessage",
+);
+
 describe("reportPlaybackSkipToSentry", () => {
   let reportPlaybackSkipToSentry: typeof import("src/lib/sentry/reportPlaybackSkip").reportPlaybackSkipToSentry;
   let reportUserPlaybackSkipToSentry: typeof import("src/lib/sentry/reportPlaybackSkip").reportUserPlaybackSkipToSentry;
   let getPlaybackSkipSentryReportCountForTests: typeof import("src/lib/sentry/reportPlaybackSkip").getPlaybackSkipSentryReportCountForTests;
   let resetPlaybackSkipSentryReportCountForTests: typeof import("src/lib/sentry/reportPlaybackSkip").resetPlaybackSkipSentryReportCountForTests;
+  let setPlaybackSkipSentryReportCountForTests: typeof import("src/lib/sentry/reportPlaybackSkip").setPlaybackSkipSentryReportCountForTests;
   let playbackSkipLogEntryFactory: typeof import("src/tests/factories/PlaybackSkipLogEntry.factory").playbackSkipLogEntryFactory;
 
   beforeAll(async () => {
@@ -57,6 +64,7 @@ describe("reportPlaybackSkipToSentry", () => {
       reportUserPlaybackSkipToSentry,
       getPlaybackSkipSentryReportCountForTests,
       resetPlaybackSkipSentryReportCountForTests,
+      setPlaybackSkipSentryReportCountForTests,
     } = await import("src/lib/sentry/reportPlaybackSkip"));
 
     ({ playbackSkipLogEntryFactory } = await import(
@@ -70,12 +78,40 @@ describe("reportPlaybackSkipToSentry", () => {
       capture();
       return true;
     });
+    mockCaptureAppMessage.mockClear();
     mockResolvePlaybackSkipAutoReportDecision.mockClear();
     mockResolvePlaybackSkipAutoReportDecision.mockResolvedValue({
       shouldReport: true,
       embedProbeResult: "embeddable",
     });
     resetPlaybackSkipSentryReportCountForTests();
+  });
+
+  it("when session cap is reached after embed probe resolves, does not capture", async () => {
+    const payload = playbackSkipLogEntryFactory.build({
+      trackLabel: "Race",
+      reason: "Unavailable",
+      errorCode: YOUTUBE_EMBED_ERROR_VIDEO_UNAVAILABLE,
+    });
+    let releasePending: (() => void) | undefined;
+    const probeGate = new Promise<void>((resolve) => {
+      releasePending = resolve;
+    });
+
+    mockResolvePlaybackSkipAutoReportDecision.mockImplementation(async () => {
+      await probeGate;
+      return { shouldReport: true, embedProbeResult: "embeddable" };
+    });
+
+    setPlaybackSkipSentryReportCountForTests(14);
+
+    const firstReport = reportPlaybackSkipToSentry(payload);
+    const secondReport = reportPlaybackSkipToSentry(payload);
+    releasePending?.();
+    await Promise.all([firstReport, secondReport]);
+
+    expect(getPlaybackSkipSentryReportCountForTests()).toBe(15);
+    expect(mockCaptureAppMessage).toHaveBeenCalledTimes(1);
   });
 
   it("when embed watchdog unavailable skip and auto-report allows, sends to Sentry", async () => {

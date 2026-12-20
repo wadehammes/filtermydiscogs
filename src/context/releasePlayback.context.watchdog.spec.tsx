@@ -1331,6 +1331,11 @@ describe("ReleasePlaybackProvider — embed watchdog", () => {
           trackKey: `${collectionRelease.instance_id}:B1`,
           watchdogMs: resolveFirstSessionEmbedWatchdogArmMsForSlow(),
           youtubeVideoId: "abc12345678",
+          watchdogSkipKind: "loading_rearmed",
+          embedWatchdogLoadingRearmCount: 1,
+          youtubeIdSource: "watchdog_ref",
+          syncProbeAttemptedBeforeSkip: true,
+          playbackSurface: "dock",
         }),
       }),
     );
