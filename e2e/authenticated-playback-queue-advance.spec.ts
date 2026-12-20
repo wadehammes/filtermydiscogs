@@ -1,6 +1,7 @@
 import { E2E_EMBED_MOCK_VIDEO_IDS } from "src/constants/e2eEmbedMock.constants";
 import {
   e2eTrackPlayButtonLabel,
+  e2eTrackPlayButtonLabelB,
   e2eTrackRowTitle,
   e2eTrackRowTitleB,
 } from "src/tests/msw/e2eReleaseDetailData";
@@ -115,7 +116,17 @@ test.describe("authenticated playback queue advance (MSW + mock iframe)", () => 
 
     await clickE2eNextTrack(page);
 
+    await expectE2eNowPlayingRegionContains(
+      page,
+      e2eTrackRowTitleB(E2E_ALBUM_ONE),
+    );
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+
+    await clickE2eNextTrack(page);
+
     await expectNowPlayingTrackTitle(page, E2E_ALBUM_TWO);
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
     await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
 
@@ -131,10 +142,22 @@ test.describe("authenticated playback queue advance (MSW + mock iframe)", () => 
   }, async ({ page, network }) => {
     stubE2eAlbumYoutubeVideoIds(network, {
       albumOneYoutubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normal,
-      albumTwoYoutubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normal,
+      albumTwoYoutubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
     });
 
-    await startE2eAlbumOneTrackPlayback(page);
+    await gotoReleasesWorkspace(page);
+    await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+    await page
+      .getByRole("button", { name: e2eTrackPlayButtonLabelB(E2E_ALBUM_ONE) })
+      .click();
+    await closeReleaseModal(page);
+
+    await expectE2eNowPlayingRegionContains(
+      page,
+      e2eTrackRowTitleB(E2E_ALBUM_ONE),
+    );
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
     await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
 
@@ -143,6 +166,7 @@ test.describe("authenticated playback queue advance (MSW + mock iframe)", () => 
     await clickE2eNextTrack(page);
 
     await expectNowPlayingTrackTitle(page, E2E_ALBUM_TWO);
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
 
     await expectE2eNowPlayingRegionContains(

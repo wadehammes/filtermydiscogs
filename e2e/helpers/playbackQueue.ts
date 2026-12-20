@@ -8,9 +8,11 @@ import {
   e2eTrackPlayButtonLabel,
   e2eTrackRowTitle,
   e2eTrackTitle,
+  e2eTrackTitleB,
 } from "src/tests/msw/e2eReleaseDetailData";
 import { createE2eDelayedReleaseByIdHandler } from "src/tests/msw/e2eReleaseHandlers";
 import {
+  E2E_ALBUM_ONE,
   E2E_ALBUM_THREE,
   E2E_ALBUM_TWO,
   E2E_DISCOGS_RELEASE_ID_ONE,
@@ -30,14 +32,19 @@ export const clickAddAlbumToQueue = async (page: Page, albumTitle: string) => {
   await button.click();
 };
 
-export const expectPlaybackQueueHasTwoTracks = async (page: Page) => {
+export const expectPlaybackQueueHasUpcomingTracks = async (
+  page: Page,
+  trackCount: number,
+) => {
   await expect(
     page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
   ).toBeVisible({
     timeout: 30_000,
   });
   await expect(
-    page.getByRole("button", { name: "Open playback queue, 2 tracks" }),
+    page.getByRole("button", {
+      name: `Open playback queue, ${trackCount} tracks`,
+    }),
   ).toBeVisible({ timeout: 30_000 });
 };
 
@@ -156,5 +163,8 @@ export const expectQueueTrackOrder = async (
   );
 };
 
+export const e2eQueueTrackOneB = () => e2eTrackTitleB(E2E_ALBUM_ONE);
 export const e2eQueueTrackTwo = () => e2eTrackTitle(E2E_ALBUM_TWO);
+export const e2eQueueTrackTwoB = () => e2eTrackTitleB(E2E_ALBUM_TWO);
 export const e2eQueueTrackThree = () => e2eTrackTitle(E2E_ALBUM_THREE);
+export const e2eQueueTrackThreeB = () => e2eTrackTitleB(E2E_ALBUM_THREE);
