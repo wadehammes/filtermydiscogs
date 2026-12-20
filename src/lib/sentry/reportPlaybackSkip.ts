@@ -18,7 +18,7 @@ const createPlaybackSkipSentrySessionId = (): string => {
     return crypto.randomUUID().slice(0, 8);
   }
 
-  return String(Date.now());
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 };
 
 const PLAYBACK_SKIP_SENTRY_SESSION_ID = createPlaybackSkipSentrySessionId();
@@ -50,6 +50,10 @@ export const reportPlaybackSkipToSentry = async (
   const decision = await resolvePlaybackSkipAutoReportDecision(payload);
 
   if (!decision.shouldReport) {
+    return;
+  }
+
+  if (playbackSkipSentryReportCount >= MAX_PLAYBACK_SKIP_SENTRY_REPORTS) {
     return;
   }
 

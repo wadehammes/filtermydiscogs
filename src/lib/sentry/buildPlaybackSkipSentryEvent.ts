@@ -1,15 +1,25 @@
+import type {
+  InfoDeliveryCurrentTimeBucket,
+  PlaybackEmbedProbeReport,
+  PlaybackQueueLengthBucket,
+  PlaybackSkipSurface,
+  PlaybackSkipYoutubeIdSource,
+  PlaybackWatchdogSkipKind,
+} from "src/lib/sentry/playbackSkipSentryDetails.types";
 import type { PlaybackSkipSource } from "src/lib/sentry/playbackSkipSentrySource";
+import type { PlaybackEmbedConnectionQuality } from "src/utils/playbackEmbedStartWatchdog";
 
 export type PlaybackSkipSentryDetails = {
   artist?: string;
-  connectionQuality?: string;
+  confirmGateMissingAtSkip?: boolean;
+  connectionQuality?: PlaybackEmbedConnectionQuality;
   discogsMatchedYoutubeId?: string | null;
   documentHidden?: boolean;
   embedConfirmed?: boolean;
-  embedProbeResult?: string;
+  embedProbeResult?: PlaybackEmbedProbeReport;
   embedWatchdogLoadingRearmCount?: number;
   firstPlayFromIdle?: boolean;
-  infoDeliveryCurrentTimeBucket?: string;
+  infoDeliveryCurrentTimeBucket?: InfoDeliveryCurrentTimeBucket;
   instanceId?: string;
   isPreviewVideo?: boolean;
   loadGeneration?: number;
@@ -18,11 +28,11 @@ export type PlaybackSkipSentryDetails = {
   msSinceLoadStarted?: number;
   msSinceVideoUiLoadingCycleStarted?: number;
   pendingPlayFromGesture?: boolean;
-  playbackSurface?: string;
+  playbackSurface?: PlaybackSkipSurface;
   previewVideoTitle?: string;
   priorUnavailableSkipInSession?: boolean;
   publicPlaylistId?: string;
-  queueLengthBucket?: string;
+  queueLengthBucket?: PlaybackQueueLengthBucket;
   releaseId?: number;
   releaseTitle?: string;
   similarTailLoading?: boolean;
@@ -35,9 +45,9 @@ export type PlaybackSkipSentryDetails = {
   userYoutubeOverrideId?: string | null;
   videoUiLoading?: boolean;
   watchdogMs?: number;
-  watchdogSkipKind?: string;
+  watchdogSkipKind?: PlaybackWatchdogSkipKind;
   withinTrackSwitchGrace?: boolean;
-  youtubeIdSource?: string;
+  youtubeIdSource?: PlaybackSkipYoutubeIdSource;
   youtubeVideoId?: string | null;
 };
 
@@ -67,6 +77,10 @@ const resolvePlaybackSkipYoutubeId = (
   details?.userYoutubeOverrideId?.trim() ||
   details?.discogsMatchedYoutubeId?.trim() ||
   null;
+
+export const resolvePlaybackSkipYoutubeIdFromDetails = (
+  details?: PlaybackSkipSentryDetails,
+): string | null => resolvePlaybackSkipYoutubeId(details);
 
 const resolvePlaybackSkipTrackDetailLine = (
   details: PlaybackSkipSentryDetails | undefined,
@@ -183,6 +197,15 @@ export const buildPlaybackSkipSentryTags = ({
   }
   if (details?.watchdogSkipKind) {
     tags["playback.watchdog_skip_kind"] = details.watchdogSkipKind;
+  }
+  if (details?.confirmGateMissingAtSkip) {
+    tags["playback.confirm_gate_missing"] = "true";
+  }
+  if (details?.embedConfirmed !== undefined) {
+    tags["playback.embed_confirmed"] = String(details.embedConfirmed);
+  }
+  if (details?.videoUiLoading !== undefined) {
+    tags["playback.video_ui_loading"] = String(details.videoUiLoading);
   }
   if (details?.youtubeIdSource) {
     tags["playback.youtube_id_source"] = details.youtubeIdSource;

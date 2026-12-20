@@ -1,7 +1,9 @@
+import type { PlaybackSkipSurface } from "src/lib/sentry/playbackSkipSentryDetails.types";
 import type { DiscogsRelease, DiscogsTrack, DiscogsVideo } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type { PlaybackEmbedProgress } from "src/utils/playbackEmbedProgress";
-import type { PlaybackSkipSurface } from "src/utils/playbackSkipWatchdogSentryTelemetry";
+
+export type { PlaybackSkipSurface };
 
 export interface StartPlaybackParams {
   release: DiscogsRelease;

@@ -20,6 +20,20 @@ export type PlaybackSkipCapturePayload = {
   context?: PlaybackSkipSentryDetails;
 };
 
+const resolvePlaybackSkipSentryExtraContext = (
+  context?: PlaybackSkipSentryDetails,
+): PlaybackSkipSentryDetails | undefined => {
+  if (!(context?.youtubeVideoId?.trim() && context.youtubeIdSource)) {
+    return context;
+  }
+
+  return definedProps({
+    ...context,
+    userYoutubeOverrideId: undefined,
+    discogsMatchedYoutubeId: undefined,
+  });
+};
+
 export const buildPlaybackSkipCaptureOptions = ({
   errorCode,
   trackLabel,
@@ -64,7 +78,7 @@ export const buildPlaybackSkipCaptureOptions = ({
       reason,
       skipSource: source,
       userReported: false,
-      ...context,
+      ...resolvePlaybackSkipSentryExtraContext(context),
     }),
   };
 };

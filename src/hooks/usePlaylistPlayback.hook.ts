@@ -249,6 +249,7 @@ export const usePlaylistPlayback = (options?: {
         trackTitle: plan.startItem.trackTitle,
         rebuildAlbumQueue: false,
         startPaused: false,
+        playbackSurface: "collection",
         upcomingQueue: plan.upcomingItems,
         ...definedProps({
           artist: plan.startItem.artist,
@@ -327,6 +328,7 @@ export const usePlaylistPlayback = (options?: {
             trackPosition: firstEnriched.entry.item.trackPosition,
             trackTitle: firstEnriched.entry.item.trackTitle,
             rebuildAlbumQueue: false,
+            playbackSurface: "collection",
             ...(playback.autoPlayOnQueueAdd ? {} : { startPaused: true }),
             ...definedProps({
               artist: firstEnriched.entry.item.artist,

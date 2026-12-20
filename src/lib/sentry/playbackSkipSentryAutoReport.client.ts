@@ -1,6 +1,7 @@
 import type { PlaybackSkipCapturePayload } from "src/lib/sentry/buildPlaybackSkipCaptureOptions";
+import { resolvePlaybackSkipYoutubeIdFromDetails } from "src/lib/sentry/buildPlaybackSkipSentryEvent";
+import type { PlaybackEmbedProbeReport } from "src/lib/sentry/playbackSkipSentryDetails.types";
 import { logPlaybackEmbedWatchdogDebug } from "src/utils/playbackEmbedWatchdogDebug";
-import type { PlaybackEmbedProbeReport } from "src/utils/playbackSkipWatchdogSentryTelemetry";
 import { probeYoutubeVideoEmbeddable } from "src/utils/probeYoutubeVideoEmbeddable.client";
 
 export type PlaybackSkipAutoReportDecision = {
@@ -10,16 +11,7 @@ export type PlaybackSkipAutoReportDecision = {
 
 export const resolvePlaybackSkipYoutubeVideoId = (
   payload: PlaybackSkipCapturePayload,
-): string | null => {
-  const details = payload.context;
-
-  return (
-    details?.youtubeVideoId?.trim() ||
-    details?.userYoutubeOverrideId?.trim() ||
-    details?.discogsMatchedYoutubeId?.trim() ||
-    null
-  );
-};
+): string | null => resolvePlaybackSkipYoutubeIdFromDetails(payload.context);
 
 export const resolvePlaybackSkipAutoReportDecision = async (
   payload: PlaybackSkipCapturePayload,

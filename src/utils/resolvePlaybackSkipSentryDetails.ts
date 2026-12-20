@@ -2,6 +2,7 @@ import type { PlaybackSkipSentryDetails } from "src/lib/sentry/buildPlaybackSkip
 import type { DiscogsRelease, DiscogsVideo } from "src/types";
 import type { DiscogsTrack } from "src/types/discogs-release-detail.types";
 import { definedProps } from "src/utils/definedProps";
+import type { PlaybackEmbedConnectionQuality } from "src/utils/playbackEmbedStartWatchdog";
 import { formatArtistNames } from "src/utils/releaseDisplay";
 import { buildTrackKey } from "src/utils/userTrack";
 
@@ -23,7 +24,7 @@ export const resolvePlaybackSkipSentryDetails = ({
   youtubeVideoId?: string | null;
   userYoutubeOverrideId?: string | null;
   discogsMatchedYoutubeId?: string | null;
-  connectionQuality?: string;
+  connectionQuality?: PlaybackEmbedConnectionQuality;
   watchdogMs?: number;
 }): PlaybackSkipSentryDetails => {
   if (previewVideo?.title?.trim()) {

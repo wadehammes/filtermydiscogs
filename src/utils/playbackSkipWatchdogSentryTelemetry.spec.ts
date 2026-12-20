@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { initialPlaybackEmbedSessionState } from "src/utils/playbackEmbedSession";
 import {
+  resolveEmbedConfirmGateMissingAtSkip,
   resolveInfoDeliveryCurrentTimeBucket,
   resolvePlaybackQueueLengthBucket,
   resolvePlaybackSkipWatchdogTelemetry,
@@ -24,14 +25,14 @@ describe("playbackSkipWatchdogSentryTelemetry", () => {
     ).toBe("confirm_gate_missing");
   });
 
-  it("classifies hidden tab when confirm gate heuristics do not apply", () => {
+  it("classifies hidden tab before confirm gate heuristics", () => {
     expect(
       resolvePlaybackWatchdogSkipKind({
         documentHidden: true,
         embedWatchdogLoadingRearmCount: 2,
         embedConfirmed: false,
-        loadStartedAtMs: null,
-        videoUiLoadingCycleStartedAtMs: 1000,
+        loadStartedAtMs: 1000,
+        videoUiLoadingCycleStartedAtMs: null,
         loadingTargetVideoId: "aaa",
         watchdogVideoId: "bbb",
         embedVideoId: "ccc",
@@ -53,6 +54,7 @@ describe("playbackSkipWatchdogSentryTelemetry", () => {
 
   it("buckets info delivery current time", () => {
     expect(resolveInfoDeliveryCurrentTimeBucket(undefined)).toBe("none");
+    expect(resolveInfoDeliveryCurrentTimeBucket(Number.NaN)).toBe("none");
     expect(resolveInfoDeliveryCurrentTimeBucket(0)).toBe("zero");
     expect(resolveInfoDeliveryCurrentTimeBucket(0.4)).toBe("positive");
   });
@@ -87,12 +89,39 @@ describe("playbackSkipWatchdogSentryTelemetry", () => {
     });
 
     expect(telemetry.watchdogSkipKind).toBe("unknown");
+    expect(telemetry.confirmGateMissingAtSkip).toBe(false);
     expect(telemetry.playbackSurface).toBe("release_modal");
     expect(telemetry.firstPlayFromIdle).toBe(true);
     expect(telemetry.queueLengthBucket).toBe("2-5");
     expect(telemetry.msSinceVideoUiLoadingCycleStarted).toBe(1500);
     expect(telemetry.syncProbeAttemptedBeforeSkip).toBe(true);
     expect(telemetry.infoDeliveryCurrentTimeBucket).toBe("positive");
+  });
+
+  it("sets confirmGateMissingAtSkip when embed load gate is absent", () => {
+    expect(
+      resolveEmbedConfirmGateMissingAtSkip({
+        embedConfirmed: false,
+        loadStartedAtMs: 1,
+        videoUiLoadingCycleStartedAtMs: null,
+      }),
+    ).toBe(true);
+  });
+
+  it("classifies moderate connection as slow_network kind", () => {
+    expect(
+      resolvePlaybackWatchdogSkipKind({
+        documentHidden: false,
+        connectionQuality: "moderate",
+        embedWatchdogLoadingRearmCount: 0,
+        embedConfirmed: true,
+        loadStartedAtMs: 1000,
+        videoUiLoadingCycleStartedAtMs: 500,
+        loadingTargetVideoId: "aaa",
+        watchdogVideoId: "aaa",
+        embedVideoId: "aaa",
+      }),
+    ).toBe("slow_network");
   });
 
   it("resolves queue length bucket thresholds", () => {

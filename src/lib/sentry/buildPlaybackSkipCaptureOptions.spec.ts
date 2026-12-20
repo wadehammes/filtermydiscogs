@@ -27,7 +27,10 @@ describe("buildPlaybackSkipCaptureOptions", () => {
         context: {
           embedProbeResult: "embeddable",
           watchdogSkipKind: "confirm_gate_missing",
+          confirmGateMissingAtSkip: true,
           playbackSurface: "release_modal",
+          embedConfirmed: false,
+          videoUiLoading: true,
           firstPlayFromIdle: true,
           skipReportIndex: 1,
           skipReportSessionId: "abc12def",
@@ -41,6 +44,9 @@ describe("buildPlaybackSkipCaptureOptions", () => {
     );
     expect(options.tags["playback.surface"]).toBe("release_modal");
     expect(options.tags["playback.first_play_from_idle"]).toBe("true");
+    expect(options.tags["playback.confirm_gate_missing"]).toBe("true");
+    expect(options.tags["playback.embed_confirmed"]).toBe("false");
+    expect(options.tags["playback.video_ui_loading"]).toBe("true");
     expect(options.tags["playback.skip_report_index"]).toBe("1");
     expect(options.tags["playback.skip_report_session_id"]).toBe("abc12def");
   });

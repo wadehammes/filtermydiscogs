@@ -39,6 +39,7 @@ import { useReleasePlaybackTransportToggle } from "src/hooks/useReleasePlaybackT
 import { useReleasePlaybackYoutubeEmbed } from "src/hooks/useReleasePlaybackYoutubeEmbed.hook";
 import type { PlaybackSkipSentryDetails } from "src/lib/sentry/buildPlaybackSkipSentryEvent";
 import { readPlaybackPublicEngagementPlaylistId } from "src/lib/sentry/playbackPublicEngagementPlaylistId.client";
+import type { PlaybackSkipSurface } from "src/lib/sentry/playbackSkipSentryDetails.types";
 import type { DiscogsRelease, DiscogsTrack, DiscogsVideo } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type {
@@ -98,7 +99,6 @@ import {
 import { resolvePlaybackSkipLogDisplay } from "src/utils/playbackSkippedTrackLog";
 import { appendPlaybackSkipAndSchedule } from "src/utils/playbackSkippedTrackToast";
 import {
-  type PlaybackSkipSurface,
   resolvePlaybackSkipSurfaceForSentry,
   resolvePlaybackSkipWatchdogTelemetry,
 } from "src/utils/playbackSkipWatchdogSentryTelemetry";

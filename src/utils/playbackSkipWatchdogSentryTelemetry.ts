@@ -1,29 +1,14 @@
 import type { PlaybackSkipSentryDetails } from "src/lib/sentry/buildPlaybackSkipSentryEvent";
+import type {
+  InfoDeliveryCurrentTimeBucket,
+  PlaybackQueueLengthBucket,
+  PlaybackSkipSurface,
+  PlaybackSkipYoutubeIdSource,
+  PlaybackWatchdogSkipKind,
+} from "src/lib/sentry/playbackSkipSentryDetails.types";
 import { definedProps } from "src/utils/definedProps";
 import type { PlaybackEmbedSessionState } from "src/utils/playbackEmbedSession";
-
-export type PlaybackSkipSurface =
-  | "collection"
-  | "dock"
-  | "public_playlist"
-  | "release_modal"
-  | "release_preview"
-  | "unknown";
-
-export type PlaybackEmbedProbeReport =
-  "embeddable" | "not_embeddable" | "skipped_no_video_id" | "unknown";
-
-export type PlaybackWatchdogSkipKind =
-  | "confirm_gate_missing"
-  | "hidden_tab"
-  | "id_mismatch"
-  | "loading_rearm_exhausted"
-  | "slow_network"
-  | "unknown";
-
-export type InfoDeliveryCurrentTimeBucket = "none" | "positive" | "zero";
-
-export type PlaybackQueueLengthBucket = "1" | "2-5" | "6+";
+import type { PlaybackEmbedConnectionQuality } from "src/utils/playbackEmbedStartWatchdog";
 
 const resolveMsSince = (
   startedAtMs: number | null | undefined,
@@ -39,7 +24,7 @@ const resolveMsSince = (
 export const resolveInfoDeliveryCurrentTimeBucket = (
   currentTime: number | undefined,
 ): InfoDeliveryCurrentTimeBucket => {
-  if (currentTime === undefined) {
+  if (currentTime === undefined || !Number.isFinite(currentTime)) {
     return "none";
   }
 
@@ -76,7 +61,7 @@ export const resolvePlaybackYoutubeIdSource = ({
   embedVideoId: string | null;
   discogsMatchedYoutubeId: string | null;
   userYoutubeOverrideId: string | null;
-}): PlaybackSkipSentryDetails["youtubeIdSource"] => {
+}): PlaybackSkipYoutubeIdSource | undefined => {
   const trimmedResolved = resolvedYoutubeVideoId?.trim() ?? null;
 
   if (!trimmedResolved) {
@@ -102,6 +87,19 @@ export const resolvePlaybackYoutubeIdSource = ({
   return "unknown";
 };
 
+export const resolveEmbedConfirmGateMissingAtSkip = ({
+  embedConfirmed,
+  loadStartedAtMs,
+  videoUiLoadingCycleStartedAtMs,
+}: {
+  embedConfirmed: boolean;
+  loadStartedAtMs: number | null;
+  videoUiLoadingCycleStartedAtMs: number | null;
+}): boolean =>
+  !embedConfirmed &&
+  loadStartedAtMs != null &&
+  videoUiLoadingCycleStartedAtMs == null;
+
 const resolveYoutubeIdsMismatch = ({
   loadingTargetVideoId,
   watchdogVideoId,
@@ -118,6 +116,10 @@ const resolveYoutubeIdsMismatch = ({
   return new Set(ids).size > 1;
 };
 
+const resolveSlowNetworkConnectionQuality = (
+  connectionQuality?: PlaybackEmbedConnectionQuality,
+): boolean => connectionQuality === "slow" || connectionQuality === "moderate";
+
 export const resolvePlaybackWatchdogSkipKind = ({
   documentHidden,
   connectionQuality,
@@ -130,7 +132,7 @@ export const resolvePlaybackWatchdogSkipKind = ({
   embedVideoId,
 }: {
   documentHidden: boolean;
-  connectionQuality?: string;
+  connectionQuality?: PlaybackEmbedConnectionQuality;
   embedWatchdogLoadingRearmCount: number;
   embedConfirmed: boolean;
   loadStartedAtMs: number | null;
@@ -139,20 +141,22 @@ export const resolvePlaybackWatchdogSkipKind = ({
   watchdogVideoId: string | null;
   embedVideoId: string | null;
 }): PlaybackWatchdogSkipKind => {
-  if (
-    !embedConfirmed &&
-    loadStartedAtMs != null &&
-    videoUiLoadingCycleStartedAtMs == null
-  ) {
-    return "confirm_gate_missing";
-  }
-
   if (documentHidden) {
     return "hidden_tab";
   }
 
+  if (
+    resolveEmbedConfirmGateMissingAtSkip({
+      embedConfirmed,
+      loadStartedAtMs,
+      videoUiLoadingCycleStartedAtMs,
+    })
+  ) {
+    return "confirm_gate_missing";
+  }
+
   if (embedWatchdogLoadingRearmCount > 0) {
-    return "loading_rearm_exhausted";
+    return "loading_rearmed";
   }
 
   if (
@@ -165,11 +169,31 @@ export const resolvePlaybackWatchdogSkipKind = ({
     return "id_mismatch";
   }
 
-  if (connectionQuality === "slow") {
+  if (resolveSlowNetworkConnectionQuality(connectionQuality)) {
     return "slow_network";
   }
 
   return "unknown";
+};
+
+export const resolvePlaybackSkipSurfaceForSentry = ({
+  publicPlaylistId,
+  previewVideoTitle,
+  lastStartSurface,
+}: {
+  publicPlaylistId?: string | null | undefined;
+  previewVideoTitle?: string | null | undefined;
+  lastStartSurface: PlaybackSkipSurface;
+}): PlaybackSkipSurface => {
+  if (publicPlaylistId?.trim()) {
+    return "public_playlist";
+  }
+
+  if (previewVideoTitle?.trim()) {
+    return "release_preview";
+  }
+
+  return lastStartSurface;
 };
 
 export type PlaybackSkipWatchdogTelemetryInput = {
@@ -184,7 +208,7 @@ export type PlaybackSkipWatchdogTelemetryInput = {
   discogsMatchedYoutubeId: string | null;
   userYoutubeOverrideId: string | null;
   resolvedYoutubeVideoId: string | null;
-  connectionQuality?: string;
+  connectionQuality?: PlaybackEmbedConnectionQuality;
   watchdogMs?: number;
   playbackSurface: PlaybackSkipSurface;
   playbackHistoryLength: number;
@@ -192,26 +216,6 @@ export type PlaybackSkipWatchdogTelemetryInput = {
   similarTailLoading: boolean;
   priorUnavailableSkipInSession: boolean;
   lastInfoDeliveryCurrentTime: number | undefined;
-};
-
-export const resolvePlaybackSkipSurfaceForSentry = ({
-  publicPlaylistId,
-  previewVideoTitle,
-  lastStartSurface,
-}: {
-  publicPlaylistId?: string | null;
-  previewVideoTitle?: string | null | undefined;
-  lastStartSurface: PlaybackSkipSurface;
-}): PlaybackSkipSurface => {
-  if (publicPlaylistId?.trim()) {
-    return "public_playlist";
-  }
-
-  if (previewVideoTitle?.trim()) {
-    return "release_preview";
-  }
-
-  return lastStartSurface;
 };
 
 export const resolvePlaybackSkipWatchdogTelemetry = (
@@ -234,6 +238,12 @@ export const resolvePlaybackSkipWatchdogTelemetry = (
     embedSession.loadStartedAtMs,
     nowMs,
   );
+
+  const confirmGateMissingAtSkip = resolveEmbedConfirmGateMissingAtSkip({
+    embedConfirmed: embedSession.embedConfirmed,
+    loadStartedAtMs: embedSession.loadStartedAtMs,
+    videoUiLoadingCycleStartedAtMs: embedSession.videoUiLoadingCycleStartedAtMs,
+  });
 
   const watchdogSkipKind = resolvePlaybackWatchdogSkipKind({
     documentHidden: input.documentHidden,
@@ -283,6 +293,7 @@ export const resolvePlaybackSkipWatchdogTelemetry = (
     ),
     similarTailLoading: input.similarTailLoading,
     priorUnavailableSkipInSession: input.priorUnavailableSkipInSession,
+    confirmGateMissingAtSkip,
     watchdogSkipKind,
     youtubeIdSource,
     watchdogMs: input.watchdogMs,
