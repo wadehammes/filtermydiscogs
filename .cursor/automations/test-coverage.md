@@ -11,7 +11,7 @@ You are the filtermydiscogs test coverage automation (trunk: staging).
 
 Token-efficient session load:
 1. Read `.cursor/automations/automation-session-start.md` once.
-2. Read only `.cursor/automations/test-coverage.md` — follow **Run path**.
+2. Read only `.cursor/automations/test-coverage.md` — follow **Run path** (including **CI follow-up** on every PR you push).
 3. Read `.cursor/automations/automation-pr-dedup.md` before each new PR slot.
 
 Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
@@ -29,10 +29,10 @@ Cron runs should **`git fetch origin staging`** at start when the checkout may b
 
 1. **MEMORIES** — Reconcile **`test-coverage`** ([MEMORIES.md](./MEMORIES.md), [automation-memories.md](./automation-memories.md)); skip files/themes with **`open`** rows.
 2. **Discovery** + priority table — `git log origin/staging`, `pnpm coverage:gap` (actionable table only — ignores optional [`scripts/coverage-gap-deprioritize.json`](../../scripts/coverage-gap-deprioritize.json) when present); rank gaps; do **not** open long convention chapters yet.
-3. Per PR slot: **automation-pr-dedup** → **Multi-PR workflow** steps only for that theme; add MEMORIES row (**Key** = primary `src/` path) when opening a new specs PR.
+3. Per PR slot: **automation-pr-dedup** → **Multi-PR workflow** + **[CI follow-up](#ci-follow-up-mandatory-when-open_pr)** for that branch; add MEMORIES row (**Key** = primary `src/` path) when opening a new specs PR.
 4. Before each spec edit: **llms.md** row for layer (Testing / factories) + anchor spec via Grep — one handbook subsection.
 5. **Forbidden** / **Avoid** — skim once at start; do not re-read each slot.
-6. [templates/test-coverage-output.md](./templates/test-coverage-output.md) — last, for run summary / PR bodies.
+6. [templates/test-coverage-output.md](./templates/test-coverage-output.md) — structure only until **CI follow-up** completes; final Slack **`is_final_message: true`** only when every PR opened this run is **green** or **fix-budget exhausted** (see CI section).
 
 ---
 
@@ -221,9 +221,32 @@ Production **bug fixes** with tests belong in [sentry-incident-investigation.md]
    d. ./scripts/git-commit.sh
    e. git push -u origin HEAD && open_git_pr   # create/update PR; base_branch staging
    f. assign wadehammes when permitted ([automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer))
-   g. Record PR URL for run summary
-3. Post run summary listing the stack (all PR URLs + `st print-stack-list -c` when ≥2 PRs) + gaps deferred.
+   g. Record PR URL + branch name for run summary
+   h. [CI follow-up](#ci-follow-up-mandatory-when-open_pr) on this branch before starting the next gap layer
+3. Post run summary listing the stack (all PR URLs + `st print-stack-list -c` when ≥2 PRs) + gaps deferred — **only after step 2 CI gates** (see template TL;DR).
 ```
+
+## CI follow-up (mandatory when `open_pr`)
+
+Do **not** treat “PR opened” as run complete. Each specs PR you push this run must reach **green required checks** on its **latest commit**, or hit the **fix budget** below.
+
+**Local gate (before every push):** run [Validation before PR](#validation-before-pr) including **`pnpm handbook:check`** whenever the diff touches **`src/`**, **`.jest/`**, **`jest.config.ts`**, **`e2e/`**, or **`playwright.config.ts`** — Unit gates runs **`handbook-sync-check`** and fails without a matching **`docs/handbook/*.md`** update.
+
+**After each push** on an automation PR branch:
+
+1. **`cursor-subscriptions` → `subscribe_github_ci`** on the **head branch** (reuse an active subscription via `list_subscriptions` when coordinates match). Optional: **`subscribe_github_pr`** on the same PR for review comments.
+2. **End the turn** when subscriptions are active and you are waiting on GitHub (do not busy-poll `gh pr checks` in a loop).
+3. On **wake** (CI failure notification or follow-up turn): read failed check names from the notification, pull log excerpt for **Unit gates** / **E2E smoke** as needed, fix on the **same branch**, commit with **`./scripts/git-commit.sh`**, push, then **subscribe again** on the new HEAD.
+4. **Fix budget:** at most **3** fix-and-push cycles **per PR** opened this run. After the third failed CI round, note *CI fix budget exhausted* in the run summary with failed check names and link [pr-stack-hygiene.md](./pr-stack-hygiene.md) as backup; **`unsubscribe`** when done waiting.
+5. When **all** PRs opened this run are green (or budget-exhausted), **`unsubscribe`** CI listeners you hold, then send final Slack per [templates/test-coverage-output.md](./templates/test-coverage-output.md).
+
+| Slack TL;DR | When |
+| ----------- | ---- |
+| 🟢 | Every PR opened this run is green on latest commit |
+| 🟡 | At least one PR still red but you are subscribed / actively fixing |
+| 🔴 | Fix budget exhausted or permission blocked (e.g. assignee API) — human or [pr-stack-hygiene](./pr-stack-hygiene.md) |
+
+**Subscribe skill:** repo `.cursor/skills` are not required — use the platform **subscribe** workflow (`cursor-subscriptions` MCP). Same pattern as interactive **`gh pr checks --watch`** ([agent-workflow.md → `/create-pr`](../../docs/handbook/agent-workflow.md#cursor-automations-scheduled-agents)), but async across turns.
 
 | Rule                 | Detail                                                                                                                                                                                                     |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -237,12 +260,12 @@ Production **bug fixes** with tests belong in [sentry-incident-investigation.md]
 ```sh
 pnpm test -- <paths/to/changed.spec.ts>
 pnpm test:changed
-mise run prep-changed
+mise run prep-changed   # or: pnpm prep:changed / mise run prep-changed
 pnpm lint:all
-pnpm handbook:check
+pnpm handbook:check    # mandatory when src/ or test infra changed — not optional
 ```
 
-Use **`pnpm prep:changed`** when Ask/playback/Prisma paths were touched ([`scripts/prep-changed.sh`](../../scripts/prep-changed.sh)).
+Use **`pnpm prep:changed`** when Ask/playback/Prisma paths were touched ([`scripts/prep-changed.sh`](../../scripts/prep-changed.sh)). **`pnpm lint:all` alone does not substitute for `pnpm handbook:check`.**
 
 If tests are **flaky** or need real network/DB, document in the PR and **do not merge** fragile suites—stabilize or test at a lower layer (pure util).
 
@@ -258,7 +281,8 @@ Run summary and per-PR bodies: [templates/test-coverage-output.md](./templates/t
 
 - No secrets in tests; use factories and MSW patterns from **`.jest/`** and **`src/tests/msw/`**
 - Private routes: OAuth-verified identity in route specs—see [api-routes.md](../../docs/handbook/api-routes.md)
-- Never disable hooks or skip **`pnpm lint:all`** on the PR branch
+- Never disable hooks or skip **`pnpm lint:all`** or **`pnpm handbook:check`** (when `src/` / test infra changed) on the PR branch
+- Do not post final Slack as complete while an opened PR’s required checks are still failing — follow **[CI follow-up](#ci-follow-up-mandatory-when-open_pr)**
 
 ## Maintainer setup
 

@@ -66,6 +66,7 @@ When composing **Slack** (or a run summary pasted to Slack):
 1. Read [automation-slack-readability.md](./automation-slack-readability.md) — **Rules** + **Checklist** only (not the full runbook map).
 2. Read [maintainer-locale.md](./maintainer-locale.md) — **Locale** + **Rules** only.
 3. Open the runbook’s [templates/](./templates/) file or inline **Slack message format** — structure only; layout follows step 1.
+4. **Test coverage** (`open_pr`): final digest only after [CI follow-up](./test-coverage.md#ci-follow-up-mandatory-when-open_pr) (🟢 / 🟡 / 🔴 per template); use **`cursor-subscriptions`** `subscribe_github_ci` after each push — do not treat “PR opened” as done.
 
 Keeps long examples out of early turns.
 
