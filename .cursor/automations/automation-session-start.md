@@ -29,6 +29,7 @@ Cursor automation settings: **Repository branch = `staging`** (match GitHub defa
 | 1 | **This file** (once per run) | — |
 | 2 | **Assigned runbook only** — the file named in your Cursor bootstrap (e.g. `sentry-incident-investigation.md`). Prefer the runbook’s **## Run path** section; scroll to other sections only when that step needs them (templates at the end, optional PR gates, etc.). | Other files under `.cursor/automations/` except step 3–5 when applicable |
 | 2b | [MEMORIES.md](./MEMORIES.md) — **your runbook section only** + reconcile per [automation-memories.md](./automation-memories.md) | Full file when section is empty; skip on Slack-only runs with no deferrals |
+| 2c | **Grep** [agent-lessons.md](../../docs/handbook/decisions/agent-lessons.md) for run symptoms (Sentry id, route, GHSA, `Resend`, stack/`st`) before the first **new** fix PR this run | Full read; skip on Slack-only runs with no code PR |
 | 3 | [maintainer-locale.md](./maintainer-locale.md) | Until you write Slack/run-summary times (then read **Locale** + **Rules** only — not the full applies-to list) |
 | 4 | [automation-pr-dedup.md](./automation-pr-dedup.md) | Before first PR and each new layer; includes **multi-PR stack** policy when **`max_prs` > 1** (Slack-only: skip) |
 | 4b | [automation-trigger-scope.md](./automation-trigger-scope.md) | **First turn** when the scheduler passes JSON — apply `open_pr`, `max_prs`, pinned Sentry issue/theme before discovery |

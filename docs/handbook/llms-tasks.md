@@ -102,6 +102,7 @@ Paths are relative to **`docs/handbook/`**.
 | Branches (`staging` / `main`), rulesets, releases | [platform.md](platform.md) (Branching, Releases) |
 | Stacked PRs (`st` / gh-stack) | [platform.md](platform.md#stacked-pull-requests-st) + [conventions.md §8](conventions.md#non-negotiables-substantive-work-and-agents) |
 | Agent workflow, docs sync, `llms.txt` | [agent-workflow.md](agent-workflow.md) + [handbook-routing skill](../../.cursor/skills/handbook-routing/SKILL.md) |
+| Avoid duplicate fixes / repeat automation mistakes | [MEMORIES.md](../../.cursor/automations/MEMORIES.md) + **Grep** [decisions/agent-lessons.md](decisions/agent-lessons.md) |
 | Fix failing CI / `handbook:check` / spec-pair | [platform.md](platform.md) (CI) + [agent-workflow.md](agent-workflow.md) |
 | Sentry / prod errors / Vercel CWV | [platform.md#error-monitoring-sentry](platform.md#error-monitoring-sentry) + [sentry skill](../../.cursor/skills/sentry/SKILL.md) |
 | Dependabot / `pnpm audit` | [ops-health-check skill](../../.cursor/skills/ops-health-check/SKILL.md), `mise run ops-health` |

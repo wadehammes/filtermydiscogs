@@ -56,7 +56,17 @@ For each row with status `open` or `rejected` in sections you care about:
 4. **CLOSED** (not merged) → set **`rejected`**; keep date as first reported unless you add a note in Summary.
 5. Bug **gone** on **`origin/staging`** → delete row.
 
-**Cleanup:** Delete **`rejected`** rows older than **30 days** (recorded **Date**).
+**Cleanup:** Delete **`rejected`** rows older than **30 days** (recorded **Date**). Before deleting, if the rejection was a **wrong approach** (not merely duplicate coverage), ensure [agent-lessons.md](../../docs/handbook/decisions/agent-lessons.md) has a one-line row or the handbook absorbed the invariant.
+
+## Promote to agent-lessons
+
+| MEMORIES event | Also do |
+| -------------- | ------- |
+| Set status **`rejected`** (closed without merge) | If the **fix strategy** was wrong, add a row to [agent-lessons.md](../../docs/handbook/decisions/agent-lessons.md) in the same PR that records the outcome, or a docs follow-up |
+| Same procedural mistake twice (automation or chat) | Patch runbook **Run path** or [automation-session-start.md](./automation-session-start.md); optional lesson row |
+| Lesson is now policy | Move text into handbook / [decisions/](../../docs/handbook/decisions/README.md); remove lesson row |
+
+**Do not** copy open-PR rows into agent-lessons — MEMORIES remains the hot ledger.
 
 Automations still run the full [automation-pr-dedup](./automation-pr-dedup.md) checklist before **`st create`**.
 
@@ -76,4 +86,5 @@ Automations still run the full [automation-pr-dedup](./automation-pr-dedup.md) c
 ## Related
 
 - [agent-workflow.md → Cursor automations](../../docs/handbook/agent-workflow.md#cursor-automations-scheduled-agents)
-- [create-pr/SKILL.md](../skills/create-pr/SKILL.md) (interactive PR dedup + MEMORIES)
+- [decisions/agent-lessons.md](../../docs/handbook/decisions/agent-lessons.md) (warm tier — repeat mistakes)
+- [create-pr/SKILL.md](../skills/create-pr/SKILL.md) (interactive PR dedup + MEMORIES + lessons)

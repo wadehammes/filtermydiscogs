@@ -26,6 +26,7 @@ Trunk is **`staging`**. Stack rules: [stacked-prs](../stacked-prs/SKILL.md), [`.
 4. **`git status`** — intended files committed (`./scripts/git-commit.sh`; user must ask to commit if still uncommitted).
 5. **`src/`** or test-infra changes → run **`pnpm handbook:check`** (or at least **`bash scripts/handbook-sync-check.sh origin/staging`**) so CI **Handbook sync** does not fail after open.
 6. **MEMORIES + dedup** — Grep [MEMORIES.md](../../.cursor/automations/MEMORIES.md) ([automation-memories.md](../../.cursor/automations/automation-memories.md)); then [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md) before **`st ss --auto`** on a **new** branch. Defer duplicate fixes; add **`agent`** (or section) row in the same commit when opening a new tracked fix.
+7. **Lessons promotion** — Grep [agent-lessons.md](../../docs/handbook/decisions/agent-lessons.md) for the same symptom before re-opening a **rejected** approach. When this PR closes a **`rejected`** MEMORIES row because the **strategy** was wrong, add or update an [agent-lessons.md](../../docs/handbook/decisions/agent-lessons.md) row (or handbook/decision text) in the same commit. Checklist: [agent-lessons.md § Promotion checklist](../../docs/handbook/decisions/agent-lessons.md#how-to-write).
 
 ## Workflow
 
