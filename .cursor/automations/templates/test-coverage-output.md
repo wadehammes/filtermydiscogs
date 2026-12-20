@@ -6,11 +6,13 @@ Slack or chat pastes: [automation-slack-readability.md](../automation-slack-read
 
 ## Run summary (always)
 
-End every automation run with a summary (even when **`max_prs: 0`** gaps shipped):
+End every automation run with a summary (even when **`max_prs: 0`** gaps shipped). **Final Slack** (`is_final_message: true`) only after [CI follow-up](../test-coverage.md#ci-follow-up-mandatory-when-open_pr) — green required checks on latest commit for each PR opened this run, or fix-budget exhausted.
+
+**TL;DR emoji** ([automation-slack-readability.md](../automation-slack-readability.md)): 🟢 all opened PRs green · 🟡 CI in progress / fix in flight · 🔴 fix budget exhausted or blocked.
 
 - Commits/merged PRs scanned
 - **Backlog:** ranked gaps considered (P0–P4 labels)
-- **PRs opened:** bullet per PR — `<url>` — theme — priority
+- **PRs opened:** bullet per PR — `<url>` — theme — priority — **CI** (`green` / `fixing` / `budget exhausted`)
 - **Deferred:** gaps not opened (over **`max_prs`**, validation blocked, refactor needed, deprioritized)
 - **Next run focus:** one sentence
 
@@ -40,7 +42,7 @@ Title example: `test: cover <behavior> in <area>`
 - [ ] `pnpm test -- …`
 - [ ] `pnpm test:changed` / `mise run prep-changed`
 - [ ] `pnpm lint:all`
-- [ ] `pnpm handbook:check` (if src/ or pairing rules touched)
+- [ ] `pnpm handbook:check` (mandatory when `src/` or test infra changed — includes handbook-sync on PR CI)
 
 ## Out of scope
 
