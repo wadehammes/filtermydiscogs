@@ -2,8 +2,14 @@ import type { NetworkFixture } from "@msw/playwright";
 import { expect, type Page } from "@playwright/test";
 import { E2E_EMBED_MOCK_DELAYED_PLAYING_MS } from "src/constants/e2eEmbedMock.constants";
 import { e2eTrackPlayButtonLabel } from "src/tests/msw/e2eReleaseDetailData";
-import { createE2eReleaseByIdHandler } from "src/tests/msw/e2eReleaseHandlers";
-import { E2E_ALBUM_ONE } from "src/tests/msw/e2eSession.constants";
+import {
+  createE2eDelayedReleaseByIdHandler,
+  createE2eReleaseByIdHandler,
+} from "src/tests/msw/e2eReleaseHandlers";
+import {
+  E2E_ALBUM_ONE,
+  E2E_DISCOGS_RELEASE_ID_ONE,
+} from "src/tests/msw/e2eSession.constants";
 import {
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_AFTER_SKIP_BONUS_MS,
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_LOADING_REARMS,
@@ -82,6 +88,19 @@ export const stubE2eReleaseDetailWithYoutubeVideoId = (
 ) =>
   network.use(
     createE2eReleaseByIdHandler({ albumOneYoutubeVideoId: youtubeVideoId }),
+  );
+
+export const stubE2eDelayedAlbumOneReleaseDetail = (
+  network: NetworkFixture,
+  youtubeVideoId: string,
+  delayMs: number,
+) =>
+  network.use(
+    createE2eDelayedReleaseByIdHandler({
+      albumOneYoutubeVideoId: youtubeVideoId,
+      delayMs,
+      delayedReleaseIds: new Set([String(E2E_DISCOGS_RELEASE_ID_ONE)]),
+    }),
   );
 
 export const startE2eAlbumOneTrackPlayback = async (page: Page) => {

@@ -918,6 +918,8 @@ describe("useReleasePlaybackQueueActions", () => {
       (videoId: string) => void
     >;
     const settleSameUploadQueueAdvance = jest.fn();
+    const beginPlaybackVideoUiLoading = jest.fn();
+    const setPlaybackVideoUiLoadingTargetId = jest.fn();
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
@@ -929,10 +931,10 @@ describe("useReleasePlaybackQueueActions", () => {
         setShouldAutoplayEmbed: jest.fn(),
         setIsPlaybackEmbedMounted: jest.fn(),
         setPlaybackVideoTransitionTargetId: jest.fn(),
-        setPlaybackVideoUiLoadingTargetId: jest.fn(),
+        setPlaybackVideoUiLoadingTargetId,
         clearPlaybackVideoUiLoading: jest.fn(),
         resetEmbedSession: jest.fn(),
-        beginPlaybackVideoUiLoading: jest.fn(),
+        beginPlaybackVideoUiLoading,
         markEmbedTrackSwitchGrace: jest.fn(),
         prepareQueueAdvancePlayback: jest.fn(),
         settleSameUploadQueueAdvance,
@@ -987,6 +989,8 @@ describe("useReleasePlaybackQueueActions", () => {
     expect(resetDockEmbedProgress).not.toHaveBeenCalled();
     expect(syncEmbedToVideoId).toHaveBeenCalledWith(videoId);
     expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
+    expect(beginPlaybackVideoUiLoading).toHaveBeenCalledTimes(1);
+    expect(setPlaybackVideoUiLoadingTargetId).toHaveBeenCalledWith(videoId);
   });
 
   it("does not reset dock embed progress on same-upload playNext when matchedActiveVideoId is still null", () => {

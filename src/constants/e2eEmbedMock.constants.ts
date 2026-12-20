@@ -5,10 +5,11 @@ export const E2E_EMBED_MOCK_VIDEO_IDS = {
   delayed: "e2eDelay000",
   error: "e2eError000",
   embed150: "e2eEmb15000",
+  syncConfirm: "e2eSyncConf1",
 } as const;
 
 export type E2eEmbedMockMode =
-  "normal" | "silent" | "delayed" | "error" | "embed150";
+  "normal" | "silent" | "delayed" | "error" | "embed150" | "syncConfirm";
 
 export const E2E_EMBED_MOCK_DELAYED_PLAYING_MS = 7200;
 
@@ -19,6 +20,7 @@ const VIDEO_ID_TO_MODE: Record<string, E2eEmbedMockMode> = {
   [E2E_EMBED_MOCK_VIDEO_IDS.delayed]: "delayed",
   [E2E_EMBED_MOCK_VIDEO_IDS.error]: "error",
   [E2E_EMBED_MOCK_VIDEO_IDS.embed150]: "embed150",
+  [E2E_EMBED_MOCK_VIDEO_IDS.syncConfirm]: "syncConfirm",
 };
 
 export const resolveE2eEmbedMockModeForVideoId = (

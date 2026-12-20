@@ -39,6 +39,7 @@ import { parseYoutubeVideoId } from "src/utils/releasePlayback";
 import {
   resolveCommittedSessionEmbedVideoId,
   resolveNeedsPlaybackVideoSwitch,
+  shouldBeginPlaybackVideoUiLoading,
 } from "src/utils/releasePlaybackActivePresentation";
 import {
   findQueueItemTrackResolutionIndex,
@@ -340,17 +341,29 @@ export const useReleasePlaybackQueueActions = ({
         matchedActiveVideoIdRef.current !== null &&
         preparedEmbedVideoId !== null &&
         needsPlaybackVideoSwitch;
+      const shouldShowPlaybackVideoLoading =
+        preparedEmbedVideoId !== null &&
+        shouldBeginPlaybackVideoUiLoading({
+          hasQueueItem: true,
+          preparedEmbedVideoId,
+          activeVideoId: matchedActiveVideoIdRef.current,
+          replaySameTrack,
+          forceEmbedReload,
+        });
       pendingPlayFromGestureRef.current =
         autoplay &&
         !startPaused &&
         preparedEmbedVideoId !== null &&
         (needsPlaybackVideoSwitch || !isPlaybackEmbedMounted);
 
-      if (autoplay && !startPaused && isVideoSwitchFromPriorUpload) {
-        markEmbedTrackSwitchGrace();
+      if (autoplay && !startPaused && shouldShowPlaybackVideoLoading) {
+        if (isVideoSwitchFromPriorUpload) {
+          markEmbedTrackSwitchGrace();
+          setPlaybackVideoTransitionTargetId(preparedEmbedVideoId);
+        }
+
         beginPlaybackVideoUiLoading();
         setPlaybackVideoUiLoadingTargetId(preparedEmbedVideoId);
-        setPlaybackVideoTransitionTargetId(preparedEmbedVideoId);
       }
 
       if (

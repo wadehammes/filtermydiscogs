@@ -57,7 +57,7 @@ Paths are relative to **`docs/handbook/`**.
 | Task or question | Read first |
 | ---------------- | ---------- |
 | Release detail / tracklist / in-app playback | [discogs.md](discogs.md) + [components.md](components.md) (`ReleaseModal/`, `ReleaseTracklist/`, `GlobalPlaybackDock/`) + [patterns.md](patterns.md) (`ReleasePlaybackProvider`) + [source-layout.md](source-layout.md) |
-| Embed refactor / watchdog / hidden tab invariants | [playback-embed-simplification.md](playback-embed-simplification.md) + [playback-embed-invariants.md](playback-embed-invariants.md) + [patterns.md → Release playback queue](patterns.md#release-playback-queue) |
+| Embed refactor / watchdog / hidden tab / **prod false skip** triage | [agent-workflow.md → Production triage](agent-workflow.md#production-triage-user-facing-behavior) + [playback-embed-invariants.md → Playback prod triage](playback-embed-invariants.md#playback-prod-triage-false-skip--missing-sentry) + [playback-embed-simplification.md](playback-embed-simplification.md) |
 | Manual queue / pending album rebuild / drawer reorder | [playback-manual-queue.md](playback-manual-queue.md) + [patterns.md → Release playback queue](patterns.md#release-playback-queue) |
 
 ## UI and components
