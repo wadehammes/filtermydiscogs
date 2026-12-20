@@ -13,7 +13,8 @@ Choose the right pattern before editing. **Read one topic file** — not every f
 5. [app-router-and-rendering.md](decisions/app-router-and-rendering.md) — `page.tsx`, lazy, portals
 6. [data-and-cache.md](decisions/data-and-cache.md) — IndexedDB, optimistic saves, prefs
 7. [ops-and-review.md](decisions/ops-and-review.md) — `st`, Sentry, handbook finish
-8. [playbooks.md](decisions/playbooks.md) — step-by-step touch order
+8. [agent-lessons.md](decisions/agent-lessons.md) — repeat mistakes (Grep; not MEMORIES)
+9. [playbooks.md](decisions/playbooks.md) — step-by-step touch order
 
 Full index: **[decisions/README.md](decisions/README.md)**.
 
@@ -30,6 +31,7 @@ Legacy links may point here — each row jumps to the topic file.
 | [Public vs authenticated](#public-vs-authenticated-surfaces) | [decisions/api-and-auth.md](decisions/api-and-auth.md#public-vs-authenticated-surfaces) |
 | [App Router and components](#app-router-and-components) | [decisions/app-router-and-rendering.md](decisions/app-router-and-rendering.md) |
 | [Monitoring and ops](#monitoring-and-ops-agents) | [decisions/ops-and-review.md](decisions/ops-and-review.md) |
+| [Agent lessons (repeat mistakes)](#agent-lessons-repeat-mistakes) | [decisions/agent-lessons.md](decisions/agent-lessons.md) |
 | [Branches and handbook review](#branches-and-handbook-review) | [decisions/ops-and-review.md](decisions/ops-and-review.md#branches-and-handbook-review) |
 | [Feature playbooks](#feature-playbooks-touch-order) | [decisions/playbooks.md](decisions/playbooks.md) |
 
@@ -60,6 +62,10 @@ See **[decisions/app-router-and-rendering.md](decisions/app-router-and-rendering
 ## Monitoring and ops (agents)
 
 See **[decisions/ops-and-review.md](decisions/ops-and-review.md)**.
+
+## Agent lessons (repeat mistakes)
+
+See **[decisions/agent-lessons.md](decisions/agent-lessons.md)** — warm tier between [MEMORIES.md](../../.cursor/automations/MEMORIES.md) and handbook policy. **Grep** for symptom keys; do not read the full table every session.
 
 ## Branches and handbook review
 

@@ -14,6 +14,7 @@
 | Crates/playlists mutation wiring | [client-state.md](client-state.md#crates-and-playlists) |
 | Forms (RHF) vs immediate toggles | [forms.md](forms.md) |
 | `st`, Sentry, ops vs audit | [ops-and-review.md](ops-and-review.md) |
+| Repeat automation/agent mistakes (not open PRs) | [agent-lessons.md](agent-lessons.md) · [MEMORIES.md](../../../.cursor/automations/MEMORIES.md) |
 | “Which file do I edit first?” | [playbooks.md](playbooks.md) |
 
 Hub entry (stable URL): [../decisions.md](../decisions.md).
