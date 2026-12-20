@@ -14,6 +14,7 @@ External tools may discover [llms.txt](../../llms.txt) at the repo root ([llmstx
 | 4 | **Grep/Glob** → open one file or **`git diff -U20`** — not full-tree reads |
 | 5 | One **`.cursor/skills/*/SKILL.md`** when **llms.md** routes there |
 | 6 | **Bugfix / security / prod regression** — Grep [MEMORIES.md](../../.cursor/automations/MEMORIES.md); policy [automation-memories.md](../../.cursor/automations/automation-memories.md) |
+| 6b | Before re-trying a **closed** fix or opening a new PR for the same symptom — **Grep** [decisions/agent-lessons.md](decisions/agent-lessons.md) (wrong-approach tier; not a substitute for MEMORIES) |
 
 **Do not** load every file under [`.cursor/automations/`](../../.cursor/automations/) or [`.cursor/skills/`](../../.cursor/skills/) unless you are editing that automation/skill or debugging a scheduled run.
 
@@ -114,7 +115,7 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 
 Automations follow the same gates as interactive agents where they touch code: **`st`** (never **`git checkout -b`** for feature work), **`./scripts/git-commit.sh`**, **`pnpm lint:all`**, **`pnpm handbook:check`** when `src/` or pairing changes, **`pnpm test:e2e`** for substantive playback / Collection Ask / client API work ([conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents)). Cron runs should **`git fetch origin staging`** when the checkout may be stale.
 
-**Before opening a PR:** reconcile [MEMORIES.md](../../.cursor/automations/MEMORIES.md) and read [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md); **defer** when an open row or open PR to **`staging`** already covers the same key (Sentry id, GHSA, route cluster, spec file). Record *Deferred — covered by #NNN* in the Slack/run summary. When opening a **new** tracked fix, add a MEMORIES row in the same commit ([automation-memories.md](../../.cursor/automations/automation-memories.md)). **After** open/update, assign **`wadehammes`** ([maintainer-locale.md](../../.cursor/automations/maintainer-locale.md)).
+**Before opening a PR:** reconcile [MEMORIES.md](../../.cursor/automations/MEMORIES.md) and read [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md); **defer** when an open row or open PR to **`staging`** already covers the same key (Sentry id, GHSA, route cluster, spec file). **Grep** [decisions/agent-lessons.md](decisions/agent-lessons.md) when the symptom matches a past **rejected** approach. Record *Deferred — covered by #NNN* in the Slack/run summary. When opening a **new** tracked fix, add a MEMORIES row in the same commit ([automation-memories.md](../../.cursor/automations/automation-memories.md)); add a lesson row when closing **`rejected`** for a wrong approach ([agent-lessons.md](decisions/agent-lessons.md)). **After** open/update, assign **`wadehammes`** ([maintainer-locale.md](../../.cursor/automations/maintainer-locale.md)).
 
 ## Stacked PRs
 

@@ -18,6 +18,16 @@
 
 Details: [conventions.md §8](../conventions.md#non-negotiables-substantive-work-and-agents), [stacked-prs skill](../../.cursor/skills/stacked-prs/SKILL.md).
 
+## MEMORIES vs agent lessons
+
+| If you need… | Use | Not |
+| ------------ | --- | --- |
+| Skip duplicate **open** fix PR (Sentry id, GHSA, route) | [MEMORIES.md](../../.cursor/automations/MEMORIES.md) + [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md) | Full-file read every turn |
+| Remember a **rejected approach** or repeat procedural mistake | [agent-lessons.md](agent-lessons.md) — **Grep** symptom keys | Run logs or scan notes in MEMORIES |
+| Permanent invariant or convention | Handbook chapter or decision topic | Ever-growing lesson table |
+
+Promotion: [agent-lessons.md § How to write](agent-lessons.md#how-to-write).
+
 ## Sentry (production)
 
 | Signal | Action | Not |
