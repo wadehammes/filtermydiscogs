@@ -13,6 +13,7 @@ import { test } from "./fixtures/msw.fixture";
 import {
   E2E_WATCHDOG_SKIP_REASON,
   e2eWatchdogNoSkipWaitMs,
+  expectE2eMockEmbedVideoId,
   expectNoPlaybackSkipReason,
   startE2eAlbumOneTrackPlayback,
 } from "./helpers/embedWatchdog";
@@ -57,12 +58,42 @@ test.describe("authenticated playback queue advance (MSW + mock iframe)", () => 
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
     await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
 
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normal);
+
     await clickE2eNextTrack(page);
 
     await expectE2eNowPlayingRegionContains(
       page,
       e2eTrackRowTitleB(E2E_ALBUM_ONE),
     );
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
+  });
+
+  test("queues a dual-track release and playNext loads the next track upload", async ({
+    page,
+    network,
+  }) => {
+    stubE2eAlbumYoutubeVideoIds(network, {
+      albumOneDualTrackDistinctVideos: true,
+    });
+
+    await gotoReleasesWorkspace(page);
+    await clickAddAlbumToQueue(page, E2E_ALBUM_ONE);
+
+    await expectNowPlayingTrackTitle(page, E2E_ALBUM_ONE);
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normal);
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
+
+    await clickE2eNextTrack(page);
+
+    await expectE2eNowPlayingRegionContains(
+      page,
+      e2eTrackRowTitleB(E2E_ALBUM_ONE),
+    );
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
     await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
   });
