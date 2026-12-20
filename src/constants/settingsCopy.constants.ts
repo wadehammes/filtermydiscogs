@@ -49,7 +49,7 @@ export const SETTINGS_DATA_PANEL_LEAD =
   "Control optional analytics cookies on this device.";
 
 export const SETTINGS_SUPPORT_PANEL_DESCRIPTION =
-  "Optional one-time donations help cover hosting and solo development.";
+  "Optional one-time support helps cover hosting and solo development.";
 
 export const SETTINGS_COMPLETE_LOGOUT_PANEL_DESCRIPTION =
   "Sign out and revoke stored OAuth tokens on this browser. Your crates, playlists, and preferences stay saved. You can sign in again with Discogs when you are ready.";

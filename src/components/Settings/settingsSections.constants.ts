@@ -1,4 +1,5 @@
 import { SETTINGS_DATA_SECTION_NAV_DESCRIPTION } from "src/constants/settingsCopy.constants";
+import { SUPPORT_PROJECT_NAV_LABEL } from "src/constants/supportProjectToast.constants";
 
 export type SettingsSectionId =
   | "account"
@@ -43,8 +44,8 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   },
   {
     id: "support",
-    label: "Donate",
-    description: "One-time donations",
+    label: SUPPORT_PROJECT_NAV_LABEL,
+    description: "One-time support",
   },
   {
     id: "data",

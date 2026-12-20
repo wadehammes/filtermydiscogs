@@ -11,7 +11,7 @@ export const welcomeSignupEmailCopy = {
   syncNote:
     "The first time you open Collection, sync may take a moment while releases load.",
   donateLeadPrefix: `${SITE_NAME} is free to use. `,
-  donateLinkLabel: "One-time donations",
+  donateLinkLabel: "One-time support",
   donateLeadSuffix: " help cover hosting and development.",
   settingsNote:
     "This is a one-time welcome note. Contact email and optional product mail live under",

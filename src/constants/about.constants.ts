@@ -28,7 +28,7 @@ export const ABOUT_LEGAL_TILE_BODY =
   "Terms, privacy, software license, cookies, and delete account.";
 
 export const ABOUT_DONATION_BODY =
-  "The app is free and solo-maintained. One-time donations cover hosting and ongoing development.";
+  "The app is free and solo-maintained. One-time support covers hosting and ongoing development.";
 
 export const ABOUT_GITHUB_LINKS = {
   repo: SITE_GITHUB_URL,

@@ -14,22 +14,22 @@ export const SUPPORT_PROJECT_DONATE_PATH = "/settings?section=support";
 
 export const SUPPORT_SECTION_ID = "support";
 
-export const SUPPORT_PROJECT_NAV_LABEL = "Donate";
+export const SUPPORT_PROJECT_NAV_LABEL = "Support";
 
 export const buildSupportProjectToastTitle = (siteName: string): string =>
   `Keep ${siteName} running`;
 
 export const SUPPORT_PROJECT_TOAST_DESCRIPTION =
-  "FilterMyDisco.gs is free and solo-maintained. Donations cover hosting and development.";
+  "FilterMyDisco.gs is free and solo-maintained. One-time support covers hosting and development.";
 
 export const SUPPORT_PROJECT_TOAST_AFTER_COLLECTION_ASK_DESCRIPTION =
   "Glad Ask helped. Optional tips keep the app free for everyone.";
 
 export const SUPPORT_PROJECT_TOAST_AFTER_FIRST_PLAYLIST_DESCRIPTION =
-  "Your first playlist is saved. Donations help cover hosting and development.";
+  "Your first playlist is saved. Support helps cover hosting and development.";
 
 export const SUPPORT_PROJECT_TOAST_AFTER_FIRST_SAVED_VIEW_DESCRIPTION =
-  "Your first saved view is ready. Donations help keep digging free for everyone.";
+  "Your first saved view is ready. Support helps keep digging free for everyone.";
 
 export const SUPPORT_PROJECT_TOAST_AFTER_FIRST_PUBLIC_SHARE_DESCRIPTION =
   "Thanks for sharing. Optional tips help cover hosting and development.";

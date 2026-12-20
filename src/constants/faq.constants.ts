@@ -94,7 +94,7 @@ const SITE_FAQ_ENTRY_DRAFTS: readonly SiteFaqEntryDraft[] = [
     question: "Is it free?",
     answerParts: [
       text(`Yes. ${SITE_NAME} is free. `),
-      link(SUPPORT_PROJECT_ABOUT_PATH, "Donations"),
+      link(SUPPORT_PROJECT_ABOUT_PATH, "Support"),
       text(" on "),
       link("/about", "About"),
       text(" are optional and help with hosting."),
