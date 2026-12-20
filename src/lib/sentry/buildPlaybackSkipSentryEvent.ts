@@ -4,17 +4,40 @@ export type PlaybackSkipSentryDetails = {
   artist?: string;
   connectionQuality?: string;
   discogsMatchedYoutubeId?: string | null;
+  documentHidden?: boolean;
+  embedConfirmed?: boolean;
+  embedProbeResult?: string;
+  embedWatchdogLoadingRearmCount?: number;
+  firstPlayFromIdle?: boolean;
+  infoDeliveryCurrentTimeBucket?: string;
   instanceId?: string;
   isPreviewVideo?: boolean;
+  loadGeneration?: number;
+  loadingTargetVideoId?: string | null;
+  msSinceImperativeLoadStarted?: number;
+  msSinceLoadStarted?: number;
+  msSinceVideoUiLoadingCycleStarted?: number;
+  pendingPlayFromGesture?: boolean;
+  playbackSurface?: string;
   previewVideoTitle?: string;
+  priorUnavailableSkipInSession?: boolean;
   publicPlaylistId?: string;
+  queueLengthBucket?: string;
   releaseId?: number;
   releaseTitle?: string;
+  similarTailLoading?: boolean;
+  skipReportIndex?: number;
+  skipReportSessionId?: string;
+  syncProbeAttemptedBeforeSkip?: boolean;
   trackKey?: string;
   trackPosition?: string;
   trackTitle?: string;
   userYoutubeOverrideId?: string | null;
+  videoUiLoading?: boolean;
   watchdogMs?: number;
+  watchdogSkipKind?: string;
+  withinTrackSwitchGrace?: boolean;
+  youtubeIdSource?: string;
   youtubeVideoId?: string | null;
 };
 
@@ -151,6 +174,41 @@ export const buildPlaybackSkipSentryTags = ({
   }
   if (details?.connectionQuality) {
     tags["playback.connection_quality"] = details.connectionQuality;
+  }
+  if (details?.watchdogMs !== undefined) {
+    tags["playback.watchdog_ms"] = String(details.watchdogMs);
+  }
+  if (details?.embedProbeResult) {
+    tags["playback.embed_probe"] = details.embedProbeResult;
+  }
+  if (details?.watchdogSkipKind) {
+    tags["playback.watchdog_skip_kind"] = details.watchdogSkipKind;
+  }
+  if (details?.youtubeIdSource) {
+    tags["playback.youtube_id_source"] = details.youtubeIdSource;
+  }
+  if (details?.documentHidden !== undefined) {
+    tags["playback.document_hidden"] = String(details.documentHidden);
+  }
+  if (details?.firstPlayFromIdle !== undefined) {
+    tags["playback.first_play_from_idle"] = String(details.firstPlayFromIdle);
+  }
+  if (details?.queueLengthBucket) {
+    tags["playback.queue_length_bucket"] = details.queueLengthBucket;
+  }
+  if (details?.syncProbeAttemptedBeforeSkip !== undefined) {
+    tags["playback.sync_probe_before_skip"] = String(
+      details.syncProbeAttemptedBeforeSkip,
+    );
+  }
+  if (details?.playbackSurface) {
+    tags["playback.surface"] = details.playbackSurface;
+  }
+  if (details?.skipReportIndex !== undefined) {
+    tags["playback.skip_report_index"] = String(details.skipReportIndex);
+  }
+  if (details?.skipReportSessionId) {
+    tags["playback.skip_report_session_id"] = details.skipReportSessionId;
   }
 
   return tags;

@@ -79,6 +79,7 @@ const buildHarness = ({
   const embedVideoIdRef = { current: null as string | null };
   const activeTrackPositionRef = { current: "A1" as string | null };
   const isReleasePreviewRef = { current: false };
+  const playbackSkipSurfaceRef = { current: "unknown" as const };
   const resetDockEmbedProgress = jest.fn();
   const isPausedRef = { current: false };
   const setPlaybackVideoUiLoadingTargetId = jest.fn();
@@ -157,6 +158,7 @@ const buildHarness = ({
         embedVideoIdRef,
         activeTrackPositionRef,
         isReleasePreviewRef,
+        playbackSkipSurfaceRef,
       },
     }),
   );
@@ -303,6 +305,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: null },
           activeTrackPositionRef: { current: null },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -393,6 +396,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef,
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -480,6 +484,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: sharedVideoId },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -563,6 +568,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: sharedVideoId },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -648,6 +654,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: nextUploadId },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -737,6 +744,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: sharedVideoId },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -817,6 +825,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: sharedVideoId },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -896,6 +905,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: "abc12345678" },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -975,6 +985,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: null },
           activeTrackPositionRef: { current: null },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1062,6 +1073,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: sharedVideoId },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1134,6 +1146,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: null },
           activeTrackPositionRef: { current: null },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1237,6 +1250,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: "abc12345678" },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1349,6 +1363,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: null },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1443,6 +1458,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef,
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1525,6 +1541,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: "abc12345678" },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1620,6 +1637,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: sharedVideoId },
           activeTrackPositionRef: { current: "A2" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1697,6 +1715,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: null },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1774,6 +1793,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: null },
           activeTrackPositionRef: { current: null },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1873,6 +1893,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: sharedVideoId },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -1956,6 +1977,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: "abc12345678" },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -2054,6 +2076,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: "abc12345678" },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );
@@ -2289,6 +2312,7 @@ describe("useReleasePlaybackQueueActions", () => {
           embedVideoIdRef: { current: "te2jJncBVG4" },
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
         },
       }),
     );

@@ -1,6 +1,12 @@
 import type { PlaybackSkipCapturePayload } from "src/lib/sentry/buildPlaybackSkipCaptureOptions";
 import { logPlaybackEmbedWatchdogDebug } from "src/utils/playbackEmbedWatchdogDebug";
+import type { PlaybackEmbedProbeReport } from "src/utils/playbackSkipWatchdogSentryTelemetry";
 import { probeYoutubeVideoEmbeddable } from "src/utils/probeYoutubeVideoEmbeddable.client";
+
+export type PlaybackSkipAutoReportDecision = {
+  embedProbeResult: PlaybackEmbedProbeReport;
+  shouldReport: boolean;
+};
 
 export const resolvePlaybackSkipYoutubeVideoId = (
   payload: PlaybackSkipCapturePayload,
@@ -15,13 +21,13 @@ export const resolvePlaybackSkipYoutubeVideoId = (
   );
 };
 
-export const shouldAutoReportPlaybackSkipToSentry = async (
+export const resolvePlaybackSkipAutoReportDecision = async (
   payload: PlaybackSkipCapturePayload,
-): Promise<boolean> => {
+): Promise<PlaybackSkipAutoReportDecision> => {
   const videoId = resolvePlaybackSkipYoutubeVideoId(payload);
 
   if (!videoId) {
-    return true;
+    return { shouldReport: true, embedProbeResult: "skipped_no_video_id" };
   }
 
   const embeddable = await probeYoutubeVideoEmbeddable(videoId);
@@ -31,8 +37,15 @@ export const shouldAutoReportPlaybackSkipToSentry = async (
       videoId,
       errorCode: payload.errorCode,
     });
-    return false;
+    return { shouldReport: false, embedProbeResult: "not_embeddable" };
   }
 
-  return true;
+  return { shouldReport: true, embedProbeResult: embeddable };
+};
+
+export const shouldAutoReportPlaybackSkipToSentry = async (
+  payload: PlaybackSkipCapturePayload,
+): Promise<boolean> => {
+  const decision = await resolvePlaybackSkipAutoReportDecision(payload);
+  return decision.shouldReport;
 };

@@ -97,6 +97,11 @@ import {
 } from "src/utils/playbackSimilarQueueEmbedGuard";
 import { resolvePlaybackSkipLogDisplay } from "src/utils/playbackSkippedTrackLog";
 import { appendPlaybackSkipAndSchedule } from "src/utils/playbackSkippedTrackToast";
+import {
+  type PlaybackSkipSurface,
+  resolvePlaybackSkipSurfaceForSentry,
+  resolvePlaybackSkipWatchdogTelemetry,
+} from "src/utils/playbackSkipWatchdogSentryTelemetry";
 import { requestYoutubeEmbedPlaybackSync } from "src/utils/postYoutubePlayerCommand";
 import {
   resolveActivePlaybackTitle,
@@ -284,6 +289,11 @@ export const useReleasePlaybackProviderImpl = (): {
   >(() => undefined);
   const embedWatchdogLoadingRearmCountRef = useRef(0);
   const embedWatchdogSyncProbeAttemptedRef = useRef(false);
+  const embedSkipTelemetryLatchRef = useRef<{
+    embedWatchdogLoadingRearmCount?: number;
+    syncProbeAttemptedBeforeSkip?: boolean;
+  }>({});
+  const playbackSkipSurfaceRef = useRef<PlaybackSkipSurface>("unknown");
   const embedYoutubePlayerReadyVideoIdRef = useRef<string | null>(null);
   const lastInfoDeliveryCurrentTimeRef = useRef<number | undefined>(undefined);
   const markEmbedTrackSwitchGraceRef = useRef<() => void>(() => undefined);
@@ -360,6 +370,7 @@ export const useReleasePlaybackProviderImpl = (): {
         markEmbedTrackSwitchGraceRef.current();
         clearPlayFromGestureRetriesRef.current();
         pendingPlayFromGestureRef.current = false;
+        embedSkipTelemetryLatchRef.current = {};
       },
     }),
   );
@@ -590,6 +601,30 @@ export const useReleasePlaybackProviderImpl = (): {
         : undefined;
 
     const publicPlaylistId = readPlaybackPublicEngagementPlaylistId();
+    const resolvedYoutubeVideoId =
+      embedWatchdogVideoIdRef.current ?? embedVideoIdRef.current;
+    const userYoutubeOverrideId = trackKey
+      ? userYoutubeOverridesRef.current.get(trackKey)?.trim()
+      : undefined;
+    const discogsMatchedYoutubeId = matchedActiveVideoIdRef.current;
+    const watchdogMs =
+      embedWatchdogArmedDelayMsRef.current ??
+      resolveEmbedWatchdogDelayMsRef.current();
+    const connectionQuality = classifyNetworkConnectionQuality(
+      getNavigatorNetworkInformation(),
+    );
+    const latch = embedSkipTelemetryLatchRef.current;
+    const embedWatchdogLoadingRearmCount =
+      latch.embedWatchdogLoadingRearmCount ??
+      embedWatchdogLoadingRearmCountRef.current;
+    const syncProbeAttemptedBeforeSkip =
+      latch.syncProbeAttemptedBeforeSkip ??
+      embedWatchdogSyncProbeAttemptedRef.current;
+    const playbackSurface = resolvePlaybackSkipSurfaceForSentry({
+      publicPlaylistId,
+      previewVideoTitle: previewVideoRef.current?.title ?? null,
+      lastStartSurface: playbackSkipSurfaceRef.current,
+    });
 
     return {
       ...resolvePlaybackSkipSentryDetails(
@@ -598,20 +633,35 @@ export const useReleasePlaybackProviderImpl = (): {
           tracks: activeTracks,
           activeTrackIndex: activeIndex,
           previewVideo: previewVideoRef.current,
-          youtubeVideoId:
-            embedWatchdogVideoIdRef.current ?? embedVideoIdRef.current,
-          userYoutubeOverrideId: trackKey
-            ? userYoutubeOverridesRef.current.get(trackKey)?.trim()
-            : undefined,
-          discogsMatchedYoutubeId: matchedActiveVideoIdRef.current,
-          watchdogMs:
-            embedWatchdogArmedDelayMsRef.current ??
-            resolveEmbedWatchdogDelayMsRef.current(),
-          connectionQuality: classifyNetworkConnectionQuality(
-            getNavigatorNetworkInformation(),
-          ),
+          youtubeVideoId: resolvedYoutubeVideoId,
+          userYoutubeOverrideId,
+          discogsMatchedYoutubeId,
+          watchdogMs,
+          connectionQuality,
         }),
       ),
+      ...resolvePlaybackSkipWatchdogTelemetry({
+        nowMs: Date.now(),
+        documentHidden: document.visibilityState === "hidden",
+        embedSession: embedSessionRef.current,
+        pendingPlayFromGesture: pendingPlayFromGestureRef.current,
+        embedWatchdogLoadingRearmCount,
+        syncProbeAttemptedBeforeSkip,
+        watchdogVideoId: embedWatchdogVideoIdRef.current,
+        embedVideoId: embedVideoIdRef.current,
+        discogsMatchedYoutubeId,
+        userYoutubeOverrideId: userYoutubeOverrideId ?? null,
+        resolvedYoutubeVideoId,
+        connectionQuality,
+        watchdogMs,
+        playbackSurface,
+        playbackHistoryLength: playbackHistoryRef.current.length,
+        upcomingQueueLength: queueRef.current.length,
+        similarTailLoading: similarQueueFetchInFlightRef.current,
+        priorUnavailableSkipInSession:
+          lastEmbedUnavailableSkipAtMsRef.current != null,
+        lastInfoDeliveryCurrentTime: lastInfoDeliveryCurrentTimeRef.current,
+      }),
       ...(publicPlaylistId ? { publicPlaylistId } : {}),
     };
   };
@@ -1051,6 +1101,10 @@ export const useReleasePlaybackProviderImpl = (): {
       return;
     }
 
+    embedSkipTelemetryLatchRef.current = {
+      syncProbeAttemptedBeforeSkip: embedWatchdogSyncProbeAttemptedRef.current,
+      embedWatchdogLoadingRearmCount: embedWatchdogLoadingRearmCountRef.current,
+    };
     embedWatchdogSyncProbeAttemptedRef.current = false;
     embedWatchdogLoadingRearmCountRef.current = 0;
     logPlaybackEmbedWatchdogDebug("watchdog finish: unavailable fallback", {
@@ -1506,6 +1560,7 @@ export const useReleasePlaybackProviderImpl = (): {
       embedVideoIdRef,
       activeTrackPositionRef,
       isReleasePreviewRef,
+      playbackSkipSurfaceRef,
     },
   });
 

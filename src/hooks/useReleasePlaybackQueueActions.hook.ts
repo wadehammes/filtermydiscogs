@@ -35,6 +35,7 @@ import {
 import { isQueueItemReplayOfActiveSession } from "src/utils/playbackQueueReplay";
 import type { PlaybackSessionAction } from "src/utils/playbackSessionState";
 import { resetPlaybackSkipLogToast } from "src/utils/playbackSkippedTrackToast";
+import type { PlaybackSkipSurface } from "src/utils/playbackSkipWatchdogSentryTelemetry";
 import { parseYoutubeVideoId } from "src/utils/releasePlayback";
 import {
   resolveCommittedSessionEmbedVideoId,
@@ -101,6 +102,7 @@ interface QueueActionRefs {
   embedVideoIdRef: RefObject<string | null>;
   activeTrackPositionRef: RefObject<string | null>;
   isReleasePreviewRef: RefObject<boolean>;
+  playbackSkipSurfaceRef: RefObject<PlaybackSkipSurface>;
 }
 
 interface UseReleasePlaybackQueueActionsParams {
@@ -205,6 +207,7 @@ export const useReleasePlaybackQueueActions = ({
     embedVideoIdRef,
     activeTrackPositionRef,
     isReleasePreviewRef,
+    playbackSkipSurfaceRef,
   } = refs;
 
   const resolveQueueItemPlayback = useCallback(
@@ -492,7 +495,12 @@ export const useReleasePlaybackQueueActions = ({
       youtubeVideoId,
       upcomingQueue,
       startQueueItem,
+      playbackSurface,
     }: StartPlaybackParams) => {
+      if (playbackSurface) {
+        playbackSkipSurfaceRef.current = playbackSurface;
+      }
+
       similarQueueSuppressedAfterClearRef.current = false;
       dispatchSession({ type: "CLEAR_PREVIEW_PENDING" });
 
@@ -584,11 +592,14 @@ export const useReleasePlaybackQueueActions = ({
       extendQueueWithSimilarReleasesRef,
       clearPlaybackVideoUiLoading,
       resetPlaybackSkipState,
+      playbackSkipSurfaceRef,
     ],
   );
 
   const startReleasePreview = useCallback(
     ({ release: nextRelease, video }: StartReleasePreviewParams) => {
+      playbackSkipSurfaceRef.current = "release_preview";
+
       const previewVideoId = parseYoutubeVideoId(video.uri);
 
       resetDockEmbedProgress();
@@ -655,6 +666,7 @@ export const useReleasePlaybackQueueActions = ({
       isPlayingRef,
       setNowPlayingQueueItem,
       resetDockEmbedProgress,
+      playbackSkipSurfaceRef,
     ],
   );
 

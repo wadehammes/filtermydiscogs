@@ -62,9 +62,9 @@ export const createPlaybackEmbedUnavailableSkipHandler = ({
       }
 
       lastDedupeKey = dedupeKey;
-      onBeforeSkip?.();
 
       const skipContext = resolveSkipContext?.();
+      onBeforeSkip?.();
 
       void reportSkip(
         definedProps({

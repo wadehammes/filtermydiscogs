@@ -43,6 +43,7 @@ export const useReleaseModalPlaybackTrackActions = ({
         trackPosition,
         trackTitle: track.title,
         youtubeVideoId,
+        playbackSurface: "release_modal",
       });
     },
     [playback.startPlayback, release, setSelectedTrackPosition, tracks],

@@ -1,6 +1,7 @@
 import type { DiscogsRelease, DiscogsTrack, DiscogsVideo } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type { PlaybackEmbedProgress } from "src/utils/playbackEmbedProgress";
+import type { PlaybackSkipSurface } from "src/utils/playbackSkipWatchdogSentryTelemetry";
 
 export interface StartPlaybackParams {
   release: DiscogsRelease;
@@ -13,6 +14,7 @@ export interface StartPlaybackParams {
   youtubeVideoId?: string;
   upcomingQueue?: PlaybackQueueItem[];
   startQueueItem?: PlaybackQueueItem;
+  playbackSurface?: PlaybackSkipSurface;
 }
 
 export interface StartReleasePreviewParams {

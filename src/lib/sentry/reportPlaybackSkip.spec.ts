@@ -7,7 +7,7 @@ import {
   jest,
 } from "@jest/globals";
 import type { deliverSentryClientCapture } from "src/lib/sentry/deliverSentryClientCapture.client";
-import type { shouldAutoReportPlaybackSkipToSentry } from "src/lib/sentry/playbackSkipSentryAutoReport.client";
+import type { resolvePlaybackSkipAutoReportDecision } from "src/lib/sentry/playbackSkipSentryAutoReport.client";
 import { getMockedExport } from "src/tests/mocks/getMockedExport";
 import { YOUTUBE_EMBED_ERROR_VIDEO_UNAVAILABLE } from "src/utils/playbackSkippedTrackLog";
 
@@ -16,6 +16,10 @@ jest.mock("src/lib/sentry/captureAppMessage.client", () => ({
 }));
 
 jest.mock("src/lib/sentry/playbackSkipSentryAutoReport.client", () => ({
+  resolvePlaybackSkipAutoReportDecision: jest.fn(async () => ({
+    shouldReport: true,
+    embedProbeResult: "embeddable",
+  })),
   shouldAutoReportPlaybackSkipToSentry: jest.fn(async () => true),
 }));
 
@@ -26,11 +30,11 @@ jest.mock("src/lib/sentry/deliverSentryClientCapture.client", () => ({
   }),
 }));
 
-const mockShouldAutoReportPlaybackSkipToSentry = getMockedExport<
-  typeof shouldAutoReportPlaybackSkipToSentry
+const mockResolvePlaybackSkipAutoReportDecision = getMockedExport<
+  typeof resolvePlaybackSkipAutoReportDecision
 >(
   "src/lib/sentry/playbackSkipSentryAutoReport.client",
-  "shouldAutoReportPlaybackSkipToSentry",
+  "resolvePlaybackSkipAutoReportDecision",
 );
 
 const mockDeliverSentryClientCapture = getMockedExport<
@@ -66,8 +70,11 @@ describe("reportPlaybackSkipToSentry", () => {
       capture();
       return true;
     });
-    mockShouldAutoReportPlaybackSkipToSentry.mockClear();
-    mockShouldAutoReportPlaybackSkipToSentry.mockResolvedValue(true);
+    mockResolvePlaybackSkipAutoReportDecision.mockClear();
+    mockResolvePlaybackSkipAutoReportDecision.mockResolvedValue({
+      shouldReport: true,
+      embedProbeResult: "embeddable",
+    });
     resetPlaybackSkipSentryReportCountForTests();
   });
 
@@ -77,11 +84,14 @@ describe("reportPlaybackSkipToSentry", () => {
     );
 
     expect(getPlaybackSkipSentryReportCountForTests()).toBe(1);
-    expect(mockShouldAutoReportPlaybackSkipToSentry).toHaveBeenCalledTimes(1);
+    expect(mockResolvePlaybackSkipAutoReportDecision).toHaveBeenCalledTimes(1);
   });
 
   it("when embed probe reports not_embeddable, does not send to Sentry", async () => {
-    mockShouldAutoReportPlaybackSkipToSentry.mockResolvedValue(false);
+    mockResolvePlaybackSkipAutoReportDecision.mockResolvedValue({
+      shouldReport: false,
+      embedProbeResult: "not_embeddable",
+    });
 
     await reportPlaybackSkipToSentry(
       playbackSkipLogEntryFactory.watchdogFallbackReport({
@@ -89,7 +99,7 @@ describe("reportPlaybackSkipToSentry", () => {
       }),
     );
 
-    expect(mockShouldAutoReportPlaybackSkipToSentry).toHaveBeenCalledTimes(1);
+    expect(mockResolvePlaybackSkipAutoReportDecision).toHaveBeenCalledTimes(1);
     expect(getPlaybackSkipSentryReportCountForTests()).toBe(0);
   });
 

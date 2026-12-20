@@ -170,6 +170,7 @@ export const useReleaseCardQueueAction = (release: DiscogsRelease) => {
             trackTitle: firstTrack.title,
             ...(autoPlayOnQueueAdd ? {} : { startPaused: true }),
             rebuildAlbumQueue: false,
+            playbackSurface: "collection",
           });
 
           for (const track of tracksToQueue.slice(1)) {

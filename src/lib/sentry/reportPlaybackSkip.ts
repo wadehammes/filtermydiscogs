@@ -6,11 +6,22 @@ import { captureAppMessage } from "src/lib/sentry/captureAppMessage.client";
 import { capturePlaybackSkipUserFeedback } from "src/lib/sentry/capturePlaybackSkipUserFeedback.client";
 import { capturePlaybackSkipUserReportIssue } from "src/lib/sentry/capturePlaybackSkipUserReportIssue.client";
 import { deliverSentryClientCapture } from "src/lib/sentry/deliverSentryClientCapture.client";
-import { shouldAutoReportPlaybackSkipToSentry } from "src/lib/sentry/playbackSkipSentryAutoReport.client";
+import { resolvePlaybackSkipAutoReportDecision } from "src/lib/sentry/playbackSkipSentryAutoReport.client";
 import type { PlaybackSkipUserReportFormValues } from "src/lib/validation/playbackSkipUserReport.schemas";
+import { definedProps } from "src/utils/definedProps";
 
 const MAX_PLAYBACK_SKIP_SENTRY_REPORTS = 15;
 let playbackSkipSentryReportCount = 0;
+
+const createPlaybackSkipSentrySessionId = (): string => {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID().slice(0, 8);
+  }
+
+  return String(Date.now());
+};
+
+const PLAYBACK_SKIP_SENTRY_SESSION_ID = createPlaybackSkipSentrySessionId();
 
 export const resetPlaybackSkipSentryReportCountForTests = () => {
   playbackSkipSentryReportCount = 0;
@@ -36,14 +47,24 @@ export const reportPlaybackSkipToSentry = async (
     return;
   }
 
-  const shouldReport = await shouldAutoReportPlaybackSkipToSentry(payload);
+  const decision = await resolvePlaybackSkipAutoReportDecision(payload);
 
-  if (!shouldReport) {
+  if (!decision.shouldReport) {
     return;
   }
 
   playbackSkipSentryReportCount += 1;
-  capturePlaybackSkipReport(payload);
+  capturePlaybackSkipReport(
+    definedProps({
+      ...payload,
+      context: definedProps({
+        ...payload.context,
+        embedProbeResult: decision.embedProbeResult,
+        skipReportIndex: playbackSkipSentryReportCount,
+        skipReportSessionId: PLAYBACK_SKIP_SENTRY_SESSION_ID,
+      }),
+    }),
+  );
 };
 
 export const reportUserPlaybackSkipToSentry = (
