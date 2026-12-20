@@ -12,13 +12,15 @@ import { definedProps } from "src/utils/definedProps";
 
 const MAX_PLAYBACK_SKIP_SENTRY_REPORTS = 15;
 let playbackSkipSentryReportCount = 0;
+let playbackSkipSentrySessionIdFallbackCounter = 0;
 
 const createPlaybackSkipSentrySessionId = (): string => {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID().slice(0, 8);
+  if (typeof globalThis.crypto?.randomUUID === "function") {
+    return globalThis.crypto.randomUUID().slice(0, 8);
   }
 
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  playbackSkipSentrySessionIdFallbackCounter += 1;
+  return `${Date.now().toString(36)}-${playbackSkipSentrySessionIdFallbackCounter.toString(36)}`;
 };
 
 const PLAYBACK_SKIP_SENTRY_SESSION_ID = createPlaybackSkipSentrySessionId();

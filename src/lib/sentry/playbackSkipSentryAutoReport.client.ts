@@ -1,6 +1,7 @@
 import type { PlaybackSkipCapturePayload } from "src/lib/sentry/buildPlaybackSkipCaptureOptions";
 import { resolvePlaybackSkipYoutubeIdFromDetails } from "src/lib/sentry/buildPlaybackSkipSentryEvent";
 import type { PlaybackEmbedProbeReport } from "src/lib/sentry/playbackSkipSentryDetails.types";
+import { resolvePlaybackSkipSource } from "src/lib/sentry/playbackSkipSentrySource";
 import { logPlaybackEmbedWatchdogDebug } from "src/utils/playbackEmbedWatchdogDebug";
 import { probeYoutubeVideoEmbeddable } from "src/utils/probeYoutubeVideoEmbeddable.client";
 
@@ -16,6 +17,16 @@ export const resolvePlaybackSkipYoutubeVideoId = (
 export const resolvePlaybackSkipAutoReportDecision = async (
   payload: PlaybackSkipCapturePayload,
 ): Promise<PlaybackSkipAutoReportDecision> => {
+  if (
+    resolvePlaybackSkipSource(payload.errorCode) === "watchdog" &&
+    payload.context?.documentHidden === true
+  ) {
+    logPlaybackEmbedWatchdogDebug("skip Sentry — hidden tab watchdog", {
+      errorCode: payload.errorCode,
+    });
+    return { shouldReport: false, embedProbeResult: "unknown" };
+  }
+
   const videoId = resolvePlaybackSkipYoutubeVideoId(payload);
 
   if (!videoId) {
