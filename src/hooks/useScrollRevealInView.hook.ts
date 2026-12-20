@@ -19,11 +19,12 @@ export const useScrollRevealInView = ({
   const scrollElement = usePlaybackPageScrollElement();
 
   const observer = useInView({
-    root: scrollElement,
+    initialInView: false,
     rootMargin,
     threshold,
     triggerOnce: true,
     skip,
+    ...(scrollElement != null ? { root: scrollElement } : {}),
   });
 
   return observer;

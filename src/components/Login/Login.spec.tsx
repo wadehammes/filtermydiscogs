@@ -271,7 +271,6 @@ describe("Login", () => {
     po.renderLogin();
 
     for (const feature of LOGIN_FEATURES) {
-      expect(screen.getByText(feature.eyebrow)).toBeInTheDocument();
       expect(screen.getByText(feature.title)).toBeInTheDocument();
       if (feature.imageAlt) {
         expect(

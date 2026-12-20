@@ -21,12 +21,7 @@
 }
 
 .eyebrow {
-  color: var(--muted-foreground);
-  font-family: var(--font-family-meta);
-  font-size: var(--text-meta-sm);
-  letter-spacing: 0.08em;
-  margin: 0;
-  text-transform: uppercase;
+  composes: appsectionlabel from "../../styles/modules/marketing-labels.module.css";
 }
 
 .title {

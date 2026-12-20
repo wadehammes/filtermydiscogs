@@ -36,10 +36,7 @@
 }
 
 .healthLabel {
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  font-weight: var(--font-medium);
-  text-transform: uppercase;
+  composes: appsectionlabel from "../../styles/modules/marketing-labels.module.css";
 }
 
 .healthValue {

@@ -83,9 +83,7 @@
   color: var(--muted-foreground);
   font-size: var(--text-sm);
   font-weight: var(--font-semibold);
-  letter-spacing: 0.02em;
   margin: 0 0 var(--space-2);
-  text-transform: uppercase;
 }
 
 .seeAlsoList {

@@ -40,12 +40,8 @@
 }
 
 .eyebrow {
-  color: var(--muted-foreground);
-  font-family: var(--font-family-meta);
-  font-size: var(--text-meta-xs);
-  letter-spacing: 0.1em;
-  margin: 0;
-  text-transform: uppercase;
+  composes: appsectionlabel from "../../styles/modules/marketing-labels.module.css";
+  font-size: var(--text-xs);
 }
 
 .cardTitle {
@@ -122,11 +118,8 @@
 }
 
 .compareLabel {
-  color: var(--muted-foreground);
-  font-family: var(--font-family-meta);
-  font-size: var(--text-meta-xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  composes: appsectionlabel from "../../styles/modules/marketing-labels.module.css";
+  font-size: var(--text-xs);
 }
 
 .compareCount {
@@ -183,13 +176,8 @@
 }
 
 .detailLabel {
-  color: var(--muted-foreground);
-  font-family: var(--font-family-meta);
-  font-size: var(--text-meta-xs);
-  font-weight: var(--font-medium);
-  letter-spacing: 0.06em;
-  margin: 0;
-  text-transform: uppercase;
+  composes: appsectionlabel from "../../styles/modules/marketing-labels.module.css";
+  font-size: var(--text-xs);
 }
 
 .artistList {
@@ -299,13 +287,8 @@
 }
 
 .statLabel {
-  color: var(--muted-foreground);
-  font-family: var(--font-family-meta);
-  font-size: var(--text-meta-xs);
-  font-weight: var(--font-medium);
-  letter-spacing: 0.06em;
-  margin: 0;
-  text-transform: uppercase;
+  composes: appsectionlabel from "../../styles/modules/marketing-labels.module.css";
+  font-size: var(--text-xs);
 }
 
 .statPeriod {

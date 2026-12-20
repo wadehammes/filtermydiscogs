@@ -39,27 +39,61 @@
 }
 
 .once {
+  --reveal-once-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-once-translate: 0.4rem;
+
   contain: content;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--reveal-duration, 420ms)
-    cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity var(--reveal-once-opacity-duration, var(--reveal-duration, 420ms))
+    var(--reveal-once-ease),
+    transform var(--reveal-duration, 420ms) var(--reveal-once-ease);
+  transition-behavior: allow-discrete;
 
   @media (prefers-reduced-motion: reduce) {
     contain: none;
-    opacity: 1;
-    pointer-events: auto;
     transition: none;
   }
 }
 
 .onceAllowOverflow {
+  --reveal-duration: 760ms;
+  --reveal-once-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --reveal-once-opacity-duration: 880ms;
+  --reveal-once-translate: 0.3rem;
+
   contain: layout style;
+}
+
+.oncePending {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, var(--reveal-once-translate), 0);
+
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
 }
 
 .onceRevealed {
   opacity: 1;
   pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+
+  @starting-style {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-once-translate), 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+
+    @starting-style {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 .barFill {

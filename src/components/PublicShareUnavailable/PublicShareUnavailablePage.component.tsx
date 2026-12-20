@@ -58,7 +58,6 @@ export const PublicShareUnavailableContent = ({
             themeIndependent={feature.themeIndependent}
           />
           <div className={styles.featureCardBody}>
-            <p className={typography.sectionEyebrow}>{feature.eyebrow}</p>
             <h2 className={typography.sectionHeading} id={featureHeadingId}>
               {feature.title}
             </h2>

@@ -1,8 +1,13 @@
 .featureRow {
+  width: 100%;
+}
+
+.featureRowReveal {
   align-items: center;
   display: grid;
   gap: var(--space-8);
   grid-template-columns: 1fr;
+  width: 100%;
 
   @media (width >= 768px) {
     gap: var(--space-12);

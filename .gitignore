@@ -27,6 +27,9 @@ skills-lock.json
 # Impeccable (local review audits — not part of repo)
 .impeccable/
 
+# Hallmark local sweep artifacts (design.md at repo root is the lock)
+.hallmark/
+
 /.swc
 
 # dependencies
