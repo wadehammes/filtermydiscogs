@@ -7,6 +7,15 @@
   margin: 0;
 }
 
+.appsectionlabel {
+  color: var(--muted-foreground);
+  font-family: var(--font-family-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  line-height: 1.4;
+  margin: 0;
+}
+
 .syntaxChip {
   background: color-mix(in srgb, var(--muted) 88%, var(--foreground) 12%);
   border: 1px solid var(--border);

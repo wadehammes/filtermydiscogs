@@ -3,6 +3,7 @@
 import classNames from "classnames";
 import type { ReactNode } from "react";
 import { PublicAuthHeader } from "src/components/PublicAuthLayout/PublicAuthHeader.component";
+import publicShellTypeScale from "src/styles/modules/public-shell-type-scale.module.css";
 import styles from "./PublicAuthLayout.module.css";
 
 type PublicAuthLayoutProps = {
@@ -29,7 +30,13 @@ export const PublicAuthLayout = ({
   const MainTag = omitMainLandmark ? "div" : "main";
 
   return (
-    <div className={styles.container} data-testid="fmdPublicAuthLayout">
+    <div
+      className={classNames(
+        styles.container,
+        publicShellTypeScale.publicShellTypeScale,
+      )}
+      data-testid="fmdPublicAuthLayout"
+    >
       {header ?? (
         <PublicAuthHeader
           currentPage={currentPage}

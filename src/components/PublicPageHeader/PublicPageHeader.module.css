@@ -1,7 +1,6 @@
 .header {
   backdrop-filter: blur(0.75rem);
   background: var(--background);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   padding: var(--space-3) var(--public-page-padding-inline, var(--space-4));
   padding-top: calc(var(--space-3) + env(safe-area-inset-top, 0));
   position: sticky;
@@ -16,7 +15,6 @@
 
 .headerGradient {
   background: color-mix(in srgb, var(--card) 88%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--border) 60%, transparent);
 }
 
 .headerContent {

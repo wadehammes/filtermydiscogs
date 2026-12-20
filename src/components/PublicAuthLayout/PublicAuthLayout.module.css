@@ -1,6 +1,4 @@
 .container {
-  composes: publicshelltypescale from "../../styles/modules/public-shell-type-scale.module.css";
-
   --public-page-padding-inline: var(--space-6);
 
   background: var(--background);

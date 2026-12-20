@@ -13,6 +13,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from "react";
 import {
   SCROLL_REVEAL_ONCE_ROOT_MARGIN,
@@ -20,6 +21,7 @@ import {
   useScrollRevealInView,
 } from "src/hooks/useScrollRevealInView.hook";
 import scrollRevealStyles from "src/styles/modules/scroll-reveal.module.css";
+import { scheduleAfterNextPaint } from "src/utils/scheduleIdleWork";
 import {
   buildLocaleTickerSegments,
   formatLocaleCount,
@@ -144,6 +146,18 @@ interface ScrollRevealOnceProps
   rootMargin?: string;
   threshold?: number;
 }
+const subscribePrefersReducedMotion = (onStoreChange: () => void) => {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", onStoreChange);
+
+  return () => {
+    media.removeEventListener("change", onStoreChange);
+  };
+};
+
+const getPrefersReducedMotionSnapshot = (): boolean =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export const ScrollRevealOnce = ({
   children,
   className,
@@ -157,12 +171,38 @@ export const ScrollRevealOnce = ({
     rootMargin,
     threshold,
   });
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribePrefersReducedMotion,
+    getPrefersReducedMotionSnapshot,
+    () => false,
+  );
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (!inView) {
+      return undefined;
+    }
+
+    if (prefersReducedMotion) {
+      setRevealed(true);
+      return undefined;
+    }
+
+    return scheduleAfterNextPaint(() => {
+      setRevealed(true);
+    });
+  }, [inView, prefersReducedMotion]);
+
+  const showRevealed = inView && revealed;
+
   return (
     <Component
       ref={ref}
       className={classNames(
         scrollRevealStyles.once,
-        inView && scrollRevealStyles.onceRevealed,
+        showRevealed
+          ? scrollRevealStyles.onceRevealed
+          : scrollRevealStyles.oncePending,
         className,
       )}
       style={style}

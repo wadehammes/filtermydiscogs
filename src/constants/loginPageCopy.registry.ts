@@ -2,7 +2,7 @@ import { LOGIN_FEATURES } from "src/components/Login/loginFeatures.constants";
 export const LOGIN_PAGE_SITE_COPY = {
   tagline: "Search, filter, and play your collection",
   heroLead:
-    "Filter your synced Discogs collection, search it with Collection Ask in plain language, and play tracks in the app.",
+    "Filter your synced Discogs collection, describe what you want to find with Collection Ask, and play tracks in the app.",
   lead: "Discogs catalogs your physical media. FilterMyDisco.gs is a free companion to search and filter it, queue tracks for in-app playback, build playlists and crates, and publish public pages for crates and playlists.",
   description:
     "Free Discogs companion: filter by genre, style, format, and year; queue in-app playback; build and publish public crates and playlists. Sign in with OAuth.",
