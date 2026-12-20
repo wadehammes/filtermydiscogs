@@ -202,7 +202,7 @@ Production **bug fixes** with tests belong in [sentry-incident-investigation.md]
    - **`st view --json`** first
    - **`st create`** / **`st add`** — never **`git checkout -b`**
    - **`./scripts/git-commit.sh`**
-   - **`st ss --auto`** after **each** PR (see multi-PR workflow below)
+   - **`open_git_pr`** after **each** PR (see multi-PR workflow below)
 5. **Do not change production behavior** except a tiny testability fix (extract pure function → util spec). If a refactor is required, stop and report—do not bundle.
 6. **Handbook:** If tests document new conventions or spec-pair expectations, update matching **`docs/handbook/*.md`** in the same PR when practical.
 
@@ -219,8 +219,8 @@ Production **bug fixes** with tests belong in [sentry-incident-investigation.md]
       - Gap #2+: `st add test/cover-<slug>` on the previous layer (do **not** `st checkout staging` between gaps)
    c. Read anchor spec(s) + routed skill for this layer; characterization (or TDD if prod must change) + factories + convention self-review for THIS theme only
    d. ./scripts/git-commit.sh
-   e. st ss --auto                 # push + open/update linked stack PRs (or open_git_pr + push)
-   f. gh pr edit --add-assignee wadehammes for this branch ([automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer))
+   e. git push -u origin HEAD && open_git_pr   # create/update PR; base_branch staging
+   f. assign wadehammes when permitted ([automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer))
    g. Record PR URL + branch name for run summary
    h. [CI follow-up](#ci-follow-up-mandatory-when-open_pr) on this branch before starting the next gap layer
 3. Post run summary listing the stack (all PR URLs + `st print-stack-list -c` when ≥2 PRs) + gaps deferred — **only after step 2 CI gates** (see template TL;DR).

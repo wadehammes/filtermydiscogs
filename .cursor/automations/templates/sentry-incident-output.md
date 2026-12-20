@@ -34,7 +34,7 @@ Skip **Severity & metadata**, **Root cause (historical)**, **What we know** bloc
 
 ## If fixed — open a PR and finish the run summary
 
-Put technical detail in the PR body (`gh pr edit` per **create-pr** skill). Run summary stays short:
+Put technical detail in the PR body (`open_git_pr` per [automation-pr-dedup](../automation-pr-dedup.md#open-or-update-a-pr-automations)). Run summary stays short:
 
 ```markdown
 ## Sentry fix — filtermydiscogs

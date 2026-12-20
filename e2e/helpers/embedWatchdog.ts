@@ -56,6 +56,17 @@ export const expectE2ePersistentEmbedSrcMatches = async (
   );
 };
 
+export const expectE2eMockEmbedVideoId = async (
+  page: Page,
+  videoId: string,
+) => {
+  await expect(
+    page
+      .frameLocator('[data-testid="fmdPersistentYoutubeIframe"]')
+      .locator("html"),
+  ).toHaveAttribute("data-e2e-video-id", videoId, { timeout: 15_000 });
+};
+
 export const expectE2ePersistentEmbedSrcWithoutUrlAutoplay = async (
   page: Page,
 ) => {

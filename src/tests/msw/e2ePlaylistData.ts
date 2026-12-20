@@ -5,13 +5,18 @@ import {
   E2E_PLAYLIST_MULTI_ID,
   E2E_PLAYLIST_MULTI_NAME,
   E2E_PLAYLIST_NAME,
+  E2E_PLAYLIST_SAME_ALBUM_ID,
+  E2E_PLAYLIST_SAME_ALBUM_NAME,
   E2E_PLAYLIST_STALE_YOUTUBE_VIDEO_ID,
   E2E_PLAYLIST_TRACK_INSTANCE_ID,
   E2E_PLAYLIST_TRACK_KEY,
   E2E_PLAYLIST_TRACK_POSITION,
   E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID,
 } from "src/tests/msw/e2ePlaylist.constants";
-import { e2eTrackTitle } from "src/tests/msw/e2eReleaseDetailData";
+import {
+  e2eTrackTitle,
+  e2eTrackTitleB,
+} from "src/tests/msw/e2eReleaseDetailData";
 import {
   E2E_ALBUM_ONE,
   E2E_ALBUM_ONE_INSTANCE_ID,
@@ -119,5 +124,47 @@ export const buildE2eMultiTrackPlaylistDetail = (): PlaylistDetail => ({
       null,
       false,
     ),
+  ],
+});
+
+export const buildE2eSameAlbumPlaylistSummary = (): PlaylistSummary =>
+  playlistSummaryFactory.build({
+    id: E2E_PLAYLIST_SAME_ALBUM_ID,
+    name: E2E_PLAYLIST_SAME_ALBUM_NAME,
+    trackCount: 2,
+    created_at: "2026-01-01T00:00:00.000Z",
+    updated_at: "2026-01-01T00:00:00.000Z",
+  });
+
+export const buildE2eSameAlbumPlaylistDetail = (): PlaylistDetail => ({
+  id: E2E_PLAYLIST_SAME_ALBUM_ID,
+  name: E2E_PLAYLIST_SAME_ALBUM_NAME,
+  created_at: "2026-01-01T00:00:00.000Z",
+  updated_at: "2026-01-01T00:00:00.000Z",
+  tracks: [
+    playlistTrackRowFactory.build({
+      track_key: `${E2E_ALBUM_ONE_INSTANCE_ID}:A`,
+      sort_order: 1,
+      track_title: e2eTrackTitle(E2E_ALBUM_ONE),
+      track_position: "A",
+      instance_id: E2E_ALBUM_ONE_INSTANCE_ID,
+      artist: "Test Artist",
+      release_title: E2E_ALBUM_ONE,
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    }),
+    playlistTrackRowFactory.build({
+      track_key: `${E2E_ALBUM_ONE_INSTANCE_ID}:B`,
+      sort_order: 2,
+      track_title: e2eTrackTitleB(E2E_ALBUM_ONE),
+      track_position: "B",
+      instance_id: E2E_ALBUM_ONE_INSTANCE_ID,
+      artist: "Test Artist",
+      release_title: E2E_ALBUM_ONE,
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    }),
   ],
 });

@@ -7,8 +7,11 @@ import {
 import {
   buildE2eDefaultPlaylistDetail,
   buildE2eMultiTrackPlaylistDetail,
+  buildE2eSameAlbumPlaylistDetail,
 } from "src/tests/msw/e2ePlaylistData";
 import {
+  E2E_ALBUM_ONE,
+  E2E_ALBUM_ONE_INSTANCE_ID,
   E2E_ALBUM_TWO,
   E2E_DISCOGS_RELEASE_ID_ONE,
 } from "src/tests/msw/e2eSession.constants";
@@ -42,5 +45,27 @@ describe("e2ePlaylistData", () => {
 
     expect(detail.tracks[2]?.youtube_id).toBeNull();
     expect(detail.tracks[2]?.youtube_id_user_set).toBe(false);
+  });
+
+  it("buildE2eSameAlbumPlaylistDetail seeds two auto-sync rows on album one positions A and B", () => {
+    const detail = buildE2eSameAlbumPlaylistDetail();
+
+    expect(detail.tracks).toHaveLength(2);
+    expect(detail.tracks[0]).toMatchObject({
+      instance_id: E2E_ALBUM_ONE_INSTANCE_ID,
+      track_position: "A",
+      release_title: E2E_ALBUM_ONE,
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    });
+    expect(detail.tracks[1]).toMatchObject({
+      instance_id: E2E_ALBUM_ONE_INSTANCE_ID,
+      track_position: "B",
+      release_title: E2E_ALBUM_ONE,
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    });
   });
 });

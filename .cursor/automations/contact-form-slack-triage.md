@@ -148,7 +148,7 @@ Mirror [sentry-incident-investigation.md](./sentry-incident-investigation.md) fi
 4. Handbook **only before `src/` edits:** [non-negotiables.md](../../docs/handbook/non-negotiables.md) + matching **llms.md** rows.
 5. **`./scripts/git-commit.sh`** — include MEMORIES row (`open`) with **Key** = route or symbol slug.
 6. **`pnpm lint:all`**; **`pnpm handbook:check`** when needed; **`pnpm test:e2e`** per conventions §9 when in scope.
-7. **`st ss --auto`** → **`gh pr edit`** — assign **`wadehammes`**; target **`staging`**.
+7. Push the automation branch, then **`open_git_pr`** (`base_branch`: **`staging`**) and assign **`wadehammes`** when permitted ([automation-pr-dedup](./automation-pr-dedup.md#open-or-update-a-pr-automations)). Do **not** use **`gh pr create`** or **`gh pr edit`**.
 8. Thread reply uses [fix template](./templates/contact-form-slack-triage-output.md#fix-pr-opened) with PR link.
 
 **Cap:** **one PR per Slack submission** (`max_prs: 1`). No stacks for contact form.

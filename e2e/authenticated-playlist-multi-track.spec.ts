@@ -4,22 +4,31 @@ import {
   E2E_PLAYLIST_STALE_YOUTUBE_VIDEO_ID,
   E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID,
 } from "src/tests/msw/e2ePlaylist.constants";
-import { e2eTrackTitle } from "src/tests/msw/e2eReleaseDetailData";
 import {
+  e2eTrackTitle,
+  e2eTrackTitleB,
+} from "src/tests/msw/e2eReleaseDetailData";
+import {
+  E2E_ALBUM_ONE,
   E2E_ALBUM_THREE,
   E2E_ALBUM_TWO,
 } from "src/tests/msw/e2eSession.constants";
 import { E2E_TAG_DESKTOP_ONLY } from "./e2eProjectTags.constants";
 import { expect, test } from "./fixtures/msw.fixture";
 import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
-import { expectE2ePersistentEmbedSrcMatches } from "./helpers/embedWatchdog";
+import {
+  expectE2eMockEmbedVideoId,
+  expectE2ePersistentEmbedSrcMatches,
+} from "./helpers/embedWatchdog";
 import {
   expectQueueTrackOrder,
   openPlaybackQueueDrawer,
 } from "./helpers/playbackQueue";
 import {
   clickE2eNextTrack,
+  expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance,
   expectE2eNowPlayingRegionContains,
+  expectE2ePlaybackReadyAfterQueueAdvance,
   stubE2eAlbumYoutubeVideoIds,
 } from "./helpers/playbackQueueAdvance";
 import {
@@ -28,6 +37,7 @@ import {
   playE2ePlaylistTrackFromRowByAlbum,
   queueE2ePlaylistFromDrawerFooter,
   selectE2eMultiTrackPlaylistInDrawer,
+  selectE2eSameAlbumPlaylistInDrawer,
 } from "./helpers/playlistDrawer";
 import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
@@ -112,5 +122,35 @@ test.describe("authenticated multi-track playlist playback (MSW + mock iframe)",
       page,
       new RegExp(E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID),
     );
+  });
+
+  test("queues two tracks from the same album and plays each row's Discogs embed", {
+    tag: E2E_TAG_DESKTOP_ONLY,
+  }, async ({ page, network }) => {
+    stubE2eAlbumYoutubeVideoIds(network, {
+      albumOneDualTrackDistinctVideos: true,
+    });
+    await gotoReleasesWorkspace(page);
+    await openDesktopPlaylistDrawer(page);
+    await selectE2eSameAlbumPlaylistInDrawer(page);
+    await queueE2ePlaylistFromDrawerFooter(page);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2eNowPlayingRegionContains(page, e2eTrackTitle(E2E_ALBUM_ONE));
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normal);
+    await expect(
+      page.getByRole("button", { name: "Open playback queue, 1 tracks" }),
+    ).toBeVisible({ timeout: 30_000 });
+    await openPlaybackQueueDrawer(page, 1);
+    await expectQueueTrackOrder(page, [e2eTrackTitleB(E2E_ALBUM_ONE)]);
+
+    await clickE2eNextTrack(page);
+    await expectE2eNowPlayingRegionContains(
+      page,
+      e2eTrackTitleB(E2E_ALBUM_ONE),
+    );
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
   });
 });

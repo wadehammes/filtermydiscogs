@@ -22,10 +22,40 @@ export type E2eReleaseByIdHandlerOptions = {
   withSimilarModalPeers?: boolean;
 };
 
-const buildE2eReleaseDetailsMap = (options: E2eReleaseByIdHandlerOptions) =>
-  options.withSimilarModalPeers
+const buildE2eReleaseDetailsMap = (options: E2eReleaseByIdHandlerOptions) => {
+  const releaseDetails = options.withSimilarModalPeers
     ? buildE2eReleaseDetailMapWithSimilarModalPeers()
     : buildE2eReleaseDetailByDiscogsId();
+
+  if (options.albumOneDualTrackDistinctVideos) {
+    releaseDetails.set(
+      String(E2E_DISCOGS_RELEASE_ID_ONE),
+      buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail(),
+    );
+  } else if (options.albumOneYoutubeVideoId) {
+    releaseDetails.set(
+      String(E2E_DISCOGS_RELEASE_ID_ONE),
+      buildE2eReleaseDetailWithYoutubeVideoId(
+        E2E_DISCOGS_RELEASE_ID_ONE,
+        E2E_ALBUM_ONE,
+        options.albumOneYoutubeVideoId,
+      ),
+    );
+  }
+
+  if (options.albumTwoYoutubeVideoId) {
+    releaseDetails.set(
+      String(E2E_DISCOGS_RELEASE_ID_TWO),
+      buildE2eReleaseDetailWithYoutubeVideoId(
+        E2E_DISCOGS_RELEASE_ID_TWO,
+        E2E_ALBUM_TWO,
+        options.albumTwoYoutubeVideoId,
+      ),
+    );
+  }
+
+  return releaseDetails;
+};
 
 export const buildE2eReleaseBatchResponseBody = (
   ids: string[],
@@ -112,6 +142,21 @@ export const createE2eReleaseByIdHandler = (
       options,
       releaseDetails,
       notFoundReleaseIds,
+    );
+  });
+};
+
+export const createE2eReleaseBatchHandler = (
+  options: E2eReleaseByIdHandlerOptions = {},
+): RequestHandler => {
+  const releaseDetails = buildE2eReleaseDetailsMap(options);
+
+  return http.post("/api/release/batch", async ({ request }) => {
+    const body = (await request.json()) as { ids?: string[] };
+    const ids = body.ids ?? [];
+
+    return HttpResponse.json(
+      buildE2eReleaseBatchResponseBody(ids, releaseDetails),
     );
   });
 };

@@ -11,7 +11,7 @@ Single source of truth for **human-facing dates and times** in automation output
 | **Timezone** | `America/New_York` (US Eastern) |
 | **Home** | Wilmington, NC |
 | **Time label** | **`ET`** (e.g. `6:54am ET`, `12:47pm ET Saturday`) |
-| **Default PR assignee** | `wadehammes` — automations run [automation-pr-dedup.md → After open or update](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer) after **`st ss --auto`** |
+| **Default PR assignee** | `wadehammes` — automations run [automation-pr-dedup.md → After open or update](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer) after **`open_git_pr`** |
 
 Do **not** use Chicago, Central, `America/Chicago`, or unlabeled local times that imply another zone.
 
@@ -47,7 +47,7 @@ Every file under [`.cursor/automations/`](./):
 
 Interactive agents echoing automation-style digests should use the same locale unless the user asks otherwise.
 
-Automations that open PRs must follow [automation-pr-dedup.md](./automation-pr-dedup.md) **before** `st create` / `st ss --auto` (search open PRs to `staging`; defer when work is already covered).
+Automations that open PRs must follow [automation-pr-dedup.md](./automation-pr-dedup.md) **before** `st create` / **`open_git_pr`** (search open PRs to `staging`; defer when work is already covered). Create PRs with **`open_git_pr`**, not `gh`.
 
 ## Automation bootstrap blurb
 
