@@ -7,7 +7,10 @@ import { discogsReleaseQueryOptions } from "src/hooks/queries/useDiscogsReleaseQ
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
-import { buildE2eReleaseDetailWithYoutubeVideoId } from "src/tests/msw/e2eReleaseDetailData";
+import {
+  buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail,
+  buildE2eReleaseDetailWithYoutubeVideoId,
+} from "src/tests/msw/e2eReleaseDetailData";
 import {
   E2E_ALBUM_ONE,
   E2E_DISCOGS_RELEASE_ID_ONE,
@@ -489,6 +492,64 @@ describe("usePlaylistPlayback", () => {
         track_key: "9001:A",
         youtube_id: E2E_EMBED_MOCK_VIDEO_IDS.normal,
         youtube_id_user_set: false,
+      }),
+    );
+  });
+
+  it("addPlaylistToQueue assigns each same-album row its own Discogs embed", async () => {
+    const detail = buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail();
+
+    queryClient.setQueryData(
+      discogsReleaseQueryOptions(String(E2E_DISCOGS_RELEASE_ID_ONE)).queryKey,
+      detail,
+    );
+
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        track_key: "9001:A",
+        track_position: "A",
+        youtube_id: null,
+        youtube_id_user_set: false,
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+      }),
+      playlistTrackRowFactory.opening({
+        track_key: "9001:B",
+        track_position: "B",
+        track_title: "Second",
+        sort_order: 2,
+        youtube_id: null,
+        youtube_id_user_set: false,
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+      }),
+    ];
+
+    playbackSession.isMiniPlayerVisible = true;
+    playbackSession.isPlaying = true;
+
+    const { result } = renderFeatureHook(() => usePlaylistPlayback(), {
+      queryClient,
+      authInitialState: testAuthenticatedAuthState,
+      includeCollectionSync: false,
+    });
+
+    result.current.addPlaylistToQueue(tracks);
+
+    await waitFor(() => {
+      expect(mockAddToQueue).toHaveBeenCalledTimes(2);
+    });
+
+    expect(mockAddToQueue).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        trackPosition: "A",
+        youtubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normal,
+      }),
+    );
+    expect(mockAddToQueue).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        trackPosition: "B",
+        youtubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
       }),
     );
   });

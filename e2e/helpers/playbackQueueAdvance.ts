@@ -1,7 +1,10 @@
 import type { NetworkFixture } from "@msw/playwright";
 import { expect, type Page } from "@playwright/test";
 import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
-import { createE2eReleaseByIdHandler } from "src/tests/msw/e2eReleaseHandlers";
+import {
+  createE2eReleaseBatchHandler,
+  createE2eReleaseByIdHandler,
+} from "src/tests/msw/e2eReleaseHandlers";
 import { expectE2eNowPlayingShowsPauseControl } from "./embedTransportSync";
 import {
   expectE2ePlaybackDockDigControlsVisible,
@@ -16,7 +19,11 @@ export const stubE2eAlbumYoutubeVideoIds = (
     albumTwoYoutubeVideoId?: string;
     albumOneDualTrackDistinctVideos?: boolean;
   },
-) => network.use(createE2eReleaseByIdHandler(options));
+) =>
+  network.use(
+    createE2eReleaseByIdHandler(options),
+    createE2eReleaseBatchHandler(options),
+  );
 
 const nowPlayingRegion = (page: Page) =>
   page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL });

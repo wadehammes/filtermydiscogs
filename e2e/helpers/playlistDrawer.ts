@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import {
   E2E_PLAYLIST_MULTI_NAME,
   E2E_PLAYLIST_NAME,
+  E2E_PLAYLIST_SAME_ALBUM_NAME,
 } from "src/tests/msw/e2ePlaylist.constants";
 import { e2eTrackRowTitle } from "src/tests/msw/e2eReleaseDetailData";
 import { E2E_ALBUM_ONE } from "src/tests/msw/e2eSession.constants";
@@ -30,6 +31,15 @@ export const selectE2eMultiTrackPlaylistInDrawer = async (page: Page) => {
   await selector.getByRole("combobox").click();
   await page
     .getByRole("option", { name: `${E2E_PLAYLIST_MULTI_NAME} (3)` })
+    .click();
+};
+
+export const selectE2eSameAlbumPlaylistInDrawer = async (page: Page) => {
+  const selector = page.getByTestId("fmdPlaylistSelector");
+  await expect(selector).toBeVisible({ timeout: 15_000 });
+  await selector.getByRole("combobox").click();
+  await page
+    .getByRole("option", { name: `${E2E_PLAYLIST_SAME_ALBUM_NAME} (2)` })
     .click();
 };
 

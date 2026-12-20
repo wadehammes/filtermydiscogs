@@ -14,4 +14,8 @@ export const E2E_PLAYLIST_MULTI_ID = "e2e-playlist-multi";
 
 export const E2E_PLAYLIST_MULTI_NAME = "E2E Multi Playlist";
 
+export const E2E_PLAYLIST_SAME_ALBUM_ID = "e2e-playlist-same-album";
+
+export const E2E_PLAYLIST_SAME_ALBUM_NAME = "E2E Same Album Playlist";
+
 export const E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID = "e2eNorm0002";

@@ -21,6 +21,13 @@
       const params = new URLSearchParams(window.location.search);
       const mode = params.get("mode") || "normal";
       const delayMs = Number(params.get("delayMs") || "800");
+      const setCurrentVideoId = (videoId) => {
+        if (typeof videoId === "string" && videoId.trim()) {
+          document.documentElement.dataset.e2eVideoId = videoId.trim();
+        }
+      };
+
+      setCurrentVideoId(params.get("videoId"));
 
       const post = (payload) => {
         window.parent.postMessage(JSON.stringify(payload), "*");
@@ -181,6 +188,8 @@
         }
 
         if (data.func === "loadVideoById") {
+          const args = Array.isArray(data.args) ? data.args : [];
+          setCurrentVideoId(args[0]);
           playbackTimeSeconds = 1;
           transportPaused = false;
           playbackStarted = false;

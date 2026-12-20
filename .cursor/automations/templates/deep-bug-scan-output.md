@@ -39,7 +39,7 @@ _{Weekday, Month D, YYYY}_ · staging `STAGING_SHA`
 
 ## Fix opened (PR)
 
-Use for run summary when **one** PR only; PR body follows [create-pr/SKILL.md](../../skills/create-pr/SKILL.md).
+Use for run summary when **one** PR only; PR body follows the repo PR template and [automation-pr-dedup → Open or update a PR](../automation-pr-dedup.md#open-or-update-a-pr-automations).
 
 ```
 *FilterMyDiscogs — deep bug scan*
@@ -57,7 +57,7 @@ _{Weekday, Month D, YYYY}_ · fix PR #{N}
 • {minimal change summary}
 
 *Validation*
-• {tests run: pnpm test:changed | targeted path | lint:all | e2e if applicable}
+• {tests run: pnpm test:changed | targeted path | lint:all | pnpm test:e2e}
 ```
 
 ## Report only (no PR — confidence or policy)

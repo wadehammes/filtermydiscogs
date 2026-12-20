@@ -133,7 +133,7 @@ Apply the runbook **“Is this fatal?”** flow: production + tags + replay + fr
 4. Commit with **`./scripts/git-commit.sh`** (not raw `git commit`).
 5. Before PR: **`pnpm lint:all`**; run **`pnpm test:changed`** or targeted Jest for touched paths; **`pnpm handbook:check`** when `src/` or handbook pairing changed; **`pnpm test:e2e`** when substantive work touches playback, Collection Ask, or client `/api/*` paths ([conventions.md §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); optional **`mise run pr-prep`** for heavier gate.
 6. Update **`docs/handbook/*.md`** if behavior/docs would otherwise lie (same PR when practical).
-7. Open/update PR: **`st ss --auto`**, then **`gh pr edit`** with title/body and **`--add-assignee wadehammes`** (target **`staging`**; [automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer)).
+7. Open/update PR: push the automation branch, then **`open_git_pr`** with title/body and **`base_branch`: `staging`**; assign **`wadehammes`** when permitted ([automation-pr-dedup](./automation-pr-dedup.md#open-or-update-a-pr-automations)). Do **not** use **`gh pr create`** or **`gh pr edit`**.
 8. PR body must include **`Fixes FMD-NEXTJS-<letter>`** for each issue fixed (enables Sentry resolve on merge via GitHub integration).
 9. Add **`sentry-incident`** row to [MEMORIES.md](./MEMORIES.md) (**Key** = short id, status `open`) in the same commit when opening a new fix PR.
 10. **Do not** push to `main`, force-push `staging`, or merge; leave merge to humans.

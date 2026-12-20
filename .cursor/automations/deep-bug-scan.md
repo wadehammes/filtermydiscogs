@@ -126,7 +126,7 @@ If the bug is already a **top unresolved Sentry production** issue with the same
 
 1. Fix #1: `st create fix/deep-bug-<slug>` from **`staging`**
 2. Fix #2+: `st add fix/deep-bug-<slug>` after each commit — **never** return to **`staging`** between fixes
-3. Each layer: TDD minimal fix, MEMORIES row, **`st ss --auto`**, assign **`wadehammes`**
+3. Each layer: TDD minimal fix, MEMORIES row, **`open_git_pr`**, assign **`wadehammes`**
 4. Run summary: all PR URLs + `st print-stack-list -c` when ≥2 PRs
 
 **Beyond the PR budget:** For each remaining **confirmed** critical bug (concrete trigger, high confidence in the defect — fix may still need human judgment):
@@ -141,7 +141,8 @@ Low-confidence leftovers: Slack [report-only](./templates/deep-bug-scan-output.m
 
 - **Minimal, high-confidence** diff only — no drive-by refactors.
 - **TDD** for substantive fixes: failing spec first; **factories** for domain/API data; flat hook **`describe`**; API mocks in **POs**.
-- **Playback / queue / embed:** tests required — not optional.
+- **Playback / queue / embed:** Jest **and** Playwright e2e required — not optional. The e2e must exercise the user-facing trigger (for example same-album playlist **Queue** → **Next**), not only a util spec.
+- **Other critical user-facing fixes:** add or extend an e2e that would have failed before the fix.
 - Handbook rows **only before `src/` edits:** [non-negotiables.md](../../docs/handbook/non-negotiables.md) + [llms.md](../../docs/handbook/llms.md) (e.g. [api-routes.md](../../docs/handbook/api-routes.md), [playback](../../docs/handbook/playback-embed-invariants.md) when touched).
 
 ## Repo workflow (mandatory for code changes)
@@ -150,11 +151,11 @@ Low-confidence leftovers: Slack [report-only](./templates/deep-bug-scan-output.m
 2. [automation-pr-dedup.md](./automation-pr-dedup.md) immediately before **`st init`** / **`st create`**.
 3. **`st init`** or **`st create`** from **`staging`** — **never `git checkout -b`** for fixes.
 4. **`./scripts/git-commit.sh`** — add **`deep-bug-scan`** row in [MEMORIES.md](./MEMORIES.md) (status `open`) in the fix PR commit.
-5. Before PR: **`pnpm lint:all`**; **`pnpm test:changed`** or targeted Jest; **`pnpm handbook:check`** when `src/` or pairing changes; **`pnpm test:e2e`** when playback, Collection Ask, or client `/api/*` paths change ([conventions §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)).
-6. **`st ss --auto`** → **`gh pr edit`** — assign **`wadehammes`**; target **`staging`**.
+5. Before PR: **`pnpm lint:all`**; **`pnpm test:changed`** or targeted Jest; **`pnpm handbook:check`** when `src/` or pairing changes; **`pnpm test:e2e`** for every critical user-facing fix, and always when playback, Collection Ask, or client `/api/*` paths change ([conventions §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)).
+6. Push the automation branch, then open/update the PR with **`open_git_pr`** (`base_branch`: **`staging`**) per [automation-pr-dedup → Open or update a PR](./automation-pr-dedup.md#open-or-update-a-pr-automations). Assign **`wadehammes`** when permitted. Do **not** use **`gh pr create`** or **`gh pr edit`**.
 7. Do not merge, force-push **`staging`**, or push **`main`**.
 
-PR structure: [create-pr/SKILL.md](../skills/create-pr/SKILL.md). Title prefix suggestion: `fix(automation):` is wrong — use normal `fix(scope):` for the affected feature.
+PR body follows the repo template. Title prefix suggestion: `fix(automation):` is wrong — use normal `fix(scope):` for the affected feature.
 
 ## Output
 
@@ -190,5 +191,5 @@ See [automation-trigger-scope.md](./automation-trigger-scope.md).
 | Repository branch | **`staging`** |
 | Model | [automation-model-tier.md](./automation-model-tier.md) — **Composer 2.5** |
 | Slack | Run summary or Slack action; use templates + readability doc |
-| Auth | Clone + `st` / `gh` for PR creation |
+| Auth | Clone + `st` for stacks; **`open_git_pr`** to create/update PRs (`gh` read-only) |
 | MEMORIES | [MEMORIES.md](./MEMORIES.md) — grows via fix PRs |

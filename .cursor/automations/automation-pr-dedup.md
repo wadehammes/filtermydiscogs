@@ -1,6 +1,6 @@
 # Automation: check open PRs before creating one
 
-Shared policy for **every Cursor automation** (and interactive agents doing the same bot work) that might **`st create`**, **`st add`**, or **`st ss --auto`** to open a new pull request.
+Shared policy for **every Cursor automation** (and interactive agents doing the same bot work) that might **`st create`**, **`st add`**, or open a new pull request.
 
 **Trunk:** `staging`. **Repo:** `wadehammes/filtermydiscogs`.
 
@@ -14,7 +14,7 @@ Does **not** apply to updating a PR the **same run** already opened on an earlie
 
 ## Multi-PR runs: stack in one chain
 
-When **`max_prs` > 1** (e.g. [test-coverage.md](./test-coverage.md)), open **one dependent stack** in that run — gap/layer #1 from **`staging`**, then **`st add <next>`** after each commit. Do **not** return to **`st checkout staging`** between layers to open sibling PRs (maintainer merges via GitHub **stack** UI). **`st ss --auto`** after each layer links PRs. Single-PR runbooks (`max_prs: 1`) still bottom out on **`staging`** only.
+When **`max_prs` > 1** (e.g. [test-coverage.md](./test-coverage.md)), open **one dependent stack** in that run — gap/layer #1 from **`staging`**, then **`st add <next>`** after each commit. Do **not** return to **`st checkout staging`** between layers to open sibling PRs (maintainer merges via GitHub **stack** UI). After each layer, push and open/update the PR with **`open_git_pr`** ([Open or update a PR](#open-or-update-a-pr-automations)). Single-PR runbooks (`max_prs: 1`) still bottom out on **`staging`** only.
 
 ## Checklist (mandatory)
 
@@ -56,9 +56,21 @@ Include:
 - **Existing PR(s):** `#number` + URL + one-line why they overlap.
 - **Next step:** wait for merge, or maintainer extends stack.
 
+## Open or update a PR (automations)
+
+Cursor automations **create and refresh PRs with the configured `open_git_pr` tool**. Do **not** open a PR with **`gh pr create`**, **`gh pr edit`**, or **`st ss --auto`**. The GitHub CLI integration token often cannot create PRs (`403 Resource not accessible by integration`).
+
+1. Finish commits on the stack layer (`./scripts/git-commit.sh`).
+2. Push the branch that holds the work. Prefer the run’s **automation branch** when that is the designated PR head; otherwise push the current stack branch (`git push -u origin HEAD`).
+3. Call **`open_git_pr`** with **`title`**, **`description`** (repo PR template), **`branch`**, and **`base_branch`: `staging`**. If a PR already exists for that head, the tool updates it.
+4. Assign **`wadehammes`** when the token allows it ([After open or update](#after-open-or-update-automations--assign-maintainer)). If assign fails, note it in the Slack/run summary.
+5. **`gh`** stays **read-only** for automations: `gh pr list`, `gh pr view`, `gh pr diff`, `gh pr checks`. Do not use it to create or edit PRs.
+
+Interactive **`/create-pr`** sessions still follow [create-pr/SKILL.md](../skills/create-pr/SKILL.md) (`st ss --auto` + `gh pr edit`).
+
 ## After open or update (automations — assign maintainer)
 
-Every **automation** that opens or refreshes a PR with **`st ss --auto`** or **`gh pr create`** must assign the maintainer **after** title/body are set (same step as [create-pr/SKILL.md](../skills/create-pr/SKILL.md) §4).
+Every **automation** that opens or refreshes a PR with **`open_git_pr`** must assign the maintainer **after** title/body are set (same step as [create-pr/SKILL.md](../skills/create-pr/SKILL.md) §4).
 
 | Field | Value |
 | ----- | ----- |
@@ -76,7 +88,7 @@ if [ -n "$pr" ]; then
 fi
 ```
 
-- **Multi-PR runs** ([test-coverage.md](./test-coverage.md)): run this after **each** successful **`st ss --auto`** for the branch you just pushed.
+- **Multi-PR runs** ([test-coverage.md](./test-coverage.md)): run this after **each** successful **`open_git_pr`** for the branch you just pushed.
 - **Interactive `/create-pr`:** same assignee when the user wants bot PRs on their queue; skip only if they say not to assign.
 
 Failures (assignee not permitted): note in the Slack/run summary; do not fail the whole automation.
