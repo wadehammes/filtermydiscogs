@@ -36,15 +36,28 @@ jest.mock("src/lib/ensure-playlist-release-snapshot-on-add.server", () => ({
 type DbModule = typeof import("src/lib/db");
 
 let listPlaylistsForUser: typeof import("src/lib/playlist.server")["listPlaylistsForUser"];
+let createPlaylist: typeof import("src/lib/playlist.server")["createPlaylist"];
 let getPlaylistDetail: typeof import("src/lib/playlist.server")["getPlaylistDetail"];
+let updatePlaylistFields: typeof import("src/lib/playlist.server")["updatePlaylistFields"];
+let deletePlaylist: typeof import("src/lib/playlist.server")["deletePlaylist"];
 let addTrackToPlaylist: typeof import("src/lib/playlist.server")["addTrackToPlaylist"];
+let removeTrackFromPlaylist: typeof import("src/lib/playlist.server")["removeTrackFromPlaylist"];
 let reorderPlaylistTracks: typeof import("src/lib/playlist.server")["reorderPlaylistTracks"];
 let mockPlaylistsFirst: jest.MockedFunction<
   DbModule["orm"]["Playlists"]["first"]
 >;
 let mockPlaylistsAll: jest.MockedFunction<DbModule["orm"]["Playlists"]["all"]>;
+let mockPlaylistsCreate: jest.MockedFunction<
+  DbModule["orm"]["Playlists"]["create"]
+>;
 let mockPlaylistsUpdate: jest.MockedFunction<
   DbModule["orm"]["Playlists"]["update"]
+>;
+let mockPlaylistsUpdateAndCount: jest.MockedFunction<
+  DbModule["orm"]["Playlists"]["updateAndCount"]
+>;
+let mockPlaylistsDeleteAndCount: jest.MockedFunction<
+  DbModule["orm"]["Playlists"]["deleteAndCount"]
 >;
 let mockPlaylistTracksFirst: jest.MockedFunction<
   DbModule["orm"]["PlaylistTracks"]["first"]
@@ -54,6 +67,12 @@ let mockPlaylistTracksAll: jest.MockedFunction<
 >;
 let mockPlaylistTracksCreate: jest.MockedFunction<
   DbModule["orm"]["PlaylistTracks"]["create"]
+>;
+let mockPlaylistTracksDeleteAndCount: jest.MockedFunction<
+  DbModule["orm"]["PlaylistTracks"]["deleteAndCount"]
+>;
+let mockPlaylistTracksUpdate: jest.MockedFunction<
+  DbModule["orm"]["PlaylistTracks"]["update"]
 >;
 let mockPlaylistTracksAggregate: jest.MockedFunction<
   DbModule["orm"]["PlaylistTracks"]["aggregate"]
@@ -83,16 +102,27 @@ beforeEach(async () => {
   const db = await import("src/lib/db");
 
   listPlaylistsForUser = playlistModule.listPlaylistsForUser;
+  createPlaylist = playlistModule.createPlaylist;
   getPlaylistDetail = playlistModule.getPlaylistDetail;
+  updatePlaylistFields = playlistModule.updatePlaylistFields;
+  deletePlaylist = playlistModule.deletePlaylist;
   addTrackToPlaylist = playlistModule.addTrackToPlaylist;
+  removeTrackFromPlaylist = playlistModule.removeTrackFromPlaylist;
   reorderPlaylistTracks = playlistModule.reorderPlaylistTracks;
 
   mockPlaylistsFirst = jest.mocked(db.orm.Playlists.first);
   mockPlaylistsAll = jest.mocked(db.orm.Playlists.all);
+  mockPlaylistsCreate = jest.mocked(db.orm.Playlists.create);
   mockPlaylistsUpdate = jest.mocked(db.orm.Playlists.update);
+  mockPlaylistsUpdateAndCount = jest.mocked(db.orm.Playlists.updateAndCount);
+  mockPlaylistsDeleteAndCount = jest.mocked(db.orm.Playlists.deleteAndCount);
   mockPlaylistTracksFirst = jest.mocked(db.orm.PlaylistTracks.first);
   mockPlaylistTracksAll = jest.mocked(db.orm.PlaylistTracks.all);
   mockPlaylistTracksCreate = jest.mocked(db.orm.PlaylistTracks.create);
+  mockPlaylistTracksDeleteAndCount = jest.mocked(
+    db.orm.PlaylistTracks.deleteAndCount,
+  );
+  mockPlaylistTracksUpdate = jest.mocked(db.orm.PlaylistTracks.update);
   mockPlaylistTracksAggregate = jest.mocked(db.orm.PlaylistTracks.aggregate);
   mockUserTracksFirst = jest.mocked(db.orm.UserTracks.first);
   mockTransaction = jest.mocked(db.db.transaction);
@@ -234,6 +264,33 @@ describe("addTrackToPlaylist", () => {
     );
   });
 
+  it("returns playlist_not_found when the playlist row is missing", async () => {
+    const metadata = trackMetadataBodyFactory.opening();
+    mockPlaylistsFirst.mockResolvedValue(null);
+
+    const result = await addTrackToPlaylist(USER_ID, PLAYLIST_ID, metadata);
+
+    expect(result).toEqual({ created: false, reason: "playlist_not_found" });
+    expect(mockEnsureUserTrackMetadata).not.toHaveBeenCalled();
+  });
+
+  it("returns duplicate when the track is already on the playlist", async () => {
+    const metadata = trackMetadataBodyFactory.opening();
+    mockPlaylistsFirst.mockResolvedValue(
+      playlistIdRowFactory.build({ id: PLAYLIST_ID }) as Awaited<
+        ReturnType<typeof mockPlaylistsFirst>
+      >,
+    );
+    mockPlaylistTracksFirst.mockResolvedValueOnce({
+      trackKey: metadata.track_key,
+    } as Awaited<ReturnType<typeof mockPlaylistTracksFirst>>);
+
+    const result = await addTrackToPlaylist(USER_ID, PLAYLIST_ID, metadata);
+
+    expect(result).toEqual({ created: false, reason: "duplicate" });
+    expect(mockPlaylistTracksCreate).not.toHaveBeenCalled();
+  });
+
   it("returns duplicate when create hits a unique constraint", async () => {
     const metadata = trackMetadataBodyFactory.opening();
     mockPlaylistsFirst.mockResolvedValue(
@@ -317,6 +374,15 @@ describe("listPlaylistsForUser", () => {
 });
 
 describe("getPlaylistDetail", () => {
+  it("returns null when the playlist does not exist", async () => {
+    mockPlaylistsFirst.mockResolvedValue(null);
+
+    const detail = await getPlaylistDetail(USER_ID, PLAYLIST_ID);
+
+    expect(detail).toBeNull();
+    expect(mockPlaylistTracksAll).not.toHaveBeenCalled();
+  });
+
   it("maps playlist tracks from joined UserTrack rows", async () => {
     const trackRow = playlistTrackRowFactory.opening();
     mockPlaylistsFirst.mockResolvedValue(
@@ -351,6 +417,128 @@ describe("getPlaylistDetail", () => {
   });
 });
 
+describe("createPlaylist", () => {
+  it("persists a trimmed name and maps an empty summary row", async () => {
+    const listRow = playlistListRowFactory.forListTest({
+      id: PLAYLIST_ID,
+      name: "Sunday mix",
+      playlistTracks: 0,
+    });
+    mockPlaylistsCreate.mockResolvedValue({
+      id: listRow.id,
+      userId: USER_ID,
+      name: listRow.name,
+      private: listRow.private,
+      publicDescription: null,
+      publicViewCount: listRow.publicViewCount,
+      publicPlayCount: listRow.publicPlayCount,
+      username: null,
+      createdAt: listRow.createdAt,
+      updatedAt: listRow.updatedAt,
+    } as Awaited<ReturnType<typeof mockPlaylistsCreate>>);
+
+    const summary = await createPlaylist(USER_ID, "  Sunday mix  ");
+
+    expect(mockPlaylistsCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: USER_ID,
+        name: "Sunday mix",
+      }),
+    );
+    expect(summary).toEqual(
+      playlistSummaryFactory.build({
+        id: listRow.id,
+        name: listRow.name,
+        private: listRow.private,
+        publicViewCount: listRow.publicViewCount,
+        publicPlayCount: listRow.publicPlayCount,
+        trackCount: 0,
+        created_at: listRow.createdAt,
+        updated_at: listRow.updatedAt,
+      }),
+    );
+  });
+});
+
+describe("updatePlaylistFields", () => {
+  it("returns true without writing when no fields are provided", async () => {
+    const updated = await updatePlaylistFields(USER_ID, PLAYLIST_ID, {});
+
+    expect(updated).toBe(true);
+    expect(mockPlaylistsUpdateAndCount).not.toHaveBeenCalled();
+  });
+
+  it("updates trimmed fields and reports whether a row matched", async () => {
+    mockPlaylistsUpdateAndCount.mockResolvedValue(1);
+
+    const updated = await updatePlaylistFields(USER_ID, PLAYLIST_ID, {
+      name: "  Public set  ",
+      private: false,
+      username: "  dj-crate  ",
+      publicDescription: "  Warm-up vinyl  ",
+    });
+
+    expect(updated).toBe(true);
+    expect(mockPlaylistsUpdateAndCount).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Public set",
+        private: false,
+        username: "dj-crate",
+        publicDescription: "Warm-up vinyl",
+        updatedAt: expect.any(String),
+      }),
+    );
+  });
+});
+
+describe("deletePlaylist", () => {
+  it("returns true when a playlist row is removed", async () => {
+    mockPlaylistsDeleteAndCount.mockResolvedValue(1);
+
+    const deleted = await deletePlaylist(USER_ID, PLAYLIST_ID);
+
+    expect(deleted).toBe(true);
+  });
+
+  it("returns false when no playlist row matched", async () => {
+    mockPlaylistsDeleteAndCount.mockResolvedValue(0);
+
+    const deleted = await deletePlaylist(USER_ID, PLAYLIST_ID);
+
+    expect(deleted).toBe(false);
+  });
+});
+
+describe("removeTrackFromPlaylist", () => {
+  it("returns false when the track was not on the playlist", async () => {
+    mockPlaylistTracksDeleteAndCount.mockResolvedValue(0);
+
+    const removed = await removeTrackFromPlaylist(
+      USER_ID,
+      PLAYLIST_ID,
+      "9001:A1",
+    );
+
+    expect(removed).toBe(false);
+    expect(mockPlaylistsUpdate).not.toHaveBeenCalled();
+  });
+
+  it("bumps playlist updated_at when a track is removed", async () => {
+    mockPlaylistTracksDeleteAndCount.mockResolvedValue(1);
+
+    const removed = await removeTrackFromPlaylist(
+      USER_ID,
+      PLAYLIST_ID,
+      "9001:A1",
+    );
+
+    expect(removed).toBe(true);
+    expect(mockPlaylistsUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ updatedAt: expect.any(String) }),
+    );
+  });
+});
+
 describe("reorderPlaylistTracks", () => {
   it("rejects duplicate track keys in the request body", async () => {
     mockPlaylistsFirst.mockResolvedValue(
@@ -372,5 +560,34 @@ describe("reorderPlaylistTracks", () => {
 
     expect(reordered).toBe(false);
     expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it("persists sort_order in a transaction when keys match the playlist", async () => {
+    mockPlaylistsFirst.mockResolvedValue(
+      playlistIdRowFactory.build({ id: PLAYLIST_ID }) as Awaited<
+        ReturnType<typeof mockPlaylistsFirst>
+      >,
+    );
+    mockPlaylistTracksAll.mockResolvedValue(
+      ormSelectRow<Awaited<ReturnType<typeof mockPlaylistTracksAll>>>([
+        playlistTrackKeyOnlyRowFactory.build({ trackKey: "9001:A2" }),
+        playlistTrackKeyOnlyRowFactory.build({ trackKey: "9001:A1" }),
+      ]),
+    );
+    mockTransaction.mockImplementation(async (callback) =>
+      callback({ orm: { public: dbMock.orm } } as never),
+    );
+
+    const reordered = await reorderPlaylistTracks(USER_ID, PLAYLIST_ID, [
+      "9001:A2",
+      "9001:A1",
+    ]);
+
+    expect(reordered).toBe(true);
+    expect(mockTransaction).toHaveBeenCalled();
+    expect(mockPlaylistTracksUpdate).toHaveBeenCalledTimes(2);
+    expect(mockPlaylistsUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ updatedAt: expect.any(String) }),
+    );
   });
 });

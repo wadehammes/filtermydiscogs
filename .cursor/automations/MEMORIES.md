@@ -26,7 +26,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
-| 2025-12-19 | `src/hooks/useFilterViews.hook.ts` | Hook spec: save/apply/delete filter views + duplicate guards | #1726 | open |
+| 2025-12-20 | `src/lib/playlist.server.ts` | Server spec: create/update/delete playlist + track remove/reorder paths | TBD | open |
 
 ## handbook-fallow
 
