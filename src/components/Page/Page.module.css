@@ -19,7 +19,7 @@
 .container {
   background: var(--background);
   min-height: calc(100dvh - 250px);
-  padding: var(--space-8) var(--space-4);
+  padding: var(--space-8) var(--public-page-padding-inline, var(--space-4));
   width: 100%;
 
   @media (width >= 768px) {
@@ -55,7 +55,8 @@
   justify-content: center;
   letter-spacing: var(--nav-link-letter-spacing);
   line-height: var(--nav-link-line-height);
-  padding: var(--space-4) var(--space-4) var(--space-4);
+  padding: var(--space-4) var(--public-page-padding-inline, var(--space-4))
+    var(--space-4);
   text-align: center;
   width: 100%;
 
@@ -90,7 +91,7 @@
 
 .footerGradient {
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-4)
+  padding: var(--space-4) var(--public-page-padding-inline, var(--space-4))
     calc(var(--space-6) + env(safe-area-inset-bottom, 0));
   text-wrap: balance;
 
