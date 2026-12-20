@@ -15,6 +15,6 @@ describe("SupportProjectNavLink", () => {
 
     expect(
       screen.getByRole("link", { name: SUPPORT_PROJECT_NAV_LABEL }),
-    ).toHaveAttribute("href", "/about#support");
+    ).toHaveAttribute("href", "/settings?section=support");
   });
 });

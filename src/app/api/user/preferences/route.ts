@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { getVerifiedUserFromRequestWithRateLimit } from "src/lib/api-helpers";
 import { orm, ormTimestamp, toOrmJson } from "src/lib/db";
 import { privateRouteJson } from "src/lib/private-route-response";
+import { mergePreservedUserPreferenceMetadata } from "src/lib/support-project-toast.server";
 import {
   defaultUserPreferences,
   mergeUserPreferences,
@@ -61,16 +62,21 @@ export async function PATCH(request: NextRequest) {
 
   const now = ormTimestamp(new Date());
 
+  const storedPreferences = mergePreservedUserPreferenceMetadata(
+    existing?.preferences,
+    preferences,
+  );
+
   const updated = await orm.Users.upsert({
     create: {
       discogsUserId: verified.user.userId,
       username: verified.user.username,
-      preferences: toOrmJson(preferences),
+      preferences: storedPreferences,
       updatedAt: now,
     },
     update: {
       username: verified.user.username,
-      preferences: toOrmJson(preferences),
+      preferences: storedPreferences,
       updatedAt: now,
     },
     conflictOn: { discogsUserId: verified.user.userId },

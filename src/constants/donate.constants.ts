@@ -1,7 +1,7 @@
 import { SITE_NAME } from "src/constants/siteMetadata";
 import { SUPPORT_PROJECT_ABOUT_PATH } from "src/constants/supportProjectToast.constants";
 
-export const DONATION_PRESET_AMOUNTS_CENTS = [500, 1000, 2500] as const;
+export const DONATION_PRESET_AMOUNTS_CENTS = [200, 500, 1000, 2500] as const;
 
 export const DONATION_MIN_CENTS = 100;
 

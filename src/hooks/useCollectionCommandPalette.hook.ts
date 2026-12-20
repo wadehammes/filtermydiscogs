@@ -70,6 +70,7 @@ import {
 } from "src/utils/keyboardShortcut";
 import { resolveCollectionCommandSetListCrateName } from "src/utils/resolveCollectionCommandSetListCrateName";
 import { shouldIncludeSetListCatalogInInterpretRequest } from "src/utils/shouldIncludeSetListCatalogInInterpretRequest";
+import { applySupportProjectToastFromApi } from "src/utils/supportProjectToastFromApi";
 import { toast } from "src/utils/toast";
 
 export const useCollectionCommandPalette = () => {
@@ -193,6 +194,7 @@ export const useCollectionCommandPalette = () => {
       );
     },
     onSuccess: (response, prompt) => {
+      applySupportProjectToastFromApi(queryClient, response);
       if (response.mode === "setList") {
         setPreviewSetList(response.setList);
         setSetListCatalogReleases(setListCatalogReleasesRef.current);

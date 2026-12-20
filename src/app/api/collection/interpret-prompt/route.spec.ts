@@ -16,6 +16,10 @@ jest.mock("src/lib/collection-command-interpret.server", () => ({
   interpretCollectionCommand: jest.fn(),
 }));
 
+jest.mock("src/lib/support-project-toast.server", () => ({
+  maybeQueueSupportToastAfterFirstCollectionAsk: jest.fn(),
+}));
+
 type RouteModule =
   typeof import("src/app/api/collection/interpret-prompt/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
@@ -49,6 +53,13 @@ beforeEach(async () => {
     "src/lib/collection-command-interpret.server"
   );
   mockInterpret = jest.mocked(interpretModule.interpretCollectionCommand);
+
+  const supportToastServer = await import(
+    "src/lib/support-project-toast.server"
+  );
+  jest
+    .mocked(supportToastServer.maybeQueueSupportToastAfterFirstCollectionAsk)
+    .mockResolvedValue({ showSupportProjectToast: false });
 });
 
 describe("POST /api/collection/interpret-prompt", () => {

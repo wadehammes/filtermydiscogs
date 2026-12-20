@@ -150,7 +150,7 @@ describe("useReleasePlaylistPickerController", () => {
     mockApiResponse(
       true,
       mockApi.createPlaylist,
-      created,
+      { playlist: created },
       new Error("Create playlist failed"),
     );
     mockApiResponse(

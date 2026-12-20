@@ -5,6 +5,7 @@ import {
 } from "src/lib/api-helpers";
 import { createPlaylist, listPlaylistsForUser } from "src/lib/playlist.server";
 import { privateRouteJson } from "src/lib/private-route-response";
+import { maybeQueueSupportToastAfterFirstPlaylist } from "src/lib/support-project-toast.server";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
 import {
   createPlaylistBodySchema,
@@ -63,7 +64,23 @@ export async function POST(request: NextRequest) {
       parsedBody.data.publicDescription,
     );
 
-    return privateRouteJson({ playlist }, { status: 201 });
+    const supportToast = await maybeQueueSupportToastAfterFirstPlaylist(
+      verified.user.userId,
+    );
+
+    return privateRouteJson(
+      {
+        playlist,
+        ...(supportToast.showSupportProjectToast
+          ? {
+              showSupportProjectToast: true,
+              supportProjectToastContext:
+                supportToast.supportProjectToastContext,
+            }
+          : {}),
+      },
+      { status: 201 },
+    );
   } catch (error) {
     return createErrorResponse(error, { route: "/api/playlists" });
   }

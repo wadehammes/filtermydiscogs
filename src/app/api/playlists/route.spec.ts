@@ -15,6 +15,10 @@ jest.mock("src/lib/playlist.server", () => ({
   createPlaylist: jest.fn(),
 }));
 
+jest.mock("src/lib/support-project-toast.server", () => ({
+  maybeQueueSupportToastAfterFirstPlaylist: jest.fn(),
+}));
+
 jest.mock("src/lib/api-helpers", () => ({
   createErrorResponse: jest.fn((error: unknown) =>
     NextResponse.json(
@@ -66,12 +70,18 @@ beforeAll(async () => {
 });
 
 describe("/api/playlists", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     jest.spyOn(NextResponse, "json").mockImplementation((body, init) => {
       return new NextResponse(JSON.stringify(body), init);
     });
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstPlaylist)
+      .mockResolvedValue({ showSupportProjectToast: false });
   });
 
   it("GET returns playlists for the verified user", async () => {

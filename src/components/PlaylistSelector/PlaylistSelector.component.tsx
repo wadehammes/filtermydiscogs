@@ -54,8 +54,8 @@ export const PlaylistSelector = ({
         name: name.trim(),
         publicDescription,
       });
-      onPlaylistChange(created.id);
-      onAfterPlaylistCreate?.(created.id);
+      onPlaylistChange(created.playlist.id);
+      onAfterPlaylistCreate?.(created.playlist.id);
       setIsCreateDialogOpen(false);
     },
     [createPlaylistMutation, onAfterPlaylistCreate, onPlaylistChange],

@@ -1,4 +1,5 @@
 import { ApiFetchError, parseRetryAfterMs } from "src/api/apiFetchError";
+import type { SupportProjectToastContext } from "src/constants/supportProjectToast.constants";
 import type { AddPlaylistTrackBody } from "src/lib/validation/playlist.schemas";
 import type {
   PlaylistDetail,
@@ -60,10 +61,16 @@ export type CreatePlaylistPayload = {
   publicDescription?: string;
 };
 
+export type CreatePlaylistResult = {
+  playlist: PlaylistSummary;
+  showSupportProjectToast?: boolean;
+  supportProjectToastContext?: SupportProjectToastContext;
+};
+
 export const createPlaylist = async ({
   name,
   publicDescription,
-}: CreatePlaylistPayload): Promise<PlaylistSummary> => {
+}: CreatePlaylistPayload): Promise<CreatePlaylistResult> => {
   const response = await fetch("/api/playlists", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -78,8 +85,7 @@ export const createPlaylist = async ({
     await throwPlaylistApiError(response);
   }
 
-  const data = (await response.json()) as { playlist: PlaylistSummary };
-  return data.playlist;
+  return (await response.json()) as CreatePlaylistResult;
 };
 
 export const fetchPlaylist = async (

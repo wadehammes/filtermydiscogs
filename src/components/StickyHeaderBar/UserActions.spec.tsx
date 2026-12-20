@@ -56,7 +56,7 @@ describe("UserActions", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("menuitem", { name: SUPPORT_PROJECT_NAV_LABEL }),
-    ).toHaveAttribute("href", "/about#support");
+    ).toHaveAttribute("href", "/settings?section=support");
     expect(
       screen.getByRole("menuitem", { name: "Logout" }),
     ).toBeInTheDocument();

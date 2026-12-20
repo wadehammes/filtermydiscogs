@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ComponentProps, MouseEvent } from "react";
-import { SUPPORT_PROJECT_ABOUT_PATH } from "src/constants/supportProjectToast.constants";
+import { SUPPORT_PROJECT_DONATE_PATH } from "src/constants/supportProjectToast.constants";
 import {
   navigateToPathHash,
   splitPathHashHref,
@@ -11,7 +11,7 @@ import {
 
 type SupportProjectNavLinkProps = Omit<ComponentProps<typeof Link>, "href">;
 
-const supportTarget = splitPathHashHref(SUPPORT_PROJECT_ABOUT_PATH);
+const supportTarget = splitPathHashHref(SUPPORT_PROJECT_DONATE_PATH);
 
 export const SupportProjectNavLink = ({
   children,
@@ -31,7 +31,7 @@ export const SupportProjectNavLink = ({
 
     if (currentPathname === supportTarget.pathname) {
       navigateToPathHash({
-        href: SUPPORT_PROJECT_ABOUT_PATH,
+        href: SUPPORT_PROJECT_DONATE_PATH,
         currentPathname,
         router,
         event,
@@ -40,7 +40,7 @@ export const SupportProjectNavLink = ({
   };
 
   return (
-    <Link href={SUPPORT_PROJECT_ABOUT_PATH} onClick={handleClick} {...props}>
+    <Link href={SUPPORT_PROJECT_DONATE_PATH} onClick={handleClick} {...props}>
       {children}
     </Link>
   );

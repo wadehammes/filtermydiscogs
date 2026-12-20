@@ -72,7 +72,7 @@ describe("createPlaylist", () => {
 
     await expect(
       createPlaylist({ name: "Morning", publicDescription: "test" }),
-    ).resolves.toEqual(playlist);
+    ).resolves.toEqual({ playlist });
   });
 });
 

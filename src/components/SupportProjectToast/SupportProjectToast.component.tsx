@@ -10,10 +10,16 @@ import {
 import { useShowToastOnce } from "src/components/ToastManager/useShowToastOnce.hook";
 import { useToastHostReadyAfterMount } from "src/components/ToastManager/useToastHostReadyAfterMount.hook";
 import { useToastPresentationGate } from "src/components/ToastManager/useToastPresentationGate.hook";
-import { SUPPORT_PROJECT_ABOUT_PATH } from "src/constants/supportProjectToast.constants";
+import {
+  resolveSupportProjectToastDescription,
+  SUPPORT_PROJECT_DONATE_PATH,
+} from "src/constants/supportProjectToast.constants";
 import { useDismissSupportProjectToastMutation } from "src/hooks/mutations/useAuthMutations";
 import { useAuthQuery } from "src/hooks/queries/useAuthQuery";
-import { navigateToPathHash } from "src/utils/hashNavigation";
+import {
+  clearSupportProjectToastContext,
+  readSupportProjectToastContext,
+} from "src/utils/supportProjectToastFromApi";
 import { markSupportProjectToastShownThisSession } from "src/utils/supportProjectToastSession";
 
 const SupportProjectToastInner = () => {
@@ -31,15 +37,14 @@ const SupportProjectToastInner = () => {
   );
 
   const showToast = useCallback(() => {
+    const context = readSupportProjectToastContext();
     showSupportProjectToast({
+      description: resolveSupportProjectToastDescription(context),
       onLearnMore: () => {
-        navigateToPathHash({
-          href: SUPPORT_PROJECT_ABOUT_PATH,
-          currentPathname: window.location.pathname,
-          router,
-        });
+        router.push(SUPPORT_PROJECT_DONATE_PATH);
       },
       onDismiss: () => {
+        clearSupportProjectToastContext();
         markSupportProjectToastShownThisSession();
         dismissSupportProjectToast();
         dismissSupportToast();

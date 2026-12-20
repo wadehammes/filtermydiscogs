@@ -3,6 +3,7 @@ import {
   messageFromFailedApiResponse,
   parseSuccessResponse,
 } from "src/api/endpoints/http";
+import type { SupportProjectToastContext } from "src/constants/supportProjectToast.constants";
 import type { CollectionCommandIntent } from "src/lib/validation/collectionCommand.schemas";
 import type {
   CollectionCommandSetListCandidate,
@@ -10,9 +11,20 @@ import type {
 } from "src/lib/validation/collectionCommandSetList.schemas";
 import { definedProps } from "src/utils/definedProps";
 
+type SupportProjectToastFields = {
+  showSupportProjectToast?: boolean;
+  supportProjectToastContext?: SupportProjectToastContext;
+};
+
 export type InterpretCollectionCommandResponse =
-  | { mode: "filter"; intent: CollectionCommandIntent }
-  | { mode: "setList"; setList: CollectionCommandSetListRecommendation };
+  | ({
+      mode: "filter";
+      intent: CollectionCommandIntent;
+    } & SupportProjectToastFields)
+  | ({
+      mode: "setList";
+      setList: CollectionCommandSetListRecommendation;
+    } & SupportProjectToastFields);
 
 export const interpretCollectionCommand = async ({
   prompt,

@@ -77,10 +77,10 @@ export const useReleasePlaylistPickerController = ({
         publicDescription,
       });
       await addTrackMutation.mutateAsync({
-        playlistId: created.id,
+        playlistId: created.playlist.id,
         metadata,
       });
-      showPlaylistTrackAddedToast(created.name);
+      showPlaylistTrackAddedToast(created.playlist.name);
       setShowCreateDialog(false);
     },
     [addTrackMutation, createPlaylistMutation, metadata],
