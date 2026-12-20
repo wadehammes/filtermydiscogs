@@ -195,6 +195,40 @@ describe("/api/playlists/[id]", () => {
     });
   });
 
+  it("when a playlist becomes public and toast queues, PATCH includes support toast fields", async () => {
+    const updatedDetail = playlistDetailFactory.build({
+      id: playlistId,
+      private: false,
+    });
+    mockUpdatePlaylistFields.mockResolvedValue(true);
+    mockGetPlaylistDetail.mockResolvedValue(updatedDetail);
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstPublicShare)
+      .mockResolvedValue({
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstPublicShare",
+      });
+
+    const response = await Patch(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ private: false }),
+      }),
+      { params },
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      playlist: updatedDetail,
+      showSupportProjectToast: true,
+      supportProjectToastContext: "firstPublicShare",
+    });
+  });
+
   it("PATCH returns auth error when user is not verified", async () => {
     mockGetVerifiedUser.mockResolvedValue({
       error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),

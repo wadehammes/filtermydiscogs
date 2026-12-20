@@ -223,6 +223,12 @@ describe("/api/user/preferences", () => {
     expect(upsertPayload?.update?.preferences).toMatchObject({
       _engagement: { firstSavedViewDone: true },
     });
+    await expect(response.json()).resolves.toEqual(
+      expect.objectContaining({
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstSavedView",
+      }),
+    );
   });
 
   it("PATCH rejects invalid filter payloads", async () => {

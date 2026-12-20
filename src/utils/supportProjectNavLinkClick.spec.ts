@@ -51,6 +51,37 @@ describe("supportProjectNavLinkClick", () => {
     expect(push).toHaveBeenCalledWith("/settings?section=support");
   });
 
+  it("when pathname matches with a hash, scrolls to the hash instead of pushing", () => {
+    const preventDefault = jest.fn();
+    const push = jest.fn();
+    const scrollToHash = jest.fn();
+
+    runSupportProjectNavLinkSamePathNavigation({
+      currentPathname: "/about",
+      targetHref: "/about#support",
+      event: {
+        button: 0,
+        metaKey: false,
+        ctrlKey: false,
+        shiftKey: false,
+        altKey: false,
+        defaultPrevented: false,
+        preventDefault,
+      },
+      push,
+      scrollToHash,
+    });
+
+    expect(preventDefault).toHaveBeenCalled();
+    expect(scrollToHash).toHaveBeenCalledWith(
+      expect.objectContaining({
+        href: "/about#support",
+        currentPathname: "/about",
+      }),
+    );
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it("when pathname differs, does not navigate", () => {
     const preventDefault = jest.fn();
     const push = jest.fn();

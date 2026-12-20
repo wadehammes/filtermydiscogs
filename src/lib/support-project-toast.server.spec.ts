@@ -76,6 +76,48 @@ describe("maybeQueueSupportToastAfterFirstPlaylist", () => {
     );
     expect(mockUsersUpdateAndCount).not.toHaveBeenCalled();
   });
+
+  it("when the user row is missing, does not queue the toast", async () => {
+    mockCountRows.mockResolvedValue(1);
+    mockUsersFirst.mockResolvedValue(null);
+
+    await expect(maybeQueueSupportToastAfterFirstPlaylist(42)).resolves.toEqual(
+      {
+        showSupportProjectToast: false,
+      },
+    );
+    expect(mockUsersUpdateAndCount).not.toHaveBeenCalled();
+  });
+
+  it("when the user dismissed support toasts, does not queue again", async () => {
+    mockCountRows.mockResolvedValue(1);
+    mockUsersFirst.mockResolvedValue({
+      supportToastDismissed: true,
+      preferences: {},
+    } as unknown as Awaited<ReturnType<typeof mockUsersFirst>>);
+
+    await expect(maybeQueueSupportToastAfterFirstPlaylist(42)).resolves.toEqual(
+      {
+        showSupportProjectToast: false,
+      },
+    );
+    expect(mockUsersUpdateAndCount).not.toHaveBeenCalled();
+  });
+
+  it("when the pending update matches zero rows, does not report a toast", async () => {
+    mockCountRows.mockResolvedValue(1);
+    mockUsersFirst.mockResolvedValue({
+      supportToastDismissed: false,
+      preferences: [],
+    } as unknown as Awaited<ReturnType<typeof mockUsersFirst>>);
+    mockUsersUpdateAndCount.mockResolvedValue(0);
+
+    await expect(maybeQueueSupportToastAfterFirstPlaylist(42)).resolves.toEqual(
+      {
+        showSupportProjectToast: false,
+      },
+    );
+  });
 });
 
 describe("maybeQueueSupportToastAfterFirstCollectionAsk", () => {
@@ -212,5 +254,47 @@ describe("mergePreservedUserPreferenceMetadata", () => {
       ...preferences,
       _engagement: { collectionAskUsed: true },
     });
+  });
+
+  it("when stored preferences are undefined, returns the next preferences only", async () => {
+    const { defaultUserPreferences } = await import(
+      "src/lib/user-preferences.server"
+    );
+    const preferences = defaultUserPreferences();
+
+    const merged = mergePreservedUserPreferenceMetadata(undefined, preferences);
+
+    expect(merged).toMatchObject(preferences);
+    expect(merged).not.toHaveProperty("_engagement");
+  });
+
+  it("when stored preferences have no engagement object, does not add engagement", async () => {
+    const { defaultUserPreferences } = await import(
+      "src/lib/user-preferences.server"
+    );
+    const preferences = defaultUserPreferences();
+
+    const merged = mergePreservedUserPreferenceMetadata(
+      { theme: "dark" },
+      preferences,
+    );
+
+    expect(merged).toMatchObject(preferences);
+    expect(merged).not.toHaveProperty("_engagement");
+  });
+
+  it("when stored engagement is not a JSON object, does not preserve it", async () => {
+    const { defaultUserPreferences } = await import(
+      "src/lib/user-preferences.server"
+    );
+    const preferences = defaultUserPreferences();
+
+    const merged = mergePreservedUserPreferenceMetadata(
+      { _engagement: "broken" },
+      preferences,
+    );
+
+    expect(merged).toMatchObject(preferences);
+    expect(merged).not.toHaveProperty("_engagement");
   });
 });

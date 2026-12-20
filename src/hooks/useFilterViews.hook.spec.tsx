@@ -1,8 +1,12 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { QueryClient } from "@tanstack/react-query";
 import { useAtomValue } from "jotai";
 import { api } from "src/api/urls";
 import { sessionFiltersAtom } from "src/atoms/filters.atoms";
+import { SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY } from "src/constants/supportProjectToast.constants";
+import { AuthQueryKeys } from "src/hooks/queries/querykeys.constants";
 import { useFilterViews } from "src/hooks/useFilterViews.hook";
+import type { AuthStatus } from "src/services/auth.service";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import {
   persistedFiltersFactory,
@@ -37,6 +41,7 @@ const defaultReleases = [
 const renderFilterViewsHook = (
   sessionFilters: typeof technoFilters = technoFilters,
   preferences = userPreferencesFactory.asApiResponse({ filterViews: [] }),
+  queryClient?: QueryClient,
 ) => {
   mockApiResponse(
     true,
@@ -63,6 +68,7 @@ const renderFilterViewsHook = (
       ),
       authInitialState: testAuthenticatedAuthState,
       includeCollectionSync: false,
+      ...(queryClient !== undefined ? { queryClient } : {}),
     },
   );
 };
@@ -117,6 +123,55 @@ describe("useFilterViews", () => {
       );
     });
     expect(toastModule.toast.success).toHaveBeenCalledWith("View saved");
+  });
+
+  it("when saveCurrentView returns support toast fields, updates auth cache and session", async () => {
+    const queryClient = new QueryClient();
+    const authStatus: AuthStatus = {
+      isAuthenticated: true,
+      username: "digger",
+      userId: "42",
+      avatarUrl: null,
+      reconnectUsername: null,
+      rateLimited: false,
+      discogsUnavailable: false,
+      showSupportProjectToast: false,
+    };
+    queryClient.setQueryData(AuthQueryKeys.all(), authStatus);
+    mockApiResponse(
+      true,
+      mockApi.updateUserPreferences,
+      {
+        ...userPreferencesFactory.defaultsApiResponse(),
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstSavedView",
+      },
+      new Error("preferences update failed"),
+    );
+
+    const { result } = renderFilterViewsHook(
+      technoFilters,
+      userPreferencesFactory.asApiResponse({ filterViews: [] }),
+      queryClient,
+    );
+
+    await waitFor(() => {
+      expect(result.current.views.canSaveCurrentView).toBe(true);
+    });
+
+    act(() => {
+      expect(result.current.views.saveCurrentView("Techno shelf")).toBe(true);
+    });
+
+    await waitFor(() => {
+      expect(
+        sessionStorage.getItem(SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY),
+      ).toBe("firstSavedView");
+    });
+    expect(queryClient.getQueryData<AuthStatus>(AuthQueryKeys.all())).toEqual({
+      ...authStatus,
+      showSupportProjectToast: true,
+    });
   });
 
   it("when a view name already exists, saveCurrentView shows an error and returns false", async () => {

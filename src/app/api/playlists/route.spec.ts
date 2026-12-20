@@ -181,6 +181,36 @@ describe("/api/playlists", () => {
     expect(response.status).toBe(500);
   });
 
+  it("when first playlist queues a toast, POST includes support toast fields", async () => {
+    const created = playlistSummaryFactory.empty({ name: "Deep cuts" });
+    mockCreatePlaylist.mockResolvedValue(created);
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstPlaylist)
+      .mockResolvedValue({
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstPlaylist",
+      });
+
+    const response = await Post(
+      new NextRequest("http://localhost/api/playlists", {
+        method: "POST",
+        body: JSON.stringify({ name: "Deep cuts" }),
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    const json = await response.json();
+
+    expect(response.status).toBe(201);
+    expect(json).toEqual({
+      playlist: created,
+      showSupportProjectToast: true,
+      supportProjectToastContext: "firstPlaylist",
+    });
+  });
+
   it("POST requests write rate limiting and returns created playlist JSON", async () => {
     const created = playlistSummaryFactory.empty({ name: "Deep cuts" });
     mockCreatePlaylist.mockResolvedValue(created);

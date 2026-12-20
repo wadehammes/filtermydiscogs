@@ -3,7 +3,41 @@ import { QueryClient } from "@tanstack/react-query";
 import { SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY } from "src/constants/supportProjectToast.constants";
 import { AuthQueryKeys } from "src/hooks/queries/querykeys.constants";
 import type { AuthStatus } from "src/services/auth.service";
-import { applySupportProjectToastFromApi } from "src/utils/supportProjectToastFromApi";
+import {
+  applySupportProjectToastFromApi,
+  clearSupportProjectToastContext,
+  readSupportProjectToastContext,
+  storeSupportProjectToastContext,
+} from "src/utils/supportProjectToastFromApi";
+
+describe("supportProjectToastFromApi session helpers", () => {
+  it("when context is stored and read back, returns the API context", () => {
+    storeSupportProjectToastContext("firstPlaylist");
+    expect(readSupportProjectToastContext()).toBe("firstPlaylist");
+  });
+
+  it("when session holds an unknown value, read falls back to default", () => {
+    sessionStorage.setItem(SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY, "bogus");
+    expect(readSupportProjectToastContext()).toBe("default");
+  });
+
+  it("when context is cleared, removes the session entry", () => {
+    storeSupportProjectToastContext("collectionAsk");
+    clearSupportProjectToastContext();
+    expect(
+      sessionStorage.getItem(SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY),
+    ).toBeNull();
+    expect(readSupportProjectToastContext()).toBe("default");
+  });
+
+  it("when context is default, removes any stored value", () => {
+    storeSupportProjectToastContext("firstSavedView");
+    storeSupportProjectToastContext("default");
+    expect(
+      sessionStorage.getItem(SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY),
+    ).toBeNull();
+  });
+});
 
 describe("applySupportProjectToastFromApi", () => {
   it("when the API marks a toast, sets auth cache and stores context in session", () => {

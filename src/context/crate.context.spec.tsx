@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it } from "@jest/globals";
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { api } from "src/api/urls";
+import { SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY } from "src/constants/supportProjectToast.constants";
 import { AuthProvider, type AuthState } from "src/context/auth.context";
 import { CrateProvider } from "src/context/crate.context";
+import { AuthQueryKeys } from "src/hooks/queries/querykeys.constants";
+import type { AuthStatus } from "src/services/auth.service";
 import {
   checkAuthStatus,
   clearAuthCookies,
@@ -526,6 +529,64 @@ describe("CrateProvider", () => {
 
     await waitFor(() => {
       expect(result.current.activeCrateId).toBe("new-crate");
+    });
+  });
+
+  it("when updateCrate returns support toast fields, updates auth cache and session", async () => {
+    const activeCrate = crateFactory.build({
+      id: "crate-1",
+      is_default: true,
+      private: true,
+    });
+    mockApiResponse(
+      true,
+      mockApi.crates,
+      cratesResponseFactory.withCrates([
+        crateWithCountFactory.fromCrate(activeCrate),
+      ]),
+      apiError,
+    );
+    mockApiResponse(
+      true,
+      mockApi.updateCrate,
+      {
+        ...createCrateResponseFactory.forCrate(
+          crateFactory.build({ ...activeCrate, private: false }),
+        ),
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstPublicShare",
+      },
+      apiError,
+    );
+
+    const authStatus: AuthStatus = {
+      isAuthenticated: true,
+      username: "testuser",
+      userId: "123",
+      avatarUrl: null,
+      reconnectUsername: null,
+      rateLimited: false,
+      discogsUnavailable: false,
+      showSupportProjectToast: false,
+    };
+    queryClient.setQueryData(AuthQueryKeys.all(), authStatus);
+
+    const { result } = renderCrateHook();
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    await act(async () => {
+      await result.current.updateCrate("crate-1", { private: false });
+    });
+
+    expect(
+      sessionStorage.getItem(SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY),
+    ).toBe("firstPublicShare");
+    expect(queryClient.getQueryData<AuthStatus>(AuthQueryKeys.all())).toEqual({
+      ...authStatus,
+      showSupportProjectToast: true,
     });
   });
 

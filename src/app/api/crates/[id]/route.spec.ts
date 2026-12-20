@@ -263,6 +263,49 @@ describe("PUT /api/crates/[id]", () => {
     expect(mockAudit).toHaveBeenCalled();
   });
 
+  it("when a crate becomes public and toast queues, PUT includes support toast fields", async () => {
+    mockCratesFirst.mockResolvedValue(
+      toOrmCrate(
+        crateFactory.defaultTestCrate({
+          id: CRATE_ID,
+          user_id: USER_ID,
+          name: "My Crate",
+          private: true,
+        }),
+      ),
+    );
+    mockCratesUpdate.mockResolvedValue(
+      toOrmCrate(
+        crateFactory.defaultTestCrate({
+          id: CRATE_ID,
+          user_id: USER_ID,
+          name: "My Crate",
+          private: false,
+        }),
+      ),
+    );
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstPublicShare)
+      .mockResolvedValue({
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstPublicShare",
+      });
+
+    const response = await Put(createPutRequest({ private: false }), {
+      params: Promise.resolve({ id: CRATE_ID }),
+    });
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      crate: expect.objectContaining({ private: false }),
+      showSupportProjectToast: true,
+      supportProjectToastContext: "firstPublicShare",
+    });
+  });
+
   it("returns 409 when another crate already uses the name", async () => {
     mockCratesFirst
       .mockResolvedValueOnce(
