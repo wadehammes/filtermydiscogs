@@ -19,8 +19,16 @@
       const YOUTUBE_EMBED_ERROR_EMBED_DISABLED = 150;
 
       const params = new URLSearchParams(window.location.search);
-      const mode = params.get("mode") || "normal";
       const delayMs = Number(params.get("delayMs") || "800");
+      const VIDEO_ID_TO_MODE = {
+        e2eNorm0001: "normal",
+        e2eNorm0002: "normal",
+        e2eSilent01: "silent",
+        e2eDelay000: "delayed",
+        e2eError000: "error",
+        e2eEmb15000: "embed150",
+      };
+      let mode = params.get("mode") || "normal";
       const setCurrentVideoId = (videoId) => {
         if (typeof videoId === "string" && videoId.trim()) {
           document.documentElement.dataset.e2eVideoId = videoId.trim();
@@ -189,7 +197,9 @@
 
         if (data.func === "loadVideoById") {
           const args = Array.isArray(data.args) ? data.args : [];
-          setCurrentVideoId(args[0]);
+          const nextVideoId = typeof args[0] === "string" ? args[0] : "";
+          setCurrentVideoId(nextVideoId);
+          mode = VIDEO_ID_TO_MODE[nextVideoId] || "normal";
           playbackTimeSeconds = 1;
           transportPaused = false;
           playbackStarted = false;

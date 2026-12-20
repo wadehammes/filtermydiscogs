@@ -29,10 +29,13 @@ export const e2eTrackRowTitle = (albumTitle: string) =>
     e2eTrackTitle(albumTitle),
   );
 
+export const E2E_RELEASE_TRACK_B_POSITION = "B";
+
 export const e2eTrackPlayButtonLabel = (albumTitle: string) =>
   `${E2E_RELEASE_TRACK_POSITION} ${e2eTrackTitle(albumTitle)}`;
 
-const E2E_RELEASE_TRACK_B_POSITION = "B";
+export const e2eTrackPlayButtonLabelB = (albumTitle: string) =>
+  `${E2E_RELEASE_TRACK_B_POSITION} ${e2eTrackTitleB(albumTitle)}`;
 
 export const e2eTrackTitleB = (albumTitle: string) =>
   `${albumTitle} (E2E Track B)`;
@@ -46,9 +49,11 @@ export const e2eTrackRowTitleB = (albumTitle: string) =>
 function buildE2eReleaseDetail(
   id: number,
   title: string,
-  youtubeVideoId: string = E2E_EMBED_MOCK_VIDEO_IDS.normal,
+  trackAYoutubeVideoId: string = E2E_EMBED_MOCK_VIDEO_IDS.normal,
+  trackBYoutubeVideoId: string = E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
 ): DiscogsReleaseDetail {
-  const trackTitle = e2eTrackTitle(title);
+  const trackTitleA = e2eTrackTitle(title);
+  const trackTitleB = e2eTrackTitleB(title);
 
   return discogsReleaseJsonFactory.withTracklistAndVideos({
     id,
@@ -56,55 +61,13 @@ function buildE2eReleaseDetail(
     artists: [artistFactory.build({ name: "Test Artist" })],
     tracklist: [
       discogsTrackFactory.build({
-        position: "A",
-        title: trackTitle,
-        duration: "3:32",
-        type_: "track",
-      }),
-    ],
-    videos: [
-      discogsVideoFactory.youtube({
-        description: trackTitle,
-        duration: 212,
-        title: trackTitle,
-        uri: `https://www.youtube.com/watch?v=${youtubeVideoId}`,
-      }),
-    ],
-  });
-}
-
-export function buildE2eReleaseDetailWithYoutubeVideoId(
-  id: number,
-  title: string,
-  youtubeVideoId: string,
-): DiscogsReleaseDetail {
-  return buildE2eReleaseDetail(id, title, youtubeVideoId);
-}
-
-export const buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail = ({
-  trackAYoutubeVideoId = E2E_EMBED_MOCK_VIDEO_IDS.normal,
-  trackBYoutubeVideoId = E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
-}: {
-  trackAYoutubeVideoId?: string;
-  trackBYoutubeVideoId?: string;
-} = {}): DiscogsReleaseDetail => {
-  const title = E2E_ALBUM_ONE;
-  const trackTitleA = e2eTrackTitle(title);
-  const trackTitleB = e2eTrackTitleB(title);
-
-  return discogsReleaseJsonFactory.withTracklistAndVideos({
-    id: E2E_DISCOGS_RELEASE_ID_ONE,
-    title,
-    artists: [artistFactory.build({ name: "Test Artist" })],
-    tracklist: [
-      discogsTrackFactory.build({
-        position: "A",
+        position: E2E_RELEASE_TRACK_POSITION,
         title: trackTitleA,
         duration: "3:32",
         type_: "track",
       }),
       discogsTrackFactory.build({
-        position: "B",
+        position: E2E_RELEASE_TRACK_B_POSITION,
         title: trackTitleB,
         duration: "4:10",
         type_: "track",
@@ -125,7 +88,34 @@ export const buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail = ({
       }),
     ],
   });
-};
+}
+
+export function buildE2eReleaseDetailWithYoutubeVideoId(
+  id: number,
+  title: string,
+  youtubeVideoId: string,
+): DiscogsReleaseDetail {
+  const trackBYoutubeVideoId =
+    youtubeVideoId === E2E_EMBED_MOCK_VIDEO_IDS.normalAlt
+      ? E2E_EMBED_MOCK_VIDEO_IDS.normal
+      : E2E_EMBED_MOCK_VIDEO_IDS.normalAlt;
+
+  return buildE2eReleaseDetail(id, title, youtubeVideoId, trackBYoutubeVideoId);
+}
+
+export const buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail = ({
+  trackAYoutubeVideoId = E2E_EMBED_MOCK_VIDEO_IDS.normal,
+  trackBYoutubeVideoId = E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
+}: {
+  trackAYoutubeVideoId?: string;
+  trackBYoutubeVideoId?: string;
+} = {}): DiscogsReleaseDetail =>
+  buildE2eReleaseDetail(
+    E2E_DISCOGS_RELEASE_ID_ONE,
+    E2E_ALBUM_ONE,
+    trackAYoutubeVideoId,
+    trackBYoutubeVideoId,
+  );
 
 export const buildE2eReleaseDetailByDiscogsId = (): Map<
   string,

@@ -7,9 +7,12 @@ import { E2E_TAG_DESKTOP_ONLY } from "./e2eProjectTags.constants";
 import { test } from "./fixtures/msw.fixture";
 import {
   clickAddAlbumToQueue,
+  e2eQueueTrackOneB,
   e2eQueueTrackThree,
+  e2eQueueTrackThreeB,
   e2eQueueTrackTwo,
-  expectPlaybackQueueHasTwoTracks,
+  e2eQueueTrackTwoB,
+  expectPlaybackQueueHasUpcomingTracks,
   expectQueueTrackOrder,
   openPlaybackQueueDrawer,
 } from "./helpers/playbackQueue";
@@ -23,12 +26,15 @@ test.describe("authenticated playback queue drawer (MSW)", () => {
     await clickAddAlbumToQueue(page, E2E_ALBUM_ONE);
     await clickAddAlbumToQueue(page, E2E_ALBUM_TWO);
     await clickAddAlbumToQueue(page, E2E_ALBUM_THREE);
-    await expectPlaybackQueueHasTwoTracks(page);
-    await openPlaybackQueueDrawer(page);
+    await expectPlaybackQueueHasUpcomingTracks(page, 5);
+    await openPlaybackQueueDrawer(page, 5);
 
     await expectQueueTrackOrder(page, [
+      e2eQueueTrackOneB(),
       e2eQueueTrackTwo(),
+      e2eQueueTrackTwoB(),
       e2eQueueTrackThree(),
+      e2eQueueTrackThreeB(),
     ]);
   });
 });

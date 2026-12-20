@@ -16,10 +16,13 @@ import {
 } from "./helpers/embedWatchdog";
 import {
   clickAddAlbumToQueue,
+  e2eQueueTrackOneB,
   e2eQueueTrackThree,
+  e2eQueueTrackThreeB,
   e2eQueueTrackTwo,
+  e2eQueueTrackTwoB,
   expectNowPlayingTrackTitle,
-  expectPlaybackQueueHasTwoTracks,
+  expectPlaybackQueueHasUpcomingTracks,
   expectQueueTrackOrder,
   openPlaybackQueueDrawer,
   reorderQueueDrawerItem,
@@ -36,12 +39,15 @@ test.describe("authenticated manual queue playback (MSW)", () => {
     await startE2eAlbumTrackPlayback(page, E2E_ALBUM_ONE);
     await clickAddAlbumToQueue(page, E2E_ALBUM_TWO);
     await clickAddAlbumToQueue(page, E2E_ALBUM_THREE);
-    await expectPlaybackQueueHasTwoTracks(page);
-    await openPlaybackQueueDrawer(page);
+    await expectPlaybackQueueHasUpcomingTracks(page, 5);
+    await openPlaybackQueueDrawer(page, 5);
 
     await expectQueueTrackOrder(page, [
+      e2eQueueTrackOneB(),
       e2eQueueTrackTwo(),
+      e2eQueueTrackTwoB(),
       e2eQueueTrackThree(),
+      e2eQueueTrackThreeB(),
     ]);
 
     await reorderQueueDrawerItem(
@@ -51,8 +57,11 @@ test.describe("authenticated manual queue playback (MSW)", () => {
     );
 
     await expectQueueTrackOrder(page, [
+      e2eQueueTrackOneB(),
       e2eQueueTrackThree(),
       e2eQueueTrackTwo(),
+      e2eQueueTrackTwoB(),
+      e2eQueueTrackThreeB(),
     ]);
     await expectNowPlayingTrackTitle(page, E2E_ALBUM_ONE);
   });
@@ -69,8 +78,8 @@ test.describe("authenticated manual queue playback (MSW)", () => {
     await startE2eAlbumTrackPlayback(page, E2E_ALBUM_ONE);
     await clickAddAlbumToQueue(page, E2E_ALBUM_TWO);
     await clickAddAlbumToQueue(page, E2E_ALBUM_THREE);
-    await expectPlaybackQueueHasTwoTracks(page);
-    await openPlaybackQueueDrawer(page);
+    await expectPlaybackQueueHasUpcomingTracks(page, 5);
+    await openPlaybackQueueDrawer(page, 5);
 
     await reorderQueueDrawerItem(
       page,
@@ -79,8 +88,11 @@ test.describe("authenticated manual queue playback (MSW)", () => {
     );
 
     await expectQueueTrackOrder(page, [
+      e2eQueueTrackOneB(),
       e2eQueueTrackThree(),
       e2eQueueTrackTwo(),
+      e2eQueueTrackTwoB(),
+      e2eQueueTrackThreeB(),
     ]);
     await expectNowPlayingTrackTitle(page, E2E_ALBUM_ONE);
 
