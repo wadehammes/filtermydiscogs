@@ -3,7 +3,10 @@ import { E2E_EMBED_MOCK_VIDEO_IDS } from "src/constants/e2eEmbedMock.constants";
 import { discogsReleaseQueryOptions } from "src/hooks/queries/useDiscogsReleaseQuery";
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
-import { buildE2eReleaseDetailWithYoutubeVideoId } from "src/tests/msw/e2eReleaseDetailData";
+import {
+  buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail,
+  buildE2eReleaseDetailWithYoutubeVideoId,
+} from "src/tests/msw/e2eReleaseDetailData";
 import {
   E2E_ALBUM_ONE,
   E2E_DISCOGS_RELEASE_ID_ONE,
@@ -124,6 +127,32 @@ describe("buildPlaylistTrackYoutubeOverrideTarget", () => {
 
     expect(first).toBe(E2E_EMBED_MOCK_VIDEO_IDS.normal);
     expect(second).toBe(E2E_EMBED_MOCK_VIDEO_IDS.normal);
+    expect(fetchQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it("createDiscogsEmbedResolver returns each track position's Discogs embed on the same release", async () => {
+    const queryClient = createTestQueryClient();
+    const detail = buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail();
+    const fetchQuery = jest
+      .spyOn(queryClient, "fetchQuery")
+      .mockResolvedValue(detail);
+    const resolveEmbed = createDiscogsEmbedResolver(queryClient, []);
+
+    const [trackA, trackB] = await Promise.all([
+      resolveEmbed({
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+        track_position: "A",
+        instance_id: "9001",
+      }),
+      resolveEmbed({
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+        track_position: "B",
+        instance_id: "9001",
+      }),
+    ]);
+
+    expect(trackA).toBe(E2E_EMBED_MOCK_VIDEO_IDS.normal);
+    expect(trackB).toBe(E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
     expect(fetchQuery).toHaveBeenCalledTimes(1);
   });
 
