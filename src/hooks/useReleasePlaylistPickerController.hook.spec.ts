@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { QueryClient } from "@tanstack/react-query";
 import { act, waitFor } from "@testing-library/react";
 import { api } from "src/api/urls";
+import { SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY } from "src/constants/supportProjectToast.constants";
+import { AuthQueryKeys } from "src/hooks/queries/querykeys.constants";
 import { useReleasePlaylistPickerController } from "src/hooks/useReleasePlaylistPickerController.hook";
+import type { AuthStatus } from "src/services/auth.service";
 import { addPlaylistTrackBodyFactory } from "src/tests/factories/AddPlaylistTrackBody.factory";
 import { playlistSummaryFactory } from "src/tests/factories/PlaylistSummary.factory";
 import { trackMetadataBodyFactory } from "src/tests/factories/TrackMetadataBody.factory";
@@ -150,7 +154,7 @@ describe("useReleasePlaylistPickerController", () => {
     mockApiResponse(
       true,
       mockApi.createPlaylist,
-      created,
+      { playlist: created },
       new Error("Create playlist failed"),
     );
     mockApiResponse(
@@ -190,5 +194,74 @@ describe("useReleasePlaylistPickerController", () => {
       "i.discogs.com",
     );
     expect(result.current.createDialogProps.isOpen).toBe(false);
+  });
+
+  it("when create playlist returns support toast fields, updates auth cache and session", async () => {
+    if (!jest.isMockFunction(mockApi.createPlaylist)) {
+      Object.assign(mockApi, { createPlaylist: jest.fn() });
+    }
+    if (!jest.isMockFunction(mockApi.addTrackToPlaylist)) {
+      Object.assign(mockApi, { addTrackToPlaylist: jest.fn() });
+    }
+
+    const created = playlistSummaryFactory.build({ name: "New list" });
+    mockApiResponse(
+      true,
+      mockApi.createPlaylist,
+      {
+        playlist: created,
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstPlaylist",
+      },
+      new Error("Create playlist failed"),
+    );
+    mockApiResponse(
+      true,
+      mockApi.addTrackToPlaylist,
+      { sort_order: 0 },
+      new Error("Add track to playlist failed"),
+    );
+
+    const queryClient = new QueryClient();
+    const authStatus: AuthStatus = {
+      isAuthenticated: true,
+      username: "digger",
+      userId: "42",
+      avatarUrl: null,
+      reconnectUsername: null,
+      rateLimited: false,
+      discogsUnavailable: false,
+      showSupportProjectToast: false,
+    };
+    queryClient.setQueryData(AuthQueryKeys.all(), authStatus);
+
+    const metadata = addPlaylistTrackBodyFactory.opening();
+
+    const { result } = renderFeatureHook(
+      () =>
+        useReleasePlaylistPickerController({
+          metadata,
+          trackTitle: "Opening",
+        }),
+      {
+        authInitialState: testAuthenticatedAuthState,
+        queryClient,
+      },
+    );
+
+    await act(async () => {
+      await result.current.createDialogProps.onCreate({
+        name: "New list",
+        publicDescription: "For the floor",
+      });
+    });
+
+    expect(
+      sessionStorage.getItem(SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY),
+    ).toBe("firstPlaylist");
+    expect(queryClient.getQueryData<AuthStatus>(AuthQueryKeys.all())).toEqual({
+      ...authStatus,
+      showSupportProjectToast: true,
+    });
   });
 });

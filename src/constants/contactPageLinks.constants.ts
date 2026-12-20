@@ -88,7 +88,7 @@ export const CONTACT_PAGE_LINK_TILES = [
     id: "legal",
     eyebrow: "Legal",
     title: "Terms and support",
-    body: "Privacy, account deletion, and donating.",
+    body: "Privacy, account deletion, and one-time support.",
     links: [
       { href: "/legal", label: "Terms and privacy" },
       { href: "/about#support", label: "Support the app" },

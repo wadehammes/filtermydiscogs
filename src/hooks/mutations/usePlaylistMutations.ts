@@ -11,6 +11,7 @@ import {
 } from "src/hooks/queries/querykeys.constants";
 import type { AddPlaylistTrackBody } from "src/lib/validation/playlist.schemas";
 import type { PlaylistDetail } from "src/types/playlist.types";
+import { applySupportProjectToastFromApi } from "src/utils/supportProjectToastFromApi";
 import { toast } from "src/utils/toast";
 
 type ReorderPlaylistTracksVariables = {
@@ -56,12 +57,13 @@ export const useUpdatePlaylistMutation = () => {
       playlistId: string;
       payload: UpdatePlaylistPayload;
     }) => api.updatePlaylist(playlistId, payload),
-    onSuccess: (playlist) => {
-      invalidatePlaylists(queryClient, userId ?? null, playlist.id);
+    onSuccess: (result) => {
+      applySupportProjectToastFromApi(queryClient, result);
+      invalidatePlaylists(queryClient, userId ?? null, result.playlist.id);
       if (userId) {
         queryClient.setQueryData(
-          PlaylistQueryKeys.byUserAndId(userId, playlist.id),
-          playlist,
+          PlaylistQueryKeys.byUserAndId(userId, result.playlist.id),
+          result.playlist,
         );
       }
     },
@@ -79,7 +81,8 @@ export const useCreatePlaylistMutation = () => {
 
   return useMutation({
     mutationFn: (payload: CreatePlaylistPayload) => api.createPlaylist(payload),
-    onSuccess: () => {
+    onSuccess: (result) => {
+      applySupportProjectToastFromApi(queryClient, result);
       invalidatePlaylists(queryClient, userId ?? null);
     },
     onError: () => {

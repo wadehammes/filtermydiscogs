@@ -6,6 +6,7 @@ import type {
   PublicPlaylistEngagementResponse,
   PublicPlaylistResponse,
 } from "src/types/playlist.types";
+import type { SupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 
 export type UpdatePlaylistPayload = {
   name?: string;
@@ -60,10 +61,14 @@ export type CreatePlaylistPayload = {
   publicDescription?: string;
 };
 
+export type CreatePlaylistResult = {
+  playlist: PlaylistSummary;
+} & SupportProjectToastApiFields;
+
 export const createPlaylist = async ({
   name,
   publicDescription,
-}: CreatePlaylistPayload): Promise<PlaylistSummary> => {
+}: CreatePlaylistPayload): Promise<CreatePlaylistResult> => {
   const response = await fetch("/api/playlists", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -78,8 +83,7 @@ export const createPlaylist = async ({
     await throwPlaylistApiError(response);
   }
 
-  const data = (await response.json()) as { playlist: PlaylistSummary };
-  return data.playlist;
+  return (await response.json()) as CreatePlaylistResult;
 };
 
 export const fetchPlaylist = async (
@@ -171,10 +175,14 @@ export const recordPublicPlaylistPlay = async (
   return response.json() as Promise<PublicPlaylistEngagementResponse>;
 };
 
+export type UpdatePlaylistResult = {
+  playlist: PlaylistDetail;
+} & SupportProjectToastApiFields;
+
 export const updatePlaylist = async (
   playlistId: string,
   payload: UpdatePlaylistPayload,
-): Promise<PlaylistDetail> => {
+): Promise<UpdatePlaylistResult> => {
   const response = await fetch(
     `/api/playlists/${encodeURIComponent(playlistId)}`,
     {
@@ -189,8 +197,7 @@ export const updatePlaylist = async (
     await throwPlaylistApiError(response);
   }
 
-  const data = (await response.json()) as { playlist: PlaylistDetail };
-  return data.playlist;
+  return (await response.json()) as UpdatePlaylistResult;
 };
 
 export const deletePlaylist = async (playlistId: string): Promise<void> => {

@@ -30,10 +30,12 @@ import type {
   OptimisticUpdateContext,
   ReleaseCrateMembershipResponse,
 } from "src/types/crate.types";
+import type { SupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 import {
   patchReleaseCrateMembershipCache,
   setReleaseCrateMembershipCache,
 } from "src/utils/releaseCrateMembershipCache";
+import { applySupportProjectToastFromApi } from "src/utils/supportProjectToastFromApi";
 import { syncAuthQueryCacheOnUnauthorized } from "src/utils/syncAuthQueryCache";
 import { toast } from "src/utils/toast";
 
@@ -43,7 +45,7 @@ interface CreateCrateRequest {
 
 type UpdateCrateRequest = Partial<CrateUpdatePayload>;
 
-interface CrateMutationResponse {
+type CrateMutationResponse = SupportProjectToastApiFields & {
   crate: CrateUpdatePayload & {
     user_id: number;
     id: string;
@@ -51,7 +53,7 @@ interface CrateMutationResponse {
     created_at: Date;
     updated_at: Date;
   };
-}
+};
 
 interface SyncCratesRequest {
   collectionInstanceIds: string[];
@@ -363,6 +365,7 @@ export const useUpdateCrateMutation = (userId: string | null) => {
       );
     },
     onSuccess: (data, variables) => {
+      applySupportProjectToastFromApi(queryClient, data);
       queryClient.setQueryData(cratesQueryOptions(userId).queryKey, (old) => {
         if (!old) {
           return old;

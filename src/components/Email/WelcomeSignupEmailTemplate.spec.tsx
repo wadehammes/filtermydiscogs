@@ -26,7 +26,7 @@ describe("WelcomeSignupEmailTemplate", () => {
       screen.getByRole("link", { name: "Open Collection" }),
     ).toHaveAttribute("href", "https://www.filtermydisco.gs/collection");
     expect(
-      screen.getByRole("link", { name: "One-time donations" }),
+      screen.getByRole("link", { name: "One-time support" }),
     ).toHaveAttribute("href", "https://www.filtermydisco.gs/about#support");
     expect(screen.getByTestId("email-img")).toHaveAttribute(
       "data-src",

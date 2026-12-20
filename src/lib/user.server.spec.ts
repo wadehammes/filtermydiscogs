@@ -33,8 +33,18 @@ beforeEach(async () => {
 });
 
 describe("readSupportProjectToastEligible", () => {
-  it("when no user row exists yet, returns true", async () => {
+  it("when no user row exists yet, returns false", async () => {
     mockUsersFirst.mockResolvedValue(null);
+
+    await expect(readSupportProjectToastEligible(42)).resolves.toBe(false);
+  });
+
+  it("when support toast is pending and the user has not dismissed, returns true", async () => {
+    mockUsersFirst.mockResolvedValue({
+      loginCount: 1,
+      supportToastDismissed: false,
+      supportToastPending: true,
+    } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await expect(readSupportProjectToastEligible(42)).resolves.toBe(true);
   });
@@ -43,6 +53,7 @@ describe("readSupportProjectToastEligible", () => {
     mockUsersFirst.mockResolvedValue({
       supportToastDismissed: true,
       loginCount: 2,
+      supportToastPending: false,
     } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await expect(readSupportProjectToastEligible(42)).resolves.toBe(false);
@@ -52,6 +63,7 @@ describe("readSupportProjectToastEligible", () => {
     mockUsersFirst.mockResolvedValue({
       loginCount: 2,
       supportToastDismissed: false,
+      supportToastPending: false,
     } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await expect(readSupportProjectToastEligible(42)).resolves.toBe(true);
@@ -61,6 +73,7 @@ describe("readSupportProjectToastEligible", () => {
     mockUsersFirst.mockResolvedValue({
       loginCount: 1,
       supportToastDismissed: false,
+      supportToastPending: false,
     } as Awaited<ReturnType<typeof mockUsersFirst>>);
 
     await expect(readSupportProjectToastEligible(42)).resolves.toBe(false);

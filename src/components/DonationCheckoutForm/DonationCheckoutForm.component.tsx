@@ -9,6 +9,7 @@ import {
   DONATION_STRIPE_CHECKOUT_NOTE,
   type DonationCheckoutReturnTo,
 } from "src/constants/donate.constants";
+import { SUPPORT_PROJECT_CHECKOUT_SUBMIT_LABEL } from "src/constants/supportProjectToast.constants";
 import { useDonationCheckoutForm } from "src/hooks/useDonationCheckoutForm.hook";
 import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./DonationCheckoutForm.module.css";
@@ -102,7 +103,7 @@ export const DonationCheckoutForm = ({
                 isLoading={isCustomDonationSubmitting}
                 loadingText="Redirecting..."
               >
-                Donate
+                {SUPPORT_PROJECT_CHECKOUT_SUBMIT_LABEL}
               </Button>
             </div>
             {errors.amountCents && customAmountDollars.trim() !== "" ? (

@@ -26,6 +26,12 @@ jest.mock("ai", () => ({
 
 jest.mock("src/lib/api-helpers");
 
+jest.mock("src/lib/support-project-toast.server", () => ({
+  maybeQueueSupportToastAfterFirstCollectionAsk: jest.fn(async () => ({
+    showSupportProjectToast: false,
+  })),
+}));
+
 type RouteModule =
   typeof import("src/app/api/collection/interpret-prompt/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");

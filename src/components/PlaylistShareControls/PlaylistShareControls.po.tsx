@@ -1,3 +1,4 @@
+import type { QueryClient } from "@tanstack/react-query";
 import type { RenderResult } from "@testing-library/react";
 import { api } from "src/api/urls";
 import { PlaylistDrawerProvider } from "src/components/PlaylistDrawer/PlaylistDrawer.context";
@@ -17,6 +18,8 @@ import {
   TestProviders,
   testAuthenticatedAuthState,
 } from "src/tests/utils/testProviders";
+import type { PlaylistDetail } from "src/types/playlist.types";
+import type { SupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 import { render } from "test-utils";
 
 jest.mock("src/api/urls");
@@ -28,6 +31,8 @@ const playlistsApiError = new Error("Playlists API request failed");
 export class PlaylistShareControlsPageObject extends BasePageObject {
   public testId = "fmdPlaylistShareControls";
 
+  public mockApi = mockApi;
+
   constructor(props: BasePageObjectProps = {}) {
     super(props);
     this.setupMocks();
@@ -36,7 +41,27 @@ export class PlaylistShareControlsPageObject extends BasePageObject {
   setupMocks(): void {
     jest.clearAllMocks();
     setupDefaultCrateApiMocks(mockApi);
+    if (!jest.isMockFunction(mockApi.updatePlaylist)) {
+      Object.assign(mockApi, { updatePlaylist: jest.fn() });
+    }
     mockApiResponse(true, mockApi.playlists, [], playlistsApiError);
+  }
+
+  mockUpdatePlaylistResponse(
+    playlist: PlaylistDetail,
+    toastFields: SupportProjectToastApiFields = {
+      showSupportProjectToast: false,
+    },
+  ) {
+    mockApiResponse(
+      true,
+      mockApi.updatePlaylist,
+      {
+        playlist,
+        ...toastFields,
+      },
+      playlistsApiError,
+    );
   }
 
   mockActivePlaylist(
@@ -53,11 +78,12 @@ export class PlaylistShareControlsPageObject extends BasePageObject {
     mockPendingApiResponse(mockApi.playlist);
   }
 
-  private playlistShareControlsElement() {
+  private playlistShareControlsElement(queryClient?: QueryClient) {
     return (
       <TestProviders
         authInitialState={testAuthenticatedAuthState}
         includeCollectionSync={false}
+        {...(queryClient !== undefined ? { queryClient } : {})}
       >
         <ReleasePlaybackTestTree>
           <PlaylistDrawerProvider
@@ -71,7 +97,9 @@ export class PlaylistShareControlsPageObject extends BasePageObject {
     );
   }
 
-  renderPlaylistShareControls(): RenderResult {
-    return render(this.playlistShareControlsElement());
+  renderPlaylistShareControls(options?: {
+    queryClient?: QueryClient;
+  }): RenderResult {
+    return render(this.playlistShareControlsElement(options?.queryClient));
   }
 }

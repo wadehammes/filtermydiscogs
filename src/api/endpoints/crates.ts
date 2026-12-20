@@ -11,6 +11,7 @@ import type {
   PaginationInfo,
   ReleaseCrateMembershipResponse,
 } from "src/types/crate.types";
+import type { SupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 import {
   CrateSyncError,
   inferCrateSyncBlockedReason,
@@ -286,9 +287,7 @@ export const updateCrateLayout = async (
 export const updateCrate = async (
   crateId: string,
   updates: Partial<CrateUpdatePayload>,
-): Promise<{
-  crate: Crate;
-}> => {
+): Promise<{ crate: Crate } & SupportProjectToastApiFields> => {
   try {
     const bodyString = JSON.stringify(updates);
     const response = await fetch(`/api/crates/${crateId}`, {

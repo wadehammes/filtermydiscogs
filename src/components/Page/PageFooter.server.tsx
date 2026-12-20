@@ -6,6 +6,7 @@ import { PageFooterStatsClient } from "src/components/Page/PageFooterStats.clien
 import { PageFooterStats } from "src/components/Page/PageFooterStats.server";
 import { SupportProjectNavLink } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
 import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
+import { SUPPORT_PROJECT_ABOUT_PATH } from "src/constants/supportProjectToast.constants";
 import Heart from "src/styles/icons/heart-thin.svg";
 import styles from "./Page.module.css";
 
@@ -85,7 +86,7 @@ export const PageFooter = async ({
               [styles.onGradientMuted]: variant === "gradient",
             })}
           >
-            <SupportProjectNavLink>
+            <SupportProjectNavLink donatePath={SUPPORT_PROJECT_ABOUT_PATH}>
               Contribute to the project
             </SupportProjectNavLink>
           </span>

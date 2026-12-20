@@ -9,7 +9,19 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 import { suppressConsoleError } from "src/tests/utils/suppressConsoleError";
+
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
+
+jest.mock("src/lib/support-project-toast.server", () => ({
+  ...jest.requireActual<typeof import("src/lib/support-project-toast.server")>(
+    "src/lib/support-project-toast.server",
+  ),
+  maybeQueueSupportToastAfterFirstPublicShare: jest.fn(),
+}));
 
 jest.mock("src/lib/playlist.server", () => ({
   deletePlaylist: jest.fn(),
@@ -84,12 +96,19 @@ beforeAll(async () => {
 describe("/api/playlists/[id]", () => {
   const params = Promise.resolve({ id: playlistId });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     jest.spyOn(NextResponse, "json").mockImplementation((body, init) => {
       return new NextResponse(JSON.stringify(body), init);
     });
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
+    dbMock.orm.Playlists.first.mockResolvedValue({ private: true });
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstPublicShare)
+      .mockResolvedValue({ showSupportProjectToast: false });
   });
 
   it("GET returns playlist detail for the verified user", async () => {
@@ -173,6 +192,40 @@ describe("/api/playlists/[id]", () => {
     expect(mockRevalidatePublicShareSeo).toHaveBeenCalledWith({
       kind: "playlist",
       id: playlistId,
+    });
+  });
+
+  it("when a playlist becomes public and toast queues, PATCH includes support toast fields", async () => {
+    const updatedDetail = playlistDetailFactory.build({
+      id: playlistId,
+      private: false,
+    });
+    mockUpdatePlaylistFields.mockResolvedValue(true);
+    mockGetPlaylistDetail.mockResolvedValue(updatedDetail);
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstPublicShare)
+      .mockResolvedValue({
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstPublicShare",
+      });
+
+    const response = await Patch(
+      new NextRequest(`http://localhost/api/playlists/${playlistId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ private: false }),
+      }),
+      { params },
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      playlist: updatedDetail,
+      showSupportProjectToast: true,
+      supportProjectToastContext: "firstPublicShare",
     });
   });
 

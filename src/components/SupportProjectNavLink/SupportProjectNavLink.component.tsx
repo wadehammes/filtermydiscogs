@@ -3,18 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ComponentProps, MouseEvent } from "react";
-import { SUPPORT_PROJECT_ABOUT_PATH } from "src/constants/supportProjectToast.constants";
 import {
-  navigateToPathHash,
-  splitPathHashHref,
-} from "src/utils/hashNavigation";
+  type SUPPORT_PROJECT_ABOUT_PATH,
+  SUPPORT_PROJECT_DONATE_PATH,
+} from "src/constants/supportProjectToast.constants";
+import { runSupportProjectNavLinkSamePathNavigation } from "src/utils/supportProjectNavLinkClick";
 
-type SupportProjectNavLinkProps = Omit<ComponentProps<typeof Link>, "href">;
-
-const supportTarget = splitPathHashHref(SUPPORT_PROJECT_ABOUT_PATH);
+export type SupportProjectNavLinkProps = Omit<
+  ComponentProps<typeof Link>,
+  "href"
+> & {
+  donatePath?:
+    | typeof SUPPORT_PROJECT_DONATE_PATH
+    | typeof SUPPORT_PROJECT_ABOUT_PATH;
+};
 
 export const SupportProjectNavLink = ({
   children,
+  donatePath = SUPPORT_PROJECT_DONATE_PATH,
   onClick,
   ...props
 }: SupportProjectNavLinkProps) => {
@@ -27,20 +33,16 @@ export const SupportProjectNavLink = ({
       return;
     }
 
-    const currentPathname = window.location.pathname;
-
-    if (currentPathname === supportTarget.pathname) {
-      navigateToPathHash({
-        href: SUPPORT_PROJECT_ABOUT_PATH,
-        currentPathname,
-        router,
-        event,
-      });
-    }
+    runSupportProjectNavLinkSamePathNavigation({
+      currentPathname: window.location.pathname,
+      targetHref: donatePath,
+      event,
+      push: router.push,
+    });
   };
 
   return (
-    <Link href={SUPPORT_PROJECT_ABOUT_PATH} onClick={handleClick} {...props}>
+    <Link href={donatePath} onClick={handleClick} {...props}>
       {children}
     </Link>
   );

@@ -74,7 +74,7 @@ export const useReleaseTracklistAddAllPlaylistController = ({
         name: name.trim(),
         publicDescription,
       });
-      await addAllToPlaylist(created.id, created.name);
+      await addAllToPlaylist(created.playlist.id, created.playlist.name);
       setShowCreateDialog(false);
     },
     [addAllToPlaylist, createPlaylistMutation],

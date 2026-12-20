@@ -17,6 +17,13 @@ const dbMock = createDbModuleMock();
 
 jest.mock("src/lib/db", () => dbMock);
 
+jest.mock("src/lib/support-project-toast.server", () => ({
+  ...jest.requireActual<typeof import("src/lib/support-project-toast.server")>(
+    "src/lib/support-project-toast.server",
+  ),
+  maybeQueueSupportToastAfterFirstPublicShare: jest.fn(),
+}));
+
 jest.mock("src/lib/api-helpers", () => ({
   getVerifiedUserFromRequestWithRateLimit: jest.fn(),
   auditDatabaseOperation: jest.fn(),
@@ -198,11 +205,17 @@ describe("GET /api/crates/[id]", () => {
 });
 
 describe("PUT /api/crates/[id]", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     jest.spyOn(NextResponse, "json").mockImplementation((body, init) => {
       return new NextResponse(JSON.stringify(body), init);
     });
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstPublicShare)
+      .mockResolvedValue({ showSupportProjectToast: false });
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
     mockCratesFirst.mockResolvedValue(
       toOrmCrate(
@@ -248,6 +261,49 @@ describe("PUT /api/crates/[id]", () => {
       crate: expect.objectContaining({ name: "Renamed Crate" }),
     });
     expect(mockAudit).toHaveBeenCalled();
+  });
+
+  it("when a crate becomes public and toast queues, PUT includes support toast fields", async () => {
+    mockCratesFirst.mockResolvedValue(
+      toOrmCrate(
+        crateFactory.defaultTestCrate({
+          id: CRATE_ID,
+          user_id: USER_ID,
+          name: "My Crate",
+          private: true,
+        }),
+      ),
+    );
+    mockCratesUpdate.mockResolvedValue(
+      toOrmCrate(
+        crateFactory.defaultTestCrate({
+          id: CRATE_ID,
+          user_id: USER_ID,
+          name: "My Crate",
+          private: false,
+        }),
+      ),
+    );
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstPublicShare)
+      .mockResolvedValue({
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstPublicShare",
+      });
+
+    const response = await Put(createPutRequest({ private: false }), {
+      params: Promise.resolve({ id: CRATE_ID }),
+    });
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      crate: expect.objectContaining({ private: false }),
+      showSupportProjectToast: true,
+      supportProjectToastContext: "firstPublicShare",
+    });
   });
 
   it("returns 409 when another crate already uses the name", async () => {

@@ -11,6 +11,7 @@ describe("DonationCheckoutForm", () => {
 
   it("renders preset amounts and custom donation controls", () => {
     po.renderDonationCheckoutForm();
+    expect(screen.getByRole("button", { name: "$2" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "$5" })).toBeInTheDocument();
     expect(
       screen.getByRole("spinbutton", {

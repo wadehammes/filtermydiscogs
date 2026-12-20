@@ -5,8 +5,10 @@ import {
 } from "src/lib/api-helpers";
 import { interpretCollectionCommand } from "src/lib/collection-command-interpret.server";
 import { privateRouteJson } from "src/lib/private-route-response";
+import { maybeQueueSupportToastAfterFirstCollectionAsk } from "src/lib/support-project-toast.server";
 import { collectionCommandPromptBodySchema } from "src/lib/validation/collectionCommand.schemas";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
+import { toSupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 
 export async function POST(request: NextRequest) {
   try {
@@ -61,11 +63,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const supportToast = await maybeQueueSupportToastAfterFirstCollectionAsk(
+      verified.user.userId,
+    );
+    const supportToastFields = toSupportProjectToastApiFields(supportToast);
+
     if (result.mode === "setList") {
-      return privateRouteJson({ mode: "setList", setList: result.setList });
+      return privateRouteJson({
+        mode: "setList",
+        setList: result.setList,
+        ...supportToastFields,
+      });
     }
 
-    return privateRouteJson({ mode: "filter", intent: result.intent });
+    return privateRouteJson({
+      mode: "filter",
+      intent: result.intent,
+      ...supportToastFields,
+    });
   } catch (error) {
     return createErrorResponse(error, {
       route: "/api/collection/interpret-prompt",

@@ -20,11 +20,11 @@ describe("faqAnswer", () => {
   it("when answer parts mix text and links, plain text uses link labels", () => {
     const parts: SiteFaqAnswerPart[] = [
       { type: "text", text: "Free. " },
-      { type: "link", href: "/about#support", label: "Donations" },
+      { type: "link", href: "/about#support", label: "Support the app" },
       { type: "text", text: " on About." },
     ];
 
-    expect(faqAnswerPlainText(parts)).toBe("Free. Donations on About.");
+    expect(faqAnswerPlainText(parts)).toBe("Free. Support the app on About.");
   });
 
   it("when seeAlso links exist, appends related labels for structured data", () => {

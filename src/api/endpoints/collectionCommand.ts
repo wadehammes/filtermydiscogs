@@ -8,11 +8,18 @@ import type {
   CollectionCommandSetListCandidate,
   CollectionCommandSetListRecommendation,
 } from "src/lib/validation/collectionCommandSetList.schemas";
+import type { SupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 import { definedProps } from "src/utils/definedProps";
 
 export type InterpretCollectionCommandResponse =
-  | { mode: "filter"; intent: CollectionCommandIntent }
-  | { mode: "setList"; setList: CollectionCommandSetListRecommendation };
+  | ({
+      mode: "filter";
+      intent: CollectionCommandIntent;
+    } & SupportProjectToastApiFields)
+  | ({
+      mode: "setList";
+      setList: CollectionCommandSetListRecommendation;
+    } & SupportProjectToastApiFields);
 
 export const interpretCollectionCommand = async ({
   prompt,

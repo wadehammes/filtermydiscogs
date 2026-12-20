@@ -1,7 +1,10 @@
 import { SITE_NAME } from "src/constants/siteMetadata";
-import { SUPPORT_PROJECT_ABOUT_PATH } from "src/constants/supportProjectToast.constants";
+import {
+  SUPPORT_PROJECT_ABOUT_PATH,
+  SUPPORT_PROJECT_DONATE_PATH,
+} from "src/constants/supportProjectToast.constants";
 
-export const DONATION_PRESET_AMOUNTS_CENTS = [500, 1000, 2500] as const;
+export const DONATION_PRESET_AMOUNTS_CENTS = [200, 500, 1000, 2500] as const;
 
 export const DONATION_MIN_CENTS = 100;
 
@@ -35,9 +38,10 @@ export const getDonateCheckoutUrls = (
   returnTo: DonationCheckoutReturnTo = "about",
 ) => {
   if (returnTo === "settings") {
+    const settingsSupportPath = `${siteUrl}${SUPPORT_PROJECT_DONATE_PATH}`;
     return {
-      successUrl: `${siteUrl}/settings?section=support&${DONATION_SUCCESS_QUERY_PARAM}=${DONATION_SUCCESS_QUERY_VALUE}`,
-      cancelUrl: `${siteUrl}/settings?section=support`,
+      successUrl: `${settingsSupportPath}&${DONATION_SUCCESS_QUERY_PARAM}=${DONATION_SUCCESS_QUERY_VALUE}`,
+      cancelUrl: settingsSupportPath,
     };
   }
 

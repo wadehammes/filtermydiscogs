@@ -40,7 +40,7 @@ export class PlaylistDrawerFooterPageObject extends BasePageObject {
     mockApiResponse(
       true,
       mockApi.updatePlaylist,
-      { ...playlist, name: "Renamed playlist" },
+      { playlist: { ...playlist, name: "Renamed playlist" } },
       playlistsApiError,
     );
     mockApiResponse(true, mockApi.deletePlaylist, undefined, playlistsApiError);

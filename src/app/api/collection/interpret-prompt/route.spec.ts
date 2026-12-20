@@ -16,6 +16,10 @@ jest.mock("src/lib/collection-command-interpret.server", () => ({
   interpretCollectionCommand: jest.fn(),
 }));
 
+jest.mock("src/lib/support-project-toast.server", () => ({
+  maybeQueueSupportToastAfterFirstCollectionAsk: jest.fn(),
+}));
+
 type RouteModule =
   typeof import("src/app/api/collection/interpret-prompt/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
@@ -49,6 +53,13 @@ beforeEach(async () => {
     "src/lib/collection-command-interpret.server"
   );
   mockInterpret = jest.mocked(interpretModule.interpretCollectionCommand);
+
+  const supportToastServer = await import(
+    "src/lib/support-project-toast.server"
+  );
+  jest
+    .mocked(supportToastServer.maybeQueueSupportToastAfterFirstCollectionAsk)
+    .mockResolvedValue({ showSupportProjectToast: false });
 });
 
 describe("POST /api/collection/interpret-prompt", () => {
@@ -94,6 +105,38 @@ describe("POST /api/collection/interpret-prompt", () => {
       collectionStyleTags,
       collectionFormatTags,
     });
+  });
+
+  it("when first Collection Ask queues a toast, includes support toast fields", async () => {
+    mockGetVerifiedUser.mockResolvedValue(verifiedUser);
+    mockInterpret.mockResolvedValue({
+      mode: "filter",
+      intent: collectionCommandIntentFactory.withStyles(["Techno"]),
+    });
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstCollectionAsk)
+      .mockResolvedValue({
+        showSupportProjectToast: true,
+        supportProjectToastContext: "collectionAsk",
+      });
+
+    const response = await Post(
+      new NextRequest("http://localhost/api/collection/interpret-prompt", {
+        method: "POST",
+        body: JSON.stringify({ prompt: "techno on vinyl" }),
+      }),
+    );
+    const body = (await response.json()) as {
+      showSupportProjectToast: boolean;
+      supportProjectToastContext: string;
+    };
+
+    expect(response.status).toBe(200);
+    expect(body.showSupportProjectToast).toBe(true);
+    expect(body.supportProjectToastContext).toBe("collectionAsk");
   });
 
   it("returns filter intent when interpret succeeds", async () => {

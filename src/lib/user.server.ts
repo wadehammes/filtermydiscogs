@@ -76,18 +76,18 @@ export const readSupportProjectToastEligible = async (
   discogsUserId: number,
 ): Promise<boolean> => {
   const user = await orm.Users.where({ discogsUserId })
-    .select("supportToastDismissed", "loginCount")
+    .select("supportToastDismissed", "loginCount", "supportToastPending")
     .first();
 
   if (user == null) {
-    return true;
+    return false;
   }
 
   if (user.supportToastDismissed) {
     return false;
   }
 
-  return user.loginCount > 1;
+  return user.supportToastPending || user.loginCount > 1;
 };
 
 export const readSupportProjectToastEligibleBestEffort = (

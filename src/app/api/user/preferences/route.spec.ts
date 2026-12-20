@@ -19,6 +19,13 @@ jest.mock("src/lib/api-helpers", () => ({
   getVerifiedUserFromRequestWithRateLimit: jest.fn(),
 }));
 
+jest.mock("src/lib/support-project-toast.server", () => ({
+  ...jest.requireActual<typeof import("src/lib/support-project-toast.server")>(
+    "src/lib/support-project-toast.server",
+  ),
+  maybeQueueSupportToastAfterFirstSavedView: jest.fn(),
+}));
+
 type RouteModule = typeof import("src/app/api/user/preferences/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
 
@@ -56,11 +63,17 @@ beforeAll(async () => {
 });
 
 describe("/api/user/preferences", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     jest.spyOn(NextResponse, "json").mockImplementation((body, init) => {
       return new NextResponse(JSON.stringify(body), init);
     });
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstSavedView)
+      .mockResolvedValue({ showSupportProjectToast: false });
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
     mockUsersFirst.mockResolvedValue({
       preferences: defaultPreferences,
@@ -153,6 +166,69 @@ describe("/api/user/preferences", () => {
         theme: "dark",
       },
     });
+  });
+
+  it("when first saved view queues a toast, PATCH upsert preserves refreshed engagement", async () => {
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstSavedView)
+      .mockResolvedValue({
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstSavedView",
+      });
+    mockUsersFirst
+      .mockResolvedValueOnce({
+        preferences: {
+          ...defaultPreferences,
+          filterViews: [],
+        },
+      })
+      .mockResolvedValueOnce({
+        preferences: {
+          ...defaultPreferences,
+          _engagement: { firstSavedViewDone: true },
+        },
+      });
+    mockUsersUpsert.mockResolvedValue({
+      preferences: {
+        ...defaultPreferences,
+        theme: "dark",
+      },
+    });
+
+    const firstView = {
+      id: "view-techno",
+      name: "Techno digs",
+      filters: defaultPreferences.filters,
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+
+    const response = await Patch(
+      new NextRequest("http://localhost/api/user/preferences", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          filterViews: [firstView],
+        }),
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockUsersFirst).toHaveBeenCalledTimes(2);
+    const upsertPayload = mockUsersUpsert.mock.calls[0]?.[0];
+    expect(upsertPayload?.update?.preferences).toMatchObject({
+      _engagement: { firstSavedViewDone: true },
+    });
+    await expect(response.json()).resolves.toEqual(
+      expect.objectContaining({
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstSavedView",
+      }),
+    );
   });
 
   it("PATCH rejects invalid filter payloads", async () => {
