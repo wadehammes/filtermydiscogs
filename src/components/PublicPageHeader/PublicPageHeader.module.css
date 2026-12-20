@@ -140,7 +140,7 @@
   font-family: var(--nav-link-font-family);
   font-size: var(--nav-link-font-size);
   font-weight: var(--nav-link-font-weight);
-  letter-spacing: var(--nav-link-letter-spacing);
+  letter-spacing: 0;
   line-height: var(--nav-link-line-height);
   text-decoration: none;
   transition: color var(--transition-normal);

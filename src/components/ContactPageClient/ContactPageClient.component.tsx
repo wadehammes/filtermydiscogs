@@ -15,8 +15,8 @@ import {
 } from "src/constants/contactPageLinks.constants";
 import { useAuth } from "src/context/auth.context";
 import { runSubmitBugReport } from "src/lib/sentry/runSubmitBugReport.client";
+import marketingLabels from "src/styles/modules/marketing-labels.module.css";
 import marketingPublicPage from "src/styles/modules/marketing-public-page.module.css";
-import typography from "src/styles/modules/typography.module.css";
 import styles from "./ContactPageClient.module.css";
 
 export const ContactPageClient = () => {
@@ -91,7 +91,9 @@ export const ContactPageClient = () => {
           {CONTACT_PAGE_LINK_TILES.map((tile) => (
             <article key={tile.id} className={marketingPublicPage.tile}>
               <div className={styles.tileMain}>
-                <p className={typography.sectionEyebrow}>{tile.eyebrow}</p>
+                <p className={marketingLabels.marketingSectionLabel}>
+                  {tile.eyebrow}
+                </p>
                 <h3 className={marketingPublicPage.tileTitle}>{tile.title}</h3>
                 <p className={marketingPublicPage.tileBody}>{tile.body}</p>
               </div>

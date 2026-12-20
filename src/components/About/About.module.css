@@ -230,11 +230,9 @@
 
   dt {
     color: var(--foreground);
-    font-size: var(--text-xs);
-    font-weight: var(--font-semibold);
-    letter-spacing: 0.04em;
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
     margin: 0;
-    text-transform: uppercase;
   }
 
   dd {

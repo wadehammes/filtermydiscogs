@@ -18,6 +18,7 @@ import { SITE_NAME, SITE_TAGLINE } from "src/constants/siteMetadata";
 import { SUPPORT_SECTION_ID } from "src/constants/supportProjectToast.constants";
 import { useHashScrollOnMount } from "src/hooks/useHashScrollOnMount.hook";
 import FMDIcon from "src/styles/icons/fmd-icon.svg";
+import marketingLabels from "src/styles/modules/marketing-labels.module.css";
 import marketingPublicPage from "src/styles/modules/marketing-public-page.module.css";
 import typography from "src/styles/modules/typography.module.css";
 import styles from "./About.module.css";
@@ -39,7 +40,7 @@ export const AboutClient = () => {
           </div>
           <div className={styles.introCopy} data-prose-flow>
             <div className={styles.introTitle}>
-              <p className={typography.brandEyebrow}>About</p>
+              <p className={marketingLabels.marketingSectionLabel}>About</p>
               <h1 className={marketingPublicPage.tileHeading}>
                 {SITE_TAGLINE}
               </h1>
@@ -52,7 +53,10 @@ export const AboutClient = () => {
           className={classNames(marketingPublicPage.tile, styles.tileWhy)}
           aria-labelledby="about-why-heading"
         >
-          <p id="about-why-heading" className={typography.sectionEyebrow}>
+          <p
+            id="about-why-heading"
+            className={marketingLabels.marketingSectionLabel}
+          >
             {ABOUT_WHY_HEADING}
           </p>
           <div className={styles.whyBody} data-prose-flow>
@@ -73,7 +77,7 @@ export const AboutClient = () => {
           <article
             className={classNames(marketingPublicPage.tile, styles.tileGithub)}
           >
-            <p className={typography.sectionEyebrow}>Code</p>
+            <p className={marketingLabels.marketingSectionLabel}>Code</p>
             <h2 className={marketingPublicPage.tileTitle}>
               {ABOUT_GITHUB_TILE_TITLE}
             </h2>
@@ -101,7 +105,7 @@ export const AboutClient = () => {
           <article
             className={classNames(marketingPublicPage.tile, styles.tileContact)}
           >
-            <p className={typography.sectionEyebrow}>Contact</p>
+            <p className={marketingLabels.marketingSectionLabel}>Contact</p>
             <h2 className={marketingPublicPage.tileTitle}>Get in touch</h2>
             <dl className={styles.contactList}>
               <div className={styles.contactItem}>
@@ -155,7 +159,7 @@ export const AboutClient = () => {
           <article
             className={classNames(marketingPublicPage.tile, styles.tileLegal)}
           >
-            <p className={typography.sectionEyebrow}>Legal</p>
+            <p className={marketingLabels.marketingSectionLabel}>Legal</p>
             <h2 className={marketingPublicPage.tileTitle}>Terms & data</h2>
             <p className={marketingPublicPage.tileBody}>
               {ABOUT_LEGAL_TILE_BODY}

@@ -26,7 +26,6 @@ export const LoginFeatureRow = ({ feature, index }: LoginFeatureRowProps) => (
     aria-labelledby={`feature-${index}`}
   >
     <div className={styles.featureCopy}>
-      <p className={typography.sectionEyebrow}>{feature.eyebrow}</p>
       <h2 id={`feature-${index}`} className={typography.sectionHeading}>
         {feature.title}
       </h2>

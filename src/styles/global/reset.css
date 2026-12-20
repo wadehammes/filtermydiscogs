@@ -90,6 +90,7 @@
 
   html {
     scrollbar-gutter: stable;
+    overflow-x: clip;
   }
 
   html,
@@ -116,6 +117,7 @@
     line-height: 1;
     background-color: var(--page-background, var(--background));
     min-height: 100dvh;
+    overflow-x: clip;
   }
 
   h1,

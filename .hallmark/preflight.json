@@ -1,0 +1,31 @@
+{
+  "project": "filtermydiscogs",
+  "generated": "2026-12-20",
+  "designMd": false,
+  "brandSpec": false,
+  "framework": "Next.js 16 App Router, CSS Modules, no Tailwind",
+  "fonts": {
+    "display": "DM Sans (--font-dm-sans) via next/font",
+    "meta": "JetBrains Mono (--font-mono)",
+    "citation": "src/app/layout.tsx:18-31"
+  },
+  "tokens": {
+    "root": "src/styles/themes/base.css, colors.css, index.css + per-theme overrides (discogs, midnight, …)",
+    "theming": "data-theme on html, user-selectable in Settings (~15 palettes)",
+    "citation": "src/styles/themes/"
+  },
+  "product": {
+    "name": "FilterMyDisco.gs",
+    "url": "https://www.filtermydisco.gs",
+    "demo": "https://youtu.be/8g-4ydF1A7U",
+    "localDev": "pnpm dev → http://localhost:6767"
+  },
+  "preserved": [
+    "Multi-theme system and Settings theme picker",
+    "CSS module + token conventions (handbook)",
+    "OAuth login wiring, routes, test hooks",
+    "Login preview demo / product screenshots in hero"
+  ],
+  "hallmarkGenre": "atmospheric",
+  "introduced": []
+}

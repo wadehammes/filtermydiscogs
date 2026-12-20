@@ -1,9 +1,8 @@
 import { LOGIN_FEATURES } from "src/components/Login/loginFeatures.constants";
-
 export const LOGIN_PAGE_SITE_COPY = {
-  tagline: "Discover and play your Discogs collection",
+  tagline: "Search, filter, and play your collection",
   heroLead:
-    "Deep sorting and filtering, natural-language search, crates and playlists with in-app playback, cover-art mosaics, and more.",
+    "Filter your synced Discogs collection, search it with Collection Ask in plain language, and play tracks in the app.",
   lead: "Discogs catalogs your physical media. FilterMyDisco.gs is a free companion to search and filter it, queue tracks for in-app playback, build playlists and crates, and publish public pages for crates and playlists.",
   description:
     "Free Discogs companion: filter by genre, style, format, and year; queue in-app playback; build and publish public crates and playlists. Sign in with OAuth.",
@@ -13,9 +12,9 @@ export const LOGIN_PAGE_SITE_COPY = {
 
 export const LOGIN_PAGE_UI_COPY = {
   bottomCtaHeading: "Connect your collection",
-  featuresSectionHeading: "Features",
+  featuresSectionHeading: "Capabilities",
   featuresSectionLede:
-    "Once your collection is synced from Discogs, you get search and filters, Collection Ask, insights, crates, playlists, cover-art mosaics, and queued in-app playback.",
+    "After Discogs sync, your collection is indexed locally for search, filters, and playback.",
   publicShareTeaserLead: "Open a ",
   publicShareTeaserPlaylistLinkLabel: "public playlist",
   publicShareTeaserJoiner: " or browse a ",
@@ -129,11 +128,6 @@ export const getLoginPageCopyEntries = (
 
   LOGIN_FEATURES.forEach((feature, index) => {
     entries.push(
-      {
-        id: `features.${index}.eyebrow`,
-        text: feature.eyebrow,
-        source: "loginFeatures.constants",
-      },
       {
         id: `features.${index}.title`,
         text: feature.title,
