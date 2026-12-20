@@ -9,7 +9,16 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
 import { verifiedDiscogsUserFactory } from "src/tests/factories/VerifiedDiscogsUser.factory";
+import { createDbModuleMock } from "src/tests/mocks/mockDb";
 import { suppressConsoleError } from "src/tests/utils/suppressConsoleError";
+
+const dbMock = createDbModuleMock();
+
+jest.mock("src/lib/db", () => dbMock);
+
+jest.mock("src/lib/support-project-toast.server", () => ({
+  maybeQueueSupportToastAfterFirstPublicShare: jest.fn(),
+}));
 
 jest.mock("src/lib/playlist.server", () => ({
   deletePlaylist: jest.fn(),
@@ -84,12 +93,19 @@ beforeAll(async () => {
 describe("/api/playlists/[id]", () => {
   const params = Promise.resolve({ id: playlistId });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     jest.spyOn(NextResponse, "json").mockImplementation((body, init) => {
       return new NextResponse(JSON.stringify(body), init);
     });
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
+    dbMock.orm.Playlists.first.mockResolvedValue({ private: true });
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstPublicShare)
+      .mockResolvedValue({ showSupportProjectToast: false });
   });
 
   it("GET returns playlist detail for the verified user", async () => {

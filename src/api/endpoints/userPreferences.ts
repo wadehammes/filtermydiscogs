@@ -1,3 +1,4 @@
+import type { SupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 import type {
   UserPreferences,
   UserPreferencesPatch,
@@ -20,9 +21,7 @@ export const fetchUserPreferences = async (): Promise<{
 
 export const updateUserPreferences = async (
   patch: UserPreferencesPatch,
-): Promise<{
-  preferences: UserPreferences;
-}> => {
+): Promise<{ preferences: UserPreferences } & SupportProjectToastApiFields> => {
   const response = await fetch("/api/user/preferences", {
     method: "PATCH",
     headers: {

@@ -2,7 +2,10 @@ import type { NextRequest } from "next/server";
 import { getVerifiedUserFromRequestWithRateLimit } from "src/lib/api-helpers";
 import { orm, ormTimestamp } from "src/lib/db";
 import { privateRouteJson } from "src/lib/private-route-response";
-import { mergePreservedUserPreferenceMetadata } from "src/lib/support-project-toast.server";
+import {
+  maybeQueueSupportToastAfterFirstSavedView,
+  mergePreservedUserPreferenceMetadata,
+} from "src/lib/support-project-toast.server";
 import {
   defaultUserPreferences,
   mergeUserPreferences,
@@ -55,9 +58,16 @@ export async function PATCH(request: NextRequest) {
   const current = existing
     ? parseUserPreferences(existing.preferences)
     : defaultUserPreferences();
+  const previousSavedViewCount = current.filterViews.length;
   const preferences = mergeUserPreferences(
     current,
     parsedBody.data as UserPreferencesPatch,
+  );
+
+  const supportToast = await maybeQueueSupportToastAfterFirstSavedView(
+    verified.user.userId,
+    previousSavedViewCount,
+    preferences.filterViews.length,
   );
 
   const now = ormTimestamp(new Date());
@@ -84,5 +94,11 @@ export async function PATCH(request: NextRequest) {
 
   return privateRouteJson({
     preferences: parseUserPreferences(updated.preferences),
+    ...(supportToast.showSupportProjectToast
+      ? {
+          showSupportProjectToast: true,
+          supportProjectToastContext: supportToast.supportProjectToastContext,
+        }
+      : {}),
   });
 }

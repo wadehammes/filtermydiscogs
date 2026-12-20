@@ -98,6 +98,8 @@ import {
   buildSupportProjectToastTitle,
   SUPPORT_PROJECT_TOAST_AFTER_COLLECTION_ASK_DESCRIPTION,
   SUPPORT_PROJECT_TOAST_AFTER_FIRST_PLAYLIST_DESCRIPTION,
+  SUPPORT_PROJECT_TOAST_AFTER_FIRST_PUBLIC_SHARE_DESCRIPTION,
+  SUPPORT_PROJECT_TOAST_AFTER_FIRST_SAVED_VIEW_DESCRIPTION,
   SUPPORT_PROJECT_TOAST_DESCRIPTION,
 } from "src/constants/supportProjectToast.constants";
 import {
@@ -175,6 +177,16 @@ export const getUserFacingCopyEntries = (
     {
       id: "support.toastDescription.firstPlaylist",
       text: SUPPORT_PROJECT_TOAST_AFTER_FIRST_PLAYLIST_DESCRIPTION,
+      source: "supportProjectToast.constants.ts",
+    },
+    {
+      id: "support.toastDescription.firstSavedView",
+      text: SUPPORT_PROJECT_TOAST_AFTER_FIRST_SAVED_VIEW_DESCRIPTION,
+      source: "supportProjectToast.constants.ts",
+    },
+    {
+      id: "support.toastDescription.firstPublicShare",
+      text: SUPPORT_PROJECT_TOAST_AFTER_FIRST_PUBLIC_SHARE_DESCRIPTION,
       source: "supportProjectToast.constants.ts",
     },
     {

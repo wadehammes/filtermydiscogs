@@ -5,6 +5,7 @@ import {
   isTransientRateLimitError,
 } from "src/api/apiFetchError";
 import { api } from "src/api/urls";
+import type { SupportProjectToastContext } from "src/constants/supportProjectToast.constants";
 import {
   CrateQueryKeys,
   CratesQueryKeys,
@@ -34,6 +35,7 @@ import {
   patchReleaseCrateMembershipCache,
   setReleaseCrateMembershipCache,
 } from "src/utils/releaseCrateMembershipCache";
+import { applySupportProjectToastFromApi } from "src/utils/supportProjectToastFromApi";
 import { syncAuthQueryCacheOnUnauthorized } from "src/utils/syncAuthQueryCache";
 import { toast } from "src/utils/toast";
 
@@ -51,6 +53,8 @@ interface CrateMutationResponse {
     created_at: Date;
     updated_at: Date;
   };
+  showSupportProjectToast?: boolean;
+  supportProjectToastContext?: SupportProjectToastContext;
 }
 
 interface SyncCratesRequest {
@@ -363,6 +367,7 @@ export const useUpdateCrateMutation = (userId: string | null) => {
       );
     },
     onSuccess: (data, variables) => {
+      applySupportProjectToastFromApi(queryClient, data);
       queryClient.setQueryData(cratesQueryOptions(userId).queryKey, (old) => {
         if (!old) {
           return old;

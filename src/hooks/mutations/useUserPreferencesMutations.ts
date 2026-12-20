@@ -5,6 +5,7 @@ import type {
   UserPreferences,
   UserPreferencesPatch,
 } from "src/types/userPreferences.types";
+import { applySupportProjectToastFromApi } from "src/utils/supportProjectToastFromApi";
 
 export const useUpdateUserPreferencesMutation = (
   userId: string | number | null,
@@ -15,6 +16,7 @@ export const useUpdateUserPreferencesMutation = (
     mutationFn: (patch: UserPreferencesPatch) =>
       api.updateUserPreferences(patch),
     onSuccess: (response) => {
+      applySupportProjectToastFromApi(queryClient, response);
       queryClient.setQueryData<UserPreferences>(
         UserPreferencesQueryKeys.byUserId(userId),
         response.preferences,

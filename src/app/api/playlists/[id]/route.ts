@@ -3,6 +3,7 @@ import {
   createErrorResponse,
   getVerifiedUserFromRequestWithRateLimit,
 } from "src/lib/api-helpers";
+import { orm } from "src/lib/db";
 import {
   deletePlaylist,
   getPlaylistDetail,
@@ -10,6 +11,7 @@ import {
 } from "src/lib/playlist.server";
 import { privateRouteJson } from "src/lib/private-route-response";
 import { revalidatePublicShareSeo } from "src/lib/public-share-cache.server";
+import { maybeQueueSupportToastAfterFirstPublicShare } from "src/lib/support-project-toast.server";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
 import { updatePlaylistBodySchema } from "src/lib/validation/playlist.schemas";
 
@@ -59,6 +61,18 @@ export async function PATCH(
 
     const { id } = await params;
     const { name, private: privateField, publicDescription } = parsedBody.data;
+
+    const existingPlaylist = await orm.Playlists.where({
+      userId: verified.user.userId,
+      id,
+    })
+      .select("private")
+      .first();
+
+    if (!existingPlaylist) {
+      return privateRouteJson({ error: "Playlist not found" }, { status: 404 });
+    }
+
     const fields: Parameters<typeof updatePlaylistFields>[2] = {};
 
     if (name !== undefined) {
@@ -93,7 +107,20 @@ export async function PATCH(
       revalidatePublicShareSeo({ kind: "playlist", id });
     }
 
-    return privateRouteJson({ playlist });
+    const supportToast = await maybeQueueSupportToastAfterFirstPublicShare(
+      verified.user.userId,
+      privateField === false && existingPlaylist.private,
+    );
+
+    return privateRouteJson({
+      playlist,
+      ...(supportToast.showSupportProjectToast
+        ? {
+            showSupportProjectToast: true,
+            supportProjectToastContext: supportToast.supportProjectToastContext,
+          }
+        : {}),
+    });
   } catch (error) {
     return createErrorResponse(error, { route: "/api/playlists/[id]" });
   }

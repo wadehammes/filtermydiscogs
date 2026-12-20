@@ -57,12 +57,13 @@ export const useUpdatePlaylistMutation = () => {
       playlistId: string;
       payload: UpdatePlaylistPayload;
     }) => api.updatePlaylist(playlistId, payload),
-    onSuccess: (playlist) => {
-      invalidatePlaylists(queryClient, userId ?? null, playlist.id);
+    onSuccess: (result) => {
+      applySupportProjectToastFromApi(queryClient, result);
+      invalidatePlaylists(queryClient, userId ?? null, result.playlist.id);
       if (userId) {
         queryClient.setQueryData(
-          PlaylistQueryKeys.byUserAndId(userId, playlist.id),
-          playlist,
+          PlaylistQueryKeys.byUserAndId(userId, result.playlist.id),
+          result.playlist,
         );
       }
     },

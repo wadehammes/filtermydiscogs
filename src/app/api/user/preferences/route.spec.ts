@@ -19,6 +19,14 @@ jest.mock("src/lib/api-helpers", () => ({
   getVerifiedUserFromRequestWithRateLimit: jest.fn(),
 }));
 
+jest.mock("src/lib/support-project-toast.server", () => ({
+  mergePreservedUserPreferenceMetadata: (
+    _existing: unknown,
+    preferences: unknown,
+  ) => preferences,
+  maybeQueueSupportToastAfterFirstSavedView: jest.fn(),
+}));
+
 type RouteModule = typeof import("src/app/api/user/preferences/route");
 type ApiHelpersModule = typeof import("src/lib/api-helpers");
 
@@ -56,11 +64,17 @@ beforeAll(async () => {
 });
 
 describe("/api/user/preferences", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     jest.spyOn(NextResponse, "json").mockImplementation((body, init) => {
       return new NextResponse(JSON.stringify(body), init);
     });
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstSavedView)
+      .mockResolvedValue({ showSupportProjectToast: false });
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
     mockUsersFirst.mockResolvedValue({
       preferences: defaultPreferences,

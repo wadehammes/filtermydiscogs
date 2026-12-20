@@ -28,8 +28,18 @@ export const SUPPORT_PROJECT_TOAST_AFTER_COLLECTION_ASK_DESCRIPTION =
 export const SUPPORT_PROJECT_TOAST_AFTER_FIRST_PLAYLIST_DESCRIPTION =
   "Your first playlist is saved. Donations help cover hosting and development.";
 
+export const SUPPORT_PROJECT_TOAST_AFTER_FIRST_SAVED_VIEW_DESCRIPTION =
+  "Your first saved view is ready. Donations help keep digging free for everyone.";
+
+export const SUPPORT_PROJECT_TOAST_AFTER_FIRST_PUBLIC_SHARE_DESCRIPTION =
+  "Thanks for sharing. Optional tips help cover hosting and development.";
+
 export type SupportProjectToastContext =
-  "collectionAsk" | "firstPlaylist" | "default";
+  | "collectionAsk"
+  | "firstPlaylist"
+  | "firstSavedView"
+  | "firstPublicShare"
+  | "default";
 
 export const resolveSupportProjectToastDescription = (
   context: SupportProjectToastContext,
@@ -40,6 +50,14 @@ export const resolveSupportProjectToastDescription = (
 
   if (context === "firstPlaylist") {
     return SUPPORT_PROJECT_TOAST_AFTER_FIRST_PLAYLIST_DESCRIPTION;
+  }
+
+  if (context === "firstSavedView") {
+    return SUPPORT_PROJECT_TOAST_AFTER_FIRST_SAVED_VIEW_DESCRIPTION;
+  }
+
+  if (context === "firstPublicShare") {
+    return SUPPORT_PROJECT_TOAST_AFTER_FIRST_PUBLIC_SHARE_DESCRIPTION;
   }
 
   return SUPPORT_PROJECT_TOAST_DESCRIPTION;

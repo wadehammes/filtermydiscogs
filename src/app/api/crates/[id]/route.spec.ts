@@ -17,6 +17,10 @@ const dbMock = createDbModuleMock();
 
 jest.mock("src/lib/db", () => dbMock);
 
+jest.mock("src/lib/support-project-toast.server", () => ({
+  maybeQueueSupportToastAfterFirstPublicShare: jest.fn(),
+}));
+
 jest.mock("src/lib/api-helpers", () => ({
   getVerifiedUserFromRequestWithRateLimit: jest.fn(),
   auditDatabaseOperation: jest.fn(),
@@ -198,11 +202,17 @@ describe("GET /api/crates/[id]", () => {
 });
 
 describe("PUT /api/crates/[id]", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     jest.spyOn(NextResponse, "json").mockImplementation((body, init) => {
       return new NextResponse(JSON.stringify(body), init);
     });
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstPublicShare)
+      .mockResolvedValue({ showSupportProjectToast: false });
     mockGetVerifiedUser.mockResolvedValue(verifiedUser);
     mockCratesFirst.mockResolvedValue(
       toOrmCrate(

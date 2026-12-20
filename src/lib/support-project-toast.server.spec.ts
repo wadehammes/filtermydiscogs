@@ -90,6 +90,73 @@ describe("maybeQueueSupportToastAfterFirstCollectionAsk", () => {
   });
 });
 
+describe("maybeQueueSupportToastAfterFirstSavedView", () => {
+  let maybeQueueSupportToastAfterFirstSavedView: typeof import("src/lib/support-project-toast.server")["maybeQueueSupportToastAfterFirstSavedView"];
+
+  beforeEach(async () => {
+    const module = await import("src/lib/support-project-toast.server");
+    maybeQueueSupportToastAfterFirstSavedView =
+      module.maybeQueueSupportToastAfterFirstSavedView;
+  });
+
+  it("when the user already has saved views, does not queue the toast", async () => {
+    await expect(
+      maybeQueueSupportToastAfterFirstSavedView(42, 2, 3),
+    ).resolves.toEqual({
+      showSupportProjectToast: false,
+    });
+    expect(mockUsersFirst).not.toHaveBeenCalled();
+  });
+
+  it("on the first saved view, queues the toast with context", async () => {
+    mockUsersFirst.mockResolvedValue({
+      supportToastDismissed: false,
+      preferences: {},
+    } as unknown as Awaited<ReturnType<typeof mockUsersFirst>>);
+    mockUsersUpdateAndCount.mockResolvedValue(1);
+
+    await expect(
+      maybeQueueSupportToastAfterFirstSavedView(42, 0, 1),
+    ).resolves.toEqual({
+      showSupportProjectToast: true,
+      supportProjectToastContext: "firstSavedView",
+    });
+  });
+});
+
+describe("maybeQueueSupportToastAfterFirstPublicShare", () => {
+  let maybeQueueSupportToastAfterFirstPublicShare: typeof import("src/lib/support-project-toast.server")["maybeQueueSupportToastAfterFirstPublicShare"];
+
+  beforeEach(async () => {
+    const module = await import("src/lib/support-project-toast.server");
+    maybeQueueSupportToastAfterFirstPublicShare =
+      module.maybeQueueSupportToastAfterFirstPublicShare;
+  });
+
+  it("when the share did not become public, does not queue", async () => {
+    await expect(
+      maybeQueueSupportToastAfterFirstPublicShare(42, false),
+    ).resolves.toEqual({
+      showSupportProjectToast: false,
+    });
+  });
+
+  it("on the first public share, queues the toast with context", async () => {
+    mockUsersFirst.mockResolvedValue({
+      supportToastDismissed: false,
+      preferences: {},
+    } as unknown as Awaited<ReturnType<typeof mockUsersFirst>>);
+    mockUsersUpdateAndCount.mockResolvedValue(1);
+
+    await expect(
+      maybeQueueSupportToastAfterFirstPublicShare(42, true),
+    ).resolves.toEqual({
+      showSupportProjectToast: true,
+      supportProjectToastContext: "firstPublicShare",
+    });
+  });
+});
+
 describe("mergePreservedUserPreferenceMetadata", () => {
   it("preserves server engagement metadata when user preferences are saved", async () => {
     const { defaultUserPreferences } = await import(

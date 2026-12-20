@@ -126,7 +126,7 @@ describe("updatePlaylist", () => {
 
     await expect(
       updatePlaylist(playlist.id, { name: "Renamed" }),
-    ).resolves.toEqual(playlist);
+    ).resolves.toEqual({ playlist });
   });
 });
 

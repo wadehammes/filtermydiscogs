@@ -4,10 +4,19 @@ import { SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY } from "src/constants/support
 import { AuthQueryKeys } from "src/hooks/queries/querykeys.constants";
 import type { AuthStatus } from "src/services/auth.service";
 
+const SUPPORT_PROJECT_TOAST_CONTEXTS = [
+  "collectionAsk",
+  "firstPlaylist",
+  "firstSavedView",
+  "firstPublicShare",
+] as const;
+
 const isSupportProjectToastContext = (
   value: unknown,
 ): value is Exclude<SupportProjectToastContext, "default"> =>
-  value === "collectionAsk" || value === "firstPlaylist";
+  SUPPORT_PROJECT_TOAST_CONTEXTS.includes(
+    value as (typeof SUPPORT_PROJECT_TOAST_CONTEXTS)[number],
+  );
 
 export const storeSupportProjectToastContext = (
   context: SupportProjectToastContext | undefined,
