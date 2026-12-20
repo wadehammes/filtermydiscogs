@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { useAtomValue } from "jotai";
 import { api } from "src/api/urls";
 import { collectionCommandPaletteOpenAtom } from "src/atoms/collectionCommandPaletteUi.atoms";
+import { SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY } from "src/constants/supportProjectToast.constants";
 import { collectionCommandExamplePromptReleasesFactory } from "src/tests/factories/CollectionCommandExamplePromptReleases.factory";
 import { collectionCommandIntentFactory } from "src/tests/factories/CollectionCommandIntent.factory";
 import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
@@ -345,6 +346,39 @@ describe("useCollectionCommandPalette", () => {
       expect(result.current.previewSetListDisplay?.pickCount).toBe(8);
       expect(result.current.previewFilters).toBeNull();
     });
+  });
+
+  it("when interpret returns support toast flags, stores collection Ask toast context", async () => {
+    const intent = collectionCommandIntentFactory.withStyles(["Techno"]);
+    mockApiResponse(
+      true,
+      mockApi.interpretCollectionCommand,
+      {
+        mode: "filter",
+        intent,
+        showSupportProjectToast: true,
+        supportProjectToastContext: "collectionAsk",
+      },
+      new Error("interpret failed"),
+    );
+
+    const { result } = renderPaletteHook();
+
+    act(() => {
+      result.current.setQuery("techno records");
+    });
+
+    act(() => {
+      result.current.runInterpret();
+    });
+
+    await waitFor(() => {
+      expect(result.current.previewFilters).not.toBeNull();
+    });
+
+    expect(
+      sessionStorage.getItem(SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY),
+    ).toBe("collectionAsk");
   });
 
   it("when interpret fails, clears preview state and surfaces a mutation error", async () => {
