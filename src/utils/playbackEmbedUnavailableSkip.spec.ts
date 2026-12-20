@@ -88,6 +88,47 @@ describe("createPlaybackEmbedUnavailableSkipHandler", () => {
     expect(appendSkip).toHaveBeenCalledTimes(1);
   });
 
+  it("resolves skip context before onBeforeSkip clears embed session refs", () => {
+    const appendSkip = jest.fn();
+    const reportSkip =
+      jest.fn<
+        (
+          payload: Parameters<
+            typeof import("src/lib/sentry/reportPlaybackSkip").reportPlaybackSkipToSentry
+          >[0],
+        ) => void
+      >();
+    const playNext = jest.fn();
+    const resolveSkipContext = jest.fn(() => ({
+      videoUiLoading: true,
+      embedConfirmed: false,
+    }));
+    const onBeforeSkip = jest.fn(() => {
+      resolveSkipContext.mockReturnValue({
+        videoUiLoading: false,
+        embedConfirmed: true,
+      });
+    });
+
+    const handler = createPlaybackEmbedUnavailableSkipHandler({
+      appendSkip,
+      reportSkip,
+      resolveSkipDisplay: () => ({ trackLabel: "A1 Track" }),
+      resolveSkipContext,
+      onBeforeSkip,
+      isSkipAllowed: () => true,
+    });
+
+    handler.handleFailure(PLAYBACK_EMBED_UNAVAILABLE_FALLBACK, playNext);
+
+    expect(onBeforeSkip).toHaveBeenCalledTimes(1);
+    expect(reportSkip).toHaveBeenCalledWith(
+      expect.objectContaining({
+        context: { videoUiLoading: true, embedConfirmed: false },
+      }),
+    );
+  });
+
   it("reports skip to monitoring before showing the toast", () => {
     const appendSkip = jest.fn();
     const reportSkip =

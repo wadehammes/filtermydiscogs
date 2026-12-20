@@ -9,6 +9,7 @@ import {
   createSimilarQueueMode,
   type SimilarQueueMode,
 } from "src/hooks/useReleasePlaybackSimilarQueue.hook";
+import type { PlaybackSkipSurface } from "src/lib/sentry/playbackSkipSentryDetails.types";
 import type { DiscogsRelease, DiscogsTrack } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type {
@@ -39,6 +40,7 @@ import { parseYoutubeVideoId } from "src/utils/releasePlayback";
 import {
   resolveCommittedSessionEmbedVideoId,
   resolveNeedsPlaybackVideoSwitch,
+  shouldBeginPlaybackVideoUiLoading,
 } from "src/utils/releasePlaybackActivePresentation";
 import {
   findQueueItemTrackResolutionIndex,
@@ -100,6 +102,7 @@ interface QueueActionRefs {
   embedVideoIdRef: RefObject<string | null>;
   activeTrackPositionRef: RefObject<string | null>;
   isReleasePreviewRef: RefObject<boolean>;
+  playbackSkipSurfaceRef: RefObject<PlaybackSkipSurface>;
 }
 
 interface UseReleasePlaybackQueueActionsParams {
@@ -204,6 +207,7 @@ export const useReleasePlaybackQueueActions = ({
     embedVideoIdRef,
     activeTrackPositionRef,
     isReleasePreviewRef,
+    playbackSkipSurfaceRef,
   } = refs;
 
   const resolveQueueItemPlayback = useCallback(
@@ -329,28 +333,42 @@ export const useReleasePlaybackQueueActions = ({
 
       setShouldAutoplayEmbed(autoplay && !startPaused);
       awaitingResumeGestureRef.current = startPaused;
+      const committedUploadVideoIdForSwitch = priorCommittedUploadVideoId;
+      const matchedUploadVideoIdForLoadingUi = matchedActiveVideoIdRef.current;
       const needsPlaybackVideoSwitch = resolveNeedsPlaybackVideoSwitch({
         preparedEmbedVideoId,
-        activeVideoId: priorCommittedUploadVideoId,
+        activeVideoId: committedUploadVideoIdForSwitch,
         replaySameTrack,
         forceEmbedReload,
       });
 
       const isVideoSwitchFromPriorUpload =
-        matchedActiveVideoIdRef.current !== null &&
+        matchedUploadVideoIdForLoadingUi !== null &&
         preparedEmbedVideoId !== null &&
         needsPlaybackVideoSwitch;
+      const shouldShowPlaybackVideoLoading =
+        preparedEmbedVideoId !== null &&
+        shouldBeginPlaybackVideoUiLoading({
+          hasQueueItem: true,
+          preparedEmbedVideoId,
+          activeVideoId: matchedUploadVideoIdForLoadingUi,
+          replaySameTrack,
+          forceEmbedReload,
+        });
       pendingPlayFromGestureRef.current =
         autoplay &&
         !startPaused &&
         preparedEmbedVideoId !== null &&
         (needsPlaybackVideoSwitch || !isPlaybackEmbedMounted);
 
-      if (autoplay && !startPaused && isVideoSwitchFromPriorUpload) {
-        markEmbedTrackSwitchGrace();
+      if (autoplay && !startPaused && shouldShowPlaybackVideoLoading) {
+        if (isVideoSwitchFromPriorUpload) {
+          markEmbedTrackSwitchGrace();
+          setPlaybackVideoTransitionTargetId(preparedEmbedVideoId);
+        }
+
         beginPlaybackVideoUiLoading();
         setPlaybackVideoUiLoadingTargetId(preparedEmbedVideoId);
-        setPlaybackVideoTransitionTargetId(preparedEmbedVideoId);
       }
 
       if (
@@ -423,6 +441,7 @@ export const useReleasePlaybackQueueActions = ({
 
   const playUpcomingAtIndex = useCallback(
     (index: number) => {
+      playbackSkipSurfaceRef.current = "dock";
       const upcoming = queueRef.current;
       const item = upcoming[index];
 
@@ -440,6 +459,7 @@ export const useReleasePlaybackQueueActions = ({
     [
       maybePushCurrentToHistory,
       playQueueItem,
+      playbackSkipSurfaceRef,
       prepareQueueAdvancePlayback,
       queueRef,
       setUpcomingQueue,
@@ -479,7 +499,12 @@ export const useReleasePlaybackQueueActions = ({
       youtubeVideoId,
       upcomingQueue,
       startQueueItem,
+      playbackSurface,
     }: StartPlaybackParams) => {
+      if (playbackSurface) {
+        playbackSkipSurfaceRef.current = playbackSurface;
+      }
+
       similarQueueSuppressedAfterClearRef.current = false;
       dispatchSession({ type: "CLEAR_PREVIEW_PENDING" });
 
@@ -571,11 +596,14 @@ export const useReleasePlaybackQueueActions = ({
       extendQueueWithSimilarReleasesRef,
       clearPlaybackVideoUiLoading,
       resetPlaybackSkipState,
+      playbackSkipSurfaceRef,
     ],
   );
 
   const startReleasePreview = useCallback(
     ({ release: nextRelease, video }: StartReleasePreviewParams) => {
+      playbackSkipSurfaceRef.current = "release_preview";
+
       const previewVideoId = parseYoutubeVideoId(video.uri);
 
       resetDockEmbedProgress();
@@ -642,6 +670,7 @@ export const useReleasePlaybackQueueActions = ({
       isPlayingRef,
       setNowPlayingQueueItem,
       resetDockEmbedProgress,
+      playbackSkipSurfaceRef,
     ],
   );
 
@@ -661,6 +690,7 @@ export const useReleasePlaybackQueueActions = ({
             trackPosition,
             trackTitle,
             rebuildAlbumQueue: false,
+            playbackSurface: "collection",
             ...(youtubeVideoId ? { youtubeVideoId } : {}),
           });
         })
@@ -853,6 +883,7 @@ export const useReleasePlaybackQueueActions = ({
   );
 
   const playNext = useCallback(() => {
+    playbackSkipSurfaceRef.current = "dock";
     const forceEmbedReloadAfterUnavailableSkip =
       forceEmbedReloadAfterUnavailableSkipRef?.current ?? false;
 
@@ -891,6 +922,7 @@ export const useReleasePlaybackQueueActions = ({
     extendQueueTail,
     forceEmbedReloadAfterUnavailableSkipRef,
     maybePushCurrentToHistory,
+    playbackSkipSurfaceRef,
     playNextRef,
     playQueueItem,
     prepareQueueAdvancePlayback,
@@ -900,6 +932,7 @@ export const useReleasePlaybackQueueActions = ({
   ]);
 
   const playPrevious = useCallback(() => {
+    playbackSkipSurfaceRef.current = "dock";
     const previousItem = playbackHistoryRef.current.at(-1);
 
     prepareQueueAdvancePlayback(previousItem ?? null);
@@ -921,6 +954,7 @@ export const useReleasePlaybackQueueActions = ({
     dispatchSession,
     isPlayingRef,
     playbackHistoryRef,
+    playbackSkipSurfaceRef,
     playQueueItem,
     prepareQueueAdvancePlayback,
     prependCurrentToUpcoming,

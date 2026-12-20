@@ -56,6 +56,7 @@ const ReleaseMiniPlayerPlaybackStarter = ({
         startPlayback({
           release: collectionRelease,
           trackPosition: "A",
+          playbackSurface: "dock",
         });
       }}
     >

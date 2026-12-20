@@ -16,6 +16,7 @@ import {
   expectNoPlaybackSkipReason,
   expectPlaybackSkipReasonVisible,
   startE2eAlbumOneTrackPlayback,
+  stubE2eDelayedAlbumOneReleaseDetail,
   stubE2eReleaseDetailWithYoutubeVideoId,
 } from "./helpers/embedWatchdog";
 import { expectE2eNowPlayingRegionContains } from "./helpers/playbackQueueAdvance";
@@ -113,6 +114,29 @@ test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => 
     );
 
     await expectE2eNowPlayingShowsPauseControl(page);
+  });
+
+  test("syncConfirm mock: cold modal first play confirms on watchdog sync probe without skip", {
+    tag: E2E_TAG_FULL_SUITE,
+  }, async ({ page, network }) => {
+    stubE2eDelayedAlbumOneReleaseDetail(
+      network,
+      E2E_EMBED_MOCK_VIDEO_IDS.syncConfirm,
+      1500,
+    );
+    await startE2eAlbumOneTrackPlayback(page);
+
+    await expect(
+      page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
+    ).toBeVisible({ timeout: 20_000 });
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+
+    await expectNoPlaybackSkipReason(
+      page,
+      E2E_WATCHDOG_SKIP_REASON,
+      e2eWatchdogNoSkipWaitMs(),
+    );
   });
 
   test("embed150 mock skips with embed-disabled copy (pairs with remount watchdog context spec)", async ({

@@ -34,6 +34,7 @@ import {
 } from "src/utils/releasePlaybackEmbedConfirm";
 import { writePersistedReleasePlayback } from "src/utils/releasePlaybackStorage";
 import { fetchPlayableQueuesForSimilarReleases } from "src/utils/similarReleaseQueue";
+import { YOUTUBE_PLAYER_STATE_PLAYING } from "src/utils/youtubeIframeEvents";
 import { act, renderHook, waitFor } from "test-utils";
 
 jest.mock("src/api/urls");
@@ -670,6 +671,68 @@ describe("ReleasePlaybackProvider — embed watchdog", () => {
     jest.useRealTimers();
   });
 
+  it("when first play from idle receives PLAYING before notifyPlaybackVideoLoadStarted, does not unavailable-skip", async () => {
+    jest.useFakeTimers();
+    setDocumentVisibilityState("visible");
+
+    const contentWindow = { postMessage: jest.fn() } as unknown as Window;
+    const iframe = { contentWindow } as unknown as HTMLIFrameElement;
+
+    const { result } = renderHook(() => useReleasePlayback(), {
+      wrapper: createWrapper([collectionRelease]),
+    });
+
+    act(() => {
+      result.current.startPlayback({
+        release: collectionRelease,
+        trackPosition: "A1",
+      });
+      result.current.registerPlaybackIframe(iframe);
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackReady).toBe(true);
+    });
+
+    mockAppendPlaybackSkipAndSchedule.mockClear();
+
+    act(() => {
+      dispatchYoutubeInfoDelivery({
+        contentWindow,
+        info: {
+          playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+          currentTime: 1,
+          duration: 212,
+        },
+      });
+      dispatchYoutubePlayerState({
+        contentWindow,
+        playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+      });
+    });
+
+    act(() => {
+      result.current.notifyPlaybackVideoLoadStarted("te2jJncBVG4");
+    });
+
+    act(() => {
+      jest.advanceTimersByTime(EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
+    });
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      if (mockAppendPlaybackSkipAndSchedule.mock.calls.length > 0) {
+        break;
+      }
+
+      advanceFirstSessionEmbedWatchdogFire();
+      advanceEmbedWatchdogSyncProbeRecheck();
+    }
+
+    expect(mockAppendPlaybackSkipAndSchedule).not.toHaveBeenCalled();
+
+    jest.useRealTimers();
+  });
+
   it("when presentation is ready while transport is playing, confirms embed playback so the watchdog does not skip", async () => {
     jest.useFakeTimers();
 
@@ -1268,6 +1331,11 @@ describe("ReleasePlaybackProvider — embed watchdog", () => {
           trackKey: `${collectionRelease.instance_id}:B1`,
           watchdogMs: resolveFirstSessionEmbedWatchdogArmMsForSlow(),
           youtubeVideoId: "abc12345678",
+          watchdogSkipKind: "loading_rearmed",
+          embedWatchdogLoadingRearmCount: 1,
+          youtubeIdSource: "watchdog_ref",
+          syncProbeAttemptedBeforeSkip: true,
+          playbackSurface: "dock",
         }),
       }),
     );

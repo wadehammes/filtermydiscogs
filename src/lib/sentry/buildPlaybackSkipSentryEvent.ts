@@ -1,20 +1,53 @@
+import type {
+  InfoDeliveryCurrentTimeBucket,
+  PlaybackEmbedProbeReport,
+  PlaybackQueueLengthBucket,
+  PlaybackSkipSurface,
+  PlaybackSkipYoutubeIdSource,
+  PlaybackWatchdogSkipKind,
+} from "src/lib/sentry/playbackSkipSentryDetails.types";
 import type { PlaybackSkipSource } from "src/lib/sentry/playbackSkipSentrySource";
+import type { PlaybackEmbedConnectionQuality } from "src/utils/playbackEmbedStartWatchdog";
 
 export type PlaybackSkipSentryDetails = {
   artist?: string;
-  connectionQuality?: string;
+  confirmGateMissingAtSkip?: boolean;
+  connectionQuality?: PlaybackEmbedConnectionQuality;
   discogsMatchedYoutubeId?: string | null;
+  documentHidden?: boolean;
+  embedConfirmed?: boolean;
+  embedProbeResult?: PlaybackEmbedProbeReport;
+  embedWatchdogLoadingRearmCount?: number;
+  firstPlayFromIdle?: boolean;
+  infoDeliveryCurrentTimeBucket?: InfoDeliveryCurrentTimeBucket;
   instanceId?: string;
   isPreviewVideo?: boolean;
+  loadGeneration?: number;
+  loadingTargetVideoId?: string | null;
+  msSinceImperativeLoadStarted?: number;
+  msSinceLoadStarted?: number;
+  msSinceVideoUiLoadingCycleStarted?: number;
+  pendingPlayFromGesture?: boolean;
+  playbackSurface?: PlaybackSkipSurface;
   previewVideoTitle?: string;
+  priorUnavailableSkipInSession?: boolean;
   publicPlaylistId?: string;
+  queueLengthBucket?: PlaybackQueueLengthBucket;
   releaseId?: number;
   releaseTitle?: string;
+  similarTailLoading?: boolean;
+  skipReportIndex?: number;
+  skipReportSessionId?: string;
+  syncProbeAttemptedBeforeSkip?: boolean;
   trackKey?: string;
   trackPosition?: string;
   trackTitle?: string;
   userYoutubeOverrideId?: string | null;
+  videoUiLoading?: boolean;
   watchdogMs?: number;
+  watchdogSkipKind?: PlaybackWatchdogSkipKind;
+  withinTrackSwitchGrace?: boolean;
+  youtubeIdSource?: PlaybackSkipYoutubeIdSource;
   youtubeVideoId?: string | null;
 };
 
@@ -44,6 +77,10 @@ const resolvePlaybackSkipYoutubeId = (
   details?.userYoutubeOverrideId?.trim() ||
   details?.discogsMatchedYoutubeId?.trim() ||
   null;
+
+export const resolvePlaybackSkipYoutubeIdFromDetails = (
+  details?: PlaybackSkipSentryDetails,
+): string | null => resolvePlaybackSkipYoutubeId(details);
 
 const resolvePlaybackSkipTrackDetailLine = (
   details: PlaybackSkipSentryDetails | undefined,
@@ -151,6 +188,50 @@ export const buildPlaybackSkipSentryTags = ({
   }
   if (details?.connectionQuality) {
     tags["playback.connection_quality"] = details.connectionQuality;
+  }
+  if (details?.watchdogMs !== undefined) {
+    tags["playback.watchdog_ms"] = String(details.watchdogMs);
+  }
+  if (details?.embedProbeResult) {
+    tags["playback.embed_probe"] = details.embedProbeResult;
+  }
+  if (details?.watchdogSkipKind) {
+    tags["playback.watchdog_skip_kind"] = details.watchdogSkipKind;
+  }
+  if (details?.confirmGateMissingAtSkip) {
+    tags["playback.confirm_gate_missing"] = "true";
+  }
+  if (details?.embedConfirmed !== undefined) {
+    tags["playback.embed_confirmed"] = String(details.embedConfirmed);
+  }
+  if (details?.videoUiLoading !== undefined) {
+    tags["playback.video_ui_loading"] = String(details.videoUiLoading);
+  }
+  if (details?.youtubeIdSource) {
+    tags["playback.youtube_id_source"] = details.youtubeIdSource;
+  }
+  if (details?.documentHidden !== undefined) {
+    tags["playback.document_hidden"] = String(details.documentHidden);
+  }
+  if (details?.firstPlayFromIdle !== undefined) {
+    tags["playback.first_play_from_idle"] = String(details.firstPlayFromIdle);
+  }
+  if (details?.queueLengthBucket) {
+    tags["playback.queue_length_bucket"] = details.queueLengthBucket;
+  }
+  if (details?.syncProbeAttemptedBeforeSkip !== undefined) {
+    tags["playback.sync_probe_before_skip"] = String(
+      details.syncProbeAttemptedBeforeSkip,
+    );
+  }
+  if (details?.playbackSurface) {
+    tags["playback.surface"] = details.playbackSurface;
+  }
+  if (details?.skipReportIndex !== undefined) {
+    tags["playback.skip_report_index"] = String(details.skipReportIndex);
+  }
+  if (details?.skipReportSessionId) {
+    tags["playback.skip_report_session_id"] = details.skipReportSessionId;
   }
 
   return tags;

@@ -27,6 +27,7 @@
         e2eDelay000: "delayed",
         e2eError000: "error",
         e2eEmb15000: "embed150",
+        e2eSyncConf1: "syncConfirm",
       };
       let mode = params.get("mode") || "normal";
       const setCurrentVideoId = (videoId) => {
@@ -162,7 +163,9 @@
         }
 
         if (data.event === "listening") {
-          startPlaybackSignals();
+          if (mode !== "syncConfirm" && mode !== "silent") {
+            startPlaybackSignals();
+          }
           return;
         }
 
@@ -218,6 +221,8 @@
       if (mode === "normal" || mode === "delayed") {
         window.setTimeout(startPlaybackSignals, delayMs);
       }
+      // syncConfirm: no autoplay signals until the app's watchdog sync probe
+      // (getPlayerState / getCurrentTime / getDuration) — pairs with E2E first-play test.
     </script>
   </body>
 </html>

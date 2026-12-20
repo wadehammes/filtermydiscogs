@@ -15,6 +15,7 @@ External tools may discover [llms.txt](../../llms.txt) at the repo root ([llmstx
 | 5 | One **`.cursor/skills/*/SKILL.md`** when **llms.md** routes there |
 | 6 | **Bugfix / security / prod regression** — Grep [MEMORIES.md](../../.cursor/automations/MEMORIES.md); policy [automation-memories.md](../../.cursor/automations/automation-memories.md) |
 | 6b | Before re-trying a **closed** fix or opening a new PR for the same symptom — **Grep** [decisions/agent-lessons.md](decisions/agent-lessons.md) (wrong-approach tier; not a substitute for MEMORIES) |
+| 7 | **User-facing prod regression** — [Production triage (user-facing behavior)](#production-triage-user-facing-behavior) (TDD; feature playbook when listed) |
 
 **Do not** load every file under [`.cursor/automations/`](../../.cursor/automations/) or [`.cursor/skills/`](../../.cursor/skills/) unless you are editing that automation/skill or debugging a scheduled run.
 
@@ -32,6 +33,29 @@ Reuse existing hooks, components, and `api.*`—no parallel implementations. Con
 | App Router pages, RSC/`use client`, bundle, runtime verify | [nextjs-agent-skills/SKILL.md](../../.cursor/skills/nextjs-agent-skills/SKILL.md) (then one Vercel global skill from its table) + [decisions/app-router-and-rendering.md](decisions/app-router-and-rendering.md) |
 | New API | [api-routes.md](api-routes.md) + [database.md](database.md) |
 | Storage / privacy | [data-storage.md](data-storage.md) |
+
+## Production triage (user-facing behavior)
+
+Default workflow for **prod regressions**, **“it looked broken to the user”** reports, and **“no Sentry issue”** — not only playback. Observability fixes are part of triage; they **do not** substitute for fixing what the listener experienced.
+
+| Step | Do |
+| ---- | -- |
+| 1. Split concerns | **User symptom** — exact copy, control state, route, and sequence (first action after load, modal vs dock, etc.). **Telemetry gap** — missing event, wrong tag, suppressed report, wrong fingerprint. One root cause can explain both; still name them separately before you code. |
+| 2. Trace the owning path | Entry UI → hook / provider / route handler → side effects (toast, redirect, email, skip advance). Route via [llms.md](llms.md) + [feature-guides/](feature-guides/README.md) or domain invariants (e.g. [playback-embed-invariants.md](playback-embed-invariants.md)). **Grep** [agent-lessons.md](decisions/agent-lessons.md) + [MEMORIES.md](../../.cursor/automations/MEMORIES.md) before a parallel fix PR. |
+| 3. Hypothesis = behavior | Prefer **ordering**, **stale refs**, **missing gate/arm**, **early return**, **wrong default** over “we need more logging.” If audio/UI looks correct but automation disagrees, the automation’s state machine is usually wrong. |
+| 4. TDD (required) | **Red:** smallest failing spec at the right layer — unit for pure logic, hook spec, **context** integration for cross-cutting client state, **`route.spec`**, component spec via **PO** mocks. **Green:** minimal production diff. **E2E** when timing, iframe, or full navigation matters; keep repro close to the user path (see playbook below). |
+| 5. Ship bar | User-visible behavior matches spec; telemetry reflects real failures when product policy says it should; handbook row for the feature/invariant updated in the same PR when triage steps change. |
+| 6. Anti-patterns | Close with **Sentry-only**, **copy-only**, or **analytics-only** while the bad UX still reproduces; weaken assertions to green CI; skip the red spec because production is “hard to test.” |
+
+**Feature playbooks (concrete step 2–4):**
+
+| Area | Playbook |
+| ---- | -------- |
+| Playback embed / false skip / skip Sentry | [playback-embed-invariants.md → Playback prod triage](playback-embed-invariants.md#playback-prod-triage-false-skip--missing-sentry) |
+| Sentry / MCP / resolve in PR | [platform.md → Sentry runbook](platform.md#sentry-runbook) + [sentry/SKILL.md](../../.cursor/skills/sentry/SKILL.md) |
+| Contact / email | [MEMORIES](../../.cursor/automations/MEMORIES.md) + Resend paths in [platform.md](platform.md) |
+
+[conventions.md → TDD](conventions.md#test-driven-development-tdd): fix **product** when user-visible specs fail rightly.
 
 ## Before you finish (same turn as last code change)
 

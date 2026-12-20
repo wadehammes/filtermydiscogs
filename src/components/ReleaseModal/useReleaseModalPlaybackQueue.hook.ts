@@ -138,6 +138,7 @@ export const useReleaseModalPlaybackQueue = ({
         trackTitle: firstTrack.title,
         ...(playback.autoPlayOnQueueAdd ? {} : { startPaused: true }),
         rebuildAlbumQueue: false,
+        playbackSurface: "release_modal",
       });
 
       for (const track of tracksToQueue.slice(1)) {
@@ -167,6 +168,7 @@ export const useReleaseModalPlaybackQueue = ({
         trackTitle: firstTrack.title,
         ...(playback.autoPlayOnQueueAdd ? {} : { startPaused: true }),
         rebuildAlbumQueue: false,
+        playbackSurface: "release_modal",
       });
 
       for (const track of tracksToQueue.slice(1)) {

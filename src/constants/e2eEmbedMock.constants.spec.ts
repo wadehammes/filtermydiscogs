@@ -25,6 +25,9 @@ describe("e2eEmbedMock.constants", () => {
     expect(
       resolveE2eEmbedMockModeForVideoId(E2E_EMBED_MOCK_VIDEO_IDS.embed150),
     ).toBe("embed150");
+    expect(
+      resolveE2eEmbedMockModeForVideoId(E2E_EMBED_MOCK_VIDEO_IDS.syncConfirm),
+    ).toBe("syncConfirm");
     expect(resolveE2eEmbedMockModeForVideoId("unknownVideo1")).toBeNull();
   });
 
@@ -38,6 +41,9 @@ describe("e2eEmbedMock.constants", () => {
     );
     expect(isE2eHarnessMockVideoId(E2E_EMBED_MOCK_VIDEO_IDS.error)).toBe(true);
     expect(isE2eHarnessMockVideoId(E2E_EMBED_MOCK_VIDEO_IDS.embed150)).toBe(
+      true,
+    );
+    expect(isE2eHarnessMockVideoId(E2E_EMBED_MOCK_VIDEO_IDS.syncConfirm)).toBe(
       true,
     );
   });

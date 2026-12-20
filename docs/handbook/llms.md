@@ -16,6 +16,7 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Five-minute stack + data-flow skim | [architecture.md](architecture.md) → Five-minute orientation |
 | Agent session, PR commands, scheduled bots | [agent-workflow.md](agent-workflow.md) + [AGENTS.md](../../AGENTS.md) |
 | Duplicate fixes / repeat agent mistakes | [MEMORIES.md](../../.cursor/automations/MEMORIES.md) (open PRs) + **Grep** [decisions/agent-lessons.md](decisions/agent-lessons.md) |
+| Prod regression / user-visible bug triage | [agent-workflow.md → Production triage (user-facing behavior)](agent-workflow.md#production-triage-user-facing-behavior) — **TDD before observability-only fixes** |
 | Handbook review (diff vs conventions, before PR) | [handbook-review/SKILL.md](../../.cursor/skills/handbook-review/SKILL.md) — slash: [handbook-review.md](../../.cursor/commands/handbook-review.md) |
 | Pre-commit review (simplify + Bugbot + security + handbook) | [pre-merge-review/SKILL.md](../../.cursor/skills/pre-merge-review/SKILL.md) |
 | Branch / stack / dependent PRs | [conventions.md §8](conventions.md#non-negotiables-substantive-work-and-agents) + [platform.md → Stacked PRs](platform.md#stacked-pull-requests-st) |
@@ -27,7 +28,7 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Production DB release, contract migrations, preflight, no manual prod DDL | [database.md → Production database release runbook](database.md#production-database-release-runbook) + [production-database-release/SKILL.md](../../.cursor/skills/production-database-release/SKILL.md) |
 | Components and UI primitives | [components.md](components.md) · [components-catalog.md](components-catalog.md) · [components-features.md](components-features.md) |
 | App Router pages/layouts, RSC/`use client`, bundle or runtime verify | [`.cursor/skills/nextjs-agent-skills/SKILL.md`](../../.cursor/skills/nextjs-agent-skills/SKILL.md) + [decisions/app-router-and-rendering.md](decisions/app-router-and-rendering.md) |
-| Playback / queue / embed contract | [playback-embed-invariants.md](playback-embed-invariants.md) + [patterns.md](patterns.md#release-playback-queue) |
+| Playback / queue / embed contract | [playback-embed-invariants.md](playback-embed-invariants.md) (+ [playback prod triage](playback-embed-invariants.md#playback-prod-triage-false-skip--missing-sentry)) + [patterns.md](patterns.md#release-playback-queue) |
 | Collection Command palette (Ask) | [feature-guides/collection-command-palette.md](feature-guides/collection-command-palette.md) |
 | localStorage, clear-data, privacy copy | [data-storage.md](data-storage.md) |
 | Sentry issue triage, production errors | [`.cursor/skills/sentry/SKILL.md`](../../.cursor/skills/sentry/SKILL.md) + [platform.md → Sentry runbook](platform.md#sentry-runbook) |
