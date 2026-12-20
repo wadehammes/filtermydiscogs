@@ -14,7 +14,9 @@ export const SUPPORT_PROJECT_DONATE_PATH = "/settings?section=support";
 
 export const SUPPORT_SECTION_ID = "support";
 
-export const SUPPORT_PROJECT_NAV_LABEL = "Support";
+export const SUPPORT_PROJECT_NAV_LABEL = "Support the app";
+
+export const SUPPORT_PROJECT_CHECKOUT_SUBMIT_LABEL = "Continue";
 
 export const buildSupportProjectToastTitle = (siteName: string): string =>
   `Keep ${siteName} running`;
