@@ -1,5 +1,8 @@
 import { and } from "@prisma/orm-postgres/orm-client";
-import type { SupportProjectToastContext } from "src/constants/supportProjectToast.constants";
+import type {
+  SupportProjectToastApiContext,
+  SupportProjectToastContext,
+} from "src/constants/supportProjectToast.constants";
 import type { JsonValue } from "src/lib/db";
 import { countRows, orm, ormTimestamp, toOrmJson } from "src/lib/db";
 import type { UserPreferences } from "src/types/userPreferences.types";
@@ -8,6 +11,7 @@ export const USER_PREFERENCES_ENGAGEMENT_KEY = "_engagement";
 
 type EngagementPrefs = {
   collectionAskUsed?: boolean;
+  firstPlaylistDone?: boolean;
   firstSavedViewDone?: boolean;
   firstPublicShareDone?: boolean;
 };
@@ -31,6 +35,9 @@ const readEngagementPrefs = (storedPreferences: JsonValue): EngagementPrefs => {
     ...(engagement.collectionAskUsed === true
       ? { collectionAskUsed: true }
       : {}),
+    ...(engagement.firstPlaylistDone === true
+      ? { firstPlaylistDone: true }
+      : {}),
     ...(engagement.firstSavedViewDone === true
       ? { firstSavedViewDone: true }
       : {}),
@@ -51,7 +58,7 @@ const queueEngagementSupportToast = async (
     basePreferences: JsonObject;
     engagement: EngagementPrefs;
     nextEngagement: EngagementPrefs;
-    context: SupportProjectToastContext;
+    context: SupportProjectToastApiContext;
   },
 ): Promise<QueueSupportProjectToastResult> => {
   const nextPreferences = toOrmJson({
@@ -100,6 +107,35 @@ const readUserEngagementState = async (
   };
 };
 
+const maybeQueueEngagementMoment = async (
+  discogsUserId: number,
+  {
+    isAlreadyDone,
+    nextEngagement,
+    context,
+  }: {
+    isAlreadyDone: (engagement: EngagementPrefs) => boolean;
+    nextEngagement: EngagementPrefs;
+    context: SupportProjectToastApiContext;
+  },
+): Promise<QueueSupportProjectToastResult> => {
+  const state = await readUserEngagementState(discogsUserId);
+  if (state == null || state.supportToastDismissed) {
+    return { showSupportProjectToast: false };
+  }
+
+  if (isAlreadyDone(state.engagement)) {
+    return { showSupportProjectToast: false };
+  }
+
+  return queueEngagementSupportToast(discogsUserId, {
+    basePreferences: state.basePreferences,
+    engagement: state.engagement,
+    nextEngagement,
+    context,
+  });
+};
+
 export const mergePreservedUserPreferenceMetadata = (
   existingPreferences: JsonValue | undefined,
   preferences: UserPreferences,
@@ -119,21 +155,10 @@ export const mergePreservedUserPreferenceMetadata = (
   });
 };
 
-const markSupportToastPending = async (
-  discogsUserId: number,
-): Promise<boolean> => {
-  const updatedCount = await orm.Users.where((user) =>
-    and(
-      user.discogsUserId.eq(discogsUserId),
-      user.supportToastDismissed.eq(false),
-    ),
-  ).updateAndCount({
-    supportToastPending: true,
-    updatedAt: ormTimestamp(new Date()),
-  });
-
-  return updatedCount > 0;
-};
+export const resourceBecamePublic = (
+  privateField: boolean | undefined,
+  wasPrivate: boolean,
+): boolean => privateField === false && wasPrivate;
 
 export type QueueSupportProjectToastResult = {
   showSupportProjectToast: boolean;
@@ -151,35 +176,21 @@ export const maybeQueueSupportToastAfterFirstPlaylist = async (
     return { showSupportProjectToast: false };
   }
 
-  const queued = await markSupportToastPending(discogsUserId);
-
-  return queued
-    ? {
-        showSupportProjectToast: true,
-        supportProjectToastContext: "firstPlaylist",
-      }
-    : { showSupportProjectToast: false };
+  return maybeQueueEngagementMoment(discogsUserId, {
+    isAlreadyDone: (engagement) => engagement.firstPlaylistDone === true,
+    nextEngagement: { firstPlaylistDone: true },
+    context: "firstPlaylist",
+  });
 };
 
 export const maybeQueueSupportToastAfterFirstCollectionAsk = async (
   discogsUserId: number,
-): Promise<QueueSupportProjectToastResult> => {
-  const state = await readUserEngagementState(discogsUserId);
-  if (state == null || state.supportToastDismissed) {
-    return { showSupportProjectToast: false };
-  }
-
-  if (state.engagement.collectionAskUsed) {
-    return { showSupportProjectToast: false };
-  }
-
-  return queueEngagementSupportToast(discogsUserId, {
-    basePreferences: state.basePreferences,
-    engagement: state.engagement,
+): Promise<QueueSupportProjectToastResult> =>
+  maybeQueueEngagementMoment(discogsUserId, {
+    isAlreadyDone: (engagement) => engagement.collectionAskUsed === true,
     nextEngagement: { collectionAskUsed: true },
     context: "collectionAsk",
   });
-};
 
 export const maybeQueueSupportToastAfterFirstSavedView = async (
   discogsUserId: number,
@@ -190,18 +201,8 @@ export const maybeQueueSupportToastAfterFirstSavedView = async (
     return { showSupportProjectToast: false };
   }
 
-  const state = await readUserEngagementState(discogsUserId);
-  if (state == null || state.supportToastDismissed) {
-    return { showSupportProjectToast: false };
-  }
-
-  if (state.engagement.firstSavedViewDone) {
-    return { showSupportProjectToast: false };
-  }
-
-  return queueEngagementSupportToast(discogsUserId, {
-    basePreferences: state.basePreferences,
-    engagement: state.engagement,
+  return maybeQueueEngagementMoment(discogsUserId, {
+    isAlreadyDone: (engagement) => engagement.firstSavedViewDone === true,
     nextEngagement: { firstSavedViewDone: true },
     context: "firstSavedView",
   });
@@ -215,18 +216,8 @@ export const maybeQueueSupportToastAfterFirstPublicShare = async (
     return { showSupportProjectToast: false };
   }
 
-  const state = await readUserEngagementState(discogsUserId);
-  if (state == null || state.supportToastDismissed) {
-    return { showSupportProjectToast: false };
-  }
-
-  if (state.engagement.firstPublicShareDone) {
-    return { showSupportProjectToast: false };
-  }
-
-  return queueEngagementSupportToast(discogsUserId, {
-    basePreferences: state.basePreferences,
-    engagement: state.engagement,
+  return maybeQueueEngagementMoment(discogsUserId, {
+    isAlreadyDone: (engagement) => engagement.firstPublicShareDone === true,
     nextEngagement: { firstPublicShareDone: true },
     context: "firstPublicShare",
   });

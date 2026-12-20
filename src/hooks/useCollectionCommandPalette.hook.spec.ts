@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { QueryClient } from "@tanstack/react-query";
 import { useAtomValue } from "jotai";
 import { api } from "src/api/urls";
 import { collectionCommandPaletteOpenAtom } from "src/atoms/collectionCommandPaletteUi.atoms";
 import { SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY } from "src/constants/supportProjectToast.constants";
+import { AuthQueryKeys } from "src/hooks/queries/querykeys.constants";
+import type { AuthStatus } from "src/services/auth.service";
 import { collectionCommandExamplePromptReleasesFactory } from "src/tests/factories/CollectionCommandExamplePromptReleases.factory";
 import { collectionCommandIntentFactory } from "src/tests/factories/CollectionCommandIntent.factory";
 import { collectionCommandSetListRecommendationFactory } from "src/tests/factories/CollectionCommandSetListRecommendation.factory";
@@ -69,10 +72,11 @@ const mockApi = jest.mocked(api);
 
 import { useCollectionCommandPalette } from "src/hooks/useCollectionCommandPalette.hook";
 
-const renderPaletteHook = () =>
+const renderPaletteHook = (queryClient?: QueryClient) =>
   renderFeatureHook(() => useCollectionCommandPalette(), {
     authInitialState: testAuthenticatedAuthState,
     includeCollectionSync: false,
+    ...(queryClient !== undefined ? { queryClient } : {}),
   });
 
 describe("useCollectionCommandPalette", () => {
@@ -362,7 +366,20 @@ describe("useCollectionCommandPalette", () => {
       new Error("interpret failed"),
     );
 
-    const { result } = renderPaletteHook();
+    const queryClient = new QueryClient();
+    const authStatus: AuthStatus = {
+      isAuthenticated: true,
+      username: "testuser",
+      userId: "123",
+      avatarUrl: null,
+      reconnectUsername: null,
+      rateLimited: false,
+      discogsUnavailable: false,
+      showSupportProjectToast: false,
+    };
+    queryClient.setQueryData(AuthQueryKeys.all(), authStatus);
+
+    const { result } = renderPaletteHook(queryClient);
 
     act(() => {
       result.current.setQuery("techno records");
@@ -379,6 +396,10 @@ describe("useCollectionCommandPalette", () => {
     expect(
       sessionStorage.getItem(SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY),
     ).toBe("collectionAsk");
+    expect(queryClient.getQueryData<AuthStatus>(AuthQueryKeys.all())).toEqual({
+      ...authStatus,
+      showSupportProjectToast: true,
+    });
   });
 
   it("when interpret fails, clears preview state and surfaces a mutation error", async () => {

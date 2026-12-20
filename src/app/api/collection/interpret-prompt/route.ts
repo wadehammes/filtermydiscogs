@@ -8,6 +8,7 @@ import { privateRouteJson } from "src/lib/private-route-response";
 import { maybeQueueSupportToastAfterFirstCollectionAsk } from "src/lib/support-project-toast.server";
 import { collectionCommandPromptBodySchema } from "src/lib/validation/collectionCommand.schemas";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
+import { toSupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 
 export async function POST(request: NextRequest) {
   try {
@@ -65,12 +66,7 @@ export async function POST(request: NextRequest) {
     const supportToast = await maybeQueueSupportToastAfterFirstCollectionAsk(
       verified.user.userId,
     );
-    const supportToastFields = supportToast.showSupportProjectToast
-      ? {
-          showSupportProjectToast: true as const,
-          supportProjectToastContext: supportToast.supportProjectToastContext,
-        }
-      : {};
+    const supportToastFields = toSupportProjectToastApiFields(supportToast);
 
     if (result.mode === "setList") {
       return privateRouteJson({

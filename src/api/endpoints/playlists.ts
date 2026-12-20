@@ -1,5 +1,4 @@
 import { ApiFetchError, parseRetryAfterMs } from "src/api/apiFetchError";
-import type { SupportProjectToastContext } from "src/constants/supportProjectToast.constants";
 import type { AddPlaylistTrackBody } from "src/lib/validation/playlist.schemas";
 import type {
   PlaylistDetail,
@@ -64,9 +63,7 @@ export type CreatePlaylistPayload = {
 
 export type CreatePlaylistResult = {
   playlist: PlaylistSummary;
-  showSupportProjectToast?: boolean;
-  supportProjectToastContext?: SupportProjectToastContext;
-};
+} & SupportProjectToastApiFields;
 
 export const createPlaylist = async ({
   name,

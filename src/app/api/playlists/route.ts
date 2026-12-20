@@ -11,6 +11,7 @@ import {
   createPlaylistBodySchema,
   listPlaylistsQuerySchema,
 } from "src/lib/validation/playlist.schemas";
+import { toSupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 
 export async function GET(request: NextRequest) {
   try {
@@ -71,13 +72,7 @@ export async function POST(request: NextRequest) {
     return privateRouteJson(
       {
         playlist,
-        ...(supportToast.showSupportProjectToast
-          ? {
-              showSupportProjectToast: true,
-              supportProjectToastContext:
-                supportToast.supportProjectToastContext,
-            }
-          : {}),
+        ...toSupportProjectToastApiFields(supportToast),
       },
       { status: 201 },
     );

@@ -16,9 +16,13 @@ import {
 import { countRows, orm } from "src/lib/db";
 import { mapCrateRow } from "src/lib/db-mappers";
 import { privateRouteJson } from "src/lib/private-route-response";
-import { maybeQueueSupportToastAfterFirstPublicShare } from "src/lib/support-project-toast.server";
+import {
+  maybeQueueSupportToastAfterFirstPublicShare,
+  resourceBecamePublic,
+} from "src/lib/support-project-toast.server";
 import { updateCrateBodySchema } from "src/lib/validation/crate.schemas";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
+import { toSupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 
 type CrateUpdateData = {
   name?: string;
@@ -231,17 +235,12 @@ export async function PUT(
 
     const supportToast = await maybeQueueSupportToastAfterFirstPublicShare(
       userIdNum,
-      privateField === false && existingCrate.private,
+      resourceBecamePublic(privateField, existingCrate.private),
     );
 
     return privateRouteJson({
       crate: mapCrateRow(updatedCrate),
-      ...(supportToast.showSupportProjectToast
-        ? {
-            showSupportProjectToast: true,
-            supportProjectToastContext: supportToast.supportProjectToastContext,
-          }
-        : {}),
+      ...toSupportProjectToastApiFields(supportToast),
     });
   } catch (error) {
     console.error("Error updating crate:", error);

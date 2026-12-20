@@ -13,6 +13,7 @@ import {
 } from "src/lib/user-preferences.server";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
 import { userPreferencesPatchSchema } from "src/lib/validation/userPreferences.schemas";
+import { toSupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 import type { UserPreferencesPatch } from "src/types/userPreferences.types";
 
 export async function GET(request: NextRequest) {
@@ -70,10 +71,21 @@ export async function PATCH(request: NextRequest) {
     preferences.filterViews.length,
   );
 
+  let preservedPreferencesSource = existing?.preferences;
+  if (supportToast.showSupportProjectToast) {
+    const refreshed = await orm.Users.where({
+      discogsUserId: verified.user.userId,
+    })
+      .select("preferences")
+      .first();
+    preservedPreferencesSource =
+      refreshed?.preferences ?? preservedPreferencesSource;
+  }
+
   const now = ormTimestamp(new Date());
 
   const storedPreferences = mergePreservedUserPreferenceMetadata(
-    existing?.preferences,
+    preservedPreferencesSource,
     preferences,
   );
 
@@ -94,11 +106,6 @@ export async function PATCH(request: NextRequest) {
 
   return privateRouteJson({
     preferences: parseUserPreferences(updated.preferences),
-    ...(supportToast.showSupportProjectToast
-      ? {
-          showSupportProjectToast: true,
-          supportProjectToastContext: supportToast.supportProjectToastContext,
-        }
-      : {}),
+    ...toSupportProjectToastApiFields(supportToast),
   });
 }

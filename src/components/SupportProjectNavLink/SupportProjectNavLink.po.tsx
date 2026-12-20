@@ -1,11 +1,17 @@
+import { jest } from "@jest/globals";
 import type { RenderResult } from "@testing-library/react";
 import type { SupportProjectNavLinkProps } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
 import {
   BasePageObject,
   type BasePageObjectProps,
 } from "src/tests/BasePageObject.po";
+import { createMockAppRouter } from "src/tests/mocks/mockAppRouter.mock";
 import { render } from "test-utils";
 import { SupportProjectNavLink } from "./SupportProjectNavLink.component";
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => createMockAppRouter(),
+}));
 
 export type SupportProjectNavLinkRenderProps = Pick<
   SupportProjectNavLinkProps,
@@ -17,7 +23,7 @@ export class SupportProjectNavLinkPageObject extends BasePageObject {
 
   constructor(props: BasePageObjectProps = {}) {
     super(props);
-    jest.resetAllMocks();
+    jest.clearAllMocks();
   }
 
   private SupportProjectNavLinkElement(

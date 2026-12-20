@@ -46,6 +46,10 @@ describe("maybeQueueSupportToastAfterFirstPlaylist", () => {
 
   it("when the playlist is the user's first, queues the toast with context", async () => {
     mockCountRows.mockResolvedValue(1);
+    mockUsersFirst.mockResolvedValue({
+      supportToastDismissed: false,
+      preferences: {},
+    } as unknown as Awaited<ReturnType<typeof mockUsersFirst>>);
     mockUsersUpdateAndCount.mockResolvedValue(1);
 
     await expect(maybeQueueSupportToastAfterFirstPlaylist(42)).resolves.toEqual(
@@ -54,6 +58,23 @@ describe("maybeQueueSupportToastAfterFirstPlaylist", () => {
         supportProjectToastContext: "firstPlaylist",
       },
     );
+  });
+
+  it("when first playlist engagement was already recorded, does not queue again", async () => {
+    mockCountRows.mockResolvedValue(1);
+    mockUsersFirst.mockResolvedValue({
+      supportToastDismissed: false,
+      preferences: {
+        _engagement: { firstPlaylistDone: true },
+      },
+    } as unknown as Awaited<ReturnType<typeof mockUsersFirst>>);
+
+    await expect(maybeQueueSupportToastAfterFirstPlaylist(42)).resolves.toEqual(
+      {
+        showSupportProjectToast: false,
+      },
+    );
+    expect(mockUsersUpdateAndCount).not.toHaveBeenCalled();
   });
 });
 
@@ -154,6 +175,21 @@ describe("maybeQueueSupportToastAfterFirstPublicShare", () => {
       showSupportProjectToast: true,
       supportProjectToastContext: "firstPublicShare",
     });
+  });
+});
+
+describe("resourceBecamePublic", () => {
+  let resourceBecamePublic: typeof import("src/lib/support-project-toast.server")["resourceBecamePublic"];
+
+  beforeEach(async () => {
+    const module = await import("src/lib/support-project-toast.server");
+    resourceBecamePublic = module.resourceBecamePublic;
+  });
+
+  it("when private becomes false, reports a public share moment", () => {
+    expect(resourceBecamePublic(false, true)).toBe(true);
+    expect(resourceBecamePublic(undefined, true)).toBe(false);
+    expect(resourceBecamePublic(false, false)).toBe(false);
   });
 });
 

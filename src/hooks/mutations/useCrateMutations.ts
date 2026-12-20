@@ -5,7 +5,6 @@ import {
   isTransientRateLimitError,
 } from "src/api/apiFetchError";
 import { api } from "src/api/urls";
-import type { SupportProjectToastContext } from "src/constants/supportProjectToast.constants";
 import {
   CrateQueryKeys,
   CratesQueryKeys,
@@ -31,6 +30,7 @@ import type {
   OptimisticUpdateContext,
   ReleaseCrateMembershipResponse,
 } from "src/types/crate.types";
+import type { SupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 import {
   patchReleaseCrateMembershipCache,
   setReleaseCrateMembershipCache,
@@ -45,7 +45,7 @@ interface CreateCrateRequest {
 
 type UpdateCrateRequest = Partial<CrateUpdatePayload>;
 
-interface CrateMutationResponse {
+type CrateMutationResponse = SupportProjectToastApiFields & {
   crate: CrateUpdatePayload & {
     user_id: number;
     id: string;
@@ -53,9 +53,7 @@ interface CrateMutationResponse {
     created_at: Date;
     updated_at: Date;
   };
-  showSupportProjectToast?: boolean;
-  supportProjectToastContext?: SupportProjectToastContext;
-}
+};
 
 interface SyncCratesRequest {
   collectionInstanceIds: string[];

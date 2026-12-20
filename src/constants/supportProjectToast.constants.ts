@@ -34,12 +34,18 @@ export const SUPPORT_PROJECT_TOAST_AFTER_FIRST_SAVED_VIEW_DESCRIPTION =
 export const SUPPORT_PROJECT_TOAST_AFTER_FIRST_PUBLIC_SHARE_DESCRIPTION =
   "Thanks for sharing. Optional tips help cover hosting and development.";
 
+export const SUPPORT_PROJECT_TOAST_API_CONTEXTS = [
+  "collectionAsk",
+  "firstPlaylist",
+  "firstSavedView",
+  "firstPublicShare",
+] as const;
+
+export type SupportProjectToastApiContext =
+  (typeof SUPPORT_PROJECT_TOAST_API_CONTEXTS)[number];
+
 export type SupportProjectToastContext =
-  | "collectionAsk"
-  | "firstPlaylist"
-  | "firstSavedView"
-  | "firstPublicShare"
-  | "default";
+  SupportProjectToastApiContext | "default";
 
 export const resolveSupportProjectToastDescription = (
   context: SupportProjectToastContext,

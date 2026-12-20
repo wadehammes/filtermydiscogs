@@ -1,21 +1,18 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { SupportProjectToastContext } from "src/constants/supportProjectToast.constants";
-import { SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY } from "src/constants/supportProjectToast.constants";
+import {
+  SUPPORT_PROJECT_TOAST_API_CONTEXTS,
+  SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY,
+  type SupportProjectToastContext,
+} from "src/constants/supportProjectToast.constants";
 import { AuthQueryKeys } from "src/hooks/queries/querykeys.constants";
 import type { AuthStatus } from "src/services/auth.service";
-
-const SUPPORT_PROJECT_TOAST_CONTEXTS = [
-  "collectionAsk",
-  "firstPlaylist",
-  "firstSavedView",
-  "firstPublicShare",
-] as const;
+import type { SupportProjectToastApiFields } from "src/types/supportProjectToastApi.types";
 
 const isSupportProjectToastContext = (
   value: unknown,
 ): value is Exclude<SupportProjectToastContext, "default"> =>
-  SUPPORT_PROJECT_TOAST_CONTEXTS.includes(
-    value as (typeof SUPPORT_PROJECT_TOAST_CONTEXTS)[number],
+  SUPPORT_PROJECT_TOAST_API_CONTEXTS.includes(
+    value as (typeof SUPPORT_PROJECT_TOAST_API_CONTEXTS)[number],
   );
 
 export const storeSupportProjectToastContext = (
@@ -55,18 +52,13 @@ export const applySupportProjectToastFromApi = (
   {
     showSupportProjectToast,
     supportProjectToastContext,
-  }: {
-    showSupportProjectToast?: boolean;
-    supportProjectToastContext?: SupportProjectToastContext;
-  },
+  }: SupportProjectToastApiFields,
 ): void => {
   if (showSupportProjectToast !== true) {
     return;
   }
 
-  if (supportProjectToastContext != null) {
-    storeSupportProjectToastContext(supportProjectToastContext);
-  }
+  storeSupportProjectToastContext(supportProjectToastContext ?? "default");
 
   queryClient.setQueryData<AuthStatus | undefined>(
     AuthQueryKeys.all(),

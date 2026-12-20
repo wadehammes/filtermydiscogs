@@ -18,6 +18,9 @@ const dbMock = createDbModuleMock();
 jest.mock("src/lib/db", () => dbMock);
 
 jest.mock("src/lib/support-project-toast.server", () => ({
+  ...jest.requireActual<typeof import("src/lib/support-project-toast.server")>(
+    "src/lib/support-project-toast.server",
+  ),
   maybeQueueSupportToastAfterFirstPublicShare: jest.fn(),
 }));
 

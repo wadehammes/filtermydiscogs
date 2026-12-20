@@ -20,10 +20,9 @@ jest.mock("src/lib/api-helpers", () => ({
 }));
 
 jest.mock("src/lib/support-project-toast.server", () => ({
-  mergePreservedUserPreferenceMetadata: (
-    _existing: unknown,
-    preferences: unknown,
-  ) => preferences,
+  ...jest.requireActual<typeof import("src/lib/support-project-toast.server")>(
+    "src/lib/support-project-toast.server",
+  ),
   maybeQueueSupportToastAfterFirstSavedView: jest.fn(),
 }));
 
@@ -166,6 +165,63 @@ describe("/api/user/preferences", () => {
         ...defaultPreferences,
         theme: "dark",
       },
+    });
+  });
+
+  it("when first saved view queues a toast, PATCH upsert preserves refreshed engagement", async () => {
+    const supportToastServer = await import(
+      "src/lib/support-project-toast.server"
+    );
+    jest
+      .mocked(supportToastServer.maybeQueueSupportToastAfterFirstSavedView)
+      .mockResolvedValue({
+        showSupportProjectToast: true,
+        supportProjectToastContext: "firstSavedView",
+      });
+    mockUsersFirst
+      .mockResolvedValueOnce({
+        preferences: {
+          ...defaultPreferences,
+          filterViews: [],
+        },
+      })
+      .mockResolvedValueOnce({
+        preferences: {
+          ...defaultPreferences,
+          _engagement: { firstSavedViewDone: true },
+        },
+      });
+    mockUsersUpsert.mockResolvedValue({
+      preferences: {
+        ...defaultPreferences,
+        theme: "dark",
+      },
+    });
+
+    const firstView = {
+      id: "view-techno",
+      name: "Techno digs",
+      filters: defaultPreferences.filters,
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+
+    const response = await Patch(
+      new NextRequest("http://localhost/api/user/preferences", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          filterViews: [firstView],
+        }),
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockUsersFirst).toHaveBeenCalledTimes(2);
+    const upsertPayload = mockUsersUpsert.mock.calls[0]?.[0];
+    expect(upsertPayload?.update?.preferences).toMatchObject({
+      _engagement: { firstSavedViewDone: true },
     });
   });
 
