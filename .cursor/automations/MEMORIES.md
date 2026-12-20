@@ -10,6 +10,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
+| 2026-12-20 | `playlist-embed-resolver-track-position` | `createDiscogsEmbedResolver` cached one YouTube id per Discogs release, so later tracks on the same album played/persisted the first track’s embed | pending | open |
 
 ## sentry-incident
 

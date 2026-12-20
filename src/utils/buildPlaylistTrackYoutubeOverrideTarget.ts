@@ -32,11 +32,31 @@ export const resolvePlaylistTrackRowForDiscogsEmbed = (
   };
 };
 
+const loadDiscogsReleaseDetailForPlaylistEmbed = async (
+  queryClient: QueryClient,
+  discogsReleaseId: number,
+): Promise<DiscogsReleaseDetail> => {
+  const cached = queryClient.getQueryData<DiscogsReleaseDetail>(
+    discogsReleaseQueryOptions(String(discogsReleaseId)).queryKey,
+  );
+
+  if (cached) {
+    return cached;
+  }
+
+  return queryClient.fetchQuery(
+    discogsReleaseQueryOptions(String(discogsReleaseId)),
+  );
+};
+
 export const createDiscogsEmbedResolver = (
   queryClient: QueryClient,
   releases: readonly DiscogsRelease[],
 ) => {
-  const pendingByReleaseId = new Map<string, Promise<string | null>>();
+  const pendingDetailByReleaseId = new Map<
+    string,
+    Promise<DiscogsReleaseDetail>
+  >();
 
   return async (
     track: Pick<
@@ -52,19 +72,22 @@ export const createDiscogsEmbedResolver = (
     }
 
     const cacheKey = String(discogsReleaseId);
-    const existing = pendingByReleaseId.get(cacheKey);
+    const existing = pendingDetailByReleaseId.get(cacheKey);
+    const pendingDetail =
+      existing ??
+      loadDiscogsReleaseDetailForPlaylistEmbed(queryClient, discogsReleaseId);
 
-    if (existing !== undefined) {
-      return existing;
+    if (existing === undefined) {
+      pendingDetailByReleaseId.set(cacheKey, pendingDetail);
     }
 
-    const pending = resolveDiscogsEmbedForPlaylistTrack(
-      queryClient,
-      rowForEmbed,
-    );
-    pendingByReleaseId.set(cacheKey, pending);
+    const releaseDetail = await pendingDetail;
 
-    return pending;
+    return resolveDiscogsYoutubeVideoIdForTrackPosition({
+      trackPosition: rowForEmbed.track_position,
+      tracklist: releaseDetail.tracklist,
+      videos: releaseDetail.videos,
+    });
   };
 };
 
