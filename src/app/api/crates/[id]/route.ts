@@ -16,9 +16,9 @@ import {
 import { countRows, orm } from "src/lib/db";
 import { mapCrateRow } from "src/lib/db-mappers";
 import { privateRouteJson } from "src/lib/private-route-response";
+import { maybeQueueSupportToastAfterFirstPublicShare } from "src/lib/support-project-toast.server";
 import { updateCrateBodySchema } from "src/lib/validation/crate.schemas";
 import { parseRequestBody } from "src/lib/validation/parseRequestBody";
-import { maybeQueueSupportToastAfterFirstPublicShare } from "src/lib/support-project-toast.server";
 
 type CrateUpdateData = {
   name?: string;

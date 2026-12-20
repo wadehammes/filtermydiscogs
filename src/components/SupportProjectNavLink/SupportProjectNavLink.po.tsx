@@ -1,4 +1,5 @@
 import type { RenderResult } from "@testing-library/react";
+import type { SupportProjectNavLinkProps } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
 import {
   BasePageObject,
   type BasePageObjectProps,
@@ -6,9 +7,10 @@ import {
 import { render } from "test-utils";
 import { SupportProjectNavLink } from "./SupportProjectNavLink.component";
 
-export type SupportProjectNavLinkRenderProps = {
-  children?: React.ReactNode;
-};
+export type SupportProjectNavLinkRenderProps = Pick<
+  SupportProjectNavLinkProps,
+  "children" | "donatePath"
+>;
 
 export class SupportProjectNavLinkPageObject extends BasePageObject {
   public testId = "fmdSupportProjectNavLink";
