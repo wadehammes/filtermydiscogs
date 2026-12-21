@@ -69,6 +69,9 @@ describe("ReleaseSimilarSidebar", () => {
       screen.getByTestId("fmdReleaseSimilarSidebarLoading"),
     ).toBeInTheDocument();
     expect(
+      screen.getByTestId("fmdReleaseSimilarSidebarSkeleton"),
+    ).toBeInTheDocument();
+    expect(
       screen.queryByTestId("fmdReleaseSimilarSidebarEmpty"),
     ).not.toBeInTheDocument();
   });
@@ -82,11 +85,11 @@ describe("ReleaseSimilarSidebar", () => {
     });
 
     expect(
-      screen.getByTestId("fmdReleaseSimilarSidebarLoading"),
+      screen.getByTestId("fmdReleaseSimilarSidebarSkeleton"),
     ).toBeInTheDocument();
   });
 
-  it("when loading with a visible batch, keeps the header chrome and list", () => {
+  it("when loading with a visible batch, keeps the header chrome and shows the loading shell", () => {
     po.renderReleaseSimilarSidebar({ isLoading: true });
 
     expect(screen.getByText(RELEASE_SIMILAR_SIDEBAR_TITLE)).toBeInTheDocument();
@@ -94,8 +97,8 @@ describe("ReleaseSimilarSidebar", () => {
       screen.getByTestId("fmdReleaseSimilarSidebarPage"),
     ).toBeInTheDocument();
     expect(
-      screen.queryByTestId("fmdReleaseSimilarSidebarLoading"),
-    ).not.toBeInTheDocument();
+      screen.getByTestId("fmdReleaseSimilarSidebarSkeleton"),
+    ).toBeInTheDocument();
   });
 
   it("when loading with a known pool count but no visible batch, shows the loader", () => {
@@ -114,7 +117,7 @@ describe("ReleaseSimilarSidebar", () => {
       screen.getByTestId("fmdReleaseSimilarSidebarPage"),
     ).toHaveTextContent("2 of 3");
     expect(
-      screen.getByTestId("fmdReleaseSimilarSidebarLoading"),
+      screen.getByTestId("fmdReleaseSimilarSidebarSkeleton"),
     ).toBeInTheDocument();
   });
 });

@@ -1,0 +1,50 @@
+.pulseBar {
+  border-radius: var(--radius-sm);
+  composes: pulsesurface from "../../styles/modules/skeleton-pulse.module.css";
+  display: block;
+  min-block-size: 0.75rem;
+}
+
+.pulseBarArtist {
+  inline-size: 68%;
+  min-block-size: 0.75rem;
+}
+
+.pulseBarTitle {
+  inline-size: 92%;
+  min-block-size: 0.875rem;
+}
+
+.pulseBarTitleMedium {
+  inline-size: 76%;
+  min-block-size: 0.875rem;
+}
+
+.pulseBarMeta {
+  inline-size: 54%;
+  min-block-size: 0.6875rem;
+}
+
+.pulseImage {
+  block-size: 100%;
+  composes: pulsesurface from "../../styles/modules/skeleton-pulse.module.css";
+  inline-size: 100%;
+}
+
+.pulseActionHost {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-block-size: 0;
+  inline-size: 100%;
+  pointer-events: none;
+}
+
+.pulseActionIcon {
+  block-size: 1.125rem;
+  border-radius: var(--radius-sm);
+  composes: pulsesurface from "../../styles/modules/skeleton-pulse.module.css";
+  flex-shrink: 0;
+  inline-size: 1.125rem;
+}

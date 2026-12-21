@@ -51,6 +51,7 @@ export const ReleaseSimilarSidebar = ({
     >
       <ReleaseSimilarSidebarPanel
         variant={variant}
+        isLoading={isLoading}
         showSimilarEmpty={showSimilarEmpty && !isLoading}
         similarReleases={similarReleases}
         totalSimilarMatchCount={totalSimilarMatchCount}
