@@ -610,7 +610,6 @@ export const useReleasePlaybackProviderImpl = (): {
   } = usePlaybackEmbedOrchestration({
     clearPlaybackVideoUiLoading,
     clearPlaybackVideoUiLoadingSpinnerOnly,
-    onBeginPlaybackVideoUiLoading: beginPlaybackVideoUiLoading,
     dispatchEmbedSession,
     dockResetEmbedProgress: dockEmbed.resetEmbedProgress,
     dockReleaseStaleEmbedProgressGuard:

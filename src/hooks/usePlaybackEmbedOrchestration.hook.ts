@@ -62,7 +62,6 @@ import { requestYoutubeEmbedPlaybackSync } from "src/utils/postYoutubePlayerComm
 import {
   resolveCommittedSessionEmbedVideoId,
   resolveNeedsPlaybackVideoSwitch,
-  shouldBeginPlaybackVideoUiLoading,
 } from "src/utils/releasePlaybackActivePresentation";
 import {
   resolveEmbedPlaybackIntentActive,
@@ -113,7 +112,6 @@ export type UsePlaybackEmbedOrchestrationRefs = {
 export type UsePlaybackEmbedOrchestrationParams = {
   clearPlaybackVideoUiLoading: () => void;
   clearPlaybackVideoUiLoadingSpinnerOnly: () => void;
-  onBeginPlaybackVideoUiLoading: () => void;
   dispatchEmbedSession: (event: PlaybackEmbedSessionEvent) => void;
   dockResetEmbedProgress: () => void;
   dockReleaseStaleEmbedProgressGuard: () => void;
@@ -141,7 +139,6 @@ export const usePlaybackEmbedOrchestration = ({
   isPlaybackVideoUiLoading,
   isPlaying,
   onAppendPlaybackSkip,
-  onBeginPlaybackVideoUiLoading,
   playNextRef,
   refs,
   resolveQueueItemEmbedVideoIdRef,
@@ -901,19 +898,12 @@ export const usePlaybackEmbedOrchestration = ({
           activeVideoId: refs.activeVideoIdRef.current,
         });
       const forceEmbedReload =
-        replaySameTrack ||
-        (options?.forceEmbedReloadAfterUnavailableSkip ?? false);
-      const beginsPlaybackVideoUiLoading = shouldBeginPlaybackVideoUiLoading({
-        hasQueueItem: item != null,
-        preparedEmbedVideoId,
-        activeVideoId: refs.matchedActiveVideoIdRef.current,
-        replaySameTrack,
-        forceEmbedReload,
-      });
+        !preparedEmbedVideoId &&
+        (replaySameTrack ||
+          (options?.forceEmbedReloadAfterUnavailableSkip ?? false));
 
       if (
-        beginsPlaybackVideoUiLoading &&
-        item != null &&
+        item !== null &&
         preparedEmbedVideoId &&
         resolveNeedsPlaybackVideoSwitch({
           preparedEmbedVideoId,
@@ -928,17 +918,8 @@ export const usePlaybackEmbedOrchestration = ({
       ) {
         dockResetEmbedProgress();
       }
-
-      if (beginsPlaybackVideoUiLoading) {
-        onBeginPlaybackVideoUiLoading();
-      }
     },
-    [
-      dockResetEmbedProgress,
-      onBeginPlaybackVideoUiLoading,
-      resolveQueueItemEmbedVideoIdRef,
-      refs,
-    ],
+    [dockResetEmbedProgress, resolveQueueItemEmbedVideoIdRef, refs],
   );
 
   const resetPlaybackSkipState = useCallback(() => {
