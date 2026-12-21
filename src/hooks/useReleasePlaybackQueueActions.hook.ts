@@ -32,7 +32,6 @@ import {
 import {
   isQueueItemTrackTitlePlaceholder,
   resolveQueueItemPersistedYoutubeVideoId,
-  resolveQueueItemYoutubeVideoId,
 } from "src/utils/playbackQueuePresentation";
 import { isQueueItemReplayOfActiveSession } from "src/utils/playbackQueueReplay";
 import type { PlaybackSessionAction } from "src/utils/playbackSessionState";
@@ -134,7 +133,6 @@ interface UseReleasePlaybackQueueActionsParams {
     item: PlaybackQueueItem,
     options?: { forceReload?: boolean },
   ) => string | null;
-  resolveQueueItemEmbedVideoId: (item: PlaybackQueueItem) => string | null;
   prefetchQueueItemEmbed: (item: PlaybackQueueItem) => void;
   setUpcomingQueue: (nextQueue: PlaybackQueueItem[]) => void;
   updateUpcomingQueue: (
@@ -172,7 +170,6 @@ export const useReleasePlaybackQueueActions = ({
   clearPlayFromGestureRetries,
   syncEmbedToVideoId,
   syncEmbedForQueueItem,
-  resolveQueueItemEmbedVideoId,
   prefetchQueueItemEmbed,
   setUpcomingQueue,
   updateUpcomingQueue,
@@ -443,7 +440,6 @@ export const useReleasePlaybackQueueActions = ({
       setShouldAutoplayEmbed,
       shouldRebuildAlbumQueueRef,
       syncEmbedForQueueItem,
-      resolveQueueItemEmbedVideoId,
       activeTrackPositionRef.current,
       isReleasePreviewRef.current,
       isPlayingRef,
@@ -477,7 +473,6 @@ export const useReleasePlaybackQueueActions = ({
       playbackSkipSurfaceRef,
       prepareQueueAdvancePlayback,
       queueRef,
-      resolveQueueItemEmbedVideoId,
       setUpcomingQueue,
       clearPlaybackVideoUiLoading,
     ],
@@ -943,7 +938,6 @@ export const useReleasePlaybackQueueActions = ({
     playQueueItem,
     prepareQueueAdvancePlayback,
     queueRef,
-    resolveQueueItemEmbedVideoId,
     setUpcomingQueue,
     stopPlayback,
   ]);

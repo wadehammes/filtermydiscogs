@@ -61,10 +61,17 @@
         }
       };
 
-      const armLoadUploadElapsedCap = () => {
+      const releaseLoadUploadElapsedCap = () => {
         if (loadUploadElapsedCapReleaseTimeoutId !== null) {
           window.clearTimeout(loadUploadElapsedCapReleaseTimeoutId);
+          loadUploadElapsedCapReleaseTimeoutId = null;
         }
+
+        loadUploadElapsedCapSeconds = null;
+      };
+
+      const armLoadUploadElapsedCap = () => {
+        releaseLoadUploadElapsedCap();
 
         loadUploadElapsedCapSeconds = 2;
         loadUploadElapsedCapReleaseTimeoutId = window.setTimeout(() => {
@@ -249,17 +256,21 @@
 
         if (data.func === "playVideo") {
           transportPaused = false;
-          playbackTimeSeconds = 1;
-          playbackStarted = false;
-          clearPlayingInterval();
-          deferProgressIntervalUntilAfterLoadEmit = true;
-          armLoadUploadElapsedCap();
-          startPlaybackSignals();
+
+          if (playbackStarted) {
+            deferProgressIntervalUntilAfterLoadEmit = false;
+            emitPlaying();
+            ensurePlayingProgressInterval();
+            return;
+          }
+
+          scheduleStartPlaybackSignals();
           return;
         }
 
         if (data.func === "seekTo") {
           const args = Array.isArray(data.args) ? data.args : [];
+          releaseLoadUploadElapsedCap();
           seekPlaybackTo(args[0]);
           return;
         }
