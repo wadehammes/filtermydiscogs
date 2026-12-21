@@ -1,18 +1,39 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { WHATS_NEW_MODAL_TITLE } from "src/constants/whatsNew.constants";
 
+const PENDING_FILTERS_RESTORE_TOAST_TITLE = "Resume previous session?";
+
+const actionToastWithTitle = (page: Page, title: string): Locator =>
+  page.locator(".fmd-action-toast").filter({
+    has: page.getByText(title, { exact: true }),
+  });
+
 export const deploymentUpdateToast = (page: Page) =>
-  page.getByText("Update available", { exact: true });
+  actionToastWithTitle(page, "Update available");
 
 export const expectDeploymentUpdateToast = async (page: Page) => {
-  await expect(deploymentUpdateToast(page)).toBeVisible({ timeout: 30_000 });
+  const toast = deploymentUpdateToast(page);
+  await expect(toast).toBeVisible({ timeout: 30_000 });
   await expect(
-    page.getByRole("button", { name: "Refresh", exact: true }),
+    toast.getByRole("button", { name: "Refresh", exact: true }),
   ).toBeVisible();
 };
 
 export const refreshFromDeploymentUpdateToast = async (page: Page) => {
-  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await deploymentUpdateToast(page)
+    .getByRole("button", { name: "Refresh", exact: true })
+    .click();
+};
+
+const dismissPersistentActionToast = async (page: Page, title: string) => {
+  const toast = actionToastWithTitle(page, title);
+
+  if (!(await toast.isVisible())) {
+    return;
+  }
+
+  await toast.getByRole("button", { name: "Not now", exact: true }).click();
+  await expect(toast).toBeHidden({ timeout: 15_000 });
 };
 
 export const dismissPostDeployOverlays = async (page: Page) => {
@@ -25,10 +46,6 @@ export const dismissPostDeployOverlays = async (page: Page) => {
     await expect(whatsNewDialog).toHaveCount(0);
   }
 
-  const notNow = page.getByRole("button", { name: "Not now", exact: true });
-
-  if (await notNow.isVisible()) {
-    await notNow.click();
-    await expect(deploymentUpdateToast(page)).toHaveCount(0);
-  }
+  await dismissPersistentActionToast(page, PENDING_FILTERS_RESTORE_TOAST_TITLE);
+  await dismissPersistentActionToast(page, "Update available");
 };

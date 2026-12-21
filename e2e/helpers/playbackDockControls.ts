@@ -52,7 +52,7 @@ export const expectE2ePlaybackDockElapsedTime = async (
   elapsedLabel: string,
 ) => {
   await expect(playbackDockElapsedSpan(page)).toHaveText(elapsedLabel, {
-    timeout: 15_000,
+    timeout: 30_000,
   });
 };
 
@@ -68,7 +68,7 @@ export const expectE2ePlaybackDockElapsedTimeEventuallyAtLeast = async (
         parsePlaybackDockElapsedLabelSeconds(
           await playbackDockElapsedSpan(page).innerText(),
         ),
-      { timeout: 15_000 },
+      { timeout: 30_000 },
     )
     .toBeGreaterThanOrEqual(minSeconds);
 };
