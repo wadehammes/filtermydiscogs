@@ -760,7 +760,7 @@ describe("useReleasePlaybackQueueActions", () => {
     );
   });
 
-  it("startPlayback with an explicit youtubeVideoId settles same-upload replay without force reload", () => {
+  it("startPlayback with an explicit youtubeVideoId settles same-upload replay without force reload when the embed is mounted", () => {
     const release = releaseFactory.withDisplayDefaults();
     const sharedVideoId = "abc12345678";
     const syncEmbedForQueueItem = mockSyncEmbedForQueueItem();
@@ -773,7 +773,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
-        isPlaybackEmbedMounted: false,
+        isPlaybackEmbedMounted: true,
         resetDockEmbedProgress,
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -844,6 +844,86 @@ describe("useReleasePlaybackQueueActions", () => {
       resetProgressForNewRelease: false,
     });
     expect(beginPlaybackVideoUiLoading).not.toHaveBeenCalled();
+  });
+
+  it("startPlayback with the same committed upload does not settle when the embed iframe is not mounted yet", () => {
+    const release = releaseFactory.withDisplayDefaults();
+    const sharedVideoId = "abc12345678";
+    const settleSameUploadQueueAdvance = jest.fn();
+    const beginPlaybackVideoUiLoading = jest.fn();
+    const syncEmbedToVideoId = jest.fn() as jest.Mock<
+      (videoId: string) => void
+    >;
+
+    const { result } = renderHook(() =>
+      useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: false,
+        resetDockEmbedProgress: jest.fn(),
+        dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
+        setNowPlayingQueueItem: jest.fn(),
+        setPlaybackTrackTitleOverride: jest.fn(),
+        setShouldAutoplayEmbed: jest.fn(),
+        setIsPlaybackEmbedMounted: jest.fn(),
+        setPlaybackVideoTransitionTargetId: jest.fn(),
+        setPlaybackVideoUiLoadingTargetId: jest.fn(),
+        clearPlaybackVideoUiLoading: jest.fn(),
+        resetEmbedSession: jest.fn(),
+        beginPlaybackVideoUiLoading,
+        markEmbedTrackSwitchGrace: jest.fn(),
+        prepareQueueAdvancePlayback: jest.fn(),
+        settleSameUploadQueueAdvance,
+        setEmbedVideoId: jest.fn(),
+        clearPlayFromGestureRetries: jest.fn(),
+        syncEmbedToVideoId,
+        syncEmbedForQueueItem: mockSyncEmbedForQueueItem(),
+        prefetchQueueItemEmbed: jest.fn(),
+        setUpcomingQueue: jest.fn(),
+        updateUpcomingQueue: jest.fn(),
+        maybePushCurrentToHistory: jest.fn(),
+        prependCurrentToUpcoming: jest.fn(),
+        tryAutoStartOnEmptyQueue: () => false,
+        extendQueueTail: async () => false,
+        playNextRef: { current: () => {} },
+        extendQueueTailRef: { current: async () => false },
+        startPlaybackRef: { current: () => {} },
+        refs: {
+          awaitingResumeGestureRef: { current: false },
+          pendingPlayFromGestureRef: { current: false },
+          shouldRebuildAlbumQueueRef: { current: false },
+          similarQueueModeRef: { current: createSimilarQueueMode(false) },
+          similarQueueGenerationRef: { current: 0 },
+          extendQueueWithSimilarReleasesRef: { current: true },
+          similarQueueTailToastShownRef: { current: false },
+          queueManuallyExtendedRef: { current: false },
+          similarQueueSuppressedAfterClearRef: { current: false },
+          releaseRef: { current: release },
+          queueRef: { current: [] },
+          playbackHistoryRef: { current: [] },
+          isPlayingRef: { current: true },
+          isPausedRef: { current: false },
+          releaseDetailIdRef: { current: release.basic_information.id },
+          tracksRef: { current: [] },
+          lastSyncedActiveVideoIdRef: { current: sharedVideoId },
+          matchedActiveVideoIdRef: { current: sharedVideoId },
+          activeVideoIdRef: { current: sharedVideoId },
+          embedVideoIdRef: { current: sharedVideoId },
+          activeTrackPositionRef: { current: "A1" },
+          isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
+        },
+      }),
+    );
+
+    result.current.startPlayback({
+      release,
+      trackPosition: "A1",
+      trackTitle: "Replay",
+      youtubeVideoId: sharedVideoId,
+    });
+
+    expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
+    expect(beginPlaybackVideoUiLoading).toHaveBeenCalledTimes(1);
+    expect(syncEmbedToVideoId).toHaveBeenCalledWith(sharedVideoId);
   });
 
   it("resets dock embed progress when playQueueItem forces an upload switch", () => {
@@ -1004,7 +1084,7 @@ describe("useReleasePlaybackQueueActions", () => {
     expect(setPlaybackVideoUiLoadingTargetId).toHaveBeenCalledWith(videoId);
   });
 
-  it("does not reset dock embed progress on same-upload playNext when matchedActiveVideoId is still null", () => {
+  it("same-upload playNext does not settle when the embed iframe is not mounted yet", () => {
     const release = releaseFactory.withDisplayDefaults();
     const sharedVideoId = "abc12345678";
     const nextItem = createQueueItem({
@@ -1014,6 +1094,7 @@ describe("useReleasePlaybackQueueActions", () => {
     });
     const resetDockEmbedProgress = jest.fn();
     const settleSameUploadQueueAdvance = jest.fn();
+    const beginPlaybackVideoUiLoading = jest.fn();
     const syncEmbedForQueueItem = mockSyncEmbedForQueueItem(
       () => sharedVideoId,
     );
@@ -1032,7 +1113,7 @@ describe("useReleasePlaybackQueueActions", () => {
         setPlaybackVideoUiLoadingTargetId: jest.fn(),
         clearPlaybackVideoUiLoading: jest.fn(),
         resetEmbedSession: jest.fn(),
-        beginPlaybackVideoUiLoading: jest.fn(),
+        beginPlaybackVideoUiLoading,
         markEmbedTrackSwitchGrace: jest.fn(),
         prepareQueueAdvancePlayback: jest.fn(),
         settleSameUploadQueueAdvance,
@@ -1080,8 +1161,9 @@ describe("useReleasePlaybackQueueActions", () => {
 
     result.current.playNext();
 
-    expect(resetDockEmbedProgress).not.toHaveBeenCalled();
-    expect(settleSameUploadQueueAdvance).toHaveBeenCalledTimes(1);
+    expect(resetDockEmbedProgress).toHaveBeenCalledTimes(1);
+    expect(beginPlaybackVideoUiLoading).toHaveBeenCalledTimes(1);
+    expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
   });
 
   it("when release detail is not loaded, playQueueItem with an explicit youtubeVideoId still pending the target track position", () => {
@@ -1585,7 +1667,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
-        isPlaybackEmbedMounted: false,
+        isPlaybackEmbedMounted: true,
         resetDockEmbedProgress: jest.fn(),
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
@@ -1828,7 +1910,7 @@ describe("useReleasePlaybackQueueActions", () => {
     expect(similarQueueSuppressedAfterClearRef.current).toBe(true);
   });
 
-  it("startPlayback with upcomingQueue does not reset dock progress when continuing the same YouTube upload", () => {
+  it("startPlayback with upcomingQueue arms loading instead of settling when the same upload is committed but the embed is not mounted", () => {
     const release = releaseFactory.withDisplayDefaults();
     const sharedVideoId = "abc12345678";
     const upcomingItem = createQueueItem({
@@ -1839,9 +1921,94 @@ describe("useReleasePlaybackQueueActions", () => {
     const resetDockEmbedProgress = jest.fn();
     const settleSameUploadQueueAdvance = jest.fn();
 
+    const beginPlaybackVideoUiLoading = jest.fn();
+
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
         isPlaybackEmbedMounted: false,
+        resetDockEmbedProgress,
+        dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
+        setNowPlayingQueueItem: jest.fn(),
+        setPlaybackTrackTitleOverride: jest.fn(),
+        setShouldAutoplayEmbed: jest.fn(),
+        setIsPlaybackEmbedMounted: jest.fn(),
+        setPlaybackVideoTransitionTargetId: jest.fn(),
+        setPlaybackVideoUiLoadingTargetId: jest.fn(),
+        clearPlaybackVideoUiLoading: jest.fn(),
+        resetEmbedSession: jest.fn(),
+        beginPlaybackVideoUiLoading,
+        markEmbedTrackSwitchGrace: jest.fn(),
+        prepareQueueAdvancePlayback: jest.fn(),
+        settleSameUploadQueueAdvance,
+        setEmbedVideoId: jest.fn(),
+        clearPlayFromGestureRetries: jest.fn(),
+        syncEmbedToVideoId: jest.fn(),
+        syncEmbedForQueueItem: mockSyncEmbedForQueueItem(() => sharedVideoId),
+        prefetchQueueItemEmbed: jest.fn(),
+        setUpcomingQueue: jest.fn(),
+        updateUpcomingQueue: jest.fn(),
+        maybePushCurrentToHistory: jest.fn(),
+        prependCurrentToUpcoming: jest.fn(),
+        tryAutoStartOnEmptyQueue: () => false,
+        extendQueueTail: async () => false,
+        playNextRef: { current: () => {} },
+        extendQueueTailRef: { current: async () => false },
+        startPlaybackRef: { current: () => {} },
+        refs: {
+          awaitingResumeGestureRef: { current: false },
+          pendingPlayFromGestureRef: { current: false },
+          shouldRebuildAlbumQueueRef: { current: false },
+          similarQueueModeRef: { current: createSimilarQueueMode(false) },
+          similarQueueGenerationRef: { current: 0 },
+          extendQueueWithSimilarReleasesRef: { current: false },
+          similarQueueTailToastShownRef: { current: false },
+          queueManuallyExtendedRef: { current: false },
+          similarQueueSuppressedAfterClearRef: { current: false },
+          releaseRef: { current: release },
+          queueRef: { current: [] },
+          playbackHistoryRef: { current: [] },
+          isPlayingRef: { current: true },
+          isPausedRef: { current: false },
+          releaseDetailIdRef: { current: release.basic_information.id },
+          tracksRef: { current: [] },
+          lastSyncedActiveVideoIdRef: { current: sharedVideoId },
+          matchedActiveVideoIdRef: { current: sharedVideoId },
+          activeVideoIdRef: { current: sharedVideoId },
+          embedVideoIdRef: { current: sharedVideoId },
+          activeTrackPositionRef: { current: "A1" },
+          isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
+        },
+      }),
+    );
+
+    result.current.startPlayback({
+      release,
+      trackPosition: "A2",
+      trackTitle: "Track A2",
+      rebuildAlbumQueue: false,
+      upcomingQueue: [upcomingItem],
+    });
+
+    expect(resetDockEmbedProgress).toHaveBeenCalledTimes(1);
+    expect(beginPlaybackVideoUiLoading).toHaveBeenCalledTimes(1);
+    expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
+  });
+
+  it("startPlayback with upcomingQueue settles same-upload continuation when the embed is mounted", () => {
+    const release = releaseFactory.withDisplayDefaults();
+    const upcomingItem = createQueueItem({
+      release,
+      trackPosition: "A2",
+      trackTitle: "Track A2",
+    });
+    const sharedVideoId = "abc12345678";
+    const resetDockEmbedProgress = jest.fn();
+    const settleSameUploadQueueAdvance = jest.fn();
+
+    const { result } = renderHook(() =>
+      useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: true,
         resetDockEmbedProgress,
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),

@@ -1,9 +1,19 @@
 import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
 import { E2E_EMBED_MOCK_VIDEO_IDS } from "src/constants/e2eEmbedMock.constants";
+import { buildWhatsNewLastSeenStorageKey } from "src/constants/storageKeys";
+import { WHATS_NEW_LATEST_VERSION } from "src/constants/whatsNew.constants";
+import { authStatusFactory } from "src/tests/factories/AuthStatus.factory";
+import { E2E_SERVER_LATEST_BUILD_VERSION } from "src/tests/msw/e2eBuildVersion.constants";
 import { e2eTrackRowTitleB } from "src/tests/msw/e2eReleaseDetailData";
 import { E2E_ALBUM_ONE } from "src/tests/msw/e2eSession.constants";
+import { createDefaultBuildVersionApiHandlers } from "src/tests/msw/handlers/buildVersion";
 import { E2E_TAG_FULL_SUITE } from "./e2eProjectTags.constants";
 import { expect, test } from "./fixtures/msw.fixture";
+import {
+  dismissPostDeployOverlays,
+  expectDeploymentUpdateToast,
+  refreshFromDeploymentUpdateToast,
+} from "./helpers/deploymentUpdateToast";
 import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
 import {
   E2E_EMBED_DISABLED_SKIP_REASON,
@@ -19,7 +29,13 @@ import {
   stubE2eDelayedAlbumOneReleaseDetail,
   stubE2eReleaseDetailWithYoutubeVideoId,
 } from "./helpers/embedWatchdog";
+import {
+  expectE2ePlaybackDockDigControlsVisible,
+  expectE2ePlaybackDockElapsedTime,
+  expectE2ePlaybackDockElapsedTimeEventuallyAtLeast,
+} from "./helpers/playbackDockControls";
 import { expectE2eNowPlayingRegionContains } from "./helpers/playbackQueueAdvance";
+import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
 test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => {
   test.describe.configure({ timeout: 90_000 });
@@ -136,6 +152,46 @@ test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => 
       E2E_WATCHDOG_SKIP_REASON,
       e2eWatchdogNoSkipWaitMs(),
     );
+  });
+
+  test("after deployment refresh toast, release modal first play advances dock elapsed", {
+    tag: E2E_TAG_FULL_SUITE,
+  }, async ({ page, network }) => {
+    const e2eAuthUserId = authStatusFactory.authenticated().userId ?? "123";
+
+    await network.use(
+      ...createDefaultBuildVersionApiHandlers({
+        version: E2E_SERVER_LATEST_BUILD_VERSION,
+      }),
+    );
+    await stubE2eReleaseDetailWithYoutubeVideoId(
+      network,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    await page.addInitScript(
+      ({ storageKey, version }) => {
+        localStorage.setItem(storageKey, version);
+      },
+      {
+        storageKey: buildWhatsNewLastSeenStorageKey(e2eAuthUserId),
+        version: WHATS_NEW_LATEST_VERSION,
+      },
+    );
+
+    await gotoReleasesWorkspace(page, { dismissPostDeployOverlays: false });
+    await expectDeploymentUpdateToast(page);
+
+    const reloadDone = page.waitForLoadState("load");
+    await refreshFromDeploymentUpdateToast(page);
+    await reloadDone;
+
+    await dismissPostDeployOverlays(page);
+    await startE2eAlbumOneTrackPlayback(page);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2ePlaybackDockDigControlsVisible(page);
+    await expectE2ePlaybackDockElapsedTime(page, "0:01");
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
   });
 
   test("syncConfirm mock: cold modal first play confirms on watchdog sync probe without skip", {
