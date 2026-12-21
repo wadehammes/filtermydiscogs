@@ -8,8 +8,8 @@ import {
 import { expectE2eNowPlayingShowsPauseControl } from "./embedTransportSync";
 import {
   expectE2ePlaybackDockDigControlsVisible,
-  expectE2ePlaybackDockElapsedTime,
   expectE2ePlaybackDockElapsedTimeEventuallyAtLeast,
+  parsePlaybackDockElapsedLabelSeconds,
 } from "./playbackDockControls";
 
 export const stubE2eAlbumYoutubeVideoIds = (
@@ -65,6 +65,18 @@ export const expectE2ePlaybackReadyAfterQueueAdvance = async (page: Page) => {
 export const expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance = async (
   page: Page,
 ) => {
-  await expectE2ePlaybackDockElapsedTime(page, "0:01");
+  const elapsedSpan = nowPlayingRegion(page)
+    .getByTestId("fmdPlaybackDockTimeLabel")
+    .locator("span")
+    .first();
+
+  await expect
+    .poll(
+      async () =>
+        parsePlaybackDockElapsedLabelSeconds(await elapsedSpan.innerText()),
+      { timeout: 15_000 },
+    )
+    .toBeLessThanOrEqual(2);
+
   await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
 };

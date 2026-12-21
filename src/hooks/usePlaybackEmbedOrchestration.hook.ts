@@ -50,6 +50,7 @@ import {
   PLAYBACK_EMBED_UNAVAILABLE_FALLBACK,
 } from "src/utils/playbackEmbedUnavailableSkip";
 import { logPlaybackEmbedWatchdogDebug } from "src/utils/playbackEmbedWatchdogDebug";
+import { resolveQueueItemPreparedYoutubeVideoId } from "src/utils/playbackQueuePresentation";
 import { isQueueItemReplayOfActiveSession } from "src/utils/playbackQueueReplay";
 import {
   shouldIgnoreConfirmedEmbedLoadStarted,
@@ -911,7 +912,10 @@ export const usePlaybackEmbedOrchestration = ({
       options?: { forceEmbedReloadAfterUnavailableSkip?: boolean },
     ) => {
       const preparedEmbedVideoId = item
-        ? resolveQueueItemEmbedVideoIdRef.current(item)
+        ? resolveQueueItemPreparedYoutubeVideoId(
+            item,
+            resolveQueueItemEmbedVideoIdRef.current,
+          )
         : null;
       const replaySameTrack =
         item !== null &&

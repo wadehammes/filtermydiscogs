@@ -14,6 +14,36 @@ export const resolveQueueItemYoutubeVideoId = (
   return trimmed ? trimmed : undefined;
 };
 
+export const resolveQueueItemPersistedYoutubeVideoId = (
+  item: PlaybackQueueItem,
+  explicitYoutubeVideoId?: string,
+): string | undefined => {
+  const explicit = explicitYoutubeVideoId?.trim();
+
+  if (explicit) {
+    return explicit;
+  }
+
+  return resolveQueueItemYoutubeVideoId(item);
+};
+
+export const resolveQueueItemPreparedYoutubeVideoId = (
+  item: PlaybackQueueItem,
+  resolveQueueItemEmbedVideoId: (item: PlaybackQueueItem) => string | null,
+  explicitYoutubeVideoId?: string,
+): string | undefined => {
+  const persisted = resolveQueueItemPersistedYoutubeVideoId(
+    item,
+    explicitYoutubeVideoId,
+  );
+
+  if (persisted) {
+    return persisted;
+  }
+
+  return resolveQueueItemEmbedVideoId(item) ?? undefined;
+};
+
 export const resolvePlaybackPresentationFromQueueItem = (
   item: PlaybackQueueItem,
 ): { trackTitle: string; artistLabel: string } => {

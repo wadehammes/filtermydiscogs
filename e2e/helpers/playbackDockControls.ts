@@ -41,7 +41,7 @@ const playbackDockElapsedSpan = (page: Page) =>
     .locator("span")
     .first();
 
-const parsePlaybackDockElapsedLabelSeconds = (label: string): number => {
+export const parsePlaybackDockElapsedLabelSeconds = (label: string): number => {
   const [minutesPart, secondsPart] = label.trim().split(":");
 
   return Number(minutesPart) * 60 + Number(secondsPart);

@@ -874,6 +874,7 @@ export const useReleasePlaybackProviderImpl = (): {
     clearPlayFromGestureRetries,
     syncEmbedToVideoId,
     syncEmbedForQueueItem,
+    resolveQueueItemEmbedVideoId,
     prefetchQueueItemEmbed,
     setUpcomingQueue,
     updateUpcomingQueue,

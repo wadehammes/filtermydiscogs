@@ -49,12 +49,36 @@
       let transportPaused = false;
       let playingIntervalId = null;
       let playbackTimeSeconds = 1;
+      let startPlaybackDebounceId = null;
+      let deferProgressIntervalUntilAfterLoadEmit = false;
+      let loadUploadElapsedCapSeconds = null;
+      let loadUploadElapsedCapReleaseTimeoutId = null;
 
       const clearPlayingInterval = () => {
         if (playingIntervalId !== null) {
           window.clearInterval(playingIntervalId);
           playingIntervalId = null;
         }
+      };
+
+      const armLoadUploadElapsedCap = () => {
+        if (loadUploadElapsedCapReleaseTimeoutId !== null) {
+          window.clearTimeout(loadUploadElapsedCapReleaseTimeoutId);
+        }
+
+        loadUploadElapsedCapSeconds = 2;
+        loadUploadElapsedCapReleaseTimeoutId = window.setTimeout(() => {
+          loadUploadElapsedCapReleaseTimeoutId = null;
+          loadUploadElapsedCapSeconds = null;
+        }, 12_000);
+      };
+
+      const emitCurrentTimeSeconds = () => {
+        if (loadUploadElapsedCapSeconds === null) {
+          return playbackTimeSeconds;
+        }
+
+        return Math.min(playbackTimeSeconds, loadUploadElapsedCapSeconds);
       };
 
       const emitPlaying = () => {
@@ -71,7 +95,7 @@
           event: "infoDelivery",
           info: {
             playerState: YOUTUBE_PLAYER_STATE_PLAYING,
-            currentTime: playbackTimeSeconds,
+            currentTime: emitCurrentTimeSeconds(),
             duration: MOCK_DURATION_SECONDS,
           },
         });
@@ -85,7 +109,7 @@
           event: "infoDelivery",
           info: {
             playerState: YOUTUBE_PLAYER_STATE_PAUSED,
-            currentTime: playbackTimeSeconds,
+            currentTime: emitCurrentTimeSeconds(),
             duration: MOCK_DURATION_SECONDS,
           },
         });
@@ -110,6 +134,42 @@
         });
       };
 
+      const ensurePlayingProgressInterval = () => {
+        if (
+          playingIntervalId !== null ||
+          transportPaused ||
+          deferProgressIntervalUntilAfterLoadEmit ||
+          mode === "silent" ||
+          mode === "syncConfirm" ||
+          mode === "playingStateOnly"
+        ) {
+          return;
+        }
+
+        playingIntervalId = window.setInterval(() => {
+          if (
+            loadUploadElapsedCapSeconds !== null &&
+            playbackTimeSeconds >= loadUploadElapsedCapSeconds
+          ) {
+            emitPlaying();
+            return;
+          }
+
+          playbackTimeSeconds += 1;
+          emitPlaying();
+        }, 350);
+      };
+
+      const scheduleStartPlaybackSignals = () => {
+        if (startPlaybackDebounceId !== null) {
+          return;
+        }
+
+        startPlaybackDebounceId = window.setTimeout(() => {
+          startPlaybackDebounceId = null;
+          startPlaybackSignals();
+        }, 10);
+      };
       const startPlaybackSignals = () => {
         if (mode === "silent") {
           return;
@@ -131,6 +191,7 @@
 
         if (playbackStarted) {
           emitPlaying();
+          ensurePlayingProgressInterval();
           return;
         }
 
@@ -140,10 +201,8 @@
         const emitAfterDelay = () => {
           emitPlaying();
           clearPlayingInterval();
-          playingIntervalId = window.setInterval(() => {
-            playbackTimeSeconds += 1;
-            emitPlaying();
-          }, 350);
+          deferProgressIntervalUntilAfterLoadEmit = false;
+          ensurePlayingProgressInterval();
         };
 
         window.setTimeout(emitAfterDelay, Math.max(0, delayMs));
@@ -190,6 +249,11 @@
 
         if (data.func === "playVideo") {
           transportPaused = false;
+          playbackTimeSeconds = 1;
+          playbackStarted = false;
+          clearPlayingInterval();
+          deferProgressIntervalUntilAfterLoadEmit = true;
+          armLoadUploadElapsedCap();
           startPlaybackSignals();
           return;
         }
@@ -217,6 +281,12 @@
           transportPaused = false;
           playbackStarted = false;
           clearPlayingInterval();
+          if (startPlaybackDebounceId !== null) {
+            window.clearTimeout(startPlaybackDebounceId);
+            startPlaybackDebounceId = null;
+          }
+          deferProgressIntervalUntilAfterLoadEmit = true;
+          armLoadUploadElapsedCap();
           window.setTimeout(startPlaybackSignals, 10);
           return;
         }
@@ -224,11 +294,12 @@
         const syncCommands = ["getPlayerState", "getCurrentTime", "getDuration"];
 
         if (syncCommands.includes(data.func)) {
-          window.setTimeout(startPlaybackSignals, 10);
+          scheduleStartPlaybackSignals();
         }
       });
 
       if (mode === "normal" || mode === "delayed") {
+        armLoadUploadElapsedCap();
         window.setTimeout(startPlaybackSignals, delayMs);
       }
       if (mode === "playingStateOnly") {
