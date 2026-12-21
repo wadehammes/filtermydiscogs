@@ -13,9 +13,9 @@
   display: grid;
   gap: var(--space-3);
   grid-template-areas:
-    "identity identity actions"
-    "notes notes notes";
-  grid-template-columns: 1fr auto;
+    "identity actions"
+    "notes notes";
+  grid-template-columns: minmax(0, 1fr) auto;
   padding: var(--space-4);
 
   @media (width >= 1024px) {
@@ -162,4 +162,15 @@
 
 .emptyState {
   padding: var(--space-10) var(--space-4);
+}
+
+.rowWithDragHandle {
+  & .noteSlot {
+    @media (width < 1024px) {
+      padding-inline-start: calc(
+        var(--crate-layout-drag-handle-width) +
+        var(--space-3)
+      );
+    }
+  }
 }

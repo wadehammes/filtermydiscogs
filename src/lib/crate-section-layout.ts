@@ -6,10 +6,13 @@ import {
   getCrateLayoutSortableId,
   getCrateLayoutSortableIndex,
   getCrateLayoutSortableIndexLookup,
+  isCrateLayoutReleaseSortableId,
   mergeReorderedVisibleCrateLayout,
   reorderCrateLayoutItems,
   reorderCrateLayoutReleaseToVisibleInsertIndex,
   resolveCrateLayoutDropIndicator,
+  resolveCrateLayoutInsertBeforeOverFromPointer,
+  resolveCrateLayoutReleaseOverReleaseInsertBefore,
 } from "src/lib/crate-layout";
 import type {
   CrateLayoutItem,
@@ -33,6 +36,91 @@ export const getCrateLayoutSectionMemberEndDropId = (
 export const isCrateLayoutSectionReleaseDropZoneId = (id: string): boolean =>
   id.startsWith(CRATE_LAYOUT_SECTION_EMPTY_DROP_PREFIX) ||
   id.startsWith(CRATE_LAYOUT_SECTION_MEMBER_END_DROP_PREFIX);
+
+export const isCrateLayoutDragDropTargetSortableId = (
+  activeSortableId: string,
+  overSortableId: string,
+): boolean => {
+  if (overSortableId === activeSortableId) {
+    return false;
+  }
+
+  if (isCrateLayoutSectionReleaseDropZoneId(overSortableId)) {
+    return true;
+  }
+
+  if (getCrateLayoutListInsertIndexFromDropId(overSortableId) !== null) {
+    return true;
+  }
+
+  if (isCrateLayoutReleaseSortableId(overSortableId)) {
+    return true;
+  }
+
+  return overSortableId.startsWith("marker:");
+};
+
+export const pickCrateLayoutDragOverSortableId = ({
+  activeSortableId,
+  overId,
+  collisions,
+  cachedOverId,
+}: {
+  activeSortableId: string;
+  overId: string | number | null | undefined;
+  collisions: ReadonlyArray<{ id: string | number }> | null | undefined;
+  cachedOverId?: string | null;
+}): string | null => {
+  const isValid = (id: string) =>
+    isCrateLayoutDragDropTargetSortableId(activeSortableId, id);
+
+  if (overId != null) {
+    const resolved = String(overId);
+
+    if (isValid(resolved)) {
+      return resolved;
+    }
+  }
+
+  if (cachedOverId && isValid(cachedOverId)) {
+    return cachedOverId;
+  }
+
+  for (const collision of collisions ?? []) {
+    const resolved = String(collision.id);
+
+    if (isValid(resolved)) {
+      return resolved;
+    }
+  }
+
+  return null;
+};
+
+export const resolveCrateLayoutDragEndInsertBeforeOver = ({
+  overId,
+  overRect,
+  pointerY,
+  cachedDropTarget,
+}: {
+  overId: string;
+  overRect: { top: number; height: number } | null | undefined;
+  pointerY: number | null;
+  cachedDropTarget: { overId: string; insertBeforeOver: boolean } | null;
+}): boolean => {
+  if (overRect) {
+    return resolveCrateLayoutInsertBeforeOverFromPointer({
+      overRect,
+      pointerY,
+    });
+  }
+
+  if (cachedDropTarget?.overId === overId) {
+    return cachedDropTarget.insertBeforeOver;
+  }
+
+  return true;
+};
 
 export const getCrateLayoutMarkerIdFromSectionEmptyDropId = (
   overSortableId: string,
@@ -1625,11 +1713,22 @@ export const reorderCrateLayoutVisibleSortableItems = ({
     });
   }
 
+  const releaseOverReleaseInsertBefore =
+    activeSortableId.startsWith("release:") &&
+    normalizedOverSortableId.startsWith("release:")
+      ? resolveCrateLayoutReleaseOverReleaseInsertBefore({
+          items: visibleItems,
+          activeSortableId,
+          overSortableId: normalizedOverSortableId,
+          insertBeforeOverFromPointer: insertBeforeOver,
+        })
+      : insertBeforeOver;
+
   return reorderCrateLayoutItems({
     items: visibleItems,
     activeId: activeSortableId,
     overId: normalizedOverSortableId,
-    insertBeforeOver,
+    insertBeforeOver: releaseOverReleaseInsertBefore,
   });
 };
 
@@ -1699,6 +1798,33 @@ export const resolveCrateLayoutDropIndicatorForDrag = ({
 
     return {
       top: insertBefore ? overRect.top : overRect.top + overRect.height,
+      left: overRect.left,
+      width: overRect.width,
+    };
+  }
+
+  if (
+    activeSortableId.startsWith("release:") &&
+    isCrateLayoutReleaseSortableId(overSortableId)
+  ) {
+    if (activeSortableId === overSortableId) {
+      return null;
+    }
+
+    const insertBeforeOverFromPointer =
+      resolveCrateLayoutInsertBeforeOverFromPointer({
+        overRect,
+        ...(pointerY !== undefined ? { pointerY } : {}),
+      });
+    const insertBeforeOver = resolveCrateLayoutReleaseOverReleaseInsertBefore({
+      items,
+      activeSortableId,
+      overSortableId,
+      insertBeforeOverFromPointer,
+    });
+
+    return {
+      top: insertBeforeOver ? overRect.top : overRect.top + overRect.height,
       left: overRect.left,
       width: overRect.width,
     };

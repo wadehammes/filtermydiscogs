@@ -20,6 +20,7 @@ import {
 } from "src/lib/crate-layout";
 import { crateQueryFilterKey } from "src/lib/crateQueryFilterKey";
 import { reportClientFailure } from "src/lib/sentry/reportClientFailure";
+import { shouldReportCrateLayoutMutationClientFailure } from "src/lib/sentry/shouldReportCrateLayoutMutationClientFailure";
 import type { DiscogsRelease } from "src/types";
 import type {
   CrateLayoutItem,
@@ -109,10 +110,25 @@ const showCrateMutationError = (
   queryClient: ReturnType<typeof useQueryClient>,
   title: string,
   error: Error,
+  options?: { skipClientSentry?: boolean },
 ) => {
   void syncAuthQueryCacheOnUnauthorized(queryClient, error);
   toast.error(title, { description: error.message });
+
+  if (options?.skipClientSentry) {
+    return;
+  }
+
   reportClientFailure("crate", error, { toastTitle: title });
+};
+
+const showCrateLayoutMutationError = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  error: Error,
+) => {
+  showCrateMutationError(queryClient, "Failed to update crate layout", error, {
+    skipClientSentry: !shouldReportCrateLayoutMutationClientFailure(error),
+  });
 };
 
 const invalidateCrateQueries = (
@@ -912,11 +928,7 @@ export const useUpdateCrateLayoutMutation = (userId: string | null) => {
     },
     onError: (error, variables, context) => {
       rollbackOptimisticUpdate(queryClient, userId, context, variables.crateId);
-      showCrateMutationError(
-        queryClient,
-        "Failed to update crate layout",
-        error,
-      );
+      showCrateLayoutMutationError(queryClient, error);
     },
     onSuccess: (data, { crateId }) => {
       trackCrateLayoutUpdated(crateId);

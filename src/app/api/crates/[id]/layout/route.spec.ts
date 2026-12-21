@@ -237,9 +237,7 @@ describe("PUT /api/crates/[id]/layout", () => {
       });
       expect(reportApiRouteFailure).toHaveBeenCalledWith(
         "/api/crates/[id]/layout",
-        expect.objectContaining({
-          message: expect.stringContaining("database migration"),
-        }),
+        expect.stringContaining("database migration"),
         expect.objectContaining({
           status: 503,
           extra: { reason: "crate_set_marker_delegate_unavailable" },

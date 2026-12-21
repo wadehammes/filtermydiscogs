@@ -93,7 +93,7 @@ describe("CrateDrawerReleases", () => {
       name: `Unmark ${crateDrawerReleasePacked.basic_information.title} as packed for gig`,
     });
 
-    expect(markPackedButton.querySelectorAll("path").length).toBe(2);
+    expect(markPackedButton.querySelectorAll("path").length).toBe(4);
     expect(unmarkPackedButton.querySelectorAll("path").length).toBe(1);
   });
 

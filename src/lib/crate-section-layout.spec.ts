@@ -21,6 +21,7 @@ import {
   isCrateLayoutSectionMoveOverSortableId,
   isCrateLayoutSectionReleaseDropZoneId,
   moveCrateLayoutSectionBeforeSortableId,
+  pickCrateLayoutDragOverSortableId,
   reorderCrateLayoutVisibleSortableItems,
   reorderVisibleCrateLayoutAfterDrag,
   reparentCrateLayoutMarkersAfterDelete,
@@ -1006,6 +1007,24 @@ describe("crateSectionLayout", () => {
     ).toEqual(["deep", "1", "3", "2"]);
   });
 
+  it("when a release is dropped on another release two rows up, moves by two slots even if pointer half says after", () => {
+    const visibleItems: CrateLayoutItem[] = [
+      release("1", 1000),
+      release("2", 2000),
+      release("3", 3000),
+      release("4", 4000),
+    ];
+
+    expect(
+      reorderCrateLayoutVisibleSortableItems({
+        visibleItems,
+        activeSortableId: "release:4",
+        overSortableId: "release:2",
+        insertBeforeOver: false,
+      }).map((item) => item.kind === "release" && item.instance_id),
+    ).toEqual(["1", "4", "2", "3"]);
+  });
+
   it("when a release below a section is dragged over the section header, inserts it above the section", () => {
     const visibleItems: CrateLayoutItem[] = [
       marker("deep", 1000),
@@ -1163,6 +1182,17 @@ describe("crateSectionLayout", () => {
         { activeMarkerId: "deep" },
       ).map((collision) => collision.id),
     ).toEqual([`${CRATE_LAYOUT_SECTION_EMPTY_DROP_PREFIX}other`]);
+  });
+
+  it("when picking a drag-over target, ignores layout-insert collisions before a cached release row", () => {
+    expect(
+      pickCrateLayoutDragOverSortableId({
+        activeSortableId: "release:2",
+        overId: null,
+        collisions: [{ id: "layout-insert:1" }, { id: "release:1" }],
+        cachedOverId: "release:1",
+      }),
+    ).toBe("release:1");
   });
 
   it("when a section marker is dropped on its own empty insert target, leaves order unchanged", () => {

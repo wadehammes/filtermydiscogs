@@ -90,7 +90,9 @@ import {
   getCrateLayoutSectionMemberEndDropId,
   insertCrateLayoutSubsectionMarker,
   isCrateLayoutSectionReleaseDropZoneId,
+  pickCrateLayoutDragOverSortableId,
   reparentCrateLayoutMarkersAfterDelete,
+  resolveCrateLayoutDragEndInsertBeforeOver,
   resolveCrateLayoutDropIndicatorForDrag,
   resolveCrateLayoutForcedSectionIdForReleaseDrop,
   shouldShowCrateLayoutInsertZoneAtSectionBodyTail,
@@ -123,6 +125,7 @@ const crateLayoutReleaseRowClassName = ({
 }) =>
   classNames(
     listStyles.row,
+    listStyles.rowWithDragHandle,
     styles.layoutReleaseRow,
     styles.releaseRowWithHandle,
     {
@@ -138,6 +141,11 @@ const crateLayoutListMeasuring = {
 
 const crateLayoutDragModifiers = [restrictToVerticalAxis];
 
+const withoutActiveDragCollision = <T extends { id: string | number }>(
+  activeId: string,
+  collisions: readonly T[],
+): T[] => collisions.filter((collision) => String(collision.id) !== activeId);
+
 const createCrateLayoutCollisionDetection = (
   sectionBlockSortableIdsByMarkerId: ReadonlyMap<string, ReadonlySet<string>>,
   layoutItems: CrateLayoutItem[],
@@ -148,6 +156,15 @@ const createCrateLayoutCollisionDetection = (
 ): CollisionDetection => {
   return (args) => {
     const activeId = String(args.active.id);
+    const releaseSortablePointerCollisions = () =>
+      withoutActiveDragCollision(
+        activeId,
+        pointerWithin(args).filter((collision) => {
+          const id = String(collision.id);
+
+          return isCrateLayoutReleaseSortableId(id) || id.startsWith("marker:");
+        }),
+      );
 
     if (isCrateLayoutReleaseSortableId(activeId)) {
       const sectionDropHits = pointerWithin(args).filter((collision) =>
@@ -199,34 +216,26 @@ const createCrateLayoutCollisionDetection = (
           return listInsertHits;
         }
 
-        const pointerSortableHits = pointerWithin(args).filter((collision) => {
-          const id = String(collision.id);
-
-          return isCrateLayoutReleaseSortableId(id) || id.startsWith("marker:");
-        });
+        const pointerSortableHits = releaseSortablePointerCollisions();
 
         if (pointerSortableHits.length > 0) {
-          return closestCenter(args);
+          return pointerSortableHits;
         }
 
         if (listInsertHits.length > 0) {
           return listInsertHits;
         }
 
-        return closestCenter(args);
+        return withoutActiveDragCollision(activeId, closestCenter(args));
       }
 
-      const pointerSortableHits = pointerWithin(args).filter((collision) => {
-        const id = String(collision.id);
-
-        return isCrateLayoutReleaseSortableId(id) || id.startsWith("marker:");
-      });
+      const pointerSortableHits = releaseSortablePointerCollisions();
 
       if (pointerSortableHits.length > 0) {
-        return closestCenter(args);
+        return pointerSortableHits;
       }
 
-      return closestCenter(args);
+      return withoutActiveDragCollision(activeId, closestCenter(args));
     }
 
     if (!activeId.startsWith("marker:")) {
@@ -439,11 +448,15 @@ const SortableReleaseRow = memo(function SortableReleaseRow({
   const {
     attributes,
     listeners,
+    setActivatorNodeRef,
     setNodeRef,
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: sortableId });
+  } = useSortable({
+    id: sortableId,
+    animateLayoutChanges: () => false,
+  });
 
   const { openRelease, prefetchReleaseOpen, prefetchPointerProps, canOpen } =
     useReleaseCardOpenHandler({
@@ -465,10 +478,14 @@ const SortableReleaseRow = memo(function SortableReleaseRow({
   return (
     <li
       ref={setNodeRef}
-      style={{
-        transform: CSS.Translate.toString(transform),
-        transition,
-      }}
+      style={
+        isDragging
+          ? { transition: "none" }
+          : {
+              transform: CSS.Translate.toString(transform),
+              transition,
+            }
+      }
       className={crateLayoutReleaseRowClassName({
         packedEnabled,
         packed,
@@ -484,6 +501,7 @@ const SortableReleaseRow = memo(function SortableReleaseRow({
         }}
         dragHandle={
           <IconButton
+            ref={setActivatorNodeRef}
             variant="skip"
             className={classNames(styles.dragHandle, styles.releaseRowHandle)}
             iconClassName={styles.dragHandleIcon}
@@ -549,7 +567,10 @@ const SortableMarkerRow = memo(function SortableMarkerRow({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: sortableId });
+  } = useSortable({
+    id: sortableId,
+    animateLayoutChanges: () => false,
+  });
   const handleLabelChange = useCallback(
     (label: string) => onLabelChange(markerId, label),
     [markerId, onLabelChange],
@@ -581,11 +602,15 @@ const SortableMarkerRow = memo(function SortableMarkerRow({
       {...definedProps({ dragHandleListeners: listeners })}
       setNodeRef={setNodeRef}
       isDragging={isDragging}
-      style={{
-        transform: CSS.Translate.toString(transform),
-        transition,
-        width: "100%",
-      }}
+      style={
+        isDragging
+          ? { transition: "none", width: "100%" }
+          : {
+              transform: CSS.Translate.toString(transform),
+              transition,
+              width: "100%",
+            }
+      }
       onLabelChange={handleLabelChange}
       onDelete={handleDelete}
       onAccentChange={handleAccentChange}
@@ -839,6 +864,10 @@ const CrateLayoutListComponent = ({
   const localLayoutRef = useRef(localLayoutItems);
   const dropIndicatorRef = useRef<HTMLDivElement | null>(null);
   const dropIndicatorSnapshotRef = useRef<string | null>(null);
+  const lastDragDropTargetRef = useRef<{
+    overId: string;
+    insertBeforeOver: boolean;
+  } | null>(null);
   const releaseRowHandlersRef = useRef({
     setPacked,
     onReleaseClick,
@@ -1045,6 +1074,7 @@ const CrateLayoutListComponent = ({
 
   const handleDragStart = useCallback(
     (event: DragStartEvent) => {
+      lastDragDropTargetRef.current = null;
       setActiveDragSortableId(String(event.active.id));
 
       const rect =
@@ -1067,10 +1097,22 @@ const CrateLayoutListComponent = ({
   const handleDragOver = useCallback(
     (event: DragOverEvent) => {
       const { active, over, collisions } = event;
-      const overId = over?.id ?? collisions?.[0]?.id;
-      const overRect = over?.rect;
+      const activeSortableId = String(active.id);
+      const resolvedOverId = pickCrateLayoutDragOverSortableId({
+        activeSortableId,
+        overId: over?.id,
+        collisions,
+        cachedOverId: lastDragDropTargetRef.current?.overId ?? null,
+      });
+      const overRectMatchesTarget =
+        resolvedOverId != null &&
+        over?.rect &&
+        over.id != null &&
+        String(over.id) === resolvedOverId
+          ? over.rect
+          : null;
 
-      if (overId == null || !overRect) {
+      if (resolvedOverId == null) {
         syncDropIndicator(null);
 
         return;
@@ -1078,11 +1120,27 @@ const CrateLayoutListComponent = ({
 
       const pointerY = getCrateLayoutDragPointerY(event);
 
+      if (overRectMatchesTarget && resolvedOverId !== activeSortableId) {
+        lastDragDropTargetRef.current = {
+          overId: resolvedOverId,
+          insertBeforeOver: resolveCrateLayoutInsertBeforeOverFromPointer({
+            overRect: overRectMatchesTarget,
+            pointerY,
+          }),
+        };
+      }
+
+      if (!overRectMatchesTarget) {
+        syncDropIndicator(null);
+
+        return;
+      }
+
       const nextIndicator = resolveCrateLayoutDropIndicatorForDrag({
         items: visibleLayoutItems,
-        activeSortableId: String(active.id),
-        overSortableId: String(overId),
-        overRect,
+        activeSortableId,
+        overSortableId: resolvedOverId,
+        overRect: overRectMatchesTarget,
         sortableIndexLookup: visibleSortableIndexLookup,
         sectionBlockSortableIdsByMarkerId,
         pointerY,
@@ -1100,6 +1158,7 @@ const CrateLayoutListComponent = ({
 
   const handleDragCancel = useCallback(
     (_event: DragCancelEvent) => {
+      lastDragDropTargetRef.current = null;
       setActiveDragSortableId(null);
       syncDropIndicator(null);
     },
@@ -1111,8 +1170,19 @@ const CrateLayoutListComponent = ({
       setActiveDragSortableId(null);
       syncDropIndicator(null);
 
-      const { active, over } = event;
-      if (!over || active.id === over.id) {
+      const { active, over, collisions } = event;
+      const activeId = String(active.id);
+      const cachedDropTarget = lastDragDropTargetRef.current;
+      lastDragDropTargetRef.current = null;
+
+      const overId = pickCrateLayoutDragOverSortableId({
+        activeSortableId: activeId,
+        overId: over?.id,
+        collisions,
+        cachedOverId: cachedDropTarget?.overId ?? null,
+      });
+
+      if (!overId) {
         return;
       }
 
@@ -1123,14 +1193,15 @@ const CrateLayoutListComponent = ({
         isPacked,
         packedEnabled,
       });
-      const activeId = String(active.id);
-      const overId = String(over.id);
-      const insertBeforeOver = over.rect
-        ? resolveCrateLayoutInsertBeforeOverFromPointer({
-            overRect: over.rect,
-            pointerY: getCrateLayoutDragPointerY(event),
-          })
-        : true;
+      const pointerY = getCrateLayoutDragPointerY(event);
+      const overRectMatchesDrop =
+        over?.rect && String(over.id) === overId ? over.rect : null;
+      const insertBeforeOver = resolveCrateLayoutDragEndInsertBeforeOver({
+        overId,
+        overRect: overRectMatchesDrop,
+        pointerY,
+        cachedDropTarget,
+      });
       const movedInstanceId =
         getCrateLayoutReleaseInstanceIdFromSortableId(activeId) ?? undefined;
       const nextFullItems = applyCrateLayoutListDragReorder({

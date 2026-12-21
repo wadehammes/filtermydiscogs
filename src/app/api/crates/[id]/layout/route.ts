@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { CRATE_LAYOUT_UNAVAILABLE_ERROR } from "src/constants/crate";
 import {
   auditDatabaseOperation,
   createErrorResponse,
@@ -22,9 +23,6 @@ import { privateRouteJson } from "src/lib/private-route-response";
 import { revalidatePublicCrateShareWhenPublic } from "src/lib/public-share-cache.server";
 import { reportApiRouteFailure } from "src/lib/sentry/reportApiRouteFailure";
 import { parseCrateLayoutPutRequest } from "src/lib/validation/crate.schemas";
-
-const CRATE_LAYOUT_UNAVAILABLE_ERROR =
-  "Crate layout is unavailable until the database migration is applied. Run pnpm db:migrate and restart the dev server.";
 
 const LAYOUT_ROUTE = "/api/crates/[id]/layout";
 
@@ -68,8 +66,7 @@ export async function PUT(
     }
 
     if (!hasCrateSetMarkerDelegate()) {
-      const layoutUnavailableError = new Error(CRATE_LAYOUT_UNAVAILABLE_ERROR);
-      reportApiRouteFailure(LAYOUT_ROUTE, layoutUnavailableError, {
+      reportApiRouteFailure(LAYOUT_ROUTE, CRATE_LAYOUT_UNAVAILABLE_ERROR, {
         status: 503,
         extra: { reason: "crate_set_marker_delegate_unavailable" },
       });
