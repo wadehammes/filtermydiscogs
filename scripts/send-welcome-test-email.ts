@@ -42,7 +42,7 @@ const main = async () => {
     subject: WELCOME_SIGNUP_EMAIL_SUBJECT,
     html,
     text,
-    ...(replyTo ? { reply_to: replyTo } : {}),
+    ...(replyTo ? { replyTo } : {}),
   });
 
   if (result.error) {
