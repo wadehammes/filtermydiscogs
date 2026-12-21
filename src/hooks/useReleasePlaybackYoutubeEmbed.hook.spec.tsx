@@ -17,16 +17,9 @@ import {
   resetPlaybackDockVolumeApplyMemory,
 } from "src/utils/playbackDockVolumeReapply";
 import { PLAYBACK_EMBED_PROGRESS_THROTTLE_MS } from "src/utils/playbackEmbedProgress";
-<<<<<<< HEAD
-=======
-import {
-  initialPlaybackEmbedSessionState,
-  PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
-} from "src/utils/playbackEmbedSession";
-import { createQueueItem } from "src/utils/playbackQueue";
->>>>>>> 0c794b2c (refactor(playback): read embed confirmed from session ref only)
 import {
   EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
+  initialPlaybackEmbedSessionState,
   PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
 } from "src/utils/playbackEmbedSession";
 import { createQueueItem } from "src/utils/playbackQueue";
