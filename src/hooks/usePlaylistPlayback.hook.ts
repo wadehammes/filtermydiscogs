@@ -98,6 +98,12 @@ export const usePlaylistPlayback = (options?: {
     [queryClient, userId],
   );
 
+  const orderPlaylistTracksWithFreshRows = useCallback(
+    (tracks: PlaylistTrackRow[]) =>
+      orderPlaylistTracks(tracks).map(resolveFreshPlaylistRow),
+    [resolveFreshPlaylistRow],
+  );
+
   const persistPlaylistTrackYoutubeFromEmbed = useCallback(
     (row: PlaylistTrackRow, discogsEmbedVideoId: string | null) => {
       if (userId == null) {
@@ -308,7 +314,7 @@ export const usePlaylistPlayback = (options?: {
   const addPlaylistToQueue = useCallback(
     (tracks: PlaylistTrackRow[]) => {
       void (async () => {
-        const orderedTracks = orderPlaylistTracks(tracks);
+        const orderedTracks = orderPlaylistTracksWithFreshRows(tracks);
         const playableEntries = collectPlayablePlaylistEntries(
           orderedTracks,
           allReleases,
@@ -397,6 +403,7 @@ export const usePlaylistPlayback = (options?: {
       beginPlaylistPlaybackGeneration,
       enrichPlayableEntriesForQueue,
       isCurrentPlaylistPlaybackGeneration,
+      orderPlaylistTracksWithFreshRows,
       playback,
       playlistQueueYoutubeOmitOverride,
     ],
@@ -404,7 +411,7 @@ export const usePlaylistPlayback = (options?: {
 
   const playPlaylistTracks = useCallback(
     (tracks: PlaylistTrackRow[]) => {
-      const orderedTracks = orderPlaylistTracks(tracks);
+      const orderedTracks = orderPlaylistTracksWithFreshRows(tracks);
       const queueItems = resolvePlaylistTracksToQueueItems(
         orderedTracks,
         allReleases,
@@ -448,6 +455,7 @@ export const usePlaylistPlayback = (options?: {
     [
       allReleases,
       options?.releases,
+      orderPlaylistTracksWithFreshRows,
       playlistQueueYoutubeOmitOverride,
       recordPublicPlaylistPlayIfNeeded,
       startPlaylistAtTrackKey,
@@ -457,7 +465,7 @@ export const usePlaylistPlayback = (options?: {
 
   const playPlaylistTrack = useCallback(
     (track: PlaylistTrackRow, playlistTracks: PlaylistTrackRow[]) => {
-      const orderedTracks = orderPlaylistTracks(playlistTracks);
+      const orderedTracks = orderPlaylistTracksWithFreshRows(playlistTracks);
       const rowInPlaylist = orderedTracks.find(
         (row) => row.track_key === track.track_key,
       );
@@ -485,6 +493,7 @@ export const usePlaylistPlayback = (options?: {
         });
     },
     [
+      orderPlaylistTracksWithFreshRows,
       recordPublicPlaylistPlayIfNeeded,
       startPlaylistAtTrackKey,
       toastPlaylistStartFailed,
@@ -493,7 +502,7 @@ export const usePlaylistPlayback = (options?: {
 
   const syncPlaylistQueueToTrackOrder = useCallback(
     (tracks: PlaylistTrackRow[]) => {
-      const orderedTracks = orderPlaylistTracks(tracks);
+      const orderedTracks = orderPlaylistTracksWithFreshRows(tracks);
       const orderedTrackKeys = orderedTracks.map((row) => row.track_key);
       const activeTrackKey = findActivePlaylistTrackKey(
         orderedTracks,
@@ -541,6 +550,7 @@ export const usePlaylistPlayback = (options?: {
       beginPlaylistPlaybackGeneration,
       enrichPlaylistUpcomingQueue,
       isCurrentPlaylistPlaybackGeneration,
+      orderPlaylistTracksWithFreshRows,
       playback,
       playlistQueueYoutubeOmitOverride,
     ],

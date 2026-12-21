@@ -69,6 +69,22 @@ describe("resolvePlaylistTrackToQueueItem", () => {
     expect(item?.youtubeVideoId).toBe("dQw4w9WgXcQ");
     expect(item?.artist).toBe("Test Artist");
   });
+
+  it("builds a queue item from UserTrack discogs_release_id when the collection is not hydrated yet", () => {
+    const trackRow = playlistTrackRowFactory.opening({
+      instance_id: "4040",
+      track_key: "4040:A1",
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: 12345,
+    });
+
+    const item = resolvePlaylistTrackToQueueItem(trackRow, []);
+
+    expect(item?.instanceId).toBe("4040");
+    expect(item?.release.basic_information.id).toBe(12345);
+    expect(item?.youtubeVideoId).toBeUndefined();
+  });
 });
 
 describe("resolvePlaylistTrackYoutubeVideoIdForQueue", () => {
