@@ -116,13 +116,19 @@ export const resolveNeedsPlaybackVideoSwitch = ({
   activeVideoId,
   replaySameTrack = false,
   forceEmbedReload = false,
+  isPlaybackEmbedMounted = true,
 }: {
   preparedEmbedVideoId: string | null;
   activeVideoId: string | null;
   replaySameTrack?: boolean;
   forceEmbedReload?: boolean;
+  isPlaybackEmbedMounted?: boolean;
 }): boolean => {
   if (forceEmbedReload && preparedEmbedVideoId !== null) {
+    return true;
+  }
+
+  if (preparedEmbedVideoId !== null && !isPlaybackEmbedMounted) {
     return true;
   }
 
@@ -150,12 +156,14 @@ export const shouldBeginPlaybackVideoUiLoading = ({
   activeVideoId,
   replaySameTrack = false,
   forceEmbedReload = false,
+  isPlaybackEmbedMounted = true,
 }: {
   hasQueueItem: boolean;
   preparedEmbedVideoId: string | null;
   activeVideoId: string | null;
   replaySameTrack?: boolean;
   forceEmbedReload?: boolean;
+  isPlaybackEmbedMounted?: boolean;
 }): boolean => {
   if (!hasQueueItem) {
     return true;
@@ -170,6 +178,7 @@ export const shouldBeginPlaybackVideoUiLoading = ({
     activeVideoId,
     replaySameTrack,
     forceEmbedReload,
+    isPlaybackEmbedMounted,
   });
 };
 

@@ -366,6 +366,24 @@ describe("releasePlaybackActivePresentation", () => {
         activeVideoId: null,
       }),
     ).toBe(true);
+    expect(
+      resolveNeedsPlaybackVideoSwitch({
+        preparedEmbedVideoId: "abc12345678",
+        activeVideoId: "abc12345678",
+        isPlaybackEmbedMounted: false,
+      }),
+    ).toBe(true);
+  });
+
+  it("shouldBeginPlaybackVideoUiLoading is true when the committed upload matches but the embed iframe is not mounted", () => {
+    expect(
+      shouldBeginPlaybackVideoUiLoading({
+        hasQueueItem: true,
+        preparedEmbedVideoId: "shared-id",
+        activeVideoId: "shared-id",
+        isPlaybackEmbedMounted: false,
+      }),
+    ).toBe(true);
   });
 
   it("shouldClearPlaybackVideoTransition clears when active video matches the target and nothing is pending", () => {

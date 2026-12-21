@@ -342,6 +342,7 @@ export const useReleasePlaybackQueueActions = ({
         activeVideoId: committedUploadVideoIdForSwitch,
         replaySameTrack,
         forceEmbedReload,
+        isPlaybackEmbedMounted,
       });
 
       if (
@@ -364,6 +365,7 @@ export const useReleasePlaybackQueueActions = ({
           activeVideoId: matchedUploadVideoIdForLoadingUi,
           replaySameTrack,
           forceEmbedReload,
+          isPlaybackEmbedMounted,
         });
       pendingPlayFromGestureRef.current =
         autoplay &&

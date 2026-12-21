@@ -894,6 +894,7 @@ export const usePlaybackEmbedOrchestration = ({
       }
 
       youtubeSyncBridgeRef.current.syncEmbedPlaybackState();
+      dockReleaseStaleEmbedProgressGuard();
       confirmEmbedPlaybackIfAudible();
       notifyPlaybackVideoPresentationReady();
     },
