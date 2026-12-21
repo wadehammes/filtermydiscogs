@@ -75,7 +75,7 @@ test.describe("authenticated playback queue advance (MSW + mock iframe)", () => 
     await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
   });
 
-  test("after onError on first dual-track upload, playNext confirms second upload without watchdog skip", async ({
+  test("after onError on first dual-track upload, queue advance confirms second upload without watchdog skip", async ({
     page,
     network,
   }) => {
@@ -95,11 +95,10 @@ test.describe("authenticated playback queue advance (MSW + mock iframe)", () => 
 
     await expectPlaybackSkipReasonVisible(page, E2E_YOUTUBE_ERROR_SKIP_REASON);
 
-    await clickE2eNextTrack(page);
-
     await expectE2eNowPlayingRegionContains(
       page,
       e2eTrackRowTitleB(E2E_ALBUM_ONE),
+      { timeout: 20_000 },
     );
     await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
