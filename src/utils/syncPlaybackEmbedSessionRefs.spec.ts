@@ -31,4 +31,33 @@ describe("syncPlaybackEmbedSessionRefs", () => {
     expect(playbackVideoUiLoadingCycleStartedAtMs.current).toBe(200);
     expect(playbackVideoUiLoadingTargetVideoId.current).toBe("video-1");
   });
+
+  it("does not mirror embedConfirmed onto a legacy confirmed ref", () => {
+    const targets = {
+      isPlaybackVideoUiLoading: { current: false },
+      playbackVideoUiLoadingEmbedLoadStartedAtMs: {
+        current: null as number | null,
+      },
+      playbackVideoUiLoadingCycleStartedAtMs: {
+        current: null as number | null,
+      },
+      playbackVideoUiLoadingTargetVideoId: { current: null as string | null },
+    };
+
+    syncPlaybackEmbedSessionRefs(
+      {
+        ...initialPlaybackEmbedSessionState,
+        embedConfirmed: true,
+        videoUiLoading: true,
+      },
+      targets,
+    );
+
+    expect(targets).toEqual({
+      isPlaybackVideoUiLoading: { current: true },
+      playbackVideoUiLoadingEmbedLoadStartedAtMs: { current: null },
+      playbackVideoUiLoadingCycleStartedAtMs: { current: null },
+      playbackVideoUiLoadingTargetVideoId: { current: null },
+    });
+  });
 });
