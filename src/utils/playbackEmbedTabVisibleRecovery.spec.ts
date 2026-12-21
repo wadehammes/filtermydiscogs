@@ -1,10 +1,10 @@
 import { describe, expect, it } from "@jest/globals";
-import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/releasePlaybackEmbedConfirm";
 import {
   PLAYBACK_EMBED_TAB_VISIBLE_SYNC_CONFIRM_DELAY_MS,
   resolveTabVisibleRecoverySchedule,
   shouldHonorTabVisibleRecoveryTimer,
 } from "src/utils/playbackEmbedTabVisibleRecovery";
+import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/releasePlaybackEmbedConfirm";
 
 describe("playbackEmbedTabVisibleRecovery", () => {
   it("resolveTabVisibleRecoverySchedule sets sync confirm delay and optional watchdog arm", () => {

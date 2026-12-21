@@ -12,8 +12,7 @@ export const resolveTabVisibleRecoverySchedule = ({
   syncConfirmDueAtMs: number;
   watchdogArmDueAtMs: number | null;
 } => ({
-  syncConfirmDueAtMs:
-    nowMs + PLAYBACK_EMBED_TAB_VISIBLE_SYNC_CONFIRM_DELAY_MS,
+  syncConfirmDueAtMs: nowMs + PLAYBACK_EMBED_TAB_VISIBLE_SYNC_CONFIRM_DELAY_MS,
   watchdogArmDueAtMs: deferWatchdogArm
     ? nowMs + EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS
     : null,
@@ -29,5 +28,4 @@ export const shouldHonorTabVisibleRecoveryTimer = ({
   scheduledEpoch: number;
   dueAtMs: number | null;
   expectedDueAtMs: number;
-}): boolean =>
-  sessionEpoch === scheduledEpoch && dueAtMs === expectedDueAtMs;
+}): boolean => sessionEpoch === scheduledEpoch && dueAtMs === expectedDueAtMs;
