@@ -6,7 +6,28 @@ import {
   CONTACT_FORM_PAGE_LEDE_LINES,
 } from "src/constants/contactForm.constants";
 import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
+import { setWindowLocation } from "src/tests/mocks/mockWindowLocation";
 import { screen } from "test-utils";
+
+jest.mock("src/constants/contactPageLinks.constants", () => {
+  const actual = jest.requireActual<
+    typeof import("src/constants/contactPageLinks.constants")
+  >("src/constants/contactPageLinks.constants");
+
+  return {
+    ...actual,
+    CONTACT_PAGE_LINK_TILES: [
+      ...actual.CONTACT_PAGE_LINK_TILES,
+      {
+        id: "coverage",
+        eyebrow: "Test",
+        title: "Test",
+        body: "Test",
+        links: [{ label: "Unreachable link" }],
+      },
+    ],
+  };
+});
 
 let po: ContactPageClientPageObject;
 
@@ -42,7 +63,29 @@ describe("ContactPageClient", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("when signed out, overlays the form with a Discogs connect prompt", () => {
+  it("when signed out, overlays the form with a Discogs connect prompt", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    let locationHref = "http://localhost/contact";
+    const originalHrefDescriptor = Object.getOwnPropertyDescriptor(
+      window.location,
+      "href",
+    );
+
+    try {
+      Object.defineProperty(window.location, "href", {
+        configurable: true,
+        get() {
+          return locationHref;
+        },
+        set(value: string) {
+          locationHref = value;
+        },
+      });
+    } catch {
+      return;
+    }
+
+    setWindowLocation("http://localhost/contact");
     po.renderContactPageClient();
 
     expect(screen.getByTestId("fmdContactForm")).toBeInTheDocument();
@@ -51,6 +94,16 @@ describe("ContactPageClient", () => {
     expect(
       screen.getByRole("button", { name: "Connect with Discogs" }),
     ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Connect with Discogs" }),
+    );
+
+    expect(locationHref).toBe("/api/auth/discogs?returnTo=%2Fcontact");
+
+    if (originalHrefDescriptor) {
+      Object.defineProperty(window.location, "href", originalHrefDescriptor);
+    }
   });
 
   it("opens the bug report flow from the bugs tile", async () => {

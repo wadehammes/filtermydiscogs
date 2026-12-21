@@ -40,11 +40,7 @@ import {
   EMAIL_ACCOUNT_CAPTURE_TOAST_DESCRIPTION,
   EMAIL_ACCOUNT_CAPTURE_TOAST_TITLE,
 } from "src/constants/emailAccountToast.constants";
-import {
-  FAQ_PAGE_LEDE,
-  FAQ_PAGE_TITLE,
-  SITE_FAQ_ENTRIES,
-} from "src/constants/faq.constants";
+import { FAQ_PAGE_TITLE, SITE_FAQ_ENTRIES } from "src/constants/faq.constants";
 import {
   getLoginPageCopyEntries,
   LOGIN_PAGE_COPY_SOURCE_FILES,
@@ -287,11 +283,6 @@ export const getUserFacingCopyEntries = (
     {
       id: "faq.pageTitle",
       text: FAQ_PAGE_TITLE,
-      source: "faq.constants.ts",
-    },
-    {
-      id: "faq.pageLede",
-      text: FAQ_PAGE_LEDE,
       source: "faq.constants.ts",
     },
     ...SITE_FAQ_ENTRIES.flatMap((entry) => [

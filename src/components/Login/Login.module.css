@@ -16,9 +16,7 @@
 }
 
 .heroShell {
-  margin-inline: auto;
-  max-width: 90rem;
-  width: min(100%, 90rem);
+  composes: inner from "../../styles/modules/public-page-content.module.css";
 }
 
 .intro {
@@ -205,12 +203,10 @@
 }
 
 .pageBody {
+  composes: inner from "../../styles/modules/public-page-content.module.css";
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  margin-inline: auto;
-  max-width: 72rem;
-  width: min(100%, 72rem);
 
   @media (width >= 768px) {
     gap: var(--space-20);

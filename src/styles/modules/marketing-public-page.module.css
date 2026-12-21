@@ -1,14 +1,9 @@
 .page {
-  margin-inline: auto;
-  max-width: 72rem;
-  padding: var(--space-6) var(--public-page-padding-inline, var(--space-4))
-    var(--space-16);
-  width: min(100%, 72rem);
+  composes: shell from "./public-page-content.module.css";
+}
 
-  @media (width >= 768px) {
-    padding: var(--space-8) var(--public-page-padding-inline, var(--space-6))
-      var(--space-20);
-  }
+.pageInner {
+  composes: inner from "./public-page-content.module.css";
 }
 
 .tileGridBase {
