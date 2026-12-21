@@ -80,11 +80,11 @@ export const tryAllowAudibleEmbedPlaybackConfirm = (
     isPlaybackVideoUiLoading: input.isPlaybackVideoUiLoading,
     loadingTargetVideoId: input.loadingTargetVideoId,
     activeVideoId: input.activeVideoId,
-    matchedActiveVideoId: input.matchedActiveVideoId,
     embedVideoId: input.embedVideoId,
     transitionTargetVideoId: input.transitionTargetVideoId,
     watchdogVideoId: input.watchdogVideoId,
     ...definedProps({
+      matchedActiveVideoId: input.matchedActiveVideoId,
       lastInfoDeliveryCurrentTime: input.lastInfoDeliveryCurrentTime,
     }),
   });

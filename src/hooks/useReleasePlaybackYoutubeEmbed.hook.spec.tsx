@@ -25,7 +25,10 @@ import {
 import { PLAYBACK_EMBED_PROGRESS_THROTTLE_MS } from "src/utils/playbackEmbedProgress";
 import { PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS } from "src/utils/playbackEmbedSession";
 import { createQueueItem } from "src/utils/playbackQueue";
-import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/releasePlaybackEmbedConfirm";
+import {
+  EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
+  tryAllowAudibleEmbedPlaybackConfirm,
+} from "src/utils/releasePlaybackEmbedConfirm";
 import { HIDDEN_TAB_YOUTUBE_PLAYER_STATE_POLL_MS } from "src/utils/youtubeIframeEvents";
 import { act, renderHook, waitFor } from "test-utils";
 
@@ -212,10 +215,14 @@ const buildHarness = ({
     isPausedRef,
     isPlayingRef,
     isPlaybackVideoUiLoadingRef,
+    lastInfoDeliveryCurrentTimeRef,
     lastSyncedActiveVideoIdRef,
+    matchedActiveVideoIdRef,
     pendingPlayFromGestureRef,
     playbackIframeRef,
+    playbackVideoTransitionTargetIdRef,
     playbackVideoUiLoadingCycleStartedAtMsRef,
+    playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
     playbackVideoUiLoadingTargetVideoIdRef,
     queryClient,
     releaseRef,
@@ -895,7 +902,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(onEmbedPlaybackConfirmed).toHaveBeenCalled();
   });
 
-  it("confirms embed playback immediately on PLAYING when video UI is not loading", () => {
+  it("confirms embed playback immediately on PLAYING when video UI is not loading via tryAllowAudibleEmbedPlaybackConfirm", () => {
     const onEmbedPlaybackConfirmed = jest.fn();
     const postMessage = jest.fn();
     const contentWindow = { postMessage } as unknown as Window;
@@ -909,6 +916,59 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     dispatchYoutubePlayerState({ contentWindow, playerState: 1 });
 
     expect(onEmbedPlaybackConfirmed).toHaveBeenCalled();
+  });
+
+  it("when video UI loading ids are misaligned, tryAllowAudibleEmbedPlaybackConfirm blocks PLAYING confirm", () => {
+    const onEmbedPlaybackConfirmed = jest.fn();
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const loadStartedAt = 5000;
+    const {
+      isPlaybackVideoUiLoadingRef,
+      playbackIframeRef,
+      playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
+      playbackVideoUiLoadingCycleStartedAtMsRef,
+      playbackVideoUiLoadingTargetVideoIdRef,
+      embedVideoIdRef,
+      embedWatchdogVideoIdRef,
+    } = buildHarness({
+      onEmbedPlaybackConfirmed,
+      isPlaybackVideoUiLoading: true,
+    });
+    playbackIframeRef.current = { contentWindow } as HTMLIFrameElement;
+    isPlaybackVideoUiLoadingRef.current = true;
+    playbackVideoUiLoadingEmbedLoadStartedAtMsRef.current = loadStartedAt;
+    playbackVideoUiLoadingCycleStartedAtMsRef.current = loadStartedAt;
+    playbackVideoUiLoadingTargetVideoIdRef.current = "target-video";
+    embedVideoIdRef.current = "other-video";
+    embedWatchdogVideoIdRef.current = "target-video";
+
+    jest.useFakeTimers();
+    jest.setSystemTime(loadStartedAt);
+
+    dispatchYoutubePlayerState({ contentWindow, playerState: 1 });
+
+    jest.advanceTimersByTime(EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
+
+    expect(
+      tryAllowAudibleEmbedPlaybackConfirm({
+        imperativeEmbedLoadStartedAtMs: loadStartedAt,
+        videoUiLoadingCycleStartedAtMs: loadStartedAt,
+        nowMs: Date.now(),
+        transportSessionActive: true,
+        transportPaused: false,
+        isPlaybackVideoUiLoading: true,
+        loadingTargetVideoId: "target-video",
+        activeVideoId: "stale",
+        embedVideoId: "other-video",
+        transitionTargetVideoId: null,
+        watchdogVideoId: "target-video",
+        audibleSignal: { playerState: 1 },
+      }),
+    ).toBe(false);
+    expect(onEmbedPlaybackConfirmed).not.toHaveBeenCalled();
+
+    jest.useRealTimers();
   });
 
   it("when YouTube posts onReady, invokes onYoutubeEmbedPlayerReady", () => {
