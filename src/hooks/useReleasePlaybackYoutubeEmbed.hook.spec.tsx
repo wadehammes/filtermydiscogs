@@ -7,6 +7,7 @@ import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJso
 import { discogsTrackFactory } from "src/tests/factories/DiscogsTrack.factory";
 import { discogsVideoFactory } from "src/tests/factories/DiscogsVideo.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
+import { getMockedExport } from "src/tests/mocks/getMockedExport";
 import { createTestQueryClient } from "src/tests/utils/testQueryClient";
 import { definedProps } from "src/utils/definedProps";
 import { resetPersistentYoutubeIframeImperativeLoadMark } from "src/utils/persistentYoutubeIframeImperativeLoadMark";
@@ -16,32 +17,38 @@ import {
   resetPlaybackDockVolumeApplyMemory,
 } from "src/utils/playbackDockVolumeReapply";
 import { PLAYBACK_EMBED_PROGRESS_THROTTLE_MS } from "src/utils/playbackEmbedProgress";
-import { PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS } from "src/utils/playbackEmbedSession";
-import { createQueueItem } from "src/utils/playbackQueue";
 import {
   EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
-  tryAllowAudibleEmbedPlaybackConfirm,
-} from "src/utils/releasePlaybackEmbedConfirm";
+  PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
+} from "src/utils/playbackEmbedSession";
+import { createQueueItem } from "src/utils/playbackQueue";
+import type {
+  loadAndPlayYoutubeVideo,
+  refreshYoutubeEmbedPlayerLayout,
+  requestYoutubeEmbedPlaybackSync,
+} from "src/utils/postYoutubePlayerCommand";
 import { HIDDEN_TAB_YOUTUBE_PLAYER_STATE_POLL_MS } from "src/utils/youtubeIframeEvents";
 import { act, renderHook, waitFor } from "test-utils";
 
 jest.mock("src/utils/postYoutubePlayerCommand");
 
-const postYoutubePlayerCommandModule = jest.requireMock<
-  typeof import("src/utils/postYoutubePlayerCommand")
->("src/utils/postYoutubePlayerCommand");
-const mockRequestYoutubeEmbedPlaybackSync = jest.mocked(
-  postYoutubePlayerCommandModule.requestYoutubeEmbedPlaybackSync,
-);
-const mockRefreshYoutubeEmbedPlayerLayout = jest.mocked(
-  postYoutubePlayerCommandModule.refreshYoutubeEmbedPlayerLayout,
-);
-const mockLoadAndPlayYoutubeVideo = jest.mocked(
-  postYoutubePlayerCommandModule.loadAndPlayYoutubeVideo,
-);
+const mockRequestYoutubeEmbedPlaybackSync = getMockedExport<
+  typeof requestYoutubeEmbedPlaybackSync
+>("src/utils/postYoutubePlayerCommand", "requestYoutubeEmbedPlaybackSync");
+const mockRefreshYoutubeEmbedPlayerLayout = getMockedExport<
+  typeof refreshYoutubeEmbedPlayerLayout
+>("src/utils/postYoutubePlayerCommand", "refreshYoutubeEmbedPlayerLayout");
+const mockLoadAndPlayYoutubeVideo = getMockedExport<
+  typeof loadAndPlayYoutubeVideo
+>("src/utils/postYoutubePlayerCommand", "loadAndPlayYoutubeVideo");
+
 const expectAudibleConfirmSyncedEmbed = (iframe: HTMLIFrameElement) => {
-  expect(mockRefreshYoutubeEmbedPlayerLayout).toHaveBeenCalledWith({ iframe });
-  expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalledWith(iframe);
+  expect(mockRefreshYoutubeEmbedPlayerLayout.mock.calls).toEqual(
+    expect.arrayContaining([[{ iframe }]]),
+  );
+  expect(mockRequestYoutubeEmbedPlaybackSync.mock.calls).toEqual(
+    expect.arrayContaining([[iframe]]),
+  );
 };
 
 const setDocumentVisibilityState = (state: DocumentVisibilityState) => {
