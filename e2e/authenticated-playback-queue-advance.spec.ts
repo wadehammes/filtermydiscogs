@@ -98,7 +98,6 @@ test.describe("authenticated playback queue advance (MSW + mock iframe)", () => 
     await expectE2eNowPlayingRegionContains(
       page,
       e2eTrackRowTitleB(E2E_ALBUM_ONE),
-      { timeout: 20_000 },
     );
     await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
