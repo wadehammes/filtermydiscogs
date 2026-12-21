@@ -10,7 +10,10 @@ import {
 } from "src/utils/playbackDockVolumeReapply";
 import { writePlaybackDockVolume } from "src/utils/playbackDockVolumeStorage";
 import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/playbackEmbedSession";
-import { PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS } from "src/utils/playbackEmbedStartWatchdog";
+import {
+  PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS,
+  resolvePlaybackVideoUiLoadingTimeoutMs,
+} from "src/utils/playbackEmbedStartWatchdog";
 import { appendPlaybackSkipAndSchedule } from "src/utils/playbackSkippedTrackToast";
 import {
   loadAndPlayYoutubeVideo,
@@ -273,6 +276,63 @@ describe("ReleasePlaybackProvider — embed confirm", () => {
     });
 
     expect(mockAppendPlaybackSkipAndSchedule).not.toHaveBeenCalled();
+
+    jest.useRealTimers();
+  });
+
+  it("when video UI loading exceeds the cap without audible confirm, retries confirm after clearing the spinner", async () => {
+    jest.useFakeTimers();
+
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const iframe = { contentWindow } as HTMLIFrameElement;
+
+    const { result } = renderHook(() => useReleasePlayback(), {
+      wrapper: createWrapper([collectionRelease]),
+    });
+
+    act(() => {
+      result.current.startPlayback({
+        release: collectionRelease,
+        trackPosition: "A1",
+      });
+      result.current.registerPlaybackIframe(iframe);
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackReady).toBe(true);
+      expect(result.current.queue).toHaveLength(1);
+    });
+
+    act(() => {
+      result.current.playNext();
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackVideoLoading).toBe(true);
+    });
+
+    act(() => {
+      result.current.notifyPlaybackVideoLoadStarted();
+    });
+
+    act(() => {
+      jest.advanceTimersByTime(resolvePlaybackVideoUiLoadingTimeoutMs());
+    });
+
+    expect(result.current.isPlaybackVideoLoading).toBe(false);
+
+    act(() => {
+      jest.advanceTimersByTime(EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
+      dispatchYoutubePlayerState({
+        contentWindow,
+        playerState: 1,
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackVideoLoading).toBe(false);
+    });
 
     jest.useRealTimers();
   });
