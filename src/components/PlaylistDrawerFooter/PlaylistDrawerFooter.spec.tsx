@@ -52,12 +52,19 @@ describe("PlaylistDrawerFooter", () => {
     expect(screen.getByTestId(po.renameDialogTestId)).toBeInTheDocument();
   });
 
-  it("when the playlist has no tracks, disables Play and Queue", () => {
+  it("when the playlist has no tracks, disables Play and Queue", async () => {
     setupMockMatchMedia({ desktop: true });
     const emptyPlaylist = po.mockActivePlaylist(
       playlistDetailFactory.build({ tracks: [] }),
     );
     po.renderPlaylistDrawerFooter(emptyPlaylist.id);
+
+    const publicLinkSwitch = screen.getByRole("switch", {
+      name: /Public link/i,
+    });
+    await waitFor(() => {
+      expect(publicLinkSwitch).not.toBeDisabled();
+    });
 
     expect(screen.getByRole("button", { name: "Play" })).toBeDisabled();
     expect(
