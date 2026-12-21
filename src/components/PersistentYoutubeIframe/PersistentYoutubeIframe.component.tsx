@@ -112,6 +112,10 @@ export const PersistentYoutubeIframe = ({
 
       node.addEventListener("load", handleIframeLoadRef.current);
       scheduleIframeLoadFallback(node);
+
+      if (isIframeEmbedDocumentComplete(node)) {
+        handleIframeLoadRef.current();
+      }
     },
     [clearIframeLoadFallback, scheduleIframeLoadFallback],
   );

@@ -131,6 +131,32 @@ test.describe("authenticated multi-track playlist playback (MSW + mock iframe)",
     await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
   });
 
+  test("after refresh, play all then two next keeps dock scrub on the third track", {
+    tag: E2E_TAG_DESKTOP_ONLY,
+  }, async ({ page, network }) => {
+    stubMultiAlbumDiscogsEmbeds(network);
+    await openE2eMultiPlaylistDrawer(page);
+    await page.reload();
+    await openE2eMultiPlaylistDrawer(page);
+    await playE2ePlaylistFromDrawerFooter(page);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2eNowPlayingRegionContains(page, e2eTrackTitle(E2E_ALBUM_ONE));
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+
+    await clickE2eNextTrack(page);
+    await expectE2eNowPlayingRegionContains(page, e2eTrackTitle(E2E_ALBUM_TWO));
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+
+    await clickE2eNextTrack(page);
+    await expectE2eNowPlayingRegionContains(
+      page,
+      e2eTrackTitle(E2E_ALBUM_THREE),
+    );
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
+  });
+
   test("queues two tracks from the same album and plays each row's Discogs embed", {
     tag: E2E_TAG_DESKTOP_ONLY,
   }, async ({ page, network }) => {
