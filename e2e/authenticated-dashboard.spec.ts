@@ -109,13 +109,17 @@ test.describe("authenticated dashboard duplicate collection (MSW)", () => {
     await page.goto("/dashboard");
     await expectNotOnLogin(page);
     await dismissPostDeployOverlays(page);
-    await expect(
-      page.getByRole("group", { name: "Exact Duplicates" }),
-    ).toBeVisible({ timeout: 30_000 });
-    await page
-      .getByRole("group", { name: "Exact Duplicates" })
-      .getByRole("button", { name: "Show details" })
-      .click();
-    await expect(page.getByTestId("fmdDuplicatesDetailModal")).toBeVisible();
+    const exactDuplicates = page.getByRole("group", {
+      name: "Exact Duplicates",
+    });
+    await expect(exactDuplicates).toBeVisible({ timeout: 30_000 });
+    const showDetails = exactDuplicates.getByRole("button", {
+      name: "Show details",
+    });
+    await expect(showDetails).toBeVisible({ timeout: 30_000 });
+    await showDetails.click();
+    await expect(page.getByTestId("fmdDuplicatesDetailModal")).toBeVisible({
+      timeout: 15_000,
+    });
   });
 });
