@@ -61,7 +61,6 @@ import {
   initialPlaybackEmbedSessionState,
   type PlaybackEmbedSessionEvent,
   selectEmbedPlaybackConfirmed,
-  tryConfirmPlaybackEmbedFromSignal,
 } from "src/utils/playbackEmbedSession";
 import {
   classifyNetworkConnectionQuality,
@@ -112,7 +111,6 @@ import {
   resolveIsPlaybackReady,
   resolvePlaybackVideoId,
   resolvePresentationActiveVideoId,
-  shouldAllowAudibleEmbedPlaybackConfirm,
   shouldBeginPlaybackVideoUiLoading,
   shouldClearPlaybackVideoTransition,
 } from "src/utils/releasePlaybackActivePresentation";
@@ -121,6 +119,7 @@ import {
   EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS,
   resolveEmbedPlaybackIntentActive,
   resolvePlaybackEmbedWatchdogDelayMsWithInitialGrace,
+  tryAllowAudibleEmbedPlaybackConfirm,
 } from "src/utils/releasePlaybackEmbedConfirm";
 import { createPlaybackEndedAdvanceHandler } from "src/utils/releasePlaybackEndedAdvance";
 import { shouldDeferEmbedStartWatchdogUntilAfterTabVisibleRecovery } from "src/utils/releasePlaybackHiddenTabTransport";
@@ -894,33 +893,16 @@ export const useReleasePlaybackProviderImpl = (): {
 
     const lastInfoDeliveryCurrentTime = lastInfoDeliveryCurrentTimeRef.current;
 
-    const confirmInput = {
-      imperativeEmbedLoadStartedAtMs:
-        playbackVideoUiLoadingEmbedLoadStartedAtMsRef.current,
-      videoUiLoadingCycleStartedAtMs:
-        playbackVideoUiLoadingCycleStartedAtMsRef.current,
-      nowMs: Date.now(),
-      transportSessionActive: playbackIntentActive,
-      transportPaused: isPausedRef.current,
-      ...definedProps({
-        lastInfoDeliveryCurrentTime,
-      }),
-    };
-
-    const signalConfirmed =
-      tryConfirmPlaybackEmbedFromSignal({
-        ...confirmInput,
-        signal: { kind: "audible" },
-      }) ||
-      tryConfirmPlaybackEmbedFromSignal({
-        ...confirmInput,
-        signal: { kind: "watchdog-progress" },
-        embedPlaybackConfirmed: false,
-      });
-
     if (
-      !shouldAllowAudibleEmbedPlaybackConfirm({
-        signalConfirmed,
+      !tryAllowAudibleEmbedPlaybackConfirm({
+        imperativeEmbedLoadStartedAtMs:
+          playbackVideoUiLoadingEmbedLoadStartedAtMsRef.current,
+        videoUiLoadingCycleStartedAtMs:
+          playbackVideoUiLoadingCycleStartedAtMsRef.current,
+        nowMs: Date.now(),
+        transportSessionActive: playbackIntentActive,
+        transportPaused: isPausedRef.current,
+        includeWatchdogProgressSignal: true,
         isPlaybackVideoUiLoading: isPlaybackVideoUiLoadingRef.current,
         loadingTargetVideoId: playbackVideoUiLoadingTargetVideoIdRef.current,
         activeVideoId: activeVideoIdRef.current,
