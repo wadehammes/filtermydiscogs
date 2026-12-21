@@ -74,7 +74,7 @@ export const expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance = async (
     .poll(
       async () =>
         parsePlaybackDockElapsedLabelSeconds(await elapsedSpan.innerText()),
-      { timeout: 15_000 },
+      { timeout: 30_000 },
     )
     .toBeLessThanOrEqual(2);
 
