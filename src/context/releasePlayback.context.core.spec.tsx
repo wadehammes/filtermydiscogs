@@ -22,6 +22,11 @@ import {
   testAuthenticatedAuthState,
 } from "src/tests/utils/testProviders";
 import { PLAYBACK_EMBED_PROGRESS_THROTTLE_MS } from "src/utils/playbackEmbedProgress";
+import {
+  EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
+  PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
+  PLAYBACK_EMBED_INITIAL_PRESENTATION_WATCHDOG_GRACE_MS,
+} from "src/utils/playbackEmbedSession";
 import { PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS } from "src/utils/playbackEmbedStartWatchdog";
 import { createQueueItem } from "src/utils/playbackQueue";
 import { appendPlaybackSkipAndSchedule } from "src/utils/playbackSkippedTrackToast";
@@ -32,11 +37,6 @@ import {
   requestYoutubeEmbedPlaybackSync,
 } from "src/utils/postYoutubePlayerCommand";
 import { postYoutubePlayerCommand } from "src/utils/releasePlayback";
-import {
-  EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
-  PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
-  PLAYBACK_EMBED_INITIAL_PRESENTATION_WATCHDOG_GRACE_MS,
-} from "src/utils/releasePlaybackEmbedConfirm";
 import {
   readPersistedReleasePlayback,
   toPersistedQueueItem,

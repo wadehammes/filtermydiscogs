@@ -3,6 +3,7 @@ import { useReleasePlayback } from "src/context/releasePlayback.context";
 import { reportPlaybackSkipToSentry } from "src/lib/sentry/reportPlaybackSkip";
 import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiMocks";
 import { setupFetchDiscogsReleaseMock } from "src/tests/mocks/setupFetchDiscogsReleaseMock";
+import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/playbackEmbedSession";
 import {
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_AFTER_SKIP_BONUS_MS,
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS,
@@ -14,7 +15,6 @@ import {
   requestYoutubeEmbedPlaybackSync,
 } from "src/utils/postYoutubePlayerCommand";
 import { postYoutubePlayerCommand } from "src/utils/releasePlayback";
-import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/releasePlaybackEmbedConfirm";
 import { fetchPlayableQueuesForSimilarReleases } from "src/utils/similarReleaseQueue";
 import {
   EMBED_TRACK_SWITCH_PAUSE_GRACE_MS,

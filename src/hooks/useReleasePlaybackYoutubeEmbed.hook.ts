@@ -22,6 +22,8 @@ import {
 } from "src/utils/playbackDockVolumeReapply";
 import { PLAYBACK_EMBED_PROGRESS_THROTTLE_MS } from "src/utils/playbackEmbedProgress";
 import {
+  EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
+  PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
   type PlaybackEmbedSessionState,
   selectEmbedPlaybackConfirmed,
   selectEmbedWatchdogVideoId,
@@ -47,8 +49,6 @@ import {
   postYoutubePlayerCommand,
 } from "src/utils/releasePlayback";
 import {
-  EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
-  PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
   resolveAudibleEmbedConfirmTransport,
   tryAllowAudibleEmbedPlaybackConfirm,
 } from "src/utils/releasePlaybackEmbedConfirm";
