@@ -3,7 +3,6 @@ import {
   ABOUT_GITHUB_TILE_BODY,
   ABOUT_GITHUB_TILE_TITLE,
   ABOUT_LEGAL_TILE_BODY,
-  ABOUT_PAGE_BODY,
   ABOUT_WHY_HEADING,
   ABOUT_WHY_PARAGRAPHS,
   ABOUT_WHY_SIGNOFF,
@@ -274,11 +273,6 @@ export const getUserFacingCopyEntries = (
       id: "contact.receivedEmailFootnote",
       text: contactFormReceivedEmailCopy.footnote,
       source: "contactFormEmailCopy.constants.ts",
-    },
-    {
-      id: "about.pageBody",
-      text: ABOUT_PAGE_BODY,
-      source: "about.constants.ts",
     },
     {
       id: "faq.pageTitle",

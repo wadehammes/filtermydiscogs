@@ -2,9 +2,6 @@ import { SITE_GITHUB_URL, SITE_NAME } from "src/constants/siteMetadata";
 
 export const ABOUT_SUPPORT_EMAIL = "noise@filtermydisco.gs";
 
-export const ABOUT_PAGE_BODY =
-  "FilterMyDisco.gs is a free companion to Discogs. Your collection stays yours; we sync what you need to search, filter, play, and share crates or playlists.";
-
 export const ABOUT_GITHUB_TILE_TITLE = "Source code";
 
 export const ABOUT_GITHUB_TILE_BODY =
