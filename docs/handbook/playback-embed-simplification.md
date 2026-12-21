@@ -117,7 +117,7 @@ sequenceDiagram
 3. [`useReleasePlaybackProviderImpl.hook.ts`](../../src/hooks/useReleasePlaybackProviderImpl.hook.ts) — `notifyPlaybackVideoLoadStarted`, `confirmEmbedPlaybackIfAudible`, `armEmbedStartWatchdog`.
 4. [`useReleasePlaybackYoutubeEmbed.hook.ts`](../../src/hooks/useReleasePlaybackYoutubeEmbed.hook.ts) — message listener, polls, `tryConfirmAudibleEmbedPlayback`.
 
-**E2E contract for this slice:** [`authenticated-embed-watchdog.spec.ts`](../../e2e/authenticated-embed-watchdog.spec.ts) (`syncConfirm`, normal/delayed confirm), smoke [`authenticated-playback-queue-advance.spec.ts`](../../e2e/authenticated-playback-queue-advance.spec.ts) (modal play + `playNext`; **`after onError on first dual-track upload, playNext confirms second upload without watchdog skip`** pairs *after unavailable skip advances the queue, does not skip audible playback on the next track*). Invariant rows: *Gesture cold start*, *Presentation-ready*, *Confirm from PLAYING / infoDelivery* in [playback-embed-invariants.md](playback-embed-invariants.md).
+**E2E contract for this slice:** [`authenticated-embed-watchdog.spec.ts`](../../e2e/authenticated-embed-watchdog.spec.ts) (`syncConfirm`, normal/delayed confirm), smoke [`authenticated-playback-queue-advance.spec.ts`](../../e2e/authenticated-playback-queue-advance.spec.ts) (modal play + `playNext`; **`after onError on first dual-track upload, queue advance confirms second upload without watchdog skip`** pairs *after unavailable skip advances the queue, does not skip audible playback on the next track*). Invariant rows: *Gesture cold start*, *Presentation-ready*, *Confirm from PLAYING / infoDelivery* in [playback-embed-invariants.md](playback-embed-invariants.md).
 
 ### Ranked lean-out backlog (stack suggestions)
 

@@ -11,11 +11,14 @@ import {
 } from "src/tests/msw/e2eSession.constants";
 import { E2E_TAG_DESKTOP_ONLY } from "./e2eProjectTags.constants";
 import { test } from "./fixtures/msw.fixture";
+import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
 import {
   E2E_WATCHDOG_SKIP_REASON,
+  E2E_YOUTUBE_ERROR_SKIP_REASON,
   e2eWatchdogNoSkipWaitMs,
   expectE2eMockEmbedVideoId,
   expectNoPlaybackSkipReason,
+  expectPlaybackSkipReasonVisible,
   startE2eAlbumOneTrackPlayback,
 } from "./helpers/embedWatchdog";
 import {
@@ -70,6 +73,40 @@ test.describe("authenticated playback queue advance (MSW + mock iframe)", () => 
     await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
     await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
+  });
+
+  test("after onError on first dual-track upload, queue advance confirms second upload without watchdog skip", async ({
+    page,
+    network,
+  }) => {
+    stubE2eAlbumYoutubeVideoIds(network, {
+      albumOneDualTrackDistinctVideos: true,
+      albumOneDualTrackTrackAYoutubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.error,
+      albumOneDualTrackTrackBYoutubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
+    });
+
+    await gotoReleasesWorkspace(page);
+    await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+    await page
+      .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+      .click();
+    await closeReleaseModal(page);
+
+    await expectPlaybackSkipReasonVisible(page, E2E_YOUTUBE_ERROR_SKIP_REASON);
+
+    await expectE2eNowPlayingRegionContains(
+      page,
+      e2eTrackRowTitleB(E2E_ALBUM_ONE),
+    );
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectNoPlaybackSkipReason(
+      page,
+      E2E_WATCHDOG_SKIP_REASON,
+      e2eWatchdogNoSkipWaitMs(),
+    );
   });
 
   test("queues a dual-track release and playNext loads the next track upload", async ({
