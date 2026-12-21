@@ -299,10 +299,7 @@ export const updateCrate = async (
       body: bodyString,
     });
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      const errorMessage =
-        errorData?.error || `HTTP error! status: ${response.status}`;
-      throw new Error(errorMessage);
+      await throwCrateApiError(response);
     }
     return response.json();
   } catch (error) {
@@ -319,7 +316,7 @@ export const deleteCrate = async (crateId: string): Promise<void> => {
       credentials: "include",
     });
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      await throwCrateApiError(response);
     }
   } catch (error) {
     if (error instanceof Error) {
@@ -430,7 +427,7 @@ export const clearAllPackedInCrate = async (
       }),
     });
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      await throwCrateApiError(response);
     }
     return response.json();
   } catch (error) {

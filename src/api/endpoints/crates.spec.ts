@@ -321,12 +321,15 @@ describe("updateCrate", () => {
     });
   });
 
-  it("throws error when response is not ok", async () => {
+  it("throws ApiFetchError when response is not ok", async () => {
     mockFetchErrorOnce("put", "/api/crates/:crateId", 404);
 
-    await expect(updateCrate("crate-123", { name: "Test" })).rejects.toThrow(
-      "HTTP error! status: 404",
-    );
+    await expect(
+      updateCrate("crate-123", { name: "Test" }),
+    ).rejects.toMatchObject({
+      status: 404,
+      message: "HTTP error! status: 404",
+    });
   });
 });
 
@@ -343,12 +346,13 @@ describe("deleteCrate", () => {
     });
   });
 
-  it("throws error when response is not ok", async () => {
+  it("throws ApiFetchError when response is not ok", async () => {
     mockFetchErrorOnce("delete", "/api/crates/:crateId", 404);
 
-    await expect(deleteCrate("crate-123")).rejects.toThrow(
-      "HTTP error! status: 404",
-    );
+    await expect(deleteCrate("crate-123")).rejects.toMatchObject({
+      status: 404,
+      message: "HTTP error! status: 404",
+    });
   });
 });
 
@@ -467,6 +471,15 @@ describe("clearAllPackedInCrate", () => {
       },
       credentials: "include",
       body: JSON.stringify({ clear_found: true }),
+    });
+  });
+
+  it("throws ApiFetchError when response is not ok", async () => {
+    mockFetchErrorOnce("patch", "/api/crates/:crateId/releases", 401);
+
+    await expect(clearAllPackedInCrate("crate-123")).rejects.toMatchObject({
+      status: 401,
+      message: "HTTP error! status: 401",
     });
   });
 });

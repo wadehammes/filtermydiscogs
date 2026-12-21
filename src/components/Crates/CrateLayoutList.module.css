@@ -56,33 +56,39 @@
     }
   }
 
+  &.layoutReleaseRowPacked {
+    isolation: isolate;
+    position: relative;
+
+    &::before {
+      background: color-mix(in srgb, var(--primary) 6%, var(--background));
+      content: "";
+      inset-block: 0;
+      inset-inline: calc(-1 * var(--crate-layout-loose-row-margin-inline));
+      pointer-events: none;
+      position: absolute;
+      z-index: 0;
+    }
+
+    & > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .sectionBody &::before {
+      inset-inline: 0;
+    }
+  }
+
   &.releaseRowWithHandle {
     grid-template-areas:
       "handle identity actions"
       "notes notes notes";
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
 
     @media (width >= 1024px) {
       grid-template-areas: "handle identity notes actions";
-      grid-template-columns: auto minmax(13rem, 1fr) minmax(0, 1.75fr) auto;
-    }
-  }
-
-  &.layoutReleaseRowPacked {
-    background: color-mix(in srgb, var(--primary) 6%, var(--background));
-    margin-inline: 0;
-    width: 100%;
-
-    @media (width >= 1024px) {
-      padding-top: var(--space-3);
-      padding-inline: var(--crate-layout-row-padding-inline);
-    }
-
-    &:not(:has(+ .sectionGroup)) {
-      @media (width >= 1024px) {
-        padding-top: var(--space-3);
-        padding-inline: var(--space-6);
-      }
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.75fr) auto;
     }
   }
 }
@@ -117,14 +123,13 @@
     margin-bottom: 0;
   }
 
-  & .layoutReleaseRow {
-    &.layoutReleaseRowPacked {
-      background: color-mix(
-        in srgb,
-        var(--crate-section-accent, var(--primary)) 20%,
-        var(--background)
-      );
-    }
+  & .layoutReleaseRow.layoutReleaseRowPacked::before {
+    background: color-mix(
+      in srgb,
+      var(--crate-section-accent, var(--primary)) 20%,
+      var(--background)
+    );
+    inset-inline: 0;
   }
 }
 
@@ -628,7 +633,7 @@
 }
 
 .layoutList[data-crate-layout-dragging] .sectionBody {
-  overflow: hidden;
+  overflow: visible;
 }
 
 .layoutList[data-crate-layout-dragging] .sectionGroup .sectionHead {

@@ -12,7 +12,9 @@ export const RecordBagThinIcon = (props: SVGProps<SVGSVGElement>) => (
     aria-hidden
     {...props}
   >
-    <path d="M5.25 5.25a2.75 2.75 0 0 1 5.5 0" />
-    <path d="M4.75 5.75h6.5v6.5h-6.5z" />
+    <path d="M5.25 4.25h5.5" />
+    <path d="M5.75 4.25V5.25" />
+    <path d="M10.25 4.25V5.25" />
+    <path d="M4.25 5.5 3.5 12.25h9l-.75-6.75z" />
   </svg>
 );

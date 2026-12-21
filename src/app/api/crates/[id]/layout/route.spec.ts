@@ -17,6 +17,10 @@ const dbMock = createDbModuleMock();
 
 jest.mock("src/lib/db", () => dbMock);
 
+jest.mock("src/lib/sentry/reportApiRouteFailure", () => ({
+  reportApiRouteFailure: jest.fn(),
+}));
+
 jest.mock("src/lib/api-helpers", () => ({
   getVerifiedUserFromRequestWithRateLimit: jest.fn(),
   auditDatabaseOperation: jest.fn(),
@@ -206,6 +210,43 @@ describe("PUT /api/crates/[id]/layout", () => {
       error: "Layout must include every release in the crate",
     });
     expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it("when set markers are unavailable, returns 503 and reports to Sentry", async () => {
+    const markerWhere = dbMock.orm.CrateSetMarkers.where;
+    Reflect.deleteProperty(dbMock.orm.CrateSetMarkers, "where");
+
+    const { reportApiRouteFailure } = await import(
+      "src/lib/sentry/reportApiRouteFailure"
+    );
+
+    try {
+      const response = await Put(
+        createPutRequest({
+          items: [
+            { kind: "release", instance_id: "111" },
+            { kind: "release", instance_id: "222" },
+          ],
+        }),
+        { params: Promise.resolve({ id: CRATE_ID }) },
+      );
+
+      expect(response.status).toBe(503);
+      await expect(response.json()).resolves.toEqual({
+        error: expect.stringContaining("database migration"),
+      });
+      expect(reportApiRouteFailure).toHaveBeenCalledWith(
+        "/api/crates/[id]/layout",
+        expect.stringContaining("database migration"),
+        expect.objectContaining({
+          status: 503,
+          extra: { reason: "crate_set_marker_delegate_unavailable" },
+        }),
+      );
+      expect(mockTransaction).not.toHaveBeenCalled();
+    } finally {
+      dbMock.orm.CrateSetMarkers.where = markerWhere;
+    }
   });
 
   it("accepts a layout payload that deletes all section markers", async () => {

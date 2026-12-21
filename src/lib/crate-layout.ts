@@ -1,4 +1,7 @@
-import { CRATE_LAYOUT_SORT_STEP } from "src/constants/crate";
+import {
+  CRATE_LAYOUT_POINTER_INSERT_BEFORE_BAND,
+  CRATE_LAYOUT_SORT_STEP,
+} from "src/constants/crate";
 import type {
   CrateLayoutItem,
   CrateLayoutMarkerItem,
@@ -255,7 +258,56 @@ export const resolveCrateLayoutInsertBeforeOverFromPointer = ({
     return true;
   }
 
-  return pointerY < overRect.top + overRect.height / 2;
+  return (
+    pointerY <
+    overRect.top + overRect.height * CRATE_LAYOUT_POINTER_INSERT_BEFORE_BAND
+  );
+};
+
+export const resolveCrateLayoutReleaseOverReleaseInsertBefore = ({
+  items,
+  activeSortableId,
+  overSortableId,
+  insertBeforeOverFromPointer,
+}: {
+  items: CrateLayoutItem[];
+  activeSortableId: string;
+  overSortableId: string;
+  insertBeforeOverFromPointer: boolean;
+}): boolean => {
+  const oldIndex = getCrateLayoutSortableIndex({
+    items,
+    sortableId: activeSortableId,
+  });
+  const newIndex = getCrateLayoutSortableIndex({
+    items,
+    sortableId: overSortableId,
+  });
+
+  if (oldIndex < 0 || newIndex < 0) {
+    return insertBeforeOverFromPointer;
+  }
+
+  const activeItem = items[oldIndex];
+  const overItem = items[newIndex];
+  const activeSectionId =
+    activeItem?.kind === "release" ? activeItem.section_id : null;
+  const overSectionId =
+    overItem?.kind === "release" ? overItem.section_id : null;
+
+  if (activeSectionId && !overSectionId && oldIndex < newIndex) {
+    return true;
+  }
+
+  if (oldIndex > newIndex + 1) {
+    return true;
+  }
+
+  if (oldIndex < newIndex - 1) {
+    return false;
+  }
+
+  return insertBeforeOverFromPointer;
 };
 
 export const getCrateLayoutDragPointerY = (event: {

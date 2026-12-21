@@ -18,6 +18,7 @@ import {
   reorderCrateLayoutItemsArrayMove,
   reorderCrateLayoutReleaseToVisibleInsertIndex,
   resolveCrateLayoutDropIndicator,
+  resolveCrateLayoutReleaseOverReleaseInsertBefore,
 } from "src/lib/crate-layout";
 import { insertCrateLayoutSubsectionMarker } from "src/lib/crate-section-layout";
 import { releaseFactory } from "src/tests/factories/Release.factory";
@@ -175,6 +176,40 @@ describe("crateLayout", () => {
         overId: "release:3",
       }).map((item) => item.kind === "release" && item.instance_id),
     ).toEqual(["2", "3", "1"]);
+  });
+
+  it("when a release jumps more than one row up, forces insert-before over pointer half", () => {
+    const items: CrateLayoutItem[] = [
+      buildReleaseItem("1", 1000),
+      buildReleaseItem("2", 2000),
+      buildReleaseItem("3", 3000),
+      buildReleaseItem("4", 4000),
+    ];
+
+    expect(
+      resolveCrateLayoutReleaseOverReleaseInsertBefore({
+        items,
+        activeSortableId: "release:4",
+        overSortableId: "release:2",
+        insertBeforeOverFromPointer: false,
+      }),
+    ).toBe(true);
+  });
+
+  it("when a section member drops on an unsectioned row below, forces insert-before", () => {
+    const items: CrateLayoutItem[] = [
+      buildReleaseItem("1", 1000, "deep"),
+      buildReleaseItem("2", 2000, null),
+    ];
+
+    expect(
+      resolveCrateLayoutReleaseOverReleaseInsertBefore({
+        items,
+        activeSortableId: "release:1",
+        overSortableId: "release:2",
+        insertBeforeOverFromPointer: false,
+      }),
+    ).toBe(true);
   });
 
   it("parses layout-insert drop ids and ignores invalid suffixes", () => {

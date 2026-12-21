@@ -6,6 +6,7 @@ import {
   it,
   jest,
 } from "@jest/globals";
+import { ApiFetchError } from "src/api/apiFetchError";
 import type { reportTaggedAppError } from "src/lib/sentry/reportTaggedAppError.client";
 import { getMockedExport } from "src/tests/mocks/getMockedExport";
 
@@ -45,6 +46,26 @@ describe("reportClientFailure", () => {
       expect.objectContaining({
         gateHttpStatusFromError: true,
         extra: { logLabel: "page" },
+      }),
+    );
+  });
+
+  it("when ApiFetchError is 5xx, captures crate failures as user-visible", () => {
+    const error = new ApiFetchError(503, "Crate layout is unavailable");
+
+    reportClientFailure("crate", error, {
+      toastTitle: "Failed to update crate layout",
+    });
+
+    expect(mockReportTaggedAppError).toHaveBeenCalledWith(
+      {
+        "client.domain": "crate",
+        "user.visible": "true",
+      },
+      error,
+      expect.objectContaining({
+        gateHttpStatusFromError: true,
+        extra: { toastTitle: "Failed to update crate layout" },
       }),
     );
   });
