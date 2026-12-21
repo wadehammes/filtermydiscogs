@@ -110,24 +110,6 @@
         });
       };
 
-      const startPlayingProgressInterval = () => {
-        if (
-          playingIntervalId !== null ||
-          transportPaused ||
-          mode === "silent" ||
-          mode === "error" ||
-          mode === "embed150" ||
-          mode === "playingStateOnly"
-        ) {
-          return;
-        }
-
-        playingIntervalId = window.setInterval(() => {
-          playbackTimeSeconds += 1;
-          emitPlaying();
-        }, 350);
-      };
-
       const startPlaybackSignals = () => {
         if (mode === "silent") {
           return;
@@ -149,7 +131,6 @@
 
         if (playbackStarted) {
           emitPlaying();
-          startPlayingProgressInterval();
           return;
         }
 
@@ -159,7 +140,10 @@
         const emitAfterDelay = () => {
           emitPlaying();
           clearPlayingInterval();
-          startPlayingProgressInterval();
+          playingIntervalId = window.setInterval(() => {
+            playbackTimeSeconds += 1;
+            emitPlaying();
+          }, 350);
         };
 
         window.setTimeout(emitAfterDelay, Math.max(0, delayMs));

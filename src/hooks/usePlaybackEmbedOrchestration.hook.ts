@@ -346,6 +346,7 @@ export const usePlaybackEmbedOrchestration = ({
     const cachedPlayingPlayerState =
       confirmGateMissingShape &&
       !refs.isPlaybackVideoUiLoadingRef.current &&
+      lastInfoDeliveryCurrentTime === undefined &&
       refs.lastYoutubeEmbedPlayerStateRef.current ===
         YOUTUBE_PLAYER_STATE_PLAYING
         ? YOUTUBE_PLAYER_STATE_PLAYING
