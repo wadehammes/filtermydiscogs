@@ -118,7 +118,11 @@ describe("recordPublicPlaylistView", () => {
   it("throws ApiFetchError when the playlist is missing or private", async () => {
     mockFetchErrorOnce("post", "/api/playlists/public/missing/view", 404);
 
-    await expect(recordPublicPlaylistView("missing")).rejects.toMatchObject({
+    const error = await recordPublicPlaylistView("missing").catch(
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(ApiFetchError);
+    expect(error).toMatchObject({
       status: 404,
       message: "Playlist not found or is private",
     });

@@ -83,7 +83,7 @@ describe("interpretCollectionCommand", () => {
 
     const error = await interpretCollectionCommand({
       prompt: "too fast",
-    }).catch((caught) => caught);
+    }).catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ApiFetchError);
     expect(error).toMatchObject({
