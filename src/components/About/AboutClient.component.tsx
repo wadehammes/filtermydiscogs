@@ -8,7 +8,6 @@ import {
   ABOUT_GITHUB_TILE_BODY,
   ABOUT_GITHUB_TILE_TITLE,
   ABOUT_LEGAL_TILE_BODY,
-  ABOUT_PAGE_BODY,
   ABOUT_SUPPORT_EMAIL,
   ABOUT_WHY_HEADING,
   ABOUT_WHY_PARAGRAPHS,
@@ -46,7 +45,6 @@ export const AboutClient = () => {
                   {SITE_TAGLINE}
                 </h1>
               </div>
-              <p className={marketingPublicPage.tileBody}>{ABOUT_PAGE_BODY}</p>
             </div>
           </header>
 

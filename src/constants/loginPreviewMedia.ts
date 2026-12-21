@@ -1,4 +1,4 @@
-export const LOGIN_PREVIEW_YOUTUBE_VIDEO_ID = "GIn5MjOrmbE";
+export const LOGIN_PREVIEW_YOUTUBE_VIDEO_ID = "P6MJYh1dMtQ";
 
 export const LOGIN_PREVIEW_VIDEO_URL = `https://www.youtube-nocookie.com/watch?v=${LOGIN_PREVIEW_YOUTUBE_VIDEO_ID}`;
 
