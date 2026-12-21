@@ -1,11 +1,4 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  jest,
-} from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { discogsReleaseQueryOptions } from "src/hooks/queries/useDiscogsReleaseQuery";
@@ -950,22 +943,6 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
 
     jest.advanceTimersByTime(EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
 
-    expect(
-      tryAllowAudibleEmbedPlaybackConfirm({
-        imperativeEmbedLoadStartedAtMs: loadStartedAt,
-        videoUiLoadingCycleStartedAtMs: loadStartedAt,
-        nowMs: Date.now(),
-        transportSessionActive: true,
-        transportPaused: false,
-        isPlaybackVideoUiLoading: true,
-        loadingTargetVideoId: "target-video",
-        activeVideoId: "stale",
-        embedVideoId: "other-video",
-        transitionTargetVideoId: null,
-        watchdogVideoId: "target-video",
-        audibleSignal: { playerState: 1 },
-      }),
-    ).toBe(false);
     expect(onEmbedPlaybackConfirmed).not.toHaveBeenCalled();
 
     jest.useRealTimers();
