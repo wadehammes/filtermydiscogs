@@ -13,6 +13,9 @@ import {
   selectShouldRunHiddenTabPlayerStatePoll,
   selectShouldRunVisibleTabAudibleSyncPoll,
   selectShouldRunVisibleTabPlaybackProgressSyncPoll,
+  selectTabVisibleRecoveryEpoch,
+  selectTabVisibleSyncConfirmDueAtMs,
+  selectTabVisibleWatchdogArmDueAtMs,
   shouldAcceptEmbedPlayingConfirmation,
   tryConfirmPlaybackEmbedFromSignal,
 } from "src/utils/playbackEmbedSession";
@@ -434,6 +437,35 @@ describe("playbackEmbedSession", () => {
 
     expect(selectEmbedWatchdogSyncProbeAttempted(switched)).toBe(false);
     expect(selectEmbedWatchdogLoadingRearmCount(switched)).toBe(0);
+  });
+
+  it("embed/tab-visible recovery events bump epoch and clear schedules", () => {
+    const scheduled = reducePlaybackEmbedSession(
+      initialPlaybackEmbedSessionState,
+      {
+        type: "embed/tab-visible/recovery-scheduled",
+        syncConfirmDueAtMs: 1250,
+        watchdogArmDueAtMs: 1500,
+      },
+    );
+
+    expect(selectTabVisibleRecoveryEpoch(scheduled)).toBe(1);
+    expect(selectTabVisibleSyncConfirmDueAtMs(scheduled)).toBe(1250);
+    expect(selectTabVisibleWatchdogArmDueAtMs(scheduled)).toBe(1500);
+
+    const cleared = reducePlaybackEmbedSession(scheduled, {
+      type: "embed/tab-visible/schedules-cleared",
+    });
+
+    expect(selectTabVisibleRecoveryEpoch(cleared)).toBe(1);
+    expect(selectTabVisibleSyncConfirmDueAtMs(cleared)).toBe(null);
+
+    const hidden = reducePlaybackEmbedSession(cleared, {
+      type: "embed/tab-visible/document-hidden",
+    });
+
+    expect(selectTabVisibleRecoveryEpoch(hidden)).toBe(2);
+    expect(selectTabVisibleWatchdogArmDueAtMs(hidden)).toBe(null);
   });
 
   it("ignores confirm for a stale video id after load generation moved on", () => {

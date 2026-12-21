@@ -325,6 +325,9 @@ export type PlaybackEmbedSessionState = {
   watchdogSyncProbeAttempted: boolean;
   watchdogLoadingRearmCount: number;
   watchdogInitialPresentationGracePending: boolean;
+  tabVisibleRecoveryEpoch: number;
+  tabVisibleSyncConfirmDueAtMs: number | null;
+  tabVisibleWatchdogArmDueAtMs: number | null;
 };
 
 export const initialPlaybackEmbedSessionState: PlaybackEmbedSessionState = {
@@ -342,6 +345,9 @@ export const initialPlaybackEmbedSessionState: PlaybackEmbedSessionState = {
   watchdogSyncProbeAttempted: false,
   watchdogLoadingRearmCount: 0,
   watchdogInitialPresentationGracePending: true,
+  tabVisibleRecoveryEpoch: 0,
+  tabVisibleSyncConfirmDueAtMs: null,
+  tabVisibleWatchdogArmDueAtMs: null,
 };
 
 export const selectEmbedWatchdogVideoId = (
@@ -364,6 +370,18 @@ export const selectEmbedWatchdogInitialPresentationGracePending = (
   session: PlaybackEmbedSessionState,
 ): boolean => session.watchdogInitialPresentationGracePending;
 
+export const selectTabVisibleRecoveryEpoch = (
+  session: PlaybackEmbedSessionState,
+): number => session.tabVisibleRecoveryEpoch;
+
+export const selectTabVisibleSyncConfirmDueAtMs = (
+  session: PlaybackEmbedSessionState,
+): number | null => session.tabVisibleSyncConfirmDueAtMs;
+
+export const selectTabVisibleWatchdogArmDueAtMs = (
+  session: PlaybackEmbedSessionState,
+): number | null => session.tabVisibleWatchdogArmDueAtMs;
+
 export type PlaybackEmbedSessionEvent =
   | { type: "embed/session/reset" }
   | { type: "embed/load/started"; videoId: string; nowMs: number }
@@ -384,7 +402,14 @@ export type PlaybackEmbedSessionEvent =
   | { type: "embed/watchdog/grace-consumed" }
   | { type: "embed/watchdog/grace-armed" }
   | { type: "embed/watchdog/sync-target-video"; videoId: string | null }
-  | { type: "embed/watchdog/clear-target" };
+  | { type: "embed/watchdog/clear-target" }
+  | { type: "embed/tab-visible/document-hidden" }
+  | {
+      type: "embed/tab-visible/recovery-scheduled";
+      syncConfirmDueAtMs: number;
+      watchdogArmDueAtMs: number | null;
+    }
+  | { type: "embed/tab-visible/schedules-cleared" };
 
 export const reducePlaybackEmbedSession = (
   state: PlaybackEmbedSessionState,
@@ -540,6 +565,29 @@ export const reducePlaybackEmbedSession = (
       return {
         ...state,
         watchdogVideoId: null,
+      };
+
+    case "embed/tab-visible/document-hidden":
+      return {
+        ...state,
+        tabVisibleRecoveryEpoch: state.tabVisibleRecoveryEpoch + 1,
+        tabVisibleSyncConfirmDueAtMs: null,
+        tabVisibleWatchdogArmDueAtMs: null,
+      };
+
+    case "embed/tab-visible/recovery-scheduled":
+      return {
+        ...state,
+        tabVisibleRecoveryEpoch: state.tabVisibleRecoveryEpoch + 1,
+        tabVisibleSyncConfirmDueAtMs: event.syncConfirmDueAtMs,
+        tabVisibleWatchdogArmDueAtMs: event.watchdogArmDueAtMs,
+      };
+
+    case "embed/tab-visible/schedules-cleared":
+      return {
+        ...state,
+        tabVisibleSyncConfirmDueAtMs: null,
+        tabVisibleWatchdogArmDueAtMs: null,
       };
 
     default: {
