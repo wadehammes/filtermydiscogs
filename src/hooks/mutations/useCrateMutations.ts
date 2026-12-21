@@ -19,6 +19,7 @@ import {
   splitCrateLayoutItemsForCache,
 } from "src/lib/crate-layout";
 import { crateQueryFilterKey } from "src/lib/crateQueryFilterKey";
+import { reportClientFailure } from "src/lib/sentry/reportClientFailure";
 import type { DiscogsRelease } from "src/types";
 import type {
   CrateLayoutItem,
@@ -111,6 +112,7 @@ const showCrateMutationError = (
 ) => {
   void syncAuthQueryCacheOnUnauthorized(queryClient, error);
   toast.error(title, { description: error.message });
+  reportClientFailure("crate", error, { toastTitle: title });
 };
 
 const invalidateCrateQueries = (
