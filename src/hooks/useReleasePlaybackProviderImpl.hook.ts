@@ -114,6 +114,7 @@ import {
   resolveActiveTrackPosition,
   resolveActiveVideoId,
   resolveIsPlaybackReady,
+  resolveNeedsPlaybackVideoSwitch,
   resolvePlaybackVideoId,
   resolvePresentationActiveVideoId,
   shouldBeginPlaybackVideoUiLoading,
@@ -1467,20 +1468,37 @@ export const useReleasePlaybackProviderImpl = (): {
       const forceEmbedReload =
         replaySameTrack ||
         (options?.forceEmbedReloadAfterUnavailableSkip ?? false);
+      const beginsPlaybackVideoUiLoading = shouldBeginPlaybackVideoUiLoading({
+        hasQueueItem: item != null,
+        preparedEmbedVideoId,
+        activeVideoId: matchedActiveVideoIdRef.current,
+        replaySameTrack,
+        forceEmbedReload,
+      });
 
       if (
-        shouldBeginPlaybackVideoUiLoading({
-          hasQueueItem: item != null,
+        beginsPlaybackVideoUiLoading &&
+        item != null &&
+        preparedEmbedVideoId &&
+        resolveNeedsPlaybackVideoSwitch({
           preparedEmbedVideoId,
           activeVideoId: matchedActiveVideoIdRef.current,
           replaySameTrack,
           forceEmbedReload,
         })
       ) {
+        dockEmbed.resetEmbedProgress();
+      }
+
+      if (beginsPlaybackVideoUiLoading) {
         beginPlaybackVideoUiLoading();
       }
     },
-    [beginPlaybackVideoUiLoading, resolveQueueItemEmbedVideoId],
+    [
+      beginPlaybackVideoUiLoading,
+      dockEmbed.resetEmbedProgress,
+      resolveQueueItemEmbedVideoId,
+    ],
   );
 
   const resetPlaybackSkipState = useCallback(() => {

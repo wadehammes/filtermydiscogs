@@ -20,6 +20,7 @@ import {
   expectE2eMockEmbedVideoId,
   expectE2ePersistentEmbedSrcMatches,
 } from "./helpers/embedWatchdog";
+import { skipE2ePlaybackDockForward } from "./helpers/playbackDockControls";
 import {
   expectQueueTrackOrder,
   openPlaybackQueueDrawer,
@@ -116,12 +117,18 @@ test.describe("authenticated multi-track playlist playback (MSW + mock iframe)",
       page,
       new RegExp(E2E_EMBED_MOCK_VIDEO_IDS.normal),
     );
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
+    await skipE2ePlaybackDockForward(page);
+
     await clickE2eNextTrack(page);
     await expectE2eNowPlayingRegionContains(page, e2eTrackTitle(E2E_ALBUM_TWO));
     await expectE2ePersistentEmbedSrcMatches(
       page,
       new RegExp(E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID),
     );
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
   });
 
   test("queues two tracks from the same album and plays each row's Discogs embed", {
