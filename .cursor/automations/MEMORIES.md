@@ -10,7 +10,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
-| 2026-12-21 | `playlist-stale-async-start` | `usePlaylistPlayback` started playback / replaced upcoming after a slower earlier Discogs fetch, so a later playlist row click could be overwritten | pending | open |
+| 2026-12-21 | `playlist-stale-async-start` | `usePlaylistPlayback` started playback / replaced upcoming after a slower earlier Discogs fetch, so a later playlist row click could be overwritten | #1757 | open |
 
 ## sentry-incident
 
