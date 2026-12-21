@@ -57,8 +57,10 @@ import {
   shouldSuppressEmbedLoadStartedDuringSimilarQueueFetch,
 } from "src/utils/playbackSimilarQueueEmbedGuard";
 import { resolvePlaybackSkipLogDisplay } from "src/utils/playbackSkippedTrackLog";
+import type { appendPlaybackSkipAndSchedule } from "src/utils/playbackSkippedTrackToast";
 import { requestYoutubeEmbedPlaybackSync } from "src/utils/postYoutubePlayerCommand";
 import {
+  resolveCommittedSessionEmbedVideoId,
   resolveNeedsPlaybackVideoSwitch,
   shouldBeginPlaybackVideoUiLoading,
 } from "src/utils/releasePlaybackActivePresentation";
@@ -117,7 +119,7 @@ export type UsePlaybackEmbedOrchestrationParams = {
   dockReleaseStaleEmbedProgressGuard: () => void;
   isPlaybackVideoUiLoading: boolean;
   isPlaying: boolean;
-  onAppendPlaybackSkip: typeof import("src/utils/playbackSkippedTrackToast").appendPlaybackSkipAndSchedule;
+  onAppendPlaybackSkip: typeof appendPlaybackSkipAndSchedule;
   playNextRef: RefObject<() => void>;
   refs: UsePlaybackEmbedOrchestrationRefs;
   resolveQueueItemEmbedVideoIdRef: RefObject<
@@ -156,7 +158,6 @@ export const usePlaybackEmbedOrchestration = ({
   const embedYoutubePlayerReadyVideoIdRef = useRef<string | null>(null);
   const markEmbedTrackSwitchGraceRef = useRef<() => void>(() => undefined);
   const armEmbedStartWatchdogRef = useRef<() => void>(() => undefined);
-  const _clearPlaybackVideoUiLoadingRef = useRef<() => void>(() => undefined);
   const resolveEmbedWatchdogDelayMsRef = useRef(() =>
     resolvePlaybackEmbedUnavailableWatchdogMs(),
   );
@@ -365,24 +366,7 @@ export const usePlaybackEmbedOrchestration = ({
 
     confirmEmbedPlayback();
     return true;
-  }, [
-    confirmEmbedPlayback,
-    isPlaying,
-    refs.playbackVideoUiLoadingTargetVideoIdRef.current,
-    refs.playbackVideoUiLoadingEmbedLoadStartedAtMsRef.current,
-    refs.isPausedRef.current,
-    refs.playbackVideoTransitionTargetIdRef.current,
-    refs.awaitingResumeGestureRef.current,
-    refs.playbackVideoUiLoadingCycleStartedAtMsRef.current,
-    refs.pendingPlayFromGestureRef.current,
-    refs.isPlayingRef.current,
-    refs.lastInfoDeliveryCurrentTimeRef.current,
-    refs.embedSessionRef.current,
-    refs.matchedActiveVideoIdRef.current,
-    refs.isPlaybackVideoUiLoadingRef.current,
-    refs.embedVideoIdRef.current,
-    refs.activeVideoIdRef.current,
-  ]);
+  }, [confirmEmbedPlayback, isPlaying, refs]);
 
   confirmEmbedPlaybackIfAudibleRef.current = confirmEmbedPlaybackIfAudible;
 
@@ -415,17 +399,12 @@ export const usePlaybackEmbedOrchestration = ({
     clearPlaybackVideoUiLoading,
     confirmEmbedPlaybackIfAudible,
     isPlaying,
-    refs.pendingPlayFromGestureRef.current,
-    refs.isPlayingRef.current,
-    refs.isPausedRef.current,
-    refs.embedVideoIdRef.current?.trim,
-    refs.embedSessionRef.current,
-    refs.awaitingResumeGestureRef.current,
+    refs,
   ]);
 
   const advanceQueueAfterSkip = useCallback(() => {
     playNextRef.current();
-  }, [playNextRef.current]);
+  }, [playNextRef]);
 
   useEffect(() => {
     if (!isPlaybackVideoUiLoading) {
@@ -491,8 +470,7 @@ export const usePlaybackEmbedOrchestration = ({
     advanceQueueAfterSkip,
     confirmEmbedPlaybackIfAudible,
     dispatchEmbedSession,
-    refs.embedVideoIdRef.current,
-    refs.embedSessionRef.current,
+    refs,
   ]);
 
   const runEmbedUnavailableSkipIfUnconfirmed = useCallback(() => {
@@ -571,14 +549,7 @@ export const usePlaybackEmbedOrchestration = ({
     dispatchEmbedSession,
     finishEmbedUnavailableSkipIfStillUnconfirmed,
     isPlaying,
-    refs.awaitingResumeGestureRef.current,
-    refs.isPausedRef.current,
-    refs.playbackIframeRef.current,
-    refs.isPlayingRef.current,
-    refs.pendingPlayFromGestureRef.current,
-    refs.isPlaybackVideoUiLoadingRef.current,
-    refs.embedVideoIdRef.current,
-    refs.embedSessionRef.current,
+    refs,
   ]);
 
   const armEmbedStartWatchdog = useCallback(() => {
@@ -610,12 +581,7 @@ export const usePlaybackEmbedOrchestration = ({
     });
     embedStartWatchdogRef.current.disarm();
     embedStartWatchdogRef.current.arm(runEmbedUnavailableSkipIfUnconfirmed);
-  }, [
-    dispatchEmbedSession,
-    runEmbedUnavailableSkipIfUnconfirmed,
-    refs.embedVideoIdRef.current,
-    refs.embedSessionRef.current,
-  ]);
+  }, [dispatchEmbedSession, runEmbedUnavailableSkipIfUnconfirmed, refs]);
 
   armEmbedStartWatchdogRef.current = armEmbedStartWatchdog;
 
@@ -723,10 +689,7 @@ export const usePlaybackEmbedOrchestration = ({
     clearEmbedTabVisibleSyncConfirmTimeout,
     clearEmbedWatchdogAfterTabVisibleTimeout,
     dispatchEmbedSession,
-    refs.isPlayingRef.current,
-    refs.isPausedRef.current,
-    refs.embedSessionRef.current,
-    refs.dispatchEmbedSessionRef.current,
+    refs,
   ]);
 
   useEffect(() => {
@@ -954,7 +917,11 @@ export const usePlaybackEmbedOrchestration = ({
         preparedEmbedVideoId &&
         resolveNeedsPlaybackVideoSwitch({
           preparedEmbedVideoId,
-          activeVideoId: refs.matchedActiveVideoIdRef.current,
+          activeVideoId: resolveCommittedSessionEmbedVideoId({
+            matchedActiveVideoId: refs.matchedActiveVideoIdRef.current,
+            lastSyncedActiveVideoId: refs.lastSyncedActiveVideoIdRef.current,
+            embedVideoId: refs.embedVideoIdRef.current,
+          }),
           replaySameTrack,
           forceEmbedReload,
         })
@@ -970,11 +937,7 @@ export const usePlaybackEmbedOrchestration = ({
       dockResetEmbedProgress,
       onBeginPlaybackVideoUiLoading,
       resolveQueueItemEmbedVideoIdRef,
-      refs.matchedActiveVideoIdRef.current,
-      refs.releaseRef.current,
-      refs.isReleasePreviewRef.current,
-      refs.activeVideoIdRef.current,
-      refs.activeTrackPositionRef.current,
+      refs,
     ],
   );
 
@@ -990,7 +953,7 @@ export const usePlaybackEmbedOrchestration = ({
       refs.clearPlayFromGestureRetriesRef.current();
       embedStartWatchdogRef.current.disarm();
     };
-  }, [refs.clearPlayFromGestureRetriesRef]);
+  }, [refs]);
 
   const handleSimilarQueueFetchLifecycle = useCallback(
     (phase: SimilarQueueFetchLifecyclePhase) => {
@@ -1029,7 +992,6 @@ export const usePlaybackEmbedOrchestration = ({
   return {
     armEmbedStartWatchdog,
     confirmEmbedPlayback,
-    confirmEmbedPlaybackIfAudible,
     embedSkipTelemetryLatchRef,
     embedStartWatchdogRef,
     forceEmbedReloadAfterUnavailableSkipRef,

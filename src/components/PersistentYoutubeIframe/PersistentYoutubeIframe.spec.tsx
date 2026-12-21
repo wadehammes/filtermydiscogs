@@ -11,6 +11,7 @@ import {
   TestProviders,
   testAuthenticatedAuthState,
 } from "src/tests/utils/testProviders";
+import { resetPersistentYoutubeIframeImperativeLoadMark } from "src/utils/persistentYoutubeIframeImperativeLoadMark";
 import type {
   loadAndPlayYoutubeVideo,
   refreshYoutubeEmbedPlayerLayout,
@@ -175,6 +176,7 @@ const setDocumentVisibilityState = (state: DocumentVisibilityState) => {
 describe("PersistentYoutubeIframe", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    resetPersistentYoutubeIframeImperativeLoadMark();
   });
 
   afterEach(() => {
@@ -279,27 +281,42 @@ describe("PersistentYoutubeIframe", () => {
       variant: "hidden" as const,
     };
 
-    const { rerender } = render(<PersistentYoutubeIframe {...props} />, {
-      wrapper: createWrapper(),
-    });
+    const completeDocument = { readyState: "complete" };
+    const contentDocumentDescriptor = Object.getOwnPropertyDescriptor(
+      HTMLIFrameElement.prototype,
+      "contentDocument",
+    );
 
-    const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
-    Object.defineProperty(iframe, "contentDocument", {
+    Object.defineProperty(HTMLIFrameElement.prototype, "contentDocument", {
       configurable: true,
-      value: { readyState: "complete" },
+      get: () => completeDocument,
     });
 
-    mockLoadAndPlayYoutubeVideo.mockClear();
-    mockRequestYoutubeEmbedPlaybackSync.mockClear();
+    try {
+      mockLoadAndPlayYoutubeVideo.mockClear();
+      mockRequestYoutubeEmbedPlaybackSync.mockClear();
 
-    rerender(<PersistentYoutubeIframe {...props} />);
+      render(<PersistentYoutubeIframe {...props} />, {
+        wrapper: createWrapper(),
+      });
 
-    expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledTimes(1);
-    expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalled();
+      const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
 
-    dispatchIframeLoad(iframe);
+      expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledTimes(1);
+      expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalled();
 
-    expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledTimes(1);
+      dispatchIframeLoad(iframe);
+
+      expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalledTimes(1);
+    } finally {
+      if (contentDocumentDescriptor) {
+        Object.defineProperty(
+          HTMLIFrameElement.prototype,
+          "contentDocument",
+          contentDocumentDescriptor,
+        );
+      }
+    }
   });
 
   it("refreshes embed layout when the iframe mounts visible so YouTube controls render", () => {
