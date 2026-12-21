@@ -9,6 +9,7 @@ import { E2E_ALBUM_ONE } from "src/tests/msw/e2eSession.constants";
 import { createDefaultBuildVersionApiHandlers } from "src/tests/msw/handlers/buildVersion";
 import { E2E_TAG_FULL_SUITE } from "./e2eProjectTags.constants";
 import { expect, test } from "./fixtures/msw.fixture";
+import { expectE2eCollectionLoaded } from "./helpers/authenticatedExpectations";
 import {
   dismissPostDeployOverlays,
   expectDeploymentUpdateToast,
@@ -25,6 +26,7 @@ import {
   expectE2ePersistentEmbedSrcMatches,
   expectNoPlaybackSkipReason,
   expectPlaybackSkipReasonVisible,
+  playE2eAlbumOneTrackFromCollection,
   startE2eAlbumOneTrackPlayback,
   stubE2eDelayedAlbumOneReleaseDetail,
   stubE2eReleaseDetailWithYoutubeVideoId,
@@ -185,8 +187,11 @@ test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => 
     await refreshFromDeploymentUpdateToast(page);
     await reloadDone;
 
+    await expect(page).toHaveURL(/\/collection/, { timeout: 60_000 });
+    await expect(page).not.toHaveURL(/fmd_dr=/);
     await dismissPostDeployOverlays(page);
-    await startE2eAlbumOneTrackPlayback(page);
+    await expectE2eCollectionLoaded(page);
+    await playE2eAlbumOneTrackFromCollection(page);
 
     await expectE2eNowPlayingShowsPauseControl(page);
     await expectE2ePlaybackDockDigControlsVisible(page);

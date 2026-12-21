@@ -103,14 +103,18 @@ export const stubE2eDelayedAlbumOneReleaseDetail = (
     }),
   );
 
-export const startE2eAlbumOneTrackPlayback = async (page: Page) => {
-  await gotoReleasesWorkspace(page);
+export const playE2eAlbumOneTrackFromCollection = async (page: Page) => {
   await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
   await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
   await page
     .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
     .click();
   await closeReleaseModal(page);
+};
+
+export const startE2eAlbumOneTrackPlayback = async (page: Page) => {
+  await gotoReleasesWorkspace(page);
+  await playE2eAlbumOneTrackFromCollection(page);
 };
 
 export const expectPlaybackSkipReasonVisible = async (
