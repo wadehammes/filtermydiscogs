@@ -6,7 +6,9 @@ export const buildStubReleaseForPlaylistTrack = (
   track: PlaylistTrackRow,
 ): DiscogsRelease | null => {
   const youtubeId = track.youtube_id?.trim();
-  if (!youtubeId) {
+  const hasDiscogsReleaseId = track.discogs_release_id != null;
+
+  if (!(youtubeId || hasDiscogsReleaseId)) {
     return null;
   }
 

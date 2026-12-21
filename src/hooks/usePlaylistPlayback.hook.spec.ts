@@ -50,10 +50,12 @@ jest.mock("src/context/releasePlayback.context", () => ({
   }),
 }));
 
+const mockUseAllReleases = jest.fn(() => [
+  releaseFactory.withDisplayDefaults({ instance_id: "9001" }),
+]);
+
 jest.mock("src/hooks/useFilterAtoms.hook", () => ({
-  useAllReleases: () => [
-    releaseFactory.withDisplayDefaults({ instance_id: "9001" }),
-  ],
+  useAllReleases: () => mockUseAllReleases(),
 }));
 
 jest.mock("src/utils/playbackQueueToast", () => ({
@@ -139,6 +141,9 @@ beforeEach(async () => {
   playbackSession.activeTrackPosition = null;
   playbackSession.isReleasePreview = false;
   playbackSession.queue = [];
+  mockUseAllReleases.mockImplementation(() => [
+    releaseFactory.withDisplayDefaults({ instance_id: "9001" }),
+  ]);
   ({ usePlaylistPlayback } = await import(
     "src/hooks/usePlaylistPlayback.hook"
   ));
@@ -366,6 +371,42 @@ describe("usePlaylistPlayback", () => {
         1,
       );
     });
+  });
+
+  it("addPlaylistToQueue does not skip UserTrack rows with discogs_release_id before the collection finishes loading", async () => {
+    mockUseAllReleases.mockReturnValueOnce([]);
+
+    const detail = buildE2eReleaseDetailWithYoutubeVideoId(
+      E2E_DISCOGS_RELEASE_ID_ONE,
+      E2E_ALBUM_ONE,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+
+    queryClient.setQueryData(
+      discogsReleaseQueryOptions(String(E2E_DISCOGS_RELEASE_ID_ONE)).queryKey,
+      detail,
+    );
+
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        instance_id: "7777",
+        track_key: "7777:A1",
+        track_position: "A",
+        youtube_id: null,
+        youtube_id_user_set: false,
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.addPlaylistToQueue(tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalled();
+    });
+
+    expect(mockShowPlaylistSkippedNotInCollectionToast).not.toHaveBeenCalled();
   });
 
   it("addPlaylistToQueue starts the first row when nothing is playing yet", async () => {
