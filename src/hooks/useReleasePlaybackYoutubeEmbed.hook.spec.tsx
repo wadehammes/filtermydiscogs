@@ -17,6 +17,14 @@ import {
   resetPlaybackDockVolumeApplyMemory,
 } from "src/utils/playbackDockVolumeReapply";
 import { PLAYBACK_EMBED_PROGRESS_THROTTLE_MS } from "src/utils/playbackEmbedProgress";
+<<<<<<< HEAD
+=======
+import {
+  initialPlaybackEmbedSessionState,
+  PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
+} from "src/utils/playbackEmbedSession";
+import { createQueueItem } from "src/utils/playbackQueue";
+>>>>>>> 0c794b2c (refactor(playback): read embed confirmed from session ref only)
 import {
   EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
   PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
@@ -118,7 +126,12 @@ const buildHarness = ({
     current: null as number | null,
   };
   const embedWatchdogVideoIdRef = { current: null as string | null };
-  const embedPlaybackConfirmedRef = { current: embedPlaybackConfirmed };
+  const embedSessionRef = {
+    current: {
+      ...initialPlaybackEmbedSessionState,
+      embedConfirmed: embedPlaybackConfirmed,
+    },
+  };
   const similarQueueFetchInFlightRef = { current: false };
   const pendingPlayFromGestureRef = { current: false };
   const playFromGestureRetryTimeoutsRef = { current: [] as number[] };
@@ -160,7 +173,7 @@ const buildHarness = ({
           playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
           playbackVideoUiLoadingCycleStartedAtMsRef,
           embedWatchdogVideoIdRef,
-          embedPlaybackConfirmedRef,
+          embedSessionRef,
           similarQueueFetchInFlightRef,
           playFromGestureRetryTimeoutsRef,
           lastInfoDeliveryCurrentTimeRef,
@@ -1009,7 +1022,9 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
             playbackVideoUiLoadingEmbedLoadStartedAtMsRef: { current: null },
             playbackVideoUiLoadingCycleStartedAtMsRef: { current: null },
             embedWatchdogVideoIdRef: { current: null },
-            embedPlaybackConfirmedRef: { current: false },
+            embedSessionRef: {
+              current: initialPlaybackEmbedSessionState,
+            },
             similarQueueFetchInFlightRef: { current: false },
             playFromGestureRetryTimeoutsRef: { current: [] as number[] },
             lastInfoDeliveryCurrentTimeRef: { current: undefined },
@@ -1354,7 +1369,9 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
             playbackVideoUiLoadingEmbedLoadStartedAtMsRef: { current: null },
             playbackVideoUiLoadingCycleStartedAtMsRef: { current: null },
             embedWatchdogVideoIdRef: { current: null },
-            embedPlaybackConfirmedRef: { current: false },
+            embedSessionRef: {
+              current: initialPlaybackEmbedSessionState,
+            },
             similarQueueFetchInFlightRef: { current: false },
             playFromGestureRetryTimeoutsRef: { current: [] as number[] },
             lastInfoDeliveryCurrentTimeRef: { current: undefined },
@@ -1431,7 +1448,12 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     const setEmbedVideoId = jest.fn();
     const embedVideoIdRef = { current: "video-a" };
     const lastSyncedActiveVideoIdRef = { current: null as string | null };
-    const embedPlaybackConfirmedRef = { current: true };
+    const embedSessionRef = {
+      current: {
+        ...initialPlaybackEmbedSessionState,
+        embedConfirmed: true,
+      },
+    };
     const similarQueueFetchInFlightRef = { current: true };
     const playbackIframeRef = { current: null as HTMLIFrameElement | null };
     const isPlayingRef = { current: true };
@@ -1468,7 +1490,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
             playbackVideoUiLoadingEmbedLoadStartedAtMsRef: { current: null },
             playbackVideoUiLoadingCycleStartedAtMsRef: { current: null },
             embedWatchdogVideoIdRef: { current: "video-a" },
-            embedPlaybackConfirmedRef,
+            embedSessionRef,
             similarQueueFetchInFlightRef,
             playFromGestureRetryTimeoutsRef: { current: [] as number[] },
             lastInfoDeliveryCurrentTimeRef: {
@@ -1507,7 +1529,10 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(setEmbedVideoId).not.toHaveBeenCalled();
 
     similarQueueFetchInFlightRef.current = false;
-    embedPlaybackConfirmedRef.current = false;
+    embedSessionRef.current = {
+      ...embedSessionRef.current,
+      embedConfirmed: false,
+    };
     rerender({ activeVideoId: "video-b" });
     expect(setEmbedVideoId).toHaveBeenCalledWith("video-b");
   });

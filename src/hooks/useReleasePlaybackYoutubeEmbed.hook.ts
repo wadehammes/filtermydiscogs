@@ -22,6 +22,8 @@ import {
 } from "src/utils/playbackDockVolumeReapply";
 import { PLAYBACK_EMBED_PROGRESS_THROTTLE_MS } from "src/utils/playbackEmbedProgress";
 import {
+  type PlaybackEmbedSessionState,
+  selectEmbedPlaybackConfirmed,
   selectShouldAttemptPlayFromGestureDuringHiddenPoll,
   selectShouldRunHiddenTabPlayerStatePoll,
   selectShouldRunVisibleTabAudibleSyncPoll,
@@ -106,7 +108,7 @@ export interface ReleasePlaybackYoutubeEmbedRefs {
   playbackVideoUiLoadingEmbedLoadStartedAtMsRef: RefObject<number | null>;
   playbackVideoUiLoadingCycleStartedAtMsRef: RefObject<number | null>;
   embedWatchdogVideoIdRef: RefObject<string | null>;
-  embedPlaybackConfirmedRef: RefObject<boolean>;
+  embedSessionRef: RefObject<PlaybackEmbedSessionState>;
   similarQueueFetchInFlightRef: RefObject<boolean>;
   playFromGestureRetryTimeoutsRef: RefObject<number[]>;
   lastInfoDeliveryCurrentTimeRef: RefObject<number | undefined>;
@@ -187,7 +189,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
     playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
     playbackVideoUiLoadingCycleStartedAtMsRef,
     embedWatchdogVideoIdRef,
-    embedPlaybackConfirmedRef,
+    embedSessionRef,
     similarQueueFetchInFlightRef,
     playFromGestureRetryTimeoutsRef,
     lastInfoDeliveryCurrentTimeRef,
@@ -601,7 +603,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
         transportSessionActive: isPlaying,
         transportPaused: isPaused,
         videoUiLoading: isPlaybackVideoUiLoading,
-        embedConfirmed: embedPlaybackConfirmedRef.current,
+        embedConfirmed: selectEmbedPlaybackConfirmed(embedSessionRef.current),
         documentHidden,
       })
     ) {
@@ -609,7 +611,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
     }
 
     const pollAudibleEmbedState = () => {
-      if (embedPlaybackConfirmedRef.current) {
+      if (selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
         return;
       }
 
@@ -631,7 +633,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
     };
   }, [
     documentHidden,
-    embedPlaybackConfirmedRef,
+    embedSessionRef,
     isPaused,
     isPlaybackVideoUiLoading,
     isPausedRef,
@@ -758,7 +760,9 @@ export const useReleasePlaybackYoutubeEmbed = ({
     if (
       shouldHoldConfirmedEmbedDuringSimilarQueueFetch({
         similarQueueFetchInFlight: similarQueueFetchInFlightRef.current,
-        embedPlaybackConfirmed: embedPlaybackConfirmedRef.current,
+        embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
+          embedSessionRef.current,
+        ),
       })
     ) {
       return;
@@ -778,7 +782,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
     setEmbedVideoId(activeVideoId);
   }, [
     activeVideoId,
-    embedPlaybackConfirmedRef,
+    embedSessionRef,
     embedVideoIdRef,
     isPlaying,
     setEmbedVideoId,

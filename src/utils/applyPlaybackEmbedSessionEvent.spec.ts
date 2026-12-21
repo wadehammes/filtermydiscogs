@@ -5,7 +5,6 @@ import { initialPlaybackEmbedSessionState } from "src/utils/playbackEmbedSession
 describe("applyPlaybackEmbedSessionEvent", () => {
   it("reduces embed session state and syncs legacy refs", () => {
     const sessionRef = { current: initialPlaybackEmbedSessionState };
-    const embedPlaybackConfirmed = { current: false };
     const isPlaybackVideoUiLoading = { current: false };
     const playbackVideoUiLoadingEmbedLoadStartedAtMs = { current: null };
     const playbackVideoUiLoadingCycleStartedAtMs = { current: null };
@@ -15,7 +14,6 @@ describe("applyPlaybackEmbedSessionEvent", () => {
       sessionRef,
       { type: "embed/ui-loading/began", nowMs: 500 },
       {
-        embedPlaybackConfirmed,
         isPlaybackVideoUiLoading,
         playbackVideoUiLoadingEmbedLoadStartedAtMs,
         playbackVideoUiLoadingCycleStartedAtMs,

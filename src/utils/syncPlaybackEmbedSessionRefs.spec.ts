@@ -4,7 +4,6 @@ import { syncPlaybackEmbedSessionRefs } from "src/utils/syncPlaybackEmbedSession
 
 describe("syncPlaybackEmbedSessionRefs", () => {
   it("mirrors embed session fields onto legacy playback refs", () => {
-    const embedPlaybackConfirmed = { current: false };
     const isPlaybackVideoUiLoading = { current: false };
     const playbackVideoUiLoadingEmbedLoadStartedAtMs = { current: null };
     const playbackVideoUiLoadingCycleStartedAtMs = { current: null };
@@ -20,7 +19,6 @@ describe("syncPlaybackEmbedSessionRefs", () => {
         loadingTargetVideoId: "video-1",
       },
       {
-        embedPlaybackConfirmed,
         isPlaybackVideoUiLoading,
         playbackVideoUiLoadingEmbedLoadStartedAtMs,
         playbackVideoUiLoadingCycleStartedAtMs,
@@ -28,7 +26,6 @@ describe("syncPlaybackEmbedSessionRefs", () => {
       },
     );
 
-    expect(embedPlaybackConfirmed.current).toBe(true);
     expect(isPlaybackVideoUiLoading.current).toBe(true);
     expect(playbackVideoUiLoadingEmbedLoadStartedAtMs.current).toBe(100);
     expect(playbackVideoUiLoadingCycleStartedAtMs.current).toBe(200);
