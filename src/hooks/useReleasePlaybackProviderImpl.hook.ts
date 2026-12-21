@@ -240,11 +240,9 @@ export const useReleasePlaybackProviderImpl = (): {
   const isPlayingRef = useRef(isPlaying);
   const previewVideoRef = useRef<DiscogsVideo | null>(null);
   const clearPlayFromGestureRetriesRef = useRef<() => void>(() => undefined);
-  const embedPlaybackConfirmedRef = useRef(false);
   const embedSessionRef = useRef(initialPlaybackEmbedSessionState);
   const embedSessionRefTargets = useMemo<PlaybackEmbedSessionRefTarget>(
     () => ({
-      embedPlaybackConfirmed: embedPlaybackConfirmedRef,
       isPlaybackVideoUiLoading: isPlaybackVideoUiLoadingRef,
       playbackVideoUiLoadingEmbedLoadStartedAtMs:
         playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
@@ -434,7 +432,9 @@ export const useReleasePlaybackProviderImpl = (): {
 
       if (
         !shouldRearmEmbedWatchdogAfterSimilarQueueFetchEnd({
-          embedPlaybackConfirmed: embedPlaybackConfirmedRef.current,
+          embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
+            embedSessionRef.current,
+          ),
           isPaused: isPausedRef.current,
           isPlaying: isPlayingRef.current,
           isPlaybackVideoUiLoading: isPlaybackVideoUiLoadingRef.current,
@@ -946,7 +946,7 @@ export const useReleasePlaybackProviderImpl = (): {
       return;
     }
 
-    if (!embedPlaybackConfirmedRef.current) {
+    if (!selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
       confirmEmbedPlaybackIfAudible();
     }
   }, [clearPlaybackVideoUiLoading, confirmEmbedPlaybackIfAudible, isPlaying]);
@@ -983,7 +983,7 @@ export const useReleasePlaybackProviderImpl = (): {
       playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
       playbackVideoUiLoadingCycleStartedAtMsRef,
       embedWatchdogVideoIdRef,
-      embedPlaybackConfirmedRef,
+      embedSessionRef,
       similarQueueFetchInFlightRef,
       playFromGestureRetryTimeoutsRef,
       lastInfoDeliveryCurrentTimeRef,
@@ -1071,7 +1071,7 @@ export const useReleasePlaybackProviderImpl = (): {
   ]);
 
   const finishEmbedUnavailableSkipIfStillUnconfirmed = useCallback(() => {
-    if (embedPlaybackConfirmedRef.current) {
+    if (selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
       embedWatchdogSyncProbeAttemptedRef.current = false;
       logPlaybackEmbedWatchdogDebug("watchdog finish: confirmed");
       return;
@@ -1107,7 +1107,9 @@ export const useReleasePlaybackProviderImpl = (): {
     }
 
     const outcome = resolveEmbedUnavailableWatchdogOutcome({
-      embedPlaybackConfirmed: embedPlaybackConfirmedRef.current,
+      embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
+        embedSessionRef.current,
+      ),
       watchdogVideoId: embedWatchdogVideoIdRef.current,
       embedVideoId: embedVideoIdRef.current,
       isPlaybackVideoUiLoading: isPlaybackVideoUiLoadingRef.current,
@@ -1119,7 +1121,9 @@ export const useReleasePlaybackProviderImpl = (): {
       logPlaybackEmbedWatchdogDebug("watchdog tick: defer", {
         watchdogVideoId: embedWatchdogVideoIdRef.current,
         embedVideoId: embedVideoIdRef.current,
-        embedPlaybackConfirmed: embedPlaybackConfirmedRef.current,
+        embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
+          embedSessionRef.current,
+        ),
       });
       return;
     }
@@ -1187,7 +1191,9 @@ export const useReleasePlaybackProviderImpl = (): {
       coarsePointer: window.matchMedia("(pointer: coarse)").matches,
       watchdogVideoId: embedWatchdogVideoIdRef.current,
       embedVideoId: embedVideoIdRef.current,
-      embedPlaybackConfirmed: embedPlaybackConfirmedRef.current,
+      embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
+        embedSessionRef.current,
+      ),
       visibilityState: document.visibilityState,
     });
     embedStartWatchdogRef.current.disarm();
@@ -1230,7 +1236,9 @@ export const useReleasePlaybackProviderImpl = (): {
           visibilityState: document.visibilityState,
           isPlaying: isPlayingRef.current,
           isPaused: isPausedRef.current,
-          embedPlaybackConfirmed: embedPlaybackConfirmedRef.current,
+          embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
+            embedSessionRef.current,
+          ),
         })
       ) {
         return;
@@ -1244,7 +1252,7 @@ export const useReleasePlaybackProviderImpl = (): {
           return;
         }
 
-        if (embedPlaybackConfirmedRef.current) {
+        if (selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
           return;
         }
 
@@ -1316,7 +1324,9 @@ export const useReleasePlaybackProviderImpl = (): {
       if (
         shouldSuppressEmbedLoadStartedDuringSimilarQueueFetch({
           similarQueueFetchInFlight: similarQueueFetchInFlightRef.current,
-          embedPlaybackConfirmed: embedPlaybackConfirmedRef.current,
+          embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
+            embedSessionRef.current,
+          ),
           resolvedVideoId,
           watchdogVideoId: embedWatchdogVideoIdRef.current,
         })
@@ -1326,7 +1336,9 @@ export const useReleasePlaybackProviderImpl = (): {
 
       if (
         shouldIgnoreConfirmedEmbedLoadStarted({
-          embedPlaybackConfirmed: embedPlaybackConfirmedRef.current,
+          embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
+            embedSessionRef.current,
+          ),
           resolvedVideoId,
           watchdogVideoId: embedWatchdogVideoIdRef.current,
           committedEmbedVideoId: embedVideoIdRef.current,
@@ -1618,7 +1630,7 @@ export const useReleasePlaybackProviderImpl = (): {
         embedWatchdogVideoIdRef.current = embedVideoIdRef.current;
       }
 
-      if (!embedPlaybackConfirmedRef.current) {
+      if (!selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
         armEmbedStartWatchdog();
       }
 
