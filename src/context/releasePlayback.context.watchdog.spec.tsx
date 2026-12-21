@@ -25,6 +25,7 @@ import {
   resolvePlaybackVideoUiLoadingTimeoutMsForArmMs,
 } from "src/utils/playbackEmbedStartWatchdog";
 import { createQueueItem } from "src/utils/playbackQueue";
+import { YOUTUBE_EMBED_ERROR_EMBED_DISABLED } from "src/utils/playbackSkippedTrackLog";
 import { appendPlaybackSkipAndSchedule } from "src/utils/playbackSkippedTrackToast";
 import {
   loadAndPlayYoutubeVideo,
@@ -975,6 +976,84 @@ describe("ReleasePlaybackProvider — embed watchdog", () => {
     await waitFor(() => {
       expect(result.current.activeTrackPosition).toBe("B1");
     });
+  });
+
+  it("when YouTube posts embed-disabled onError, remounts the iframe instead of skipping", async () => {
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const iframe = { contentWindow } as HTMLIFrameElement;
+
+    const { result } = renderHook(() => useReleasePlayback(), {
+      wrapper: createWrapper([collectionRelease]),
+    });
+
+    act(() => {
+      result.current.startPlayback({
+        release: collectionRelease,
+        trackPosition: "A1",
+      });
+      result.current.registerPlaybackIframe(iframe);
+      result.current.notifyPlaybackVideoLoadStarted("te2jJncBVG4");
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackReady).toBe(true);
+    });
+
+    expect(result.current.playbackEmbedRemountNonce).toBe(0);
+    mockAppendPlaybackSkipAndSchedule.mockClear();
+
+    act(() => {
+      dispatchYoutubePlayerError({
+        contentWindow,
+        errorCode: YOUTUBE_EMBED_ERROR_EMBED_DISABLED,
+      });
+    });
+
+    expect(mockAppendPlaybackSkipAndSchedule).not.toHaveBeenCalled();
+    expect(result.current.playbackEmbedRemountNonce).toBe(1);
+    expect(result.current.activeTrackPosition).toBe("A1");
+  });
+
+  it("when the document becomes hidden while the embed watchdog is armed, disarms without unavailable skip", async () => {
+    jest.useFakeTimers();
+    setDocumentVisibilityState("visible");
+
+    const contentWindow = { postMessage: jest.fn() } as unknown as Window;
+    const iframe = { contentWindow } as unknown as HTMLIFrameElement;
+
+    const { result } = renderHook(() => useReleasePlayback(), {
+      wrapper: createWrapper([collectionRelease]),
+    });
+
+    act(() => {
+      result.current.startPlayback({
+        release: collectionRelease,
+        trackPosition: "A1",
+      });
+      result.current.registerPlaybackIframe(iframe);
+      result.current.notifyPlaybackVideoLoadStarted("te2jJncBVG4");
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackReady).toBe(true);
+    });
+
+    act(() => {
+      setDocumentVisibilityState("hidden");
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    mockAppendPlaybackSkipAndSchedule.mockClear();
+
+    act(() => {
+      jest.advanceTimersByTime(PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS);
+    });
+
+    expect(mockAppendPlaybackSkipAndSchedule).not.toHaveBeenCalled();
+
+    setDocumentVisibilityState("visible");
+    jest.useRealTimers();
   });
 
   it("stops playback when an unavailable skip advances with an empty queue", async () => {
