@@ -21,6 +21,7 @@ import {
   fetchPlaylist,
   fetchPlaylists,
   fetchPublicPlaylist,
+  recordPublicPlaylistPlay,
   recordPublicPlaylistView,
   removeTrackFromPlaylist,
   reorderPlaylistTracks,
@@ -112,6 +113,24 @@ describe("recordPublicPlaylistView", () => {
     mockFetchJsonOnce("post", "/api/playlists/public/pub-id/view", body);
 
     await expect(recordPublicPlaylistView("pub-id")).resolves.toEqual(body);
+  });
+
+  it("throws ApiFetchError when the playlist is missing or private", async () => {
+    mockFetchErrorOnce("post", "/api/playlists/public/missing/view", 404);
+
+    await expect(recordPublicPlaylistView("missing")).rejects.toMatchObject({
+      status: 404,
+      message: "Playlist not found or is private",
+    });
+  });
+});
+
+describe("recordPublicPlaylistPlay", () => {
+  it("records a play engagement", async () => {
+    const body = publicPlaylistEngagementResponseFactory.build();
+    mockFetchJsonOnce("post", "/api/playlists/public/pub-id/play", body);
+
+    await expect(recordPublicPlaylistPlay("pub-id")).resolves.toEqual(body);
   });
 });
 

@@ -3,10 +3,12 @@ import { adminStatsFactory } from "src/tests/factories/AdminStats.factory";
 import { adminUserLookupStatsFactory } from "src/tests/factories/AdminUserLookupStats.factory";
 import { adminWelcomeEmailPendingResponseFactory } from "src/tests/factories/AdminWelcomeEmailPendingResponse.factory";
 import { adminWelcomeEmailSendResponseFactory } from "src/tests/factories/AdminWelcomeEmailSendResponse.factory";
+import { emptyJsonResponseFactory } from "src/tests/factories/EmptyJsonResponse.factory";
 import { mostCratedReleaseFactory } from "src/tests/factories/MostCratedRelease.factory";
 import { mostCratedReleasesApiResponseFactory } from "src/tests/factories/MostCratedReleasesApiResponse.factory";
 import { topUserTracksResponseFactory } from "src/tests/factories/TopUserTracksResponse.factory";
 import {
+  expectLastFetchCalledWith,
   mockFetchErrorOnce,
   mockFetchJsonOnce,
 } from "src/tests/msw/mswFetchTestHelpers";
@@ -28,6 +30,31 @@ describe("fetchMostCratedReleases", () => {
     mockFetchJsonOnce("get", "/api/dashboard/most-crated", payload);
 
     await expect(fetchMostCratedReleases(5)).resolves.toEqual(payload.releases);
+    expectLastFetchCalledWith("/api/dashboard/most-crated?limit=5", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
+  });
+
+  it("uses a descriptive fallback when the error body has no error field", async () => {
+    mockFetchErrorOnce("get", "/api/dashboard/most-crated", 503);
+
+    await expect(fetchMostCratedReleases()).rejects.toThrow(
+      "Failed to fetch most crated releases:",
+    );
+  });
+
+  it("returns an empty list when the releases field is missing", async () => {
+    mockFetchJsonOnce(
+      "get",
+      "/api/dashboard/most-crated",
+      emptyJsonResponseFactory.build(),
+    );
+
+    await expect(fetchMostCratedReleases()).resolves.toEqual([]);
   });
 });
 
@@ -39,6 +66,13 @@ describe("fetchTopUserTracks", () => {
     mockFetchJsonOnce("get", "/api/dashboard/top-tracks", body);
 
     await expect(fetchTopUserTracks(10)).resolves.toEqual(body);
+    expectLastFetchCalledWith("/api/dashboard/top-tracks?limit=10", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
   });
 });
 
@@ -73,6 +107,21 @@ describe("fetchAdminUserLookup", () => {
     mockFetchJsonOnce("get", "/api/admin/users/djwade", lookup);
 
     await expect(fetchAdminUserLookup("djwade")).resolves.toEqual(lookup);
+  });
+
+  it("encodes the username in the admin lookup path", async () => {
+    const lookup = adminUserLookupStatsFactory.forUsername("dj/wade");
+    mockFetchJsonOnce("get", "/api/admin/users/dj%2Fwade", lookup);
+
+    await fetchAdminUserLookup("dj/wade");
+
+    expectLastFetchCalledWith("/api/admin/users/dj%2Fwade", {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        "Cache-Control": "no-cache",
+      },
+    });
   });
 
   it("throws when user is not found", async () => {

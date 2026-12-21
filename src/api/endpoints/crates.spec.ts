@@ -27,11 +27,13 @@ import {
   fetchCrates,
   fetchPublicCrate,
   fetchReleaseCrateMembership,
+  migrateLegacyCrate,
   removeReleaseFromCrate,
   setReleaseCrateMembership,
   setReleasePackedInCrate,
   syncCrates,
   updateCrate,
+  updateCrateLayout,
 } from "./crates";
 
 describe("fetchCrates", () => {
@@ -91,6 +93,27 @@ describe("fetchPublicCrate", () => {
       "Crate not found or is private",
     );
   });
+
+  it("forwards pagination from the flat public crate payload", async () => {
+    const release = releaseFactory.build();
+    const pagination = {
+      page: 1,
+      pageSize: 50,
+      total: 75,
+      totalPages: 2,
+      hasNextPage: true,
+      hasPreviousPage: false,
+    };
+    const wire = publicCrateFlatApiResponseFactory.build({
+      releases: [release],
+      pagination,
+    });
+    mockFetchJsonOnce("get", "/api/crates/public/crate-1?all=true", wire);
+
+    const result = await fetchPublicCrate("crate-1");
+
+    expect(result.pagination).toEqual(pagination);
+  });
 });
 
 describe("fetchReleaseCrateMembership", () => {
@@ -103,6 +126,21 @@ describe("fetchReleaseCrateMembership", () => {
     await expect(fetchReleaseCrateMembership("instance-1")).resolves.toEqual(
       body,
     );
+  });
+
+  it("encodes the instance id in the request path", async () => {
+    const body = releaseCrateMembershipResponseFactory.build({ crateIds: [] });
+    mockFetchJsonOnce("get", "/api/crates/membership/instance%2F1", body);
+
+    await fetchReleaseCrateMembership("instance/1");
+
+    expectLastFetchCalledWith("/api/crates/membership/instance%2F1", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
   });
 });
 
@@ -133,6 +171,46 @@ describe("setReleaseCrateMembership", () => {
         release: releaseFactory.build(),
       }),
     ).rejects.toThrow("Invalid crate");
+  });
+});
+
+describe("migrateLegacyCrate", () => {
+  it("posts legacy releases and returns import counts", async () => {
+    const releases = [releaseFactory.build()];
+    const body = crateMutationSuccessFactory.migrateLegacy("crate-new", 3, 1);
+    mockFetchJsonOnce("post", "/api/crates/migrate", body);
+
+    await expect(migrateLegacyCrate(releases)).resolves.toEqual(body);
+
+    await expectLastFetchCalledWithBody("/api/crates/migrate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ releases }),
+    });
+  });
+});
+
+describe("updateCrateLayout", () => {
+  it("puts layout items for a crate", async () => {
+    const layout = {
+      items: [{ kind: "release" as const, instance_id: "inst-1" }],
+    };
+    const body = crateMutationSuccessFactory.layoutUpdate();
+    mockFetchJsonOnce("put", "/api/crates/crate-1/layout", body);
+
+    await expect(updateCrateLayout("crate-1", layout)).resolves.toEqual(body);
+
+    await expectLastFetchCalledWithBody("/api/crates/crate-1/layout", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(layout),
+    });
   });
 });
 
