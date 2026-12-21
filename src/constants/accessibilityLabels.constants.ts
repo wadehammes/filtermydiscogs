@@ -50,3 +50,6 @@ export const CRATE_DETAIL_MAIN_LABEL = "Crate workspace";
 export const CRATE_ACTIONS_TOOLBAR_LABEL = "Crate actions";
 
 export const CRATE_RELEASES_LIST_LABEL = "Crate releases";
+
+export const CRATE_LAYOUT_ADD_SECTION_BUTTON_LABEL =
+  "Add section (splits the list here)";

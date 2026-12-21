@@ -46,7 +46,10 @@ import { CrateLayoutReleaseRowContent } from "src/components/Crates/CrateLayoutR
 import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { IconButton } from "src/components/IconButton/IconButton.component";
 import { ReleaseNotesCollectionFieldsProvider } from "src/components/ReleaseNotes/ReleaseNotesCollectionFields.context";
-import { CRATE_RELEASES_LIST_LABEL } from "src/constants/accessibilityLabels.constants";
+import {
+  CRATE_LAYOUT_ADD_SECTION_BUTTON_LABEL,
+  CRATE_RELEASES_LIST_LABEL,
+} from "src/constants/accessibilityLabels.constants";
 import { CRATE_TEMP_MARKER_PREFIX } from "src/constants/crate";
 import {
   CRATE_SECTION_MAX_DEPTH,
@@ -319,7 +322,7 @@ const CrateLayoutInsertZone = forwardRef<
         className={styles.insertButton}
         iconClassName={styles.insertButtonIcon}
         disabled={disabled}
-        aria-label="Add section (splits the list here)"
+        aria-label={CRATE_LAYOUT_ADD_SECTION_BUTTON_LABEL}
         onClick={() => onInsert(insertIndex)}
       >
         <PlusIcon />

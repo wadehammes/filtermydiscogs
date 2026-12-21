@@ -1,6 +1,7 @@
 import {
   CRATE_ACTIONS_TOOLBAR_LABEL,
   CRATE_DETAIL_MAIN_LABEL,
+  CRATE_LAYOUT_ADD_SECTION_BUTTON_LABEL,
   CRATE_RELEASES_LIST_LABEL,
 } from "src/constants/accessibilityLabels.constants";
 import {
@@ -66,7 +67,7 @@ test.describe("authenticated crates (MSW)", () => {
     await expect(page.getByRole("button", { name: "Reorder" })).toHaveCount(3);
     await expect(
       page.getByRole("button", {
-        name: "Add section (splits the list here)",
+        name: CRATE_LAYOUT_ADD_SECTION_BUTTON_LABEL,
       }),
     ).not.toHaveCount(0);
   });
