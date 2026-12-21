@@ -27,11 +27,13 @@ import {
   fetchCrates,
   fetchPublicCrate,
   fetchReleaseCrateMembership,
+  migrateLegacyCrate,
   removeReleaseFromCrate,
   setReleaseCrateMembership,
   setReleasePackedInCrate,
   syncCrates,
   updateCrate,
+  updateCrateLayout,
 } from "./crates";
 
 describe("fetchCrates", () => {
@@ -69,9 +71,9 @@ describe("fetchCrates", () => {
 });
 
 describe("fetchPublicCrate", () => {
-  it("wraps flat releases with sort order", async () => {
+  it("wraps flat releases, defaults markers, and forwards pagination", async () => {
     const release = releaseFactory.build();
-    const wire = publicCrateFlatApiResponseFactory.build({
+    const wire = publicCrateFlatApiResponseFactory.withPagination({
       releases: [release],
     });
     mockFetchJsonOnce("get", "/api/crates/public/crate-1?all=true", wire);
@@ -82,6 +84,7 @@ describe("fetchPublicCrate", () => {
     expect(result.releases[0]?.release).toEqual(jsonRoundTrip(release));
     expect(result.releases[0]?.sort_order).toBe(1000);
     expect(result.markers).toEqual([]);
+    expect(result.pagination).toEqual(wire.pagination);
   });
 
   it("throws when the crate is private or missing", async () => {
@@ -104,6 +107,21 @@ describe("fetchReleaseCrateMembership", () => {
       body,
     );
   });
+
+  it("encodes the instance id in the request path", async () => {
+    const body = releaseCrateMembershipResponseFactory.build({ crateIds: [] });
+    mockFetchJsonOnce("get", "/api/crates/membership/instance%2F1", body);
+
+    await fetchReleaseCrateMembership("instance/1");
+
+    expectLastFetchCalledWith("/api/crates/membership/instance%2F1", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
+  });
 });
 
 describe("setReleaseCrateMembership", () => {
@@ -122,6 +140,25 @@ describe("setReleaseCrateMembership", () => {
     ).resolves.toEqual(body);
   });
 
+  it("encodes the instance id on PUT", async () => {
+    const release = releaseFactory.build();
+    const body = releaseCrateMembershipPutResponseFactory.forCrateIds([]);
+    mockFetchJsonOnce("put", "/api/crates/membership/instance%2F9", body);
+
+    await setReleaseCrateMembership("instance/9", {
+      crateIds: [],
+      release,
+    });
+
+    expectLastFetchCalledWith("/api/crates/membership/instance%2F9", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
+  });
+
   it("surfaces API error messages", async () => {
     mockFetchErrorOnce("put", "/api/crates/membership/instance-1", 400, {
       error: "Invalid crate",
@@ -133,6 +170,46 @@ describe("setReleaseCrateMembership", () => {
         release: releaseFactory.build(),
       }),
     ).rejects.toThrow("Invalid crate");
+  });
+});
+
+describe("migrateLegacyCrate", () => {
+  it("posts legacy releases and returns import counts", async () => {
+    const releases = [releaseFactory.build()];
+    const body = crateMutationSuccessFactory.migrateLegacy("crate-new", 3, 1);
+    mockFetchJsonOnce("post", "/api/crates/migrate", body);
+
+    await expect(migrateLegacyCrate(releases)).resolves.toEqual(body);
+
+    await expectLastFetchCalledWithBody("/api/crates/migrate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ releases }),
+    });
+  });
+});
+
+describe("updateCrateLayout", () => {
+  it("puts layout items for a crate", async () => {
+    const layout = {
+      items: [{ kind: "release" as const, instance_id: "inst-1" }],
+    };
+    const body = crateMutationSuccessFactory.layoutUpdate();
+    mockFetchJsonOnce("put", "/api/crates/crate-1/layout", body);
+
+    await expect(updateCrateLayout("crate-1", layout)).resolves.toEqual(body);
+
+    await expectLastFetchCalledWithBody("/api/crates/crate-1/layout", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(layout),
+    });
   });
 });
 

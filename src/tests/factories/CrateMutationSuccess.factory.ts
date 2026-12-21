@@ -1,5 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { BaseFactory } from "src/tests/factories/BaseFactory";
+import type { CrateReleaseItem, CrateSetMarker } from "src/types/crate.types";
 import type { KeysMatch } from "src/types/KeysMatch";
 
 export type CrateMutationSuccess = {
@@ -12,6 +13,17 @@ export type SyncCratesSuccess = CrateMutationSuccess & {
 
 export type ClearPackedSuccess = CrateMutationSuccess & {
   cleared_count: number;
+};
+
+export type MigrateLegacyCrateSuccess = CrateMutationSuccess & {
+  crateId: string;
+  importedCount: number;
+  skippedCount: number;
+};
+
+export type UpdateCrateLayoutSuccess = CrateMutationSuccess & {
+  releases: CrateReleaseItem[];
+  markers: CrateSetMarker[];
 };
 
 type CrateMutationSuccessFactoryOptions = Record<string, never>;
@@ -52,6 +64,30 @@ class CrateMutationSuccessFactory extends BaseFactory<
     return {
       ...this.build(),
       cleared_count: clearedCount,
+    };
+  }
+
+  migrateLegacy(
+    crateId = faker.string.uuid(),
+    importedCount = faker.number.int({ min: 1, max: 20 }),
+    skippedCount = 0,
+  ): MigrateLegacyCrateSuccess {
+    return {
+      ...this.build(),
+      crateId,
+      importedCount,
+      skippedCount,
+    };
+  }
+
+  layoutUpdate(
+    releases: UpdateCrateLayoutSuccess["releases"] = [],
+    markers: UpdateCrateLayoutSuccess["markers"] = [],
+  ): UpdateCrateLayoutSuccess {
+    return {
+      ...this.build(),
+      releases,
+      markers,
     };
   }
 }

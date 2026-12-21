@@ -3,6 +3,7 @@ import { discogsReleaseBatchRequestBodyFactory } from "src/tests/factories/Disco
 import { discogsReleaseBatchResponseFactory } from "src/tests/factories/DiscogsReleaseBatchResponse.factory";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
 import { discogsSearchResponseFactory } from "src/tests/factories/DiscogsSearchResponse.factory";
+import { emptyJsonResponseFactory } from "src/tests/factories/EmptyJsonResponse.factory";
 import {
   expectLastFetchCalledWith,
   expectLastFetchCalledWithBody,
@@ -117,6 +118,16 @@ describe("fetchDiscogsReleaseBatch", () => {
       credentials: "include",
       body: JSON.stringify(batchRequest),
     });
+  });
+
+  it("returns an empty map when the batch response omits releases", async () => {
+    mockFetchJsonOnce(
+      "post",
+      "/api/release/batch",
+      emptyJsonResponseFactory.build(),
+    );
+
+    await expect(fetchDiscogsReleaseBatch(["99"])).resolves.toEqual({});
   });
 });
 

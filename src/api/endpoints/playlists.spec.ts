@@ -11,6 +11,7 @@ import { playlistsListApiResponseFactory } from "src/tests/factories/PlaylistsLi
 import { publicPlaylistEngagementResponseFactory } from "src/tests/factories/PublicPlaylistEngagementResponse.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
 import {
+  expectLastFetchCalledWith,
   mockFetchErrorOnce,
   mockFetchJsonOnce,
 } from "src/tests/msw/mswFetchTestHelpers";
@@ -21,6 +22,7 @@ import {
   fetchPlaylist,
   fetchPlaylists,
   fetchPublicPlaylist,
+  recordPublicPlaylistPlay,
   recordPublicPlaylistView,
   removeTrackFromPlaylist,
   reorderPlaylistTracks,
@@ -112,6 +114,34 @@ describe("recordPublicPlaylistView", () => {
     mockFetchJsonOnce("post", "/api/playlists/public/pub-id/view", body);
 
     await expect(recordPublicPlaylistView("pub-id")).resolves.toEqual(body);
+  });
+
+  it("throws ApiFetchError when the playlist is missing or private", async () => {
+    mockFetchErrorOnce("post", "/api/playlists/public/missing/view", 404);
+
+    const error = await recordPublicPlaylistView("missing").catch(
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(ApiFetchError);
+    expect(error).toMatchObject({
+      status: 404,
+      message: "Playlist not found or is private",
+    });
+  });
+});
+
+describe("recordPublicPlaylistPlay", () => {
+  it("posts play engagement for an encoded public playlist id", async () => {
+    const body = publicPlaylistEngagementResponseFactory.build();
+    mockFetchJsonOnce("post", "/api/playlists/public/my%2Flist/play", body);
+
+    await expect(recordPublicPlaylistPlay("my/list")).resolves.toEqual(body);
+
+    expectLastFetchCalledWith("/api/playlists/public/my%2Flist/play", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
   });
 });
 

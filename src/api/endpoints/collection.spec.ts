@@ -149,4 +149,14 @@ describe("fetchCollectionValue", () => {
       credentials: "include",
     });
   });
+
+  it("surfaces the API error field instead of a generic status message", async () => {
+    mockFetchErrorOnce("get", "/api/collection/value", 503, {
+      error: "Discogs value API is down",
+    });
+
+    await expect(fetchCollectionValue("testuser")).rejects.toThrow(
+      "Discogs value API is down",
+    );
+  });
 });
