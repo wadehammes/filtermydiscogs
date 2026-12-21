@@ -1,9 +1,9 @@
 "use client";
 
-import classNames from "classnames";
 import type { RefObject } from "react";
 import { ReleaseSimilarReleaseItem } from "src/components/ReleaseSimilarReleaseItem/ReleaseSimilarReleaseItem.component";
 import { ReleaseSimilarSidebarSkeleton } from "src/components/ReleaseSimilarSidebar/ReleaseSimilarSidebarSkeleton.component";
+import { releaseSimilarSidebarListClassName } from "src/components/ReleaseSimilarSidebar/releaseSimilarSidebarListLayout.utils";
 import { RELEASE_SIMILAR_SIDEBAR_EMPTY_MESSAGE } from "src/constants/releaseSimilarSidebar.constants";
 import type { DiscogsRelease } from "src/types";
 import { definedProps } from "src/utils/definedProps";
@@ -38,13 +38,7 @@ export const ReleaseSimilarSidebarReleaseList = ({
     return (
       <div
         ref={listRef}
-        className={classNames(
-          styles.releasesList,
-          classNames({
-            [styles.releasesListInline]: variant === "inline",
-            [styles.releasesListAside]: variant !== "inline",
-          }),
-        )}
+        className={releaseSimilarSidebarListClassName(variant)}
       >
         {similarReleases.map((similarRelease) => (
           <ReleaseSimilarReleaseItem

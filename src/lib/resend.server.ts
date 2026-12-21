@@ -54,14 +54,14 @@ export const getResendFromEmail = (): string | null =>
 export const getResendReplyTo = (): string | null =>
   readTrimmedEnv("RESEND_REPLY_TO");
 
-export const resendReplyToSendFields = (): { reply_to: string } | undefined => {
+export const resendReplyToSendFields = (): { replyTo: string } | undefined => {
   const replyTo = getResendReplyTo();
 
   if (!replyTo) {
     return undefined;
   }
 
-  return { reply_to: replyTo };
+  return { replyTo };
 };
 
 export type ResendSendEmailInput = {
@@ -119,7 +119,7 @@ const resendSendAttempt = async (
 ): Promise<Error | null> => {
   try {
     const replyFields = input.replyTo
-      ? { reply_to: input.replyTo }
+      ? { replyTo: input.replyTo }
       : resendReplyToSendFields();
 
     const result = await resend.emails.send(

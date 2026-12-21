@@ -3,8 +3,8 @@
 import classNames from "classnames";
 import crateItemStyles from "src/components/CrateDrawerReleaseItem/CrateDrawerReleaseItem.module.css";
 import similarItemStyles from "src/components/ReleaseSimilarReleaseItem/ReleaseSimilarReleaseItem.module.css";
+import { releaseSimilarSidebarListClassName } from "src/components/ReleaseSimilarSidebar/releaseSimilarSidebarListLayout.utils";
 import stackStyles from "src/styles/modules/vertical-action-stack.module.css";
-import sidebarStyles from "./ReleaseSimilarSidebar.module.css";
 import skeletonStyles from "./ReleaseSimilarSidebarSkeleton.module.css";
 
 const SKELETON_ROWS = [
@@ -124,10 +124,7 @@ export const ReleaseSimilarSidebarSkeleton = ({
   variant,
 }: ReleaseSimilarSidebarSkeletonProps) => (
   <div
-    className={classNames(sidebarStyles.releasesList, {
-      [sidebarStyles.releasesListInline]: variant === "inline",
-      [sidebarStyles.releasesListAside]: variant !== "inline",
-    })}
+    className={releaseSimilarSidebarListClassName(variant)}
     role="status"
     aria-live="polite"
     aria-busy="true"

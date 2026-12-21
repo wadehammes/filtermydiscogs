@@ -69,11 +69,11 @@ describe("resend.server", () => {
     expect(getResendReplyTo()).toBeNull();
   });
 
-  it("returns reply_to fields when RESEND_REPLY_TO is set", () => {
+  it("returns replyTo send fields when RESEND_REPLY_TO is set", () => {
     process.env.RESEND_REPLY_TO = "noise@filtermydisco.gs";
 
     expect(resendReplyToSendFields()).toEqual({
-      reply_to: "noise@filtermydisco.gs",
+      replyTo: "noise@filtermydisco.gs",
     });
   });
 
@@ -90,13 +90,13 @@ describe("resend.server", () => {
     expect(mockEmailsSend).toHaveBeenCalledWith(
       expect.objectContaining({
         ...baseInput,
-        reply_to: "reporter@example.com",
+        replyTo: "reporter@example.com",
       }),
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
   });
 
-  it("sends with reply_to when RESEND_REPLY_TO is configured", async () => {
+  it("sends with replyTo when RESEND_REPLY_TO is configured", async () => {
     process.env.RESEND_REPLY_TO = "noise@filtermydisco.gs";
 
     await sendResendEmail(resendStub, baseInput);
@@ -104,7 +104,7 @@ describe("resend.server", () => {
     expect(mockEmailsSend).toHaveBeenCalledWith(
       expect.objectContaining({
         ...baseInput,
-        reply_to: "noise@filtermydisco.gs",
+        replyTo: "noise@filtermydisco.gs",
       }),
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
