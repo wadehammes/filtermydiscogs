@@ -413,10 +413,19 @@ export const useReleasePlaybackYoutubeEmbed = ({
       }
 
       if (isSameVideo && !options?.forceReload) {
-        pendingPlayFromGestureRef.current = false;
-        if (!isPausedRef.current) {
-          markEmbedTrackSwitchGrace();
+        const embedLoadOwnedByPersistentIframe =
+          shouldPersistentIframeOwnEmbedLoad({
+            isPlaybackEmbedMounted,
+            hasRegisteredPlaybackIframe: playbackIframeRef.current !== null,
+          });
+
+        if (embedLoadOwnedByPersistentIframe) {
+          pendingPlayFromGestureRef.current = false;
+          if (!isPausedRef.current) {
+            markEmbedTrackSwitchGrace();
+          }
         }
+
         return;
       }
 

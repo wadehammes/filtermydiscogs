@@ -460,6 +460,22 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(pendingPlayFromGestureRef.current).toBe(false);
   });
 
+  it("syncEmbedToVideoId does not clear pendingPlayFromGesture on same video when the persistent iframe is not mounted yet", () => {
+    const { embedVideoIdRef, pendingPlayFromGestureRef, result } = buildHarness(
+      {
+        isPlaybackEmbedMounted: false,
+      },
+    );
+    embedVideoIdRef.current = "same-video-id";
+    pendingPlayFromGestureRef.current = true;
+
+    result.current.syncEmbedToVideoId("same-video-id");
+
+    expect(embedVideoIdRef.current).toBe("same-video-id");
+    expect(pendingPlayFromGestureRef.current).toBe(true);
+    expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
+  });
+
   it("syncEmbedToVideoId only updates embed state when the persistent iframe owns postMessage loads", () => {
     const silencePlaybackDockVolume = jest.fn();
     registerPlaybackDockVolumeSilence(silencePlaybackDockVolume);
