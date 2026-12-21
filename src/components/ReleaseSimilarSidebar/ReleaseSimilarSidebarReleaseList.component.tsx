@@ -2,8 +2,8 @@
 
 import classNames from "classnames";
 import type { RefObject } from "react";
-import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import { ReleaseSimilarReleaseItem } from "src/components/ReleaseSimilarReleaseItem/ReleaseSimilarReleaseItem.component";
+import { ReleaseSimilarSidebarSkeleton } from "src/components/ReleaseSimilarSidebar/ReleaseSimilarSidebarSkeleton.component";
 import { RELEASE_SIMILAR_SIDEBAR_EMPTY_MESSAGE } from "src/constants/releaseSimilarSidebar.constants";
 import type { DiscogsRelease } from "src/types";
 import { definedProps } from "src/utils/definedProps";
@@ -11,6 +11,7 @@ import styles from "./ReleaseSimilarSidebar.module.css";
 
 type ReleaseSimilarSidebarReleaseListProps = {
   variant: "aside" | "inline";
+  isLoading: boolean;
   showSimilarEmpty: boolean;
   similarReleases: DiscogsRelease[];
   listRef: RefObject<HTMLDivElement | null>;
@@ -19,11 +20,20 @@ type ReleaseSimilarSidebarReleaseListProps = {
 
 export const ReleaseSimilarSidebarReleaseList = ({
   variant,
+  isLoading,
   showSimilarEmpty,
   similarReleases,
   listRef,
   onReleaseClick,
 }: ReleaseSimilarSidebarReleaseListProps) => {
+  if (isLoading) {
+    return (
+      <div data-testid="fmdReleaseSimilarSidebarLoading">
+        <ReleaseSimilarSidebarSkeleton variant={variant} />
+      </div>
+    );
+  }
+
   if (similarReleases.length > 0) {
     return (
       <div
@@ -59,11 +69,8 @@ export const ReleaseSimilarSidebarReleaseList = ({
   }
 
   return (
-    <div
-      className={styles.loadingState}
-      data-testid="fmdReleaseSimilarSidebarLoading"
-    >
-      <PageLoader message="Loading similar releases..." />
+    <div data-testid="fmdReleaseSimilarSidebarLoading">
+      <ReleaseSimilarSidebarSkeleton variant={variant} />
     </div>
   );
 };

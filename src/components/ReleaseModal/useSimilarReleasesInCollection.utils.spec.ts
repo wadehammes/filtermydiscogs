@@ -72,6 +72,21 @@ describe("useSimilarReleasesInCollection.utils", () => {
     ).toBe(false);
   });
 
+  it("isSimilarScoringSettled stays false while the collection is still loading, even when matches exist", () => {
+    expect(
+      isSimilarScoringSettled({
+        ...scoringSettledBase,
+        isCollectionLoading: true,
+        totalSimilarMatchCount: 4,
+        similarModalPool: {
+          fullPool: [peerRelease],
+          pageCount: 1,
+          totalMatchCount: 4,
+        },
+      }),
+    ).toBe(false);
+  });
+
   it("isSimilarScoringSettled waits for collection cache before showing a zero-match empty state", () => {
     expect(isSimilarScoringSettled(scoringSettledBase)).toBe(true);
 

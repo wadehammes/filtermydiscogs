@@ -209,7 +209,7 @@ describe("ReleaseModal similar sidebar", () => {
     ).toBeInTheDocument();
   });
 
-  it("when collection pagination is still in progress, scores similar matches from the loaded snapshot", async () => {
+  it("when collection pagination is still in progress, keeps the similar loading shell until the collection finishes", async () => {
     const { sourceRelease, similarRelease } = buildSimilarReleasesFixture();
 
     mockCollectionLoadState.hasNextPage = true;
@@ -217,7 +217,11 @@ describe("ReleaseModal similar sidebar", () => {
     po.renderReleaseModal({ release: sourceRelease });
 
     await expectSimilarSidebar();
-    await expectSimilarReleaseTitle("Similar Album");
-    await expectSimilarSidebarLoaded();
+    expect(
+      screen.getByTestId("fmdReleaseSimilarSidebarLoading"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Similar Album", { exact: true }),
+    ).not.toBeInTheDocument();
   });
 });

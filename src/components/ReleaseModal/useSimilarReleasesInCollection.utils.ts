@@ -61,6 +61,10 @@ export const isSimilarScoringSettled = ({
     return false;
   }
 
+  if (isCollectionLoading) {
+    return false;
+  }
+
   if (
     isSimilarPoolPending ||
     similarModalPool == null ||
@@ -71,11 +75,7 @@ export const isSimilarScoringSettled = ({
   }
 
   if (totalSimilarMatchCount === 0) {
-    if (
-      !isCollectionCacheReady ||
-      isCollectionLoading ||
-      allReleases.length === 0
-    ) {
+    if (!isCollectionCacheReady || allReleases.length === 0) {
       return false;
     }
   }

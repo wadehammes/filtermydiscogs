@@ -15,6 +15,7 @@ import { ReleaseSimilarSidebarPagination } from "./ReleaseSimilarSidebarPaginati
 
 type ReleaseSimilarSidebarPanelProps = {
   variant: "aside" | "inline";
+  isLoading: boolean;
   showSimilarEmpty: boolean;
   similarReleases: DiscogsRelease[];
   totalSimilarMatchCount: number;
@@ -30,6 +31,7 @@ type ReleaseSimilarSidebarPanelProps = {
 
 export const ReleaseSimilarSidebarPanel = ({
   variant,
+  isLoading,
   showSimilarEmpty,
   similarReleases,
   totalSimilarMatchCount,
@@ -80,6 +82,7 @@ export const ReleaseSimilarSidebarPanel = ({
     </Tooltip.Provider>
     <ReleaseSimilarSidebarReleaseList
       variant={variant}
+      isLoading={isLoading}
       showSimilarEmpty={showSimilarEmpty}
       similarReleases={similarReleases}
       listRef={listRef}
