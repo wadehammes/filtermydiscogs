@@ -26,7 +26,6 @@ import {
   selectShouldRunHiddenTabPlayerStatePoll,
   selectShouldRunVisibleTabAudibleSyncPoll,
   selectShouldRunVisibleTabPlaybackProgressSyncPoll,
-  tryConfirmPlaybackEmbedFromSignal,
 } from "src/utils/playbackEmbedSession";
 import {
   getQueueItemKey,
@@ -44,11 +43,11 @@ import {
   flattenTracklist,
   postYoutubePlayerCommand,
 } from "src/utils/releasePlayback";
-import { shouldAllowAudibleEmbedPlaybackConfirm } from "src/utils/releasePlaybackActivePresentation";
 import {
   EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
   PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
   resolveAudibleEmbedConfirmTransport,
+  tryAllowAudibleEmbedPlaybackConfirm,
 } from "src/utils/releasePlaybackEmbedConfirm";
 import {
   shouldDeferProviderEmbedImperativeSync,
@@ -276,30 +275,15 @@ export const useReleasePlaybackYoutubeEmbed = ({
         return false;
       }
 
-      const confirmed = tryConfirmPlaybackEmbedFromSignal({
-        signal: {
-          kind: "audible",
-          ...definedProps({
-            playerState,
-            infoDeliveryCurrentTime,
-            previousInfoDeliveryCurrentTime,
-          }),
-        },
-        imperativeEmbedLoadStartedAtMs:
-          playbackVideoUiLoadingEmbedLoadStartedAtMsRef.current,
-        videoUiLoadingCycleStartedAtMs:
-          playbackVideoUiLoadingCycleStartedAtMsRef.current,
-        nowMs: Date.now(),
-        transportSessionActive,
-        transportPaused: isPausedRef.current,
-        ...definedProps({
-          lastInfoDeliveryCurrentTime: lastInfoDeliveryCurrentTimeRef.current,
-        }),
-      });
-
       if (
-        !shouldAllowAudibleEmbedPlaybackConfirm({
-          signalConfirmed: confirmed,
+        !tryAllowAudibleEmbedPlaybackConfirm({
+          imperativeEmbedLoadStartedAtMs:
+            playbackVideoUiLoadingEmbedLoadStartedAtMsRef.current,
+          videoUiLoadingCycleStartedAtMs:
+            playbackVideoUiLoadingCycleStartedAtMsRef.current,
+          nowMs: Date.now(),
+          transportSessionActive,
+          transportPaused: isPausedRef.current,
           isPlaybackVideoUiLoading: isPlaybackVideoUiLoadingRef.current,
           loadingTargetVideoId: playbackVideoUiLoadingTargetVideoIdRef.current,
           activeVideoId: activeVideoIdRef.current,
@@ -307,6 +291,11 @@ export const useReleasePlaybackYoutubeEmbed = ({
           embedVideoId: embedVideoIdRef.current,
           transitionTargetVideoId: playbackVideoTransitionTargetIdRef.current,
           watchdogVideoId: embedWatchdogVideoIdRef.current,
+          audibleSignal: definedProps({
+            playerState,
+            infoDeliveryCurrentTime,
+            previousInfoDeliveryCurrentTime,
+          }),
           ...definedProps({
             lastInfoDeliveryCurrentTime: lastInfoDeliveryCurrentTimeRef.current,
           }),

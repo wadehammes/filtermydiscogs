@@ -11,6 +11,7 @@ import {
   shouldAcceptEmbedPlayingConfirmation,
   shouldConfirmEmbedPlaybackFromAudibleEmbed,
   shouldConfirmEmbedPlaybackFromWatchdogProgress,
+  tryAllowAudibleEmbedPlaybackConfirm,
 } from "src/utils/releasePlaybackEmbedConfirm";
 import {
   YOUTUBE_PLAYER_STATE_PAUSED,
@@ -257,5 +258,96 @@ describe("releasePlaybackEmbedConfirm", () => {
         initialPresentationGracePending: false,
       }),
     ).toBe(5000);
+  });
+
+  it("tryAllowAudibleEmbedPlaybackConfirm accepts PLAYING after gate when not in video UI loading", () => {
+    const imperativeStartedAt = 1000;
+    const nowMs = imperativeStartedAt + EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS;
+
+    expect(
+      tryAllowAudibleEmbedPlaybackConfirm({
+        imperativeEmbedLoadStartedAtMs: imperativeStartedAt,
+        videoUiLoadingCycleStartedAtMs: null,
+        nowMs,
+        transportSessionActive: true,
+        transportPaused: false,
+        isPlaybackVideoUiLoading: false,
+        loadingTargetVideoId: null,
+        activeVideoId: "yt-a",
+        embedVideoId: "yt-a",
+        transitionTargetVideoId: null,
+        watchdogVideoId: "yt-a",
+        audibleSignal: {
+          playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+        },
+      }),
+    ).toBe(true);
+  });
+
+  it("tryAllowAudibleEmbedPlaybackConfirm with provider watchdog-progress path confirms when infoDelivery advanced", () => {
+    const startedAt = 2000;
+    const nowMs = startedAt + EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS;
+
+    expect(
+      tryAllowAudibleEmbedPlaybackConfirm({
+        imperativeEmbedLoadStartedAtMs: startedAt,
+        videoUiLoadingCycleStartedAtMs: null,
+        nowMs,
+        transportSessionActive: true,
+        transportPaused: false,
+        lastInfoDeliveryCurrentTime: 1.25,
+        includeWatchdogProgressSignal: true,
+        isPlaybackVideoUiLoading: false,
+        loadingTargetVideoId: null,
+        activeVideoId: "yt-b",
+        embedVideoId: "yt-b",
+        transitionTargetVideoId: null,
+        watchdogVideoId: "yt-b",
+      }),
+    ).toBe(true);
+  });
+
+  it("tryAllowAudibleEmbedPlaybackConfirm requires loading alignment when video UI loading is active", () => {
+    const startedAt = 3000;
+    const nowMs = startedAt + EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS;
+    const videoId = "yt-loading";
+
+    expect(
+      tryAllowAudibleEmbedPlaybackConfirm({
+        imperativeEmbedLoadStartedAtMs: startedAt,
+        videoUiLoadingCycleStartedAtMs: startedAt,
+        nowMs,
+        transportSessionActive: true,
+        transportPaused: false,
+        isPlaybackVideoUiLoading: true,
+        loadingTargetVideoId: videoId,
+        activeVideoId: "stale",
+        embedVideoId: videoId,
+        transitionTargetVideoId: null,
+        watchdogVideoId: videoId,
+        audibleSignal: {
+          playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+        },
+      }),
+    ).toBe(true);
+
+    expect(
+      tryAllowAudibleEmbedPlaybackConfirm({
+        imperativeEmbedLoadStartedAtMs: startedAt,
+        videoUiLoadingCycleStartedAtMs: startedAt,
+        nowMs,
+        transportSessionActive: true,
+        transportPaused: false,
+        isPlaybackVideoUiLoading: true,
+        loadingTargetVideoId: videoId,
+        activeVideoId: "stale",
+        embedVideoId: "other",
+        transitionTargetVideoId: null,
+        watchdogVideoId: videoId,
+        audibleSignal: {
+          playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+        },
+      }),
+    ).toBe(false);
   });
 });
