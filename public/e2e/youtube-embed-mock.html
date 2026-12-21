@@ -258,7 +258,6 @@
           transportPaused = false;
 
           if (playbackStarted) {
-            deferProgressIntervalUntilAfterLoadEmit = false;
             emitPlaying();
             ensurePlayingProgressInterval();
             return;
