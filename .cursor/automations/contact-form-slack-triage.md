@@ -132,7 +132,7 @@ All required:
 1. User describes **incorrect app behavior** (not “I wish it had X”).
 2. You can name **`src/`** files and a **concrete repro** (steps or data shape).
 3. Fix is **minimal** (no refactor, no new feature).
-4. **High confidence** — would pass TDD + `pnpm lint:all` + `pnpm test:changed` (+ `pnpm test:e2e` when playback, Collection Ask, or client `/api/*` touched).
+4. **High confidence** — would pass TDD + [Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) pre-push gates (+ **§9** e2e when substantive).
 5. [automation-pr-dedup.md](./automation-pr-dedup.md) — no open PR / MEMORIES row for same **Key** (use slug from route or primary file).
 6. Trigger allows: `open_pr: true` and `max_prs >= 1` (not `test_run` unless maintainer intends a throwaway branch).
 
@@ -147,7 +147,7 @@ Mirror [sentry-incident-investigation.md](./sentry-incident-investigation.md) fi
 3. **TDD** — failing spec first; **factories**; flat hook **`describe`**; API mocks in POs.
 4. Handbook **only before `src/` edits:** [non-negotiables.md](../../docs/handbook/non-negotiables.md) + matching **llms.md** rows.
 5. **`./scripts/git-commit.sh`** — include MEMORIES row (`open`) with **Key** = route or symbol slug.
-6. **`pnpm lint:all`**; **`pnpm handbook:check`** when needed; **`pnpm test:e2e`** per conventions §9 when in scope.
+6. [Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) pre-push + **§9** when substantive.
 7. Push the automation branch, then **`open_git_pr`** (`base_branch`: **`staging`**) and assign **`wadehammes`** when permitted ([automation-pr-dedup](./automation-pr-dedup.md#open-or-update-a-pr-automations)). Do **not** use **`gh pr create`** or **`gh pr edit`**.
 8. Thread reply uses [fix template](./templates/contact-form-slack-triage-output.md#fix-pr-opened) with PR link.
 

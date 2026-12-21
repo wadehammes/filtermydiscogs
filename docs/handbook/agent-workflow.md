@@ -34,6 +34,48 @@ Reuse existing hooks, components, and `api.*`—no parallel implementations. Con
 | New API | [api-routes.md](api-routes.md) + [database.md](database.md) |
 | Storage / privacy | [data-storage.md](data-storage.md) |
 
+## Verification loops (canonical)
+
+**Purpose:** one place for *when* each gate runs — interactive agents, Cursor hooks, **`mise`** tasks, Git hooks, CI, and scheduled automations. **Authoritative test bars:** [conventions.md → Non-negotiables §1–9](conventions.md#non-negotiables-substantive-work-and-agents) and [non-negotiables.md → Finish the turn](non-negotiables.md#finish-the-turn). **Smoke ≠ done:** PR CI **`pnpm test:e2e:smoke`** is a subset; **§9** requires the **full** suite locally before PR-ready on substantive work.
+
+### Phase map
+
+| Phase | Runs | Automated | Typical commands | PR-ready? |
+| ----- | ---- | --------- | ---------------- | --------- |
+| **Session start** | Every Cursor / cloud agent session | Yes — [`session-handbook-routing.sh`](../../.cursor/hooks/session-handbook-routing.sh) | Read [non-negotiables.md](non-negotiables.md); route via [llms.md](llms.md) | — |
+| **Per edit** | Each substantive file change | Yes — `preToolUse` / `postToolUse` (Biome, handbook edit guard, CSS, scaffold) | Fix denials in-session | — |
+| **While iterating** | After `src/` / test edits | No — agent choice | **`pnpm test:changed`** (or targeted **`pnpm test -- <spec>`**) | No |
+| **Stop hook** | End of each agent turn (Cursor only) | Yes — [`session-stop-checks.sh`](../../.cursor/hooks/session-stop-checks.sh) | Handbook/README/spec-pair nudges; **runs** **`pnpm lint:all`** and **`jest-changed.sh`** when meaningful paths changed; copy + handbook-test Jest when relevant | No — **does not** run **`pnpm test:e2e`** (too heavy per turn) |
+| **Pre-commit / pre-push** | Before **`git commit`** (agents: [`git-commit.sh`](../../scripts/git-commit.sh)) or **`git push`** (optional [`.githooks/pre-push`](../../.githooks/README.md)) | Git hook: fast **`prep-push.sh`** only | **`pnpm lint:all`** before commit/PR-ready ([lint-all-before-finish.mdc](../../.cursor/rules/lint-all-before-finish.mdc)); **`mise run prep-push`** = Biome changed + **`prep-changed`**; **`PREPUSH_FULL=1`** → **`mise run pr-prep`** | Partial |
+| **Pre-PR bundle** | Before **`st ss --auto`** / opening PR | No | **`mise run pr-prep`** = **`pnpm lint:all`** + **`pnpm handbook:check`** + **`pnpm test:changed`** + **`pnpm fallow:audit`** — **does not include §9 e2e** | Partial |
+| **PR-ready (substantive `src/`)** | Same turn as last code change | No | **`mise run pr-prep`** (or equivalent) **plus** **`pnpm test:e2e`** — all projects, 0 failures, no MSW unhandled **`/api/*`** ([§9](conventions.md#non-negotiables-substantive-work-and-agents), [E2E MSW](platform.md#e2e-msw-register-new-client-api-fetches)). CI parity: **`mise run ci-full`** (**`build:e2e`** + full Playwright). **Exempt:** docs/handbook-only with no runtime impact | **Yes** |
+| **PR CI** | Every PR to **`staging`** | GitHub Actions | **`mise run ci`** — unit gates + **`pnpm test:e2e:smoke:ci`** (chromium smoke only) | Merge gate — not a substitute for §9 |
+| **`staging` push** | After merge to trunk | GitHub Actions | **E2E full** workflow — every spec × chromium / phone / tablet ([platform.md → Continuous integration](platform.md#continuous-integration)) | Post-merge safety net |
+| **Scheduled automations** | Cron / Slack bots with code PRs | Partial — **`subscribe_github_ci`** after push | Minimum before push: **`pnpm lint:all`** + **`pnpm handbook:check`** (when `src/` or pairing) + **`pnpm test:changed`**. **§9:** run **`pnpm test:e2e`** when the cloud workspace supports Playwright and the diff is substantive per §9; if not, **`subscribe_github_ci`** until **Unit gates** + **E2E smoke** are green and call out *full e2e deferred to maintainer or **staging** E2E full* in the run summary — **never** claim §9 done from smoke alone | Same bar; document deferral |
+
+### Commands cheat sheet
+
+| Command | What it includes | Replaces §9 e2e? |
+| ------- | ---------------- | ---------------- |
+| **`pnpm test:changed`** | Jest for paths changed vs **`origin/staging`** | No |
+| **`mise run prep-changed`** / **`pnpm prep:changed`** | **`test:changed`** + path extras (Ask / playback / Prisma) | No |
+| **`pnpm lint:all`** | Biome (changed vs staging), Stylelint, **`tsc:ci`**, Knip | No |
+| **`pnpm handbook:check`** | **`handbook-sync-check.sh`** + **`spec-pair-check.sh`** + handbook audit Jest | No — not optional when `src/` / test infra changed |
+| **`mise run pr-prep`** | **`lint:all`** + **`handbook:check`** + **`test:changed`** + **`fallow:audit`** | No |
+| **`mise run ci`** | PR CI parity (unit + smoke e2e) | No |
+| **`mise run ci-full`** | Unit gates + full e2e (**`build:e2e`**) | Yes (CI-shaped §9) |
+| **`pnpm test:e2e`** | Full local suite (all viewport projects) | **Yes** (§9 default) |
+
+### Herdr / Zed (no Cursor stop hook)
+
+Use [`.githooks/pre-push`](../../.githooks/README.md) or **`mise run prep-push`** before push; **`PREPUSH_FULL=1`** for **`pr-prep`**. **`PREPUSH_SMOKE=1`** runs smoke e2e when e2e-related paths changed — still not §9. Full checklist: [platform.md → Herdr and Zed](platform.md#herdr-and-zed-maintainer-workflow).
+
+### `/create-pr` and automation PRs
+
+Interactive **`/create-pr`**: handbook review → **`st ss --auto`** → **`gh pr checks --watch --fail-fast`** ([create-pr/SKILL.md](../../.cursor/skills/create-pr/SKILL.md)). Fix loop until green; smoke failures are real merge blockers but do not retroactively satisfy §9 if you skipped full e2e locally.
+
+**`open_pr` automations:** [automation-session-start.md](../../.cursor/automations/automation-session-start.md) + runbook gates; **`subscribe_github_ci`** ([test-coverage.md](../../.cursor/automations/test-coverage.md#ci-follow-up-mandatory-when-open_pr)) after each push when the runbook opens PRs.
+
 ## Production triage (user-facing behavior)
 
 Default workflow for **prod regressions**, **“it looked broken to the user”** reports, and **“no Sentry issue”** — not only playback. Observability fixes are part of triage; they **do not** substitute for fixing what the listener experienced.
@@ -59,18 +101,16 @@ Default workflow for **prod regressions**, **“it looked broken to the user”*
 
 ## Before you finish (same turn as last code change)
 
+Follow [Verification loops (canonical)](#verification-loops-canonical) — **PR-ready** row.
+
 1. **Handbook** — If `src/`, test layout, CI, hooks, or conventions changed, update the matching **`docs/handbook/*.md`** ([llms.md](llms.md)). If nothing was wrong, name the **section headings** you verified.
 2. **README** — If user-facing features, routes, setup, or tech stack listed there changed, update root [README.md](../../README.md).
 3. **Local checks** (substantive `src/` work):
 
    ```sh
-   mise run pr-prep   # lint:all, handbook:check (includes handbook:audit), test:changed, fallow audit — preferred before PR
-   pnpm test:e2e      # non-negotiable §9: full suite, 0 failures, no MSW unhandled /api/* noise (see conventions)
+   mise run pr-prep   # lint:all, handbook:check, test:changed, fallow:audit — does not replace §9
+   pnpm test:e2e      # §9: full suite, 0 failures, no MSW unhandled /api/* (or mise run ci-full)
    ```
-
-   Targeted alternatives: `pnpm lint:all`, `pnpm handbook:check`, `pnpm test:changed`, **`mise run prep-changed`**, **`mise run ci-full`** (unit gates + full E2E with **`build:e2e`**).
-
-**Herdr / Zed (no Cursor stop hook):** enable [`.githooks/pre-push`](../../.githooks/README.md) or run **`mise run prep-push`** / **`scripts/pr-ritual.sh --push`** before **`st ss --auto`**. See [platform.md → Herdr and Zed](platform.md#herdr-and-zed-maintainer-workflow).
 
 ## Cursor stop hook (one follow-up per turn)
 
@@ -137,7 +177,7 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 
 **Cloud checkout:** Scheduled runs must use repo branch **`staging`** and **`git pull --ff-only origin staging`** on the first turn ([automation-session-start.md → Repo checkout](../../.cursor/automations/automation-session-start.md#repo-checkout-first-turn--before-load-order)). If an agent reports `automation-session-start.md` missing, it is usually a **stale clone** or **search-only** lookup — not absent from GitHub.
 
-Automations follow the same gates as interactive agents where they touch code: **`st`** (never **`git checkout -b`** for feature work), **`./scripts/git-commit.sh`**, **`pnpm lint:all`**, **`pnpm handbook:check`** when `src/` or pairing changes, **`pnpm test:e2e`** for substantive playback / Collection Ask / client API work ([conventions.md → Non-negotiables](conventions.md#non-negotiables-substantive-work-and-agents)). Cron runs should **`git fetch origin staging`** when the checkout may be stale. **`open_pr` automations** that push branches (notably [test-coverage.md](../../.cursor/automations/test-coverage.md)) must **`subscribe_github_ci`** after each push and fix failures until required checks are green or the runbook fix budget is exhausted — async equivalent of **`gh pr checks --watch`** on **`/create-pr`**.
+Automations follow [Verification loops (canonical)](#verification-loops-canonical) (scheduled-automation row): **`st`** (never **`git checkout -b`** for feature work), **`./scripts/git-commit.sh`**, pre-push **`lint:all`** + **`handbook:check`** (when `src/` or pairing changes) + **`test:changed`**, and **§9** **`pnpm test:e2e`** when substantive per [conventions §9](conventions.md#non-negotiables-substantive-work-and-agents) and Playwright is available — otherwise **`subscribe_github_ci`** and document full-e2e deferral (smoke green ≠ §9). Cron runs should **`git fetch origin staging`** when the checkout may be stale. **`open_pr` automations** (notably [test-coverage.md](../../.cursor/automations/test-coverage.md)) must **`subscribe_github_ci`** after each push and fix failures until required checks are green or the runbook fix budget is exhausted — async equivalent of **`gh pr checks --watch`** on **`/create-pr`**.
 
 **Before opening a PR:** reconcile [MEMORIES.md](../../.cursor/automations/MEMORIES.md) and read [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md); **defer** when an open row or open PR to **`staging`** already covers the same key (Sentry id, GHSA, route cluster, spec file). **Grep** [decisions/agent-lessons.md](decisions/agent-lessons.md) when the symptom matches a past **rejected** approach. Record *Deferred — covered by #NNN* in the Slack/run summary. When opening a **new** tracked fix, add a MEMORIES row in the same commit ([automation-memories.md](../../.cursor/automations/automation-memories.md)); add a lesson row when closing **`rejected`** for a wrong approach ([agent-lessons.md](decisions/agent-lessons.md)). **After** open/update, assign **`wadehammes`** ([maintainer-locale.md](../../.cursor/automations/maintainer-locale.md)).
 

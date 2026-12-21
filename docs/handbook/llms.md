@@ -15,6 +15,7 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Step-by-step: filter, API, hook, component, analytics, playback | [decisions/playbooks.md](decisions/playbooks.md) |
 | Five-minute stack + data-flow skim | [architecture.md](architecture.md) → Five-minute orientation |
 | Agent session, PR commands, scheduled bots | [agent-workflow.md](agent-workflow.md) + [AGENTS.md](../../AGENTS.md) |
+| When to run lint / Jest / e2e (hooks, CI, automations) | [agent-workflow.md → Verification loops](agent-workflow.md#verification-loops-canonical) |
 | Duplicate fixes / repeat agent mistakes | [MEMORIES.md](../../.cursor/automations/MEMORIES.md) (open PRs) + **Grep** [decisions/agent-lessons.md](decisions/agent-lessons.md) |
 | Prod regression / user-visible bug triage | [agent-workflow.md → Production triage (user-facing behavior)](agent-workflow.md#production-triage-user-facing-behavior) — **TDD before observability-only fixes** |
 | Handbook review (diff vs conventions, before PR) | [handbook-review/SKILL.md](../../.cursor/skills/handbook-review/SKILL.md) — slash: [handbook-review.md](../../.cursor/commands/handbook-review.md) |

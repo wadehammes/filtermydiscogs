@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://www.filtermydisco.gs"><strong>Live app</strong></a>
   ·
-  <a href="https://youtu.be/8g-4ydF1A7U"><strong>Demo</strong></a>
+  <a href="https://youtu.be/GIn5MjOrmbE"><strong>Demo</strong></a>
   ·
   <a href="https://github.com/wadehammes/filtermydiscogs"><strong>GitHub</strong></a>
 </p>

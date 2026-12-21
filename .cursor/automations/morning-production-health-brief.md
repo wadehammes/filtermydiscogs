@@ -174,7 +174,7 @@ Follow **[sentry-incident-investigation.md](./sentry-incident-investigation.md)*
 1. **[Check open PRs](./automation-pr-dedup.md)** for the same Sentry cluster — if covered, skip the optional PR and note *Deferred — #NNN* in Slack/run log.
 2. **`st view --json`** → **`st create fix/morning-<short-slug>`** on **`staging`** (never **`git checkout -b`**)
 3. **TDD** when touching behavior ([conventions.md](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); playback never exempt
-4. **`./scripts/git-commit.sh`** → **`pnpm lint:all`** + **`pnpm handbook:check`** (if `src/` touched) + **`pnpm test:changed`** (or targeted specs); **`pnpm test:e2e`** when playback, Collection Ask, or new client `/api/*` behavior changes ([conventions.md §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents))
+4. **`./scripts/git-commit.sh`** → [agent-workflow.md → Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) (**`pr-prep`**-shaped gates + **§9** e2e when substantive; playback never TDD-exempt)
 5. Push the automation branch, then **`open_git_pr`** (title/body, `base_branch`: **`staging`**) + assign **`wadehammes`** when permitted ([automation-pr-dedup](./automation-pr-dedup.md#open-or-update-a-pr-automations)). Do **not** use **`gh pr create`** or **`gh pr edit`**.
 6. PR body **`Fixes FMD-NEXTJS-<id>`** for the issue addressed
 7. **Do not** `update_issue` resolve in Sentry; **do not** merge

@@ -45,7 +45,7 @@ Applies every turn — no paste required ([`session-handbook-routing.sh`](../hoo
 | **llms.md** core row + **one** **llms-tasks.md** section; each chapter **once** per task | **`/handbook-review`**, read-only reviewer subagents |
 | **`st view --json`** once per task | Repeating **`st view`** every turn |
 | **`pnpm test:changed`** while iterating on **`src/`** | — |
-| **`pnpm lint:all`** + **`pnpm test:e2e`** (§9) before commit, PR-ready, or **`st ss`** | Full e2e on every intermediate reply |
+| **`pnpm lint:all`** + **`pnpm test:e2e`** (§9) before commit, PR-ready, or **`st ss`** — phase map: [agent-workflow → Verification loops](docs/handbook/agent-workflow.md#verification-loops-canonical) | Full e2e on every intermediate reply |
 | **New agent session** when **`session-thread-balloon`** / **`preCompact`** warns | Continuing a ballooning thread |
 
 Optional scope templates: [`.cursor/prompts/cheap-session.md`](../prompts/cheap-session.md).

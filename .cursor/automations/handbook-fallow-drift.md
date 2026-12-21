@@ -113,7 +113,7 @@ Before editing **`src/`**, read **`docs/handbook/non-negotiables.md`** and route
 2. **`st view --json`** → **`st checkout staging`** → **`st create fix/handbook-drift-<short-slug>`** (never **`git checkout -b`**)
 3. **TDD** when fixing behavior ([conventions.md](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents)); add/update specs for spec-pair or convention fixes
 4. Re-run snapshot machine gates on the branch: **`pnpm handbook:check`**, **`pnpm lint:all`**, **`pnpm fallow:audit`**
-5. **`./scripts/git-commit.sh`** → **`pnpm test:changed`** (or targeted **`pnpm test -- …`**); **`pnpm test:e2e`** when playback, Collection Ask, or client **`/api/*`** behavior changes
+5. **`./scripts/git-commit.sh`** → gates per [agent-workflow.md → Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) (**`pr-prep`** + **§9** e2e when substantive)
 6. Push the automation branch, then **`open_git_pr`** (`base_branch`: **`staging`**) with title/body + assign **`wadehammes`** when permitted ([automation-pr-dedup](./automation-pr-dedup.md#open-or-update-a-pr-automations)); body lists resolved handbook-review findings (paths + handbook links). Do **not** use **`gh pr create`** or **`gh pr edit`**.
 7. **Do not** merge
 
