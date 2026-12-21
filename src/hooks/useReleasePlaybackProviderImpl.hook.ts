@@ -113,6 +113,7 @@ import {
   resolveActivePlaybackVideo,
   resolveActiveTrackPosition,
   resolveActiveVideoId,
+  resolveCommittedSessionEmbedVideoId,
   resolveIsPlaybackReady,
   resolveNeedsPlaybackVideoSwitch,
   resolvePlaybackVideoId,
@@ -1482,7 +1483,11 @@ export const useReleasePlaybackProviderImpl = (): {
         preparedEmbedVideoId &&
         resolveNeedsPlaybackVideoSwitch({
           preparedEmbedVideoId,
-          activeVideoId: matchedActiveVideoIdRef.current,
+          activeVideoId: resolveCommittedSessionEmbedVideoId({
+            matchedActiveVideoId: matchedActiveVideoIdRef.current,
+            lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
+            embedVideoId: embedVideoIdRef.current,
+          }),
           replaySameTrack,
           forceEmbedReload,
         })
