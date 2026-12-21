@@ -58,6 +58,7 @@ import {
 } from "src/utils/playbackSimilarQueueEmbedGuard";
 import { resolvePlaybackSkipLogDisplay } from "src/utils/playbackSkippedTrackLog";
 import type { appendPlaybackSkipAndSchedule } from "src/utils/playbackSkippedTrackToast";
+import { resolveEmbedConfirmGateMissingAtSkip } from "src/utils/playbackSkipWatchdogSentryTelemetry";
 import { requestYoutubeEmbedPlaybackSync } from "src/utils/postYoutubePlayerCommand";
 import {
   resolveCommittedSessionEmbedVideoId,
@@ -68,6 +69,7 @@ import {
   tryAllowAudibleEmbedPlaybackConfirm,
 } from "src/utils/releasePlaybackEmbedConfirm";
 import { shouldDeferEmbedStartWatchdogUntilAfterTabVisibleRecovery } from "src/utils/releasePlaybackHiddenTabTransport";
+import { YOUTUBE_PLAYER_STATE_PLAYING } from "src/utils/youtubeIframeEvents";
 
 export type PlaybackEmbedYoutubeSyncBridge = {
   notifyImperativeEmbedLoadStarted: () => void;
@@ -102,6 +104,8 @@ export type UsePlaybackEmbedOrchestrationRefs = {
   playbackVideoUiLoadingCycleStartedAtMsRef: RefObject<number | null>;
   playbackVideoUiLoadingEmbedLoadStartedAtMsRef: RefObject<number | null>;
   playbackVideoUiLoadingTargetVideoIdRef: RefObject<string | null>;
+  playbackEmbedLoadStartedAtMsRef: RefObject<number | null>;
+  lastYoutubeEmbedPlayerStateRef: RefObject<number | undefined>;
   previewVideoRef: RefObject<DiscogsVideo | null>;
   queueRef: RefObject<PlaybackQueueItem[]>;
   releaseRef: RefObject<DiscogsRelease | null>;
@@ -219,6 +223,7 @@ export const usePlaybackEmbedOrchestration = ({
         clearEmbedTabVisibleSyncConfirmTimeoutRef.current();
         clearEmbedLoadingCapConfirmRetryTimeoutRef.current();
         refs.lastInfoDeliveryCurrentTimeRef.current = undefined;
+        refs.lastYoutubeEmbedPlayerStateRef.current = undefined;
         refs.dispatchEmbedSessionRef.current({ type: "embed/confirm/reset" });
         refs.dispatchEmbedSessionRef.current({
           type: "embed/ui-loading/cleared",
@@ -331,6 +336,20 @@ export const usePlaybackEmbedOrchestration = ({
 
     const lastInfoDeliveryCurrentTime =
       refs.lastInfoDeliveryCurrentTimeRef.current;
+    const embedSession = refs.embedSessionRef.current;
+    const confirmGateMissingShape = resolveEmbedConfirmGateMissingAtSkip({
+      embedConfirmed: embedSession.embedConfirmed,
+      loadStartedAtMs: embedSession.loadStartedAtMs,
+      videoUiLoadingCycleStartedAtMs:
+        embedSession.videoUiLoadingCycleStartedAtMs,
+    });
+    const cachedPlayingPlayerState =
+      confirmGateMissingShape &&
+      !refs.isPlaybackVideoUiLoadingRef.current &&
+      refs.lastYoutubeEmbedPlayerStateRef.current ===
+        YOUTUBE_PLAYER_STATE_PLAYING
+        ? YOUTUBE_PLAYER_STATE_PLAYING
+        : undefined;
 
     if (
       !tryAllowAudibleEmbedPlaybackConfirm({
@@ -338,6 +357,7 @@ export const usePlaybackEmbedOrchestration = ({
           refs.playbackVideoUiLoadingEmbedLoadStartedAtMsRef.current,
         videoUiLoadingCycleStartedAtMs:
           refs.playbackVideoUiLoadingCycleStartedAtMsRef.current,
+        embedLoadStartedAtMs: refs.playbackEmbedLoadStartedAtMsRef.current,
         nowMs: Date.now(),
         transportSessionActive: playbackIntentActive,
         transportPaused: refs.isPausedRef.current,
@@ -353,6 +373,9 @@ export const usePlaybackEmbedOrchestration = ({
         watchdogVideoId: selectEmbedWatchdogVideoId(
           refs.embedSessionRef.current,
         ),
+        audibleSignal: definedProps({
+          playerState: cachedPlayingPlayerState,
+        }),
         ...definedProps({
           lastInfoDeliveryCurrentTime,
         }),

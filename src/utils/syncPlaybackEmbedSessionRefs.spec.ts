@@ -8,6 +8,7 @@ describe("syncPlaybackEmbedSessionRefs", () => {
     const playbackVideoUiLoadingEmbedLoadStartedAtMs = { current: null };
     const playbackVideoUiLoadingCycleStartedAtMs = { current: null };
     const playbackVideoUiLoadingTargetVideoId = { current: null };
+    const playbackEmbedLoadStartedAtMs = { current: null };
 
     syncPlaybackEmbedSessionRefs(
       {
@@ -17,12 +18,14 @@ describe("syncPlaybackEmbedSessionRefs", () => {
         imperativeLoadStartedAtMs: 100,
         videoUiLoadingCycleStartedAtMs: 200,
         loadingTargetVideoId: "video-1",
+        loadStartedAtMs: 300,
       },
       {
         isPlaybackVideoUiLoading,
         playbackVideoUiLoadingEmbedLoadStartedAtMs,
         playbackVideoUiLoadingCycleStartedAtMs,
         playbackVideoUiLoadingTargetVideoId,
+        playbackEmbedLoadStartedAtMs,
       },
     );
 
@@ -30,6 +33,7 @@ describe("syncPlaybackEmbedSessionRefs", () => {
     expect(playbackVideoUiLoadingEmbedLoadStartedAtMs.current).toBe(100);
     expect(playbackVideoUiLoadingCycleStartedAtMs.current).toBe(200);
     expect(playbackVideoUiLoadingTargetVideoId.current).toBe("video-1");
+    expect(playbackEmbedLoadStartedAtMs.current).toBe(300);
   });
 
   it("does not mirror embedConfirmed onto a legacy confirmed ref", () => {
@@ -42,6 +46,7 @@ describe("syncPlaybackEmbedSessionRefs", () => {
         current: null as number | null,
       },
       playbackVideoUiLoadingTargetVideoId: { current: null as string | null },
+      playbackEmbedLoadStartedAtMs: { current: null as number | null },
     };
 
     syncPlaybackEmbedSessionRefs(
@@ -58,6 +63,7 @@ describe("syncPlaybackEmbedSessionRefs", () => {
       playbackVideoUiLoadingEmbedLoadStartedAtMs: { current: null },
       playbackVideoUiLoadingCycleStartedAtMs: { current: null },
       playbackVideoUiLoadingTargetVideoId: { current: null },
+      playbackEmbedLoadStartedAtMs: { current: null },
     });
   });
 });

@@ -132,6 +132,7 @@ const buildHarness = ({
   const playbackVideoUiLoadingCycleStartedAtMsRef = {
     current: null as number | null,
   };
+  const playbackEmbedLoadStartedAtMsRef = { current: null as number | null };
   const embedSessionRef = {
     current: {
       ...initialPlaybackEmbedSessionState,
@@ -142,6 +143,9 @@ const buildHarness = ({
   const pendingPlayFromGestureRef = { current: false };
   const playFromGestureRetryTimeoutsRef = { current: [] as number[] };
   const lastInfoDeliveryCurrentTimeRef = {
+    current: undefined as number | undefined,
+  };
+  const lastYoutubeEmbedPlayerStateRef = {
     current: undefined as number | undefined,
   };
   const releaseRef = { current: release };
@@ -178,10 +182,12 @@ const buildHarness = ({
           playbackVideoUiLoadingTargetVideoIdRef,
           playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
           playbackVideoUiLoadingCycleStartedAtMsRef,
+          playbackEmbedLoadStartedAtMsRef,
           embedSessionRef,
           similarQueueFetchInFlightRef,
           playFromGestureRetryTimeoutsRef,
           lastInfoDeliveryCurrentTimeRef,
+          lastYoutubeEmbedPlayerStateRef,
           releaseRef,
           tracksRef,
           videosRef,
@@ -1026,12 +1032,14 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
             playbackVideoUiLoadingTargetVideoIdRef: { current: null },
             playbackVideoUiLoadingEmbedLoadStartedAtMsRef: { current: null },
             playbackVideoUiLoadingCycleStartedAtMsRef: { current: null },
+            playbackEmbedLoadStartedAtMsRef: { current: null },
             embedSessionRef: {
               current: initialPlaybackEmbedSessionState,
             },
             similarQueueFetchInFlightRef: { current: false },
             playFromGestureRetryTimeoutsRef: { current: [] as number[] },
             lastInfoDeliveryCurrentTimeRef: { current: undefined },
+            lastYoutubeEmbedPlayerStateRef: { current: undefined },
             releaseRef,
             tracksRef: { current: [] as never[] },
             videosRef: { current: [] as never[] },
@@ -1372,12 +1380,14 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
             playbackVideoUiLoadingTargetVideoIdRef: { current: null },
             playbackVideoUiLoadingEmbedLoadStartedAtMsRef: { current: null },
             playbackVideoUiLoadingCycleStartedAtMsRef: { current: null },
+            playbackEmbedLoadStartedAtMsRef: { current: null },
             embedSessionRef: {
               current: initialPlaybackEmbedSessionState,
             },
             similarQueueFetchInFlightRef: { current: false },
             playFromGestureRetryTimeoutsRef: { current: [] as number[] },
             lastInfoDeliveryCurrentTimeRef: { current: undefined },
+            lastYoutubeEmbedPlayerStateRef: { current: undefined },
             releaseRef,
             tracksRef: { current: [] as never[] },
             videosRef: { current: [] as never[] },
@@ -1492,12 +1502,14 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
             playbackVideoUiLoadingTargetVideoIdRef: { current: null },
             playbackVideoUiLoadingEmbedLoadStartedAtMsRef: { current: null },
             playbackVideoUiLoadingCycleStartedAtMsRef: { current: null },
+            playbackEmbedLoadStartedAtMsRef: { current: null },
             embedSessionRef,
             similarQueueFetchInFlightRef,
             playFromGestureRetryTimeoutsRef: { current: [] as number[] },
             lastInfoDeliveryCurrentTimeRef: {
               current: undefined as number | undefined,
             },
+            lastYoutubeEmbedPlayerStateRef: { current: undefined },
             releaseRef,
             tracksRef,
             videosRef,

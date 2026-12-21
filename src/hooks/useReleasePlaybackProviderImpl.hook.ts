@@ -178,6 +178,7 @@ export const useReleasePlaybackProviderImpl = (): {
   const playbackVideoUiLoadingEmbedLoadStartedAtMsRef = useRef<number | null>(
     null,
   );
+  const playbackEmbedLoadStartedAtMsRef = useRef<number | null>(null);
   const playbackVideoUiLoadingCycleStartedAtMsRef = useRef<number | null>(null);
   const activeVideoIdRef = useRef<string | null>(null);
   const activeTrackPositionRef = useRef<string | null>(null);
@@ -228,6 +229,7 @@ export const useReleasePlaybackProviderImpl = (): {
         playbackVideoUiLoadingCycleStartedAtMsRef,
       playbackVideoUiLoadingTargetVideoId:
         playbackVideoUiLoadingTargetVideoIdRef,
+      playbackEmbedLoadStartedAtMs: playbackEmbedLoadStartedAtMsRef,
     }),
     [],
   );
@@ -259,6 +261,7 @@ export const useReleasePlaybackProviderImpl = (): {
   >(() => undefined);
   const playbackSkipSurfaceRef = useRef<PlaybackSkipSurface>("unknown");
   const lastInfoDeliveryCurrentTimeRef = useRef<number | undefined>(undefined);
+  const lastYoutubeEmbedPlayerStateRef = useRef<number | undefined>(undefined);
   autoPlayOnQueueAddRef.current = autoPlayOnQueueAdd;
   extendQueueWithSimilarReleasesRef.current = extendQueueWithSimilarReleases;
   syncPlaybackSessionRefs(session, {
@@ -562,6 +565,8 @@ export const useReleasePlaybackProviderImpl = (): {
       isPlayingRef,
       isReleasePreviewRef,
       lastInfoDeliveryCurrentTimeRef,
+      lastYoutubeEmbedPlayerStateRef,
+      playbackEmbedLoadStartedAtMsRef,
       lastSyncedActiveVideoIdRef,
       matchedActiveVideoIdRef,
       pendingPlayFromGestureRef,
@@ -746,10 +751,12 @@ export const useReleasePlaybackProviderImpl = (): {
       playbackVideoUiLoadingTargetVideoIdRef,
       playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
       playbackVideoUiLoadingCycleStartedAtMsRef,
+      playbackEmbedLoadStartedAtMsRef,
       embedSessionRef,
       similarQueueFetchInFlightRef,
       playFromGestureRetryTimeoutsRef,
       lastInfoDeliveryCurrentTimeRef,
+      lastYoutubeEmbedPlayerStateRef,
       releaseRef,
       tracksRef,
       videosRef,

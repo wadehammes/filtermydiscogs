@@ -108,10 +108,12 @@ export interface ReleasePlaybackYoutubeEmbedRefs {
   playbackVideoUiLoadingTargetVideoIdRef: RefObject<string | null>;
   playbackVideoUiLoadingEmbedLoadStartedAtMsRef: RefObject<number | null>;
   playbackVideoUiLoadingCycleStartedAtMsRef: RefObject<number | null>;
+  playbackEmbedLoadStartedAtMsRef: RefObject<number | null>;
   embedSessionRef: RefObject<PlaybackEmbedSessionState>;
   similarQueueFetchInFlightRef: RefObject<boolean>;
   playFromGestureRetryTimeoutsRef: RefObject<number[]>;
   lastInfoDeliveryCurrentTimeRef: RefObject<number | undefined>;
+  lastYoutubeEmbedPlayerStateRef: RefObject<number | undefined>;
   releaseRef: RefObject<import("src/types").DiscogsRelease | null>;
   tracksRef: RefObject<DiscogsTrack[]>;
   videosRef: RefObject<DiscogsVideo[]>;
@@ -188,10 +190,12 @@ export const useReleasePlaybackYoutubeEmbed = ({
     playbackVideoUiLoadingTargetVideoIdRef,
     playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
     playbackVideoUiLoadingCycleStartedAtMsRef,
+    playbackEmbedLoadStartedAtMsRef,
     embedSessionRef,
     similarQueueFetchInFlightRef,
     playFromGestureRetryTimeoutsRef,
     lastInfoDeliveryCurrentTimeRef,
+    lastYoutubeEmbedPlayerStateRef,
     releaseRef,
     tracksRef,
     videosRef,
@@ -282,6 +286,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
             playbackVideoUiLoadingEmbedLoadStartedAtMsRef.current,
           videoUiLoadingCycleStartedAtMs:
             playbackVideoUiLoadingCycleStartedAtMsRef.current,
+          embedLoadStartedAtMs: playbackEmbedLoadStartedAtMsRef.current,
           nowMs: Date.now(),
           transportSessionActive,
           transportPaused: isPausedRef.current,
@@ -329,6 +334,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
       isPlaying,
       isPlayingRef,
       lastInfoDeliveryCurrentTimeRef,
+      playbackEmbedLoadStartedAtMsRef,
       pendingPlayFromGestureRef,
       playbackIframeRef,
       playbackVideoTransitionTargetIdRef,
@@ -562,6 +568,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
 
   const handleYoutubeEmbedPlayerState = useCallback(
     (playerState: number) => {
+      lastYoutubeEmbedPlayerStateRef.current = playerState;
       applyYoutubeEmbedPlayerStateChange({
         playerState,
         clearPlayFromGestureRetries,
@@ -585,6 +592,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
       isPausedRef,
       isPlayingRef,
       isWithinTrackSwitchGrace,
+      lastYoutubeEmbedPlayerStateRef,
       notifyEmbedPlaybackEnded,
       completeEmbedPlaybackHandshake,
       onEmbedTransportPaused,
@@ -980,6 +988,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
   const notifyImperativeEmbedLoadStarted = useCallback(() => {
     markEmbedTrackSwitchGrace();
     lastInfoDeliveryCurrentTimeRef.current = undefined;
+    lastYoutubeEmbedPlayerStateRef.current = undefined;
     onImperativeEmbedLoadStarted?.();
     schedulePlayFromGestureAttempts();
     clearEmbedLoadStateSyncTimeout();
@@ -990,6 +999,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
   }, [
     clearEmbedLoadStateSyncTimeout,
     lastInfoDeliveryCurrentTimeRef,
+    lastYoutubeEmbedPlayerStateRef,
     markEmbedTrackSwitchGrace,
     onImperativeEmbedLoadStarted,
     schedulePlayFromGestureAttempts,

@@ -28,11 +28,15 @@ export const resolvePlaybackEmbedWatchdogDelayMsWithInitialGrace = ({
 export const resolveEmbedPlaybackConfirmGateStartedAtMs = ({
   imperativeEmbedLoadStartedAtMs,
   videoUiLoadingCycleStartedAtMs,
+  embedLoadStartedAtMs = null,
 }: {
   imperativeEmbedLoadStartedAtMs: number | null;
   videoUiLoadingCycleStartedAtMs: number | null;
+  embedLoadStartedAtMs?: number | null;
 }): number | null =>
-  imperativeEmbedLoadStartedAtMs ?? videoUiLoadingCycleStartedAtMs;
+  imperativeEmbedLoadStartedAtMs ??
+  videoUiLoadingCycleStartedAtMs ??
+  embedLoadStartedAtMs;
 
 export const shouldAcceptEmbedPlayingConfirmation = ({
   embedLoadStartedAtMs,
@@ -144,6 +148,7 @@ export const shouldConfirmEmbedPlaybackFromWatchdogProgress = ({
   isPaused,
   imperativeEmbedLoadStartedAtMs,
   videoUiLoadingCycleStartedAtMs = null,
+  embedLoadStartedAtMs = null,
   nowMs,
 }: {
   embedPlaybackConfirmed: boolean;
@@ -152,6 +157,7 @@ export const shouldConfirmEmbedPlaybackFromWatchdogProgress = ({
   isPaused: boolean;
   imperativeEmbedLoadStartedAtMs: number | null;
   videoUiLoadingCycleStartedAtMs?: number | null;
+  embedLoadStartedAtMs?: number | null;
   nowMs: number;
 }): boolean => {
   if (embedPlaybackConfirmed || !isPlaying || isPaused) {
@@ -161,6 +167,7 @@ export const shouldConfirmEmbedPlaybackFromWatchdogProgress = ({
   const gateStartedAtMs = resolveEmbedPlaybackConfirmGateStartedAtMs({
     imperativeEmbedLoadStartedAtMs,
     videoUiLoadingCycleStartedAtMs,
+    embedLoadStartedAtMs: embedLoadStartedAtMs ?? null,
   });
 
   if (gateStartedAtMs === null) {
@@ -200,6 +207,7 @@ export type TryConfirmPlaybackEmbedFromSignalInput = {
   signal: PlaybackEmbedConfirmSignal;
   imperativeEmbedLoadStartedAtMs: number | null;
   videoUiLoadingCycleStartedAtMs?: number | null;
+  embedLoadStartedAtMs?: number | null;
   nowMs: number;
   transportSessionActive: boolean;
   transportPaused: boolean;
@@ -219,6 +227,7 @@ export const tryConfirmPlaybackEmbedFromSignal = (
       imperativeEmbedLoadStartedAtMs: input.imperativeEmbedLoadStartedAtMs,
       videoUiLoadingCycleStartedAtMs:
         input.videoUiLoadingCycleStartedAtMs ?? null,
+      embedLoadStartedAtMs: input.embedLoadStartedAtMs ?? null,
       nowMs: input.nowMs,
     });
   }
@@ -227,6 +236,7 @@ export const tryConfirmPlaybackEmbedFromSignal = (
     imperativeEmbedLoadStartedAtMs: input.imperativeEmbedLoadStartedAtMs,
     videoUiLoadingCycleStartedAtMs:
       input.videoUiLoadingCycleStartedAtMs ?? null,
+    embedLoadStartedAtMs: input.embedLoadStartedAtMs ?? null,
   });
 
   if (input.signal.kind === "info-delivery") {

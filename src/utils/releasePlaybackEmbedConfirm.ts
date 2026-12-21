@@ -16,6 +16,7 @@ export type AudibleEmbedPlaybackConfirmAlignmentInput = {
 export type TryAllowAudibleEmbedPlaybackConfirmInput = {
   imperativeEmbedLoadStartedAtMs: number | null;
   videoUiLoadingCycleStartedAtMs: number | null;
+  embedLoadStartedAtMs?: number | null;
   nowMs: number;
   transportSessionActive: boolean;
   transportPaused: boolean;
@@ -33,6 +34,7 @@ export const tryAllowAudibleEmbedPlaybackConfirm = (
   const confirmTimingInput = {
     imperativeEmbedLoadStartedAtMs: input.imperativeEmbedLoadStartedAtMs,
     videoUiLoadingCycleStartedAtMs: input.videoUiLoadingCycleStartedAtMs,
+    embedLoadStartedAtMs: input.embedLoadStartedAtMs ?? null,
     nowMs: input.nowMs,
     transportSessionActive: input.transportSessionActive,
     transportPaused: input.transportPaused,

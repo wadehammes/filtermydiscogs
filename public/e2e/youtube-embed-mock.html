@@ -28,6 +28,7 @@
         e2eError000: "error",
         e2eEmb15000: "embed150",
         e2eSyncConf1: "syncConfirm",
+        e2eStateOnly1: "playingStateOnly",
       };
       let mode = params.get("mode") || "normal";
       const setCurrentVideoId = (videoId) => {
@@ -58,6 +59,11 @@
 
       const emitPlaying = () => {
         if (transportPaused) {
+          return;
+        }
+
+        if (mode === "playingStateOnly") {
+          post({ event: "onStateChange", info: YOUTUBE_PLAYER_STATE_PLAYING });
           return;
         }
 
@@ -104,6 +110,24 @@
         });
       };
 
+      const startPlayingProgressInterval = () => {
+        if (
+          playingIntervalId !== null ||
+          transportPaused ||
+          mode === "silent" ||
+          mode === "error" ||
+          mode === "embed150" ||
+          mode === "playingStateOnly"
+        ) {
+          return;
+        }
+
+        playingIntervalId = window.setInterval(() => {
+          playbackTimeSeconds += 1;
+          emitPlaying();
+        }, 350);
+      };
+
       const startPlaybackSignals = () => {
         if (mode === "silent") {
           return;
@@ -125,6 +149,7 @@
 
         if (playbackStarted) {
           emitPlaying();
+          startPlayingProgressInterval();
           return;
         }
 
@@ -134,10 +159,7 @@
         const emitAfterDelay = () => {
           emitPlaying();
           clearPlayingInterval();
-          playingIntervalId = window.setInterval(() => {
-            playbackTimeSeconds += 1;
-            emitPlaying();
-          }, 350);
+          startPlayingProgressInterval();
         };
 
         window.setTimeout(emitAfterDelay, Math.max(0, delayMs));
@@ -163,7 +185,11 @@
         }
 
         if (data.event === "listening") {
-          if (mode !== "syncConfirm" && mode !== "silent") {
+          if (
+            mode !== "syncConfirm" &&
+            mode !== "silent" &&
+            mode !== "playingStateOnly"
+          ) {
             startPlaybackSignals();
           }
           return;
@@ -219,6 +245,9 @@
       });
 
       if (mode === "normal" || mode === "delayed") {
+        window.setTimeout(startPlaybackSignals, delayMs);
+      }
+      if (mode === "playingStateOnly") {
         window.setTimeout(startPlaybackSignals, delayMs);
       }
       // syncConfirm: no autoplay signals until the app's watchdog sync probe

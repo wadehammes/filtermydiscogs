@@ -9,6 +9,7 @@ describe("applyPlaybackEmbedSessionEvent", () => {
     const playbackVideoUiLoadingEmbedLoadStartedAtMs = { current: null };
     const playbackVideoUiLoadingCycleStartedAtMs = { current: null };
     const playbackVideoUiLoadingTargetVideoId = { current: null };
+    const playbackEmbedLoadStartedAtMs = { current: null };
 
     applyPlaybackEmbedSessionEvent(
       sessionRef,
@@ -18,6 +19,7 @@ describe("applyPlaybackEmbedSessionEvent", () => {
         playbackVideoUiLoadingEmbedLoadStartedAtMs,
         playbackVideoUiLoadingCycleStartedAtMs,
         playbackVideoUiLoadingTargetVideoId,
+        playbackEmbedLoadStartedAtMs,
       },
     );
 

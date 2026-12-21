@@ -226,6 +226,39 @@ describe("playbackEmbedSession", () => {
     expect(confirmed.loadVideoId).toBe("video-a");
   });
 
+  it("confirms audible playback via embed load started after UI loading gate refs are cleared", () => {
+    const startedAt = 1000;
+    const afterGate = startedAt + EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS;
+
+    const cleared = reducePlaybackEmbedSession(
+      {
+        ...initialPlaybackEmbedSessionState,
+        loadStartedAtMs: startedAt,
+        imperativeLoadStartedAtMs: 900,
+        videoUiLoadingCycleStartedAtMs: 800,
+      },
+      { type: "embed/ui-loading/cleared" },
+    );
+
+    expect(cleared.imperativeLoadStartedAtMs).toBe(null);
+    expect(cleared.loadStartedAtMs).toBe(startedAt);
+
+    expect(
+      tryConfirmPlaybackEmbedFromSignal({
+        signal: {
+          kind: "audible",
+          playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+        },
+        imperativeEmbedLoadStartedAtMs: null,
+        videoUiLoadingCycleStartedAtMs: null,
+        embedLoadStartedAtMs: cleared.loadStartedAtMs,
+        nowMs: afterGate,
+        transportSessionActive: true,
+        transportPaused: false,
+      }),
+    ).toBe(true);
+  });
+
   it("rejects audible confirm before the post-load gate elapses", () => {
     const startedAt = 1000;
 

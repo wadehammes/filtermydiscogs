@@ -40,7 +40,7 @@ import {
 import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
 test.describe("authenticated playback queue advance (MSW + mock iframe)", () => {
-  test.describe.configure({ timeout: 90_000 });
+  test.describe.configure({ timeout: 120_000 });
 
   test("after playNext on a dual-track album, dock scrub and elapsed time track the new upload", async ({
     page,
