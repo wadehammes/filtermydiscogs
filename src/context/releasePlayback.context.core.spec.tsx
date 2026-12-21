@@ -531,6 +531,50 @@ describe("ReleasePlaybackProvider — queue and session", () => {
     ]);
   });
 
+  it("playNext resets dock embed progress when advancing to another upload video", async () => {
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const iframe = { contentWindow } as HTMLIFrameElement;
+
+    const { result } = renderHook(() => usePlaybackWithEmbedProgress(), {
+      wrapper: createWrapper([collectionRelease]),
+    });
+
+    act(() => {
+      result.current.startPlayback({
+        release: collectionRelease,
+        trackPosition: "A1",
+      });
+      result.current.registerPlaybackIframe(iframe);
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackReady).toBe(true);
+      expect(result.current.queue).toHaveLength(1);
+    });
+
+    act(() => {
+      dispatchYoutubeInfoDelivery({
+        contentWindow: contentWindow as unknown as Window,
+        info: { playerState: 1, currentTime: 48.2, duration: 212 },
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.embedProgress?.currentTime ?? 0).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.playNext();
+    });
+
+    await waitFor(() => {
+      expect(result.current.activeTrackPosition).toBe("B1");
+    });
+
+    expect(result.current.embedProgress?.currentTime ?? 0).toBe(0);
+  });
+
   it("plays the selected track when switching from a longer release queue", async () => {
     const longTracklistRelease =
       discogsReleaseJsonFactory.withTracklistAndVideos({
