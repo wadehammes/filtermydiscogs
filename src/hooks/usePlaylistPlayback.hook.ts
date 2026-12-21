@@ -61,7 +61,19 @@ export const usePlaylistPlayback = (options?: {
   );
   const { mutate: recordPublicPlaylistPlay } =
     useRecordPublicPlaylistPlayMutation();
-  const playlistQueueSyncGenerationRef = useRef(0);
+  const playlistPlaybackGenerationRef = useRef(0);
+
+  const beginPlaylistPlaybackGeneration = useCallback(() => {
+    const generation = playlistPlaybackGenerationRef.current + 1;
+    playlistPlaybackGenerationRef.current = generation;
+    return generation;
+  }, []);
+
+  const isCurrentPlaylistPlaybackGeneration = useCallback(
+    (generation: number) =>
+      generation === playlistPlaybackGenerationRef.current,
+    [],
+  );
 
   useEffect(() => {
     setPlaybackPublicEngagementPlaylistId(
@@ -221,7 +233,7 @@ export const usePlaylistPlayback = (options?: {
     async (
       orderedTracks: PlaylistTrackRow[],
       startTrackKey: string,
-    ): Promise<boolean> => {
+    ): Promise<"started" | "unplayable" | "superseded"> => {
       const plan = planPlaylistPlaybackStart(
         orderedTracks,
         startTrackKey,
@@ -230,12 +242,18 @@ export const usePlaylistPlayback = (options?: {
       );
 
       if (!plan) {
-        return false;
+        return "unplayable";
       }
 
+      const generation = beginPlaylistPlaybackGeneration();
       const startRow = resolveFreshPlaylistRow(plan.startRow);
       const resolveEmbed = createDiscogsEmbedResolver(queryClient, allReleases);
       const startEmbed = await resolveEmbed(startRow);
+
+      if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+        return "superseded";
+      }
+
       persistPlaylistTrackYoutubeFromEmbed(startRow, startEmbed);
       const startYoutube = resolvePlaylistTrackQueueYoutubeVideoId(
         startRow,
@@ -260,6 +278,10 @@ export const usePlaylistPlayback = (options?: {
 
       void enrichPlaylistUpcomingQueue(orderedTracks, plan.upcomingItems).then(
         (enrichedUpcoming) => {
+          if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+            return;
+          }
+
           if (areUpcomingQueuesEqual(enrichedUpcoming, playback.queue)) {
             return;
           }
@@ -268,11 +290,13 @@ export const usePlaylistPlayback = (options?: {
         },
       );
 
-      return true;
+      return "started";
     },
     [
       allReleases,
+      beginPlaylistPlaybackGeneration,
       enrichPlaylistUpcomingQueue,
+      isCurrentPlaylistPlaybackGeneration,
       persistPlaylistTrackYoutubeFromEmbed,
       playback,
       playlistQueueYoutubeOmitOverride,
@@ -298,8 +322,14 @@ export const usePlaylistPlayback = (options?: {
           return;
         }
 
+        const generation = beginPlaylistPlaybackGeneration();
         const enrichedEntries =
           await enrichPlayableEntriesForQueue(playableEntries);
+
+        if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+          return;
+        }
+
         const canAppendToActivePlayback =
           playback.isMiniPlayerVisible && playback.isPlaying;
 
@@ -364,7 +394,9 @@ export const usePlaylistPlayback = (options?: {
     },
     [
       allReleases,
+      beginPlaylistPlaybackGeneration,
       enrichPlayableEntriesForQueue,
+      isCurrentPlaylistPlaybackGeneration,
       playback,
       playlistQueueYoutubeOmitOverride,
     ],
@@ -396,7 +428,7 @@ export const usePlaylistPlayback = (options?: {
 
       void startPlaylistAtTrackKey(orderedTracks, firstOrderedTrack.track_key)
         .then((started) => {
-          if (!started) {
+          if (started !== "started") {
             return;
           }
 
@@ -437,8 +469,12 @@ export const usePlaylistPlayback = (options?: {
 
       void startPlaylistAtTrackKey(orderedTracks, rowInPlaylist.track_key)
         .then((started) => {
-          if (!started) {
+          if (started === "unplayable") {
             toastPlaylistStartFailed();
+            return;
+          }
+
+          if (started !== "started") {
             return;
           }
 
@@ -477,8 +513,7 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
-      const syncGeneration = playlistQueueSyncGenerationRef.current + 1;
-      playlistQueueSyncGenerationRef.current = syncGeneration;
+      const syncGeneration = beginPlaylistPlaybackGeneration();
 
       const upcomingItems = buildPlaylistUpcomingAfterTrackKey(
         orderedTracks,
@@ -489,7 +524,7 @@ export const usePlaylistPlayback = (options?: {
 
       void enrichPlaylistUpcomingQueue(orderedTracks, upcomingItems).then(
         (enrichedUpcoming) => {
-          if (syncGeneration !== playlistQueueSyncGenerationRef.current) {
+          if (!isCurrentPlaylistPlaybackGeneration(syncGeneration)) {
             return;
           }
 
@@ -503,7 +538,9 @@ export const usePlaylistPlayback = (options?: {
     },
     [
       allReleases,
+      beginPlaylistPlaybackGeneration,
       enrichPlaylistUpcomingQueue,
+      isCurrentPlaylistPlaybackGeneration,
       playback,
       playlistQueueYoutubeOmitOverride,
     ],

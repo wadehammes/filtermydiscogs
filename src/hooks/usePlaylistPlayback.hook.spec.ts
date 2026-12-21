@@ -553,4 +553,72 @@ describe("usePlaylistPlayback", () => {
       }),
     );
   });
+
+  it("when a later playlist row play finishes first, keeps that row playing after the earlier Discogs fetch resolves", async () => {
+    const firstDetail = buildE2eReleaseDetailWithYoutubeVideoId(
+      111,
+      "First Album",
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    const secondDetail = buildE2eReleaseDetailWithYoutubeVideoId(
+      222,
+      "Second Album",
+      E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
+    );
+    let resolveFirstDetail: ((detail: typeof firstDetail) => void) | undefined;
+
+    mockApi.discogsRelease.mockImplementation((releaseId: string) => {
+      if (releaseId === "111") {
+        return new Promise((resolve) => {
+          resolveFirstDetail = resolve;
+        });
+      }
+
+      return Promise.resolve(secondDetail);
+    });
+
+    const firstTrack = playlistTrackRowFactory.opening({
+      discogs_release_id: 111,
+      youtube_id: null,
+      youtube_id_user_set: false,
+    });
+    const secondTrack = playlistTrackRowFactory.opening({
+      track_key: "9002:A1",
+      track_position: "A1",
+      instance_id: "9002",
+      sort_order: 2,
+      track_title: "Second album",
+      discogs_release_id: 222,
+      youtube_id: "dQw4w9WgXcQ",
+      youtube_id_user_set: true,
+    });
+    const tracks = [firstTrack, secondTrack];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(firstTrack, tracks);
+    result.current.playPlaylistTrack(secondTrack, tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledWith(
+        expect.objectContaining({
+          trackTitle: "Second album",
+        }),
+      );
+    });
+
+    resolveFirstDetail?.(firstDetail);
+
+    await waitFor(() => {
+      expect(mockStartPlayback.mock.calls.at(-1)?.[0]).toEqual(
+        expect.objectContaining({
+          trackTitle: "Second album",
+        }),
+      );
+    });
+    expect(mockStartPlayback).toHaveBeenCalledTimes(1);
+    expect(mockReplaceUpcomingQueue).not.toHaveBeenCalledWith([
+      expect.objectContaining({ trackTitle: "Second album" }),
+    ]);
+  });
 });
