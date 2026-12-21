@@ -61,6 +61,11 @@ import {
   initialPlaybackEmbedSessionState,
   type PlaybackEmbedSessionEvent,
   selectEmbedPlaybackConfirmed,
+  selectEmbedWatchdogArmedDelayMs,
+  selectEmbedWatchdogInitialPresentationGracePending,
+  selectEmbedWatchdogLoadingRearmCount,
+  selectEmbedWatchdogSyncProbeAttempted,
+  selectEmbedWatchdogVideoId,
 } from "src/utils/playbackEmbedSession";
 import {
   classifyNetworkConnectionQuality,
@@ -276,16 +281,11 @@ export const useReleasePlaybackProviderImpl = (): {
     );
     setIsPlaybackVideoUiLoading(false);
   }, [embedSessionRefTargets]);
-  const embedInitialWatchdogGracePendingRef = useRef(true);
-  const embedWatchdogArmedDelayMsRef = useRef<number | null>(null);
-  const embedWatchdogVideoIdRef = useRef<string | null>(null);
   const lastEmbedUnavailableSkipAtMsRef = useRef<number | null>(null);
   const forceEmbedReloadAfterUnavailableSkipRef = useRef(false);
   const setPlaybackVideoTransitionTargetIdRef = useRef<
     (videoId: string | null) => void
   >(() => undefined);
-  const embedWatchdogLoadingRearmCountRef = useRef(0);
-  const embedWatchdogSyncProbeAttemptedRef = useRef(false);
   const embedSkipTelemetryLatchRef = useRef<{
     embedWatchdogLoadingRearmCount?: number;
     syncProbeAttemptedBeforeSkip?: boolean;
@@ -306,7 +306,9 @@ export const useReleasePlaybackProviderImpl = (): {
         lastUnavailableSkipAtMs: lastEmbedUnavailableSkipAtMsRef.current,
       }),
       initialPresentationGracePending:
-        embedInitialWatchdogGracePendingRef.current,
+        selectEmbedWatchdogInitialPresentationGracePending(
+          embedSessionRef.current,
+        ),
     });
   const embedStartWatchdogRef = useRef(
     createEmbedPlaybackStartWatchdog({
@@ -359,8 +361,12 @@ export const useReleasePlaybackProviderImpl = (): {
         lastInfoDeliveryCurrentTimeRef.current = undefined;
         dispatchEmbedSessionRef.current({ type: "embed/confirm/reset" });
         dispatchEmbedSessionRef.current({ type: "embed/ui-loading/cleared" });
-        embedWatchdogVideoIdRef.current = null;
-        embedWatchdogLoadingRearmCountRef.current = 0;
+        dispatchEmbedSessionRef.current({
+          type: "embed/watchdog/clear-target",
+        });
+        dispatchEmbedSessionRef.current({
+          type: "embed/watchdog/confirm-cleanup",
+        });
         lastEmbedUnavailableSkipAtMsRef.current = Date.now();
         forceEmbedReloadAfterUnavailableSkipRef.current = true;
         setPlaybackVideoTransitionTargetIdRef.current(null);
@@ -428,7 +434,8 @@ export const useReleasePlaybackProviderImpl = (): {
       }
 
       const videoId =
-        embedWatchdogVideoIdRef.current ?? embedVideoIdRef.current;
+        selectEmbedWatchdogVideoId(embedSessionRef.current) ??
+        embedVideoIdRef.current;
 
       if (
         !shouldRearmEmbedWatchdogAfterSimilarQueueFetchEnd({
@@ -601,13 +608,14 @@ export const useReleasePlaybackProviderImpl = (): {
 
     const publicPlaylistId = readPlaybackPublicEngagementPlaylistId();
     const resolvedYoutubeVideoId =
-      embedWatchdogVideoIdRef.current ?? embedVideoIdRef.current;
+      selectEmbedWatchdogVideoId(embedSessionRef.current) ??
+      embedVideoIdRef.current;
     const userYoutubeOverrideId = trackKey
       ? userYoutubeOverridesRef.current.get(trackKey)?.trim()
       : undefined;
     const discogsMatchedYoutubeId = matchedActiveVideoIdRef.current;
     const watchdogMs =
-      embedWatchdogArmedDelayMsRef.current ??
+      selectEmbedWatchdogArmedDelayMs(embedSessionRef.current) ??
       resolveEmbedWatchdogDelayMsRef.current();
     const connectionQuality = classifyNetworkConnectionQuality(
       getNavigatorNetworkInformation(),
@@ -615,10 +623,10 @@ export const useReleasePlaybackProviderImpl = (): {
     const latch = embedSkipTelemetryLatchRef.current;
     const embedWatchdogLoadingRearmCount =
       latch.embedWatchdogLoadingRearmCount ??
-      embedWatchdogLoadingRearmCountRef.current;
+      selectEmbedWatchdogLoadingRearmCount(embedSessionRef.current);
     const syncProbeAttemptedBeforeSkip =
       latch.syncProbeAttemptedBeforeSkip ??
-      embedWatchdogSyncProbeAttemptedRef.current;
+      selectEmbedWatchdogSyncProbeAttempted(embedSessionRef.current);
     const playbackSurface = resolvePlaybackSkipSurfaceForSentry({
       publicPlaylistId,
       previewVideoTitle: previewVideoRef.current?.title ?? null,
@@ -646,7 +654,7 @@ export const useReleasePlaybackProviderImpl = (): {
         pendingPlayFromGesture: pendingPlayFromGestureRef.current,
         embedWatchdogLoadingRearmCount,
         syncProbeAttemptedBeforeSkip,
-        watchdogVideoId: embedWatchdogVideoIdRef.current,
+        watchdogVideoId: selectEmbedWatchdogVideoId(embedSessionRef.current),
         embedVideoId: embedVideoIdRef.current,
         discogsMatchedYoutubeId,
         userYoutubeOverrideId: userYoutubeOverrideId ?? null,
@@ -858,10 +866,8 @@ export const useReleasePlaybackProviderImpl = (): {
     clearEmbedLoadingCapConfirmRetryTimeout;
 
   const confirmEmbedPlayback = useCallback(() => {
-    embedInitialWatchdogGracePendingRef.current = false;
-    embedWatchdogLoadingRearmCountRef.current = 0;
-    embedWatchdogSyncProbeAttemptedRef.current = false;
-    embedWatchdogArmedDelayMsRef.current = null;
+    dispatchEmbedSession({ type: "embed/watchdog/grace-consumed" });
+    dispatchEmbedSession({ type: "embed/watchdog/confirm-cleanup" });
     clearEmbedWatchdogSyncProbeTimeout();
     clearEmbedWatchdogAfterTabVisibleTimeout();
     clearEmbedTabVisibleSyncConfirmTimeout();
@@ -909,7 +915,7 @@ export const useReleasePlaybackProviderImpl = (): {
         matchedActiveVideoId: matchedActiveVideoIdRef.current,
         embedVideoId: embedVideoIdRef.current,
         transitionTargetVideoId: playbackVideoTransitionTargetIdRef.current,
-        watchdogVideoId: embedWatchdogVideoIdRef.current,
+        watchdogVideoId: selectEmbedWatchdogVideoId(embedSessionRef.current),
         ...definedProps({
           lastInfoDeliveryCurrentTime,
         }),
@@ -926,7 +932,7 @@ export const useReleasePlaybackProviderImpl = (): {
 
   const notifyPlaybackVideoPresentationReady = useCallback(() => {
     const readyVideoId =
-      embedWatchdogVideoIdRef.current?.trim() ??
+      selectEmbedWatchdogVideoId(embedSessionRef.current)?.trim() ??
       embedVideoIdRef.current?.trim() ??
       null;
     embedYoutubePlayerReadyVideoIdRef.current = readyVideoId;
@@ -982,7 +988,6 @@ export const useReleasePlaybackProviderImpl = (): {
       playbackVideoUiLoadingTargetVideoIdRef,
       playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
       playbackVideoUiLoadingCycleStartedAtMsRef,
-      embedWatchdogVideoIdRef,
       embedSessionRef,
       similarQueueFetchInFlightRef,
       playFromGestureRetryTimeoutsRef,
@@ -1072,25 +1077,27 @@ export const useReleasePlaybackProviderImpl = (): {
 
   const finishEmbedUnavailableSkipIfStillUnconfirmed = useCallback(() => {
     if (selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
-      embedWatchdogSyncProbeAttemptedRef.current = false;
+      dispatchEmbedSession({ type: "embed/watchdog/confirm-cleanup" });
       logPlaybackEmbedWatchdogDebug("watchdog finish: confirmed");
       return;
     }
 
     if (confirmEmbedPlaybackIfAudible()) {
-      embedWatchdogSyncProbeAttemptedRef.current = false;
       logPlaybackEmbedWatchdogDebug("watchdog finish: audible confirm");
       return;
     }
 
     embedSkipTelemetryLatchRef.current = {
-      syncProbeAttemptedBeforeSkip: embedWatchdogSyncProbeAttemptedRef.current,
-      embedWatchdogLoadingRearmCount: embedWatchdogLoadingRearmCountRef.current,
+      syncProbeAttemptedBeforeSkip: selectEmbedWatchdogSyncProbeAttempted(
+        embedSessionRef.current,
+      ),
+      embedWatchdogLoadingRearmCount: selectEmbedWatchdogLoadingRearmCount(
+        embedSessionRef.current,
+      ),
     };
-    embedWatchdogSyncProbeAttemptedRef.current = false;
-    embedWatchdogLoadingRearmCountRef.current = 0;
+    dispatchEmbedSession({ type: "embed/watchdog/confirm-cleanup" });
     logPlaybackEmbedWatchdogDebug("watchdog finish: unavailable fallback", {
-      watchdogVideoId: embedWatchdogVideoIdRef.current,
+      watchdogVideoId: selectEmbedWatchdogVideoId(embedSessionRef.current),
       embedVideoId: embedVideoIdRef.current,
       visibilityState: document.visibilityState,
     });
@@ -1098,7 +1105,11 @@ export const useReleasePlaybackProviderImpl = (): {
       PLAYBACK_EMBED_UNAVAILABLE_FALLBACK,
       advanceQueueAfterSkip,
     );
-  }, [advanceQueueAfterSkip, confirmEmbedPlaybackIfAudible]);
+  }, [
+    advanceQueueAfterSkip,
+    confirmEmbedPlaybackIfAudible,
+    dispatchEmbedSession,
+  ]);
 
   const runEmbedUnavailableSkipIfUnconfirmed = useCallback(() => {
     if (confirmEmbedPlaybackIfAudible()) {
@@ -1110,16 +1121,16 @@ export const useReleasePlaybackProviderImpl = (): {
       embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
         embedSessionRef.current,
       ),
-      watchdogVideoId: embedWatchdogVideoIdRef.current,
+      watchdogVideoId: selectEmbedWatchdogVideoId(embedSessionRef.current),
       embedVideoId: embedVideoIdRef.current,
       isPlaybackVideoUiLoading: isPlaybackVideoUiLoadingRef.current,
-      rearmCount: embedWatchdogLoadingRearmCountRef.current,
+      rearmCount: selectEmbedWatchdogLoadingRearmCount(embedSessionRef.current),
       youtubePlayerReadyVideoId: embedYoutubePlayerReadyVideoIdRef.current,
     });
 
     if (outcome === "defer") {
       logPlaybackEmbedWatchdogDebug("watchdog tick: defer", {
-        watchdogVideoId: embedWatchdogVideoIdRef.current,
+        watchdogVideoId: selectEmbedWatchdogVideoId(embedSessionRef.current),
         embedVideoId: embedVideoIdRef.current,
         embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
           embedSessionRef.current,
@@ -1129,9 +1140,11 @@ export const useReleasePlaybackProviderImpl = (): {
     }
 
     if (outcome === "rearm") {
-      embedWatchdogLoadingRearmCountRef.current += 1;
+      dispatchEmbedSession({ type: "embed/watchdog/loading-rearm-increment" });
       logPlaybackEmbedWatchdogDebug("watchdog tick: rearm", {
-        loadingRearmCount: embedWatchdogLoadingRearmCountRef.current,
+        loadingRearmCount: selectEmbedWatchdogLoadingRearmCount(
+          embedSessionRef.current,
+        ),
         isPlaybackVideoUiLoading: isPlaybackVideoUiLoadingRef.current,
       });
       armEmbedStartWatchdogRef.current();
@@ -1139,7 +1152,7 @@ export const useReleasePlaybackProviderImpl = (): {
     }
 
     if (
-      !embedWatchdogSyncProbeAttemptedRef.current &&
+      !selectEmbedWatchdogSyncProbeAttempted(embedSessionRef.current) &&
       playbackIframeRef.current &&
       resolveEmbedPlaybackIntentActive({
         isPlaying,
@@ -1149,7 +1162,7 @@ export const useReleasePlaybackProviderImpl = (): {
         awaitingResumeGesture: awaitingResumeGestureRef.current,
       })
     ) {
-      embedWatchdogSyncProbeAttemptedRef.current = true;
+      dispatchEmbedSession({ type: "embed/watchdog/sync-probe-marked" });
       logPlaybackEmbedWatchdogDebug("watchdog tick: sync probe", {
         recheckMs: EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS,
       });
@@ -1167,6 +1180,7 @@ export const useReleasePlaybackProviderImpl = (): {
   }, [
     clearEmbedWatchdogSyncProbeTimeout,
     confirmEmbedPlaybackIfAudible,
+    dispatchEmbedSession,
     finishEmbedUnavailableSkipIfStillUnconfirmed,
     isPlaying,
   ]);
@@ -1179,17 +1193,19 @@ export const useReleasePlaybackProviderImpl = (): {
       return;
     }
 
-    embedWatchdogArmedDelayMsRef.current =
-      resolveEmbedWatchdogDelayMsRef.current();
+    const delayMs = resolveEmbedWatchdogDelayMsRef.current();
+    dispatchEmbedSession({
+      type: "embed/watchdog/armed",
+      delayMs,
+    });
     const networkQuality = classifyNetworkConnectionQuality(
       getNavigatorNetworkInformation(),
     );
-    const delayMs = embedWatchdogArmedDelayMsRef.current;
     logPlaybackEmbedWatchdogDebug("watchdog armed", {
       delayMs,
       networkQuality,
       coarsePointer: window.matchMedia("(pointer: coarse)").matches,
-      watchdogVideoId: embedWatchdogVideoIdRef.current,
+      watchdogVideoId: selectEmbedWatchdogVideoId(embedSessionRef.current),
       embedVideoId: embedVideoIdRef.current,
       embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
         embedSessionRef.current,
@@ -1198,7 +1214,7 @@ export const useReleasePlaybackProviderImpl = (): {
     });
     embedStartWatchdogRef.current.disarm();
     embedStartWatchdogRef.current.arm(runEmbedUnavailableSkipIfUnconfirmed);
-  }, [runEmbedUnavailableSkipIfUnconfirmed]);
+  }, [dispatchEmbedSession, runEmbedUnavailableSkipIfUnconfirmed]);
 
   armEmbedStartWatchdogRef.current = armEmbedStartWatchdog;
 
@@ -1300,7 +1316,7 @@ export const useReleasePlaybackProviderImpl = (): {
       embedUnavailableSkipHandlerRef.current.resetDedupe();
       embedStartWatchdogRef.current.disarm();
       clearEmbedWatchdogSyncProbeTimeoutRef.current();
-      embedWatchdogVideoIdRef.current = null;
+      dispatchEmbedSessionRef.current({ type: "embed/watchdog/clear-target" });
       dispatchEmbedSessionRef.current({ type: "embed/confirm/reset" });
       markEmbedTrackSwitchGraceRef.current();
       setPlaybackEmbedRemountNonce((previous) => previous + 1);
@@ -1328,7 +1344,7 @@ export const useReleasePlaybackProviderImpl = (): {
             embedSessionRef.current,
           ),
           resolvedVideoId,
-          watchdogVideoId: embedWatchdogVideoIdRef.current,
+          watchdogVideoId: selectEmbedWatchdogVideoId(embedSessionRef.current),
         })
       ) {
         return;
@@ -1340,7 +1356,7 @@ export const useReleasePlaybackProviderImpl = (): {
             embedSessionRef.current,
           ),
           resolvedVideoId,
-          watchdogVideoId: embedWatchdogVideoIdRef.current,
+          watchdogVideoId: selectEmbedWatchdogVideoId(embedSessionRef.current),
           committedEmbedVideoId: embedVideoIdRef.current,
         })
       ) {
@@ -1349,7 +1365,7 @@ export const useReleasePlaybackProviderImpl = (): {
 
       const trimmedResolvedVideoId = resolvedVideoId?.trim() ?? null;
       const priorWatchdogVideoId =
-        embedWatchdogVideoIdRef.current?.trim() ?? null;
+        selectEmbedWatchdogVideoId(embedSessionRef.current)?.trim() ?? null;
       const isNewUploadLoad =
         trimmedResolvedVideoId !== null &&
         priorWatchdogVideoId !== null &&
@@ -1374,12 +1390,11 @@ export const useReleasePlaybackProviderImpl = (): {
             videoId: trimmedResolvedVideoId,
             nowMs: Date.now(),
           });
+          dispatchEmbedSession({
+            type: "embed/watchdog/prepare-load",
+            videoId: trimmedResolvedVideoId,
+          });
         }
-
-        embedWatchdogVideoIdRef.current = resolvedVideoId;
-        embedInitialWatchdogGracePendingRef.current = true;
-        embedWatchdogLoadingRearmCountRef.current = 0;
-        embedWatchdogSyncProbeAttemptedRef.current = false;
 
         if (
           !(isPausedRef.current || deferWatchdogForPendingOverrideStats) &&
@@ -1395,7 +1410,10 @@ export const useReleasePlaybackProviderImpl = (): {
       }
 
       if (!(isNewUploadLoad || isFirstUploadLoad)) {
-        embedWatchdogVideoIdRef.current = resolvedVideoId;
+        dispatchEmbedSession({
+          type: "embed/watchdog/sync-target-video",
+          videoId: resolvedVideoId?.trim() ?? null,
+        });
       }
     },
     [
@@ -1468,7 +1486,7 @@ export const useReleasePlaybackProviderImpl = (): {
   const resetPlaybackSkipState = useCallback(() => {
     embedStartWatchdogRef.current.disarm();
     embedUnavailableSkipHandlerRef.current.resetDedupe();
-    embedInitialWatchdogGracePendingRef.current = true;
+    dispatchEmbedSession({ type: "embed/watchdog/grace-armed" });
     dispatchEmbedSession({ type: "embed/confirm/reset" });
   }, [dispatchEmbedSession]);
 
@@ -1624,10 +1642,13 @@ export const useReleasePlaybackProviderImpl = (): {
       }
 
       if (
-        embedWatchdogVideoIdRef.current === null &&
+        selectEmbedWatchdogVideoId(embedSessionRef.current) === null &&
         embedVideoIdRef.current?.trim()
       ) {
-        embedWatchdogVideoIdRef.current = embedVideoIdRef.current;
+        dispatchEmbedSession({
+          type: "embed/watchdog/sync-target-video",
+          videoId: embedVideoIdRef.current,
+        });
       }
 
       if (!selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
@@ -1647,6 +1668,7 @@ export const useReleasePlaybackProviderImpl = (): {
   }, [
     activeTrack,
     armEmbedStartWatchdog,
+    dispatchEmbedSession,
     dockEmbed.releaseStaleEmbedProgressGuard,
     isPaused,
     previewVideo,
