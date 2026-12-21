@@ -39,3 +39,106 @@ Phases 0–5 landed the **embed session module**, unified **`tryConfirmPlaybackE
 - Read this chapter + [playback-embed-invariants.md](playback-embed-invariants.md) before embed refactors.
 - **TDD:** extend [`playbackEmbedSession.spec.ts`](../../src/utils/playbackEmbedSession.spec.ts) (Phase 1+) before changing hooks.
 - Do not add new one-off confirm/watchdog refs in the provider without a matching session transition.
+
+## Phase 6+ lean-out map (inventory)
+
+Phases 0–5 wired [`playbackEmbedSession.ts`](../../src/utils/playbackEmbedSession.ts) and split specs, but [`useReleasePlaybackProviderImpl.hook.ts`](../../src/hooks/useReleasePlaybackProviderImpl.hook.ts) (~1.85k lines, dozens of `useRef` / forward-ref slots) still **orchestrates** watchdog, tab-visible recovery, skip handling, and confirm-at-skip beside the session reducer. [`useReleasePlaybackYoutubeEmbed.hook.ts`](../../src/hooks/useReleasePlaybackYoutubeEmbed.hook.ts) (~1.1k lines) still owns iframe message effects and duplicate confirm entry. This section is the **ref inventory + vertical slice + backlog** for shrinking that layer without behavior change.
+
+**Rule:** Every lean-out PR must cite an [invariant row](playback-embed-invariants.md) (or `playbackEmbedSession.spec.ts` unit) and keep the matching `releasePlayback.context.*.spec.tsx` file green, plus [`authenticated-embed-watchdog.spec.ts`](../../e2e/authenticated-embed-watchdog.spec.ts) / [`authenticated-playback-queue-advance.spec.ts`](../../e2e/authenticated-playback-queue-advance.spec.ts) smoke when touchpoints change.
+
+### Embed session fields vs mirrored refs
+
+[`applyPlaybackEmbedSessionEvent`](../../src/utils/applyPlaybackEmbedSessionEvent.ts) reduces state then [`syncPlaybackEmbedSessionRefs`](../../src/utils/syncPlaybackEmbedSessionRefs.ts) copies **six** fields into legacy refs. Prefer reading `embedSessionRef.current` in new code; delete a mirrored ref only when nothing reads `.current` outside React render closures that cannot see the session ref.
+
+| Session field (`PlaybackEmbedSessionState`) | Mirrored ref (provider) | Notes |
+| -------------------------------------------- | ----------------------- | ----- |
+| `embedConfirmed` | `embedPlaybackConfirmedRef` | **Duplicate boolean** — also stored standalone; many guards read `.current` on the ref only. Lean-out: read `selectEmbedPlaybackConfirmed(session)` everywhere, drop standalone ref. |
+| `videoUiLoading` | `isPlaybackVideoUiLoading` (state) + implicit via session sync | React state still drives UI; session is source for embed policy. |
+| `imperativeLoadStartedAtMs` | `playbackVideoUiLoadingEmbedLoadStartedAtMsRef` | **Misleading name** — holds imperative load timestamp, not “UI loading embed load” only. Confirm gate reads this + session `loadStartedAtMs`. |
+| `videoUiLoadingCycleStartedAtMs` | `playbackVideoUiLoadingCycleStartedAtMsRef` | Used in `resolveEmbedPlaybackConfirmGateStartedAtMs`. |
+| `loadingTargetVideoId` | `playbackVideoUiLoadingTargetVideoIdRef` | Pair with `playbackVideoTransitionTargetIdRef` (React state + ref) for alignment guards. |
+| `loadStartedAtMs` | `playbackEmbedLoadStartedAtMsRef` | Phase 4+ gate fallback when imperative/UI cycle null ([`playbackEmbedSession.spec.ts`](../../src/utils/playbackEmbedSession.spec.ts) — *falls back to embed load started*). |
+| `loadVideoId`, `loadGeneration`, `trackSwitchGraceUntilMs` | *(no dedicated mirror)* | Good — consume from session when touching load generation or grace. |
+
+**Not in session (orchestration-only refs in provider)** — candidates to model as session extensions or a small `playbackEmbedWatchdog` module:
+
+| Ref cluster | Purpose today | Lean-out direction |
+| ----------- | ------------- | ------------------ |
+| `embedWatchdogVideoIdRef`, `embedWatchdogArmedDelayMsRef`, `embedWatchdogSyncProbeAttemptedRef`, `embedWatchdogLoadingRearmCountRef`, `embedInitialWatchdogGracePendingRef` | Arm / rearm / sync-probe / finish unavailable skip | Phase 7: discriminated **watchdog sub-state** on session (`idle` / `armed` / `probeSent` / `rearmN`) + pure `reduce` transitions; provider only dispatches `embed/watchdog/*` events. |
+| `embedWatchdog*TimeoutRef`, `embedTabVisibleSyncConfirmTimeoutRef`, `embedLoadingCapConfirmRetryTimeoutRef` | Timer handles | Keep in hook **only** until watchdog moves to session; then colocate with single watchdog effect. |
+| `lastInfoDeliveryCurrentTimeRef`, `lastYoutubeEmbedPlayerStateRef` | Confirm-at-skip and gate inputs | Phase 6: treat as **ephemeral signal refs** (iframe boundary only), not session; never duplicate into provider for new features. |
+| `embedYoutubePlayerReadyVideoIdRef` | `onReady` vs load-started ordering | Merge into session `loadVideoId` + event `embed/youtube-ready` or derive from iframe hook only. |
+| `matchedActiveVideoIdRef`, `lastSyncedActiveVideoIdRef`, `embedVideoIdRef`, `activeVideoIdRef` | Queue ↔ embed alignment | **Queue/presentation** — stay out of embed session; document as `playbackSessionState` + presentation refs (already tested in queue-advance / similar-queue specs). |
+
+### Confirm and sync entry points (duplicate policy)
+
+Today **audible confirm** can run from:
+
+1. Embed hook — `tryConfirmAudibleEmbedPlayback` → `tryConfirmPlaybackEmbedFromSignal` + `shouldAllowAudibleEmbedPlaybackConfirm` ([`useReleasePlaybackYoutubeEmbed.hook.ts`](../../src/hooks/useReleasePlaybackYoutubeEmbed.hook.ts)).
+2. Provider — `confirmEmbedPlaybackIfAudible` (same gate + optional watchdog-progress + confirm-gate-missing player state) ([`useReleasePlaybackProviderImpl.hook.ts`](../../src/hooks/useReleasePlaybackProviderImpl.hook.ts)).
+3. Provider — loading-cap timeout, tab-visible recovery, watchdog tick / sync-probe recheck, `notifyPlaybackVideoLoadStarted` same-upload branch.
+
+**Lean-out (Phase 6):** one exported **`confirmEmbedPlaybackFromProvider(input)`** in [`playbackEmbedSession.ts`](../../src/utils/playbackEmbedSession.ts) or thin [`releasePlaybackEmbedConfirm.ts`](../../src/utils/releasePlaybackEmbedConfirm.ts) wrapper that both call sites use; provider and embed hook may only pass **signals** and read **session + allow-list**. No new branch-specific confirm rules in the provider body.
+
+**Iframe sync** (`requestYoutubeEmbedPlaybackSync` / `syncYoutubeEmbedPlaybackProgress`) is invoked from: progress poll, audible-unconfirmed poll, tab-visible recovery, load-started (new upload), post-confirm handshake, watchdog sync-probe. Map changes against invariant *tryConfirmAudibleEmbedPlayback* row — dock scrub must stay live after confirm.
+
+### Vertical slice: release modal → first track play (cold)
+
+User clicks a **track row** in `ReleaseModal` (collection workspace, detail often already loaded). Happy path for global queue + persistent iframe:
+
+```mermaid
+sequenceDiagram
+  participant UI as ReleaseModal track row
+  participant QA as playQueueItem
+  participant SS as playbackSessionState
+  participant ES as playbackEmbedSession
+  participant PY as PersistentYoutubeIframe
+  participant EH as useReleasePlaybackYoutubeEmbed
+  participant PR as ProviderImpl watchdog confirm
+
+  UI->>QA: startPlayback / playQueueItem autoplay
+  QA->>SS: PLAY_QUEUE_ITEM
+  QA->>QA: shouldBeginPlaybackVideoUiLoading → beginPlaybackVideoUiLoading
+  QA->>ES: embed/ui-loading/began + target-set
+  QA->>QA: pendingPlayFromGesture, syncEmbedForQueueItem / prefetch
+  PY->>PR: notifyPlaybackVideoLoadStarted(videoId)
+  PR->>ES: embed/imperative-load/started, embed/load/started
+  PR->>PR: armEmbedStartWatchdog (if not confirmEmbedPlaybackIfAudible)
+  EH->>EH: iframe listening → infoDelivery / PLAYING
+  EH->>EH: tryConfirmAudibleEmbedPlayback
+  EH->>PR: onEmbedPlaybackConfirmed → confirmEmbedPlayback
+  PR->>ES: embed/playback/confirmed, clear UI loading
+```
+
+**Files to open for this slice (ordered):**
+
+1. [`useReleasePlaybackQueueActions.hook.ts`](../../src/hooks/useReleasePlaybackQueueActions.hook.ts) — `playQueueItem` (`beginPlaybackVideoUiLoading`, `pendingPlayFromGestureRef`, embed prep).
+2. [`PersistentYoutubeIframe.component.tsx`](../../src/components/PersistentYoutubeIframe/PersistentYoutubeIframe.component.tsx) — ref callback load, `notifyPlaybackVideoLoadStarted` before/after `syncIframeToVideoId`.
+3. [`useReleasePlaybackProviderImpl.hook.ts`](../../src/hooks/useReleasePlaybackProviderImpl.hook.ts) — `notifyPlaybackVideoLoadStarted`, `confirmEmbedPlaybackIfAudible`, `armEmbedStartWatchdog`.
+4. [`useReleasePlaybackYoutubeEmbed.hook.ts`](../../src/hooks/useReleasePlaybackYoutubeEmbed.hook.ts) — message listener, polls, `tryConfirmAudibleEmbedPlayback`.
+
+**E2E contract for this slice:** [`authenticated-embed-watchdog.spec.ts`](../../e2e/authenticated-embed-watchdog.spec.ts) (`syncConfirm`, `playingStateOnly`), smoke [`authenticated-playback-queue-advance.spec.ts`](../../e2e/authenticated-playback-queue-advance.spec.ts) (modal open + play + `playNext`). Invariant rows: *Gesture cold start*, *Presentation-ready*, *Confirm from PLAYING / infoDelivery* in [playback-embed-invariants.md](playback-embed-invariants.md).
+
+### Ranked lean-out backlog (stack suggestions)
+
+| Priority | Phase | Branch example | Work | Proof |
+| -------- | ----- | -------------- | ---- | ----- |
+| P0 | **6a** | `cursor/playback-embed-unified-confirm-58a4` | Single confirm helper used by provider + embed hook; delete duplicated `confirmInput` assembly in `confirmEmbedPlaybackIfAudible` / `tryConfirmAudibleEmbedPlayback`. | [`releasePlayback.context.embedConfirm.spec.tsx`](../../src/context/releasePlayback.context.embedConfirm.spec.tsx); [`useReleasePlaybackYoutubeEmbed.hook.spec.tsx`](../../src/hooks/useReleasePlaybackYoutubeEmbed.hook.spec.tsx); embed E2E. |
+| P0 | **6b** | `cursor/playback-embed-drop-confirmed-ref-58a4` | Read `embedSessionRef.current.embedConfirmed` (selector) instead of `embedPlaybackConfirmedRef` where possible; one write path via session events. | Same + no new refs in provider. |
+| P1 | **7a** | `cursor/playback-embed-watchdog-session-58a4` | Move arm / defer / rearm / probe-sent into session state; `runEmbedUnavailableSkipIfUnconfirmed` becomes reducer + selector. | [`releasePlayback.context.watchdog.spec.tsx`](../../src/context/releasePlayback.context.watchdog.spec.tsx); [`playbackEmbedSession.spec.ts`](../../src/utils/playbackEmbedSession.spec.ts) new transitions first (TDD). |
+| P1 | **7b** | `cursor/playback-embed-tab-visible-session-58a4` | Tab-visible recovery dispatches session events instead of three timeout refs + ad hoc confirm. | [`releasePlayback.context.hiddenTab.spec.tsx`](../../src/context/releasePlayback.context.hiddenTab.spec.tsx). |
+| P2 | **8** | `cursor/playback-embed-delete-legacy-confirm-58a4` | Remove re-exports and dead helpers in [`releasePlaybackEmbedConfirm.ts`](../../src/utils/releasePlaybackEmbedConfirm.ts) superseded by session module (phase 4 completion). | `pnpm knip:ci`, handbook [patterns.md → Release playback queue](patterns.md#release-playback-queue). |
+| P2 | **9** | `cursor/playback-provider-split-58a4` | Extract **non-embed** provider surfaces (`useReleasePlaybackQueueActions` already separate) — optional `usePlaybackEmbedOrchestration` hook file for watchdog+load only; **provider impl targets &lt;1k lines**. | No behavior change; same context spec suite. |
+
+**Explicit non-goals for lean-out:** shrinking [`playbackSessionState.ts`](../../src/utils/playbackSessionState.ts) queue semantics; removing MSW E2E mocks; merging context spec files back together.
+
+### Over-engineering checks (use during review)
+
+When a PR touches embed playback, ask:
+
+1. **Does this add a ref?** → Requires a session event or a row in the matrix above.
+2. **Does this call `tryConfirmPlaybackEmbedFromSignal` from a third code path?** → Fold into shared confirm helper (P0).
+3. **Does this add a poll or timeout?** → Name which invariant needs it; can session selector replace it?
+4. **Does telemetry (`resolveEmbedConfirmGateMissingAtSkip`, Sentry shapes) change confirm?** → Telemetry should observe session, not fork confirm rules.
+
+Update this section when a phase lands (check off P0/P1 items, adjust line counts).
