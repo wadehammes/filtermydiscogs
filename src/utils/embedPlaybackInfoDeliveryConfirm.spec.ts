@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { shouldConfirmEmbedPlaybackFromInfoDelivery } from "src/utils/embedPlaybackInfoDeliveryConfirm";
-import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/releasePlaybackEmbedConfirm";
+import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/playbackEmbedSession";
 import { YOUTUBE_PLAYER_STATE_PLAYING } from "src/utils/youtubeIframeEvents";
 
 describe("shouldConfirmEmbedPlaybackFromInfoDelivery", () => {

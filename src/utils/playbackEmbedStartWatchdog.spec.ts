@@ -7,6 +7,7 @@ import {
   jest,
 } from "@jest/globals";
 import { setupMockCoarsePointerWithoutNetworkInfo } from "src/tests/mocks/mockMatchMedia.mock";
+import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/playbackEmbedSession";
 import {
   classifyNetworkConnectionQuality,
   createEmbedPlaybackStartWatchdog,
@@ -23,7 +24,6 @@ import {
   shouldArmPlaybackEmbedStartWatchdog,
   shouldRearmEmbedStartWatchdogBeforeUnavailableSkip,
 } from "src/utils/playbackEmbedStartWatchdog";
-import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/releasePlaybackEmbedConfirm";
 
 describe("shouldArmPlaybackEmbedStartWatchdog", () => {
   it("returns false while the document is hidden", () => {

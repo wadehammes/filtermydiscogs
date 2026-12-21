@@ -15,6 +15,10 @@ import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiM
 import { setupFetchDiscogsReleaseMock } from "src/tests/mocks/setupFetchDiscogsReleaseMock";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import {
+  EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
+  PLAYBACK_EMBED_INITIAL_PRESENTATION_WATCHDOG_GRACE_MS,
+} from "src/utils/playbackEmbedSession";
+import {
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_AFTER_SKIP_BONUS_MS,
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS,
   resolvePlaybackVideoUiLoadingTimeoutMs,
@@ -28,10 +32,6 @@ import {
   requestYoutubeEmbedPlaybackSync,
 } from "src/utils/postYoutubePlayerCommand";
 import { postYoutubePlayerCommand } from "src/utils/releasePlayback";
-import {
-  EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
-  PLAYBACK_EMBED_INITIAL_PRESENTATION_WATCHDOG_GRACE_MS,
-} from "src/utils/releasePlaybackEmbedConfirm";
 import { writePersistedReleasePlayback } from "src/utils/releasePlaybackStorage";
 import { fetchPlayableQueuesForSimilarReleases } from "src/utils/similarReleaseQueue";
 import { YOUTUBE_PLAYER_STATE_PLAYING } from "src/utils/youtubeIframeEvents";

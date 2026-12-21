@@ -1,4 +1,4 @@
-import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/releasePlaybackEmbedConfirm";
+import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/playbackEmbedSession";
 
 export const PLAYBACK_EMBED_TAB_VISIBLE_SYNC_CONFIRM_DELAY_MS = 250;
 

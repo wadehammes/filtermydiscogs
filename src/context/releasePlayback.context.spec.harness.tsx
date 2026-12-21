@@ -20,13 +20,13 @@ import {
 } from "src/tests/utils/testProviders";
 import type { DiscogsRelease } from "src/types";
 import {
+  EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS,
+  PLAYBACK_EMBED_INITIAL_PRESENTATION_WATCHDOG_GRACE_MS,
+} from "src/utils/playbackEmbedSession";
+import {
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS,
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_SLOW_MS,
 } from "src/utils/playbackEmbedStartWatchdog";
-import {
-  EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS,
-  PLAYBACK_EMBED_INITIAL_PRESENTATION_WATCHDOG_GRACE_MS,
-} from "src/utils/releasePlaybackEmbedConfirm";
 import { act } from "test-utils";
 
 const advanceEmbedWatchdogSyncProbeRecheck = () => {

@@ -58,8 +58,11 @@ import { resolveEmbedUnavailableWatchdogOutcome } from "src/utils/embedUnavailab
 import { restorePlaybackDockVolumeWhenEmbedAudible } from "src/utils/playbackDockVolumeReapply";
 import { shouldRemountYoutubeEmbedAfterEmbedDisabledError } from "src/utils/playbackEmbedDisabledRecovery";
 import {
+  EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
+  EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS,
   initialPlaybackEmbedSessionState,
   type PlaybackEmbedSessionEvent,
+  resolvePlaybackEmbedWatchdogDelayMsWithInitialGrace,
   selectEmbedPlaybackConfirmed,
   selectEmbedWatchdogArmedDelayMs,
   selectEmbedWatchdogInitialPresentationGracePending,
@@ -129,10 +132,7 @@ import {
   shouldClearPlaybackVideoTransition,
 } from "src/utils/releasePlaybackActivePresentation";
 import {
-  EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
-  EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS,
   resolveEmbedPlaybackIntentActive,
-  resolvePlaybackEmbedWatchdogDelayMsWithInitialGrace,
   tryAllowAudibleEmbedPlaybackConfirm,
 } from "src/utils/releasePlaybackEmbedConfirm";
 import { createPlaybackEndedAdvanceHandler } from "src/utils/releasePlaybackEndedAdvance";

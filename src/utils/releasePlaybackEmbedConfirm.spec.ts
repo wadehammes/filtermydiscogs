@@ -1,16 +1,18 @@
 import { describe, expect, it } from "@jest/globals";
-import * as releasePlaybackEmbedConfirmModule from "src/utils/releasePlaybackEmbedConfirm";
 import {
   EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
   EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS,
   PLAYBACK_EMBED_INITIAL_PRESENTATION_WATCHDOG_GRACE_MS,
-  resolveAudibleEmbedConfirmTransport,
   resolveEmbedPlaybackConfirmGateStartedAtMs,
-  resolveEmbedPlaybackIntentActive,
   resolvePlaybackEmbedWatchdogDelayMsWithInitialGrace,
   shouldAcceptEmbedPlayingConfirmation,
   shouldConfirmEmbedPlaybackFromAudibleEmbed,
   shouldConfirmEmbedPlaybackFromWatchdogProgress,
+} from "src/utils/playbackEmbedSession";
+import * as releasePlaybackEmbedConfirmModule from "src/utils/releasePlaybackEmbedConfirm";
+import {
+  resolveAudibleEmbedConfirmTransport,
+  resolveEmbedPlaybackIntentActive,
   tryAllowAudibleEmbedPlaybackConfirm,
 } from "src/utils/releasePlaybackEmbedConfirm";
 import {
@@ -19,7 +21,7 @@ import {
 } from "src/utils/youtubeIframeEvents";
 
 describe("releasePlaybackEmbedConfirm", () => {
-  it("exports resolveEmbedPlaybackIntentActive locally but not embed confirm signal types re-exported from playbackEmbedSession", () => {
+  it("exports only audible confirm orchestration helpers, not playbackEmbedSession symbols", () => {
     expect(
       Object.hasOwn(
         releasePlaybackEmbedConfirmModule,
@@ -29,17 +31,18 @@ describe("releasePlaybackEmbedConfirm", () => {
     expect(
       Object.hasOwn(
         releasePlaybackEmbedConfirmModule,
-        "PlaybackEmbedConfirmSignal",
+        "EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS",
       ),
     ).toBe(false);
     expect(
       Object.hasOwn(
         releasePlaybackEmbedConfirmModule,
-        "TryConfirmPlaybackEmbedFromSignalInput",
+        "shouldConfirmEmbedPlaybackFromAudibleEmbed",
       ),
     ).toBe(false);
   });
-  it("re-exports EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS from playbackEmbedSession", () => {
+
+  it("EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS follows confirm playing min in playbackEmbedSession", () => {
     expect(EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS).toBe(
       EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS + 100,
     );
