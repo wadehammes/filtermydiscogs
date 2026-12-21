@@ -66,6 +66,9 @@ import {
   selectEmbedWatchdogLoadingRearmCount,
   selectEmbedWatchdogSyncProbeAttempted,
   selectEmbedWatchdogVideoId,
+  selectTabVisibleRecoveryEpoch,
+  selectTabVisibleSyncConfirmDueAtMs,
+  selectTabVisibleWatchdogArmDueAtMs,
 } from "src/utils/playbackEmbedSession";
 import {
   classifyNetworkConnectionQuality,
@@ -76,6 +79,10 @@ import {
   resolvePlaybackVideoUiLoadingTimeoutMs,
   shouldArmPlaybackEmbedStartWatchdog,
 } from "src/utils/playbackEmbedStartWatchdog";
+import {
+  resolveTabVisibleRecoverySchedule,
+  shouldHonorTabVisibleRecoveryTimer,
+} from "src/utils/playbackEmbedTabVisibleRecovery";
 import {
   createPlaybackEmbedUnavailableSkipHandler,
   PLAYBACK_EMBED_UNAVAILABLE_FALLBACK,
@@ -368,6 +375,9 @@ export const useReleasePlaybackProviderImpl = (): {
         });
         dispatchEmbedSessionRef.current({
           type: "embed/watchdog/confirm-cleanup",
+        });
+        dispatchEmbedSessionRef.current({
+          type: "embed/tab-visible/schedules-cleared",
         });
         lastEmbedUnavailableSkipAtMsRef.current = Date.now();
         forceEmbedReloadAfterUnavailableSkipRef.current = true;
@@ -870,6 +880,7 @@ export const useReleasePlaybackProviderImpl = (): {
   const confirmEmbedPlayback = useCallback(() => {
     dispatchEmbedSession({ type: "embed/watchdog/grace-consumed" });
     dispatchEmbedSession({ type: "embed/watchdog/confirm-cleanup" });
+    dispatchEmbedSession({ type: "embed/tab-visible/schedules-cleared" });
     clearEmbedWatchdogSyncProbeTimeout();
     clearEmbedWatchdogAfterTabVisibleTimeout();
     clearEmbedTabVisibleSyncConfirmTimeout();
@@ -1220,10 +1231,109 @@ export const useReleasePlaybackProviderImpl = (): {
 
   armEmbedStartWatchdogRef.current = armEmbedStartWatchdog;
 
+  const scheduleTabVisibleRecoveryAfterVisible = useCallback(() => {
+    const nowMs = Date.now();
+    const deferWatchdogArm =
+      shouldDeferEmbedStartWatchdogUntilAfterTabVisibleRecovery({
+        visibilityState: document.visibilityState,
+        isPlaying: isPlayingRef.current,
+        isPaused: isPausedRef.current,
+        embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
+          embedSessionRef.current,
+        ),
+      });
+    const { syncConfirmDueAtMs, watchdogArmDueAtMs } =
+      resolveTabVisibleRecoverySchedule({
+        nowMs,
+        deferWatchdogArm,
+      });
+
+    clearEmbedTabVisibleSyncConfirmTimeout();
+    clearEmbedWatchdogAfterTabVisibleTimeout();
+
+    dispatchEmbedSession({
+      type: "embed/tab-visible/recovery-scheduled",
+      syncConfirmDueAtMs,
+      watchdogArmDueAtMs,
+    });
+
+    const scheduledEpoch = selectTabVisibleRecoveryEpoch(
+      embedSessionRef.current,
+    );
+
+    embedTabVisibleSyncConfirmTimeoutRef.current = window.setTimeout(() => {
+      embedTabVisibleSyncConfirmTimeoutRef.current = null;
+
+      if (
+        !shouldHonorTabVisibleRecoveryTimer({
+          sessionEpoch: selectTabVisibleRecoveryEpoch(embedSessionRef.current),
+          scheduledEpoch,
+          dueAtMs: selectTabVisibleSyncConfirmDueAtMs(embedSessionRef.current),
+          expectedDueAtMs: syncConfirmDueAtMs,
+        })
+      ) {
+        return;
+      }
+
+      if (document.visibilityState !== "visible") {
+        return;
+      }
+
+      if (confirmEmbedPlaybackIfAudibleRef.current()) {
+        clearEmbedWatchdogAfterTabVisibleTimeout();
+        dispatchEmbedSessionRef.current({
+          type: "embed/tab-visible/schedules-cleared",
+        });
+      }
+    }, syncConfirmDueAtMs - nowMs);
+
+    if (watchdogArmDueAtMs === null) {
+      return;
+    }
+
+    embedWatchdogAfterTabVisibleTimeoutRef.current = window.setTimeout(() => {
+      embedWatchdogAfterTabVisibleTimeoutRef.current = null;
+
+      if (
+        !shouldHonorTabVisibleRecoveryTimer({
+          sessionEpoch: selectTabVisibleRecoveryEpoch(embedSessionRef.current),
+          scheduledEpoch,
+          dueAtMs: selectTabVisibleWatchdogArmDueAtMs(embedSessionRef.current),
+          expectedDueAtMs: watchdogArmDueAtMs,
+        })
+      ) {
+        return;
+      }
+
+      if (document.visibilityState !== "visible") {
+        return;
+      }
+
+      if (selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
+        return;
+      }
+
+      if (!isPlayingRef.current || isPausedRef.current) {
+        return;
+      }
+
+      if (confirmEmbedPlaybackIfAudibleRef.current()) {
+        return;
+      }
+
+      armEmbedStartWatchdogRef.current();
+    }, watchdogArmDueAtMs - nowMs);
+  }, [
+    clearEmbedTabVisibleSyncConfirmTimeout,
+    clearEmbedWatchdogAfterTabVisibleTimeout,
+    dispatchEmbedSession,
+  ]);
+
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === "hidden") {
         embedStartWatchdogRef.current.disarm();
+        dispatchEmbedSession({ type: "embed/tab-visible/document-hidden" });
         clearEmbedWatchdogAfterTabVisibleTimeout();
         clearEmbedTabVisibleSyncConfirmTimeout();
         return;
@@ -1236,54 +1346,7 @@ export const useReleasePlaybackProviderImpl = (): {
         return;
       }
 
-      clearEmbedTabVisibleSyncConfirmTimeout();
-      embedTabVisibleSyncConfirmTimeoutRef.current = window.setTimeout(() => {
-        embedTabVisibleSyncConfirmTimeoutRef.current = null;
-
-        if (document.visibilityState !== "visible") {
-          return;
-        }
-
-        if (confirmEmbedPlaybackIfAudibleRef.current()) {
-          clearEmbedWatchdogAfterTabVisibleTimeout();
-        }
-      }, 250);
-
-      if (
-        !shouldDeferEmbedStartWatchdogUntilAfterTabVisibleRecovery({
-          visibilityState: document.visibilityState,
-          isPlaying: isPlayingRef.current,
-          isPaused: isPausedRef.current,
-          embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
-            embedSessionRef.current,
-          ),
-        })
-      ) {
-        return;
-      }
-
-      clearEmbedWatchdogAfterTabVisibleTimeout();
-      embedWatchdogAfterTabVisibleTimeoutRef.current = window.setTimeout(() => {
-        embedWatchdogAfterTabVisibleTimeoutRef.current = null;
-
-        if (document.visibilityState !== "visible") {
-          return;
-        }
-
-        if (selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
-          return;
-        }
-
-        if (!isPlayingRef.current || isPausedRef.current) {
-          return;
-        }
-
-        if (confirmEmbedPlaybackIfAudibleRef.current()) {
-          return;
-        }
-
-        armEmbedStartWatchdog();
-      }, EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
+      scheduleTabVisibleRecoveryAfterVisible();
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -1294,9 +1357,10 @@ export const useReleasePlaybackProviderImpl = (): {
       clearEmbedTabVisibleSyncConfirmTimeout();
     };
   }, [
-    armEmbedStartWatchdog,
     clearEmbedTabVisibleSyncConfirmTimeout,
     clearEmbedWatchdogAfterTabVisibleTimeout,
+    dispatchEmbedSession,
+    scheduleTabVisibleRecoveryAfterVisible,
   ]);
 
   onYoutubeEmbedPlaybackErrorRef.current = (errorCode) => {
