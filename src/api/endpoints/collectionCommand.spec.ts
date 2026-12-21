@@ -10,15 +10,17 @@ import {
 import { interpretCollectionCommand } from "./collectionCommand";
 
 describe("interpretCollectionCommand", () => {
-  it("returns filter intent from the interpret route", async () => {
-    const body = interpretCollectionCommandResponseFactory.filterWithStyles([
-      "Techno",
-    ]);
-    mockFetchJsonOnce("post", "/api/collection/interpret-prompt", body);
+  it("returns filter intent and shapes the interpret POST body", async () => {
+    const filterBody =
+      interpretCollectionCommandResponseFactory.filterWithStyles(["Techno"]);
+    const ambientBody =
+      interpretCollectionCommandResponseFactory.filterWithStyles(["Ambient"]);
+    mockFetchJsonOnce("post", "/api/collection/interpret-prompt", ambientBody);
+    mockFetchJsonOnce("post", "/api/collection/interpret-prompt", filterBody);
 
     await expect(
       interpretCollectionCommand({ prompt: "techno in my collection" }),
-    ).resolves.toEqual(body);
+    ).resolves.toEqual(filterBody);
 
     await expectLastFetchCalledWithBody("/api/collection/interpret-prompt", {
       method: "POST",
@@ -28,13 +30,6 @@ describe("interpretCollectionCommand", () => {
       credentials: "include",
       body: JSON.stringify({ prompt: "techno in my collection" }),
     });
-  });
-
-  it("omits empty optional arrays from the POST body", async () => {
-    const body = interpretCollectionCommandResponseFactory.filterWithStyles([
-      "Ambient",
-    ]);
-    mockFetchJsonOnce("post", "/api/collection/interpret-prompt", body);
 
     await interpretCollectionCommand({
       prompt: "ambient set",

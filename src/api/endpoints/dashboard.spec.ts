@@ -39,11 +39,21 @@ describe("fetchMostCratedReleases", () => {
     });
   });
 
-  it("uses a descriptive fallback when the error body has no error field", async () => {
+  it("surfaces the API error field when most-crated fails", async () => {
+    mockFetchErrorOnce("get", "/api/dashboard/most-crated", 503, {
+      error: "Dashboard cache cold",
+    });
+
+    await expect(fetchMostCratedReleases()).rejects.toThrow(
+      "Dashboard cache cold",
+    );
+  });
+
+  it("falls back to statusText when the error body has no error field", async () => {
     mockFetchErrorOnce("get", "/api/dashboard/most-crated", 503);
 
     await expect(fetchMostCratedReleases()).rejects.toThrow(
-      "Failed to fetch most crated releases:",
+      /^Failed to fetch most crated releases: /,
     );
   });
 

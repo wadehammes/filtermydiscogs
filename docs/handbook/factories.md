@@ -133,6 +133,7 @@ Use **`options`** for **build-time knobs** that are not part of the domain typeâ
 | [`CrateWithReleasesResponse.factory.ts`](../../src/tests/factories/CrateWithReleasesResponse.factory.ts) | `crateWithReleasesResponseFactory` | `CrateWithReleasesResponse` |
 | [`CreateCrateResponse.factory.ts`](../../src/tests/factories/CreateCrateResponse.factory.ts) | `createCrateResponseFactory` | `{ crate: Crate }` API payloads |
 | [`CrateMutationSuccess.factory.ts`](../../src/tests/factories/CrateMutationSuccess.factory.ts) | `crateMutationSuccessFactory` | Crate mutation success payloads; **`migrateLegacy()`**, **`layoutUpdate()`**, **`sync()`**, **`clearPacked()`** for [`crates.spec.ts`](../../src/api/endpoints/crates.spec.ts) |
+| [`PublicCrateFlatApiResponse.factory.ts`](../../src/tests/factories/PublicCrateFlatApiResponse.factory.ts) | `publicCrateFlatApiResponseFactory` | Flat public crate GET wire; **`withPagination()`** for [`fetchPublicCrate` specs](../../src/api/endpoints/crates.spec.ts) |
 | [`AuthStatus.factory.ts`](../../src/tests/factories/AuthStatus.factory.ts) | `authStatusFactory` | `AuthStatus` from [`auth.service`](../../src/services/auth.service.ts) |
 | [`AuthUrlParams.factory.ts`](../../src/tests/factories/AuthUrlParams.factory.ts) | `authUrlParamsFactory` | `parseAuthUrlParams()` return shape |
 | [`VerifiedDiscogsUser.factory.ts`](../../src/tests/factories/VerifiedDiscogsUser.factory.ts) | `verifiedDiscogsUserFactory` | `VerifiedDiscogsUser`, `VerifiedUserResult` |

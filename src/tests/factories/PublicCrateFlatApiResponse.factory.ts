@@ -37,6 +37,25 @@ class PublicCrateFlatApiResponseFactory extends BaseFactory<
 
     return factoryBuilt;
   }
+
+  withPagination(
+    attributes: Partial<PublicCrateFlatApiResponse> = {},
+  ): PublicCrateFlatApiResponse {
+    const pagination: PaginationInfo = {
+      page: 1,
+      pageSize: 50,
+      total: 75,
+      totalPages: 2,
+      hasNextPage: true,
+      hasPreviousPage: false,
+      ...(attributes.pagination ?? {}),
+    };
+
+    return this.build({
+      ...attributes,
+      pagination,
+    });
+  }
 }
 
 export const publicCrateFlatApiResponseFactory =

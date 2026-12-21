@@ -11,6 +11,7 @@ import { playlistsListApiResponseFactory } from "src/tests/factories/PlaylistsLi
 import { publicPlaylistEngagementResponseFactory } from "src/tests/factories/PublicPlaylistEngagementResponse.factory";
 import { publicPlaylistResponseFactory } from "src/tests/factories/PublicPlaylistResponse.factory";
 import {
+  expectLastFetchCalledWith,
   mockFetchErrorOnce,
   mockFetchJsonOnce,
 } from "src/tests/msw/mswFetchTestHelpers";
@@ -130,11 +131,17 @@ describe("recordPublicPlaylistView", () => {
 });
 
 describe("recordPublicPlaylistPlay", () => {
-  it("records a play engagement", async () => {
+  it("posts play engagement for an encoded public playlist id", async () => {
     const body = publicPlaylistEngagementResponseFactory.build();
-    mockFetchJsonOnce("post", "/api/playlists/public/pub-id/play", body);
+    mockFetchJsonOnce("post", "/api/playlists/public/my%2Flist/play", body);
 
-    await expect(recordPublicPlaylistPlay("pub-id")).resolves.toEqual(body);
+    await expect(recordPublicPlaylistPlay("my/list")).resolves.toEqual(body);
+
+    expectLastFetchCalledWith("/api/playlists/public/my%2Flist/play", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
   });
 });
 

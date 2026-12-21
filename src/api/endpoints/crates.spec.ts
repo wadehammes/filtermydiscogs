@@ -71,9 +71,9 @@ describe("fetchCrates", () => {
 });
 
 describe("fetchPublicCrate", () => {
-  it("wraps flat releases with sort order", async () => {
+  it("wraps flat releases, defaults markers, and forwards pagination", async () => {
     const release = releaseFactory.build();
-    const wire = publicCrateFlatApiResponseFactory.build({
+    const wire = publicCrateFlatApiResponseFactory.withPagination({
       releases: [release],
     });
     mockFetchJsonOnce("get", "/api/crates/public/crate-1?all=true", wire);
@@ -84,6 +84,7 @@ describe("fetchPublicCrate", () => {
     expect(result.releases[0]?.release).toEqual(jsonRoundTrip(release));
     expect(result.releases[0]?.sort_order).toBe(1000);
     expect(result.markers).toEqual([]);
+    expect(result.pagination).toEqual(wire.pagination);
   });
 
   it("throws when the crate is private or missing", async () => {
@@ -92,27 +93,6 @@ describe("fetchPublicCrate", () => {
     await expect(fetchPublicCrate("missing")).rejects.toThrow(
       "Crate not found or is private",
     );
-  });
-
-  it("forwards pagination from the flat public crate payload", async () => {
-    const release = releaseFactory.build();
-    const pagination = {
-      page: 1,
-      pageSize: 50,
-      total: 75,
-      totalPages: 2,
-      hasNextPage: true,
-      hasPreviousPage: false,
-    };
-    const wire = publicCrateFlatApiResponseFactory.build({
-      releases: [release],
-      pagination,
-    });
-    mockFetchJsonOnce("get", "/api/crates/public/crate-1?all=true", wire);
-
-    const result = await fetchPublicCrate("crate-1");
-
-    expect(result.pagination).toEqual(pagination);
   });
 });
 
@@ -158,6 +138,25 @@ describe("setReleaseCrateMembership", () => {
         release,
       }),
     ).resolves.toEqual(body);
+  });
+
+  it("encodes the instance id on PUT", async () => {
+    const release = releaseFactory.build();
+    const body = releaseCrateMembershipPutResponseFactory.forCrateIds([]);
+    mockFetchJsonOnce("put", "/api/crates/membership/instance%2F9", body);
+
+    await setReleaseCrateMembership("instance/9", {
+      crateIds: [],
+      release,
+    });
+
+    expectLastFetchCalledWith("/api/crates/membership/instance%2F9", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
   });
 
   it("surfaces API error messages", async () => {
