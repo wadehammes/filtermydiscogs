@@ -62,6 +62,6 @@ Keep handbook context small:
 4. **Review with diffs** — **`git diff -U20`** from merge base ([handbook-review](../../.cursor/skills/handbook-review/SKILL.md)).
 5. **Skills** only when **llms.md** routes there.
 6. **`st view --json`** + **`git log --oneline <parent>..HEAD`** for stack scope.
-7. **Stop hook** — handbook sync + **`lint:all`** + **`test:changed`** same turn as last code change ([session-stop-checks.sh](../../.cursor/hooks/session-stop-checks.sh)).
+7. **Stop hook** — runs **`lint:all`** + changed Jest when relevant; **not** §9 e2e. PR-ready gates: [Verification loops](agent-workflow.md#verification-loops-canonical).
 
 Uncertain → [decisions/README.md](decisions/README.md) or [false-choices.md](decisions/false-choices.md), then **llms.md**.
