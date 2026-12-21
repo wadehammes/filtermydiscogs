@@ -24,6 +24,7 @@ import { PLAYBACK_EMBED_PROGRESS_THROTTLE_MS } from "src/utils/playbackEmbedProg
 import {
   type PlaybackEmbedSessionState,
   selectEmbedPlaybackConfirmed,
+  selectEmbedWatchdogVideoId,
   selectShouldAttemptPlayFromGestureDuringHiddenPoll,
   selectShouldRunHiddenTabPlayerStatePoll,
   selectShouldRunVisibleTabAudibleSyncPoll,
@@ -107,7 +108,6 @@ export interface ReleasePlaybackYoutubeEmbedRefs {
   playbackVideoUiLoadingTargetVideoIdRef: RefObject<string | null>;
   playbackVideoUiLoadingEmbedLoadStartedAtMsRef: RefObject<number | null>;
   playbackVideoUiLoadingCycleStartedAtMsRef: RefObject<number | null>;
-  embedWatchdogVideoIdRef: RefObject<string | null>;
   embedSessionRef: RefObject<PlaybackEmbedSessionState>;
   similarQueueFetchInFlightRef: RefObject<boolean>;
   playFromGestureRetryTimeoutsRef: RefObject<number[]>;
@@ -188,7 +188,6 @@ export const useReleasePlaybackYoutubeEmbed = ({
     playbackVideoUiLoadingTargetVideoIdRef,
     playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
     playbackVideoUiLoadingCycleStartedAtMsRef,
-    embedWatchdogVideoIdRef,
     embedSessionRef,
     similarQueueFetchInFlightRef,
     playFromGestureRetryTimeoutsRef,
@@ -292,7 +291,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
           matchedActiveVideoId: matchedActiveVideoIdRef.current,
           embedVideoId: embedVideoIdRef.current,
           transitionTargetVideoId: playbackVideoTransitionTargetIdRef.current,
-          watchdogVideoId: embedWatchdogVideoIdRef.current,
+          watchdogVideoId: selectEmbedWatchdogVideoId(embedSessionRef.current),
           audibleSignal: definedProps({
             playerState,
             infoDeliveryCurrentTime,
@@ -323,8 +322,8 @@ export const useReleasePlaybackYoutubeEmbed = ({
       matchedActiveVideoIdRef,
       clearPlaybackVideoUiLoading,
       completeEmbedPlaybackHandshake,
+      embedSessionRef,
       embedVideoIdRef,
-      embedWatchdogVideoIdRef,
       isPausedRef,
       isPlaybackVideoUiLoadingRef,
       isPlaying,

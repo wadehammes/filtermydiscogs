@@ -320,6 +320,11 @@ export type PlaybackEmbedSessionState = {
   videoUiLoadingCycleStartedAtMs: number | null;
   loadingTargetVideoId: string | null;
   trackSwitchGraceUntilMs: number | null;
+  watchdogVideoId: string | null;
+  watchdogArmedDelayMs: number | null;
+  watchdogSyncProbeAttempted: boolean;
+  watchdogLoadingRearmCount: number;
+  watchdogInitialPresentationGracePending: boolean;
 };
 
 export const initialPlaybackEmbedSessionState: PlaybackEmbedSessionState = {
@@ -332,7 +337,32 @@ export const initialPlaybackEmbedSessionState: PlaybackEmbedSessionState = {
   videoUiLoadingCycleStartedAtMs: null,
   loadingTargetVideoId: null,
   trackSwitchGraceUntilMs: null,
+  watchdogVideoId: null,
+  watchdogArmedDelayMs: null,
+  watchdogSyncProbeAttempted: false,
+  watchdogLoadingRearmCount: 0,
+  watchdogInitialPresentationGracePending: true,
 };
+
+export const selectEmbedWatchdogVideoId = (
+  session: PlaybackEmbedSessionState,
+): string | null => session.watchdogVideoId;
+
+export const selectEmbedWatchdogArmedDelayMs = (
+  session: PlaybackEmbedSessionState,
+): number | null => session.watchdogArmedDelayMs;
+
+export const selectEmbedWatchdogSyncProbeAttempted = (
+  session: PlaybackEmbedSessionState,
+): boolean => session.watchdogSyncProbeAttempted;
+
+export const selectEmbedWatchdogLoadingRearmCount = (
+  session: PlaybackEmbedSessionState,
+): number => session.watchdogLoadingRearmCount;
+
+export const selectEmbedWatchdogInitialPresentationGracePending = (
+  session: PlaybackEmbedSessionState,
+): boolean => session.watchdogInitialPresentationGracePending;
 
 export type PlaybackEmbedSessionEvent =
   | { type: "embed/session/reset" }
@@ -345,7 +375,16 @@ export type PlaybackEmbedSessionEvent =
   | { type: "embed/ui-loading/target-set"; targetVideoId: string | null }
   | { type: "embed/ui-loading/cleared" }
   | { type: "embed/ui-loading/spinner-cleared" }
-  | { type: "embed/track-switch-grace/marked"; untilMs: number };
+  | { type: "embed/track-switch-grace/marked"; untilMs: number }
+  | { type: "embed/watchdog/prepare-load"; videoId: string | null }
+  | { type: "embed/watchdog/armed"; delayMs: number }
+  | { type: "embed/watchdog/sync-probe-marked" }
+  | { type: "embed/watchdog/loading-rearm-increment" }
+  | { type: "embed/watchdog/confirm-cleanup" }
+  | { type: "embed/watchdog/grace-consumed" }
+  | { type: "embed/watchdog/grace-armed" }
+  | { type: "embed/watchdog/sync-target-video"; videoId: string | null }
+  | { type: "embed/watchdog/clear-target" };
 
 export const reducePlaybackEmbedSession = (
   state: PlaybackEmbedSessionState,
@@ -372,6 +411,8 @@ export const reducePlaybackEmbedSession = (
         loadGeneration: state.loadGeneration + 1,
         loadStartedAtMs: event.nowMs,
         embedConfirmed: false,
+        watchdogSyncProbeAttempted: false,
+        watchdogLoadingRearmCount: 0,
       };
     }
 
@@ -439,6 +480,66 @@ export const reducePlaybackEmbedSession = (
       return {
         ...state,
         trackSwitchGraceUntilMs: event.untilMs,
+      };
+
+    case "embed/watchdog/prepare-load":
+      return {
+        ...state,
+        watchdogVideoId: event.videoId,
+        watchdogSyncProbeAttempted: false,
+        watchdogLoadingRearmCount: 0,
+        watchdogInitialPresentationGracePending: true,
+        watchdogArmedDelayMs: null,
+      };
+
+    case "embed/watchdog/armed":
+      return {
+        ...state,
+        watchdogArmedDelayMs: event.delayMs,
+      };
+
+    case "embed/watchdog/sync-probe-marked":
+      return {
+        ...state,
+        watchdogSyncProbeAttempted: true,
+      };
+
+    case "embed/watchdog/loading-rearm-increment":
+      return {
+        ...state,
+        watchdogLoadingRearmCount: state.watchdogLoadingRearmCount + 1,
+      };
+
+    case "embed/watchdog/confirm-cleanup":
+      return {
+        ...state,
+        watchdogSyncProbeAttempted: false,
+        watchdogLoadingRearmCount: 0,
+        watchdogArmedDelayMs: null,
+      };
+
+    case "embed/watchdog/grace-consumed":
+      return {
+        ...state,
+        watchdogInitialPresentationGracePending: false,
+      };
+
+    case "embed/watchdog/grace-armed":
+      return {
+        ...state,
+        watchdogInitialPresentationGracePending: true,
+      };
+
+    case "embed/watchdog/sync-target-video":
+      return {
+        ...state,
+        watchdogVideoId: event.videoId,
+      };
+
+    case "embed/watchdog/clear-target":
+      return {
+        ...state,
+        watchdogVideoId: null,
       };
 
     default: {

@@ -21,6 +21,7 @@ import {
   EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
   initialPlaybackEmbedSessionState,
   PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
+  reducePlaybackEmbedSession,
 } from "src/utils/playbackEmbedSession";
 import { createQueueItem } from "src/utils/playbackQueue";
 import type {
@@ -42,6 +43,19 @@ const mockRefreshYoutubeEmbedPlayerLayout = getMockedExport<
 const mockLoadAndPlayYoutubeVideo = getMockedExport<
   typeof loadAndPlayYoutubeVideo
 >("src/utils/postYoutubePlayerCommand", "loadAndPlayYoutubeVideo");
+
+const setEmbedWatchdogVideoIdForSpec = (
+  embedSessionRef: { current: typeof initialPlaybackEmbedSessionState },
+  videoId: string | null,
+) => {
+  embedSessionRef.current = reducePlaybackEmbedSession(
+    embedSessionRef.current,
+    {
+      type: "embed/watchdog/sync-target-video",
+      videoId,
+    },
+  );
+};
 
 const expectAudibleConfirmSyncedEmbed = (iframe: HTMLIFrameElement) => {
   expect(mockRefreshYoutubeEmbedPlayerLayout.mock.calls).toEqual(
@@ -118,7 +132,6 @@ const buildHarness = ({
   const playbackVideoUiLoadingCycleStartedAtMsRef = {
     current: null as number | null,
   };
-  const embedWatchdogVideoIdRef = { current: null as string | null };
   const embedSessionRef = {
     current: {
       ...initialPlaybackEmbedSessionState,
@@ -165,7 +178,6 @@ const buildHarness = ({
           playbackVideoUiLoadingTargetVideoIdRef,
           playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
           playbackVideoUiLoadingCycleStartedAtMsRef,
-          embedWatchdogVideoIdRef,
           embedSessionRef,
           similarQueueFetchInFlightRef,
           playFromGestureRetryTimeoutsRef,
@@ -207,8 +219,8 @@ const buildHarness = ({
   return {
     activeVideoIdRef,
     clearPlaybackVideoUiLoading,
+    embedSessionRef,
     embedVideoIdRef,
-    embedWatchdogVideoIdRef,
     isPausedRef,
     isPlayingRef,
     isPlaybackVideoUiLoadingRef,
@@ -679,8 +691,8 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     const {
       activeVideoIdRef,
       clearPlaybackVideoUiLoading,
+      embedSessionRef,
       embedVideoIdRef,
-      embedWatchdogVideoIdRef,
       isPlaybackVideoUiLoadingRef,
       playbackIframeRef,
       playbackVideoUiLoadingTargetVideoIdRef,
@@ -691,7 +703,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     playbackIframeRef.current = { contentWindow } as HTMLIFrameElement;
     isPlaybackVideoUiLoadingRef.current = true;
     playbackVideoUiLoadingTargetVideoIdRef.current = "stale-target-id";
-    embedWatchdogVideoIdRef.current = "next-video-id";
+    setEmbedWatchdogVideoIdForSpec(embedSessionRef, "next-video-id");
     activeVideoIdRef.current = "prev-video-id";
     embedVideoIdRef.current = "next-video-id";
 
@@ -714,8 +726,8 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     const contentWindow = { postMessage } as unknown as Window;
     const {
       clearPlaybackVideoUiLoading,
+      embedSessionRef,
       embedVideoIdRef,
-      embedWatchdogVideoIdRef,
       isPlaybackVideoUiLoadingRef,
       playbackIframeRef,
       playbackVideoUiLoadingCycleStartedAtMsRef,
@@ -726,7 +738,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     isPlaybackVideoUiLoadingRef.current = true;
     playbackVideoUiLoadingCycleStartedAtMsRef.current = Date.now();
     embedVideoIdRef.current = "next-video-id";
-    embedWatchdogVideoIdRef.current = "next-video-id";
+    setEmbedWatchdogVideoIdForSpec(embedSessionRef, "next-video-id");
 
     act(() => {
       jest.advanceTimersByTime(EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
@@ -786,8 +798,8 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     const {
       activeVideoIdRef,
       clearPlaybackVideoUiLoading,
+      embedSessionRef,
       embedVideoIdRef,
-      embedWatchdogVideoIdRef,
       isPlaybackVideoUiLoadingRef,
       playbackIframeRef,
       playbackVideoUiLoadingTargetVideoIdRef,
@@ -800,7 +812,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     playbackVideoUiLoadingTargetVideoIdRef.current = "next-video-id";
     activeVideoIdRef.current = "prev-video-id";
     embedVideoIdRef.current = "prev-video-id";
-    embedWatchdogVideoIdRef.current = null;
+    setEmbedWatchdogVideoIdForSpec(embedSessionRef, null);
 
     result.current.notifyImperativeEmbedLoadStarted();
 
@@ -932,8 +944,8 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
       playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
       playbackVideoUiLoadingCycleStartedAtMsRef,
       playbackVideoUiLoadingTargetVideoIdRef,
+      embedSessionRef,
       embedVideoIdRef,
-      embedWatchdogVideoIdRef,
     } = buildHarness({
       onEmbedPlaybackConfirmed,
       isPlaybackVideoUiLoading: true,
@@ -944,7 +956,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     playbackVideoUiLoadingCycleStartedAtMsRef.current = loadStartedAt;
     playbackVideoUiLoadingTargetVideoIdRef.current = "target-video";
     embedVideoIdRef.current = "other-video";
-    embedWatchdogVideoIdRef.current = "target-video";
+    setEmbedWatchdogVideoIdForSpec(embedSessionRef, "target-video");
 
     jest.useFakeTimers();
     jest.setSystemTime(loadStartedAt);
@@ -1014,7 +1026,6 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
             playbackVideoUiLoadingTargetVideoIdRef: { current: null },
             playbackVideoUiLoadingEmbedLoadStartedAtMsRef: { current: null },
             playbackVideoUiLoadingCycleStartedAtMsRef: { current: null },
-            embedWatchdogVideoIdRef: { current: null },
             embedSessionRef: {
               current: initialPlaybackEmbedSessionState,
             },
@@ -1361,7 +1372,6 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
             playbackVideoUiLoadingTargetVideoIdRef: { current: null },
             playbackVideoUiLoadingEmbedLoadStartedAtMsRef: { current: null },
             playbackVideoUiLoadingCycleStartedAtMsRef: { current: null },
-            embedWatchdogVideoIdRef: { current: null },
             embedSessionRef: {
               current: initialPlaybackEmbedSessionState,
             },
@@ -1482,7 +1492,6 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
             playbackVideoUiLoadingTargetVideoIdRef: { current: null },
             playbackVideoUiLoadingEmbedLoadStartedAtMsRef: { current: null },
             playbackVideoUiLoadingCycleStartedAtMsRef: { current: null },
-            embedWatchdogVideoIdRef: { current: "video-a" },
             embedSessionRef,
             similarQueueFetchInFlightRef,
             playFromGestureRetryTimeoutsRef: { current: [] as number[] },

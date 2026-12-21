@@ -4,6 +4,11 @@ import {
   initialPlaybackEmbedSessionState,
   reducePlaybackEmbedSession,
   selectEmbedPlaybackConfirmed,
+  selectEmbedWatchdogArmedDelayMs,
+  selectEmbedWatchdogInitialPresentationGracePending,
+  selectEmbedWatchdogLoadingRearmCount,
+  selectEmbedWatchdogSyncProbeAttempted,
+  selectEmbedWatchdogVideoId,
   selectShouldAttemptPlayFromGestureDuringHiddenPoll,
   selectShouldRunHiddenTabPlayerStatePoll,
   selectShouldRunVisibleTabAudibleSyncPoll,
@@ -353,6 +358,82 @@ describe("playbackEmbedSession", () => {
 
     expect(fullyCleared.imperativeLoadStartedAtMs).toBe(null);
     expect(fullyCleared.videoUiLoadingCycleStartedAtMs).toBe(null);
+  });
+
+  it("embed/watchdog/prepare-load sets target video and resets probe rearm state", () => {
+    const probed = reducePlaybackEmbedSession(
+      initialPlaybackEmbedSessionState,
+      {
+        type: "embed/watchdog/sync-probe-marked",
+      },
+    );
+    const rearms = reducePlaybackEmbedSession(probed, {
+      type: "embed/watchdog/loading-rearm-increment",
+    });
+
+    const prepared = reducePlaybackEmbedSession(rearms, {
+      type: "embed/watchdog/prepare-load",
+      videoId: "yt-arm",
+    });
+
+    expect(selectEmbedWatchdogVideoId(prepared)).toBe("yt-arm");
+    expect(selectEmbedWatchdogSyncProbeAttempted(prepared)).toBe(false);
+    expect(selectEmbedWatchdogLoadingRearmCount(prepared)).toBe(0);
+    expect(selectEmbedWatchdogInitialPresentationGracePending(prepared)).toBe(
+      true,
+    );
+    expect(selectEmbedWatchdogArmedDelayMs(prepared)).toBe(null);
+  });
+
+  it("embed/watchdog/armed and confirm-cleanup update armed delay and probe flags", () => {
+    let session = reducePlaybackEmbedSession(initialPlaybackEmbedSessionState, {
+      type: "embed/watchdog/armed",
+      delayMs: 5000,
+    });
+    session = reducePlaybackEmbedSession(session, {
+      type: "embed/watchdog/sync-probe-marked",
+    });
+    session = reducePlaybackEmbedSession(session, {
+      type: "embed/watchdog/loading-rearm-increment",
+    });
+
+    expect(selectEmbedWatchdogArmedDelayMs(session)).toBe(5000);
+    expect(selectEmbedWatchdogSyncProbeAttempted(session)).toBe(true);
+    expect(selectEmbedWatchdogLoadingRearmCount(session)).toBe(1);
+
+    session = reducePlaybackEmbedSession(session, {
+      type: "embed/watchdog/confirm-cleanup",
+    });
+
+    expect(selectEmbedWatchdogArmedDelayMs(session)).toBe(null);
+    expect(selectEmbedWatchdogSyncProbeAttempted(session)).toBe(false);
+    expect(selectEmbedWatchdogLoadingRearmCount(session)).toBe(0);
+  });
+
+  it("embed/load/started for a new upload clears watchdog probe and rearm count", () => {
+    const probed = reducePlaybackEmbedSession(
+      initialPlaybackEmbedSessionState,
+      {
+        type: "embed/load/started",
+        videoId: "first",
+        nowMs: 100,
+      },
+    );
+    const withProbe = reducePlaybackEmbedSession(probed, {
+      type: "embed/watchdog/sync-probe-marked",
+    });
+    const withRearm = reducePlaybackEmbedSession(withProbe, {
+      type: "embed/watchdog/loading-rearm-increment",
+    });
+
+    const switched = reducePlaybackEmbedSession(withRearm, {
+      type: "embed/load/started",
+      videoId: "second",
+      nowMs: 200,
+    });
+
+    expect(selectEmbedWatchdogSyncProbeAttempted(switched)).toBe(false);
+    expect(selectEmbedWatchdogLoadingRearmCount(switched)).toBe(0);
   });
 
   it("ignores confirm for a stale video id after load generation moved on", () => {
