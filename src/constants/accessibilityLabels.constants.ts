@@ -22,6 +22,8 @@ export const PLAYBACK_QUEUE_LIST_LABEL = "Playback queue";
 
 export const RELEASE_TRACKLIST_LABEL = "Tracklist";
 
+export const HORIZONTAL_SCROLL_ROW_ARIA_LABEL = "Release format and genre tags";
+
 export const REPORT_WRONG_PUBLIC_PLAYBACK_VIDEO_BUTTON_LABEL = "Report";
 
 export const REPORT_WRONG_PUBLIC_PLAYBACK_VIDEO_ARIA_LABEL =

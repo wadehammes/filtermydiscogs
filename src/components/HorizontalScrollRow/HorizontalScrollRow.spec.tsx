@@ -59,6 +59,44 @@ describe("HorizontalScrollRow", () => {
 
     expect(wrapper.className).toContain(fadeClass);
   });
+
+  it("exposes a keyboard-focusable scroll region when content overflows", () => {
+    const { rerender } = po.renderHorizontalScrollRow({
+      children: <span>2026</span>,
+    });
+    const wrapper = screen.getByTestId(po.testId);
+    const scroll = wrapper.querySelector(`.${styles.scroll}`);
+
+    if (!(scroll instanceof HTMLElement)) {
+      throw new Error("Expected scroll surface");
+    }
+
+    Object.defineProperty(scroll, "scrollWidth", {
+      configurable: true,
+      value: 320,
+    });
+    Object.defineProperty(scroll, "clientWidth", {
+      configurable: true,
+      value: 120,
+    });
+    Object.defineProperty(scroll, "scrollLeft", {
+      configurable: true,
+      value: 0,
+      writable: true,
+    });
+
+    rerender(
+      <HorizontalScrollRow data-testid={po.testId}>
+        <span>2026</span>
+        <span>2025</span>
+        <span>2024</span>
+        <span>2020</span>
+      </HorizontalScrollRow>,
+    );
+
+    expect(scroll).toHaveAttribute("tabindex", "0");
+    expect(scroll).toHaveAttribute("role", "region");
+  });
 });
 
 const supportsScrollTimelineInTests = () => {

@@ -2,12 +2,18 @@
 
 import classNames from "classnames";
 import {
+  type KeyboardEvent,
   type ReactNode,
   useCallback,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import { HORIZONTAL_SCROLL_ROW_ARIA_LABEL } from "src/constants/accessibilityLabels.constants";
+import {
+  applyHorizontalScrollRowKeyAction,
+  resolveHorizontalScrollRowKeyAction,
+} from "src/utils/horizontalScrollRowKeyboard";
 import { resolveHorizontalScrollWheel } from "src/utils/horizontalScrollRowWheel";
 import styles from "./HorizontalScrollRow.module.css";
 
@@ -20,12 +26,14 @@ interface HorizontalScrollRowProps {
   children: ReactNode;
   className?: string | undefined;
   "data-testid"?: string;
+  scrollAriaLabel?: string;
 }
 
 export const HorizontalScrollRow = ({
   children,
   className,
   "data-testid": dataTestId,
+  scrollAriaLabel = HORIZONTAL_SCROLL_ROW_ARIA_LABEL,
 }: HorizontalScrollRowProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -92,6 +100,31 @@ export const HorizontalScrollRow = ({
     updateEndShadow();
   });
 
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (!canScroll) {
+        return;
+      }
+
+      const action = resolveHorizontalScrollRowKeyAction(event.key);
+
+      if (!action) {
+        return;
+      }
+
+      const element = scrollRef.current;
+
+      if (!element) {
+        return;
+      }
+
+      applyHorizontalScrollRowKeyAction(element, action);
+      event.preventDefault();
+      updateEndShadow();
+    },
+    [canScroll, updateEndShadow],
+  );
+
   return (
     <div
       className={classNames(styles.wrapper, {
@@ -106,6 +139,14 @@ export const HorizontalScrollRow = ({
           [styles.scrollTimeline]: canScroll && supportsScrollTimeline,
         })}
         onScroll={updateEndShadow}
+        {...(canScroll
+          ? {
+              "aria-label": scrollAriaLabel,
+              onKeyDown: handleKeyDown,
+              role: "region",
+              tabIndex: 0,
+            }
+          : {})}
       >
         <div ref={contentRef} className={styles.contentTrack}>
           {children}
