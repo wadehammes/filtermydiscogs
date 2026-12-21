@@ -31,7 +31,7 @@ import {
 } from "src/utils/playbackQueue";
 import {
   isQueueItemTrackTitlePlaceholder,
-  resolveQueueItemYoutubeVideoId,
+  resolveQueueItemPersistedYoutubeVideoId,
 } from "src/utils/playbackQueuePresentation";
 import { isQueueItemReplayOfActiveSession } from "src/utils/playbackQueueReplay";
 import type { PlaybackSessionAction } from "src/utils/playbackSessionState";
@@ -253,8 +253,10 @@ export const useReleasePlaybackQueueActions = ({
         youtubeVideoId,
       }: PlayQueueItemOptions = {},
     ) => {
-      const resolvedYoutubeVideoId =
-        youtubeVideoId?.trim() || resolveQueueItemYoutubeVideoId(item);
+      const resolvedYoutubeVideoId = resolveQueueItemPersistedYoutubeVideoId(
+        item,
+        youtubeVideoId,
+      );
 
       if (autoplay && !startPaused) {
         isPausedRef.current = false;
@@ -342,6 +344,14 @@ export const useReleasePlaybackQueueActions = ({
         forceEmbedReload,
       });
 
+      if (
+        needsPlaybackVideoSwitch &&
+        preparedEmbedVideoId &&
+        committedUploadVideoIdForSwitch !== null
+      ) {
+        resetDockEmbedProgress();
+      }
+
       const isVideoSwitchFromPriorUpload =
         matchedUploadVideoIdForLoadingUi !== null &&
         preparedEmbedVideoId !== null &&
@@ -421,6 +431,7 @@ export const useReleasePlaybackQueueActions = ({
       prefetchQueueItemEmbed,
       releaseDetailIdRef,
       releaseRef,
+      resetDockEmbedProgress,
       resolveQueueItemPlayback,
       activeVideoIdRef,
       settleSameUploadQueueAdvance,
@@ -894,9 +905,9 @@ export const useReleasePlaybackQueueActions = ({
       forceEmbedReloadAfterUnavailableSkipRef.current = false;
     }
 
-    const item = queueRef.current[0];
+    const item = queueRef.current[0] ?? null;
 
-    prepareQueueAdvancePlayback(item ?? null, {
+    prepareQueueAdvancePlayback(item, {
       forceEmbedReloadAfterUnavailableSkip,
     });
 

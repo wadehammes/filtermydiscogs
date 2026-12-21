@@ -4,6 +4,7 @@ import { createQueueItem } from "src/utils/playbackQueue";
 import {
   isQueueItemTrackTitlePlaceholder,
   resolvePlaybackPresentationFromQueueItem,
+  resolveQueueItemPreparedYoutubeVideoId,
   resolveQueueItemYoutubeVideoId,
 } from "src/utils/playbackQueuePresentation";
 
@@ -16,6 +17,23 @@ describe("isQueueItemTrackTitlePlaceholder", () => {
     });
 
     expect(isQueueItemTrackTitlePlaceholder(item)).toBe(true);
+  });
+});
+
+describe("resolveQueueItemPreparedYoutubeVideoId", () => {
+  it("prefers the queue item youtubeVideoId over Discogs embed resolution", () => {
+    const item = createQueueItem({
+      release: releaseFactory.withDisplayDefaults({ instance_id: "1" }),
+      trackPosition: "A1",
+      trackTitle: "Moodita",
+      youtubeVideoId: "user-set-yt",
+    });
+    const resolveEmbed = jest.fn(() => "discogs-yt");
+
+    expect(resolveQueueItemPreparedYoutubeVideoId(item, resolveEmbed)).toBe(
+      "user-set-yt",
+    );
+    expect(resolveEmbed).not.toHaveBeenCalled();
   });
 });
 

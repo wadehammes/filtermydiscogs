@@ -917,7 +917,7 @@ describe("useReleasePlaybackQueueActions", () => {
       youtubeVideoId: nextVideoId,
     });
 
-    expect(resetDockEmbedProgress).not.toHaveBeenCalled();
+    expect(resetDockEmbedProgress).toHaveBeenCalledTimes(1);
   });
 
   it("does not reset dock embed progress in playQueueItem on first play (reset runs on imperative embed load)", () => {

@@ -116,6 +116,28 @@ test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => 
     await expectE2eNowPlayingShowsPauseControl(page);
   });
 
+  test("playingStateOnly mock: release modal tracklist play confirms without watchdog skip", {
+    tag: E2E_TAG_FULL_SUITE,
+  }, async ({ page, network }) => {
+    await stubE2eReleaseDetailWithYoutubeVideoId(
+      network,
+      E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnly,
+    );
+    await startE2eAlbumOneTrackPlayback(page);
+
+    await expect(
+      page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
+    ).toBeVisible({ timeout: 20_000 });
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+
+    await expectNoPlaybackSkipReason(
+      page,
+      E2E_WATCHDOG_SKIP_REASON,
+      e2eWatchdogNoSkipWaitMs(),
+    );
+  });
+
   test("syncConfirm mock: cold modal first play confirms on watchdog sync probe without skip", {
     tag: E2E_TAG_FULL_SUITE,
   }, async ({ page, network }) => {

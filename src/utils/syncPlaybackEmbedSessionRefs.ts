@@ -5,6 +5,7 @@ export type PlaybackEmbedSessionRefTarget = {
   playbackVideoUiLoadingEmbedLoadStartedAtMs: { current: number | null };
   playbackVideoUiLoadingCycleStartedAtMs: { current: number | null };
   playbackVideoUiLoadingTargetVideoId: { current: string | null };
+  playbackEmbedLoadStartedAtMs: { current: number | null };
 };
 
 export const syncPlaybackEmbedSessionRefs = (
@@ -18,4 +19,5 @@ export const syncPlaybackEmbedSessionRefs = (
     session.videoUiLoadingCycleStartedAtMs;
   targets.playbackVideoUiLoadingTargetVideoId.current =
     session.loadingTargetVideoId;
+  targets.playbackEmbedLoadStartedAtMs.current = session.loadStartedAtMs;
 };

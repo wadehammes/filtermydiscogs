@@ -28,6 +28,7 @@
         e2eError000: "error",
         e2eEmb15000: "embed150",
         e2eSyncConf1: "syncConfirm",
+        e2eStateOnly1: "playingStateOnly",
       };
       let mode = params.get("mode") || "normal";
       const setCurrentVideoId = (videoId) => {
@@ -48,6 +49,10 @@
       let transportPaused = false;
       let playingIntervalId = null;
       let playbackTimeSeconds = 1;
+      let startPlaybackDebounceId = null;
+      let deferProgressIntervalUntilAfterLoadEmit = false;
+      let loadUploadElapsedCapSeconds = null;
+      let loadUploadElapsedCapReleaseTimeoutId = null;
 
       const clearPlayingInterval = () => {
         if (playingIntervalId !== null) {
@@ -56,8 +61,40 @@
         }
       };
 
+      const releaseLoadUploadElapsedCap = () => {
+        if (loadUploadElapsedCapReleaseTimeoutId !== null) {
+          window.clearTimeout(loadUploadElapsedCapReleaseTimeoutId);
+          loadUploadElapsedCapReleaseTimeoutId = null;
+        }
+
+        loadUploadElapsedCapSeconds = null;
+      };
+
+      const armLoadUploadElapsedCap = () => {
+        releaseLoadUploadElapsedCap();
+
+        loadUploadElapsedCapSeconds = 2;
+        loadUploadElapsedCapReleaseTimeoutId = window.setTimeout(() => {
+          loadUploadElapsedCapReleaseTimeoutId = null;
+          loadUploadElapsedCapSeconds = null;
+        }, 12_000);
+      };
+
+      const emitCurrentTimeSeconds = () => {
+        if (loadUploadElapsedCapSeconds === null) {
+          return playbackTimeSeconds;
+        }
+
+        return Math.min(playbackTimeSeconds, loadUploadElapsedCapSeconds);
+      };
+
       const emitPlaying = () => {
         if (transportPaused) {
+          return;
+        }
+
+        if (mode === "playingStateOnly") {
+          post({ event: "onStateChange", info: YOUTUBE_PLAYER_STATE_PLAYING });
           return;
         }
 
@@ -65,7 +102,7 @@
           event: "infoDelivery",
           info: {
             playerState: YOUTUBE_PLAYER_STATE_PLAYING,
-            currentTime: playbackTimeSeconds,
+            currentTime: emitCurrentTimeSeconds(),
             duration: MOCK_DURATION_SECONDS,
           },
         });
@@ -79,7 +116,7 @@
           event: "infoDelivery",
           info: {
             playerState: YOUTUBE_PLAYER_STATE_PAUSED,
-            currentTime: playbackTimeSeconds,
+            currentTime: emitCurrentTimeSeconds(),
             duration: MOCK_DURATION_SECONDS,
           },
         });
@@ -104,6 +141,42 @@
         });
       };
 
+      const ensurePlayingProgressInterval = () => {
+        if (
+          playingIntervalId !== null ||
+          transportPaused ||
+          deferProgressIntervalUntilAfterLoadEmit ||
+          mode === "silent" ||
+          mode === "syncConfirm" ||
+          mode === "playingStateOnly"
+        ) {
+          return;
+        }
+
+        playingIntervalId = window.setInterval(() => {
+          if (
+            loadUploadElapsedCapSeconds !== null &&
+            playbackTimeSeconds >= loadUploadElapsedCapSeconds
+          ) {
+            emitPlaying();
+            return;
+          }
+
+          playbackTimeSeconds += 1;
+          emitPlaying();
+        }, 350);
+      };
+
+      const scheduleStartPlaybackSignals = () => {
+        if (startPlaybackDebounceId !== null) {
+          return;
+        }
+
+        startPlaybackDebounceId = window.setTimeout(() => {
+          startPlaybackDebounceId = null;
+          startPlaybackSignals();
+        }, 10);
+      };
       const startPlaybackSignals = () => {
         if (mode === "silent") {
           return;
@@ -125,6 +198,7 @@
 
         if (playbackStarted) {
           emitPlaying();
+          ensurePlayingProgressInterval();
           return;
         }
 
@@ -134,10 +208,8 @@
         const emitAfterDelay = () => {
           emitPlaying();
           clearPlayingInterval();
-          playingIntervalId = window.setInterval(() => {
-            playbackTimeSeconds += 1;
-            emitPlaying();
-          }, 350);
+          deferProgressIntervalUntilAfterLoadEmit = false;
+          ensurePlayingProgressInterval();
         };
 
         window.setTimeout(emitAfterDelay, Math.max(0, delayMs));
@@ -163,7 +235,11 @@
         }
 
         if (data.event === "listening") {
-          if (mode !== "syncConfirm" && mode !== "silent") {
+          if (
+            mode !== "syncConfirm" &&
+            mode !== "silent" &&
+            mode !== "playingStateOnly"
+          ) {
             startPlaybackSignals();
           }
           return;
@@ -180,12 +256,20 @@
 
         if (data.func === "playVideo") {
           transportPaused = false;
-          startPlaybackSignals();
+
+          if (playbackStarted) {
+            emitPlaying();
+            ensurePlayingProgressInterval();
+            return;
+          }
+
+          scheduleStartPlaybackSignals();
           return;
         }
 
         if (data.func === "seekTo") {
           const args = Array.isArray(data.args) ? data.args : [];
+          releaseLoadUploadElapsedCap();
           seekPlaybackTo(args[0]);
           return;
         }
@@ -207,6 +291,12 @@
           transportPaused = false;
           playbackStarted = false;
           clearPlayingInterval();
+          if (startPlaybackDebounceId !== null) {
+            window.clearTimeout(startPlaybackDebounceId);
+            startPlaybackDebounceId = null;
+          }
+          deferProgressIntervalUntilAfterLoadEmit = true;
+          armLoadUploadElapsedCap();
           window.setTimeout(startPlaybackSignals, 10);
           return;
         }
@@ -214,11 +304,15 @@
         const syncCommands = ["getPlayerState", "getCurrentTime", "getDuration"];
 
         if (syncCommands.includes(data.func)) {
-          window.setTimeout(startPlaybackSignals, 10);
+          scheduleStartPlaybackSignals();
         }
       });
 
       if (mode === "normal" || mode === "delayed") {
+        armLoadUploadElapsedCap();
+        window.setTimeout(startPlaybackSignals, delayMs);
+      }
+      if (mode === "playingStateOnly") {
         window.setTimeout(startPlaybackSignals, delayMs);
       }
       // syncConfirm: no autoplay signals until the app's watchdog sync probe

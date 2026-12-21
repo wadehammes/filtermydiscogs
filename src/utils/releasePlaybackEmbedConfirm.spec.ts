@@ -180,6 +180,16 @@ describe("releasePlaybackEmbedConfirm", () => {
     ).toBe(200);
   });
 
+  it("resolveEmbedPlaybackConfirmGateStartedAtMs falls back to embed load started after UI loading clear", () => {
+    expect(
+      resolveEmbedPlaybackConfirmGateStartedAtMs({
+        imperativeEmbedLoadStartedAtMs: null,
+        videoUiLoadingCycleStartedAtMs: null,
+        embedLoadStartedAtMs: 500,
+      }),
+    ).toBe(500);
+  });
+
   it("shouldConfirmEmbedPlaybackFromAudibleEmbed rejects PAUSED even when currentTime is positive", () => {
     expect(
       shouldConfirmEmbedPlaybackFromAudibleEmbed({
