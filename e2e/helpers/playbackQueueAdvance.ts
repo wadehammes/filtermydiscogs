@@ -18,6 +18,8 @@ export const stubE2eAlbumYoutubeVideoIds = (
     albumOneYoutubeVideoId?: string;
     albumTwoYoutubeVideoId?: string;
     albumOneDualTrackDistinctVideos?: boolean;
+    albumOneDualTrackTrackAYoutubeVideoId?: string;
+    albumOneDualTrackTrackBYoutubeVideoId?: string;
   },
 ) =>
   network.use(

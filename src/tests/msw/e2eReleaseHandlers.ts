@@ -13,11 +13,14 @@ import {
   E2E_DISCOGS_RELEASE_ID_TWO,
 } from "src/tests/msw/e2eSession.constants";
 import type { DiscogsReleaseDetail } from "src/types/discogs-release-detail.types";
+import { definedProps } from "src/utils/definedProps";
 
 export type E2eReleaseByIdHandlerOptions = {
   albumOneYoutubeVideoId?: string;
   albumTwoYoutubeVideoId?: string;
   albumOneDualTrackDistinctVideos?: boolean;
+  albumOneDualTrackTrackAYoutubeVideoId?: string;
+  albumOneDualTrackTrackBYoutubeVideoId?: string;
   notFoundReleaseIds?: ReadonlySet<string>;
   withSimilarModalPeers?: boolean;
 };
@@ -30,7 +33,12 @@ const buildE2eReleaseDetailsMap = (options: E2eReleaseByIdHandlerOptions) => {
   if (options.albumOneDualTrackDistinctVideos) {
     releaseDetails.set(
       String(E2E_DISCOGS_RELEASE_ID_ONE),
-      buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail(),
+      buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail(
+        definedProps({
+          trackAYoutubeVideoId: options.albumOneDualTrackTrackAYoutubeVideoId,
+          trackBYoutubeVideoId: options.albumOneDualTrackTrackBYoutubeVideoId,
+        }),
+      ),
     );
   } else if (options.albumOneYoutubeVideoId) {
     releaseDetails.set(
@@ -89,7 +97,12 @@ const buildE2eReleaseByIdResponse = (
     options.albumOneDualTrackDistinctVideos
   ) {
     return HttpResponse.json(
-      buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail(),
+      buildE2eAlbumOneDualTrackDistinctVideosReleaseDetail(
+        definedProps({
+          trackAYoutubeVideoId: options.albumOneDualTrackTrackAYoutubeVideoId,
+          trackBYoutubeVideoId: options.albumOneDualTrackTrackBYoutubeVideoId,
+        }),
+      ),
     );
   }
 
