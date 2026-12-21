@@ -5,8 +5,12 @@ import { cratesResponseFactory } from "src/tests/factories/CratesResponse.factor
 import { crateWithCountFactory } from "src/tests/factories/CrateWithCount.factory";
 import { crateWithReleasesResponseFactory } from "src/tests/factories/CrateWithReleasesResponse.factory";
 import { buildDefaultCrateApiFixtures } from "src/tests/fixtures/defaultCrateApiFixtures";
+import { applyE2eCrateLayoutPut } from "src/tests/msw/e2eCrateLayoutPut";
 import type { DiscogsRelease } from "src/types";
-import type { CrateWithCount } from "src/types/crate.types";
+import type {
+  CrateLayoutPutRequest,
+  CrateWithCount,
+} from "src/types/crate.types";
 
 export function createDefaultCrateApiHandlers(options?: {
   releases?: DiscogsRelease[];
@@ -235,7 +239,35 @@ export function createDefaultCrateApiHandlers(options?: {
         return HttpResponse.json({ error: "Crate not found" }, { status: 404 });
       }
 
-      await request.json().catch(() => null);
+      let body: unknown;
+      try {
+        body = await request.json();
+      } catch {
+        return HttpResponse.json(
+          { error: "Invalid request body" },
+          {
+            status: 400,
+          },
+        );
+      }
+
+      const items = (body as CrateLayoutPutRequest | null)?.items;
+      if (!Array.isArray(items)) {
+        return HttpResponse.json(
+          { error: "Invalid request body" },
+          {
+            status: 400,
+          },
+        );
+      }
+
+      const applied = applyE2eCrateLayoutPut(items, crateDetail.releases);
+      if ("error" in applied) {
+        return HttpResponse.json({ error: applied.error }, { status: 400 });
+      }
+
+      crateDetail.releases = applied.releases;
+      crateDetail.markers = applied.markers;
 
       return HttpResponse.json({
         success: true,

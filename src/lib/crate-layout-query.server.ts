@@ -29,7 +29,7 @@ const isMissingLayoutSchemaError = (error: unknown): boolean => {
 };
 
 export const hasCrateSetMarkerDelegate = (): boolean =>
-  Boolean(orm) && "CrateSetMarkers" in orm;
+  typeof orm.CrateSetMarkers?.where === "function";
 
 export type { CrateReleaseLayoutRow, CrateSetMarkerLayoutRow };
 

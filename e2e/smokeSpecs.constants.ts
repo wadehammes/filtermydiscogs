@@ -18,6 +18,7 @@ export const E2E_SMOKE_SPEC_FILES = [
   "authenticated-manual-queue-playback.spec.ts",
   "authenticated-similar-queue-playback.spec.ts",
   "authenticated-crate-packing.spec.ts",
+  "authenticated-crate-layout.spec.ts",
   "authenticated-dashboard.spec.ts",
   "authenticated-settings.spec.ts",
   "authenticated-deployment-update.spec.ts",
