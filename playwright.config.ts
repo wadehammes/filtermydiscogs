@@ -2,7 +2,17 @@ if (process.env.NO_COLOR !== undefined) {
   delete process.env.NO_COLOR;
 }
 
+import { mkdirSync } from "node:fs";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
+import {
+  E2E_COVERAGE_BROWSER_DIR,
+  E2E_COVERAGE_INSPECT_PORT,
+  E2E_COVERAGE_SERVER_DIR,
+  isE2eCoverageEnabled,
+} from "./e2e/e2eCoverage.constants";
+import "./e2e/globalSetup.coverage";
+import "./e2e/globalTeardown.coverage";
 import {
   E2E_TAG_DESKTOP_ONLY_GREP,
   E2E_TAG_MOBILE_ONLY_GREP,
@@ -18,6 +28,17 @@ const port = 6767;
 const baseURL = `http://localhost:${port}`;
 const isCi = Boolean(process.env.CI);
 const isSmokeSuite = process.env.E2E_SMOKE === "1";
+const isE2eCoverage = isE2eCoverageEnabled();
+
+if (isE2eCoverage) {
+  for (const relativeDir of [
+    E2E_COVERAGE_BROWSER_DIR,
+    E2E_COVERAGE_SERVER_DIR,
+    "coverage/e2e",
+  ]) {
+    mkdirSync(path.resolve(relativeDir), { recursive: true });
+  }
+}
 
 const chromiumProject = {
   name: "chromium",
@@ -54,7 +75,10 @@ const e2eWebServerEnv = {
   NEXT_PUBLIC_E2E_DEPLOYMENT_UPDATE_POLLING: "1",
   NEXT_PUBLIC_APP_BUILD_VERSION: E2E_CLIENT_MOUNTED_BUILD_VERSION,
   __NEXT_DISABLE_DEV_OVERLAY_UX: "1",
-  NODE_OPTIONS: "",
+  NODE_OPTIONS: isE2eCoverage ? `--inspect=${E2E_COVERAGE_INSPECT_PORT}` : "",
+  ...(isE2eCoverage
+    ? { NODE_V8_COVERAGE: path.resolve(E2E_COVERAGE_SERVER_DIR) }
+    : {}),
   DISCOGS_CONSUMER_KEY:
     process.env.DISCOGS_CONSUMER_KEY ??
     DISCOGS_OAUTH_TEST_ENV.DISCOGS_CONSUMER_KEY,
@@ -83,6 +107,12 @@ export default defineConfig({
   retries: isCi ? 1 : 0,
   workers,
   reporter: "list",
+  ...(isE2eCoverage
+    ? {
+        globalSetup: "./e2e/globalSetup.coverage.ts",
+        globalTeardown: "./e2e/globalTeardown.coverage.ts",
+      }
+    : {}),
   use: {
     baseURL,
     trace: "on-first-retry",
@@ -93,10 +123,10 @@ export default defineConfig({
       ? "pnpm exec next start -p 6767"
       : "pnpm exec next dev -p 6767",
     url: baseURL,
-    reuseExistingServer: !isCi,
+    reuseExistingServer: !(isCi || isE2eCoverage),
     timeout: 120_000,
-    stdout: "ignore",
-    stderr: "ignore",
+    stdout: isE2eCoverage ? "pipe" : "ignore",
+    stderr: isE2eCoverage ? "pipe" : "ignore",
     env: e2eWebServerEnv,
   },
 });

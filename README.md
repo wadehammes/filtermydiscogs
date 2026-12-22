@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/ci.yml"><img src="https://github.com/wadehammes/filtermydiscogs/actions/workflows/ci.yml/badge.svg?branch=staging" alt="CI" /></a>
   <a href="https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml?query=branch%3Astaging"><img src="https://img.shields.io/badge/E2E%20full-staging%20matrix-2ea043?style=flat-square&logo=githubactions&logoColor=white" alt="E2E full on staging (see Actions for live status)" /></a>
-  <a href="https://codecov.io/gh/wadehammes/filtermydiscogs/branch/staging"><img src="https://codecov.io/gh/wadehammes/filtermydiscogs/branch/staging/graph/badge.svg" alt="Jest line coverage on staging" /></a>
+  <a href="https://codecov.io/gh/wadehammes/filtermydiscogs/branch/staging"><img src="https://codecov.io/gh/wadehammes/filtermydiscogs/branch/staging/graph/badge.svg" alt="Combined Jest and Playwright line coverage on staging" /></a>
 </p>
 
 <p align="center">
@@ -103,6 +103,7 @@ pnpm handbook:check  # handbook sync, spec-pair, endpoint MSW factory gate, audi
 pnpm test            # Jest; CI uses pnpm test:ci:coverage
 pnpm test:coverage   # local coverage; pnpm coverage:gap for sub-90% lines (readable table; --full-paths for copy/paste)
 pnpm test:e2e        # full Playwright locally; smoke: pnpm test:e2e:smoke:ci
+pnpm test:e2e:coverage  # Playwright + lcov for Codecov (after pnpm build:e2e:coverage in CI)
 pnpm a11y:audit      # axe route report (A11Y_AUDIT_STRICT=1 to fail on violations)
 pnpm build && pnpm start
 pnpm scaffold <Name>
@@ -112,7 +113,7 @@ Trunk branch is `staging`. Stacked PRs use the [`st` wrapper](https://gist.githu
 
 ## Contributing
 
-Open PRs against `staging`. CI runs Jest with coverage (Codecov upload), Playwright smoke, and quality gates; pushes to `staging` also run the full E2E matrix. Install the [Codecov GitHub app](https://github.com/apps/codecov) for OIDC uploads. If you set `CODECOV_TOKEN`, use the short upload token from codecov.io, not a long-lived PAT ([details](./docs/handbook/platform.md#codecov-jest-coverage-badge)). Release promotion and `main`: [branching](./docs/handbook/platform.md#branching-and-github-rulesets).
+Open PRs against `staging`. CI runs Jest and Playwright smoke with coverage (Codecov flags `unit` and `e2e`, combined for the staging badge), plus quality gates; pushes to `staging` also run the full E2E matrix and upload that coverage. Install the [Codecov GitHub app](https://github.com/apps/codecov) for OIDC uploads. If you set `CODECOV_TOKEN`, use the short upload token from codecov.io, not a long-lived PAT ([details](./docs/handbook/platform.md#codecov-jest-coverage-badge)). Release promotion and `main`: [branching](./docs/handbook/platform.md#branching-and-github-rulesets).
 
 ## Docs
 

@@ -1,4 +1,3 @@
-import { expect, test } from "@playwright/test";
 import { PALETTE_THEMES } from "../src/utils/themeAppearance";
 import { THEME_CONTRAST_PAIRS } from "../src/utils/themeContrastPairs";
 import {
@@ -6,6 +5,7 @@ import {
   meetsContrast,
   parseCssColorToRgb,
 } from "../src/utils/wcagContrast";
+import { expect, test } from "./fixtures/browser.fixture";
 
 test.describe("palette theme contrast", () => {
   test.beforeEach(async ({ page }) => {

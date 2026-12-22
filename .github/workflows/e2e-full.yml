@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 # One active run per staging ref — a new push cancels the in-flight run; only the latest
 # SHA should finish (no backlog of full matrices). Use workflow_dispatch if the newest
@@ -63,10 +64,29 @@ jobs:
             next-e2e-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'next.config.ts', 'package.json') }}-
             next-e2e-${{ runner.os }}-
       - name: Build for Playwright
-        run: pnpm build:e2e
+        run: pnpm build:e2e:coverage
         env:
           CI: "true"
       - name: Run Playwright
-        run: pnpm exec playwright test --shard=${{ matrix.shard }}/3
+        run: E2E_COVERAGE=1 bash scripts/run-playwright-test.sh --shard=${{ matrix.shard }}/3
         env:
           CI: "true"
+      - name: Normalize Codecov auth
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        run: |
+          if [ -n "$CODECOV_TOKEN" ] && [ "${#CODECOV_TOKEN}" -gt 64 ]; then
+            echo "::warning::CODECOV_TOKEN is ${#CODECOV_TOKEN} characters (upload tokens are short UUIDs). Clearing env so the upload step can use OIDC — delete or fix the secret under GitHub → Settings → Secrets (or install the Codecov GitHub app)."
+            echo "CODECOV_TOKEN=" >> "$GITHUB_ENV"
+          fi
+      - name: Upload e2e coverage to Codecov
+        uses: codecov/codecov-action@4650159d642e33fdc30954ca22638caf0df6cac8 # v5.4.3
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        with:
+          files: coverage/e2e/lcov.info
+          flags: e2e
+          name: e2e-full-shard-${{ matrix.shard }}
+          fail_ci_if_error: false
+          use_oidc: true
+          slug: wadehammes/filtermydiscogs
