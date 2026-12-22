@@ -390,4 +390,38 @@ describe("CollectionCommandPalette", () => {
     expect(options[0]).toHaveAccessibleName("Create crate");
     expect(options[1]).toHaveAccessibleName("Apply filters");
   });
+
+  it("closes the palette when Escape is pressed", async () => {
+    const closePalette = jest.fn();
+    const user = userEvent.setup();
+
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.open({
+        closePalette,
+      }),
+    ).renderCollectionCommandPalette();
+
+    await user.keyboard("{Escape}");
+
+    expect(closePalette).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the palette open when Escape is pressed under a stacked dialog", async () => {
+    const closePalette = jest.fn();
+    const user = userEvent.setup();
+    const stackedDialog = document.createElement("div");
+    stackedDialog.setAttribute("role", "dialog");
+    document.body.append(stackedDialog);
+
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.open({
+        closePalette,
+      }),
+    ).renderCollectionCommandPalette();
+
+    await user.keyboard("{Escape}");
+
+    expect(closePalette).not.toHaveBeenCalled();
+    stackedDialog.remove();
+  });
 });

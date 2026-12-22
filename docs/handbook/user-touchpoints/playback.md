@@ -18,8 +18,8 @@ Hub: [user-touchpoints.md](../user-touchpoints.md). Contract: [playback-embed-in
 | Playlist drawer play | Row/footer play with stale `youtube_id` | Later row wins over slow earlier fetch | `authenticated-playlist-playback` |
 | Multi-track playlist | User-set id, Queue, Play, Next | Same-album distinct embeds; refresh then Play All | `authenticated-playlist-multi-track` |
 | Public playlist transport | See [public-share.md](public-share.md) | Rapid clicks | `public-playlist` |
-| Escape closes modal | Modal dismisses | Crate menu open needs Close | helper `closeReleaseModal`; dedicated Escape **gap** |
-| Browser Back with modal | URL/modal stay consistent | | **gap** |
+| Escape closes modal | Modal dismisses | Crate menu open needs Close | `authenticated-release-modal-history`; crate-menu Close **gap** |
+| Browser Back with modal | URL/modal stay consistent | | `authenticated-release-modal-history` |
 | YouTube override | Save a per-track URL | Invalid URL; clear override | **gap** |
 | Rating / notes in modal | Persist to Discogs | Offline / 502 | **gap** |
 | Mini player open release | Opens modal from dock | | **gap** |

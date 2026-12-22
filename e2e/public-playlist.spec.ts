@@ -74,6 +74,25 @@ test.describe("public shared playlist (MSW)", () => {
     });
   });
 
+  test("report wrong video opens the skip report dialog from a track row", async ({
+    page,
+  }) => {
+    await gotoPublicDemoPlaylist(page);
+    const trackRow = publicPlaylistTrackItemWithTitle(
+      page,
+      formatTrackPositionTitle(E2E_RELEASE_TRACK_POSITION, E2E_TRACK_ONE),
+    );
+    await trackRow.hover();
+    await trackRow.getByRole("button", { name: "Report" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Report skip error" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Report skip error" }),
+    ).toHaveCount(0);
+  });
+
   test("starts playback from Play All without a provider error", async ({
     page,
   }) => {

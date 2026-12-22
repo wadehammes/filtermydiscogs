@@ -1,3 +1,4 @@
+import { e2eTrackPlayButtonLabel } from "src/tests/msw/e2eReleaseDetailData";
 import {
   E2E_ALBUM_ONE,
   E2E_ALBUM_THREE,
@@ -5,9 +6,13 @@ import {
 } from "src/tests/msw/e2eSession.constants";
 import { expect, test } from "./fixtures/publicMsw.fixture";
 import { expectNotOnLogin } from "./helpers/authenticatedExpectations";
+import { expectE2ePlaybackDockElapsedTimeEventuallyAtLeast } from "./helpers/playbackDockControls";
 import { gotoPublicDemoCrate } from "./helpers/publicCrate";
 import { runPublicShareReleaseModalSmoke } from "./helpers/publicShareReleaseModalSmoke";
-import { openPublicReleaseModalByTitle } from "./helpers/releaseModal";
+import {
+  openPublicReleaseModalByTitle,
+  publicReleaseModal,
+} from "./helpers/releaseModal";
 
 test.describe("public shared crate (MSW)", () => {
   test("loads the demo public crate without login", async ({ page }) => {
@@ -37,6 +42,19 @@ test.describe("public shared crate (MSW)", () => {
     await runPublicShareReleaseModalSmoke(page, {
       albumTitle: E2E_ALBUM_ONE,
       openModal: () => openPublicReleaseModalByTitle(page, E2E_ALBUM_ONE),
+    });
+  });
+
+  test("plays a track from the public crate release modal", async ({
+    page,
+  }) => {
+    await gotoPublicDemoCrate(page);
+    await openPublicReleaseModalByTitle(page, E2E_ALBUM_ONE);
+    await publicReleaseModal(page)
+      .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+      .click();
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02", {
+      includeHidden: true,
     });
   });
 });

@@ -6,7 +6,7 @@
 
 ## What users experience
 
-- Open from the collection **Ask** chip or mobile menu (**⌘⇧K**).
+- Open from the collection **Ask** chip or mobile menu (**⌘⇧K**). **Escape** closes the palette unless a stacked dialog (release modal, pick-report) is open.
 - Enter a command → **Run** → preview: either a match count with filter facts, or an ordered set-list with energy role pills (open, ramp, peak, close).
 - From preview: **Apply filters**, **Save view**, **Create crate**, or **Create set crate** (set-list). Example prompts and **Recent** commands reduce retyping.
 - **Report command issue** (footer) or **Report pick** (set-list row) sends feedback for triage.
