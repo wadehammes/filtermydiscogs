@@ -19,4 +19,4 @@ Hub: [user-touchpoints.md](../user-touchpoints.md). Guide: [public-sharing.md](.
 | Signed-in visitor on share URL | Same playback shell | Owner vs listener chrome | **gap** |
 | Share unavailable home / demo links | Return home or open demo | | `public-share-unavailable` |
 
-Public crate/playlist demo ids and catalog `/release/900001` work when `NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED=1` ([`getE2eDemoPublicReleaseDetail`](../../../src/lib/public-share-e2e.server.ts)).
+Public crate/playlist demo ids and catalog `/release/900001` work when `NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED=1` ([`getE2eDemoPublicReleaseDetail`](../../../src/lib/public-share-e2e.server.ts) reads static fixtures from [`public-share-e2e-release-detail.ts`](../../../src/lib/public-share-e2e-release-detail.ts), not MSW factories).

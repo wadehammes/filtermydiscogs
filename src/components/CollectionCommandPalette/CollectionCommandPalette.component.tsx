@@ -96,7 +96,11 @@ export const CollectionCommandPalette = () => {
         return;
       }
 
-      if (pickReportRequest !== null) {
+      if (event.defaultPrevented || pickReportRequest !== null) {
+        return;
+      }
+
+      if (document.querySelectorAll('[role="dialog"]').length > 1) {
         return;
       }
 
