@@ -179,7 +179,7 @@ export const applyCrateLayoutUpdate = async ({
         userId,
         crateId,
         instanceId: releaseOrder.instance_id,
-      }).update({
+      }).updateFirst({
         sortOrder: releaseOrder.sort_order,
         sectionId: releaseOrder.section_id,
       }),

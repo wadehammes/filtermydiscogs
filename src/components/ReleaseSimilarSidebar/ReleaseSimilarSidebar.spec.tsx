@@ -70,7 +70,7 @@ describe("ReleaseSimilarSidebar", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByTestId("fmdReleaseSimilarSidebarSkeleton"),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("aria-busy", "true");
     expect(
       screen.queryByTestId("fmdReleaseSimilarSidebarEmpty"),
     ).not.toBeInTheDocument();
@@ -86,7 +86,7 @@ describe("ReleaseSimilarSidebar", () => {
 
     expect(
       screen.getByTestId("fmdReleaseSimilarSidebarSkeleton"),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("aria-busy", "true");
   });
 
   it("when loading with a visible batch, keeps the header chrome and shows the loading shell", () => {
@@ -98,7 +98,7 @@ describe("ReleaseSimilarSidebar", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByTestId("fmdReleaseSimilarSidebarSkeleton"),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("aria-busy", "true");
   });
 
   it("when loading with a known pool count but no visible batch, shows the loader", () => {
@@ -118,6 +118,6 @@ describe("ReleaseSimilarSidebar", () => {
     ).toHaveTextContent("2 of 3");
     expect(
       screen.getByTestId("fmdReleaseSimilarSidebarSkeleton"),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("aria-busy", "true");
   });
 });

@@ -64,7 +64,7 @@ export async function PATCH(
       userId: userIdNum,
       crateId: id,
       instanceId: releaseId,
-    }).update({ foundAt });
+    }).updateFirst({ foundAt });
 
     if (!updated) {
       return privateRouteJson(
@@ -116,7 +116,7 @@ export async function DELETE(
       userId: userIdNum,
       crateId: id,
       instanceId: releaseId,
-    }).delete();
+    }).deleteFirst();
 
     if (!deleted) {
       return privateRouteJson(

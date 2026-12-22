@@ -42,7 +42,7 @@ const recordPublicPlaylistEngagement = async (
   await orm.Playlists.where({
     userId: playlist.user_id,
     id: playlist.id,
-  }).update({
+  }).updateFirst({
     publicViewCount: nextViewCount,
     publicPlayCount: nextPlayCount,
     updatedAt: ormTimestamp(new Date()),

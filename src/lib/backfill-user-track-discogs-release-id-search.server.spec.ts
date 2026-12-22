@@ -38,7 +38,7 @@ describe("backfillDiscogsReleaseIdsFromDiscogsSearch", () => {
       backfillModule.backfillDiscogsReleaseIdsFromDiscogsSearch;
     mockSearchDiscogsDatabase = jest.mocked(searchModule.searchDiscogsDatabase);
     mockSearchDiscogsDatabase.mockResolvedValue(null);
-    dbMock.orm.UserTracks.update.mockResolvedValue(null);
+    dbMock.orm.UserTracks.updateFirst.mockResolvedValue(null);
   });
 
   it("stores discogs_release_id from a Discogs search when metadata has artist and release title", async () => {
@@ -75,6 +75,6 @@ describe("backfillDiscogsReleaseIdsFromDiscogsSearch", () => {
     });
     expect(patched[0]?.discogs_release_id).toBe(987654);
     expect(dbMock.db.transaction).toHaveBeenCalled();
-    expect(dbMock.orm.UserTracks.update).toHaveBeenCalled();
+    expect(dbMock.orm.UserTracks.updateFirst).toHaveBeenCalled();
   });
 });

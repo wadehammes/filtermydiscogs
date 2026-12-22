@@ -84,7 +84,7 @@ export const backfillDiscogsReleaseIdsFromDiscogsSearch = async ({
 
     await Promise.all(
       updates.map(({ track_key, discogs_release_id }) =>
-        txOrm.UserTracks.where({ userId, trackKey: track_key }).update({
+        txOrm.UserTracks.where({ userId, trackKey: track_key }).updateFirst({
           discogsReleaseId: discogs_release_id,
         }),
       ),

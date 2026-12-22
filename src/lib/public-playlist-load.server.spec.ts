@@ -88,7 +88,7 @@ let mockPlaylistReleaseSnapshotUpsert: jest.MockedFunction<
 >;
 let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
 let mockUserTracksUpdate: jest.MockedFunction<
-  DbModule["orm"]["UserTracks"]["update"]
+  DbModule["orm"]["UserTracks"]["updateFirst"]
 >;
 let mockHydratePublicPlaylistReleases: jest.MockedFunction<
   DiscogsModule["hydratePublicPlaylistReleases"]
@@ -130,7 +130,7 @@ describe("loadPublicPlaylist", () => {
       db.orm.PlaylistReleaseSnapshots.upsert,
     );
     mockUsersFirst = jest.mocked(db.orm.Users.first);
-    mockUserTracksUpdate = jest.mocked(db.orm.UserTracks.update);
+    mockUserTracksUpdate = jest.mocked(db.orm.UserTracks.updateFirst);
     mockPlaylistReleaseSnapshotsAll.mockResolvedValue([] as never);
     mockUsersFirst.mockResolvedValue(
       prismaUserFactory.build({ username: "crate-owner" }),

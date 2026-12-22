@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   try {
     await orm.Users.where({
       discogsUserId: verified.user.userId,
-    }).delete();
+    }).deleteFirst();
   } catch (error) {
     rethrowNextInternalError(error);
     console.error("Error clearing crate data for user:", error);

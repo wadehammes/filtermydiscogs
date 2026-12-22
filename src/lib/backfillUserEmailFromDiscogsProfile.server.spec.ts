@@ -22,7 +22,9 @@ jest.mock("src/lib/discogs-profile-email.server", () => ({
 type DbModule = typeof import("src/lib/db");
 
 let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
-let mockUsersUpdate: jest.MockedFunction<DbModule["orm"]["Users"]["update"]>;
+let mockUsersUpdate: jest.MockedFunction<
+  DbModule["orm"]["Users"]["updateFirst"]
+>;
 
 let backfillUserEmailFromDiscogsProfileIfEmpty: typeof import("src/lib/backfillUserEmailFromDiscogsProfile.server").backfillUserEmailFromDiscogsProfileIfEmpty;
 
@@ -37,7 +39,7 @@ beforeEach(async () => {
   mockFetchDiscogsProfileEmailForLogin.mockReset();
   const db = await import("src/lib/db");
   mockUsersFirst = jest.mocked(db.orm.Users.first);
-  mockUsersUpdate = jest.mocked(db.orm.Users.update);
+  mockUsersUpdate = jest.mocked(db.orm.Users.updateFirst);
   const module = await import(
     "src/lib/backfillUserEmailFromDiscogsProfile.server"
   );

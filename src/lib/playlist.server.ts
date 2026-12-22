@@ -348,7 +348,7 @@ export const addTrackToPlaylist = async (
     throw error;
   }
 
-  await orm.Playlists.where({ userId, id: playlistId }).update({
+  await orm.Playlists.where({ userId, id: playlistId }).updateFirst({
     updatedAt: ormTimestamp(new Date()),
   });
 
@@ -370,7 +370,7 @@ export const removeTrackFromPlaylist = async (
     return false;
   }
 
-  await orm.Playlists.where({ userId, id: playlistId }).update({
+  await orm.Playlists.where({ userId, id: playlistId }).updateFirst({
     updatedAt: ormTimestamp(new Date()),
   });
 
@@ -410,13 +410,17 @@ export const reorderPlaylistTracks = async (
 
     await Promise.all(
       trackKeysInOrder.map((trackKey, index) =>
-        txOrm.PlaylistTracks.where({ userId, playlistId, trackKey }).update({
+        txOrm.PlaylistTracks.where({
+          userId,
+          playlistId,
+          trackKey,
+        }).updateFirst({
           sortOrder: index + 1,
         }),
       ),
     );
 
-    await txOrm.Playlists.where({ userId, id: playlistId }).update({
+    await txOrm.Playlists.where({ userId, id: playlistId }).updateFirst({
       updatedAt: now,
     });
   });

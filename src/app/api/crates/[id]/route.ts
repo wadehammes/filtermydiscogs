@@ -209,7 +209,7 @@ export async function PUT(
     const updatedCrate = await orm.Crates.where({
       userId: userIdNum,
       id,
-    }).update({
+    }).updateFirst({
       ...(updateData.name !== undefined ? { name: updateData.name } : {}),
       ...(updateData.username !== undefined
         ? { username: updateData.username }
@@ -283,7 +283,7 @@ export async function DELETE(
     );
 
     // Verify crate exists and belongs to user, then delete (cascade will delete releases)
-    await orm.Crates.where({ userId: userIdNum, id }).delete();
+    await orm.Crates.where({ userId: userIdNum, id }).deleteFirst();
 
     // Audit log (sensitive operation)
     const { auditDatabaseOperation } = await import("src/lib/api-helpers");

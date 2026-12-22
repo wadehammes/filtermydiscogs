@@ -45,6 +45,26 @@ export const resolveWhatsNewBulletText = (
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "v2026.12.22",
+    highlights: [
+      {
+        id: "playback-modal-dock-embed-sync",
+        badge: "fixed",
+        text: "Playback: starting or switching tracks from the release modal stays in sync with the YouTube embed and dock scrubber, including right after a deploy or refresh.",
+      },
+      {
+        id: "playlists-public-and-queue-load",
+        badge: "fixed",
+        text: "Playlists: tapping a track on a public shared playlist plays from that row; the queue no longer skips ahead while your collection is still loading.",
+      },
+      {
+        id: "release-modal-similar-loading-shell",
+        badge: "improved",
+        text: "Release modal: Similar in your collection shows a steady loading state until pagination finishes, instead of flickering partial matches.",
+      },
+    ],
+  },
+  {
     version: "v2026.12.19",
     highlights: [
       {

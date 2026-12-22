@@ -50,10 +50,10 @@ let mockAuditDatabaseOperation: jest.MockedFunction<
 >;
 let mockCratesFirst: jest.MockedFunction<DbModule["orm"]["Crates"]["first"]>;
 let mockCrateReleasesUpdate: jest.MockedFunction<
-  DbModule["orm"]["CrateReleases"]["update"]
+  DbModule["orm"]["CrateReleases"]["updateFirst"]
 >;
 let mockCrateReleasesDelete: jest.MockedFunction<
-  DbModule["orm"]["CrateReleases"]["delete"]
+  DbModule["orm"]["CrateReleases"]["deleteFirst"]
 >;
 let mockRevalidatePublicCrateShareWhenPublic: jest.MockedFunction<
   PublicShareCacheModule["revalidatePublicCrateShareWhenPublic"]
@@ -83,8 +83,8 @@ beforeAll(async () => {
   );
   mockAuditDatabaseOperation = jest.mocked(apiHelpers.auditDatabaseOperation);
   mockCratesFirst = jest.mocked(db.orm.Crates.first);
-  mockCrateReleasesUpdate = jest.mocked(db.orm.CrateReleases.update);
-  mockCrateReleasesDelete = jest.mocked(db.orm.CrateReleases.delete);
+  mockCrateReleasesUpdate = jest.mocked(db.orm.CrateReleases.updateFirst);
+  mockCrateReleasesDelete = jest.mocked(db.orm.CrateReleases.deleteFirst);
   mockRevalidatePublicCrateShareWhenPublic = jest.mocked(
     publicShareCache.revalidatePublicCrateShareWhenPublic,
   );

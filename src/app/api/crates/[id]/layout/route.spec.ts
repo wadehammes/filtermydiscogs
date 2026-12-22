@@ -42,7 +42,7 @@ let mockGetVerifiedUser: jest.MockedFunction<
 let mockCratesFirst: typeof dbMock.orm.Crates.first;
 let mockCrateReleasesAll: typeof dbMock.orm.CrateReleases.all;
 let mockCrateSetMarkersAll: typeof dbMock.orm.CrateSetMarkers.all;
-let mockCrateReleasesUpdate: typeof dbMock.orm.CrateReleases.update;
+let mockCrateReleasesUpdate: typeof dbMock.orm.CrateReleases.updateFirst;
 let mockCrateSetMarkersDeleteAndCount: typeof dbMock.orm.CrateSetMarkers.deleteAndCount;
 let mockCrateSetMarkersUpsert: typeof dbMock.orm.CrateSetMarkers.upsert;
 let mockTransaction: typeof dbMock.db.transaction;
@@ -89,7 +89,7 @@ beforeAll(async () => {
   mockCratesFirst = dbMock.orm.Crates.first;
   mockCrateReleasesAll = dbMock.orm.CrateReleases.all;
   mockCrateSetMarkersAll = dbMock.orm.CrateSetMarkers.all;
-  mockCrateReleasesUpdate = dbMock.orm.CrateReleases.update;
+  mockCrateReleasesUpdate = dbMock.orm.CrateReleases.updateFirst;
   mockCrateSetMarkersDeleteAndCount = dbMock.orm.CrateSetMarkers.deleteAndCount;
   mockCrateSetMarkersUpsert = dbMock.orm.CrateSetMarkers.upsert;
   mockTransaction = dbMock.db.transaction;

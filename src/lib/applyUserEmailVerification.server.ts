@@ -39,7 +39,7 @@ export const applyUserEmailVerificationToken = async (
 
   const now = ormTimestamp(new Date());
 
-  await orm.Users.where({ discogsUserId: user.discogsUserId }).update({
+  await orm.Users.where({ discogsUserId: user.discogsUserId }).updateFirst({
     email: pendingEmail,
     emailPending: null,
     emailVerifiedAt: now,
