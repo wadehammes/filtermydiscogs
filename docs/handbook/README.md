@@ -21,6 +21,7 @@ How the app is structured, how we write code, how Discogs OAuth and the API feed
 | [glossary.md](glossary.md) | Domain terms (instance vs release, `track_key`, crates vs playlists, …) |
 | [architecture.md](architecture.md) | Stack, folders, data flow |
 | [feature-guides/](feature-guides/README.md) | Product-area essays (playback, sharing, client state, …) |
+| [user-touchpoints.md](user-touchpoints.md) | Every user-facing flow paired with e2e coverage |
 | [conventions.md](conventions.md) | TypeScript, React, CSS, testing (authoritative detail) |
 | [decisions.md](decisions.md) | Decisions hub |
 | [decisions/](decisions/README.md) | Topic X vs Y files + [playbooks.md](decisions/playbooks.md) |

@@ -24,6 +24,7 @@ Local setup (Node, OAuth app, database) stays in the root **[README.md](../../RE
 | Discogs OAuth or upstream API | [discogs.md](discogs.md) |
 | CI, env, deploy, `next.config` | [platform.md](platform.md) |
 | Tests or factories | [conventions.md](conventions.md#testing), [factories.md](factories.md) |
+| Whether a user flow has e2e | [user-touchpoints.md](user-touchpoints.md) |
 
 ## Keeping docs honest
 

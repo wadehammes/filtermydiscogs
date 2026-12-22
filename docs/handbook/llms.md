@@ -12,6 +12,7 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Domain term (`track_key`, public vs owner crate, …) | [glossary.md](glossary.md) |
 | Unsure which pattern (state layer, tests, auth, `st`, Sentry) | [decisions.md](decisions.md) → [decisions/README.md](decisions/README.md) (one topic file) |
 | Why a feature works (playback, share, cache, API) | [feature-guides/README.md](feature-guides/README.md) |
+| User touchpoint vs e2e coverage | [user-touchpoints.md](user-touchpoints.md) |
 | Step-by-step: filter, API, hook, component, analytics, playback | [decisions/playbooks.md](decisions/playbooks.md) |
 | Five-minute stack + data-flow skim | [architecture.md](architecture.md) → Five-minute orientation |
 | Agent session, PR commands, scheduled bots | [agent-workflow.md](agent-workflow.md) + [AGENTS.md](../../AGENTS.md) |
