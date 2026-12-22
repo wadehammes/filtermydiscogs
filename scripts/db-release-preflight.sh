@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only release gate: env pull, migration check, db migrate --show (permit-policy-change).
+# Read-only release gate: env pull, migration check, db migrate --dry-run (permit-policy-change).
 # Contract verify runs in db-verify-build.sh after migrate on Vercel build — not here.
 set -euo pipefail
 
@@ -59,8 +59,8 @@ fi
 echo "db-release-preflight: migration check"
 pnpm exec prisma migration check --quiet
 
-echo "db-release-preflight: migrate preview --to ${MIGRATE_REF}"
-prisma_db db migrate --show --to "${MIGRATE_REF}" --permit-policy-change --no-advance-ref --quiet
+echo "db-release-preflight: migrate dry-run --to ${MIGRATE_REF}"
+prisma_db db migrate --dry-run --to "${MIGRATE_REF}" --permit-policy-change --no-advance-ref --quiet
 
 if [[ "${TARGET}" == "preview" ]]; then
   echo "db-release-preflight: db update dry-run (preview only)"
