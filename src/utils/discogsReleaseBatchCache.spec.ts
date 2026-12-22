@@ -157,4 +157,32 @@ describe("discogsReleaseBatchCache", () => {
     ).toBe("https://i.discogs.com/ssr-thumb.jpg");
     expect(getUncachedDiscogsReleaseIds(queryClient, ["249504"])).toEqual([]);
   });
+
+  it("when a seeded snapshot has no tracklist, fetchDiscogsReleaseDetailsIntoCache still batches the id", async () => {
+    const release = releaseFactory.build({
+      instance_id: "9001",
+      basic_information: {
+        ...releaseFactory.build().basic_information,
+        id: 249504,
+        thumb: "https://i.discogs.com/ssr-thumb.jpg",
+        cover_image: "https://i.discogs.com/ssr-cover.jpg",
+      },
+    });
+    const detail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 249504,
+    });
+
+    seedDiscogsReleaseDetailCacheFromPlaylistReleases(queryClient, [release]);
+    jest.mocked(api.discogsReleaseBatch).mockResolvedValueOnce({
+      "249504": detail,
+    });
+
+    await fetchDiscogsReleaseDetailsIntoCache(queryClient, ["249504"]);
+
+    expect(api.discogsReleaseBatch).toHaveBeenCalledWith(["249504"]);
+    expect(
+      readDiscogsReleaseDetailsFromCache(queryClient, ["249504"]).get("249504")
+        ?.tracklist?.[0]?.duration,
+    ).toBe("3:32");
+  });
 });

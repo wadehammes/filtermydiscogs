@@ -3,6 +3,7 @@ import type { DiscogsReleaseDetail } from "src/types/discogs-release-detail.type
 import type { PlaylistTrackRow } from "src/types/playlist.types";
 import { resolveDiscogsReleaseIdForPlaylistTrack } from "src/utils/discogsReleaseArt";
 import { findTrackIndexByPosition } from "src/utils/releasePlayback";
+import { parseTrackDurationToSeconds } from "src/utils/releasePlaybackTrackVideoMatching";
 
 export const resolvePlaylistTrackReleaseMetaLine = (
   track: Pick<PlaylistTrackRow, "release_title">,
@@ -66,4 +67,49 @@ export const buildPlaylistTrackDurationByTrackKey = (
   }
 
   return durations;
+};
+
+const formatPlaylistDurationClock = (totalSeconds: number): string => {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (hours > 0) {
+    const paddedMinutes = minutes.toString().padStart(2, "0");
+    const paddedSeconds = seconds.toString().padStart(2, "0");
+
+    return `${hours}:${paddedMinutes}:${paddedSeconds}`;
+  }
+
+  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+};
+
+export const formatPlaylistTracksTotalDuration = ({
+  tracks,
+  durationByTrackKey,
+}: {
+  tracks: PlaylistTrackRow[];
+  durationByTrackKey: Map<string, string>;
+}): string | null => {
+  let totalSeconds = 0;
+  let countedTracks = 0;
+
+  for (const track of tracks) {
+    const durationSeconds = parseTrackDurationToSeconds(
+      durationByTrackKey.get(track.track_key),
+    );
+
+    if (durationSeconds === null) {
+      continue;
+    }
+
+    totalSeconds += durationSeconds;
+    countedTracks += 1;
+  }
+
+  if (countedTracks === 0) {
+    return null;
+  }
+
+  return formatPlaylistDurationClock(totalSeconds);
 };

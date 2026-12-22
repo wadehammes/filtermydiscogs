@@ -152,29 +152,6 @@ export const playlistReleaseHasDisplayArt = (
   return thumb.length > 0 || cover.length > 0;
 };
 
-export const collectUniquePlaylistDiscogsReleaseIdsNeedingArtHydration = (
-  tracks: PlaylistTrackRow[],
-  releaseByInstanceId: Map<string, DiscogsRelease>,
-): string[] => {
-  const ids = new Set<string>();
-
-  for (const track of tracks) {
-    const release = releaseByInstanceId.get(String(track.instance_id));
-
-    if (playlistReleaseHasDisplayArt(release)) {
-      continue;
-    }
-
-    const discogsId = resolveDiscogsReleaseIdForPlaylistTrack(track, release);
-
-    if (discogsId !== null) {
-      ids.add(String(discogsId));
-    }
-  }
-
-  return [...ids];
-};
-
 export const buildDiscogsReleaseDetailSeedFromPlaylistRelease = (
   release: DiscogsRelease,
 ): DiscogsReleaseDetail | null => {

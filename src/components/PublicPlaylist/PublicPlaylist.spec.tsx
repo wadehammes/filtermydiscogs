@@ -115,6 +115,62 @@ describe("PublicPlaylistClient", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows Discogs track times on rows and total playlist length in the hero metadata", async () => {
+    const openingRelease = releaseFactory.build({
+      instance_id: "9001",
+      basic_information: {
+        ...releaseFactory.build().basic_information,
+        id: 249504,
+        thumb: "https://i.discogs.com/opening-thumb.jpg",
+        cover_image: "https://i.discogs.com/opening-cover.jpg",
+      },
+    });
+    const closingRelease = releaseFactory.build({
+      instance_id: "9002",
+      basic_information: {
+        ...releaseFactory.build().basic_information,
+        id: 249505,
+        thumb: "https://i.discogs.com/closing-thumb.jpg",
+        cover_image: "https://i.discogs.com/closing-cover.jpg",
+      },
+    });
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        instance_id: "9001",
+        track_key: "9001:A",
+        track_position: "A",
+        discogs_release_id: 249504,
+      }),
+      playlistTrackRowFactory.opening({
+        instance_id: "9002",
+        track_key: "9002:B",
+        track_position: "B",
+        track_title: "Closing",
+        discogs_release_id: 249505,
+        sort_order: 20,
+      }),
+    ];
+    const payload = publicPlaylistResponseFactory.build({
+      playlist: publicPlaylistInfoFactory.forDemoPage({
+        id: po.playlistId,
+        name: "Timed list",
+      }),
+      tracks,
+      releases: [openingRelease, closingRelease],
+      mosaicThumbUrls: [
+        openingRelease.basic_information.thumb,
+        closingRelease.basic_information.thumb,
+      ].filter(Boolean),
+    });
+
+    po.mockPublicPlaylistResponse(payload);
+    po.renderPublicPlaylistClientWithPlaybackShell();
+
+    expect(await screen.findByText("3:32")).toBeVisible();
+    expect(screen.getByText("3:30")).toBeVisible();
+    expect(screen.getByText(/2 tracks · 7:02/)).toBeInTheDocument();
+  });
+
   it("renders a cover collage from unique release art in the summary hero", async () => {
     const payload = publicPlaylistResponseFactory.build({
       playlist: publicPlaylistInfoFactory.forDemoPage({

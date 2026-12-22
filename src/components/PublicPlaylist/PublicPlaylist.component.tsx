@@ -34,6 +34,7 @@ import { formatDate } from "src/utils/dateHelpers";
 import { writeLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";
 import { PLAYLIST_HERO_MOSAIC_MAX_TILES } from "src/utils/playlistMosaic";
 import { orderPlaylistTracks } from "src/utils/playlistPlayback";
+import { formatPlaylistTracksTotalDuration } from "src/utils/playlistTrackDisplay";
 import { resolvePublicPlaylistHeroThumbUrls } from "src/utils/publicPlaylistHeroThumbUrls";
 import styles from "./PublicPlaylist.module.css";
 import { PublicPlaylistFacetSeo } from "./PublicPlaylistFacetSeo.component";
@@ -181,9 +182,15 @@ export const PublicPlaylistClient = ({
       />
     ) : null;
 
+  const totalDurationLabel = formatPlaylistTracksTotalDuration({
+    tracks: orderedTracks,
+    durationByTrackKey: trackDurationByTrackKey,
+  });
+
   const heroMetaParts = [
     playlist.username ? `By ${playlist.username}` : null,
     `${trackCount} track${trackCount !== 1 ? "s" : ""}`,
+    totalDurationLabel,
     playlist.updated_at
       ? `Updated ${formatDate(String(playlist.updated_at))}`
       : null,

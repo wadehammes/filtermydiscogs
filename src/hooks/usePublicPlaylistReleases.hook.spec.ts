@@ -99,9 +99,11 @@ describe("usePublicPlaylistReleases", () => {
     );
   });
 
-  it("when SSR snapshots already include cover art, does not call release batch", async () => {
+  it("when SSR snapshots already include cover art, still hydrates tracklist duration via release batch", async () => {
     const track = playlistTrackRowFactory.opening({
       discogs_release_id: 249504,
+      track_key: "9001:A",
+      track_position: "A",
     });
     const apiRelease = releaseFactory.build({
       instance_id: "9001",
@@ -112,6 +114,11 @@ describe("usePublicPlaylistReleases", () => {
         cover_image: "https://i.discogs.com/ssr-cover.jpg",
       },
     });
+    const detail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 249504,
+    });
+
+    setupFetchDiscogsReleaseMock(mockApi, detail);
 
     const { result } = renderFeatureHook(
       () =>
@@ -123,12 +130,15 @@ describe("usePublicPlaylistReleases", () => {
     );
 
     await waitFor(() => {
-      expect(
-        result.current.releaseByInstanceId.get("9001")?.basic_information.thumb,
-      ).toBe("https://i.discogs.com/ssr-thumb.jpg");
+      expect(result.current.trackDurationByTrackKey.get(track.track_key)).toBe(
+        "3:32",
+      );
     });
 
-    expect(mockApi.discogsReleaseBatch).not.toHaveBeenCalled();
+    expect(
+      result.current.releaseByInstanceId.get("9001")?.basic_information.thumb,
+    ).toBe("https://i.discogs.com/ssr-thumb.jpg");
+    expect(mockApi.discogsReleaseBatch).toHaveBeenCalledWith(["249504"]);
   });
 
   it("dedupes duplicate api releases when building the ordered releases list", async () => {

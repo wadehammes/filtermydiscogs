@@ -33,7 +33,7 @@ Public modal open from URL or grid click prefetches **`GET /api/release/:id?publ
 
 **`snapshotsOnly` server cap:** [`loadPublicPlaylist`](../../../src/lib/public-playlist-load.server.ts) may call [`backfillMissingDisplayArtInSnapshotMap`](../../../src/lib/public-playlist-discogs.server.ts) (at most **`PUBLIC_PLAYLIST_MISSING_ART_BACKFILL_MAX_RELEASE_IDS`** Discogs ids per load) and persist warmed rows so repeat views skip batch. Long-tail rows may still use client batch.
 
-**Client hydrate:** [`usePublicPlaylistReleases`](../../../src/hooks/usePublicPlaylistReleases.hook.ts) runs **`useHydrateDiscogsReleaseDetails`** whenever unique release ids still need art (including while the playback dock is visible) so **Next track** can resolve Discogs embeds after **Play All**. Explicit row picks (**`playPlaylistTrack`**) call **`startPlayback`** with **`startQueueItem`** + **`upcomingQueue`** and **`sameUploadSettleResetProgress: true`** when the pick is not an exact replay (including the demo playlist where every row shares one mock upload id across different releases). A monotonic **play intent** (`generation` + **`track_key`**) drops stale in-flight Discogs resolves so a slow earlier click cannot **`startPlayback`** after a newer row pick. Queue-advance paths (**Next** / **Previous** / dock queue index) pass **`sameUploadQueueAdvance`**. Smoke **`rapid row clicks`** (same spec) asserts the last picked row is now playing after **`expectE2ePlaybackReadyAfterQueueAdvance`**; full-suite dock/queue badge cases stay in the row-switch and **Play All** / **Next** specs. [`PublicPlaylistClient`](../../../src/components/PublicPlaylist/PublicPlaylist.component.tsx) passes SSR **`apiReleases`** into **`usePlaylistPlayback`**, not client-merged releases.
+**Client hydrate:** [`usePublicPlaylistReleases`](../../../src/hooks/usePublicPlaylistReleases.hook.ts) runs **`useHydrateDiscogsReleaseDetails`** for every unique playlist Discogs id (including while the playback dock is visible) so row durations, total playlist length, and **Next track** embeds can resolve after **Play All**. Snapshot seeds without a **`tracklist`** stay incomplete until **`POST /api/release/batch`** fills them. Explicit row picks (**`playPlaylistTrack`**) call **`startPlayback`** with **`startQueueItem`** + **`upcomingQueue`** and **`sameUploadSettleResetProgress: true`** when the pick is not an exact replay (including the demo playlist where every row shares one mock upload id across different releases). A monotonic **play intent** (`generation` + **`track_key`**) drops stale in-flight Discogs resolves so a slow earlier click cannot **`startPlayback`** after a newer row pick. Queue-advance paths (**Next** / **Previous** / dock queue index) pass **`sameUploadQueueAdvance`**. Smoke **`rapid row clicks`** (same spec) asserts the last picked row is now playing after **`expectE2ePlaybackReadyAfterQueueAdvance`**; full-suite dock/queue badge cases stay in the row-switch and **Play All** / **Next** specs. [`PublicPlaylistClient`](../../../src/components/PublicPlaylist/PublicPlaylist.component.tsx) passes SSR **`apiReleases`** into **`usePlaylistPlayback`**, not client-merged releases.
 
 ### Optional `discogsHydration: full` (ops / backfill)
 
@@ -41,11 +41,11 @@ Public modal open from URL or grid click prefetches **`GET /api/release/:id?publ
 
 **Why:** Backfill and admin-style warming without changing the default UX contract for every visitor.
 
-### Client batch only for releases still missing art
+### Client batch for playlist Discogs details
 
-**Decision:** [`collectUniquePlaylistDiscogsReleaseIdsNeedingArtHydration`](../../../src/utils/discogsReleaseArt.ts) batches ids that have a Discogs release id but no thumb/cover on the merged release object.
+**Decision:** [`collectUniquePlaylistDiscogsReleaseIds`](../../../src/utils/discogsReleaseArt.ts) batches every unique Discogs id on the playlist. [`fetchDiscogsReleaseDetailsIntoCache`](../../../src/utils/discogsReleaseBatchCache.ts) refetches cached seeds that have no **`tracklist`**, even when snapshot JSON already has cover art.
 
-**Why:** Avoids refetching covers we already have in snapshot JSON; dedupes ids across many tracks on the same album.
+**Why:** Public snapshots store display art, not per-track durations. Deduping ids across tracks on the same album still keeps the batch small.
 
 ### `UserTrack.discogs_release_id` is necessary but not sufficient
 
@@ -77,11 +77,10 @@ const releases =
 
 ```ts
 // usePublicPlaylistReleases.hook.ts (pattern)
-const uniqueDiscogsReleaseIds =
-  collectUniquePlaylistDiscogsReleaseIdsNeedingArtHydration(
-    tracks,
-    apiReleaseByInstanceId,
-  );
+const uniqueDiscogsReleaseIds = collectUniquePlaylistDiscogsReleaseIds(
+  tracks,
+  apiReleaseByInstanceId,
+);
 
 const { data: hydratedReleaseDetails } = useHydrateDiscogsReleaseDetails({
   releaseIds: uniqueDiscogsReleaseIds,

@@ -6,7 +6,6 @@ import {
   applyDiscogsDetailImagesToRelease,
   buildPlaylistReleaseFromDiscogsDetail,
   collectUniquePlaylistDiscogsReleaseIds,
-  collectUniquePlaylistDiscogsReleaseIdsNeedingArtHydration,
   mergePlaylistReleaseWithDiscogsDetail,
   resolveDiscogsReleaseDetailCoverUri,
   resolveMergedPublicPlaylistReleaseSnapshot,
@@ -76,52 +75,6 @@ describe("resolveMergedPublicPlaylistReleaseSnapshot", () => {
     expect(merged?.basic_information.cover_image).toBe(
       "https://i.discogs.com/crate-cover.jpg",
     );
-  });
-});
-
-describe("collectUniquePlaylistDiscogsReleaseIdsNeedingArtHydration", () => {
-  it("when the playlist snapshot already has cover art, does not request Discogs hydration", () => {
-    const track = playlistTrackRowFactory.opening({
-      discogs_release_id: 249504,
-    });
-    const release = releaseFactory.build({
-      instance_id: "9001",
-      basic_information: {
-        ...releaseFactory.build().basic_information,
-        id: 249504,
-        thumb: "https://i.discogs.com/snapshot-thumb.jpg",
-        cover_image: "https://i.discogs.com/snapshot-cover.jpg",
-      },
-    });
-
-    expect(
-      collectUniquePlaylistDiscogsReleaseIdsNeedingArtHydration(
-        [track],
-        new Map([["9001", release]]),
-      ),
-    ).toEqual([]);
-  });
-
-  it("when snapshot art is missing, includes the discogs release id", () => {
-    const track = playlistTrackRowFactory.opening({
-      discogs_release_id: 249504,
-    });
-    const release = releaseFactory.build({
-      instance_id: "9001",
-      basic_information: {
-        ...releaseFactory.build().basic_information,
-        id: 249504,
-        thumb: "",
-        cover_image: "",
-      },
-    });
-
-    expect(
-      collectUniquePlaylistDiscogsReleaseIdsNeedingArtHydration(
-        [track],
-        new Map([["9001", release]]),
-      ),
-    ).toEqual(["249504"]);
   });
 });
 

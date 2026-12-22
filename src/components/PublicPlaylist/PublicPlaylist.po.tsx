@@ -8,6 +8,7 @@ import {
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
 import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
 import { createMockAppRouter } from "src/tests/mocks/mockAppRouter.mock";
+import { setupFetchDiscogsReleaseMock } from "src/tests/mocks/setupFetchDiscogsReleaseMock";
 import {
   TestProviders,
   testUnauthenticatedAuthState,
@@ -24,6 +25,7 @@ import {
 jest.mock("src/api/urls", () => ({
   api: {
     discogsRelease: jest.fn(),
+    discogsReleaseBatch: jest.fn(),
     playlist: jest.fn(),
     publicPlaylist: jest.fn(),
     recordPublicPlaylistView: jest.fn(),
@@ -43,7 +45,6 @@ const defaultPublicPlaylistEngagementResponse = {
 
 export const mockPublicPlaylistApi = jest.mocked(api.publicPlaylist);
 export const mockPrivatePlaylistApi = jest.mocked(api.playlist);
-const mockDiscogsReleaseApi = jest.mocked(api.discogsRelease);
 
 const mockUsePathname = jest.fn(
   () => `/playlist/${LOGIN_DEMO_PUBLIC_PLAYLIST_ID}`,
@@ -79,12 +80,9 @@ export class PublicPlaylistPageObject extends BasePageObject {
   }
 
   setupPublicPlaylistApiMocks(): void {
-    mockDiscogsReleaseApi.mockImplementation((releaseId: string) =>
-      Promise.resolve(
-        discogsReleaseJsonFactory.withTracklistAndVideos({
-          id: Number(releaseId),
-        }),
-      ),
+    setupFetchDiscogsReleaseMock(
+      mockApi,
+      discogsReleaseJsonFactory.withTracklistAndVideos(),
     );
     mockApiResponse(
       true,

@@ -7,7 +7,7 @@ Hub: [user-touchpoints.md](../user-touchpoints.md). Guide: [public-sharing.md](.
 | `/crate/[id]` demo | Grid without login | Unknown / private id → unavailable page | load: `public-crate`; unavailable: `public-share-unavailable` |
 | Public crate card | Opens `fmdPublicReleaseModal` + tracklist | Stale OAuth cookie still uses `publicShare=1` | `public-crate` modal smoke |
 | Public crate play | Play a track from the modal | Play with no embed | `public-crate`; no-embed **gap** |
-| `/playlist/[id]` demo | Tracklist without login | Partial batch map; 503 then art | `public-playlist` |
+| `/playlist/[id]` demo | Tracklist without login, row times, total length | Partial batch map; 503 then art | `public-playlist` |
 | Playlist Play All | Dock starts | Play All with empty playable set | `public-playlist` |
 | Playlist row play | Elapsed advances | Rapid row clicks land on last pick | `public-playlist` |
 | Playlist row switch | Now-playing follows the new row | Click active row pauses | `public-playlist` |

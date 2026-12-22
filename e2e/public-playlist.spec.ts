@@ -59,6 +59,8 @@ test.describe("public shared playlist (MSW)", () => {
         formatTrackPositionTitle(E2E_RELEASE_TRACK_POSITION, E2E_TRACK_ONE),
       ),
     ).toBeVisible();
+    await expect(page.getByText("3:32").first()).toBeVisible();
+    await expect(page.getByText(/3 tracks · 10:36/)).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Learn more" }),
     ).toHaveAttribute("href", "/about");

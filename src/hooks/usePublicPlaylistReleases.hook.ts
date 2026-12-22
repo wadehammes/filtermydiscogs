@@ -6,7 +6,7 @@ import { useHydrateDiscogsReleaseDetails } from "src/hooks/useHydrateDiscogsRele
 import type { DiscogsRelease } from "src/types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
 import {
-  collectUniquePlaylistDiscogsReleaseIdsNeedingArtHydration,
+  collectUniquePlaylistDiscogsReleaseIds,
   mergePlaylistReleaseWithDiscogsDetail,
   resolveDiscogsReleaseIdForPlaylistTrack,
 } from "src/utils/discogsReleaseArt";
@@ -40,10 +40,7 @@ export const usePublicPlaylistReleases = ({
 
   const uniqueDiscogsReleaseIds = useMemo(
     () =>
-      collectUniquePlaylistDiscogsReleaseIdsNeedingArtHydration(
-        tracks,
-        apiReleaseByInstanceId,
-      ),
+      collectUniquePlaylistDiscogsReleaseIds(tracks, apiReleaseByInstanceId),
     [apiReleaseByInstanceId, tracks],
   );
 

@@ -49,6 +49,22 @@ export const getUncachedDiscogsReleaseIds = (
       ) === undefined,
   );
 
+export const discogsReleaseDetailHasTracklist = (
+  detail: DiscogsReleaseDetail | undefined,
+): boolean => Boolean(detail?.tracklist?.length);
+
+export const getDiscogsReleaseIdsNeedingDetailHydration = (
+  queryClient: QueryClient,
+  releaseIds: string[],
+): string[] =>
+  releaseIds.filter((releaseId) => {
+    const detail = queryClient.getQueryData<DiscogsReleaseDetail>(
+      discogsReleaseQueryOptions(releaseId).queryKey,
+    );
+
+    return !discogsReleaseDetailHasTracklist(detail);
+  });
+
 export const seedDiscogsReleaseDetailCacheFromPlaylistReleases = (
   queryClient: QueryClient,
   playlistReleases: readonly DiscogsRelease[],
@@ -138,7 +154,10 @@ const fetchReleaseBatchChunkUntilCached = async (
     const batchReleases = await api.discogsReleaseBatch(remaining);
     seedDiscogsReleaseDetailCache(queryClient, batchReleases ?? {});
 
-    const nextRemaining = getUncachedDiscogsReleaseIds(queryClient, remaining);
+    const nextRemaining = getDiscogsReleaseIdsNeedingDetailHydration(
+      queryClient,
+      remaining,
+    );
 
     if (nextRemaining.length === 0 || nextRemaining.length >= uncachedBefore) {
       return;
@@ -164,7 +183,10 @@ export const fetchDiscogsReleaseDetailsIntoCache = async (
   releaseIds: readonly string[],
 ): Promise<void> => {
   const uniqueIds = normalizeDiscogsReleaseIds(releaseIds);
-  const idsToFetch = getUncachedDiscogsReleaseIds(queryClient, uniqueIds);
+  const idsToFetch = getDiscogsReleaseIdsNeedingDetailHydration(
+    queryClient,
+    uniqueIds,
+  );
 
   if (idsToFetch.length === 0) {
     return;
