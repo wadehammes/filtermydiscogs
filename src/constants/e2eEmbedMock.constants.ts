@@ -6,7 +6,8 @@ export const E2E_EMBED_MOCK_VIDEO_IDS = {
   error: "e2eError000",
   embed150: "e2eEmb15000",
   syncConfirm: "e2eSyncConf1",
-  playingStateOnly: "e2eStateOnly1",
+  playingStateOnly: "e2eStOnly01",
+  playingStateOnlyAlt: "e2eStOnly02",
 } as const;
 
 export type E2eEmbedMockMode =
@@ -29,6 +30,7 @@ const VIDEO_ID_TO_MODE: Record<string, E2eEmbedMockMode> = {
   [E2E_EMBED_MOCK_VIDEO_IDS.embed150]: "embed150",
   [E2E_EMBED_MOCK_VIDEO_IDS.syncConfirm]: "syncConfirm",
   [E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnly]: "playingStateOnly",
+  [E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnlyAlt]: "playingStateOnly",
 };
 
 export const resolveE2eEmbedMockModeForVideoId = (

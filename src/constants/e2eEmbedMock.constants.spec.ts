@@ -33,6 +33,11 @@ describe("e2eEmbedMock.constants", () => {
         E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnly,
       ),
     ).toBe("playingStateOnly");
+    expect(
+      resolveE2eEmbedMockModeForVideoId(
+        E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnlyAlt,
+      ),
+    ).toBe("playingStateOnly");
     expect(resolveE2eEmbedMockModeForVideoId("unknownVideo1")).toBeNull();
   });
 
@@ -53,6 +58,9 @@ describe("e2eEmbedMock.constants", () => {
     );
     expect(
       isE2eHarnessMockVideoId(E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnly),
+    ).toBe(true);
+    expect(
+      isE2eHarnessMockVideoId(E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnlyAlt),
     ).toBe(true);
   });
 

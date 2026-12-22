@@ -4,7 +4,11 @@ import { buildWhatsNewLastSeenStorageKey } from "src/constants/storageKeys";
 import { WHATS_NEW_LATEST_VERSION } from "src/constants/whatsNew.constants";
 import { authStatusFactory } from "src/tests/factories/AuthStatus.factory";
 import { E2E_SERVER_LATEST_BUILD_VERSION } from "src/tests/msw/e2eBuildVersion.constants";
-import { e2eTrackRowTitleB } from "src/tests/msw/e2eReleaseDetailData";
+import {
+  e2eTrackPlayButtonLabel,
+  e2eTrackPlayButtonLabelB,
+  e2eTrackRowTitleB,
+} from "src/tests/msw/e2eReleaseDetailData";
 import { E2E_ALBUM_ONE } from "src/tests/msw/e2eSession.constants";
 import { createDefaultBuildVersionApiHandlers } from "src/tests/msw/handlers/buildVersion";
 import { E2E_TAG_FULL_SUITE } from "./e2eProjectTags.constants";
@@ -28,6 +32,7 @@ import {
   expectPlaybackSkipReasonVisible,
   playE2eAlbumOneTrackFromCollection,
   startE2eAlbumOneTrackPlayback,
+  stubE2eAlbumOneDualTrackPlayingStateOnly,
   stubE2eDelayedAlbumOneReleaseDetail,
   stubE2eReleaseDetailWithYoutubeVideoId,
 } from "./helpers/embedWatchdog";
@@ -37,6 +42,10 @@ import {
   expectE2ePlaybackDockElapsedTimeEventuallyAtLeast,
 } from "./helpers/playbackDockControls";
 import { expectE2eNowPlayingRegionContains } from "./helpers/playbackQueueAdvance";
+import {
+  expectReleaseModalShowsE2eTracklist,
+  openReleaseModalByTitle,
+} from "./helpers/releaseModal";
 import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
 test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => {
@@ -132,6 +141,68 @@ test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => 
     );
 
     await expectE2eNowPlayingShowsPauseControl(page);
+  });
+
+  test("playingStateOnly mock: release modal track switch without closing confirms without watchdog skip", {
+    tag: E2E_TAG_FULL_SUITE,
+  }, async ({ page, network }) => {
+    stubE2eAlbumOneDualTrackPlayingStateOnly(network);
+    await gotoReleasesWorkspace(page);
+    await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+    await page
+      .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+      .click();
+
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await expectE2eMockEmbedVideoId(
+      page,
+      E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnly,
+    );
+
+    await page
+      .getByRole("button", {
+        name: e2eTrackPlayButtonLabelB(E2E_ALBUM_ONE),
+      })
+      .click();
+
+    await expectE2eNowPlayingRegionContains(
+      page,
+      e2eTrackRowTitleB(E2E_ALBUM_ONE),
+      { includeHidden: true },
+    );
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await expectE2eMockEmbedVideoId(
+      page,
+      E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnlyAlt,
+    );
+
+    await expectNoPlaybackSkipReason(
+      page,
+      E2E_WATCHDOG_SKIP_REASON,
+      e2eWatchdogNoSkipWaitMs(),
+    );
+  });
+
+  test("normal mock: release modal play advances dock elapsed while modal stays open", {
+    tag: E2E_TAG_FULL_SUITE,
+  }, async ({ page, network }) => {
+    await stubE2eReleaseDetailWithYoutubeVideoId(
+      network,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    await gotoReleasesWorkspace(page);
+    await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+    await page
+      .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+      .click();
+
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:01", {
+      includeHidden: true,
+    });
+    await expect(page.getByTestId("fmdReleaseModal")).toBeVisible();
   });
 
   test("playingStateOnly mock: release modal tracklist play confirms without watchdog skip", {

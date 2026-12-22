@@ -46,4 +46,26 @@ describe("AdminYoutubeEmbedTestPanel", () => {
     expect(iframe.getAttribute("src")).toContain("enablejsapi=1");
     expect(screen.getByText(/Active video ID:/)).toBeInTheDocument();
   });
+
+  it("when the embed iframe loads after submit, attaches the load handler and logs listening state", async () => {
+    const user = userEvent.setup();
+
+    po.renderPanel();
+
+    await user.type(
+      screen.getByTestId("fmdAdminYoutubeEmbedTestInput"),
+      "te2jJncBVG4",
+    );
+    await user.click(screen.getByRole("button", { name: "Load embed" }));
+
+    const iframe = await screen.findByTestId("fmdAdminYoutubeEmbedTestIframe");
+
+    iframe.dispatchEvent(new Event("load"));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Iframe load — listening for postMessage events"),
+      ).toBeInTheDocument();
+    });
+  });
 });

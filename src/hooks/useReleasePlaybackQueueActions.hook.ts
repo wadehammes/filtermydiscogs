@@ -21,6 +21,10 @@ import type {
 } from "src/types/releasePlaybackContext.types";
 import { definedProps } from "src/utils/definedProps";
 import {
+  type PlaybackEmbedSessionState,
+  selectEmbedPlaybackConfirmed,
+} from "src/utils/playbackEmbedSession";
+import {
   appendQueueItem,
   createPreviewQueueItem,
   createQueueItem,
@@ -103,6 +107,7 @@ interface QueueActionRefs {
   activeTrackPositionRef: RefObject<string | null>;
   isReleasePreviewRef: RefObject<boolean>;
   playbackSkipSurfaceRef: RefObject<PlaybackSkipSurface>;
+  embedSessionRef: RefObject<PlaybackEmbedSessionState>;
 }
 
 interface UseReleasePlaybackQueueActionsParams {
@@ -208,6 +213,7 @@ export const useReleasePlaybackQueueActions = ({
     activeTrackPositionRef,
     isReleasePreviewRef,
     playbackSkipSurfaceRef,
+    embedSessionRef,
   } = refs;
 
   const resolveQueueItemPlayback = useCallback(
@@ -367,11 +373,16 @@ export const useReleasePlaybackQueueActions = ({
           forceEmbedReload,
           isPlaybackEmbedMounted,
         });
+      const embedPlaybackUnconfirmed = !selectEmbedPlaybackConfirmed(
+        embedSessionRef.current,
+      );
       pendingPlayFromGestureRef.current =
         autoplay &&
         !startPaused &&
         preparedEmbedVideoId !== null &&
-        (needsPlaybackVideoSwitch || !isPlaybackEmbedMounted);
+        (needsPlaybackVideoSwitch ||
+          !isPlaybackEmbedMounted ||
+          embedPlaybackUnconfirmed);
 
       if (autoplay && !startPaused && shouldShowPlaybackVideoLoading) {
         if (isVideoSwitchFromPriorUpload) {
@@ -381,13 +392,23 @@ export const useReleasePlaybackQueueActions = ({
 
         beginPlaybackVideoUiLoading();
         setPlaybackVideoUiLoadingTargetId(preparedEmbedVideoId);
+      } else if (
+        autoplay &&
+        !startPaused &&
+        preparedEmbedVideoId !== null &&
+        !shouldShowPlaybackVideoLoading &&
+        embedPlaybackUnconfirmed
+      ) {
+        beginPlaybackVideoUiLoading();
+        setPlaybackVideoUiLoadingTargetId(preparedEmbedVideoId);
       }
 
       if (
         autoplay &&
         !startPaused &&
         preparedEmbedVideoId &&
-        !needsPlaybackVideoSwitch
+        !needsPlaybackVideoSwitch &&
+        !embedPlaybackUnconfirmed
       ) {
         settleSameUploadQueueAdvance({
           resetProgressForNewRelease: !replaySameTrack,
@@ -448,6 +469,7 @@ export const useReleasePlaybackQueueActions = ({
       matchedActiveVideoIdRef,
       tracksRef,
       embedVideoIdRef.current,
+      embedSessionRef.current,
       isPlaybackEmbedMounted,
     ],
   );
