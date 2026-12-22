@@ -168,6 +168,8 @@ export const useReleasePlaybackProviderImpl = (): {
     useState<string | null>(null);
   const [isPlaybackVideoUiLoading, setIsPlaybackVideoUiLoading] =
     useState(false);
+  const [embedUiLoadingTargetVideoId, setEmbedUiLoadingTargetVideoId] =
+    useState<string | null>(null);
   const [playbackTrackTitleOverride, setPlaybackTrackTitleOverride] = useState<
     string | null
   >(null);
@@ -248,17 +250,19 @@ export const useReleasePlaybackProviderImpl = (): {
         embedSessionRefTargets,
       );
       setIsPlaybackVideoUiLoading(next.videoUiLoading);
+      setEmbedUiLoadingTargetVideoId(next.loadingTargetVideoId);
     },
     [embedSessionRefTargets],
   );
   dispatchEmbedSessionRef.current = dispatchEmbedSession;
   const resetEmbedSession = useCallback(() => {
-    applyPlaybackEmbedSessionEvent(
+    const next = applyPlaybackEmbedSessionEvent(
       embedSessionRef,
       { type: "embed/session/reset" },
       embedSessionRefTargets,
     );
-    setIsPlaybackVideoUiLoading(false);
+    setIsPlaybackVideoUiLoading(next.videoUiLoading);
+    setEmbedUiLoadingTargetVideoId(next.loadingTargetVideoId);
   }, [embedSessionRefTargets]);
   const setPlaybackVideoTransitionTargetIdRef = useRef<
     (videoId: string | null) => void
@@ -474,11 +478,11 @@ export const useReleasePlaybackProviderImpl = (): {
         embedVideoId,
         activeVideoId,
         nowPlayingYoutubeVideoId: nowPlayingQueueItem?.youtubeVideoId ?? null,
-        playbackVideoUiLoadingTargetId:
-          playbackVideoUiLoadingTargetVideoIdRef.current,
+        playbackVideoUiLoadingTargetId: embedUiLoadingTargetVideoId,
       }),
     [
       activeVideoId,
+      embedUiLoadingTargetVideoId,
       embedVideoId,
       nowPlayingQueueItem,
       pendingPreviewVideoUri,
@@ -487,6 +491,30 @@ export const useReleasePlaybackProviderImpl = (): {
       playbackVideoTransitionTargetId,
     ],
   );
+
+  useEffect(() => {
+    if (!isPlaying) {
+      return;
+    }
+
+    const candidate =
+      nowPlayingQueueItem?.youtubeVideoId?.trim() ?? activeVideoId?.trim();
+
+    if (!candidate) {
+      return;
+    }
+
+    if (playbackDockTargetVideoId?.trim() === candidate) {
+      return;
+    }
+
+    setPlaybackDockTargetVideoId(candidate);
+  }, [
+    activeVideoId,
+    isPlaying,
+    nowPlayingQueueItem,
+    playbackDockTargetVideoId,
+  ]);
 
   const isDockProgressChromeVisible = resolveIsDockProgressChromeVisible({
     isMiniPlayerVisible,

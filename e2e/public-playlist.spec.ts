@@ -129,6 +129,8 @@ test.describe("public shared playlist (MSW)", () => {
     await expect(
       page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
     ).toContainText(trackTwoLabel);
+    await expectE2ePlaybackDockDigControlsVisible(page);
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:01");
   });
 
   test("clicking the active playlist row pauses instead of restarting playback", async ({
