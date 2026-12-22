@@ -3,13 +3,18 @@ import type { RenderResult } from "@testing-library/react";
 import { api } from "src/api/urls";
 import { PlaylistDrawerProvider } from "src/components/PlaylistDrawer/PlaylistDrawer.context";
 import { PlaylistDrawerTracks } from "src/components/PlaylistDrawerTracks/PlaylistDrawerTracks.component";
+import { E2E_EMBED_MOCK_VIDEO_IDS } from "src/constants/e2eEmbedMock.constants";
 import {
   BasePageObject,
   type BasePageObjectProps,
 } from "src/tests/BasePageObject.po";
 import { playlistDetailFactory } from "src/tests/factories/PlaylistDetail.factory";
+import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
-import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
+import {
+  mockApiResponse,
+  mockPendingApiResponse,
+} from "src/tests/mocks/mockApiResponse";
 import { setupMockMatchMedia } from "src/tests/mocks/mockMatchMedia.mock";
 import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiMocks";
 import { setupDefaultPlaylistApiMocks } from "src/tests/mocks/setupDefaultPlaylistApiMocks";
@@ -77,6 +82,7 @@ const mockApi = jest.mocked(api);
 const playlistsApiError = new Error("Playlists API request failed");
 
 export class PlaylistDrawerTracksPageObject extends BasePageObject {
+  public readonly mockApi = mockApi;
   public testId = "fmdPlaylistDrawerTracks";
 
   constructor(props: BasePageObjectProps = {}) {
@@ -115,6 +121,42 @@ export class PlaylistDrawerTracksPageObject extends BasePageObject {
       id: E2E_PLAYLIST_ID,
     });
     mockApiResponse(true, mockApi.playlist, playlist, playlistsApiError);
+    this.mockRemoveTrackFromPlaylist(playlist);
+  }
+
+  mockActivePlaylistWithPlayableTracks(
+    tracks: PlaylistDetail["tracks"] = [
+      playlistTrackRowFactory.opening({
+        youtube_id: E2E_EMBED_MOCK_VIDEO_IDS.normal,
+      }),
+    ],
+  ): PlaylistDetail {
+    const playlist = playlistDetailFactory.withTracks(tracks, {
+      id: E2E_PLAYLIST_ID,
+    });
+    mockApiResponse(true, mockApi.playlist, playlist, playlistsApiError);
+    this.mockRemoveTrackFromPlaylist(playlist);
+    return playlist;
+  }
+
+  mockActivePlaylistPending(): (playlist: PlaylistDetail) => void {
+    return mockPendingApiResponse(mockApi.playlist);
+  }
+
+  mockActivePlaylistNotFound(): void {
+    mockApiResponse(false, mockApi.playlist, undefined, playlistsApiError);
+  }
+
+  mockRemoveTrackFromPlaylist(_playlist: PlaylistDetail): void {
+    if (!jest.isMockFunction(mockApi.removeTrackFromPlaylist)) {
+      Object.assign(mockApi, { removeTrackFromPlaylist: jest.fn() });
+    }
+    mockApiResponse(
+      true,
+      mockApi.removeTrackFromPlaylist,
+      undefined,
+      playlistsApiError,
+    );
   }
 
   private playlistDrawerTracksElement(activePlaylistId: string | null) {
