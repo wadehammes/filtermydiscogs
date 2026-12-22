@@ -18,6 +18,7 @@ import {
   resolvePlaylistTrackRowForDiscogsEmbed,
 } from "src/utils/buildPlaylistTrackYoutubeOverrideTarget";
 import { definedProps } from "src/utils/definedProps";
+import { getQueueItemKey } from "src/utils/playbackQueue";
 import { showPlaybackQueueSuccessToast } from "src/utils/playbackQueueToast";
 import {
   applyYoutubeVideoIdToQueueItem,
@@ -534,20 +535,22 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
-      const firstOrderedTrack = orderedTracks[0];
+      const playableTrackKeys = new Set(
+        queueItems.map((item) => getQueueItemKey(item)),
+      );
+      const firstPlayableTrack = orderedTracks.find((row) =>
+        playableTrackKeys.has(row.track_key),
+      );
+      const startTrackKey = firstPlayableTrack?.track_key;
 
-      if (!firstOrderedTrack) {
+      if (!startTrackKey) {
         return;
       }
 
       const generation = beginPlaylistPlaybackGeneration();
-      claimPlaylistPlayIntent(generation, firstOrderedTrack.track_key);
+      claimPlaylistPlayIntent(generation, startTrackKey);
 
-      void startPlaylistAtTrackKey(
-        orderedTracks,
-        firstOrderedTrack.track_key,
-        generation,
-      )
+      void startPlaylistAtTrackKey(orderedTracks, startTrackKey, generation)
         .then((started) => {
           if (started !== "started") {
             return;
