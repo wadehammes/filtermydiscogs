@@ -192,7 +192,7 @@ describe("usePlaylistPlayback", () => {
       expect(mockStartPlayback).toHaveBeenCalled();
     });
 
-    expect(mockClearQueue).toHaveBeenCalled();
+    expect(mockClearQueue).not.toHaveBeenCalled();
     expect(mockStartPlayback).toHaveBeenCalledWith(
       expect.objectContaining({
         trackPosition: "A1",
@@ -233,7 +233,7 @@ describe("usePlaylistPlayback", () => {
       expect(mockStartPlayback).toHaveBeenCalled();
     });
 
-    expect(mockClearQueue).toHaveBeenCalled();
+    expect(mockClearQueue).not.toHaveBeenCalled();
     expect(mockStartPlayback).toHaveBeenCalledWith(
       expect.objectContaining({
         trackPosition: "A2",
@@ -616,6 +616,7 @@ describe("usePlaylistPlayback", () => {
         }),
       );
     });
+    expect(mockClearQueue).not.toHaveBeenCalled();
   });
 
   it("when a later playlist row play finishes first, keeps that row playing after the earlier Discogs fetch resolves", async () => {
@@ -681,8 +682,89 @@ describe("usePlaylistPlayback", () => {
       );
     });
     expect(mockStartPlayback).toHaveBeenCalledTimes(1);
+    expect(mockClearQueue).not.toHaveBeenCalled();
     expect(mockReplaceUpcomingQueue).not.toHaveBeenCalledWith([
       expect.objectContaining({ trackTitle: "Second album" }),
     ]);
+  });
+
+  it("syncPlaylistQueueToTrackOrder does not cancel a later playPlaylistTrack while an earlier Discogs fetch is pending", async () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const firstDetail = buildE2eReleaseDetailWithYoutubeVideoId(
+      111,
+      "First Album",
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    const secondDetail = buildE2eReleaseDetailWithYoutubeVideoId(
+      222,
+      "Second Album",
+      E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
+    );
+    let resolveFirstDetail: ((detail: typeof firstDetail) => void) | undefined;
+
+    mockApi.discogsRelease.mockImplementation((releaseId: string) => {
+      if (releaseId === "111") {
+        return new Promise((resolve) => {
+          resolveFirstDetail = resolve;
+        });
+      }
+
+      return Promise.resolve(secondDetail);
+    });
+
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        discogs_release_id: 111,
+        youtube_id: null,
+        youtube_id_user_set: false,
+      }),
+      playlistTrackRowFactory.opening({
+        track_key: "9002:A1",
+        track_position: "A1",
+        instance_id: "9002",
+        sort_order: 2,
+        track_title: "Second album",
+        discogs_release_id: 222,
+        youtube_id: "dQw4w9WgXcQ",
+        youtube_id_user_set: true,
+      }),
+    ];
+
+    playbackSession.isMiniPlayerVisible = true;
+    playbackSession.isPlaying = true;
+    playbackSession.release = release;
+    playbackSession.activeTrackPosition = "A1";
+    playbackSession.queue = [
+      createQueueItem({
+        release,
+        trackPosition: "A2",
+        trackTitle: "Queued",
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(tracks[0] as (typeof tracks)[0], tracks);
+    result.current.syncPlaylistQueueToTrackOrder(tracks);
+    result.current.playPlaylistTrack(tracks[1] as (typeof tracks)[1], tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledWith(
+        expect.objectContaining({
+          trackTitle: "Second album",
+        }),
+      );
+    });
+
+    resolveFirstDetail?.(firstDetail);
+
+    await waitFor(() => {
+      expect(mockStartPlayback.mock.calls.at(-1)?.[0]).toEqual(
+        expect.objectContaining({
+          trackTitle: "Second album",
+        }),
+      );
+    });
+    expect(mockStartPlayback).toHaveBeenCalledTimes(1);
   });
 });

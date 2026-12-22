@@ -67,6 +67,7 @@ export const usePlaylistPlayback = (options?: {
   const { mutate: recordPublicPlaylistPlay } =
     useRecordPublicPlaylistPlayMutation();
   const playlistPlaybackGenerationRef = useRef(0);
+  const playlistUpcomingSyncGenerationRef = useRef(0);
 
   const beginPlaylistPlaybackGeneration = useCallback(() => {
     const generation = playlistPlaybackGenerationRef.current + 1;
@@ -74,9 +75,21 @@ export const usePlaylistPlayback = (options?: {
     return generation;
   }, []);
 
+  const beginPlaylistUpcomingSyncGeneration = useCallback(() => {
+    const generation = playlistUpcomingSyncGenerationRef.current + 1;
+    playlistUpcomingSyncGenerationRef.current = generation;
+    return generation;
+  }, []);
+
   const isCurrentPlaylistPlaybackGeneration = useCallback(
     (generation: number) =>
       generation === playlistPlaybackGenerationRef.current,
+    [],
+  );
+
+  const isCurrentPlaylistUpcomingSyncGeneration = useCallback(
+    (generation: number) =>
+      generation === playlistUpcomingSyncGenerationRef.current,
     [],
   );
 
@@ -293,12 +306,6 @@ export const usePlaylistPlayback = (options?: {
         const youtubeVideoId =
           startYoutube ??
           resolvePlaylistTrackQueueYoutubeVideoId(startRow, startEmbed);
-
-        if (!isCurrentPlaylistPlaybackGeneration(generation)) {
-          return "superseded";
-        }
-
-        playback.clearQueue();
 
         if (!isCurrentPlaylistPlaybackGeneration(generation)) {
           return "superseded";
@@ -604,7 +611,7 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
-      const syncGeneration = beginPlaylistPlaybackGeneration();
+      const syncGeneration = beginPlaylistUpcomingSyncGeneration();
 
       const upcomingItems = buildPlaylistUpcomingAfterTrackKey(
         orderedTracks,
@@ -615,7 +622,7 @@ export const usePlaylistPlayback = (options?: {
 
       void enrichPlaylistUpcomingQueue(orderedTracks, upcomingItems).then(
         (enrichedUpcoming) => {
-          if (!isCurrentPlaylistPlaybackGeneration(syncGeneration)) {
+          if (!isCurrentPlaylistUpcomingSyncGeneration(syncGeneration)) {
             return;
           }
 
@@ -629,9 +636,9 @@ export const usePlaylistPlayback = (options?: {
     },
     [
       allReleases,
-      beginPlaylistPlaybackGeneration,
+      beginPlaylistUpcomingSyncGeneration,
       enrichPlaylistUpcomingQueue,
-      isCurrentPlaylistPlaybackGeneration,
+      isCurrentPlaylistUpcomingSyncGeneration,
       orderPlaylistTracksWithFreshRows,
       playback,
       playlistQueueYoutubeOmitOverride,
