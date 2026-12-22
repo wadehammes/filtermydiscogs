@@ -1,6 +1,9 @@
 import type { NetworkFixture } from "@msw/playwright";
 import { expect, type Page } from "@playwright/test";
-import { E2E_EMBED_MOCK_DELAYED_PLAYING_MS } from "src/constants/e2eEmbedMock.constants";
+import {
+  E2E_EMBED_MOCK_DELAYED_PLAYING_MS,
+  E2E_EMBED_MOCK_VIDEO_IDS,
+} from "src/constants/e2eEmbedMock.constants";
 import { e2eTrackPlayButtonLabel } from "src/tests/msw/e2eReleaseDetailData";
 import {
   createE2eDelayedReleaseByIdHandler,
@@ -88,6 +91,19 @@ export const stubE2eReleaseDetailWithYoutubeVideoId = (
 ) =>
   network.use(
     createE2eReleaseByIdHandler({ albumOneYoutubeVideoId: youtubeVideoId }),
+  );
+
+export const stubE2eAlbumOneDualTrackPlayingStateOnly = (
+  network: NetworkFixture,
+) =>
+  network.use(
+    createE2eReleaseByIdHandler({
+      albumOneDualTrackDistinctVideos: true,
+      albumOneDualTrackTrackAYoutubeVideoId:
+        E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnly,
+      albumOneDualTrackTrackBYoutubeVideoId:
+        E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnlyAlt,
+    }),
   );
 
 export const stubE2eDelayedAlbumOneReleaseDetail = (

@@ -7,6 +7,7 @@ import type { UserTrackRecordBody } from "src/lib/validation/userTrack.schemas";
 import { discogsTrackFactory } from "src/tests/factories/DiscogsTrack.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
+import { initialPlaybackEmbedSessionState } from "src/utils/playbackEmbedSession";
 import { createQueueItem } from "src/utils/playbackQueue";
 import type { PlaybackSessionAction } from "src/utils/playbackSessionState";
 import {
@@ -80,6 +81,7 @@ const buildHarness = ({
   const activeTrackPositionRef = { current: "A1" as string | null };
   const isReleasePreviewRef = { current: false };
   const playbackSkipSurfaceRef = { current: "unknown" as const };
+  const embedSessionRef = { current: initialPlaybackEmbedSessionState };
   const resetDockEmbedProgress = jest.fn();
   const isPausedRef = { current: false };
   const setPlaybackVideoUiLoadingTargetId = jest.fn();
@@ -159,6 +161,7 @@ const buildHarness = ({
         activeTrackPositionRef,
         isReleasePreviewRef,
         playbackSkipSurfaceRef,
+        embedSessionRef,
       },
     }),
   );
@@ -306,6 +309,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: null },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -397,6 +401,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -485,6 +490,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -569,6 +575,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -655,6 +662,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -745,6 +753,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -770,6 +779,9 @@ describe("useReleasePlaybackQueueActions", () => {
       (videoId: string) => void
     >;
     const resetDockEmbedProgress = jest.fn();
+    const embedSessionRef = {
+      current: { ...initialPlaybackEmbedSessionState, embedConfirmed: true },
+    };
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
@@ -826,6 +838,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef,
         },
       }),
     );
@@ -910,6 +923,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -986,6 +1000,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1066,6 +1081,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: null },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1155,6 +1171,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1229,6 +1246,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: null },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1333,6 +1351,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1446,6 +1465,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1541,6 +1561,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1624,6 +1645,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1720,6 +1742,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A2" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1798,6 +1821,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1876,6 +1900,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: null },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -1978,6 +2003,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -2061,6 +2087,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -2145,6 +2172,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -2244,6 +2272,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );
@@ -2480,6 +2509,7 @@ describe("useReleasePlaybackQueueActions", () => {
           activeTrackPositionRef: { current: "A1" },
           isReleasePreviewRef: { current: false },
           playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: initialPlaybackEmbedSessionState },
         },
       }),
     );

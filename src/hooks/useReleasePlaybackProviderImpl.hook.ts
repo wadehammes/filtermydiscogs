@@ -910,6 +910,7 @@ export const useReleasePlaybackProviderImpl = (): {
       activeTrackPositionRef,
       isReleasePreviewRef,
       playbackSkipSurfaceRef,
+      embedSessionRef,
     },
   });
 

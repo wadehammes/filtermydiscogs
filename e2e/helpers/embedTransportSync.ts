@@ -2,13 +2,22 @@ import { expect, type Page } from "@playwright/test";
 import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
 import { EMBED_TRACK_SWITCH_PAUSE_GRACE_MS } from "src/utils/youtubeIframeEvents";
 
-export const expectE2eNowPlayingShowsPauseControl = async (page: Page) => {
+export const expectE2eNowPlayingShowsPauseControl = async (
+  page: Page,
+  options?: { includeHidden?: boolean },
+) => {
   const nowPlaying = page.getByRole("region", {
     name: NOW_PLAYING_REGION_LABEL,
+    includeHidden: options?.includeHidden ?? false,
   });
 
   await expect(nowPlaying).toBeVisible({ timeout: 15_000 });
-  await expect(nowPlaying.getByRole("button", { name: "Pause" })).toBeVisible({
+  await expect(
+    nowPlaying.getByRole("button", {
+      name: "Pause",
+      includeHidden: options?.includeHidden ?? false,
+    }),
+  ).toBeVisible({
     timeout: 15_000,
   });
 };

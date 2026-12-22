@@ -60,7 +60,6 @@ import {
 import { resolvePlaybackSkipLogDisplay } from "src/utils/playbackSkippedTrackLog";
 import type { appendPlaybackSkipAndSchedule } from "src/utils/playbackSkippedTrackToast";
 import { resolveEmbedConfirmGateMissingAtSkip } from "src/utils/playbackSkipWatchdogSentryTelemetry";
-import { requestYoutubeEmbedPlaybackSync } from "src/utils/postYoutubePlayerCommand";
 import {
   resolveCommittedSessionEmbedVideoId,
   resolveNeedsPlaybackVideoSwitch,
@@ -554,7 +553,7 @@ export const usePlaybackEmbedOrchestration = ({
       logPlaybackEmbedWatchdogDebug("watchdog tick: sync probe", {
         recheckMs: EMBED_WATCHDOG_SYNC_PROBE_RECHECK_MS,
       });
-      requestYoutubeEmbedPlaybackSync(refs.playbackIframeRef.current);
+      youtubeSyncBridgeRef.current.syncEmbedPlaybackState();
       clearEmbedWatchdogSyncProbeTimeout();
       embedWatchdogSyncProbeTimeoutRef.current = window.setTimeout(() => {
         embedWatchdogSyncProbeTimeoutRef.current = null;
@@ -572,6 +571,7 @@ export const usePlaybackEmbedOrchestration = ({
     finishEmbedUnavailableSkipIfStillUnconfirmed,
     isPlaying,
     refs,
+    youtubeSyncBridgeRef,
   ]);
 
   const armEmbedStartWatchdog = useCallback(() => {
@@ -843,6 +843,8 @@ export const usePlaybackEmbedOrchestration = ({
         youtubeSyncBridgeRef.current.notifyImperativeEmbedLoadStarted();
 
         if (trimmedResolvedVideoId) {
+          refs.lastInfoDeliveryCurrentTimeRef.current = undefined;
+          refs.lastYoutubeEmbedPlayerStateRef.current = undefined;
           dispatchEmbedSession({
             type: "embed/load/started",
             videoId: trimmedResolvedVideoId,

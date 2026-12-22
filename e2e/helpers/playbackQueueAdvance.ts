@@ -50,8 +50,14 @@ export const expectE2ePlaybackDockScrubEnabled = async (page: Page) => {
 export const expectE2eNowPlayingRegionContains = async (
   page: Page,
   text: string,
+  options?: { includeHidden?: boolean },
 ) => {
-  await expect(nowPlayingRegion(page)).toContainText(text, {
+  await expect(
+    page.getByRole("region", {
+      name: NOW_PLAYING_REGION_LABEL,
+      includeHidden: options?.includeHidden ?? false,
+    }),
+  ).toContainText(text, {
     timeout: 30_000,
   });
 };

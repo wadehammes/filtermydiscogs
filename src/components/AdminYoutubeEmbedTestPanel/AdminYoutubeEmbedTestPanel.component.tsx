@@ -107,27 +107,31 @@ export const AdminYoutubeEmbedTestPanel = () => {
     };
   }, [activeVideoId, appendLog]);
 
-  const handleIframeLoad = useCallback(() => {
-    enableYoutubeIframeListening(iframeRef.current);
-    appendLog({
-      kind: "info",
-      message: "Iframe load — listening for postMessage events",
-    });
-  }, [appendLog]);
+  const embedMountKey = activeVideoId
+    ? `${activeVideoId}:${loadedAutoplay ? "autoplay" : "manual"}`
+    : null;
 
   useEffect(() => {
     const iframe = iframeRef.current;
 
-    if (!iframe) {
+    if (!(iframe && embedMountKey)) {
       return undefined;
     }
+
+    const handleIframeLoad = () => {
+      enableYoutubeIframeListening(iframe);
+      appendLog({
+        kind: "info",
+        message: "Iframe load — listening for postMessage events",
+      });
+    };
 
     iframe.addEventListener("load", handleIframeLoad);
 
     return () => {
       iframe.removeEventListener("load", handleIframeLoad);
     };
-  }, [handleIframeLoad]);
+  }, [embedMountKey, appendLog]);
 
   const onSubmit = handleSubmit(({ youtubeInput, autoplay }) => {
     const videoId = normalizeYoutubeVideoInput(youtubeInput);
