@@ -184,6 +184,27 @@ test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => 
     );
   });
 
+  test("normal mock: release modal play advances dock elapsed while modal stays open", {
+    tag: E2E_TAG_FULL_SUITE,
+  }, async ({ page, network }) => {
+    await stubE2eReleaseDetailWithYoutubeVideoId(
+      network,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    await gotoReleasesWorkspace(page);
+    await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+    await page
+      .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+      .click();
+
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:01", {
+      includeHidden: true,
+    });
+    await expect(page.getByTestId("fmdReleaseModal")).toBeVisible();
+  });
+
   test("playingStateOnly mock: release modal tracklist play confirms without watchdog skip", {
     tag: E2E_TAG_FULL_SUITE,
   }, async ({ page, network }) => {

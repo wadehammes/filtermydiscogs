@@ -407,7 +407,8 @@ export const useReleasePlaybackQueueActions = ({
         autoplay &&
         !startPaused &&
         preparedEmbedVideoId &&
-        !needsPlaybackVideoSwitch
+        !needsPlaybackVideoSwitch &&
+        !embedPlaybackUnconfirmed
       ) {
         settleSameUploadQueueAdvance({
           resetProgressForNewRelease: !replaySameTrack,

@@ -3,9 +3,10 @@ import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.cons
 import { PLAYBACK_DOCK_VOLUME_STORAGE_KEY } from "src/constants/storageKeys";
 import { PLAYBACK_DOCK_SEEK_SKIP_SECONDS } from "src/utils/playbackEmbedProgress";
 
-const nowPlayingRegion = (page: Page) =>
+const nowPlayingRegion = (page: Page, options?: { includeHidden?: boolean }) =>
   page.getByRole("region", {
     name: NOW_PLAYING_REGION_LABEL,
+    includeHidden: options?.includeHidden ?? false,
   });
 
 export const expectE2ePlaybackDockDigControlsVisible = async (page: Page) => {
@@ -59,6 +60,7 @@ export const expectE2ePlaybackDockElapsedTime = async (
 export const expectE2ePlaybackDockElapsedTimeEventuallyAtLeast = async (
   page: Page,
   elapsedLabel: string,
+  options?: { includeHidden?: boolean },
 ) => {
   const minSeconds = parsePlaybackDockElapsedLabelSeconds(elapsedLabel);
 
@@ -66,7 +68,11 @@ export const expectE2ePlaybackDockElapsedTimeEventuallyAtLeast = async (
     .poll(
       async () =>
         parsePlaybackDockElapsedLabelSeconds(
-          await playbackDockElapsedSpan(page).innerText(),
+          await nowPlayingRegion(page, options)
+            .getByTestId("fmdPlaybackDockTimeLabel")
+            .locator("span")
+            .first()
+            .innerText(),
         ),
       { timeout: 30_000 },
     )
