@@ -311,10 +311,12 @@ export const usePlaylistPlayback = (options?: {
           return "superseded";
         }
 
+        playback.clearQueue();
         playback.startPlayback({
           release: plan.startItem.release,
           trackPosition: plan.startItem.trackPosition,
           trackTitle: plan.startItem.trackTitle,
+          startQueueItem: plan.startItem,
           rebuildAlbumQueue: false,
           startPaused: false,
           playbackSurface: "collection",

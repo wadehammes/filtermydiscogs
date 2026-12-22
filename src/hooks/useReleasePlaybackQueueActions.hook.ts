@@ -633,9 +633,6 @@ export const useReleasePlaybackQueueActions = ({
         rebuildAlbumQueue,
         startPaused,
         ...(youtubeVideoId ? { youtubeVideoId } : {}),
-        ...(upcomingQueue !== undefined
-          ? { sameUploadSettleResetProgress: false }
-          : {}),
       });
     },
     [

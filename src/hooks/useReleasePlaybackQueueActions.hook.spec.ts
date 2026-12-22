@@ -2390,7 +2390,7 @@ describe("useReleasePlaybackQueueActions", () => {
 
     expect(resetDockEmbedProgress).not.toHaveBeenCalled();
     expect(settleSameUploadQueueAdvance).toHaveBeenCalledWith({
-      resetProgressForNewRelease: false,
+      resetProgressForNewRelease: true,
     });
   });
 

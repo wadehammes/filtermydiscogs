@@ -192,7 +192,7 @@ describe("usePlaylistPlayback", () => {
       expect(mockStartPlayback).toHaveBeenCalled();
     });
 
-    expect(mockClearQueue).not.toHaveBeenCalled();
+    expect(mockClearQueue).toHaveBeenCalled();
     expect(mockStartPlayback).toHaveBeenCalledWith(
       expect.objectContaining({
         trackPosition: "A1",
@@ -233,7 +233,7 @@ describe("usePlaylistPlayback", () => {
       expect(mockStartPlayback).toHaveBeenCalled();
     });
 
-    expect(mockClearQueue).not.toHaveBeenCalled();
+    expect(mockClearQueue).toHaveBeenCalled();
     expect(mockStartPlayback).toHaveBeenCalledWith(
       expect.objectContaining({
         trackPosition: "A2",
@@ -616,7 +616,7 @@ describe("usePlaylistPlayback", () => {
         }),
       );
     });
-    expect(mockClearQueue).not.toHaveBeenCalled();
+    expect(mockClearQueue).toHaveBeenCalled();
   });
 
   it("when a later playlist row play finishes first, keeps that row playing after the earlier Discogs fetch resolves", async () => {
@@ -682,7 +682,6 @@ describe("usePlaylistPlayback", () => {
       );
     });
     expect(mockStartPlayback).toHaveBeenCalledTimes(1);
-    expect(mockClearQueue).not.toHaveBeenCalled();
     expect(mockReplaceUpcomingQueue).not.toHaveBeenCalledWith([
       expect.objectContaining({ trackTitle: "Second album" }),
     ]);
