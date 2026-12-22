@@ -515,14 +515,23 @@ Manual follow-up (out of repo): configure **Google Consent Mode v2** in the GTM 
 
 ### Cursor automation secrets
 
-Scheduled Cloud Automations do **not** inherit Vercel env vars. Copy values into the automation's **Secrets** (or the Cloud Agent environment) when a runbook calls production APIs.
+Scheduled **Automations** have **no Secrets tab of their own**. They inherit env vars from the **Cloud Agent environment** you pick on the automation ([Cloud setup](https://cursor.com/docs/cloud-agent/setup) → Secrets; [security](https://cursor.com/docs/cloud-agent/security)).
+
+**Where to add `CRON_SECRET`**
+
+1. [Cloud Agents → Secrets](https://cursor.com/dashboard/cloud-agents) (or your **filtermydiscogs** environment → Secrets).
+2. Add **`CRON_SECRET`** with the **same value** as Vercel production (mark as **Runtime Secret** so it stays out of transcripts). Prefer **environment-scoped** on the env your morning brief uses; **team** scope also works if that env is selected.
+3. Open the **morning brief** automation → **Environment** → select that Cloud environment → **Save** (re-selecting clears stale “skip install” configs that block secret injection — see [Cursor forum](https://forum.cursor.com/t/automation-launched-cloud-agents-get-none-of-their-environments-secrets-env-vars-api-launches-into-the-same-environment-get-all-of-them-multi-repo-environments/163026)).
+4. **New runs only** — secrets inject at agent start; trigger a manual run or wait for the next schedule.
+
+Automations do **not** read Vercel project env automatically.
 
 | Secret | Required for | Source |
 | ------ | ------------ | ------ |
-| **`CRON_SECRET`** | [Morning brief](../../.cursor/automations/morning-production-health-brief.md) **Product pulse** — [`scripts/fetch-morning-brief-pulse.sh`](../../scripts/fetch-morning-brief-pulse.sh) | Vercel project **`filtermydiscogs`** → Environment Variables → **Production** `CRON_SECRET` (must match what production serves) |
-| **`VERCEL_AUTOMATION_BYPASS_SECRET`** (optional) | Same fetch when Vercel **deployment protection** or **Security Checkpoint** blocks headless `curl` | Vercel project → Deployment Protection → [Protection bypass for Automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation) |
+| **`CRON_SECRET`** | [Morning brief](../../.cursor/automations/morning-production-health-brief.md) **Product pulse** — [`scripts/fetch-morning-brief-pulse.sh`](../../scripts/fetch-morning-brief-pulse.sh) | Vercel **`filtermydiscogs`** → Environment Variables → **Production** `CRON_SECRET` |
+| **`VERCEL_AUTOMATION_BYPASS_SECRET`** (optional) | Same fetch when Vercel **deployment protection** or **Security Checkpoint** blocks headless `curl` | Vercel → Deployment Protection → [Protection bypass for Automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation) |
 
-After adding or rotating **`CRON_SECRET`** on Vercel, **redeploy production** and update the morning brief automation secret in the same change. Preflight: `bash scripts/fetch-morning-brief-pulse.sh --check` (secret present) then run without `--check` after deploy.
+After rotating on Vercel, **redeploy production** and update the Cloud Agents secret. Preflight on a new agent run: `bash scripts/fetch-morning-brief-pulse.sh --check` then run without `--check`.
 
 ### Codebase indexing
 

@@ -32,7 +32,7 @@ for arg in "$@"; do
 done
 
 if [[ -z "${CRON_SECRET:-}" ]]; then
-  echo "fetch-morning-brief-pulse: CRON_SECRET is unset — add it to this automation's secrets (same value as Vercel project env CRON_SECRET). See .cursor/automations/morning-production-health-brief.md → Maintainer setup." >&2
+  echo "fetch-morning-brief-pulse: CRON_SECRET is unset — add it under Cloud Agents → Secrets (not on the automation UI), same value as Vercel production, with this automation's Cloud environment selected. See docs/handbook/platform.md#cursor-automation-secrets." >&2
   exit 1
 fi
 
