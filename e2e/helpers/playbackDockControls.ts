@@ -9,8 +9,11 @@ const nowPlayingRegion = (page: Page, options?: { includeHidden?: boolean }) =>
     includeHidden: options?.includeHidden ?? false,
   });
 
-export const expectE2ePlaybackDockDigControlsVisible = async (page: Page) => {
-  const nowPlaying = nowPlayingRegion(page);
+export const expectE2ePlaybackDockScrubVisible = async (
+  page: Page,
+  options?: { includeHidden?: boolean },
+) => {
+  const nowPlaying = nowPlayingRegion(page, options);
 
   await expect(nowPlaying).toBeVisible({ timeout: 15_000 });
   await expect(
@@ -18,8 +21,17 @@ export const expectE2ePlaybackDockDigControlsVisible = async (page: Page) => {
   ).toBeVisible({
     timeout: 15_000,
   });
+};
+
+export const expectE2ePlaybackDockDigControlsVisible = async (
+  page: Page,
+  options?: { includeHidden?: boolean },
+) => {
+  await expectE2ePlaybackDockScrubVisible(page, options);
   await expect(
-    nowPlaying.getByRole("button", { name: "Playback volume" }),
+    nowPlayingRegion(page, options).getByRole("button", {
+      name: "Playback volume",
+    }),
   ).toBeVisible({
     timeout: 15_000,
   });

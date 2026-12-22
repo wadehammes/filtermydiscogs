@@ -40,6 +40,7 @@ import {
 import { isQueueItemReplayOfActiveSession } from "src/utils/playbackQueueReplay";
 import type { PlaybackSessionAction } from "src/utils/playbackSessionState";
 import { resetPlaybackSkipLogToast } from "src/utils/playbackSkippedTrackToast";
+import { isSameReleaseInstance } from "src/utils/releaseNotes";
 import { parseYoutubeVideoId } from "src/utils/releasePlayback";
 import {
   resolveCommittedSessionEmbedVideoId,
@@ -65,6 +66,7 @@ export interface PlayQueueItemOptions {
   forceEmbedReloadAfterUnavailableSkip?: boolean;
   rebuildAlbumQueue?: boolean;
   sameUploadQueueAdvance?: boolean;
+  sameUploadSettleResetProgress?: boolean;
   startPaused?: boolean;
   youtubeVideoId?: string;
 }
@@ -260,6 +262,7 @@ export const useReleasePlaybackQueueActions = ({
         forceEmbedReloadAfterUnavailableSkip = false,
         rebuildAlbumQueue = false,
         sameUploadQueueAdvance = false,
+        sameUploadSettleResetProgress,
         youtubeVideoId,
       }: PlayQueueItemOptions = {},
     ) => {
@@ -280,12 +283,16 @@ export const useReleasePlaybackQueueActions = ({
       });
 
       shouldRebuildAlbumQueueRef.current = rebuildAlbumQueue;
+      const priorRelease = releaseRef.current;
       const replaySameTrack = isQueueItemReplayOfActiveSession(item, {
-        release: releaseRef.current,
+        release: priorRelease,
         activeTrackPosition: activeTrackPositionRef.current,
         isReleasePreview: isReleasePreviewRef.current,
         activeVideoId: activeVideoIdRef.current,
       });
+      const sameReleaseInstance =
+        priorRelease !== null &&
+        isSameReleaseInstance(priorRelease, item.release);
       const isSameRelease = replaySameTrack;
       const forceEmbedReload =
         !resolvedYoutubeVideoId &&
@@ -420,7 +427,9 @@ export const useReleasePlaybackQueueActions = ({
       ) {
         settleSameUploadQueueAdvance({
           resetProgressForNewRelease:
-            sameUploadQueueAdvance && !replaySameTrack,
+            !replaySameTrack &&
+            (sameUploadSettleResetProgress ??
+              (sameUploadQueueAdvance || sameReleaseInstance)),
         });
       }
 
@@ -624,6 +633,9 @@ export const useReleasePlaybackQueueActions = ({
         rebuildAlbumQueue,
         startPaused,
         ...(youtubeVideoId ? { youtubeVideoId } : {}),
+        ...(upcomingQueue !== undefined
+          ? { sameUploadSettleResetProgress: false }
+          : {}),
       });
     },
     [
