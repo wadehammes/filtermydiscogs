@@ -161,7 +161,7 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 
 | Runbook | Role | Output | `open_pr` (scheduled default) | ET cadence (suggested) |
 | ------- | ---- | ------ | ----------------------------- | ---------------------- |
-| [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) | Prod Sentry + Vercel overnight | Slack; ≤1 fix PR | true (≤1 P0/P1) | Daily 7:00 |
+| [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) | Prod Sentry + Vercel overnight (+ product pulse via `CRON_SECRET`) | Slack; ≤1 fix PR | true (≤1 P0/P1) | Daily 7:00 |
 | [sentry-incident-investigation.md](../../.cursor/automations/sentry-incident-investigation.md) | Prod Sentry fixes (TDD) | PR + run summary | true (fix runs) | Daily off-peak |
 | [weekly-ops-health.md](../../.cursor/automations/weekly-ops-health.md) | Dependabot / `pnpm audit` | Slack; ≤**`max_prs`** (default **3**) stacked | true (1 GHSA/layer) | Sun PM |
 | [sentry-feedback-digest.md](../../.cursor/automations/sentry-feedback-digest.md) | User feedback (Ask, playback) | Slack only | false | Mon AM |
@@ -176,6 +176,8 @@ Long runbooks live in git — **not** in the Cursor automation **Instructions** 
 **Ops vs prod:** **npm/Dependabot** → [weekly-ops-health.md](../../.cursor/automations/weekly-ops-health.md) + [ops-health-check skill](../../.cursor/skills/ops-health-check/SKILL.md). **Production errors/traffic/CWV** → [morning-production-health-brief.md](../../.cursor/automations/morning-production-health-brief.md) + [production-health-check skill](../../.cursor/skills/production-health-check/SKILL.md).
 
 **Cloud checkout:** Scheduled runs must use repo branch **`staging`** and **`git pull --ff-only origin staging`** on the first turn ([automation-session-start.md → Repo checkout](../../.cursor/automations/automation-session-start.md#repo-checkout-first-turn--before-load-order)). If an agent reports `automation-session-start.md` missing, it is usually a **stale clone** or **search-only** lookup — not absent from GitHub.
+
+**Morning brief pulse:** Set automation secret **`CRON_SECRET`** to the same value as Vercel production ([platform.md → Cursor automation secrets](platform.md#cursor-automation-secrets)); use [`scripts/fetch-morning-brief-pulse.sh`](../../scripts/fetch-morning-brief-pulse.sh).
 
 Automations follow [Verification loops (canonical)](#verification-loops-canonical) (scheduled-automation row): **`st`** (never **`git checkout -b`** for feature work), **`./scripts/git-commit.sh`**, pre-push **`lint:all`** + **`handbook:check`** (when `src/` or pairing changes) + **`test:changed`**, and **§9** **`pnpm test:e2e`** when substantive per [conventions §9](conventions.md#non-negotiables-substantive-work-and-agents) and Playwright is available — otherwise **`subscribe_github_ci`** and document full-e2e deferral (smoke green ≠ §9). Cron runs should **`git fetch origin staging`** when the checkout may be stale. **`open_pr` automations** (notably [test-coverage.md](../../.cursor/automations/test-coverage.md)) must **`subscribe_github_ci`** after each push and fix failures until required checks are green or the runbook fix budget is exhausted — async equivalent of **`gh pr checks --watch`** on **`/create-pr`**.
 

@@ -259,7 +259,7 @@ Do not set **`NEXT_PUBLIC_SITE_URL`** (or Discogs callback URLs) to typo hosts. 
 | `NEXT_PUBLIC_VERCEL_ENV` | Exposed copy of **`VERCEL_ENV`** (`production`, `preview`, or **`development`** locally). **`DeploymentUpdateToast`** polls only when this is **`production`**. |
 | `VERCEL_GIT_COMMIT_SHA` / `VERCEL_DEPLOYMENT_ID` | Vercel system env vars (enable **Automatically expose System Environment Variables** in project settings). Server-side fallback for [`getAppBuildVersion`](../../src/utils/appBuildVersion.ts). |
 | `ADMIN_USER_ID` | Discogs user ID allowed to access `/admin` |
-| `CRON_SECRET` | Bearer token for cron routes (e.g. **`GET /api/cron/morning-brief-pulse`** — morning brief product pulse; Cursor automation should use the same secret against production) |
+| `CRON_SECRET` | Bearer token for cron routes (e.g. **`GET /api/cron/morning-brief-pulse`** — morning brief product pulse). Set on **Vercel production** and on the [morning brief automation secrets](#cursor-automation-secrets) with the **same value**. |
 | `IP_RATE_LIMIT_MAX` / `IP_RATE_LIMIT_WINDOW` | Default per-IP API rate limit (120 requests / 60s) |
 | `AUTH_ROUTE_RATE_LIMIT_MAX` / `AUTH_ROUTE_RATE_LIMIT_WINDOW` | Per-IP limit for **`/api/auth/*`** (default **60** / 60s) |
 | `PUBLIC_CRATE_RATE_LIMIT_MAX` / `PUBLIC_CRATE_RATE_LIMIT_WINDOW` | Per-IP limit for **`GET /api/crates/public/[id]`** (default **120** / 60s) |
@@ -506,12 +506,32 @@ Manual follow-up (out of repo): configure **Google Consent Mode v2** in the GTM 
 | Glob rules | [`.cursor/rules/css-modules.mdc`](../../.cursor/rules/css-modules.mdc), [`api-routes.mdc`](../../.cursor/rules/api-routes.mdc), [`hook-specs.mdc`](../../.cursor/rules/hook-specs.mdc), [`msw-jest.mdc`](../../.cursor/rules/msw-jest.mdc) |
 | Slash commands | [`.cursor/commands/`](../../.cursor/commands/) — **`/handbook-review`**, **`/create-pr`** ([agent-workflow.md](agent-workflow.md)) |
 | Maintainer cost (Herdr + `agent`) | [maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md) — repo root cwd, **`composer-2.5`**, [Herdr and Zed](#herdr-and-zed-maintainer-workflow) |
-| Scheduled automations | [`.cursor/automations/`](../../.cursor/automations/) — policy in git; index [agent-workflow.md → Cursor automations](agent-workflow.md#cursor-automations-scheduled-agents); [automation-session-start.md](../../.cursor/automations/automation-session-start.md) + **Run path** + [templates/](../../.cursor/automations/templates/); trigger JSON [automation-trigger-scope.md](../../.cursor/automations/automation-trigger-scope.md); models [automation-model-tier.md](../../.cursor/automations/automation-model-tier.md); PR dedup [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md) |
+| Scheduled automations | [`.cursor/automations/`](../../.cursor/automations/) — policy in git; index [agent-workflow.md → Cursor automations](agent-workflow.md#cursor-automations-scheduled-agents); [automation-session-start.md](../../.cursor/automations/automation-session-start.md) + **Run path** + [templates/](../../.cursor/automations/templates/); trigger JSON [automation-trigger-scope.md](../../.cursor/automations/automation-trigger-scope.md); models [automation-model-tier.md](../../.cursor/automations/automation-model-tier.md); PR dedup [automation-pr-dedup.md](../../.cursor/automations/automation-pr-dedup.md); [secrets for pulse / cron](#cursor-automation-secrets) |
 | Project skills | [`.cursor/skills/README.md`](../../.cursor/skills/README.md) — load **one** skill when **llms.md** routes there |
 | Vercel Next.js global skills | [`.cursor/skills/nextjs-agent-skills/SKILL.md`](../../.cursor/skills/nextjs-agent-skills/SKILL.md) — install **`mise run agent-skills-install`** (global **`~/.agents/skills/`**, not committed) |
 | Fallow MCP | [`.cursor/mcp.json`](../../.cursor/mcp.json) — wire-up under [Fallow vs Knip](#fallow-vs-knip) |
 | Zed (human editor) | [`.zed/settings.json`](../../.zed/settings.json) — vtsls **`tsdk`**, CSS **`composes`** custom data |
 | Codebase index exclusions | [`.cursorignore`](../../.cursorignore) — semantic search scope (see below) |
+
+### Cursor automation secrets
+
+Scheduled **Automations** have **no Secrets tab of their own**. They inherit env vars from the **Cloud Agent environment** you pick on the automation ([Cloud setup](https://cursor.com/docs/cloud-agent/setup) → Secrets; [security](https://cursor.com/docs/cloud-agent/security)).
+
+**Where to add `CRON_SECRET`**
+
+1. [Cloud Agents → Secrets](https://cursor.com/dashboard/cloud-agents) (or your **filtermydiscogs** environment → Secrets).
+2. Add **`CRON_SECRET`** with the **same value** as Vercel production (mark as **Runtime Secret** so it stays out of transcripts). Prefer **environment-scoped** on the env your morning brief uses; **team** scope also works if that env is selected.
+3. Open the **morning brief** automation → **Environment** → select that Cloud environment → **Save** (re-selecting clears stale “skip install” configs that block secret injection — see [Cursor forum](https://forum.cursor.com/t/automation-launched-cloud-agents-get-none-of-their-environments-secrets-env-vars-api-launches-into-the-same-environment-get-all-of-them-multi-repo-environments/163026)).
+4. **New runs only** — secrets inject at agent start; trigger a manual run or wait for the next schedule.
+
+Automations do **not** read Vercel project env automatically.
+
+| Secret | Required for | Source |
+| ------ | ------------ | ------ |
+| **`CRON_SECRET`** | [Morning brief](../../.cursor/automations/morning-production-health-brief.md) **Product pulse** — [`scripts/fetch-morning-brief-pulse.sh`](../../scripts/fetch-morning-brief-pulse.sh) | Vercel **`filtermydiscogs`** → Environment Variables → **Production** `CRON_SECRET` |
+| **`VERCEL_AUTOMATION_BYPASS_SECRET`** (optional) | Same fetch when Vercel **deployment protection** or **Security Checkpoint** blocks headless `curl` | Vercel → Deployment Protection → [Protection bypass for Automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation) |
+
+After rotating on Vercel, **redeploy production** and update the Cloud Agents secret. Preflight on a new agent run: `bash scripts/fetch-morning-brief-pulse.sh --check` then run without `--check`.
 
 ### Codebase indexing
 
