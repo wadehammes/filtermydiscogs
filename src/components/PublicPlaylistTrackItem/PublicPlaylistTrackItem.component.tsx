@@ -38,6 +38,7 @@ export interface PublicPlaylistTrackItemProps {
   requireYoutubeForPlayback?: boolean;
   onReleaseClick?: (instanceId: string) => void;
   onPlayTrack: (track: PlaylistTrackRow) => void;
+  onWarmPlaylistTrackPlayback?: (track: PlaylistTrackRow) => void;
 }
 
 export const PublicPlaylistTrackItem = ({
@@ -49,6 +50,7 @@ export const PublicPlaylistTrackItem = ({
   requireYoutubeForPlayback = false,
   onReleaseClick,
   onPlayTrack,
+  onWarmPlaylistTrackPlayback,
 }: PublicPlaylistTrackItemProps) => {
   const playbackState = useReleasePlaybackState();
   const { togglePlayback } = useReleasePlaybackActions();
@@ -88,6 +90,12 @@ export const PublicPlaylistTrackItem = ({
     onPlayTrack(track);
   };
 
+  const handleWarmPlaylistPlayback = () => {
+    if (canTriggerPlayback) {
+      onWarmPlaylistTrackPlayback?.(track);
+    }
+  };
+
   const handleReportWrongVideo = () => {
     openPlaybackSkipReportDialog(
       buildPublicPlaybackVideoReportEntry(playlistId, track, release),
@@ -120,7 +128,14 @@ export const PublicPlaylistTrackItem = ({
       {...(isActiveInPlayback ? { "data-playlist-track-active": "" } : {})}
       {...definedProps(prefetchPointerProps ?? {})}
     >
-      <div className={styles.trackRow}>
+      <div
+        className={styles.trackRow}
+        {...definedProps(
+          onWarmPlaylistTrackPlayback
+            ? { onPointerEnter: handleWarmPlaylistPlayback }
+            : {},
+        )}
+      >
         <span
           className={classNames(
             tracklistStyles.trackPosition,

@@ -1,7 +1,12 @@
+import type { QueryClient } from "@tanstack/react-query";
 import type { DiscogsRelease } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
 import type { ReleasePlaybackState } from "src/types/releasePlaybackContext.types";
+import {
+  resolveCachedDiscogsEmbedForPlaylistTrack,
+  resolvePlaylistTrackRowForDiscogsEmbed,
+} from "src/utils/buildPlaylistTrackYoutubeOverrideTarget";
 import { createQueueItem, getQueueItemKey } from "src/utils/playbackQueue";
 import { buildStubReleaseForPlaylistTrack } from "src/utils/playlistTrackStubRelease";
 import { resolvePlaylistTrackQueueYoutubeVideoId } from "src/utils/playlistTrackYoutubePersist";
@@ -340,4 +345,31 @@ export const resolvePlaylistTrackYoutubeVideoIdForQueue = (
   }
 
   return resolvePlaylistTrackQueueYoutubeVideoId(track, discogsEmbedVideoId);
+};
+
+export const resolvePlaylistTrackStartYoutubeVideoIdSync = (
+  row: PlaylistTrackRow,
+  planStartItem: PlaybackQueueItem,
+  releases: readonly DiscogsRelease[],
+  queryClient: QueryClient,
+  youtubeOmitOverride: PlaylistQueueYoutubeOmitRowOverride = defaultPlaylistQueueYoutubeOmitRowOverride,
+): string | undefined => {
+  const fromPlan = planStartItem.youtubeVideoId?.trim();
+
+  if (fromPlan) {
+    return fromPlan;
+  }
+
+  const rowForEmbed = resolvePlaylistTrackRowForDiscogsEmbed(row, releases);
+  const cachedEmbed = resolveCachedDiscogsEmbedForPlaylistTrack(
+    queryClient,
+    rowForEmbed,
+  );
+
+  return resolvePlaylistTrackYoutubeVideoIdForQueue(
+    row,
+    [...releases],
+    youtubeOmitOverride,
+    cachedEmbed,
+  );
 };

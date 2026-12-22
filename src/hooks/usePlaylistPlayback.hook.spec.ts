@@ -595,6 +595,29 @@ describe("usePlaylistPlayback", () => {
     );
   });
 
+  it("playPlaylistTrack starts without waiting on Discogs when the row already has a user-set youtube id", async () => {
+    mockApi.discogsRelease.mockImplementation(
+      () => new Promise<never>(() => undefined),
+    );
+
+    const track = playlistTrackRowFactory.opening({
+      youtube_id: "abc12345678",
+      youtube_id_user_set: true,
+    });
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(track, [track]);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledWith(
+        expect.objectContaining({
+          youtubeVideoId: "abc12345678",
+        }),
+      );
+    });
+  });
+
   it("when a later playlist row play finishes first, keeps that row playing after the earlier Discogs fetch resolves", async () => {
     const firstDetail = buildE2eReleaseDetailWithYoutubeVideoId(
       111,

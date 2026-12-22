@@ -7,12 +7,16 @@ import { useAuth } from "src/context/auth.context";
 import { useReleasePlayback } from "src/context/releasePlayback.context";
 import { useRecordPublicPlaylistPlayMutation } from "src/hooks/mutations/usePublicPlaylistEngagementMutations";
 import { useSaveTrackYoutubeOverrideMutation } from "src/hooks/mutations/useTrackStatsMutations";
+import { discogsReleaseQueryOptions } from "src/hooks/queries/useDiscogsReleaseQuery";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import { setPlaybackPublicEngagementPlaylistId } from "src/lib/sentry/playbackPublicEngagementPlaylistId.client";
 import type { DiscogsRelease } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
-import { createDiscogsEmbedResolver } from "src/utils/buildPlaylistTrackYoutubeOverrideTarget";
+import {
+  createDiscogsEmbedResolver,
+  resolvePlaylistTrackRowForDiscogsEmbed,
+} from "src/utils/buildPlaylistTrackYoutubeOverrideTarget";
 import { definedProps } from "src/utils/definedProps";
 import { showPlaybackQueueSuccessToast } from "src/utils/playbackQueueToast";
 import {
@@ -25,6 +29,7 @@ import {
   orderPlaylistTracks,
   type PlayablePlaylistEntry,
   planPlaylistPlaybackStart,
+  resolvePlaylistTrackStartYoutubeVideoIdSync,
   resolvePlaylistTracksToQueueItems,
   shouldSyncUpcomingQueueToPlaylistOrder,
 } from "src/utils/playlistPlayback";
@@ -265,42 +270,86 @@ export const usePlaylistPlayback = (options?: {
 
       const startRow = resolveFreshPlaylistRow(plan.startRow);
       const resolveEmbed = createDiscogsEmbedResolver(queryClient, allReleases);
-      const startEmbed = await resolveEmbed(startRow);
-
-      if (!isCurrentPlaylistPlaybackGeneration(generation)) {
-        return "superseded";
-      }
-
-      persistPlaylistTrackYoutubeFromEmbed(startRow, startEmbed);
-      const startYoutube = resolvePlaylistTrackQueueYoutubeVideoId(
+      const immediateYoutube = resolvePlaylistTrackStartYoutubeVideoIdSync(
         startRow,
-        startEmbed,
+        plan.startItem,
+        allReleases,
+        queryClient,
+        playlistQueueYoutubeOmitOverride,
       );
 
-      if (!isCurrentPlaylistPlaybackGeneration(generation)) {
-        return "superseded";
+      const runStartPlayback = (
+        startYoutube: string | undefined,
+        startEmbed: string | null,
+      ): "started" | "superseded" => {
+        if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+          return "superseded";
+        }
+
+        if (startEmbed !== null) {
+          persistPlaylistTrackYoutubeFromEmbed(startRow, startEmbed);
+        }
+
+        const youtubeVideoId =
+          startYoutube ??
+          resolvePlaylistTrackQueueYoutubeVideoId(startRow, startEmbed);
+
+        if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+          return "superseded";
+        }
+
+        playback.clearQueue();
+
+        if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+          return "superseded";
+        }
+
+        playback.startPlayback({
+          release: plan.startItem.release,
+          trackPosition: plan.startItem.trackPosition,
+          trackTitle: plan.startItem.trackTitle,
+          rebuildAlbumQueue: false,
+          startPaused: false,
+          playbackSurface: "collection",
+          upcomingQueue: plan.upcomingItems,
+          ...definedProps({
+            artist: plan.startItem.artist,
+            releaseTitle: plan.startItem.releaseTitle,
+            youtubeVideoId,
+          }),
+        });
+
+        return "started";
+      };
+
+      if (immediateYoutube) {
+        if (runStartPlayback(immediateYoutube, null) === "superseded") {
+          return "superseded";
+        }
+
+        void resolveEmbed(startRow).then((startEmbed) => {
+          if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+            return;
+          }
+
+          persistPlaylistTrackYoutubeFromEmbed(startRow, startEmbed);
+        });
+      } else {
+        const startEmbed = await resolveEmbed(startRow);
+
+        if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+          return "superseded";
+        }
+
+        const startYoutube = resolvePlaylistTrackQueueYoutubeVideoId(
+          startRow,
+          startEmbed,
+        );
+
+        if (runStartPlayback(startYoutube, startEmbed) === "superseded") {
+          return "superseded";
+        }
       }
-
-      playback.clearQueue();
-
-      if (!isCurrentPlaylistPlaybackGeneration(generation)) {
-        return "superseded";
-      }
-
-      playback.startPlayback({
-        release: plan.startItem.release,
-        trackPosition: plan.startItem.trackPosition,
-        trackTitle: plan.startItem.trackTitle,
-        rebuildAlbumQueue: false,
-        startPaused: false,
-        playbackSurface: "collection",
-        upcomingQueue: plan.upcomingItems,
-        ...definedProps({
-          artist: plan.startItem.artist,
-          releaseTitle: plan.startItem.releaseTitle,
-          youtubeVideoId: startYoutube,
-        }),
-      });
 
       void enrichPlaylistUpcomingQueue(orderedTracks, plan.upcomingItems).then(
         (enrichedUpcoming) => {
@@ -589,10 +638,28 @@ export const usePlaylistPlayback = (options?: {
     ],
   );
 
+  const warmPlaylistTrackPlayback = useCallback(
+    (track: PlaylistTrackRow) => {
+      const row = resolveFreshPlaylistRow(track);
+      const { discogs_release_id: discogsReleaseId } =
+        resolvePlaylistTrackRowForDiscogsEmbed(row, allReleases);
+
+      if (discogsReleaseId == null) {
+        return;
+      }
+
+      void queryClient.prefetchQuery(
+        discogsReleaseQueryOptions(String(discogsReleaseId)),
+      );
+    },
+    [allReleases, queryClient, resolveFreshPlaylistRow],
+  );
+
   return {
     addPlaylistToQueue,
     playPlaylistTracks,
     playPlaylistTrack,
     syncPlaylistQueueToTrackOrder,
+    warmPlaylistTrackPlayback,
   };
 };
