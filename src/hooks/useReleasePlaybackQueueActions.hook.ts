@@ -64,6 +64,7 @@ export interface PlayQueueItemOptions {
   autoplay?: boolean;
   forceEmbedReloadAfterUnavailableSkip?: boolean;
   rebuildAlbumQueue?: boolean;
+  sameUploadQueueAdvance?: boolean;
   startPaused?: boolean;
   youtubeVideoId?: string;
 }
@@ -256,6 +257,7 @@ export const useReleasePlaybackQueueActions = ({
         autoplay = true,
         forceEmbedReloadAfterUnavailableSkip = false,
         rebuildAlbumQueue = false,
+        sameUploadQueueAdvance = false,
         youtubeVideoId,
       }: PlayQueueItemOptions = {},
     ) => {
@@ -408,10 +410,12 @@ export const useReleasePlaybackQueueActions = ({
         !startPaused &&
         preparedEmbedVideoId &&
         !needsPlaybackVideoSwitch &&
-        !embedPlaybackUnconfirmed
+        !embedPlaybackUnconfirmed &&
+        (sameUploadQueueAdvance || replaySameTrack)
       ) {
         settleSameUploadQueueAdvance({
-          resetProgressForNewRelease: !replaySameTrack,
+          resetProgressForNewRelease:
+            sameUploadQueueAdvance && !replaySameTrack,
         });
       }
 
@@ -489,7 +493,7 @@ export const useReleasePlaybackQueueActions = ({
 
       maybePushCurrentToHistory();
       setUpcomingQueue(removeQueueItemAtIndex(upcoming, index));
-      playQueueItem(item, { autoplay: true });
+      playQueueItem(item, { autoplay: true, sameUploadQueueAdvance: true });
     },
     [
       maybePushCurrentToHistory,
@@ -952,6 +956,7 @@ export const useReleasePlaybackQueueActions = ({
     playQueueItem(item, {
       autoplay: true,
       forceEmbedReloadAfterUnavailableSkip,
+      sameUploadQueueAdvance: true,
     });
   }, [
     extendQueueTail,
@@ -983,7 +988,11 @@ export const useReleasePlaybackQueueActions = ({
 
     const nextHistory = playbackHistoryRef.current.slice(0, -1);
     dispatchSession({ type: "SET_HISTORY", history: nextHistory });
-    playQueueItem(previousItem, { autoplay: true, rebuildAlbumQueue: false });
+    playQueueItem(previousItem, {
+      autoplay: true,
+      rebuildAlbumQueue: false,
+      sameUploadQueueAdvance: true,
+    });
   }, [
     clearPlaybackVideoUiLoading,
     dispatchSession,

@@ -239,7 +239,15 @@ export const usePlaylistPlayback = (options?: {
     async (
       orderedTracks: PlaylistTrackRow[],
       startTrackKey: string,
+      playlistPlaybackGeneration?: number,
     ): Promise<"started" | "unplayable" | "superseded"> => {
+      const generation =
+        playlistPlaybackGeneration ?? beginPlaylistPlaybackGeneration();
+
+      if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+        return "superseded";
+      }
+
       const plan = planPlaylistPlaybackStart(
         orderedTracks,
         startTrackKey,
@@ -251,7 +259,10 @@ export const usePlaylistPlayback = (options?: {
         return "unplayable";
       }
 
-      const generation = beginPlaylistPlaybackGeneration();
+      if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+        return "superseded";
+      }
+
       const startRow = resolveFreshPlaylistRow(plan.startRow);
       const resolveEmbed = createDiscogsEmbedResolver(queryClient, allReleases);
       const startEmbed = await resolveEmbed(startRow);
@@ -266,7 +277,16 @@ export const usePlaylistPlayback = (options?: {
         startEmbed,
       );
 
+      if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+        return "superseded";
+      }
+
       playback.clearQueue();
+
+      if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+        return "superseded";
+      }
+
       playback.startPlayback({
         release: plan.startItem.release,
         trackPosition: plan.startItem.trackPosition,
@@ -433,7 +453,13 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
-      void startPlaylistAtTrackKey(orderedTracks, firstOrderedTrack.track_key)
+      const generation = beginPlaylistPlaybackGeneration();
+
+      void startPlaylistAtTrackKey(
+        orderedTracks,
+        firstOrderedTrack.track_key,
+        generation,
+      )
         .then((started) => {
           if (started !== "started") {
             return;
@@ -454,6 +480,7 @@ export const usePlaylistPlayback = (options?: {
     },
     [
       allReleases,
+      beginPlaylistPlaybackGeneration,
       options?.releases,
       orderPlaylistTracksWithFreshRows,
       playlistQueueYoutubeOmitOverride,
@@ -465,6 +492,7 @@ export const usePlaylistPlayback = (options?: {
 
   const playPlaylistTrack = useCallback(
     (track: PlaylistTrackRow, playlistTracks: PlaylistTrackRow[]) => {
+      const generation = beginPlaylistPlaybackGeneration();
       const orderedTracks = orderPlaylistTracksWithFreshRows(playlistTracks);
       const rowInPlaylist = orderedTracks.find(
         (row) => row.track_key === track.track_key,
@@ -475,7 +503,11 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
-      void startPlaylistAtTrackKey(orderedTracks, rowInPlaylist.track_key)
+      void startPlaylistAtTrackKey(
+        orderedTracks,
+        rowInPlaylist.track_key,
+        generation,
+      )
         .then((started) => {
           if (started === "unplayable") {
             toastPlaylistStartFailed();
@@ -493,6 +525,7 @@ export const usePlaylistPlayback = (options?: {
         });
     },
     [
+      beginPlaylistPlaybackGeneration,
       orderPlaylistTracksWithFreshRows,
       recordPublicPlaylistPlayIfNeeded,
       startPlaylistAtTrackKey,

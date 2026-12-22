@@ -508,6 +508,92 @@ describe("useReleasePlaybackQueueActions", () => {
     });
   });
 
+  it("startPlayback on another playlist row with the same upload skips settle when it is not a queue advance", () => {
+    const priorRelease = releaseFactory.withDisplayDefaults({
+      instance_id: "9001",
+    });
+    const nextRelease = releaseFactory.withDisplayDefaults({
+      instance_id: "9002",
+    });
+    const sharedVideoId = "abc12345678";
+    const nextItem = createQueueItem({
+      release: nextRelease,
+      trackPosition: "A1",
+      trackTitle: "Explicit row pick",
+      youtubeVideoId: sharedVideoId,
+    });
+    const settleSameUploadQueueAdvance = jest.fn();
+
+    const { result } = renderHook(() =>
+      useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: true,
+        resetDockEmbedProgress: jest.fn(),
+        dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
+        setNowPlayingQueueItem: jest.fn(),
+        setPlaybackTrackTitleOverride: jest.fn(),
+        setShouldAutoplayEmbed: jest.fn(),
+        setIsPlaybackEmbedMounted: jest.fn(),
+        setPlaybackVideoTransitionTargetId: jest.fn(),
+        setPlaybackVideoUiLoadingTargetId: jest.fn(),
+        clearPlaybackVideoUiLoading: jest.fn(),
+        resetEmbedSession: jest.fn(),
+        beginPlaybackVideoUiLoading: jest.fn(),
+        markEmbedTrackSwitchGrace: jest.fn(),
+        prepareQueueAdvancePlayback: jest.fn(),
+        settleSameUploadQueueAdvance,
+        setEmbedVideoId: jest.fn(),
+        clearPlayFromGestureRetries: jest.fn(),
+        syncEmbedToVideoId: jest.fn(),
+        syncEmbedForQueueItem: jest.fn(() => sharedVideoId),
+        prefetchQueueItemEmbed: jest.fn(),
+        setUpcomingQueue: jest.fn(),
+        updateUpcomingQueue: jest.fn(),
+        maybePushCurrentToHistory: jest.fn(),
+        prependCurrentToUpcoming: jest.fn(),
+        tryAutoStartOnEmptyQueue: () => false,
+        extendQueueTail: async () => false,
+        playNextRef: { current: () => {} },
+        extendQueueTailRef: { current: async () => false },
+        startPlaybackRef: { current: () => {} },
+        refs: {
+          awaitingResumeGestureRef: { current: false },
+          pendingPlayFromGestureRef: { current: false },
+          shouldRebuildAlbumQueueRef: { current: false },
+          similarQueueModeRef: { current: createSimilarQueueMode(false) },
+          similarQueueGenerationRef: { current: 0 },
+          extendQueueWithSimilarReleasesRef: { current: true },
+          similarQueueTailToastShownRef: { current: false },
+          queueManuallyExtendedRef: { current: false },
+          similarQueueSuppressedAfterClearRef: { current: false },
+          releaseRef: { current: priorRelease },
+          queueRef: { current: [] },
+          playbackHistoryRef: { current: [] },
+          isPlayingRef: { current: true },
+          isPausedRef: { current: false },
+          releaseDetailIdRef: { current: priorRelease.basic_information.id },
+          tracksRef: { current: [] },
+          lastSyncedActiveVideoIdRef: { current: sharedVideoId },
+          matchedActiveVideoIdRef: { current: sharedVideoId },
+          activeVideoIdRef: { current: sharedVideoId },
+          embedVideoIdRef: { current: sharedVideoId },
+          activeTrackPositionRef: { current: "A1" },
+          isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: confirmedPlaybackEmbedSessionState },
+        },
+      }),
+    );
+
+    result.current.startPlayback({
+      release: nextItem.release,
+      trackPosition: nextItem.trackPosition,
+      trackTitle: nextItem.trackTitle,
+      youtubeVideoId: sharedVideoId,
+    });
+
+    expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
+  });
+
   it("playNext resets dock progress for another track on the same release when the upload matches", () => {
     const release = releaseFactory.withDisplayDefaults({
       instance_id: "9001",
@@ -2103,7 +2189,7 @@ describe("useReleasePlaybackQueueActions", () => {
     expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
   });
 
-  it("startPlayback with upcomingQueue settles same-upload continuation when the embed is mounted", () => {
+  it("startPlayback with upcomingQueue does not settle same-upload when switching via explicit row start", () => {
     const release = releaseFactory.withDisplayDefaults();
     const upcomingItem = createQueueItem({
       release,
@@ -2183,7 +2269,7 @@ describe("useReleasePlaybackQueueActions", () => {
     });
 
     expect(resetDockEmbedProgress).not.toHaveBeenCalled();
-    expect(settleSameUploadQueueAdvance).toHaveBeenCalledTimes(1);
+    expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
   });
 
   it("startPlayback with upcomingQueue does not forceReload the embed when transport is already on the same upload", () => {
