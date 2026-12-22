@@ -74,6 +74,19 @@ describe("releasePlaybackPendingResolution", () => {
     ).toBe(false);
   });
 
+  it("shouldClearTransportForMissingVideo does not clear when a dock play target is already committed", () => {
+    expect(
+      shouldClearTransportForMissingVideo({
+        tracksLength: 3,
+        activeVideoId: null,
+        embedVideoId: null,
+        playbackDockTargetVideoId: "abc12345678",
+        isReleasePreview: false,
+        isReleaseDetailSynced: true,
+      }),
+    ).toBe(false);
+  });
+
   it("shouldClearTransportForMissingVideo does not clear transport while a user YouTube override is known for the active track", () => {
     expect(
       shouldClearTransportForMissingVideo({

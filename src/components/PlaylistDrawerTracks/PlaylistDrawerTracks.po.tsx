@@ -1,3 +1,4 @@
+import type { DragEndEvent } from "@dnd-kit/core";
 import type { RenderResult } from "@testing-library/react";
 import { api } from "src/api/urls";
 import { PlaylistDrawerProvider } from "src/components/PlaylistDrawer/PlaylistDrawer.context";
@@ -28,6 +29,47 @@ import { render } from "test-utils";
 
 jest.mock("src/api/urls");
 
+export const mockPlayPlaylistTrack = jest.fn();
+export const mockSyncPlaylistQueueToTrackOrder = jest.fn();
+export const mockWarmPlaylistTrackPlayback = jest.fn();
+
+jest.mock("src/hooks/usePlaylistPlayback.hook", () => ({
+  usePlaylistPlayback: () => ({
+    playPlaylistTrack: (...args: unknown[]) => mockPlayPlaylistTrack(...args),
+    syncPlaylistQueueToTrackOrder: (...args: unknown[]) =>
+      mockSyncPlaylistQueueToTrackOrder(...args),
+    warmPlaylistTrackPlayback: (...args: unknown[]) =>
+      mockWarmPlaylistTrackPlayback(...args),
+  }),
+}));
+
+export let capturePlaylistDrawerDragEnd:
+  | ((event: DragEndEvent) => void)
+  | undefined;
+
+jest.mock("@dnd-kit/core", () => {
+  const actual = jest.requireActual(
+    "@dnd-kit/core",
+  ) as typeof import("@dnd-kit/core");
+  return {
+    ...actual,
+    DndContext: ({
+      onDragEnd,
+      children,
+    }: {
+      onDragEnd?: (event: DragEndEvent) => void;
+      children: React.ReactNode;
+    }) => {
+      capturePlaylistDrawerDragEnd = onDragEnd;
+      return <div>{children}</div>;
+    },
+  };
+});
+
+jest.mock("src/utils/lastPlayedPlaylistStorage", () => ({
+  writeLastPlayedPlaylistId: jest.fn(),
+}));
+
 const collectionRelease = releaseFactory.withDisplayDefaults({
   instance_id: "9001",
 });
@@ -50,9 +92,28 @@ export class PlaylistDrawerTracksPageObject extends BasePageObject {
 
   setupMocks(): void {
     jest.clearAllMocks();
+    capturePlaylistDrawerDragEnd = undefined;
     setupDefaultCrateApiMocks(mockApi);
     setupDefaultPlaylistApiMocks(mockApi);
+    if (jest.isMockFunction(mockApi.reorderPlaylistTracks)) {
+      mockApiResponse(
+        true,
+        mockApi.reorderPlaylistTracks,
+        undefined,
+        playlistsApiError,
+      );
+    }
     setupMockMatchMedia({ desktop: true });
+  }
+
+  mockDiscogsReleaseDetail(
+    detail: Awaited<ReturnType<typeof mockApi.discogsRelease>>,
+  ): void {
+    mockApi.discogsRelease.mockResolvedValue(detail);
+  }
+
+  get apiMock(): jest.Mocked<typeof api> {
+    return mockApi;
   }
 
   mockActivePlaylistWithTracks(tracks: PlaylistDetail["tracks"]): void {

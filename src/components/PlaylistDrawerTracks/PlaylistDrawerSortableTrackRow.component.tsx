@@ -13,6 +13,7 @@ export interface PlaylistDrawerSortableTrackRowProps {
   release: DiscogsRelease | null;
   onReleaseClick?: (instanceId: string) => void;
   onPlayTrack: (track: PlaylistTrackRow) => void;
+  onWarmPlaylistTrackPlayback?: (track: PlaylistTrackRow) => void;
   onEditYoutube?: () => void;
   onRemove: () => void;
   isRemovePending?: boolean;
@@ -23,6 +24,7 @@ export const PlaylistDrawerSortableTrackRow = ({
   release,
   onReleaseClick,
   onPlayTrack,
+  onWarmPlaylistTrackPlayback,
   onEditYoutube,
   onRemove,
   isRemovePending = false,
@@ -53,6 +55,9 @@ export const PlaylistDrawerSortableTrackRow = ({
         track={track}
         release={release}
         onPlayTrack={onPlayTrack}
+        {...(onWarmPlaylistTrackPlayback
+          ? { onWarmPlaylistTrackPlayback }
+          : {})}
         {...(onEditYoutube ? { onEditYoutube } : {})}
         {...(onReleaseClick ? { onReleaseClick } : {})}
         isRemovePending={isRemovePending}

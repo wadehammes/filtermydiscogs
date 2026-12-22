@@ -7,13 +7,18 @@ import { useAuth } from "src/context/auth.context";
 import { useReleasePlayback } from "src/context/releasePlayback.context";
 import { useRecordPublicPlaylistPlayMutation } from "src/hooks/mutations/usePublicPlaylistEngagementMutations";
 import { useSaveTrackYoutubeOverrideMutation } from "src/hooks/mutations/useTrackStatsMutations";
+import { discogsReleaseQueryOptions } from "src/hooks/queries/useDiscogsReleaseQuery";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import { setPlaybackPublicEngagementPlaylistId } from "src/lib/sentry/playbackPublicEngagementPlaylistId.client";
 import type { DiscogsRelease } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
-import { createDiscogsEmbedResolver } from "src/utils/buildPlaylistTrackYoutubeOverrideTarget";
+import {
+  createDiscogsEmbedResolver,
+  resolvePlaylistTrackRowForDiscogsEmbed,
+} from "src/utils/buildPlaylistTrackYoutubeOverrideTarget";
 import { definedProps } from "src/utils/definedProps";
+import { getQueueItemKey } from "src/utils/playbackQueue";
 import { showPlaybackQueueSuccessToast } from "src/utils/playbackQueueToast";
 import {
   applyYoutubeVideoIdToQueueItem,
@@ -25,6 +30,7 @@ import {
   orderPlaylistTracks,
   type PlayablePlaylistEntry,
   planPlaylistPlaybackStart,
+  resolvePlaylistTrackStartYoutubeVideoIdSync,
   resolvePlaylistTracksToQueueItems,
   shouldSyncUpcomingQueueToPlaylistOrder,
 } from "src/utils/playlistPlayback";
@@ -62,6 +68,11 @@ export const usePlaylistPlayback = (options?: {
   const { mutate: recordPublicPlaylistPlay } =
     useRecordPublicPlaylistPlayMutation();
   const playlistPlaybackGenerationRef = useRef(0);
+  const playlistUpcomingSyncGenerationRef = useRef(0);
+  const playlistPlayIntentRef = useRef<{
+    generation: number;
+    trackKey: string;
+  } | null>(null);
 
   const beginPlaylistPlaybackGeneration = useCallback(() => {
     const generation = playlistPlaybackGenerationRef.current + 1;
@@ -69,9 +80,41 @@ export const usePlaylistPlayback = (options?: {
     return generation;
   }, []);
 
+  const beginPlaylistUpcomingSyncGeneration = useCallback(() => {
+    const generation = playlistUpcomingSyncGenerationRef.current + 1;
+    playlistUpcomingSyncGenerationRef.current = generation;
+    return generation;
+  }, []);
+
   const isCurrentPlaylistPlaybackGeneration = useCallback(
     (generation: number) =>
       generation === playlistPlaybackGenerationRef.current,
+    [],
+  );
+
+  const isCurrentPlaylistUpcomingSyncGeneration = useCallback(
+    (generation: number) =>
+      generation === playlistUpcomingSyncGenerationRef.current,
+    [],
+  );
+
+  const claimPlaylistPlayIntent = useCallback(
+    (generation: number, trackKey: string) => {
+      playlistPlayIntentRef.current = { generation, trackKey };
+    },
+    [],
+  );
+
+  const isCurrentPlaylistPlayIntent = useCallback(
+    (generation: number, trackKey: string) => {
+      const intent = playlistPlayIntentRef.current;
+
+      return (
+        intent !== null &&
+        intent.generation === generation &&
+        intent.trackKey === trackKey
+      );
+    },
     [],
   );
 
@@ -239,7 +282,15 @@ export const usePlaylistPlayback = (options?: {
     async (
       orderedTracks: PlaylistTrackRow[],
       startTrackKey: string,
+      playlistPlaybackGeneration?: number,
     ): Promise<"started" | "unplayable" | "superseded"> => {
+      const generation =
+        playlistPlaybackGeneration ?? beginPlaylistPlaybackGeneration();
+
+      if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+        return "superseded";
+      }
+
       const plan = planPlaylistPlaybackStart(
         orderedTracks,
         startTrackKey,
@@ -251,36 +302,92 @@ export const usePlaylistPlayback = (options?: {
         return "unplayable";
       }
 
-      const generation = beginPlaylistPlaybackGeneration();
-      const startRow = resolveFreshPlaylistRow(plan.startRow);
-      const resolveEmbed = createDiscogsEmbedResolver(queryClient, allReleases);
-      const startEmbed = await resolveEmbed(startRow);
-
       if (!isCurrentPlaylistPlaybackGeneration(generation)) {
         return "superseded";
       }
 
-      persistPlaylistTrackYoutubeFromEmbed(startRow, startEmbed);
-      const startYoutube = resolvePlaylistTrackQueueYoutubeVideoId(
+      const startRow = resolveFreshPlaylistRow(plan.startRow);
+      const resolveEmbed = createDiscogsEmbedResolver(queryClient, allReleases);
+      const immediateYoutube = resolvePlaylistTrackStartYoutubeVideoIdSync(
         startRow,
-        startEmbed,
+        plan.startItem,
+        allReleases,
+        queryClient,
+        playlistQueueYoutubeOmitOverride,
       );
 
-      playback.clearQueue();
-      playback.startPlayback({
-        release: plan.startItem.release,
-        trackPosition: plan.startItem.trackPosition,
-        trackTitle: plan.startItem.trackTitle,
-        rebuildAlbumQueue: false,
-        startPaused: false,
-        playbackSurface: "collection",
-        upcomingQueue: plan.upcomingItems,
-        ...definedProps({
-          artist: plan.startItem.artist,
-          releaseTitle: plan.startItem.releaseTitle,
-          youtubeVideoId: startYoutube,
-        }),
-      });
+      const runStartPlayback = (
+        startYoutube: string | undefined,
+        startEmbed: string | null,
+      ): "started" | "superseded" => {
+        if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+          return "superseded";
+        }
+
+        if (startEmbed !== null) {
+          persistPlaylistTrackYoutubeFromEmbed(startRow, startEmbed);
+        }
+
+        const youtubeVideoId =
+          startYoutube ??
+          resolvePlaylistTrackQueueYoutubeVideoId(startRow, startEmbed);
+
+        if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+          return "superseded";
+        }
+
+        if (!isCurrentPlaylistPlayIntent(generation, startRow.track_key)) {
+          return "superseded";
+        }
+
+        playback.clearQueue();
+        playback.startPlayback({
+          release: plan.startItem.release,
+          trackPosition: plan.startItem.trackPosition,
+          trackTitle: plan.startItem.trackTitle,
+          startQueueItem: plan.startItem,
+          rebuildAlbumQueue: false,
+          startPaused: false,
+          playbackSurface: "collection",
+          upcomingQueue: plan.upcomingItems,
+          ...definedProps({
+            artist: plan.startItem.artist,
+            releaseTitle: plan.startItem.releaseTitle,
+            youtubeVideoId,
+          }),
+        });
+
+        return "started";
+      };
+
+      if (immediateYoutube) {
+        if (runStartPlayback(immediateYoutube, null) === "superseded") {
+          return "superseded";
+        }
+
+        void resolveEmbed(startRow).then((startEmbed) => {
+          if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+            return;
+          }
+
+          persistPlaylistTrackYoutubeFromEmbed(startRow, startEmbed);
+        });
+      } else {
+        const startEmbed = await resolveEmbed(startRow);
+
+        if (!isCurrentPlaylistPlaybackGeneration(generation)) {
+          return "superseded";
+        }
+
+        const startYoutube = resolvePlaylistTrackQueueYoutubeVideoId(
+          startRow,
+          startEmbed,
+        );
+
+        if (runStartPlayback(startYoutube, startEmbed) === "superseded") {
+          return "superseded";
+        }
+      }
 
       void enrichPlaylistUpcomingQueue(orderedTracks, plan.upcomingItems).then(
         (enrichedUpcoming) => {
@@ -303,6 +410,7 @@ export const usePlaylistPlayback = (options?: {
       beginPlaylistPlaybackGeneration,
       enrichPlaylistUpcomingQueue,
       isCurrentPlaylistPlaybackGeneration,
+      isCurrentPlaylistPlayIntent,
       persistPlaylistTrackYoutubeFromEmbed,
       playback,
       playlistQueueYoutubeOmitOverride,
@@ -427,13 +535,24 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
-      const firstOrderedTrack = orderedTracks[0];
+      const playableTrackKeys = new Set(
+        queueItems.map((item) => getQueueItemKey(item)),
+      );
+      const firstPlayableTrack = orderedTracks.find((row) =>
+        playableTrackKeys.has(
+          `${String(row.instance_id)}:${row.track_position}`,
+        ),
+      );
+      const startTrackKey = firstPlayableTrack?.track_key;
 
-      if (!firstOrderedTrack) {
+      if (!startTrackKey) {
         return;
       }
 
-      void startPlaylistAtTrackKey(orderedTracks, firstOrderedTrack.track_key)
+      const generation = beginPlaylistPlaybackGeneration();
+      claimPlaylistPlayIntent(generation, startTrackKey);
+
+      void startPlaylistAtTrackKey(orderedTracks, startTrackKey, generation)
         .then((started) => {
           if (started !== "started") {
             return;
@@ -454,6 +573,8 @@ export const usePlaylistPlayback = (options?: {
     },
     [
       allReleases,
+      beginPlaylistPlaybackGeneration,
+      claimPlaylistPlayIntent,
       options?.releases,
       orderPlaylistTracksWithFreshRows,
       playlistQueueYoutubeOmitOverride,
@@ -465,6 +586,7 @@ export const usePlaylistPlayback = (options?: {
 
   const playPlaylistTrack = useCallback(
     (track: PlaylistTrackRow, playlistTracks: PlaylistTrackRow[]) => {
+      const generation = beginPlaylistPlaybackGeneration();
       const orderedTracks = orderPlaylistTracksWithFreshRows(playlistTracks);
       const rowInPlaylist = orderedTracks.find(
         (row) => row.track_key === track.track_key,
@@ -475,7 +597,13 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
-      void startPlaylistAtTrackKey(orderedTracks, rowInPlaylist.track_key)
+      claimPlaylistPlayIntent(generation, rowInPlaylist.track_key);
+
+      void startPlaylistAtTrackKey(
+        orderedTracks,
+        rowInPlaylist.track_key,
+        generation,
+      )
         .then((started) => {
           if (started === "unplayable") {
             toastPlaylistStartFailed();
@@ -493,6 +621,8 @@ export const usePlaylistPlayback = (options?: {
         });
     },
     [
+      beginPlaylistPlaybackGeneration,
+      claimPlaylistPlayIntent,
       orderPlaylistTracksWithFreshRows,
       recordPublicPlaylistPlayIfNeeded,
       startPlaylistAtTrackKey,
@@ -522,7 +652,7 @@ export const usePlaylistPlayback = (options?: {
         return;
       }
 
-      const syncGeneration = beginPlaylistPlaybackGeneration();
+      const syncGeneration = beginPlaylistUpcomingSyncGeneration();
 
       const upcomingItems = buildPlaylistUpcomingAfterTrackKey(
         orderedTracks,
@@ -533,7 +663,7 @@ export const usePlaylistPlayback = (options?: {
 
       void enrichPlaylistUpcomingQueue(orderedTracks, upcomingItems).then(
         (enrichedUpcoming) => {
-          if (!isCurrentPlaylistPlaybackGeneration(syncGeneration)) {
+          if (!isCurrentPlaylistUpcomingSyncGeneration(syncGeneration)) {
             return;
           }
 
@@ -547,13 +677,30 @@ export const usePlaylistPlayback = (options?: {
     },
     [
       allReleases,
-      beginPlaylistPlaybackGeneration,
+      beginPlaylistUpcomingSyncGeneration,
       enrichPlaylistUpcomingQueue,
-      isCurrentPlaylistPlaybackGeneration,
+      isCurrentPlaylistUpcomingSyncGeneration,
       orderPlaylistTracksWithFreshRows,
       playback,
       playlistQueueYoutubeOmitOverride,
     ],
+  );
+
+  const warmPlaylistTrackPlayback = useCallback(
+    (track: PlaylistTrackRow) => {
+      const row = resolveFreshPlaylistRow(track);
+      const { discogs_release_id: discogsReleaseId } =
+        resolvePlaylistTrackRowForDiscogsEmbed(row, allReleases);
+
+      if (discogsReleaseId == null) {
+        return;
+      }
+
+      void queryClient.prefetchQuery(
+        discogsReleaseQueryOptions(String(discogsReleaseId)),
+      );
+    },
+    [allReleases, queryClient, resolveFreshPlaylistRow],
   );
 
   return {
@@ -561,5 +708,6 @@ export const usePlaylistPlayback = (options?: {
     playPlaylistTracks,
     playPlaylistTrack,
     syncPlaylistQueueToTrackOrder,
+    warmPlaylistTrackPlayback,
   };
 };

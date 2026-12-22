@@ -4,9 +4,12 @@ import { releaseFactory } from "src/tests/factories/Release.factory";
 import type { ReleasePlaybackState } from "src/types/releasePlaybackContext.types";
 import { createQueueItem } from "src/utils/playbackQueue";
 import {
+  areUpcomingQueuesEqual,
   buildPlaylistUpcomingAfterTrackKey,
+  findActivePlaylistTrackKey,
   isPlaylistTrackActiveInPlayback,
   planPlaylistPlaybackStart,
+  resolvePlaylistPlaybackActiveTrackPosition,
   resolvePlaylistTracksToQueueItems,
   resolvePlaylistTrackToQueueItem,
   resolvePlaylistTrackYoutubeVideoIdForQueue,
@@ -15,17 +18,98 @@ import {
 
 const playbackStateWithRelease = (
   release: ReturnType<typeof releaseFactory.withDisplayDefaults>,
-  activeTrackPosition: string,
+  activeTrackPosition: string | null,
   overrides: Partial<ReleasePlaybackState> = {},
 ): Pick<
   ReleasePlaybackState,
-  "release" | "activeTrackPosition" | "isReleasePreview" | "isMiniPlayerVisible"
+  | "release"
+  | "activeTrackPosition"
+  | "pendingTrackPosition"
+  | "isReleasePreview"
+  | "isMiniPlayerVisible"
 > => ({
   release,
   activeTrackPosition,
+  pendingTrackPosition: null,
   isReleasePreview: false,
   isMiniPlayerVisible: true,
   ...overrides,
+});
+
+describe("resolvePlaylistPlaybackActiveTrackPosition", () => {
+  it("returns null during release preview playback", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+
+    expect(
+      resolvePlaylistPlaybackActiveTrackPosition(
+        playbackStateWithRelease(release, "A1", { isReleasePreview: true }),
+      ),
+    ).toBeNull();
+  });
+
+  it("falls back to pending track position before the active index resolves", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+
+    expect(
+      resolvePlaylistPlaybackActiveTrackPosition(
+        playbackStateWithRelease(release, null, {
+          pendingTrackPosition: "B1",
+        }),
+      ),
+    ).toBe("B1");
+  });
+});
+
+describe("findActivePlaylistTrackKey", () => {
+  it("returns the matching playlist track key for the active session", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const tracks = [
+      playlistTrackRowFactory.opening(),
+      playlistTrackRowFactory.opening({
+        track_key: "9001:A2",
+        track_position: "A2",
+        sort_order: 2,
+      }),
+    ];
+
+    expect(
+      findActivePlaylistTrackKey(
+        tracks,
+        playbackStateWithRelease(release, "A2"),
+      ),
+    ).toBe("9001:A2");
+  });
+});
+
+describe("areUpcomingQueuesEqual", () => {
+  it("compares queue items by track identity in order", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const left = [
+      createQueueItem({
+        release,
+        trackPosition: "A1",
+        trackTitle: "Opening",
+      }),
+    ];
+    const right = [
+      createQueueItem({
+        release,
+        trackPosition: "A1",
+        trackTitle: "Opening",
+      }),
+    ];
+
+    expect(areUpcomingQueuesEqual(left, right)).toBe(true);
+    expect(
+      areUpcomingQueuesEqual(left, [
+        createQueueItem({
+          release,
+          trackPosition: "A2",
+          trackTitle: "Second",
+        }),
+      ]),
+    ).toBe(false);
+  });
 });
 
 describe("resolvePlaylistTrackToQueueItem", () => {
@@ -218,6 +302,15 @@ describe("planPlaylistPlaybackStart", () => {
 
     expect(planPlaylistPlaybackStart(tracks, "9001:A1", [])).toBeNull();
   });
+
+  it("returns null when the start track key is not in the playlist", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const tracks = [playlistTrackRowFactory.opening()];
+
+    expect(
+      planPlaylistPlaybackStart(tracks, "missing-key", [release]),
+    ).toBeNull();
+  });
 });
 
 describe("buildPlaylistUpcomingAfterTrackKey", () => {
@@ -239,6 +332,15 @@ describe("buildPlaylistUpcomingAfterTrackKey", () => {
     expect(upcoming).toHaveLength(1);
     expect(upcoming[0]?.trackPosition).toBe("A2");
   });
+
+  it("returns an empty list when the start track key is missing", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const tracks = [playlistTrackRowFactory.opening()];
+
+    expect(
+      buildPlaylistUpcomingAfterTrackKey(tracks, "missing-key", [release]),
+    ).toEqual([]);
+  });
 });
 
 describe("shouldSyncUpcomingQueueToPlaylistOrder", () => {
@@ -255,6 +357,27 @@ describe("shouldSyncUpcomingQueueToPlaylistOrder", () => {
     expect(
       shouldSyncUpcomingQueueToPlaylistOrder(orderedKeys, "9001:A1", upcoming),
     ).toBe(true);
+  });
+
+  it("returns false when there is no active track key", () => {
+    expect(shouldSyncUpcomingQueueToPlaylistOrder(["9001:A1"], null, [])).toBe(
+      false,
+    );
+  });
+
+  it("returns false when an upcoming row is not present in the playlist order", () => {
+    const orderedKeys = ["9001:A1", "9001:A2"];
+    const upcoming = [
+      createQueueItem({
+        release: releaseFactory.withDisplayDefaults({ instance_id: "4040" }),
+        trackPosition: "A1",
+        trackTitle: "Missing",
+      }),
+    ];
+
+    expect(
+      shouldSyncUpcomingQueueToPlaylistOrder(orderedKeys, "9001:A1", upcoming),
+    ).toBe(false);
   });
 
   it("returns false when upcoming rows break playlist order", () => {
@@ -298,5 +421,15 @@ describe("isPlaylistTrackActiveInPlayback", () => {
     });
 
     expect(isPlaylistTrackActiveInPlayback(trackRow, playback)).toBe(false);
+  });
+
+  it("matches pending track position before release detail resolves the active index", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const trackRow = playlistTrackRowFactory.opening();
+    const playback = playbackStateWithRelease(release, null, {
+      pendingTrackPosition: "A1",
+    });
+
+    expect(isPlaylistTrackActiveInPlayback(trackRow, playback)).toBe(true);
   });
 });

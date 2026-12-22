@@ -10,7 +10,7 @@ import {
   E2E_ALBUM_TWO,
 } from "src/tests/msw/e2eSession.constants";
 import { E2E_TAG_DESKTOP_ONLY } from "./e2eProjectTags.constants";
-import { test } from "./fixtures/msw.fixture";
+import { expect, test } from "./fixtures/msw.fixture";
 import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
 import {
   E2E_WATCHDOG_SKIP_REASON,
@@ -21,6 +21,7 @@ import {
   expectPlaybackSkipReasonVisible,
   startE2eAlbumOneTrackPlayback,
 } from "./helpers/embedWatchdog";
+import { expectE2ePlaybackDockScrubVisible } from "./helpers/playbackDockControls";
 import {
   clickAddAlbumToQueue,
   expectNowPlayingTrackTitle,
@@ -41,6 +42,65 @@ import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
 test.describe("authenticated playback queue advance (MSW + mock iframe)", () => {
   test.describe.configure({ timeout: 120_000 });
+
+  test("release modal track switch loads the second upload while the modal stays open", async ({
+    page,
+    network,
+  }) => {
+    stubE2eAlbumYoutubeVideoIds(network, {
+      albumOneDualTrackDistinctVideos: true,
+    });
+
+    await gotoReleasesWorkspace(page);
+    await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+    await page
+      .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+      .click();
+
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normal);
+    await expectE2eNowPlayingRegionContains(
+      page,
+      e2eTrackRowTitle(E2E_ALBUM_ONE),
+      { includeHidden: true },
+    );
+
+    await page
+      .getByRole("button", {
+        name: e2eTrackPlayButtonLabelB(E2E_ALBUM_ONE),
+      })
+      .click();
+
+    await expectE2eNowPlayingRegionContains(
+      page,
+      e2eTrackRowTitleB(E2E_ALBUM_ONE),
+      { includeHidden: true },
+    );
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await expect(page.getByTestId("fmdReleaseModal")).toBeVisible();
+  });
+
+  test("release modal first track play shows dock scrub while the modal stays open", async ({
+    page,
+    network,
+  }) => {
+    stubE2eAlbumYoutubeVideoIds(network, {
+      albumOneDualTrackDistinctVideos: true,
+    });
+
+    await gotoReleasesWorkspace(page);
+    await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+    await page
+      .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+      .click();
+
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await expectE2ePlaybackDockScrubVisible(page, { includeHidden: true });
+    await expect(page.getByTestId("fmdReleaseModal")).toBeVisible();
+  });
 
   test("after playNext on a dual-track album, dock scrub and elapsed time track the new upload", async ({
     page,

@@ -41,6 +41,7 @@ describe("useReleasePlaybackPendingResolution", () => {
         awaitingResumeGestureRef,
         dispatchSession,
         embedVideoId: null,
+        playbackDockTargetVideoId: null,
         isLoading: false,
         isPlaying: true,
         isReleasePreview: false,

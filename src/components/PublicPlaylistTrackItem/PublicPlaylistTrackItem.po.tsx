@@ -40,6 +40,7 @@ const defaultPlaybackState: Pick<
   ReleasePlaybackState,
   | "release"
   | "activeTrackPosition"
+  | "pendingTrackPosition"
   | "isReleasePreview"
   | "isMiniPlayerVisible"
   | "isPaused"
@@ -47,6 +48,7 @@ const defaultPlaybackState: Pick<
 > = {
   release: null,
   activeTrackPosition: null,
+  pendingTrackPosition: null,
   isReleasePreview: false,
   isMiniPlayerVisible: false,
   isPaused: false,

@@ -23,6 +23,7 @@ import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import skeletonPulseStyles from "src/styles/modules/skeleton-pulse.module.css";
 import type { DiscogsReleaseDetail } from "src/types/discogs-release-detail.types";
 import { definedProps } from "src/utils/definedProps";
+import { resolvePlaylistTrackDurationFromDiscogsDetail } from "src/utils/playlistTrackDisplay";
 import styles from "./PublicReleasePage.module.css";
 
 const pulseSurface = skeletonPulseStyles.pulsesurface;
@@ -255,6 +256,10 @@ export const PublicReleaseClient = ({
                           onReleaseClick={handleReleaseClick}
                           onPlayTrack={handlePlayTrack}
                           requireYoutubeForPlayback
+                          trackDuration={resolvePlaylistTrackDurationFromDiscogsDetail(
+                            track.track_position,
+                            detail,
+                          )}
                         />
                       ))}
                     </ul>

@@ -14,6 +14,7 @@ import {
   EMPTY_DISCOGS_RELEASE_DETAIL_MAP,
   seedDiscogsReleaseDetailCacheFromPlaylistReleases,
 } from "src/utils/discogsReleaseBatchCache";
+import { buildPlaylistTrackDurationByTrackKey } from "src/utils/playlistTrackDisplay";
 
 export const usePublicPlaylistReleases = ({
   tracks,
@@ -115,5 +116,15 @@ export const usePublicPlaylistReleases = ({
     return ordered;
   }, [apiReleases, releaseByInstanceId, tracks]);
 
-  return { releases, releaseByInstanceId };
+  const trackDurationByTrackKey = useMemo(
+    () =>
+      buildPlaylistTrackDurationByTrackKey(
+        tracks,
+        apiReleaseByInstanceId,
+        hydratedReleaseDetails,
+      ),
+    [apiReleaseByInstanceId, hydratedReleaseDetails, tracks],
+  );
+
+  return { releases, releaseByInstanceId, trackDurationByTrackKey };
 };

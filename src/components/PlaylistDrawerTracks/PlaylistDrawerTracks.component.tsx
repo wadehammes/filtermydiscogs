@@ -82,8 +82,11 @@ export const PlaylistDrawerTracks = () => {
   const playlistId = activePlaylistId ?? "";
   const removeTrackMutation = useRemoveTrackFromPlaylistMutation(playlistId);
   const reorderTracksMutation = useReorderPlaylistTracksMutation(playlistId);
-  const { playPlaylistTrack, syncPlaylistQueueToTrackOrder } =
-    usePlaylistPlayback();
+  const {
+    playPlaylistTrack,
+    syncPlaylistQueueToTrackOrder,
+    warmPlaylistTrackPlayback,
+  } = usePlaylistPlayback();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, {
@@ -312,6 +315,7 @@ export const PlaylistDrawerTracks = () => {
                     releaseByInstanceId.get(String(track.instance_id)) ?? null
                   }
                   onPlayTrack={handlePlayTrack}
+                  onWarmPlaylistTrackPlayback={warmPlaylistTrackPlayback}
                   onEditYoutube={() => {
                     openTrackYoutubeOverride(track);
                   }}

@@ -13,6 +13,8 @@ import {
   resolveActiveTrackPosition,
   resolveActiveVideoId,
   resolveCommittedSessionEmbedVideoId,
+  resolveDockPlaybackVideoId,
+  resolveIsDockProgressChromeVisible,
   resolveIsPlaybackReady,
   resolveNeedsPlaybackVideoSwitch,
   resolvePlaybackVideoId,
@@ -55,6 +57,21 @@ describe("releasePlaybackActivePresentation", () => {
     );
   });
 
+  it("resolveIsDockProgressChromeVisible is true when the mini player is visible and a dock video id exists", () => {
+    expect(
+      resolveIsDockProgressChromeVisible({
+        isMiniPlayerVisible: true,
+        playbackVideoId: "abc12345678",
+      }),
+    ).toBe(true);
+    expect(
+      resolveIsDockProgressChromeVisible({
+        isMiniPlayerVisible: false,
+        playbackVideoId: "abc12345678",
+      }),
+    ).toBe(false);
+  });
+
   it("resolveIsPlaybackReady is ready when transport is active and a playback video id is resolved", () => {
     expect(
       resolveIsPlaybackReady({
@@ -77,6 +94,33 @@ describe("releasePlaybackActivePresentation", () => {
         playbackVideoId: null,
       }),
     ).toBe(false);
+  });
+
+  it("resolveDockPlaybackVideoId prefers the committed dock target before session embed ids", () => {
+    expect(
+      resolveDockPlaybackVideoId({
+        playbackDockTargetVideoId: "docktarget12345",
+        pendingTrackPosition: "A1",
+        pendingPreviewVideoUri: null,
+        embedVideoId: null,
+        activeVideoId: null,
+        nowPlayingYoutubeVideoId: "abc12345678",
+        playbackVideoUiLoadingTargetId: null,
+      }),
+    ).toBe("docktarget12345");
+  });
+
+  it("resolveDockPlaybackVideoId falls back to now-playing queue youtube before embed ids bind", () => {
+    expect(
+      resolveDockPlaybackVideoId({
+        pendingTrackPosition: "A1",
+        pendingPreviewVideoUri: null,
+        embedVideoId: null,
+        activeVideoId: null,
+        nowPlayingYoutubeVideoId: "abc12345678",
+        playbackVideoUiLoadingTargetId: null,
+      }),
+    ).toBe("abc12345678");
   });
 
   it("resolvePlaybackVideoId uses the transition target while queue advance is settling", () => {
@@ -113,6 +157,26 @@ describe("releasePlaybackActivePresentation", () => {
         forceEmbedReload: false,
       }),
     ).toBe(false);
+  });
+
+  it("resolveNeedsPlaybackVideoSwitch returns true when replaying the same track with a new prepared upload", () => {
+    expect(
+      resolveNeedsPlaybackVideoSwitch({
+        preparedEmbedVideoId: "next-id",
+        activeVideoId: "prev-id",
+        replaySameTrack: true,
+      }),
+    ).toBe(true);
+  });
+
+  it("shouldBeginPlaybackVideoUiLoading is true when the queue item has no prepared embed id yet", () => {
+    expect(
+      shouldBeginPlaybackVideoUiLoading({
+        hasQueueItem: true,
+        preparedEmbedVideoId: null,
+        activeVideoId: "prev-id",
+      }),
+    ).toBe(true);
   });
 
   it("shouldBeginPlaybackVideoUiLoading is false for same-upload queue rows and true when the upload changes", () => {

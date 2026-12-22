@@ -40,6 +40,7 @@ import {
 import { isQueueItemReplayOfActiveSession } from "src/utils/playbackQueueReplay";
 import type { PlaybackSessionAction } from "src/utils/playbackSessionState";
 import { resetPlaybackSkipLogToast } from "src/utils/playbackSkippedTrackToast";
+import { isSameReleaseInstance } from "src/utils/releaseNotes";
 import { parseYoutubeVideoId } from "src/utils/releasePlayback";
 import {
   resolveCommittedSessionEmbedVideoId,
@@ -64,6 +65,8 @@ export interface PlayQueueItemOptions {
   autoplay?: boolean;
   forceEmbedReloadAfterUnavailableSkip?: boolean;
   rebuildAlbumQueue?: boolean;
+  sameUploadQueueAdvance?: boolean;
+  sameUploadSettleResetProgress?: boolean;
   startPaused?: boolean;
   youtubeVideoId?: string;
 }
@@ -115,6 +118,7 @@ interface UseReleasePlaybackQueueActionsParams {
   resetDockEmbedProgress: () => void;
   dispatchSession: Dispatch<PlaybackSessionAction>;
   setNowPlayingQueueItem: (item: PlaybackQueueItem | null) => void;
+  setPlaybackDockTargetVideoId: (videoId: string | null) => void;
   setPlaybackTrackTitleOverride: (title: string | null) => void;
   setShouldAutoplayEmbed: (value: boolean) => void;
   setIsPlaybackEmbedMounted: (value: boolean) => void;
@@ -160,6 +164,7 @@ export const useReleasePlaybackQueueActions = ({
   resetDockEmbedProgress,
   dispatchSession,
   setNowPlayingQueueItem,
+  setPlaybackDockTargetVideoId,
   setPlaybackTrackTitleOverride,
   setShouldAutoplayEmbed,
   setIsPlaybackEmbedMounted,
@@ -256,6 +261,8 @@ export const useReleasePlaybackQueueActions = ({
         autoplay = true,
         forceEmbedReloadAfterUnavailableSkip = false,
         rebuildAlbumQueue = false,
+        sameUploadQueueAdvance = false,
+        sameUploadSettleResetProgress,
         youtubeVideoId,
       }: PlayQueueItemOptions = {},
     ) => {
@@ -276,12 +283,16 @@ export const useReleasePlaybackQueueActions = ({
       });
 
       shouldRebuildAlbumQueueRef.current = rebuildAlbumQueue;
+      const priorRelease = releaseRef.current;
       const replaySameTrack = isQueueItemReplayOfActiveSession(item, {
-        release: releaseRef.current,
+        release: priorRelease,
         activeTrackPosition: activeTrackPositionRef.current,
         isReleasePreview: isReleasePreviewRef.current,
         activeVideoId: activeVideoIdRef.current,
       });
+      const sameReleaseInstance =
+        priorRelease !== null &&
+        isSameReleaseInstance(priorRelease, item.release);
       const isSameRelease = replaySameTrack;
       const forceEmbedReload =
         !resolvedYoutubeVideoId &&
@@ -304,6 +315,10 @@ export const useReleasePlaybackQueueActions = ({
       if (!preparedEmbedVideoId) {
         prefetchQueueItemEmbed(item);
       }
+
+      setPlaybackDockTargetVideoId(
+        preparedEmbedVideoId ?? resolvedYoutubeVideoId ?? null,
+      );
 
       releaseRef.current = item.release;
 
@@ -411,7 +426,10 @@ export const useReleasePlaybackQueueActions = ({
         !embedPlaybackUnconfirmed
       ) {
         settleSameUploadQueueAdvance({
-          resetProgressForNewRelease: !replaySameTrack,
+          resetProgressForNewRelease:
+            !replaySameTrack &&
+            (sameUploadSettleResetProgress ??
+              (sameUploadQueueAdvance || sameReleaseInstance)),
         });
       }
 
@@ -446,6 +464,7 @@ export const useReleasePlaybackQueueActions = ({
       clearPlayFromGestureRetries,
       dispatchSession,
       setNowPlayingQueueItem,
+      setPlaybackDockTargetVideoId,
       setPlaybackTrackTitleOverride,
       isPausedRef,
       lastSyncedActiveVideoIdRef,
@@ -489,7 +508,7 @@ export const useReleasePlaybackQueueActions = ({
 
       maybePushCurrentToHistory();
       setUpcomingQueue(removeQueueItemAtIndex(upcoming, index));
-      playQueueItem(item, { autoplay: true });
+      playQueueItem(item, { autoplay: true, sameUploadQueueAdvance: true });
     },
     [
       maybePushCurrentToHistory,
@@ -609,20 +628,33 @@ export const useReleasePlaybackQueueActions = ({
         ...(youtubeVideoId ? { youtubeVideoId } : {}),
       });
       trackPlaybackStarted(nextRelease.instance_id);
+      const replaySameTrackForStart = isQueueItemReplayOfActiveSession(item, {
+        release: releaseRef.current,
+        activeTrackPosition: activeTrackPositionRef.current,
+        isReleasePreview: isReleasePreviewRef.current,
+        activeVideoId: activeVideoIdRef.current,
+      });
       playQueueItem(item, {
         autoplay: !startPaused,
         rebuildAlbumQueue,
         startPaused,
         ...(youtubeVideoId ? { youtubeVideoId } : {}),
+        ...(upcomingQueue !== undefined && !replaySameTrackForStart
+          ? { sameUploadSettleResetProgress: true }
+          : {}),
       });
     },
     [
+      activeTrackPositionRef,
+      activeVideoIdRef,
       dispatchSession,
+      isReleasePreviewRef,
       maybePushCurrentToHistory,
       playQueueItem,
       playUpcomingAtIndex,
       queueManuallyExtendedRef,
       queueRef,
+      releaseRef,
       setUpcomingQueue,
       shouldRebuildAlbumQueueRef,
       similarQueueGenerationRef,
@@ -684,6 +716,7 @@ export const useReleasePlaybackQueueActions = ({
         video,
       });
       setNowPlayingQueueItem(previewItem);
+      setPlaybackDockTargetVideoId(previewVideoId);
       recordTrackPlayFromQueueItem(previewItem, previewVideoId);
     },
     [
@@ -704,6 +737,7 @@ export const useReleasePlaybackQueueActions = ({
       similarQueueModeRef,
       isPlayingRef,
       setNowPlayingQueueItem,
+      setPlaybackDockTargetVideoId,
       resetDockEmbedProgress,
       playbackSkipSurfaceRef,
     ],
@@ -867,6 +901,7 @@ export const useReleasePlaybackQueueActions = ({
     ({ resetSkipLogToast = true }: { resetSkipLogToast?: boolean } = {}) => {
       resetUserTrackRecordingSession();
       setNowPlayingQueueItem(null);
+      setPlaybackDockTargetVideoId(null);
       setPlaybackTrackTitleOverride(null);
       if (resetSkipLogToast) {
         resetPlaybackSkipLogToast();
@@ -914,6 +949,7 @@ export const useReleasePlaybackQueueActions = ({
       similarQueueTailToastShownRef,
       resetPlaybackSkipState,
       setNowPlayingQueueItem,
+      setPlaybackDockTargetVideoId,
     ],
   );
 
@@ -952,6 +988,7 @@ export const useReleasePlaybackQueueActions = ({
     playQueueItem(item, {
       autoplay: true,
       forceEmbedReloadAfterUnavailableSkip,
+      sameUploadQueueAdvance: true,
     });
   }, [
     extendQueueTail,
@@ -983,7 +1020,11 @@ export const useReleasePlaybackQueueActions = ({
 
     const nextHistory = playbackHistoryRef.current.slice(0, -1);
     dispatchSession({ type: "SET_HISTORY", history: nextHistory });
-    playQueueItem(previousItem, { autoplay: true, rebuildAlbumQueue: false });
+    playQueueItem(previousItem, {
+      autoplay: true,
+      rebuildAlbumQueue: false,
+      sameUploadQueueAdvance: true,
+    });
   }, [
     clearPlaybackVideoUiLoading,
     dispatchSession,

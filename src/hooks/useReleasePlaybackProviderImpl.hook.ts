@@ -95,8 +95,9 @@ import {
   resolveActivePlaybackVideo,
   resolveActiveTrackPosition,
   resolveActiveVideoId,
+  resolveDockPlaybackVideoId,
+  resolveIsDockProgressChromeVisible,
   resolveIsPlaybackReady,
-  resolvePlaybackVideoId,
   resolvePresentationActiveVideoId,
   shouldClearPlaybackVideoTransition,
 } from "src/utils/releasePlaybackActivePresentation";
@@ -167,11 +168,16 @@ export const useReleasePlaybackProviderImpl = (): {
     useState<string | null>(null);
   const [isPlaybackVideoUiLoading, setIsPlaybackVideoUiLoading] =
     useState(false);
+  const [embedUiLoadingTargetVideoId, setEmbedUiLoadingTargetVideoId] =
+    useState<string | null>(null);
   const [playbackTrackTitleOverride, setPlaybackTrackTitleOverride] = useState<
     string | null
   >(null);
   const [nowPlayingQueueItem, setNowPlayingQueueItem] =
     useState<PlaybackQueueItem | null>(null);
+  const [playbackDockTargetVideoId, setPlaybackDockTargetVideoId] = useState<
+    string | null
+  >(null);
   const isPlaybackVideoUiLoadingRef = useRef(false);
   const playbackVideoTransitionTargetIdRef = useRef<string | null>(null);
   const playbackVideoUiLoadingTargetVideoIdRef = useRef<string | null>(null);
@@ -244,17 +250,19 @@ export const useReleasePlaybackProviderImpl = (): {
         embedSessionRefTargets,
       );
       setIsPlaybackVideoUiLoading(next.videoUiLoading);
+      setEmbedUiLoadingTargetVideoId(next.loadingTargetVideoId);
     },
     [embedSessionRefTargets],
   );
   dispatchEmbedSessionRef.current = dispatchEmbedSession;
   const resetEmbedSession = useCallback(() => {
-    applyPlaybackEmbedSessionEvent(
+    const next = applyPlaybackEmbedSessionEvent(
       embedSessionRef,
       { type: "embed/session/reset" },
       embedSessionRefTargets,
     );
-    setIsPlaybackVideoUiLoading(false);
+    setIsPlaybackVideoUiLoading(next.videoUiLoading);
+    setEmbedUiLoadingTargetVideoId(next.loadingTargetVideoId);
   }, [embedSessionRefTargets]);
   const setPlaybackVideoTransitionTargetIdRef = useRef<
     (videoId: string | null) => void
@@ -462,21 +470,56 @@ export const useReleasePlaybackProviderImpl = (): {
 
   const playbackVideoId = useMemo(
     () =>
-      resolvePlaybackVideoId({
+      resolveDockPlaybackVideoId({
+        playbackDockTargetVideoId,
         transitionTargetVideoId: playbackVideoTransitionTargetId,
         pendingTrackPosition,
         pendingPreviewVideoUri,
         embedVideoId,
         activeVideoId,
+        nowPlayingYoutubeVideoId: nowPlayingQueueItem?.youtubeVideoId ?? null,
+        playbackVideoUiLoadingTargetId: embedUiLoadingTargetVideoId,
       }),
     [
       activeVideoId,
+      embedUiLoadingTargetVideoId,
       embedVideoId,
+      nowPlayingQueueItem,
       pendingPreviewVideoUri,
       pendingTrackPosition,
+      playbackDockTargetVideoId,
       playbackVideoTransitionTargetId,
     ],
   );
+
+  useEffect(() => {
+    if (!isPlaying) {
+      return;
+    }
+
+    const candidate =
+      nowPlayingQueueItem?.youtubeVideoId?.trim() ?? activeVideoId?.trim();
+
+    if (!candidate) {
+      return;
+    }
+
+    if (playbackDockTargetVideoId?.trim() === candidate) {
+      return;
+    }
+
+    setPlaybackDockTargetVideoId(candidate);
+  }, [
+    activeVideoId,
+    isPlaying,
+    nowPlayingQueueItem,
+    playbackDockTargetVideoId,
+  ]);
+
+  const isDockProgressChromeVisible = resolveIsDockProgressChromeVisible({
+    isMiniPlayerVisible,
+    playbackVideoId,
+  });
 
   const setPlaybackVideoTransitionTargetIdWithRef = useCallback(
     (videoId: string | null) => {
@@ -858,6 +901,7 @@ export const useReleasePlaybackProviderImpl = (): {
     resetDockEmbedProgress,
     dispatchSession,
     setNowPlayingQueueItem,
+    setPlaybackDockTargetVideoId,
     setPlaybackTrackTitleOverride,
     setShouldAutoplayEmbed,
     setIsPlaybackEmbedMounted,
@@ -925,6 +969,7 @@ export const useReleasePlaybackProviderImpl = (): {
     activeTrackIndex,
     activeVideoId,
     embedVideoId,
+    playbackDockTargetVideoId,
     awaitingResumeGestureRef,
     dispatchSession,
     isLoading,
@@ -1057,6 +1102,7 @@ export const useReleasePlaybackProviderImpl = (): {
       extendQueueWithSimilarReleases,
       activeTrackIndex,
       activeTrackPosition,
+      pendingTrackPosition,
       activeTrack,
       activeVideoId,
       embedVideoId,
@@ -1071,6 +1117,7 @@ export const useReleasePlaybackProviderImpl = (): {
       isPlaybackEmbedMounted,
       playbackEmbedRemountNonce,
       isPlaybackReady,
+      isDockProgressChromeVisible,
       canPlayPrevious,
       canPlayNext,
       isLoading,
@@ -1090,6 +1137,7 @@ export const useReleasePlaybackProviderImpl = (): {
       extendQueueWithSimilarReleases,
       activeTrackIndex,
       activeTrackPosition,
+      pendingTrackPosition,
       activeTrack,
       activeVideoId,
       embedVideoId,
@@ -1104,6 +1152,7 @@ export const useReleasePlaybackProviderImpl = (): {
       isPlaybackEmbedMounted,
       playbackEmbedRemountNonce,
       isPlaybackReady,
+      isDockProgressChromeVisible,
       canPlayPrevious,
       canPlayNext,
       isLoading,

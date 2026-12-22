@@ -34,9 +34,11 @@ export interface PublicPlaylistTrackItemProps {
   track: PlaylistTrackRow;
   release: DiscogsRelease | null;
   index: number;
+  trackDuration?: string | null;
   requireYoutubeForPlayback?: boolean;
   onReleaseClick?: (instanceId: string) => void;
   onPlayTrack: (track: PlaylistTrackRow) => void;
+  onWarmPlaylistTrackPlayback?: (track: PlaylistTrackRow) => void;
 }
 
 export const PublicPlaylistTrackItem = ({
@@ -44,9 +46,11 @@ export const PublicPlaylistTrackItem = ({
   track,
   release,
   index,
+  trackDuration = null,
   requireYoutubeForPlayback = false,
   onReleaseClick,
   onPlayTrack,
+  onWarmPlaylistTrackPlayback,
 }: PublicPlaylistTrackItemProps) => {
   const playbackState = useReleasePlaybackState();
   const { togglePlayback } = useReleasePlaybackActions();
@@ -73,14 +77,6 @@ export const PublicPlaylistTrackItem = ({
   const hasYoutubePlayback = Boolean(track.youtube_id?.trim());
   const canTriggerPlayback = !requireYoutubeForPlayback || hasYoutubePlayback;
 
-  const handlePlay = () => {
-    if (!canTriggerPlayback) {
-      return;
-    }
-
-    onPlayTrack(track);
-  };
-
   const handlePlaybackControl = () => {
     if (!canTriggerPlayback) {
       return;
@@ -92,6 +88,12 @@ export const PublicPlaylistTrackItem = ({
     }
 
     onPlayTrack(track);
+  };
+
+  const handleWarmPlaylistPlayback = () => {
+    if (canTriggerPlayback) {
+      onWarmPlaylistTrackPlayback?.(track);
+    }
   };
 
   const handleReportWrongVideo = () => {
@@ -126,7 +128,14 @@ export const PublicPlaylistTrackItem = ({
       {...(isActiveInPlayback ? { "data-playlist-track-active": "" } : {})}
       {...definedProps(prefetchPointerProps ?? {})}
     >
-      <div className={styles.trackRow}>
+      <div
+        className={styles.trackRow}
+        {...definedProps(
+          onWarmPlaylistTrackPlayback
+            ? { onPointerEnter: handleWarmPlaylistPlayback }
+            : {},
+        )}
+      >
         <span
           className={classNames(
             tracklistStyles.trackPosition,
@@ -175,7 +184,7 @@ export const PublicPlaylistTrackItem = ({
               tracklistStyles.trackMainButton,
               styles.trackPlayButton,
             )}
-            onClick={handlePlay}
+            onClick={handlePlaybackControl}
             aria-current={isActiveInPlayback ? "true" : undefined}
           >
             <span
@@ -244,6 +253,11 @@ export const PublicPlaylistTrackItem = ({
           </div>
         )}
         <div className={tracklistStyles.trackTrailing}>
+          {trackDuration ? (
+            <span className={tracklistStyles.trackDuration}>
+              {trackDuration}
+            </span>
+          ) : null}
           <div className={styles.trailingActions}>
             {track.youtube_id ? (
               <button
