@@ -40,8 +40,11 @@ if [[ "$CHECK_ONLY" -eq 1 ]]; then
   exit 0
 fi
 
+response_file="$(mktemp)"
+trap 'rm -f "$response_file"' EXIT
+
 curl_args=(
-  -fsS
+  -sS
   -H "Authorization: Bearer ${CRON_SECRET}"
 )
 
@@ -50,23 +53,25 @@ if [[ -n "${VERCEL_AUTOMATION_BYPASS_SECRET:-}" ]]; then
 fi
 
 http_code="$(
-  curl "${curl_args[@]}" -o /tmp/fmd-morning-brief-pulse.json -w "%{http_code}" "$PULSE_URL" || true
+  curl "${curl_args[@]}" -o "$response_file" -w "%{http_code}" "$PULSE_URL" || true
 )"
+
+if [[ "$http_code" == "200" ]]; then
+  cat "$response_file"
+  exit 0
+fi
+
+if grep -q "Security Checkpoint" "$response_file" 2>/dev/null; then
+  echo "fetch-morning-brief-pulse: blocked by Vercel Security Checkpoint — set VERCEL_AUTOMATION_BYPASS_SECRET (Vercel project protection bypass for automation) on this automation." >&2
+  exit 1
+fi
 
 if [[ "$http_code" == "403" ]]; then
   echo "fetch-morning-brief-pulse: HTTP 403 from ${PULSE_URL} — verify CRON_SECRET matches Vercel production and is deployed." >&2
   exit 1
 fi
 
-if [[ "$http_code" != "200" ]]; then
-  if grep -q "Security Checkpoint" /tmp/fmd-morning-brief-pulse.json 2>/dev/null; then
-    echo "fetch-morning-brief-pulse: blocked by Vercel Security Checkpoint — set VERCEL_AUTOMATION_BYPASS_SECRET (Vercel project protection bypass for automation) on this automation." >&2
-  else
-    echo "fetch-morning-brief-pulse: HTTP ${http_code} from ${PULSE_URL}" >&2
-    head -c 200 /tmp/fmd-morning-brief-pulse.json >&2 || true
-    echo >&2
-  fi
-  exit 1
-fi
-
-cat /tmp/fmd-morning-brief-pulse.json
+echo "fetch-morning-brief-pulse: HTTP ${http_code} from ${PULSE_URL}" >&2
+head -c 200 "$response_file" >&2 || true
+echo >&2
+exit 1
