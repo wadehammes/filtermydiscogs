@@ -94,6 +94,9 @@ describe("usePublicPlaylistReleases", () => {
     expect(mockApi.discogsReleaseBatch).toHaveBeenCalledTimes(1);
     expect(mockApi.discogsReleaseBatch).toHaveBeenCalledWith(["249504"]);
     expect(mockApi.discogsRelease).not.toHaveBeenCalled();
+    expect(result.current.trackDurationByTrackKey.get(trackA.track_key)).toBe(
+      "3:32",
+    );
   });
 
   it("when SSR snapshots already include cover art, does not call release batch", async () => {

@@ -34,6 +34,7 @@ export interface PublicPlaylistTrackItemProps {
   track: PlaylistTrackRow;
   release: DiscogsRelease | null;
   index: number;
+  trackDuration?: string | null;
   requireYoutubeForPlayback?: boolean;
   onReleaseClick?: (instanceId: string) => void;
   onPlayTrack: (track: PlaylistTrackRow) => void;
@@ -44,6 +45,7 @@ export const PublicPlaylistTrackItem = ({
   track,
   release,
   index,
+  trackDuration = null,
   requireYoutubeForPlayback = false,
   onReleaseClick,
   onPlayTrack,
@@ -236,6 +238,11 @@ export const PublicPlaylistTrackItem = ({
           </div>
         )}
         <div className={tracklistStyles.trackTrailing}>
+          {trackDuration ? (
+            <span className={tracklistStyles.trackDuration}>
+              {trackDuration}
+            </span>
+          ) : null}
           <div className={styles.trailingActions}>
             {track.youtube_id ? (
               <button

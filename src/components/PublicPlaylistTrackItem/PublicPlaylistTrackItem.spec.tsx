@@ -74,6 +74,12 @@ describe("PublicPlaylistTrackItem", () => {
     expect(onPlayTrack).not.toHaveBeenCalled();
   });
 
+  it("shows track duration in the trailing column when provided", () => {
+    po.renderPublicPlaylistTrackItem({ trackDuration: "4:05" });
+
+    expect(screen.getByText("4:05")).toBeVisible();
+  });
+
   it("shows a play control on inactive rows", () => {
     po.renderPublicPlaylistTrackItem();
 

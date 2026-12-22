@@ -77,10 +77,11 @@ export const PublicPlaylistClient = ({
 
   const apiReleases = useMemo(() => data?.releases ?? [], [data?.releases]);
 
-  const { releases, releaseByInstanceId } = usePublicPlaylistReleases({
-    tracks: orderedTracks,
-    apiReleases,
-  });
+  const { releases, releaseByInstanceId, trackDurationByTrackKey } =
+    usePublicPlaylistReleases({
+      tracks: orderedTracks,
+      apiReleases,
+    });
 
   const playbackReleases = apiReleases;
 
@@ -242,6 +243,9 @@ export const PublicPlaylistClient = ({
                         }
                         onReleaseClick={handleReleaseClick}
                         onPlayTrack={handlePlayTrack}
+                        trackDuration={
+                          trackDurationByTrackKey.get(track.track_key) ?? null
+                        }
                       />
                     ))}
                   </ul>
