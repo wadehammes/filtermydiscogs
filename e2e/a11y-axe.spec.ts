@@ -1,5 +1,5 @@
-import { test } from "@playwright/test";
 import { E2E_TAG_FULL_SUITE } from "./e2eProjectTags.constants";
+import { test } from "./fixtures/browser.fixture";
 import { expectNoAxeViolations } from "./helpers/axeAudit";
 
 const axeHarnessMinimalHtml = `<!DOCTYPE html>

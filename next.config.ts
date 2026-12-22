@@ -9,6 +9,7 @@ const withBundleAnalyzer = bundleAnalyzer({
 const isProduction = process.env.NODE_ENV === "production";
 const isVercelPreview = process.env.VERCEL_ENV === "preview";
 const uploadSentrySourcemaps = Boolean(process.env.SENTRY_AUTH_TOKEN);
+const collectE2eCoverage = process.env.E2E_COVERAGE === "1";
 
 // https://securityheaders.com
 const vercelAnalyticsScriptSrc = ["https://va.vercel-scripts.com"];
@@ -135,7 +136,7 @@ const nextConfig: NextConfig = {
     compilationMode: "annotation",
   },
   reactStrictMode: true,
-  productionBrowserSourceMaps: uploadSentrySourcemaps,
+  productionBrowserSourceMaps: uploadSentrySourcemaps || collectE2eCoverage,
   poweredByHeader: false,
   compress: true,
   // Native module — must stay external so Vercel traces linux sharp binaries.
@@ -216,6 +217,7 @@ const nextConfig: NextConfig = {
     qualities: [75, 80, 85, 90, 95, 100],
   },
   experimental: {
+    ...(collectE2eCoverage ? { serverSourceMaps: true } : {}),
     optimizePackageImports: [
       "@tanstack/react-query",
       "@tanstack/react-table",

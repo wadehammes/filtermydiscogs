@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "ignoreFiles": [
+    "scripts/generate-e2e-coverage.mjs",
     "public/theme-init.js",
     ".cursor/hooks/lint-handbook-edit.mjs",
     "tools/biome/handbookBuiltinRules.mjs",
@@ -12,6 +13,8 @@
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
     "src/types/**": ["exports", "types"],
-    "src/context/**": ["types", "enumMembers"]
+    "src/context/**": ["types", "enumMembers"],
+    "e2e/globalSetup.coverage.ts": ["exports"],
+    "e2e/globalTeardown.coverage.ts": ["exports"]
   }
 }

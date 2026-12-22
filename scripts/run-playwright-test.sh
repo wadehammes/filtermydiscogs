@@ -39,4 +39,10 @@ EOF
 assert_e2e_web_server_env
 bash "${ROOT}/scripts/ensure-playwright-chromium.sh"
 unset NO_COLOR
+
+if [[ "${E2E_COVERAGE:-}" == "1" ]]; then
+  rm -rf "${ROOT}/coverage/e2e-raw" "${ROOT}/coverage/e2e-v8-server" "${ROOT}/coverage/e2e"
+  mkdir -p "${ROOT}/coverage/e2e-raw/browser" "${ROOT}/coverage/e2e-v8-server" "${ROOT}/coverage/e2e"
+fi
+
 exec pnpm exec playwright test "$@"
