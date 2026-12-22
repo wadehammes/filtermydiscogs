@@ -87,6 +87,23 @@ test.describe("public shared playlist (MSW)", () => {
     await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
   });
 
+  test("first row play advances dock elapsed while audio starts", async ({
+    page,
+  }) => {
+    await gotoPublicDemoPlaylist(page);
+    const trackOneLabel = formatTrackPositionTitle(
+      E2E_RELEASE_TRACK_POSITION,
+      E2E_TRACK_ONE,
+    );
+
+    await clickPublicPlaylistTrackMainRow(page, trackOneLabel);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2ePlaybackDockDigControlsVisible(page);
+    await expectE2ePlaybackDockElapsedTime(page, "0:01");
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
+  });
+
   test("clicking another playlist row while playing switches now-playing to that track", async ({
     page,
   }) => {
