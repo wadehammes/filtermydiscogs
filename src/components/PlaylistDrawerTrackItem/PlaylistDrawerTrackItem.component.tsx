@@ -29,6 +29,7 @@ export interface PlaylistDrawerTrackItemProps {
   release: DiscogsRelease | null;
   onReleaseClick?: (instanceId: string) => void;
   onPlayTrack: (track: PlaylistTrackRow) => void;
+  onWarmPlaylistTrackPlayback?: (track: PlaylistTrackRow) => void;
   onEditYoutube?: () => void;
   onRemove: () => void;
   isRemovePending?: boolean;
@@ -43,6 +44,7 @@ export const PlaylistDrawerTrackItem = ({
   release,
   onReleaseClick,
   onPlayTrack,
+  onWarmPlaylistTrackPlayback,
   onEditYoutube,
   onRemove,
   isRemovePending = false,
@@ -75,6 +77,10 @@ export const PlaylistDrawerTrackItem = ({
     onPlayTrack(track);
   };
 
+  const handleWarmPlaylistPlayback = () => {
+    onWarmPlaylistTrackPlayback?.(track);
+  };
+
   const trackLabel = formatTrackPositionTitle(
     track.track_position,
     track.track_title,
@@ -92,6 +98,11 @@ export const PlaylistDrawerTrackItem = ({
       data-testid="fmdPlaylistDrawerTrackItem"
       {...(isActiveInPlayback ? { "data-playlist-track-active": "" } : {})}
       {...definedProps(prefetchPointerProps ?? {})}
+      {...definedProps(
+        onWarmPlaylistTrackPlayback
+          ? { onPointerEnter: handleWarmPlaylistPlayback }
+          : {},
+      )}
     >
       <button
         type="button"

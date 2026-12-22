@@ -77,10 +77,11 @@ export const PublicPlaylistClient = ({
 
   const apiReleases = useMemo(() => data?.releases ?? [], [data?.releases]);
 
-  const { releases, releaseByInstanceId } = usePublicPlaylistReleases({
-    tracks: orderedTracks,
-    apiReleases,
-  });
+  const { releases, releaseByInstanceId, trackDurationByTrackKey } =
+    usePublicPlaylistReleases({
+      tracks: orderedTracks,
+      apiReleases,
+    });
 
   const playbackReleases = apiReleases;
 
@@ -104,10 +105,11 @@ export const PublicPlaylistClient = ({
 
   useRecordPublicPlaylistView(playlistId, Boolean(data));
 
-  const { playPlaylistTrack, playPlaylistTracks } = usePlaylistPlayback({
-    releases: playbackReleases,
-    publicEngagementPlaylistId: playlistId,
-  });
+  const { playPlaylistTrack, playPlaylistTracks, warmPlaylistTrackPlayback } =
+    usePlaylistPlayback({
+      releases: playbackReleases,
+      publicEngagementPlaylistId: playlistId,
+    });
 
   const {
     state: { userId },
@@ -242,6 +244,10 @@ export const PublicPlaylistClient = ({
                         }
                         onReleaseClick={handleReleaseClick}
                         onPlayTrack={handlePlayTrack}
+                        onWarmPlaylistTrackPlayback={warmPlaylistTrackPlayback}
+                        trackDuration={
+                          trackDurationByTrackKey.get(track.track_key) ?? null
+                        }
                       />
                     ))}
                   </ul>

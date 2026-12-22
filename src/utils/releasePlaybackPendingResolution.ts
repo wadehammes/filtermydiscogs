@@ -152,6 +152,7 @@ export const shouldClearTransportForMissingVideo = ({
   tracksLength,
   activeVideoId,
   embedVideoId,
+  playbackDockTargetVideoId = null,
   isReleasePreview,
   isReleaseDetailSynced,
   activeTrackHasYoutubeOverride = false,
@@ -159,16 +160,23 @@ export const shouldClearTransportForMissingVideo = ({
   tracksLength: number;
   activeVideoId: string | null;
   embedVideoId: string | null;
+  playbackDockTargetVideoId?: string | null;
   isReleasePreview: boolean;
   isReleaseDetailSynced: boolean;
   activeTrackHasYoutubeOverride?: boolean;
-}): boolean =>
-  isReleaseDetailSynced &&
-  tracksLength > 0 &&
-  activeVideoId === null &&
-  embedVideoId === null &&
-  !isReleasePreview &&
-  !activeTrackHasYoutubeOverride;
+}): boolean => {
+  const dockTarget = playbackDockTargetVideoId?.trim();
+
+  return (
+    isReleaseDetailSynced &&
+    tracksLength > 0 &&
+    activeVideoId === null &&
+    embedVideoId === null &&
+    !dockTarget &&
+    !isReleasePreview &&
+    !activeTrackHasYoutubeOverride
+  );
+};
 
 export const shouldApplyPendingAlbumQueueRebuild = ({
   shouldRebuildAlbumQueue,

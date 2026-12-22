@@ -58,8 +58,11 @@ jest.mock("src/hooks/useFilterAtoms.hook", () => ({
   useAllReleases: () => mockUseAllReleases(),
 }));
 
+const mockShowPlaybackQueueSuccessToast = jest.fn();
+
 jest.mock("src/utils/playbackQueueToast", () => ({
-  showPlaybackQueueSuccessToast: jest.fn(),
+  showPlaybackQueueSuccessToast: (...args: unknown[]) =>
+    mockShowPlaybackQueueSuccessToast(...args),
 }));
 
 const mockShowPlaylistSkippedNotInCollectionToast = jest.fn();
@@ -110,6 +113,7 @@ let usePlaylistPlayback: typeof import("src/hooks/usePlaylistPlayback.hook")["us
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  queryClient.clear();
   mockApiResponse(
     true,
     mockApi.saveTrackYoutubeOverride,
@@ -144,6 +148,7 @@ beforeEach(async () => {
   mockUseAllReleases.mockImplementation(() => [
     releaseFactory.withDisplayDefaults({ instance_id: "9001" }),
   ]);
+  mockApi.discogsRelease.mockReset();
   ({ usePlaylistPlayback } = await import(
     "src/hooks/usePlaylistPlayback.hook"
   ));
@@ -595,6 +600,117 @@ describe("usePlaylistPlayback", () => {
     );
   });
 
+  it("playPlaylistTrack shows an error when the row is not in the provided playlist order", async () => {
+    const track = playlistTrackRowFactory.opening();
+    const otherTrack = playlistTrackRowFactory.opening({
+      track_key: "9001:A2",
+      track_position: "A2",
+      sort_order: 2,
+    });
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(track, [otherTrack]);
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        "This track is not in the playlist.",
+      );
+    });
+    expect(mockStartPlayback).not.toHaveBeenCalled();
+  });
+
+  it("warmPlaylistTrackPlayback prefetches release detail when the row has a Discogs release id", () => {
+    const prefetchQuery = jest.spyOn(queryClient, "prefetchQuery");
+    const track = playlistTrackRowFactory.opening({
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    });
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.warmPlaylistTrackPlayback(track);
+
+    expect(prefetchQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queryKey: discogsReleaseQueryOptions(String(E2E_DISCOGS_RELEASE_ID_ONE))
+          .queryKey,
+      }),
+    );
+    prefetchQuery.mockRestore();
+  });
+
+  it("addPlaylistToQueue abandons the start when a newer playlist play supersedes enrichment", async () => {
+    const detail = buildE2eReleaseDetailWithYoutubeVideoId(
+      E2E_DISCOGS_RELEASE_ID_ONE,
+      E2E_ALBUM_ONE,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    let resolveDetail: ((value: typeof detail) => void) | undefined;
+
+    mockApi.discogsRelease.mockImplementation(() => {
+      return new Promise((resolve) => {
+        resolveDetail = resolve;
+      });
+    });
+
+    const slowTrack = playlistTrackRowFactory.opening({
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    });
+    const fastTrack = playlistTrackRowFactory.opening({
+      track_key: "9001:A2",
+      track_position: "A2",
+      sort_order: 2,
+      youtube_id: "abc12345678",
+      youtube_id_user_set: true,
+    });
+    const tracks = [slowTrack, fastTrack];
+
+    const { result } = renderFeatureHook(() => usePlaylistPlayback(), {
+      queryClient,
+      authInitialState: testAuthenticatedAuthState,
+      includeCollectionSync: false,
+    });
+
+    result.current.addPlaylistToQueue([slowTrack]);
+    result.current.playPlaylistTrack(fastTrack, tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledTimes(1);
+    });
+
+    resolveDetail?.(detail);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("playPlaylistTrack starts without waiting on Discogs when the row already has a user-set youtube id", async () => {
+    mockApi.discogsRelease.mockImplementation(
+      () => new Promise<never>(() => undefined),
+    );
+
+    const track = playlistTrackRowFactory.opening({
+      youtube_id: "abc12345678",
+      youtube_id_user_set: true,
+    });
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(track, [track]);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledWith(
+        expect.objectContaining({
+          youtubeVideoId: "abc12345678",
+        }),
+      );
+    });
+    expect(mockClearQueue).toHaveBeenCalled();
+  });
+
   it("when a later playlist row play finishes first, keeps that row playing after the earlier Discogs fetch resolves", async () => {
     const firstDetail = buildE2eReleaseDetailWithYoutubeVideoId(
       111,
@@ -648,6 +764,11 @@ describe("usePlaylistPlayback", () => {
       );
     });
 
+    expect(mockStartPlayback).toHaveBeenCalledTimes(1);
+
+    const saveCallsBeforeStaleResolve =
+      mockApi.saveTrackYoutubeOverride.mock.calls.length;
+
     resolveFirstDetail?.(firstDetail);
 
     await waitFor(() => {
@@ -661,5 +782,444 @@ describe("usePlaylistPlayback", () => {
     expect(mockReplaceUpcomingQueue).not.toHaveBeenCalledWith([
       expect.objectContaining({ trackTitle: "Second album" }),
     ]);
+    expect(mockApi.saveTrackYoutubeOverride.mock.calls.length).toBe(
+      saveCallsBeforeStaleResolve,
+    );
+  });
+
+  it("syncPlaylistQueueToTrackOrder does not cancel a later playPlaylistTrack while an earlier Discogs fetch is pending", async () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const firstDetail = buildE2eReleaseDetailWithYoutubeVideoId(
+      111,
+      "First Album",
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    const secondDetail = buildE2eReleaseDetailWithYoutubeVideoId(
+      222,
+      "Second Album",
+      E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
+    );
+    let resolveFirstDetail: ((detail: typeof firstDetail) => void) | undefined;
+
+    mockApi.discogsRelease.mockImplementation((releaseId: string) => {
+      if (releaseId === "111") {
+        return new Promise((resolve) => {
+          resolveFirstDetail = resolve;
+        });
+      }
+
+      return Promise.resolve(secondDetail);
+    });
+
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        discogs_release_id: 111,
+        youtube_id: null,
+        youtube_id_user_set: false,
+      }),
+      playlistTrackRowFactory.opening({
+        track_key: "9002:A1",
+        track_position: "A1",
+        instance_id: "9002",
+        sort_order: 2,
+        track_title: "Second album",
+        discogs_release_id: 222,
+        youtube_id: "dQw4w9WgXcQ",
+        youtube_id_user_set: true,
+      }),
+    ];
+
+    playbackSession.isMiniPlayerVisible = true;
+    playbackSession.isPlaying = true;
+    playbackSession.release = release;
+    playbackSession.activeTrackPosition = "A1";
+    playbackSession.queue = [
+      createQueueItem({
+        release,
+        trackPosition: "A2",
+        trackTitle: "Queued",
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(tracks[0] as (typeof tracks)[0], tracks);
+    result.current.syncPlaylistQueueToTrackOrder(tracks);
+    result.current.playPlaylistTrack(tracks[1] as (typeof tracks)[1], tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledWith(
+        expect.objectContaining({
+          trackTitle: "Second album",
+        }),
+      );
+    });
+
+    resolveFirstDetail?.(firstDetail);
+
+    await waitFor(() => {
+      expect(mockStartPlayback.mock.calls.at(-1)?.[0]).toEqual(
+        expect.objectContaining({
+          trackTitle: "Second album",
+        }),
+      );
+    });
+    expect(mockStartPlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it("playPlaylistTracks starts at the first playable row when earlier playlist rows are off the collection", async () => {
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        instance_id: "8888",
+        track_key: "8888:A1",
+        track_position: "A1",
+        sort_order: 1,
+        youtube_id: null,
+      }),
+      playlistTrackRowFactory.opening({
+        track_key: "9001:A2",
+        track_position: "A2",
+        sort_order: 2,
+        track_title: "Second",
+        youtube_id: "abc12345678",
+        youtube_id_user_set: true,
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTracks(tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledWith(
+        expect.objectContaining({
+          trackPosition: "A2",
+          trackTitle: "Second",
+        }),
+      );
+    });
+    expect(mockShowPlaybackQueueSuccessToast).toHaveBeenCalled();
+  });
+
+  it("playPlaylistTracks shows public-sharing copy when options.releases is set and nothing is playable", async () => {
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        instance_id: "8888",
+        track_key: "8888:A1",
+        youtube_id: null,
+      }),
+    ];
+
+    const { result } = renderFeatureHook(
+      () =>
+        usePlaylistPlayback({
+          releases: [],
+        }),
+      {
+        queryClient,
+        authInitialState: testUnauthenticatedAuthState,
+        includeCollectionSync: false,
+      },
+    );
+
+    result.current.playPlaylistTracks(tracks);
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        "No tracks on this playlist are available to play.",
+      );
+    });
+  });
+
+  it("playPlaylistTracks shows the skipped-not-in-collection toast when later rows are playable", async () => {
+    const tracks = [
+      playlistTrackRowFactory.opening(),
+      playlistTrackRowFactory.opening({
+        track_key: "8888:A1",
+        track_position: "A1",
+        instance_id: "8888",
+        sort_order: 2,
+        track_title: "Off collection",
+        youtube_id: null,
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTracks(tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalled();
+    });
+
+    expect(mockShowPlaylistSkippedNotInCollectionToast).toHaveBeenCalledWith(1);
+  });
+
+  it("addPlaylistToQueue shows an error when no rows are playable", async () => {
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        instance_id: "8888",
+        track_key: "8888:A1",
+        youtube_id: null,
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.addPlaylistToQueue(tracks);
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        "No playlist tracks are in your collection or ready to play.",
+      );
+    });
+    expect(mockStartPlayback).not.toHaveBeenCalled();
+  });
+
+  it("addPlaylistToQueue starts paused when autoPlayOnQueueAdd is disabled", async () => {
+    playbackSession.autoPlayOnQueueAdd = false;
+    const tracks = [playlistTrackRowFactory.opening()];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.addPlaylistToQueue(tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledWith(
+        expect.objectContaining({ startPaused: true }),
+      );
+    });
+  });
+
+  it("addPlaylistToQueue surfaces the not-playable toast when enrichment fails", async () => {
+    mockUseAllReleases.mockReturnValueOnce([]);
+    mockApi.discogsRelease.mockRejectedValue(new Error("Discogs failed"));
+
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        instance_id: "7777",
+        track_key: "7777:A1",
+        youtube_id: null,
+        youtube_id_user_set: false,
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.addPlaylistToQueue(tracks);
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        PLAYLIST_TRACK_NOT_PLAYABLE_TOAST,
+      );
+    });
+  });
+
+  it("playPlaylistTrack does not start until Discogs embed resolution completes on the slow path", async () => {
+    const detail = buildE2eReleaseDetailWithYoutubeVideoId(
+      E2E_DISCOGS_RELEASE_ID_ONE,
+      E2E_ALBUM_ONE,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    let resolveDetail: ((value: typeof detail) => void) | undefined;
+
+    mockApi.discogsRelease.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveDetail = resolve;
+        }),
+    );
+
+    const track = playlistTrackRowFactory.opening({
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    });
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(track, [track]);
+
+    expect(mockStartPlayback).not.toHaveBeenCalled();
+    expect(mockClearQueue).not.toHaveBeenCalled();
+
+    resolveDetail?.(detail);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledTimes(1);
+    });
+    expect(mockStartPlayback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        trackPosition: "A1",
+        trackTitle: "Opening",
+      }),
+    );
+    expect(mockClearQueue).toHaveBeenCalledTimes(1);
+  });
+
+  it("playPlaylistTrack shows public-sharing copy when start is unplayable and options.releases is set", async () => {
+    const unplayableTrack = playlistTrackRowFactory.opening({
+      instance_id: "8888",
+      track_key: "8888:A1",
+      youtube_id: null,
+    });
+
+    const { result } = renderFeatureHook(
+      () =>
+        usePlaylistPlayback({
+          releases: [],
+        }),
+      {
+        queryClient,
+        authInitialState: testUnauthenticatedAuthState,
+        includeCollectionSync: false,
+      },
+    );
+
+    result.current.playPlaylistTrack(unplayableTrack, [unplayableTrack]);
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        "This track is not available to play from this playlist.",
+      );
+    });
+  });
+
+  it("playPlaylistTrack shows the not-playable toast when the Discogs embed fetch rejects", async () => {
+    mockUseAllReleases.mockReturnValueOnce([]);
+    mockApi.discogsRelease.mockRejectedValue(new Error("Discogs failed"));
+
+    const track = playlistTrackRowFactory.opening({
+      instance_id: "7777",
+      track_key: "7777:A1",
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    });
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(track, [track]);
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        PLAYLIST_TRACK_NOT_PLAYABLE_TOAST,
+      );
+    });
+  });
+
+  it("syncPlaylistQueueToTrackOrder skips replacing the upcoming queue when it already matches playlist order", async () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const tracks = [
+      playlistTrackRowFactory.opening(),
+      playlistTrackRowFactory.opening({
+        track_key: "9001:A2",
+        track_position: "A2",
+        sort_order: 2,
+        track_title: "Second",
+      }),
+    ];
+
+    playbackSession.isMiniPlayerVisible = true;
+    playbackSession.isPlaying = true;
+    playbackSession.release = release;
+    playbackSession.activeTrackPosition = "A1";
+    playbackSession.queue = [
+      createQueueItem({
+        release,
+        trackPosition: "A2",
+        trackTitle: "Second",
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.syncPlaylistQueueToTrackOrder(tracks);
+
+    await waitFor(() => {
+      expect(mockReplaceUpcomingQueue).not.toHaveBeenCalled();
+    });
+  });
+
+  it("syncPlaylistQueueToTrackOrder ignores stale enrichment after a newer sync starts", async () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const detail = buildE2eReleaseDetailWithYoutubeVideoId(
+      E2E_DISCOGS_RELEASE_ID_ONE,
+      E2E_ALBUM_ONE,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    let resolveEmbed: ((value: typeof detail) => void) | undefined;
+
+    mockApi.discogsRelease.mockImplementation(() => {
+      return new Promise((resolve) => {
+        resolveEmbed = resolve;
+      });
+    });
+
+    const tracks = [
+      playlistTrackRowFactory.opening({
+        youtube_id: null,
+        youtube_id_user_set: false,
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+      }),
+      playlistTrackRowFactory.opening({
+        track_key: "9001:A2",
+        track_position: "A2",
+        sort_order: 2,
+        youtube_id: null,
+        youtube_id_user_set: false,
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+      }),
+      playlistTrackRowFactory.opening({
+        track_key: "9001:A3",
+        track_position: "A3",
+        sort_order: 3,
+        track_title: "Third",
+        youtube_id: null,
+        youtube_id_user_set: false,
+        discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+      }),
+    ];
+
+    playbackSession.isMiniPlayerVisible = true;
+    playbackSession.isPlaying = true;
+    playbackSession.release = release;
+    playbackSession.activeTrackPosition = "A1";
+    playbackSession.queue = [
+      createQueueItem({
+        release,
+        trackPosition: "A3",
+        trackTitle: "Third",
+      }),
+    ];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.syncPlaylistQueueToTrackOrder(tracks);
+    result.current.syncPlaylistQueueToTrackOrder(tracks);
+
+    resolveEmbed?.(detail);
+
+    await waitFor(() => {
+      expect(mockReplaceUpcomingQueue).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("warmPlaylistTrackPlayback no-ops when the row has no Discogs release id", () => {
+    const prefetchQuery = jest.spyOn(queryClient, "prefetchQuery");
+    mockUseAllReleases.mockReturnValueOnce([]);
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.warmPlaylistTrackPlayback(
+      playlistTrackRowFactory.opening({
+        discogs_release_id: null,
+        youtube_id: null,
+      }),
+    );
+
+    expect(prefetchQuery).not.toHaveBeenCalled();
+    prefetchQuery.mockRestore();
   });
 });

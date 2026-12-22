@@ -53,6 +53,7 @@ export const ReleaseMiniPlayer = ({
     isPaused,
     isPlaying,
     isPlaybackReady,
+    isDockProgressChromeVisible,
     playbackEmbedRemountNonce,
     canPlayPrevious,
     canPlayNext,
@@ -263,12 +264,12 @@ export const ReleaseMiniPlayer = ({
                   />
                 </div>
               </div>
-              {isPlaybackReady && playbackVideoId ? (
+              {isDockProgressChromeVisible ? (
                 <ReleaseMiniPlayerDigScrub disabled={isPlaybackVideoLoading} />
               ) : null}
               <ReleaseMiniPlayerTransportControls
                 volumeControl={
-                  isPlaybackReady && playbackVideoId ? (
+                  isDockProgressChromeVisible ? (
                     <ReleaseMiniPlayerVolumePopover
                       disabled={isPlaybackVideoLoading}
                     />

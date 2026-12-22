@@ -5,7 +5,7 @@ import { PUBLIC_PLAYBACK_VIDEO_REPORT_ERROR_CODE } from "src/lib/sentry/playback
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { buildPublicPlaybackVideoReportEntry } from "src/utils/buildPublicPlaybackVideoReportEntry";
-import { screen } from "test-utils";
+import { fireEvent, screen } from "test-utils";
 
 const defaultPublicPlaylistId = "11111111-2222-3333-4444-555555555555";
 
@@ -39,7 +39,7 @@ describe("PublicPlaylistTrackItem", () => {
     expect(po.togglePlayback).not.toHaveBeenCalled();
   });
 
-  it("when the play row is pressed, calls onPlayTrack with that track", async () => {
+  it("when the inactive play row is pressed, calls onPlayTrack with that track", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     const onPlayTrack = jest.fn();
     const track = playlistTrackRowFactory.opening();
@@ -53,6 +53,33 @@ describe("PublicPlaylistTrackItem", () => {
     expect(onPlayTrack).toHaveBeenCalledWith(track);
   });
 
+  it("when the active play row is pressed, toggles playback instead of calling onPlayTrack", async () => {
+    const user = userEvent.setup();
+    const onPlayTrack = jest.fn();
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    po.mockPlaybackState({
+      release,
+      activeTrackPosition: "A1",
+      isMiniPlayerVisible: true,
+      isPlaying: true,
+      isPaused: false,
+    });
+    po.renderPublicPlaylistTrackItem({ onPlayTrack });
+
+    const playRow = screen.getByText("Test Artist").closest("button");
+    expect(playRow).toBeTruthy();
+    await user.click(playRow as HTMLButtonElement);
+
+    expect(po.togglePlayback).toHaveBeenCalledTimes(1);
+    expect(onPlayTrack).not.toHaveBeenCalled();
+  });
+
+  it("shows track duration in the trailing column when provided", () => {
+    po.renderPublicPlaylistTrackItem({ trackDuration: "4:05" });
+
+    expect(screen.getByText("4:05")).toBeVisible();
+  });
+
   it("shows a play control on inactive rows", () => {
     po.renderPublicPlaylistTrackItem();
 
@@ -60,6 +87,43 @@ describe("PublicPlaylistTrackItem", () => {
       screen.getByTestId("fmdPublicPlaylistTrackPlaybackControl"),
     ).toHaveAccessibleName("Play A1 - Opening");
     expect(screen.queryByTestId("fmdPlayingIndicator")).toBeNull();
+  });
+
+  it("warms playlist playback on pointer enter when the row can play", () => {
+    const onWarmPlaylistTrackPlayback = jest.fn();
+    const track = playlistTrackRowFactory.opening();
+
+    po.renderPublicPlaylistTrackItem({
+      track,
+      onWarmPlaylistTrackPlayback,
+    });
+
+    const row = screen.getByTestId(
+      "fmdPublicPlaylistTrackItem",
+    ).firstElementChild;
+    expect(row).toBeTruthy();
+    fireEvent.pointerEnter(row as Element);
+
+    expect(onWarmPlaylistTrackPlayback).toHaveBeenCalledWith(track);
+  });
+
+  it("does not warm playback on pointer enter when YouTube is required but missing", () => {
+    const onWarmPlaylistTrackPlayback = jest.fn();
+    const track = playlistTrackRowFactory.opening({ youtube_id: null });
+
+    po.renderPublicPlaylistTrackItem({
+      track,
+      requireYoutubeForPlayback: true,
+      onWarmPlaylistTrackPlayback,
+    });
+
+    const row = screen.getByTestId(
+      "fmdPublicPlaylistTrackItem",
+    ).firstElementChild;
+    expect(row).toBeTruthy();
+    fireEvent.pointerEnter(row as Element);
+
+    expect(onWarmPlaylistTrackPlayback).not.toHaveBeenCalled();
   });
 
   it("omits playback controls when requireYoutubeForPlayback is set and the row has no YouTube id", () => {

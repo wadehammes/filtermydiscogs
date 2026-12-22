@@ -54,6 +54,7 @@ export interface ReleasePlaybackState {
   extendQueueWithSimilarReleases: boolean;
   activeTrackIndex: number;
   activeTrackPosition: string | null;
+  pendingTrackPosition: string | null;
   activeTrack: DiscogsTrack | null;
   activeVideoId: string | null;
   embedVideoId: string | null;
@@ -68,6 +69,7 @@ export interface ReleasePlaybackState {
   isPlaybackEmbedMounted: boolean;
   playbackEmbedRemountNonce: number;
   isPlaybackReady: boolean;
+  isDockProgressChromeVisible: boolean;
   canPlayPrevious: boolean;
   canPlayNext: boolean;
   isLoading: boolean;

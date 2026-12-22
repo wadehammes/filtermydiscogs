@@ -1,7 +1,12 @@
+import type { QueryClient } from "@tanstack/react-query";
 import type { DiscogsRelease } from "src/types";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
 import type { ReleasePlaybackState } from "src/types/releasePlaybackContext.types";
+import {
+  resolveCachedDiscogsEmbedForPlaylistTrack,
+  resolvePlaylistTrackRowForDiscogsEmbed,
+} from "src/utils/buildPlaylistTrackYoutubeOverrideTarget";
 import { createQueueItem, getQueueItemKey } from "src/utils/playbackQueue";
 import { buildStubReleaseForPlaylistTrack } from "src/utils/playlistTrackStubRelease";
 import { resolvePlaylistTrackQueueYoutubeVideoId } from "src/utils/playlistTrackYoutubePersist";
@@ -12,20 +17,40 @@ export const orderPlaylistTracks = (
 ): PlaylistTrackRow[] =>
   [...tracks].sort((left, right) => left.sort_order - right.sort_order);
 
+export const resolvePlaylistPlaybackActiveTrackPosition = (
+  playback: Pick<
+    ReleasePlaybackState,
+    "activeTrackPosition" | "pendingTrackPosition" | "isReleasePreview"
+  >,
+): string | null => {
+  if (playback.isReleasePreview) {
+    return null;
+  }
+
+  return playback.activeTrackPosition ?? playback.pendingTrackPosition;
+};
+
 export const isPlaylistTrackActiveInPlayback = (
   track: Pick<PlaylistTrackRow, "instance_id" | "track_position">,
   playback: Pick<
     ReleasePlaybackState,
-    "release" | "activeTrackPosition" | "isReleasePreview"
+    | "release"
+    | "activeTrackPosition"
+    | "pendingTrackPosition"
+    | "isReleasePreview"
   >,
 ): boolean => {
   if (!playback.release || playback.isReleasePreview) {
     return false;
   }
 
+  const activeTrackPosition =
+    resolvePlaylistPlaybackActiveTrackPosition(playback);
+
   return (
     String(playback.release.instance_id) === String(track.instance_id) &&
-    playback.activeTrackPosition === track.track_position
+    activeTrackPosition !== null &&
+    activeTrackPosition === track.track_position
   );
 };
 
@@ -33,7 +58,10 @@ export const findActivePlaylistTrackKey = (
   orderedTracks: PlaylistTrackRow[],
   playback: Pick<
     ReleasePlaybackState,
-    "release" | "activeTrackPosition" | "isReleasePreview"
+    | "release"
+    | "activeTrackPosition"
+    | "pendingTrackPosition"
+    | "isReleasePreview"
   >,
 ): string | null => {
   const match = orderedTracks.find((row) =>
@@ -317,4 +345,31 @@ export const resolvePlaylistTrackYoutubeVideoIdForQueue = (
   }
 
   return resolvePlaylistTrackQueueYoutubeVideoId(track, discogsEmbedVideoId);
+};
+
+export const resolvePlaylistTrackStartYoutubeVideoIdSync = (
+  row: PlaylistTrackRow,
+  planStartItem: PlaybackQueueItem,
+  releases: readonly DiscogsRelease[],
+  queryClient: QueryClient,
+  youtubeOmitOverride: PlaylistQueueYoutubeOmitRowOverride = defaultPlaylistQueueYoutubeOmitRowOverride,
+): string | undefined => {
+  const fromPlan = planStartItem.youtubeVideoId?.trim();
+
+  if (fromPlan) {
+    return fromPlan;
+  }
+
+  const rowForEmbed = resolvePlaylistTrackRowForDiscogsEmbed(row, releases);
+  const cachedEmbed = resolveCachedDiscogsEmbedForPlaylistTrack(
+    queryClient,
+    rowForEmbed,
+  );
+
+  return resolvePlaylistTrackYoutubeVideoIdForQueue(
+    row,
+    [...releases],
+    youtubeOmitOverride,
+    cachedEmbed,
+  );
 };
