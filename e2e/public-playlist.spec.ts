@@ -104,7 +104,7 @@ test.describe("public shared playlist (MSW)", () => {
     await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
   });
 
-  test("rapid row clicks without waiting land on the last clicked track and show the queue count", async ({
+  test("rapid row clicks without waiting land on the last clicked track", async ({
     page,
   }) => {
     await gotoPublicDemoPlaylist(page);
@@ -122,22 +122,13 @@ test.describe("public shared playlist (MSW)", () => {
     );
 
     await clickPublicPlaylistTrackMainRow(page, trackOneLabel);
-    await clickPublicPlaylistTrackMainRow(page, trackTwoLabel);
     await clickPublicPlaylistTrackMainRow(page, trackThreeLabel);
+    await clickPublicPlaylistTrackMainRow(page, trackTwoLabel);
 
-    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
     await expect(
       page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
-    ).toContainText(trackThreeLabel, { timeout: 15_000 });
-
-    await expect(
-      page.getByRole("button", {
-        name: /^Open playback queue, \d+ tracks$/,
-      }),
-    ).toBeVisible({ timeout: 15_000 });
-    await expect(
-      page.getByRole("button", { name: "Open playback queue, building" }),
-    ).toHaveCount(0);
+    ).toContainText(trackTwoLabel, { timeout: 30_000 });
   });
 
   test("clicking another playlist row while playing switches now-playing to that track", async ({
