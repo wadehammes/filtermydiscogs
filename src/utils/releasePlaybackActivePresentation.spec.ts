@@ -159,6 +159,26 @@ describe("releasePlaybackActivePresentation", () => {
     ).toBe(false);
   });
 
+  it("resolveNeedsPlaybackVideoSwitch returns true when replaying the same track with a new prepared upload", () => {
+    expect(
+      resolveNeedsPlaybackVideoSwitch({
+        preparedEmbedVideoId: "next-id",
+        activeVideoId: "prev-id",
+        replaySameTrack: true,
+      }),
+    ).toBe(true);
+  });
+
+  it("shouldBeginPlaybackVideoUiLoading is true when the queue item has no prepared embed id yet", () => {
+    expect(
+      shouldBeginPlaybackVideoUiLoading({
+        hasQueueItem: true,
+        preparedEmbedVideoId: null,
+        activeVideoId: "prev-id",
+      }),
+    ).toBe(true);
+  });
+
   it("shouldBeginPlaybackVideoUiLoading is false for same-upload queue rows and true when the upload changes", () => {
     expect(
       shouldBeginPlaybackVideoUiLoading({

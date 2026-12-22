@@ -595,6 +595,93 @@ describe("usePlaylistPlayback", () => {
     );
   });
 
+  it("playPlaylistTrack shows an error when the row is not in the provided playlist order", async () => {
+    const track = playlistTrackRowFactory.opening();
+    const otherTrack = playlistTrackRowFactory.opening({
+      track_key: "9001:A2",
+      track_position: "A2",
+      sort_order: 2,
+    });
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(track, [otherTrack]);
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        "This track is not in the playlist.",
+      );
+    });
+    expect(mockStartPlayback).not.toHaveBeenCalled();
+  });
+
+  it("warmPlaylistTrackPlayback prefetches release detail when the row has a Discogs release id", () => {
+    const prefetchQuery = jest.spyOn(queryClient, "prefetchQuery");
+    const track = playlistTrackRowFactory.opening({
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    });
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.warmPlaylistTrackPlayback(track);
+
+    expect(prefetchQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queryKey: discogsReleaseQueryOptions(String(E2E_DISCOGS_RELEASE_ID_ONE))
+          .queryKey,
+      }),
+    );
+    prefetchQuery.mockRestore();
+  });
+
+  it("addPlaylistToQueue abandons the start when a newer playlist play supersedes enrichment", async () => {
+    const detail = buildE2eReleaseDetailWithYoutubeVideoId(
+      E2E_DISCOGS_RELEASE_ID_ONE,
+      E2E_ALBUM_ONE,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    let resolveDetail: ((value: typeof detail) => void) | undefined;
+
+    mockApi.discogsRelease.mockImplementation(() => {
+      return new Promise((resolve) => {
+        resolveDetail = resolve;
+      });
+    });
+
+    const slowTrack = playlistTrackRowFactory.opening({
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    });
+    const fastTrack = playlistTrackRowFactory.opening({
+      track_key: "9001:A2",
+      track_position: "A2",
+      sort_order: 2,
+      youtube_id: "abc12345678",
+      youtube_id_user_set: true,
+    });
+    const tracks = [slowTrack, fastTrack];
+
+    const { result } = renderFeatureHook(() => usePlaylistPlayback(), {
+      queryClient,
+      authInitialState: testAuthenticatedAuthState,
+      includeCollectionSync: false,
+    });
+
+    result.current.addPlaylistToQueue([slowTrack]);
+    result.current.playPlaylistTrack(fastTrack, tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledTimes(1);
+    });
+
+    resolveDetail?.(detail);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("playPlaylistTrack starts without waiting on Discogs when the row already has a user-set youtube id", async () => {
     mockApi.discogsRelease.mockImplementation(
       () => new Promise<never>(() => undefined),

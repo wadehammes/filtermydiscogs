@@ -5,7 +5,7 @@ import { PUBLIC_PLAYBACK_VIDEO_REPORT_ERROR_CODE } from "src/lib/sentry/playback
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { buildPublicPlaybackVideoReportEntry } from "src/utils/buildPublicPlaybackVideoReportEntry";
-import { screen } from "test-utils";
+import { fireEvent, screen } from "test-utils";
 
 const defaultPublicPlaylistId = "11111111-2222-3333-4444-555555555555";
 
@@ -87,6 +87,43 @@ describe("PublicPlaylistTrackItem", () => {
       screen.getByTestId("fmdPublicPlaylistTrackPlaybackControl"),
     ).toHaveAccessibleName("Play A1 - Opening");
     expect(screen.queryByTestId("fmdPlayingIndicator")).toBeNull();
+  });
+
+  it("warms playlist playback on pointer enter when the row can play", () => {
+    const onWarmPlaylistTrackPlayback = jest.fn();
+    const track = playlistTrackRowFactory.opening();
+
+    po.renderPublicPlaylistTrackItem({
+      track,
+      onWarmPlaylistTrackPlayback,
+    });
+
+    const row = screen.getByTestId(
+      "fmdPublicPlaylistTrackItem",
+    ).firstElementChild;
+    expect(row).toBeTruthy();
+    fireEvent.pointerEnter(row as Element);
+
+    expect(onWarmPlaylistTrackPlayback).toHaveBeenCalledWith(track);
+  });
+
+  it("does not warm playback on pointer enter when YouTube is required but missing", () => {
+    const onWarmPlaylistTrackPlayback = jest.fn();
+    const track = playlistTrackRowFactory.opening({ youtube_id: null });
+
+    po.renderPublicPlaylistTrackItem({
+      track,
+      requireYoutubeForPlayback: true,
+      onWarmPlaylistTrackPlayback,
+    });
+
+    const row = screen.getByTestId(
+      "fmdPublicPlaylistTrackItem",
+    ).firstElementChild;
+    expect(row).toBeTruthy();
+    fireEvent.pointerEnter(row as Element);
+
+    expect(onWarmPlaylistTrackPlayback).not.toHaveBeenCalled();
   });
 
   it("omits playback controls when requireYoutubeForPlayback is set and the row has no YouTube id", () => {

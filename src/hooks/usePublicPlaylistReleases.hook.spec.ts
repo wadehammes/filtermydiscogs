@@ -131,6 +131,58 @@ describe("usePublicPlaylistReleases", () => {
     expect(mockApi.discogsReleaseBatch).not.toHaveBeenCalled();
   });
 
+  it("dedupes duplicate api releases when building the ordered releases list", async () => {
+    const track = playlistTrackRowFactory.opening({
+      discogs_release_id: 249504,
+    });
+    const apiRelease = releaseFactory.build({ instance_id: "9001" });
+    const duplicateApiRelease = releaseFactory.build({ instance_id: "9001" });
+
+    const { result } = renderFeatureHook(
+      () =>
+        usePublicPlaylistReleases({
+          tracks: [track],
+          apiReleases: [apiRelease, duplicateApiRelease],
+        }),
+      { wrapper: PublicPlaylistReleasesDockHiddenWrapper },
+    );
+
+    await waitFor(() => {
+      expect(result.current.releases).toHaveLength(1);
+    });
+  });
+
+  it("includes hydrated releases for track instances that are absent from apiReleases", async () => {
+    const trackOnlyInstance = playlistTrackRowFactory.opening({
+      instance_id: "7777",
+      track_key: "7777:A1",
+      discogs_release_id: 249504,
+    });
+    const detail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: 249504,
+      images: [{ type: "primary", uri: "https://i.discogs.com/cover.jpg" }],
+    });
+
+    setupFetchDiscogsReleaseMock(mockApi, detail);
+
+    const { result } = renderFeatureHook(
+      () =>
+        usePublicPlaylistReleases({
+          tracks: [trackOnlyInstance],
+          apiReleases: [],
+        }),
+      { wrapper: PublicPlaylistReleasesDockHiddenWrapper },
+    );
+
+    await waitFor(() => {
+      expect(
+        result.current.releases.some(
+          (release) => release.instance_id === "7777",
+        ),
+      ).toBe(true);
+    });
+  });
+
   it("when the playback dock is visible, still hydrates missing cover art via release batch", async () => {
     const track = playlistTrackRowFactory.opening({
       discogs_release_id: 249504,
