@@ -10,13 +10,11 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
-| 2026-12-21 | `playlist-stale-async-start` | `usePlaylistPlayback` started playback / replaced upcoming after a slower earlier Discogs fetch, so a later playlist row click could be overwritten | #1757 | open |
 
 ## sentry-incident
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
-| 2025-12-19 | FMD-NEXTJS-20 | `sendResendEmail` — Resend HTTP/2 headers timeout on contact form; cap fetch + retry | #1741 | open |
 
 ## weekly-ops
 
@@ -28,7 +26,6 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
 | 2025-12-20 | `src/lib/playlist.server.ts` | Server spec: create/update/delete playlist + track remove/reorder paths | #1744 | merged |
-| 2025-12-21 | `src/components/PlaylistDrawerFooter` | Footer spec: empty-state disable, Play last-played, rename save, delete confirm | #1758 | open |
 
 ## handbook-fallow
 
