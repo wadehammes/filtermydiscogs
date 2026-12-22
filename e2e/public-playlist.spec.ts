@@ -104,6 +104,42 @@ test.describe("public shared playlist (MSW)", () => {
     await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
   });
 
+  test("rapid row clicks without waiting land on the last clicked track and show the queue count", async ({
+    page,
+  }) => {
+    await gotoPublicDemoPlaylist(page);
+    const trackOneLabel = formatTrackPositionTitle(
+      E2E_RELEASE_TRACK_POSITION,
+      E2E_TRACK_ONE,
+    );
+    const trackTwoLabel = formatTrackPositionTitle(
+      E2E_RELEASE_TRACK_POSITION,
+      E2E_TRACK_TWO,
+    );
+    const trackThreeLabel = formatTrackPositionTitle(
+      E2E_RELEASE_TRACK_POSITION,
+      E2E_TRACK_THREE,
+    );
+
+    await clickPublicPlaylistTrackMainRow(page, trackOneLabel);
+    await clickPublicPlaylistTrackMainRow(page, trackTwoLabel);
+    await clickPublicPlaylistTrackMainRow(page, trackThreeLabel);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expect(
+      page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
+    ).toContainText(trackThreeLabel, { timeout: 15_000 });
+
+    await expect(
+      page.getByRole("button", {
+        name: /^Open playback queue, \d+ tracks$/,
+      }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByRole("button", { name: "Open playback queue, building" }),
+    ).toHaveCount(0);
+  });
+
   test("clicking another playlist row while playing switches now-playing to that track", async ({
     page,
   }) => {

@@ -628,20 +628,33 @@ export const useReleasePlaybackQueueActions = ({
         ...(youtubeVideoId ? { youtubeVideoId } : {}),
       });
       trackPlaybackStarted(nextRelease.instance_id);
+      const replaySameTrackForStart = isQueueItemReplayOfActiveSession(item, {
+        release: releaseRef.current,
+        activeTrackPosition: activeTrackPositionRef.current,
+        isReleasePreview: isReleasePreviewRef.current,
+        activeVideoId: activeVideoIdRef.current,
+      });
       playQueueItem(item, {
         autoplay: !startPaused,
         rebuildAlbumQueue,
         startPaused,
         ...(youtubeVideoId ? { youtubeVideoId } : {}),
+        ...(upcomingQueue !== undefined && !replaySameTrackForStart
+          ? { sameUploadSettleResetProgress: true }
+          : {}),
       });
     },
     [
+      activeTrackPositionRef,
+      activeVideoIdRef,
       dispatchSession,
+      isReleasePreviewRef,
       maybePushCurrentToHistory,
       playQueueItem,
       playUpcomingAtIndex,
       queueManuallyExtendedRef,
       queueRef,
+      releaseRef,
       setUpcomingQueue,
       shouldRebuildAlbumQueueRef,
       similarQueueGenerationRef,

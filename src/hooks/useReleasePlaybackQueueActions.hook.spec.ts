@@ -2308,7 +2308,7 @@ describe("useReleasePlaybackQueueActions", () => {
     expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
   });
 
-  it("startPlayback with upcomingQueue settles same-upload row start without resetting dock progress", () => {
+  it("startPlayback with upcomingQueue resets dock progress for another track on the same release when the upload matches", () => {
     const release = releaseFactory.withDisplayDefaults();
     const upcomingItem = createQueueItem({
       release,

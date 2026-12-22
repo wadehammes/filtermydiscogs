@@ -68,6 +68,10 @@ export const usePlaylistPlayback = (options?: {
     useRecordPublicPlaylistPlayMutation();
   const playlistPlaybackGenerationRef = useRef(0);
   const playlistUpcomingSyncGenerationRef = useRef(0);
+  const playlistPlayIntentRef = useRef<{
+    generation: number;
+    trackKey: string;
+  } | null>(null);
 
   const beginPlaylistPlaybackGeneration = useCallback(() => {
     const generation = playlistPlaybackGenerationRef.current + 1;
@@ -90,6 +94,26 @@ export const usePlaylistPlayback = (options?: {
   const isCurrentPlaylistUpcomingSyncGeneration = useCallback(
     (generation: number) =>
       generation === playlistUpcomingSyncGenerationRef.current,
+    [],
+  );
+
+  const claimPlaylistPlayIntent = useCallback(
+    (generation: number, trackKey: string) => {
+      playlistPlayIntentRef.current = { generation, trackKey };
+    },
+    [],
+  );
+
+  const isCurrentPlaylistPlayIntent = useCallback(
+    (generation: number, trackKey: string) => {
+      const intent = playlistPlayIntentRef.current;
+
+      return (
+        intent !== null &&
+        intent.generation === generation &&
+        intent.trackKey === trackKey
+      );
+    },
     [],
   );
 
@@ -311,6 +335,10 @@ export const usePlaylistPlayback = (options?: {
           return "superseded";
         }
 
+        if (!isCurrentPlaylistPlayIntent(generation, startRow.track_key)) {
+          return "superseded";
+        }
+
         playback.clearQueue();
         playback.startPlayback({
           release: plan.startItem.release,
@@ -381,6 +409,7 @@ export const usePlaylistPlayback = (options?: {
       beginPlaylistPlaybackGeneration,
       enrichPlaylistUpcomingQueue,
       isCurrentPlaylistPlaybackGeneration,
+      isCurrentPlaylistPlayIntent,
       persistPlaylistTrackYoutubeFromEmbed,
       playback,
       playlistQueueYoutubeOmitOverride,
@@ -512,6 +541,7 @@ export const usePlaylistPlayback = (options?: {
       }
 
       const generation = beginPlaylistPlaybackGeneration();
+      claimPlaylistPlayIntent(generation, firstOrderedTrack.track_key);
 
       void startPlaylistAtTrackKey(
         orderedTracks,
@@ -539,6 +569,7 @@ export const usePlaylistPlayback = (options?: {
     [
       allReleases,
       beginPlaylistPlaybackGeneration,
+      claimPlaylistPlayIntent,
       options?.releases,
       orderPlaylistTracksWithFreshRows,
       playlistQueueYoutubeOmitOverride,
@@ -560,6 +591,8 @@ export const usePlaylistPlayback = (options?: {
         toast.error("This track is not in the playlist.");
         return;
       }
+
+      claimPlaylistPlayIntent(generation, rowInPlaylist.track_key);
 
       void startPlaylistAtTrackKey(
         orderedTracks,
@@ -584,6 +617,7 @@ export const usePlaylistPlayback = (options?: {
     },
     [
       beginPlaylistPlaybackGeneration,
+      claimPlaylistPlayIntent,
       orderPlaylistTracksWithFreshRows,
       recordPublicPlaylistPlayIfNeeded,
       startPlaylistAtTrackKey,
