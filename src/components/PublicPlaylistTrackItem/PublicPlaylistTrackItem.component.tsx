@@ -73,14 +73,6 @@ export const PublicPlaylistTrackItem = ({
   const hasYoutubePlayback = Boolean(track.youtube_id?.trim());
   const canTriggerPlayback = !requireYoutubeForPlayback || hasYoutubePlayback;
 
-  const handlePlay = () => {
-    if (!canTriggerPlayback) {
-      return;
-    }
-
-    onPlayTrack(track);
-  };
-
   const handlePlaybackControl = () => {
     if (!canTriggerPlayback) {
       return;
@@ -175,7 +167,7 @@ export const PublicPlaylistTrackItem = ({
               tracklistStyles.trackMainButton,
               styles.trackPlayButton,
             )}
-            onClick={handlePlay}
+            onClick={handlePlaybackControl}
             aria-current={isActiveInPlayback ? "true" : undefined}
           >
             <span

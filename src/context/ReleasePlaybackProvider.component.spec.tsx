@@ -17,6 +17,7 @@ const idlePlaybackState: ReleasePlaybackState = {
   extendQueueWithSimilarReleases: false,
   activeTrackIndex: 0,
   activeTrackPosition: null,
+  pendingTrackPosition: null,
   activeTrack: null,
   activeVideoId: null,
   embedVideoId: null,

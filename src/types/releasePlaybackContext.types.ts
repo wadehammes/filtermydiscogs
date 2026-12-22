@@ -54,6 +54,7 @@ export interface ReleasePlaybackState {
   extendQueueWithSimilarReleases: boolean;
   activeTrackIndex: number;
   activeTrackPosition: string | null;
+  pendingTrackPosition: string | null;
   activeTrack: DiscogsTrack | null;
   activeVideoId: string | null;
   embedVideoId: string | null;

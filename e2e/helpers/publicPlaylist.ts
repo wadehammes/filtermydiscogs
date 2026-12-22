@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { PUBLIC_SHARED_PLAYLIST_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import {
   LOGIN_DEMO_PUBLIC_PLAYLIST_PATH,
@@ -29,4 +29,28 @@ export const gotoPublicDemoPlaylist = async (page: Page) => {
     "aria-label",
     PUBLIC_SHARED_PLAYLIST_MAIN_LABEL,
   );
+};
+
+export const publicPlaylistTrackItemWithTitle = (
+  page: Page,
+  trackTitle: string,
+): Locator =>
+  page
+    .getByTestId("fmdPublicPlaylistTrackItem")
+    .filter({ hasText: trackTitle });
+
+export const clickPublicPlaylistTrackMainRow = async (
+  page: Page,
+  trackTitle: string,
+) => {
+  const item = publicPlaylistTrackItemWithTitle(page, trackTitle);
+  await item.locator("button").nth(1).click();
+};
+
+export const clickActivePublicPlaylistTrackMainRow = async (page: Page) => {
+  const item = page.locator(
+    '[data-testid="fmdPublicPlaylistTrackItem"][data-playlist-track-active]',
+  );
+  await expect(item).toBeVisible({ timeout: 15_000 });
+  await item.locator("button").nth(1).click();
 };

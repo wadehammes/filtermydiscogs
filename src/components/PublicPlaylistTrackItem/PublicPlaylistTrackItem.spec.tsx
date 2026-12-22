@@ -39,7 +39,7 @@ describe("PublicPlaylistTrackItem", () => {
     expect(po.togglePlayback).not.toHaveBeenCalled();
   });
 
-  it("when the play row is pressed, calls onPlayTrack with that track", async () => {
+  it("when the inactive play row is pressed, calls onPlayTrack with that track", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     const onPlayTrack = jest.fn();
     const track = playlistTrackRowFactory.opening();
@@ -51,6 +51,27 @@ describe("PublicPlaylistTrackItem", () => {
     await user.click(playRow as HTMLButtonElement);
 
     expect(onPlayTrack).toHaveBeenCalledWith(track);
+  });
+
+  it("when the active play row is pressed, toggles playback instead of calling onPlayTrack", async () => {
+    const user = userEvent.setup();
+    const onPlayTrack = jest.fn();
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    po.mockPlaybackState({
+      release,
+      activeTrackPosition: "A1",
+      isMiniPlayerVisible: true,
+      isPlaying: true,
+      isPaused: false,
+    });
+    po.renderPublicPlaylistTrackItem({ onPlayTrack });
+
+    const playRow = screen.getByText("Test Artist").closest("button");
+    expect(playRow).toBeTruthy();
+    await user.click(playRow as HTMLButtonElement);
+
+    expect(po.togglePlayback).toHaveBeenCalledTimes(1);
+    expect(onPlayTrack).not.toHaveBeenCalled();
   });
 
   it("shows a play control on inactive rows", () => {

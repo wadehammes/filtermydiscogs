@@ -15,14 +15,19 @@ import {
 
 const playbackStateWithRelease = (
   release: ReturnType<typeof releaseFactory.withDisplayDefaults>,
-  activeTrackPosition: string,
+  activeTrackPosition: string | null,
   overrides: Partial<ReleasePlaybackState> = {},
 ): Pick<
   ReleasePlaybackState,
-  "release" | "activeTrackPosition" | "isReleasePreview" | "isMiniPlayerVisible"
+  | "release"
+  | "activeTrackPosition"
+  | "pendingTrackPosition"
+  | "isReleasePreview"
+  | "isMiniPlayerVisible"
 > => ({
   release,
   activeTrackPosition,
+  pendingTrackPosition: null,
   isReleasePreview: false,
   isMiniPlayerVisible: true,
   ...overrides,
@@ -298,5 +303,15 @@ describe("isPlaylistTrackActiveInPlayback", () => {
     });
 
     expect(isPlaylistTrackActiveInPlayback(trackRow, playback)).toBe(false);
+  });
+
+  it("matches pending track position before release detail resolves the active index", () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const trackRow = playlistTrackRowFactory.opening();
+    const playback = playbackStateWithRelease(release, null, {
+      pendingTrackPosition: "A1",
+    });
+
+    expect(isPlaylistTrackActiveInPlayback(trackRow, playback)).toBe(true);
   });
 });

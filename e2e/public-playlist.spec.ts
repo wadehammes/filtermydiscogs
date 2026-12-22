@@ -21,7 +21,10 @@ import {
   waitForDiscogsReleaseBatch503ThenSuccess,
   waitForDiscogsReleaseBatchPosts,
 } from "./helpers/discogsReleaseBatchResilience";
-import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
+import {
+  expectE2eNowPlayingShowsPauseControl,
+  expectE2eNowPlayingShowsPlayControl,
+} from "./helpers/embedTransportSync";
 import { expectE2ePersistentEmbedSrcWithoutUrlAutoplay } from "./helpers/embedWatchdog";
 import {
   expectE2ePlaybackDockDigControlsVisible,
@@ -33,7 +36,12 @@ import {
   expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance,
   expectE2ePlaybackReadyAfterQueueAdvance,
 } from "./helpers/playbackQueueAdvance";
-import { gotoPublicDemoPlaylist } from "./helpers/publicPlaylist";
+import {
+  clickActivePublicPlaylistTrackMainRow,
+  clickPublicPlaylistTrackMainRow,
+  gotoPublicDemoPlaylist,
+  publicPlaylistTrackItemWithTitle,
+} from "./helpers/publicPlaylist";
 import { runPublicShareReleaseModalSmoke } from "./helpers/publicShareReleaseModalSmoke";
 import { openPublicReleaseModalByArtwork } from "./helpers/releaseModal";
 
@@ -77,6 +85,54 @@ test.describe("public shared playlist (MSW)", () => {
     await expectE2ePlaybackDockDigControlsVisible(page);
     await expectE2ePlaybackDockElapsedTime(page, "0:01");
     await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
+  });
+
+  test("clicking another playlist row while playing switches now-playing to that track", async ({
+    page,
+  }) => {
+    await gotoPublicDemoPlaylist(page);
+    const trackOneLabel = formatTrackPositionTitle(
+      E2E_RELEASE_TRACK_POSITION,
+      E2E_TRACK_ONE,
+    );
+    const trackTwoLabel = formatTrackPositionTitle(
+      E2E_RELEASE_TRACK_POSITION,
+      E2E_TRACK_TWO,
+    );
+
+    await clickPublicPlaylistTrackMainRow(page, trackOneLabel);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expect(
+      page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
+    ).toContainText(trackOneLabel);
+
+    await clickPublicPlaylistTrackMainRow(page, trackTwoLabel);
+
+    await expect(
+      page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
+    ).toContainText(trackTwoLabel);
+  });
+
+  test("clicking the active playlist row pauses instead of restarting playback", async ({
+    page,
+  }) => {
+    await gotoPublicDemoPlaylist(page);
+    const trackOneLabel = formatTrackPositionTitle(
+      E2E_RELEASE_TRACK_POSITION,
+      E2E_TRACK_ONE,
+    );
+
+    await page.getByRole("button", { name: "Play All" }).click();
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
+
+    await clickActivePublicPlaylistTrackMainRow(page);
+
+    await expectE2eNowPlayingShowsPlayControl(page);
+    await expect(
+      publicPlaylistTrackItemWithTitle(page, trackOneLabel),
+    ).toHaveAttribute("data-playlist-track-active", "");
   });
 
   test("after Play All, Next track advances elapsed time on the shared demo upload", async ({
