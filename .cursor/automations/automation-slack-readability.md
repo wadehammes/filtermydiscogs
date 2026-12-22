@@ -59,7 +59,7 @@ Immediately after **TL;DR**, show what the maintainer needs before scrolling:
 | Handbook / Fallow | **TL;DR** includes snapshot verdict — then **Machine gates** |
 | PR stack hygiene | CI FAIL list + Fix PR or none (keep ≤6 lines total) |
 
-**Product pulse** (morning brief): `GET /api/cron/morning-brief-pulse` on production with `Authorization: Bearer $CRON_SECRET` (same env as Vercel Cron). Map `activity` to Slack — **one metric per bullet**. If **403** or fetch fails, omit the section and note one line under *Gaps* (do not invent numbers).
+**Product pulse** (morning brief): `bash scripts/fetch-morning-brief-pulse.sh` (needs **`CRON_SECRET`** on the automation — same value as Vercel production). Map JSON `activity` to Slack — **one metric per bullet**. If secret missing, **403**, or fetch fails, omit the section and note one line under *Gaps* (do not invent numbers).
 
 ## Mobile and line length
 
