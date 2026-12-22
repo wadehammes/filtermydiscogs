@@ -24,6 +24,20 @@ test.describe("authenticated collection ask (MSW)", () => {
     ).toBeVisible();
   });
 
+  test("desktop opens the Collection Ask palette from the keyboard shortcut", {
+    tag: E2E_TAG_DESKTOP_ONLY,
+  }, async ({ page }) => {
+    await gotoReleasesWorkspace(page);
+    await page.keyboard.press("Control+Shift+KeyK");
+    await expect(page.getByTestId("fmdCollectionCommandPalette")).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("fmdCollectionCommandPalette")).toHaveCount(
+      0,
+    );
+  });
+
   test("mobile opens the Collection Ask palette from the header", {
     tag: E2E_TAG_MOBILE_ONLY,
   }, async ({ page }) => {

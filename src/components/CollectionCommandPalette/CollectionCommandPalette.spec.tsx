@@ -390,4 +390,19 @@ describe("CollectionCommandPalette", () => {
     expect(options[0]).toHaveAccessibleName("Create crate");
     expect(options[1]).toHaveAccessibleName("Apply filters");
   });
+
+  it("closes the palette when Escape is pressed", async () => {
+    const closePalette = jest.fn();
+    const user = userEvent.setup();
+
+    po.withHookReturn(
+      useCollectionCommandPaletteReturnFactory.open({
+        closePalette,
+      }),
+    ).renderCollectionCommandPalette();
+
+    await user.keyboard("{Escape}");
+
+    expect(closePalette).toHaveBeenCalledTimes(1);
+  });
 });

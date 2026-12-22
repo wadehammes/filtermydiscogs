@@ -4,6 +4,10 @@ import {
   LOGIN_DEMO_PUBLIC_PLAYLIST_ID,
   LOGIN_DEMO_PUBLIC_PLAYLIST_TITLE,
 } from "src/constants/publicPlaylist.constants";
+import {
+  E2E_ALBUM_ONE,
+  E2E_DISCOGS_RELEASE_ID_ONE,
+} from "src/tests/msw/e2eSession.constants";
 
 describe("getE2eDemoPublicShareMetadataResolved", () => {
   it("when E2E mock embed is disabled, returns null for demo ids", async () => {
@@ -56,6 +60,32 @@ describe("getE2eDemoPublicShareMetadataResolved", () => {
       username: "testuser",
       itemCount: 2,
     });
+
+    delete process.env.NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED;
+  });
+});
+
+describe("getE2eDemoPublicReleaseDetail", () => {
+  it("when E2E mock embed is disabled, returns null for catalog e2e ids", async () => {
+    delete process.env.NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED;
+    const { getE2eDemoPublicReleaseDetail } = await import(
+      "src/lib/public-share-e2e.server"
+    );
+
+    expect(
+      getE2eDemoPublicReleaseDetail(String(E2E_DISCOGS_RELEASE_ID_ONE)),
+    ).toBeNull();
+  });
+
+  it("when E2E mock embed is enabled, returns the e2e catalog release detail", async () => {
+    process.env.NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED = "1";
+    const { getE2eDemoPublicReleaseDetail } = await import(
+      "src/lib/public-share-e2e.server"
+    );
+
+    expect(
+      getE2eDemoPublicReleaseDetail(String(E2E_DISCOGS_RELEASE_ID_ONE))?.title,
+    ).toBe(E2E_ALBUM_ONE);
 
     delete process.env.NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED;
   });

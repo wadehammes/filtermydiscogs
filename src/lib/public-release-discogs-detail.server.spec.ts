@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import {
+  E2E_ALBUM_ONE,
+  E2E_DISCOGS_RELEASE_ID_ONE,
+} from "src/tests/msw/e2eSession.constants";
 
 const mockConnection = jest.fn<() => Promise<void>>(() => Promise.resolve());
 
@@ -45,6 +49,24 @@ describe("loadPublicReleaseDiscogsDetailForPage", () => {
     ({ loadPublicReleaseDiscogsDetailForPage } = await import(
       "src/lib/public-release-discogs-detail.server"
     ));
+  });
+
+  it("when E2E mock embed is enabled, returns catalog e2e detail without fetching Discogs", async () => {
+    process.env.NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED = "1";
+    jest.resetModules();
+    ({ loadPublicReleaseDiscogsDetailForPage } = await import(
+      "src/lib/public-release-discogs-detail.server"
+    ));
+
+    const detail = await loadPublicReleaseDiscogsDetailForPage(
+      String(E2E_DISCOGS_RELEASE_ID_ONE),
+    );
+
+    expect(detail?.title).toBe(E2E_ALBUM_ONE);
+    expect(mockFetchDiscogsReleaseRecord).not.toHaveBeenCalled();
+    expect(mockConnection).not.toHaveBeenCalled();
+
+    delete process.env.NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED;
   });
 
   it("does not call connection when the release id is invalid", async () => {

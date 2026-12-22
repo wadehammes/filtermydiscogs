@@ -15,6 +15,8 @@ import {
   E2E_PUBLIC_DEMO_PLAYLIST_TRACK_COUNT,
 } from "src/constants/publicShareE2e.constants";
 import type { PublicShareMetadataKind } from "src/lib/public-share-metadata.server";
+import { buildE2eReleaseDetailByDiscogsId } from "src/tests/msw/e2eReleaseDetailData";
+import type { DiscogsReleaseDetail } from "src/types/discogs-release-detail.types";
 
 type PublicShareMetadataResolved = {
   name: string;
@@ -47,6 +49,16 @@ export const getE2eDemoPublicShareMetadataResolved = (
   }
 
   return null;
+};
+
+export const getE2eDemoPublicReleaseDetail = (
+  releaseId: string,
+): DiscogsReleaseDetail | null => {
+  if (!isE2eMockYoutubeEmbedEnabled()) {
+    return null;
+  }
+
+  return buildE2eReleaseDetailByDiscogsId().get(releaseId) ?? null;
 };
 
 export const shouldNotFoundPublicSharePage = ({

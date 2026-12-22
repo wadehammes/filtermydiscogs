@@ -11,6 +11,7 @@ import {
 import { resolveDiscogsReleaseProxyAuthFromCookies } from "src/lib/discogs-release-proxy-auth.server";
 import { fetchDiscogsReleaseRecord } from "src/lib/fetchDiscogsReleaseRecord.server";
 import { isValidDiscogsReleaseIdParam } from "src/lib/fetchDiscogsReleaseRecordsSequential.server";
+import { getE2eDemoPublicReleaseDetail } from "src/lib/public-share-e2e.server";
 import type { DiscogsReleaseDetail } from "src/types/discogs-release-detail.types";
 import { definedProps } from "src/utils/definedProps";
 
@@ -19,6 +20,12 @@ const loadPublicReleaseDiscogsDetailUncached = async (
 ): Promise<DiscogsReleaseDetail | null> => {
   if (!isValidDiscogsReleaseIdParam(releaseId)) {
     return null;
+  }
+
+  const e2eDetail = getE2eDemoPublicReleaseDetail(releaseId);
+
+  if (e2eDetail !== null) {
+    return e2eDetail;
   }
 
   await connection();

@@ -1,5 +1,6 @@
 import { artistFactory } from "src/tests/factories/Artist.factory";
 import { basicInformationFactory } from "src/tests/factories/BasicInformation.factory";
+import { formatFactory } from "src/tests/factories/Format.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import {
   E2E_ALBUM_ONE,
@@ -21,6 +22,8 @@ type E2eCollectionReleaseInput = {
   discogsReleaseId: number;
   dateAdded: string;
   styles: string[];
+  formatName: string;
+  year: number;
 };
 
 const buildE2eCollectionRelease = ({
@@ -29,6 +32,8 @@ const buildE2eCollectionRelease = ({
   discogsReleaseId,
   dateAdded,
   styles,
+  formatName,
+  year,
 }: E2eCollectionReleaseInput): DiscogsRelease =>
   releaseFactory.build({
     instance_id: instanceId,
@@ -38,9 +43,10 @@ const buildE2eCollectionRelease = ({
     basic_information: basicInformationFactory.build({
       id: discogsReleaseId,
       title,
-      year: 2020,
+      year,
       styles,
       genres: ["Rock"],
+      formats: [formatFactory.build({ name: formatName, descriptions: [] })],
       artists: [artistFactory.build({ name: "Test Artist" })],
       labels: [],
       thumb: E2E_THUMB_IMAGE,
@@ -93,6 +99,8 @@ export const buildE2eCollectionReleases = (): DiscogsRelease[] => {
       discogsReleaseId: E2E_DISCOGS_RELEASE_ID_ONE,
       dateAdded: thisYear,
       styles: ["Indie Rock"],
+      formatName: "Vinyl",
+      year: 2020,
     }),
     buildE2eCollectionRelease({
       title: E2E_ALBUM_TWO,
@@ -100,6 +108,8 @@ export const buildE2eCollectionReleases = (): DiscogsRelease[] => {
       discogsReleaseId: E2E_DISCOGS_RELEASE_ID_TWO,
       dateAdded: lastYear,
       styles: ["Electronic"],
+      formatName: "CD",
+      year: 2020,
     }),
     buildE2eCollectionRelease({
       title: E2E_ALBUM_THREE,
@@ -107,6 +117,8 @@ export const buildE2eCollectionReleases = (): DiscogsRelease[] => {
       discogsReleaseId: E2E_DISCOGS_RELEASE_ID_THREE,
       dateAdded: twoYearsAgo,
       styles: ["Jazz"],
+      formatName: "Cassette",
+      year: 2019,
     }),
   ];
 };

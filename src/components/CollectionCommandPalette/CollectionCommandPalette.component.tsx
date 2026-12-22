@@ -86,6 +86,31 @@ export const CollectionCommandPalette = () => {
     }
   }, [open, setPickReportRequest]);
 
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") {
+        return;
+      }
+
+      if (pickReportRequest !== null) {
+        return;
+      }
+
+      event.preventDefault();
+      closePalette();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [closePalette, open, pickReportRequest]);
+
   return open ? (
     <div className={styles.dialog}>
       <Button
