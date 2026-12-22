@@ -1,0 +1,28 @@
+# Playback touchpoints
+
+Hub: [user-touchpoints.md](../user-touchpoints.md). Contract: [playback-embed-invariants.md](../playback-embed-invariants.md), [playback-manual-queue.md](../playback-manual-queue.md).
+
+| Touchpoint | Happy path | Edge / anti-pattern | E2E |
+| ---------- | ---------- | ------------------- | --- |
+| Modal track play | Dock appears, elapsed advances | Modal stays open; first play keeps scrub | `authenticated-playback-queue-advance`, `authenticated-embed-watchdog` |
+| Modal track switch | Second upload loads | Switch without closing; browse then close | queue-advance + watchdog |
+| Add all to queue | Mini player visible | Empty playable set | `authenticated-release-playback` |
+| Card Add to queue | Manual queue order | Reorder without changing active track | `authenticated-manual-queue-playback` |
+| Queue drawer | Upcoming rows in add order | Phone queue UI | `authenticated-playback-queue` (desktop) |
+| Dock Next / Previous | Next upload + scrub resync | Same-upload next; onError skip | `authenticated-playback-queue-advance` |
+| Dock scrub / volume / ±10s | Controls live | Reload restores elapsed; volume persists | `authenticated-playback-dock-controls` |
+| Pause sync | Mini player + playlist row follow embed | | `authenticated-playback-transport-sync` |
+| Watchdog skip | Unavailable embed skips | Silent, delayed, embed150, playingStateOnly | `authenticated-embed-watchdog` |
+| Similar tail | Queue grows without false skip | Partial batch map | `authenticated-similar-queue-playback`, `authenticated-discogs-release-batch-resilience` |
+| Similar sidebar | Page 1→2; restore page on reopen | Open peer release | `authenticated-release-modal-similar-pagination` |
+| Playlist drawer play | Row/footer play with stale `youtube_id` | Later row wins over slow earlier fetch | `authenticated-playlist-playback` |
+| Multi-track playlist | User-set id, Queue, Play, Next | Same-album distinct embeds; refresh then Play All | `authenticated-playlist-multi-track` |
+| Public playlist transport | See [public-share.md](public-share.md) | Rapid clicks | `public-playlist` |
+| Escape closes modal | Modal dismisses | Crate menu open needs Close | helper `closeReleaseModal`; dedicated Escape **gap** |
+| Browser Back with modal | URL/modal stay consistent | | **gap** |
+| YouTube override | Save a per-track URL | Invalid URL; clear override | **gap** |
+| Rating / notes in modal | Persist to Discogs | Offline / 502 | **gap** |
+| Mini player open release | Opens modal from dock | | **gap** |
+| Hidden tab / background | Embed keeps contract | | **jest** (invariants); e2e **gap** |
+
+Playback regressions from the last few days are already paired with watchdog and queue-advance specs. Remaining gaps are mostly non-transport modal actions and history/keyboard.

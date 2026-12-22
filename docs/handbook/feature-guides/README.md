@@ -10,6 +10,7 @@ Reference chapters hold inventories, route maps, and test matrices. Start there 
 | Provider order, long route tables | [patterns.md](../patterns.md) |
 | Prisma fields, API inventory | [database.md](../database.md) |
 | Naming, tests, lint rules | [conventions.md](../conventions.md) |
+| User flows paired with e2e | [user-touchpoints.md](../user-touchpoints.md) |
 
 ## Index
 

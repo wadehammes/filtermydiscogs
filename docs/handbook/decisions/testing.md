@@ -25,7 +25,7 @@ These apply to **all** Jest and Playwright work — component PO specs, hook spe
 | Pure merge/sort/cache logic | **`src/utils/*.spec.ts`** first (TDD) | Heavy logic only in hook specs |
 | App Route Handler | Co-located **`route.spec.ts`** | Component test as API substitute |
 | Playback queue / embed contract | Themed **`releasePlayback.context.*.spec.tsx`** + [playback-embed-invariants.md](../playback-embed-invariants.md) | One giant playback spec |
-| Full browser journey | **Playwright** + MSW fixture under `e2e/` | Duplicating E2E in Jest |
+| Full browser journey | **Playwright** + MSW fixture under `e2e/`; pair the flow in [user-touchpoints.md](../user-touchpoints.md) | Duplicating E2E in Jest |
 | New client **`/api/*`** used from UI / Ask / playback | Update **`e2e/`** smoke + MSW ([platform.md → E2E MSW](../platform.md#e2e-msw-register-new-client-api-fetches)) | Jest-only when conventions §9 applies |
 | Collection sync side effects | **`includeCollectionSync: false`** + **`SeedCollectionFilters`** when seeding manually | Default **`TestProviders`** sync fighting your seed |
 | Cache prep gate | [`CollectionCachePrepGate.spec.tsx`](../../src/components/CollectionCachePrepGate/CollectionCachePrepGate.spec.tsx) — not every PO | Mounting full cache prep in all POs |

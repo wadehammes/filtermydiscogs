@@ -93,6 +93,7 @@ Paths are relative to **`docs/handbook/`**.
 | Test factories | [factories.md](factories.md) |
 | Jest, PO mocks, `TestProviders`, `route.spec.ts`, `ormSelectRow` | [conventions.md](conventions.md#testing) + [api-routes.md](api-routes.md#testing-routes) + [factories.md](factories.md#prisma--orm-row-factories) |
 | MSW, Playwright `msw.fixture`, new `/api/*` E2E stubs | [conventions.md](conventions.md) (MSW) + [platform.md](platform.md#e2e-msw-register-new-client-api-fetches) + [factories.md](factories.md) |
+| User journey / missing e2e for a screen or control | [user-touchpoints.md](user-touchpoints.md) (one area map) |
 
 ## Platform, agents, and ops
 

@@ -371,7 +371,7 @@ Do not call **`new Date()`** (or other non-deterministic APIs) directly in compo
 
 ### Playwright instant navigation tests
 
-Playwright: **PR CI** runs the **smoke** list ([`smokeSpecs.constants.ts`](../../e2e/smokeSpecs.constants.ts), chromium only); **push to `staging`** runs the full matrix below. Specs under [`e2e/`](../../e2e/):
+Playwright: **PR CI** runs the **smoke** list ([`smokeSpecs.constants.ts`](../../e2e/smokeSpecs.constants.ts), chromium only); **push to `staging`** runs the full matrix below. User-facing flows and gap rows: [user-touchpoints.md](user-touchpoints.md). Specs under [`e2e/`](../../e2e/):
 
 | File | Coverage |
 |------|----------|

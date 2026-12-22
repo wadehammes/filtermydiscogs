@@ -14,6 +14,7 @@ Trunk branch: **staging**. Stack work: **`st`** / gh-stack ([docs/handbook/platf
 ## Handbook index
 
 - [docs/handbook/README.md](docs/handbook/README.md): Chapter index
+- [docs/handbook/user-touchpoints.md](docs/handbook/user-touchpoints.md): User flows paired with e2e coverage
 - [docs/handbook/agent-workflow.md](docs/handbook/agent-workflow.md): Finish checklist, **verification loops** (lint/Jest/e2e vs hooks/CI/automations), token budgets, slash commands.
 - [docs/handbook/architecture.md](docs/handbook/architecture.md): Five-minute orientation.
 - [docs/handbook/conventions.md](docs/handbook/conventions.md): TypeScript, React, CSS, testing (authoritative detail).
