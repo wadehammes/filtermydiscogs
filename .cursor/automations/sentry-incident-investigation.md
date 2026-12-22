@@ -31,9 +31,10 @@ Cron runs should **`git fetch origin staging`** at start when the checkout may b
 2. **`get_sentry_resource`** (pinned URL/id from trigger, else one `search_issues` pick).
 3. **Output mode** (before deep investigation):
    - Issue **resolved** or **ignored** and trigger is maintainer close / webhook resolve (not “regressed to unresolved”) → **[Acknowledgment template](./templates/sentry-incident-output.md#resolved-or-ignored--acknowledgment-default-for-manual-resolve)** only — ≤12 lines, **TL;DR 🟢 nothing broken**, **no PR**, skip PR archaeology unless trigger has **`force_investigation: true`**.
-   - **Unresolved** with high-confidence `src/` fix and gates pass → PR workflow + short **fix** summary.
-   - **Unresolved**, no safe fix → **investigation** template (capped); not the long-form essay.
-4. **Investigation process** (skip or minimal for acknowledgment mode) → Grep stack frames; minimal **Read**; hypothesis before code.
+   - **Unresolved** or **regressed** with **`user.visible:true`**, **`client.domain:error_boundary`**, or a **user-facing playback** symptom tag (e.g. `playback.skip_source`, `playback.surface`) — run **[Production triage](../../docs/handbook/agent-workflow.md#production-triage-user-facing-behavior)** (split user symptom vs telemetry). If the event **`release`** is on or after a merge that claimed **`Fixes FMD-NEXTJS-*`** for this issue, treat as **post-fix regression** (see **Post-fix regression** below) — do **not** stop at “historical MEMORIES said do not fix.”
+   - **Unresolved** with high-confidence `src/` fix and gates pass → **fix** PR workflow + short **fix** summary.
+   - **Unresolved**, repro attempted but no safe **`src/`** fix yet → **repro PR** (`test/e2e`, failing hook/context spec) when breadcrumbs/tags suggest a variant path; else **investigation** template (capped).
+4. **Investigation process** (skip or minimal for acknowledgment mode) → Grep stack frames; minimal **Read**; hypothesis before code; **attempt repro** (E2E, hook, or context spec) on the user path when production triage applies — before concluding “no PR.”
 5. **Fix policy** + **Repo workflow** — only if opening a PR.
 6. **[automation-pr-dedup.md](./automation-pr-dedup.md)** immediately before `st create`.
 7. [templates/sentry-incident-output.md](./templates/sentry-incident-output.md) — only when writing the run summary / PR body; **match output mode from step 3**.
@@ -64,6 +65,7 @@ Before editing code, read **`docs/handbook/non-negotiables.md`**, then only the 
 For Sentry work, follow:
 
 - **`docs/handbook/platform.md`** → [Sentry runbook](../../docs/handbook/platform.md#sentry-runbook) (saved searches, tags, decision tree, weekly checklist, Collection Ask feedback triage)
+- **`docs/handbook/agent-workflow.md`** → [Production triage (user-facing behavior)](../../docs/handbook/agent-workflow.md#production-triage-user-facing-behavior) when tags imply prod UX (playback watchdog, error boundary, `user.visible:true`)
 - **`.cursor/skills/sentry/SKILL.md`**
 - **`AGENTS.md`** (stack workflow, testing, lint gates)
 
@@ -82,6 +84,7 @@ For Sentry work, follow:
    - Discogs OAuth **401/403** on identity (expected expired tokens; not reported)
    - Discogs fetch timeouts mapped to **504** (not reported to Sentry)
    - Third-party / extension noise—**ignore in Sentry with reason** only after confirming still expected; prefer code-side grouping fixes when regressions return
+   - **Not** deprioritized solely because the title is embed watchdog / `confirm_gate_missing` — since **#1749**, **`reportPlaybackSkipToSentry`** auto-reports many watchdog skips (`playback.skip_source:watchdog`, often `user.visible:true`). Deprioritize only when replay/tags show **no** audible progress and embed probe **`not_embeddable`**, or the event is **`environment:preview`** with no production twin
 4. **User Feedback** (`issue.category:feedback`, tags like `feedback_source:collection_command`, `playback_skip_report`, `user_menu`): treat as product reports. Use runbook **Collection Ask feedback triage** when tags match; fixes are usually prompt/validation/UX, not one-off prod data edits. When the maintainer **resolves** feedback in Sentry after triage, post the **acknowledgment** template — not a full investigation dossier.
 
 If charts look flat or volume is suspicious, run **`find_dropped_events`** (quota).
@@ -114,15 +117,27 @@ Apply the runbook **“Is this fatal?”** flow: production + tags + replay + fr
 4. **Hypothesis** in one sentence; **validate** with code evidence and (when feasible) a failing test that reproduces the behavior.
 5. **Out of scope for auto-fix:** infra-only spikes with no `src/` frame, Discogs upstream outages (title should be `Discogs API error: {status}`—fix titling/grouping only if regressed), feedback-only reports without a reproducible code bug.
 
+## Post-fix regression
+
+When **`substatus:regressed`** (or newly unresolved) and the latest event’s **`release`** is **on or after** a **`staging`** merge whose PR body or commit message includes **`Fixes <this issue’s short id>`**:
+
+1. **`git merge-base --is-ancestor`** (or compare SHAs) — confirm the fix commit is in the event release.
+2. Route **playback embed / watchdog** clusters through [playback-embed-invariants.md → Playback prod triage](../../docs/handbook/playback-embed-invariants.md#playback-prod-triage-false-skip--missing-sentry).
+3. **Repro same run** when feasible: extend [`authenticated-embed-watchdog.spec.ts`](../../e2e/authenticated-embed-watchdog.spec.ts) or hook/context specs to match **breadcrumbs** (modal dwell, close timing, in-modal switch, dock clicks) — see handbook invariant table for existing titles.
+4. Outcomes: **fix PR** (green after red spec), **repro/guard PR** (test-only if mock does not go red yet — note Session Replay in summary), or **investigation** with explicit replay gap — not “MEMORIES: do not fix” alone.
+
+**FMD-NEXTJS-M** (embed load watchdog / `confirm_gate_missing`): long cloud run notes may say “do not open speculative watchdog PR.” That means **no production patch without repro** — it does **not** block **test-only** PRs or production-triage in the same run. Distinguish shipped repro shapes (immediate modal close vs **~9s** modal open vs delayed in-modal track switch).
+
 ## Fix policy
 
-- Only implement fixes with **high confidence** in root cause.
+- Only implement **`src/`** fixes with **high confidence** in root cause.
+- **Repro PRs** (`test/e2e`, hook, context) are allowed without a proven fix when production triage applies — stack or sibling layer; title/body cite the Sentry issue; omit **`Fixes FMD-NEXTJS-*`** until the PR actually fixes behavior.
 - **Minimal diff**, robust changes, low regression risk; match handbook patterns (arrow components, factories, flat hook `describe`, API mocks in POs, verified OAuth on private routes).
 - Prefer **TDD** for substantive fixes: failing spec first, then production code; use **`src/tests/factories/`** for domain data.
 - **Playback / queue / embed paths are never TDD-exempt.**
 - Add tests where feasible for the failure mode.
 - Do **not** widen Sentry capture “to debug” production; prefer fixing the bug or tightening fingerprints/`beforeSend` only when handbook-aligned.
-- If a safe fix is not possible, provide a **concrete follow-up plan** in the automation run summary (no PR).
+- If a safe fix is not possible after a repro attempt, provide a **concrete follow-up plan** (replay id, missing mock mode, spec name) in the run summary — investigation or repro PR, not silent stop.
 - If the right action is **ignore/resolve in Sentry** (accepted noise), say so—do not ship a cosmetic code change.
 
 ## Repo workflow (mandatory for code changes)

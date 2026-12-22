@@ -6,6 +6,8 @@ Shared ledger for **scheduled automations** and **interactive agents**: in-fligh
 
 **Complements** [automation-pr-dedup.md](./automation-pr-dedup.md): GitHub search is authoritative for *open PRs today*; MEMORIES records **stable keys** (Sentry id, GHSA, route cluster) when a run opened a PR or **rejected** a fix so the next run does not re-litigate.
 
+**Cross-run narrative** (long Sentry archaeology in cloud agent store) is **not** policy. For **regressed** issues on a **`release`** that already contains a prior **`Fixes FMD-NEXTJS-*`**, follow [sentry-incident-investigation.md → Post-fix regression](./sentry-incident-investigation.md#post-fix-regression) — attempt repro/E2E in the same run; **`open`** rows block duplicate **fix** PRs, not **test-only** guard PRs.
+
 ## When to read
 
 | Audience | Timing |
