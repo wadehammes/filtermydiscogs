@@ -468,6 +468,7 @@ export const useReleasePlaybackQueueActions = ({
       matchedActiveVideoIdRef,
       tracksRef,
       embedVideoIdRef.current,
+      embedSessionRef.current,
       isPlaybackEmbedMounted,
     ],
   );
