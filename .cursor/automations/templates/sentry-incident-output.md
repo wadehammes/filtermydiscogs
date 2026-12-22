@@ -55,7 +55,9 @@ Put technical detail in the PR body (`open_git_pr` per [automation-pr-dedup](../
 
 ## If not fixable with high confidence — investigation (unresolved only)
 
-Use only for **unresolved** (or **regressed**) issues where a PR is **not** opened. Still start with **TL;DR** (🟡 investigate / 🔴 act). Cap **~25 lines** unless `force_investigation`.
+Use for **unresolved** (or **regressed**) issues where neither a **fix** nor **repro** PR was opened this run. Still start with **TL;DR** (🟡 investigate / 🔴 act). Cap **~25 lines** unless `force_investigation`.
+
+If production triage applied, the run must record **what repro was attempted** (E2E name, spec file, or “replay unavailable”) before using this template.
 
 ```markdown
 ## Sentry investigation — no PR
@@ -67,9 +69,29 @@ Use only for **unresolved** (or **regressed**) issues where a PR is **not** open
 
 **What we know:** <3 bullets max>
 
+**Repro attempted:** <e2e/spec/replay — or why skipped>
+
 **Recommended follow-up:** <1–3 bullets>
 
-**Do not:** <one line>
+**Do not:** <one line — e.g. speculative `src/` patch without red spec or replay>
+```
+
+## Repro-only PR (guard / failed to go red)
+
+Use when a **test-only** PR was opened (no `Fixes FMD-NEXTJS-*` until behavior is fixed):
+
+```markdown
+## Sentry repro — test PR
+
+**TL;DR:** 🧪 Guard or repro coverage for **FMD-NEXTJS-X** — no production fix in this PR
+
+**Issue(s):** …
+**Sentry:** <issue URL>
+
+**Symptom vs telemetry:** <one line each>
+
+**PR:** <GitHub PR URL>
+**Repro:** <spec path + scenario; note if green on staging (replay still needed)>
 ```
 
 ## Sentry-only (noise / accepted ignore)
