@@ -539,7 +539,9 @@ export const usePlaylistPlayback = (options?: {
         queueItems.map((item) => getQueueItemKey(item)),
       );
       const firstPlayableTrack = orderedTracks.find((row) =>
-        playableTrackKeys.has(row.track_key),
+        playableTrackKeys.has(
+          `${String(row.instance_id)}:${row.track_position}`,
+        ),
       );
       const startTrackKey = firstPlayableTrack?.track_key;
 
