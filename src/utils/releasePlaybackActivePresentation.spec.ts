@@ -13,6 +13,7 @@ import {
   resolveActiveTrackPosition,
   resolveActiveVideoId,
   resolveCommittedSessionEmbedVideoId,
+  resolveDockPlaybackVideoId,
   resolveIsPlaybackReady,
   resolveNeedsPlaybackVideoSwitch,
   resolvePlaybackVideoId,
@@ -77,6 +78,19 @@ describe("releasePlaybackActivePresentation", () => {
         playbackVideoId: null,
       }),
     ).toBe(false);
+  });
+
+  it("resolveDockPlaybackVideoId falls back to now-playing queue youtube before embed ids bind", () => {
+    expect(
+      resolveDockPlaybackVideoId({
+        pendingTrackPosition: "A1",
+        pendingPreviewVideoUri: null,
+        embedVideoId: null,
+        activeVideoId: null,
+        nowPlayingYoutubeVideoId: "abc12345678",
+        playbackVideoUiLoadingTargetId: null,
+      }),
+    ).toBe("abc12345678");
   });
 
   it("resolvePlaybackVideoId uses the transition target while queue advance is settling", () => {

@@ -508,7 +508,7 @@ describe("useReleasePlaybackQueueActions", () => {
     });
   });
 
-  it("startPlayback on another playlist row with the same upload skips settle when it is not a queue advance", () => {
+  it("startPlayback on another playlist row with the same upload settles without resetting dock progress", () => {
     const priorRelease = releaseFactory.withDisplayDefaults({
       instance_id: "9001",
     });
@@ -591,7 +591,9 @@ describe("useReleasePlaybackQueueActions", () => {
       youtubeVideoId: sharedVideoId,
     });
 
-    expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
+    expect(settleSameUploadQueueAdvance).toHaveBeenCalledWith({
+      resetProgressForNewRelease: false,
+    });
   });
 
   it("playNext resets dock progress for another track on the same release when the upload matches", () => {
@@ -2189,7 +2191,7 @@ describe("useReleasePlaybackQueueActions", () => {
     expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
   });
 
-  it("startPlayback with upcomingQueue does not settle same-upload when switching via explicit row start", () => {
+  it("startPlayback with upcomingQueue settles same-upload row start without resetting dock progress", () => {
     const release = releaseFactory.withDisplayDefaults();
     const upcomingItem = createQueueItem({
       release,
@@ -2269,7 +2271,9 @@ describe("useReleasePlaybackQueueActions", () => {
     });
 
     expect(resetDockEmbedProgress).not.toHaveBeenCalled();
-    expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
+    expect(settleSameUploadQueueAdvance).toHaveBeenCalledWith({
+      resetProgressForNewRelease: false,
+    });
   });
 
   it("startPlayback with upcomingQueue does not forceReload the embed when transport is already on the same upload", () => {

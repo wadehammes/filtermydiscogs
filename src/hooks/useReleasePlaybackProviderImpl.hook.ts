@@ -95,8 +95,8 @@ import {
   resolveActivePlaybackVideo,
   resolveActiveTrackPosition,
   resolveActiveVideoId,
+  resolveDockPlaybackVideoId,
   resolveIsPlaybackReady,
-  resolvePlaybackVideoId,
   resolvePresentationActiveVideoId,
   shouldClearPlaybackVideoTransition,
 } from "src/utils/releasePlaybackActivePresentation";
@@ -462,16 +462,20 @@ export const useReleasePlaybackProviderImpl = (): {
 
   const playbackVideoId = useMemo(
     () =>
-      resolvePlaybackVideoId({
+      resolveDockPlaybackVideoId({
         transitionTargetVideoId: playbackVideoTransitionTargetId,
         pendingTrackPosition,
         pendingPreviewVideoUri,
         embedVideoId,
         activeVideoId,
+        nowPlayingYoutubeVideoId: nowPlayingQueueItem?.youtubeVideoId ?? null,
+        playbackVideoUiLoadingTargetId:
+          playbackVideoUiLoadingTargetVideoIdRef.current,
       }),
     [
       activeVideoId,
       embedVideoId,
+      nowPlayingQueueItem,
       pendingPreviewVideoUri,
       pendingTrackPosition,
       playbackVideoTransitionTargetId,

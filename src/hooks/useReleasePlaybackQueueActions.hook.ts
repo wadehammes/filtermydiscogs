@@ -410,8 +410,7 @@ export const useReleasePlaybackQueueActions = ({
         !startPaused &&
         preparedEmbedVideoId &&
         !needsPlaybackVideoSwitch &&
-        !embedPlaybackUnconfirmed &&
-        (sameUploadQueueAdvance || replaySameTrack)
+        !embedPlaybackUnconfirmed
       ) {
         settleSameUploadQueueAdvance({
           resetProgressForNewRelease:

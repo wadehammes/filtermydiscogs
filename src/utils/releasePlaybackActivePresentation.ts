@@ -90,6 +90,44 @@ export const resolvePlaybackVideoId = ({
   return activeVideoId ?? embedVideoId;
 };
 
+export const resolveDockPlaybackVideoId = ({
+  transitionTargetVideoId = null,
+  pendingTrackPosition,
+  pendingPreviewVideoUri,
+  embedVideoId,
+  activeVideoId,
+  nowPlayingYoutubeVideoId = null,
+  playbackVideoUiLoadingTargetId = null,
+}: {
+  transitionTargetVideoId?: string | null;
+  pendingTrackPosition: string | null;
+  pendingPreviewVideoUri: string | null;
+  embedVideoId: string | null;
+  activeVideoId: string | null;
+  nowPlayingYoutubeVideoId?: string | null;
+  playbackVideoUiLoadingTargetId?: string | null;
+}): string | null => {
+  const fromSession = resolvePlaybackVideoId({
+    transitionTargetVideoId,
+    pendingTrackPosition,
+    pendingPreviewVideoUri,
+    embedVideoId,
+    activeVideoId,
+  });
+
+  if (fromSession) {
+    return fromSession;
+  }
+
+  const fromNowPlaying = nowPlayingYoutubeVideoId?.trim();
+
+  if (fromNowPlaying) {
+    return fromNowPlaying;
+  }
+
+  return playbackVideoUiLoadingTargetId?.trim() || null;
+};
+
 export const resolveCommittedSessionEmbedVideoId = ({
   matchedActiveVideoId,
   lastSyncedActiveVideoId,
