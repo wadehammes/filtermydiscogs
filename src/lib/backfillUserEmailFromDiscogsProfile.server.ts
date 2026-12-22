@@ -23,7 +23,7 @@ export const backfillUserEmailFromDiscogsProfileIfEmpty = async (
 
   const now = ormTimestamp(new Date());
 
-  await orm.Users.where({ discogsUserId }).update({
+  await orm.Users.where({ discogsUserId }).updateFirst({
     email,
     emailVerifiedAt: now,
     emailPending: null,

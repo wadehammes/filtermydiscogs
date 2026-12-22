@@ -77,7 +77,9 @@ let mockLogSanitizedApiRouteFailure: jest.MockedFunction<
   ApiHelpersModule["logSanitizedApiRouteFailure"]
 >;
 let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
-let mockCratesUpdate: jest.MockedFunction<DbModule["orm"]["Crates"]["update"]>;
+let mockCratesUpdate: jest.MockedFunction<
+  DbModule["orm"]["Crates"]["updateFirst"]
+>;
 
 beforeAll(async () => {
   const [
@@ -108,7 +110,7 @@ beforeAll(async () => {
     apiHelpers.logSanitizedApiRouteFailure,
   );
   mockUsersFirst = jest.mocked(db.orm.Users.first);
-  mockCratesUpdate = jest.mocked(db.orm.Crates.update);
+  mockCratesUpdate = jest.mocked(db.orm.Crates.updateFirst);
 });
 
 describe("GET /api/crates/public/[id]", () => {

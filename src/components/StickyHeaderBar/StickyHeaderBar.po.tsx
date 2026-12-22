@@ -4,6 +4,7 @@ import {
   type BasePageObjectProps,
 } from "src/tests/BasePageObject.po";
 import { releaseFactory } from "src/tests/factories/Release.factory";
+import { setupMockMatchMedia } from "src/tests/mocks/mockMatchMedia.mock";
 import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiMocks";
 import { SeedCollectionFilters } from "src/tests/utils/seedCollectionFilters";
 import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
@@ -40,6 +41,7 @@ export class StickyHeaderBarPageObject extends BasePageObject {
 
   setupMocks() {
     jest.clearAllMocks();
+    setupMockMatchMedia({ desktop: true });
     setupDefaultCrateApiMocks(mockApi);
   }
 

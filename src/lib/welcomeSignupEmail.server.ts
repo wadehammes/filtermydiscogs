@@ -83,7 +83,7 @@ export const sendWelcomeSignupEmailIfEligible = async (
       html,
     });
   } catch (error) {
-    await orm.Users.where({ discogsUserId }).update({
+    await orm.Users.where({ discogsUserId }).updateFirst({
       welcomeEmailSent: false,
     });
     throw error;

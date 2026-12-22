@@ -13,7 +13,9 @@ type DbModule = typeof import("src/lib/db");
 
 let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
 let mockUsersCreate: jest.MockedFunction<DbModule["orm"]["Users"]["create"]>;
-let mockUsersUpdate: jest.MockedFunction<DbModule["orm"]["Users"]["update"]>;
+let mockUsersUpdate: jest.MockedFunction<
+  DbModule["orm"]["Users"]["updateFirst"]
+>;
 
 let recordDiscogsLogin: typeof import("src/lib/user.server").recordDiscogsLogin;
 let readSupportProjectToastEligible: typeof import("src/lib/user.server").readSupportProjectToastEligible;
@@ -24,7 +26,7 @@ beforeEach(async () => {
   const db = await import("src/lib/db");
   mockUsersFirst = jest.mocked(db.orm.Users.first);
   mockUsersCreate = jest.mocked(db.orm.Users.create);
-  mockUsersUpdate = jest.mocked(db.orm.Users.update);
+  mockUsersUpdate = jest.mocked(db.orm.Users.updateFirst);
   const userServer = await import("src/lib/user.server");
   recordDiscogsLogin = userServer.recordDiscogsLogin;
   readSupportProjectToastEligible = userServer.readSupportProjectToastEligible;

@@ -6,10 +6,10 @@ type TerminalMocks = {
   create: ReturnType<typeof jest.fn>;
   createAll: ReturnType<typeof jest.fn>;
   upsert: ReturnType<typeof jest.fn>;
-  update: ReturnType<typeof jest.fn>;
+  updateFirst: ReturnType<typeof jest.fn>;
   updateAll: ReturnType<typeof jest.fn>;
   updateAndCount: ReturnType<typeof jest.fn>;
-  delete: ReturnType<typeof jest.fn>;
+  deleteFirst: ReturnType<typeof jest.fn>;
   deleteAll: ReturnType<typeof jest.fn>;
   deleteAndCount: ReturnType<typeof jest.fn>;
   aggregate: ReturnType<typeof jest.fn>;
@@ -41,10 +41,10 @@ export const createOrmCollectionMock = (): OrmCollectionMock => {
   mock.create = jest.fn(async () => ({}));
   mock.createAll = jest.fn(async () => undefined);
   mock.upsert = jest.fn(async () => ({}));
-  mock.update = jest.fn(async () => null);
+  mock.updateFirst = jest.fn(async () => null);
   mock.updateAll = jest.fn(async () => []);
   mock.updateAndCount = jest.fn(async () => 0);
-  mock.delete = jest.fn(async () => null);
+  mock.deleteFirst = jest.fn(async () => null);
   mock.deleteAll = jest.fn(async () => []);
   mock.deleteAndCount = jest.fn(async () => 0);
   mock.aggregate = jest.fn(async () => ({}));

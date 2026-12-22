@@ -32,7 +32,7 @@ let Post: RouteModule["POST"];
 let mockGetVerifiedUserFromRequest: jest.MockedFunction<
   AuthRequestModule["getVerifiedUserFromRequest"]
 >;
-let mockDeleteUser: typeof dbMock.orm.Users.delete;
+let mockDeleteUser: typeof dbMock.orm.Users.deleteFirst;
 
 const createPostRequest = () =>
   new NextRequest("http://localhost/api/auth/clear-data", {
@@ -52,7 +52,7 @@ beforeAll(async () => {
   mockGetVerifiedUserFromRequest = jest.mocked(
     authRequest.getVerifiedUserFromRequest,
   );
-  mockDeleteUser = dbMock.orm.Users.delete;
+  mockDeleteUser = dbMock.orm.Users.deleteFirst;
 });
 
 describe("POST /api/auth/clear-data", () => {

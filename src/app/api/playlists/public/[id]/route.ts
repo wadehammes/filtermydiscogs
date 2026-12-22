@@ -75,7 +75,7 @@ export async function GET(
       await orm.Playlists.where({
         userId: playlistRow.user_id,
         id: playlistRow.id,
-      }).update({
+      }).updateFirst({
         username: verifiedOwnerUsername,
         updatedAt: ormTimestamp(new Date()),
       });

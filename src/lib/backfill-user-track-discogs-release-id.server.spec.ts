@@ -12,7 +12,7 @@ type DbModule = typeof import("src/lib/db");
 
 let backfillDiscogsReleaseIdsForPlaylistTracks: typeof import("src/lib/backfill-user-track-discogs-release-id.server")["backfillDiscogsReleaseIdsForPlaylistTracks"];
 let mockUserTracksUpdate: jest.MockedFunction<
-  DbModule["orm"]["UserTracks"]["update"]
+  DbModule["orm"]["UserTracks"]["updateFirst"]
 >;
 let mockTransaction: jest.MockedFunction<DbModule["db"]["transaction"]>;
 
@@ -27,7 +27,7 @@ describe("backfillDiscogsReleaseIdsForPlaylistTracks", () => {
     ]);
     backfillDiscogsReleaseIdsForPlaylistTracks =
       backfillModule.backfillDiscogsReleaseIdsForPlaylistTracks;
-    mockUserTracksUpdate = jest.mocked(db.orm.UserTracks.update);
+    mockUserTracksUpdate = jest.mocked(db.orm.UserTracks.updateFirst);
     mockTransaction = jest.mocked(db.db.transaction);
     mockUserTracksUpdate.mockResolvedValue(userTrackPrismaFactory.build());
   });

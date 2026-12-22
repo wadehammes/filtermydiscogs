@@ -23,7 +23,9 @@ jest.mock("src/lib/api-helpers", () => ({
 type DbModule = typeof import("src/lib/db");
 
 let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
-let mockUsersUpdate: jest.MockedFunction<DbModule["orm"]["Users"]["update"]>;
+let mockUsersUpdate: jest.MockedFunction<
+  DbModule["orm"]["Users"]["updateFirst"]
+>;
 let mockSendWelcomeSignupEmailIfEligible: jest.MockedFunction<
   typeof import("src/lib/welcomeSignupEmail.server")["sendWelcomeSignupEmailIfEligible"]
 >;
@@ -32,7 +34,7 @@ let applyUserEmailVerificationToken: typeof import("src/lib/applyUserEmailVerifi
 beforeAll(async () => {
   const db = await import("src/lib/db");
   mockUsersFirst = jest.mocked(db.orm.Users.first);
-  mockUsersUpdate = jest.mocked(db.orm.Users.update);
+  mockUsersUpdate = jest.mocked(db.orm.Users.updateFirst);
   const welcomeEmail = await import("src/lib/welcomeSignupEmail.server");
   mockSendWelcomeSignupEmailIfEligible = jest.mocked(
     welcomeEmail.sendWelcomeSignupEmailIfEligible,

@@ -51,7 +51,7 @@ let mockPlaylistsCreate: jest.MockedFunction<
   DbModule["orm"]["Playlists"]["create"]
 >;
 let mockPlaylistsUpdate: jest.MockedFunction<
-  DbModule["orm"]["Playlists"]["update"]
+  DbModule["orm"]["Playlists"]["updateFirst"]
 >;
 let mockPlaylistsUpdateAndCount: jest.MockedFunction<
   DbModule["orm"]["Playlists"]["updateAndCount"]
@@ -72,7 +72,7 @@ let mockPlaylistTracksDeleteAndCount: jest.MockedFunction<
   DbModule["orm"]["PlaylistTracks"]["deleteAndCount"]
 >;
 let mockPlaylistTracksUpdate: jest.MockedFunction<
-  DbModule["orm"]["PlaylistTracks"]["update"]
+  DbModule["orm"]["PlaylistTracks"]["updateFirst"]
 >;
 let mockPlaylistTracksAggregate: jest.MockedFunction<
   DbModule["orm"]["PlaylistTracks"]["aggregate"]
@@ -113,7 +113,7 @@ beforeEach(async () => {
   mockPlaylistsFirst = jest.mocked(db.orm.Playlists.first);
   mockPlaylistsAll = jest.mocked(db.orm.Playlists.all);
   mockPlaylistsCreate = jest.mocked(db.orm.Playlists.create);
-  mockPlaylistsUpdate = jest.mocked(db.orm.Playlists.update);
+  mockPlaylistsUpdate = jest.mocked(db.orm.Playlists.updateFirst);
   mockPlaylistsUpdateAndCount = jest.mocked(db.orm.Playlists.updateAndCount);
   mockPlaylistsDeleteAndCount = jest.mocked(db.orm.Playlists.deleteAndCount);
   mockPlaylistTracksFirst = jest.mocked(db.orm.PlaylistTracks.first);
@@ -122,7 +122,7 @@ beforeEach(async () => {
   mockPlaylistTracksDeleteAndCount = jest.mocked(
     db.orm.PlaylistTracks.deleteAndCount,
   );
-  mockPlaylistTracksUpdate = jest.mocked(db.orm.PlaylistTracks.update);
+  mockPlaylistTracksUpdate = jest.mocked(db.orm.PlaylistTracks.updateFirst);
   mockPlaylistTracksAggregate = jest.mocked(db.orm.PlaylistTracks.aggregate);
   mockUserTracksFirst = jest.mocked(db.orm.UserTracks.first);
   mockTransaction = jest.mocked(db.db.transaction);

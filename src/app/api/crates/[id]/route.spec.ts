@@ -63,8 +63,8 @@ let mockGetVerifiedUser: jest.MockedFunction<
   ApiHelpersModule["getVerifiedUserFromRequestWithRateLimit"]
 >;
 let mockCratesFirst: typeof dbMock.orm.Crates.first;
-let mockCratesUpdate: typeof dbMock.orm.Crates.update;
-let mockCratesDelete: typeof dbMock.orm.Crates.delete;
+let mockCratesUpdate: typeof dbMock.orm.Crates.updateFirst;
+let mockCratesDelete: typeof dbMock.orm.Crates.deleteFirst;
 let mockCountRows: typeof dbMock.countRows;
 let mockCrateReleasesAll: typeof dbMock.orm.CrateReleases.all;
 let mockCrateSetMarkersAll: typeof dbMock.orm.CrateSetMarkers.all;
@@ -128,8 +128,8 @@ beforeAll(async () => {
     apiHelpers.getVerifiedUserFromRequestWithRateLimit,
   );
   mockCratesFirst = dbMock.orm.Crates.first;
-  mockCratesUpdate = dbMock.orm.Crates.update;
-  mockCratesDelete = dbMock.orm.Crates.delete;
+  mockCratesUpdate = dbMock.orm.Crates.updateFirst;
+  mockCratesDelete = dbMock.orm.Crates.deleteFirst;
   mockCountRows = dbMock.countRows;
   mockCrateReleasesAll = dbMock.orm.CrateReleases.all;
   mockCrateSetMarkersAll = dbMock.orm.CrateSetMarkers.all;

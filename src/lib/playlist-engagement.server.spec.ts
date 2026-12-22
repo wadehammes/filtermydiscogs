@@ -19,7 +19,7 @@ let mockFindPublicPlaylistById: jest.MockedFunction<
 let recordPublicPlaylistView: typeof import("src/lib/playlist-engagement.server")["recordPublicPlaylistView"];
 let recordPublicPlaylistPlay: typeof import("src/lib/playlist-engagement.server")["recordPublicPlaylistPlay"];
 let mockPlaylistsUpdate: jest.MockedFunction<
-  DbModule["orm"]["Playlists"]["update"]
+  DbModule["orm"]["Playlists"]["updateFirst"]
 >;
 
 beforeEach(async () => {
@@ -30,7 +30,7 @@ beforeEach(async () => {
   const query = await import("src/lib/public-playlist-query.server");
   mockFindPublicPlaylistById = jest.mocked(query.findPublicPlaylistById);
   const db = await import("src/lib/db");
-  mockPlaylistsUpdate = jest.mocked(db.orm.Playlists.update);
+  mockPlaylistsUpdate = jest.mocked(db.orm.Playlists.updateFirst);
 });
 
 describe("playlist-engagement.server", () => {

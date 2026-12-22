@@ -12,7 +12,7 @@ let fetchUserTrackStats: typeof import("src/lib/user-track.server")["fetchUserTr
 let fetchTopUserTracks: typeof import("src/lib/user-track.server")["fetchTopUserTracks"];
 let mockUserTracksFirst: typeof dbMock.orm.UserTracks.first;
 let mockUserTracksCreate: typeof dbMock.orm.UserTracks.create;
-let mockUserTracksUpdate: typeof dbMock.orm.UserTracks.update;
+let mockUserTracksUpdate: typeof dbMock.orm.UserTracks.updateFirst;
 let mockUserTracksAll: typeof dbMock.orm.UserTracks.all;
 let mockUserTracksUpsert: typeof dbMock.orm.UserTracks.upsert;
 let mockCrateReleasesAll: typeof dbMock.orm.CrateReleases.all;
@@ -32,7 +32,7 @@ beforeEach(async () => {
   fetchTopUserTracks = serverModule.fetchTopUserTracks;
   mockUserTracksFirst = dbMock.orm.UserTracks.first;
   mockUserTracksCreate = dbMock.orm.UserTracks.create;
-  mockUserTracksUpdate = dbMock.orm.UserTracks.update;
+  mockUserTracksUpdate = dbMock.orm.UserTracks.updateFirst;
   mockUserTracksAll = dbMock.orm.UserTracks.all;
   mockUserTracksUpsert = dbMock.orm.UserTracks.upsert;
   mockCrateReleasesAll = dbMock.orm.CrateReleases.all;

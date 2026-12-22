@@ -49,7 +49,7 @@ export const recordUserTrackEvent = async (
 
   if (body.event === "play") {
     if (existing) {
-      await orm.UserTracks.where(where).update({
+      await orm.UserTracks.where(where).updateFirst({
         ...sharedData,
         playCount: existing.playCount + 1,
         lastPlayedAt: ormTimestamp(now),
@@ -70,7 +70,7 @@ export const recordUserTrackEvent = async (
   }
 
   if (existing) {
-    await orm.UserTracks.where(where).update({
+    await orm.UserTracks.where(where).updateFirst({
       ...sharedData,
       listenCount: existing.listenCount + 1,
       lastListenedAt: ormTimestamp(now),

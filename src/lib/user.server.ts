@@ -43,7 +43,7 @@ export const recordDiscogsLogin = async ({
     nextLoginCount >= SUPPORT_PROJECT_TOAST_LOGIN_THRESHOLD &&
     !existingUser.supportToastDismissed;
 
-  await orm.Users.where({ discogsUserId }).update({
+  await orm.Users.where({ discogsUserId }).updateFirst({
     username,
     loginCount: nextLoginCount,
     lastSeenAt: now,
@@ -113,7 +113,7 @@ export const touchUserLastSeenBestEffort = (discogsUserId: number): void => {
 export const dismissSupportProjectToastForUser = async (
   discogsUserId: number,
 ): Promise<void> => {
-  await orm.Users.where({ discogsUserId }).update({
+  await orm.Users.where({ discogsUserId }).updateFirst({
     supportToastDismissed: true,
     supportToastPending: false,
     updatedAt: ormTimestamp(new Date()),

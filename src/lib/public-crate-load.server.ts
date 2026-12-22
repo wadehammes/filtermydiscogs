@@ -67,7 +67,7 @@ const resolvePublicCrateUsername = async ({
   );
 
   if (!finalUsername && isOwner && viewer?.username) {
-    await orm.Crates.where({ userId: crate.userId, id: crate.id }).update({
+    await orm.Crates.where({ userId: crate.userId, id: crate.id }).updateFirst({
       username: viewer.username,
     });
     finalUsername = viewer.username;

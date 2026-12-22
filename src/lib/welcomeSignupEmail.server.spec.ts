@@ -65,7 +65,9 @@ let mockUsersFirst: jest.MockedFunction<DbModule["orm"]["Users"]["first"]>;
 let mockUsersUpdateAndCount: jest.MockedFunction<
   DbModule["orm"]["Users"]["updateAndCount"]
 >;
-let mockUsersUpdate: jest.MockedFunction<DbModule["orm"]["Users"]["update"]>;
+let mockUsersUpdate: jest.MockedFunction<
+  DbModule["orm"]["Users"]["updateFirst"]
+>;
 
 let sendWelcomeSignupEmailIfEligible: typeof import("src/lib/welcomeSignupEmail.server").sendWelcomeSignupEmailIfEligible;
 
@@ -90,7 +92,7 @@ beforeEach(async () => {
   const db = await import("src/lib/db");
   mockUsersFirst = jest.mocked(db.orm.Users.first);
   mockUsersUpdateAndCount = jest.mocked(db.orm.Users.updateAndCount);
-  mockUsersUpdate = jest.mocked(db.orm.Users.update);
+  mockUsersUpdate = jest.mocked(db.orm.Users.updateFirst);
   mockUsersFirst.mockReset();
   mockUsersUpdateAndCount.mockReset();
   mockUsersUpdate.mockReset();
