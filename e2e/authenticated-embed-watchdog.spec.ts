@@ -43,6 +43,7 @@ import {
 } from "./helpers/playbackDockControls";
 import { expectE2eNowPlayingRegionContains } from "./helpers/playbackQueueAdvance";
 import {
+  closeReleaseModal,
   expectReleaseModalShowsE2eTracklist,
   openReleaseModalByTitle,
 } from "./helpers/releaseModal";
@@ -220,6 +221,69 @@ test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => 
 
     await expectE2eNowPlayingShowsPauseControl(page);
 
+    await expectNoPlaybackSkipReason(
+      page,
+      E2E_WATCHDOG_SKIP_REASON,
+      e2eWatchdogNoSkipWaitMs(),
+    );
+  });
+
+  test("playingStateOnly mock: release modal open after play then close confirms without watchdog skip", {
+    tag: E2E_TAG_FULL_SUITE,
+  }, async ({ page, network }) => {
+    await stubE2eReleaseDetailWithYoutubeVideoId(
+      network,
+      E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnly,
+    );
+    await gotoReleasesWorkspace(page);
+    await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+    await page
+      .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+      .click();
+
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await expect(page.getByTestId("fmdReleaseModal")).toBeVisible();
+    await page.waitForTimeout(9000);
+
+    await closeReleaseModal(page);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectNoPlaybackSkipReason(
+      page,
+      E2E_WATCHDOG_SKIP_REASON,
+      e2eWatchdogNoSkipWaitMs(),
+    );
+  });
+
+  test("playingStateOnly mock: release modal browse then track switch and close without watchdog skip", {
+    tag: E2E_TAG_FULL_SUITE,
+  }, async ({ page, network }) => {
+    stubE2eAlbumOneDualTrackPlayingStateOnly(network);
+    await gotoReleasesWorkspace(page);
+    await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+    await page
+      .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+      .click();
+
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await page.waitForTimeout(3000);
+
+    await page
+      .getByRole("button", {
+        name: e2eTrackPlayButtonLabelB(E2E_ALBUM_ONE),
+      })
+      .click();
+
+    await expectE2eNowPlayingRegionContains(
+      page,
+      e2eTrackRowTitleB(E2E_ALBUM_ONE),
+      { includeHidden: true },
+    );
+    await closeReleaseModal(page);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
     await expectNoPlaybackSkipReason(
       page,
       E2E_WATCHDOG_SKIP_REASON,
