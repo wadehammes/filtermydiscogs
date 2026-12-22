@@ -91,6 +91,7 @@ export const resolvePlaybackVideoId = ({
 };
 
 export const resolveDockPlaybackVideoId = ({
+  playbackDockTargetVideoId = null,
   transitionTargetVideoId = null,
   pendingTrackPosition,
   pendingPreviewVideoUri,
@@ -99,6 +100,7 @@ export const resolveDockPlaybackVideoId = ({
   nowPlayingYoutubeVideoId = null,
   playbackVideoUiLoadingTargetId = null,
 }: {
+  playbackDockTargetVideoId?: string | null;
   transitionTargetVideoId?: string | null;
   pendingTrackPosition: string | null;
   pendingPreviewVideoUri: string | null;
@@ -107,8 +109,18 @@ export const resolveDockPlaybackVideoId = ({
   nowPlayingYoutubeVideoId?: string | null;
   playbackVideoUiLoadingTargetId?: string | null;
 }): string | null => {
+  if (transitionTargetVideoId) {
+    return transitionTargetVideoId;
+  }
+
+  const dockTarget = playbackDockTargetVideoId?.trim();
+
+  if (dockTarget) {
+    return dockTarget;
+  }
+
   const fromSession = resolvePlaybackVideoId({
-    transitionTargetVideoId,
+    transitionTargetVideoId: null,
     pendingTrackPosition,
     pendingPreviewVideoUri,
     embedVideoId,
@@ -127,6 +139,14 @@ export const resolveDockPlaybackVideoId = ({
 
   return playbackVideoUiLoadingTargetId?.trim() || null;
 };
+
+export const resolveIsDockProgressChromeVisible = ({
+  isMiniPlayerVisible,
+  playbackVideoId,
+}: {
+  isMiniPlayerVisible: boolean;
+  playbackVideoId: string | null;
+}): boolean => isMiniPlayerVisible && playbackVideoId !== null;
 
 export const resolveCommittedSessionEmbedVideoId = ({
   matchedActiveVideoId,

@@ -96,6 +96,7 @@ import {
   resolveActiveTrackPosition,
   resolveActiveVideoId,
   resolveDockPlaybackVideoId,
+  resolveIsDockProgressChromeVisible,
   resolveIsPlaybackReady,
   resolvePresentationActiveVideoId,
   shouldClearPlaybackVideoTransition,
@@ -172,6 +173,9 @@ export const useReleasePlaybackProviderImpl = (): {
   >(null);
   const [nowPlayingQueueItem, setNowPlayingQueueItem] =
     useState<PlaybackQueueItem | null>(null);
+  const [playbackDockTargetVideoId, setPlaybackDockTargetVideoId] = useState<
+    string | null
+  >(null);
   const isPlaybackVideoUiLoadingRef = useRef(false);
   const playbackVideoTransitionTargetIdRef = useRef<string | null>(null);
   const playbackVideoUiLoadingTargetVideoIdRef = useRef<string | null>(null);
@@ -463,6 +467,7 @@ export const useReleasePlaybackProviderImpl = (): {
   const playbackVideoId = useMemo(
     () =>
       resolveDockPlaybackVideoId({
+        playbackDockTargetVideoId,
         transitionTargetVideoId: playbackVideoTransitionTargetId,
         pendingTrackPosition,
         pendingPreviewVideoUri,
@@ -478,9 +483,15 @@ export const useReleasePlaybackProviderImpl = (): {
       nowPlayingQueueItem,
       pendingPreviewVideoUri,
       pendingTrackPosition,
+      playbackDockTargetVideoId,
       playbackVideoTransitionTargetId,
     ],
   );
+
+  const isDockProgressChromeVisible = resolveIsDockProgressChromeVisible({
+    isMiniPlayerVisible,
+    playbackVideoId,
+  });
 
   const setPlaybackVideoTransitionTargetIdWithRef = useCallback(
     (videoId: string | null) => {
@@ -862,6 +873,7 @@ export const useReleasePlaybackProviderImpl = (): {
     resetDockEmbedProgress,
     dispatchSession,
     setNowPlayingQueueItem,
+    setPlaybackDockTargetVideoId,
     setPlaybackTrackTitleOverride,
     setShouldAutoplayEmbed,
     setIsPlaybackEmbedMounted,
@@ -929,6 +941,7 @@ export const useReleasePlaybackProviderImpl = (): {
     activeTrackIndex,
     activeVideoId,
     embedVideoId,
+    playbackDockTargetVideoId,
     awaitingResumeGestureRef,
     dispatchSession,
     isLoading,
@@ -1076,6 +1089,7 @@ export const useReleasePlaybackProviderImpl = (): {
       isPlaybackEmbedMounted,
       playbackEmbedRemountNonce,
       isPlaybackReady,
+      isDockProgressChromeVisible,
       canPlayPrevious,
       canPlayNext,
       isLoading,
@@ -1110,6 +1124,7 @@ export const useReleasePlaybackProviderImpl = (): {
       isPlaybackEmbedMounted,
       playbackEmbedRemountNonce,
       isPlaybackReady,
+      isDockProgressChromeVisible,
       canPlayPrevious,
       canPlayNext,
       isLoading,

@@ -32,6 +32,7 @@ const idlePlaybackState: ReleasePlaybackState = {
   isPlaybackEmbedMounted: false,
   playbackEmbedRemountNonce: 0,
   isPlaybackReady: false,
+  isDockProgressChromeVisible: false,
   canPlayPrevious: false,
   canPlayNext: false,
   isLoading: false,

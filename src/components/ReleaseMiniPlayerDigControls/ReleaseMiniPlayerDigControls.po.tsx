@@ -51,6 +51,7 @@ const defaultDigControlsPlaybackState = (
   isPlaybackEmbedMounted: true,
   playbackEmbedRemountNonce: 0,
   isPlaybackReady: true,
+  isDockProgressChromeVisible: true,
   canPlayPrevious: false,
   canPlayNext: false,
   isLoading: false,

@@ -24,6 +24,7 @@ interface UseReleasePlaybackPendingResolutionParams {
   activeTrackIndex: number;
   activeVideoId: string | null;
   embedVideoId: string | null;
+  playbackDockTargetVideoId?: string | null;
   awaitingResumeGestureRef: RefObject<boolean>;
   dispatchSession: Dispatch<PlaybackSessionAction>;
   isLoading: boolean;
@@ -52,6 +53,7 @@ export const useReleasePlaybackPendingResolution = ({
   activeTrackIndex,
   activeVideoId,
   embedVideoId,
+  playbackDockTargetVideoId = null,
   awaitingResumeGestureRef,
   dispatchSession,
   isLoading,
@@ -206,6 +208,7 @@ export const useReleasePlaybackPendingResolution = ({
         tracksLength: tracks.length,
         activeVideoId,
         embedVideoId,
+        playbackDockTargetVideoId,
         isReleasePreview,
         isReleaseDetailSynced,
         activeTrackHasYoutubeOverride,
@@ -221,6 +224,7 @@ export const useReleasePlaybackPendingResolution = ({
     activeVideoId,
     dispatchSession,
     embedVideoId,
+    playbackDockTargetVideoId,
     isLoading,
     isPlaying,
     isReleasePreview,

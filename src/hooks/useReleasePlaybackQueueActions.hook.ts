@@ -116,6 +116,7 @@ interface UseReleasePlaybackQueueActionsParams {
   resetDockEmbedProgress: () => void;
   dispatchSession: Dispatch<PlaybackSessionAction>;
   setNowPlayingQueueItem: (item: PlaybackQueueItem | null) => void;
+  setPlaybackDockTargetVideoId: (videoId: string | null) => void;
   setPlaybackTrackTitleOverride: (title: string | null) => void;
   setShouldAutoplayEmbed: (value: boolean) => void;
   setIsPlaybackEmbedMounted: (value: boolean) => void;
@@ -161,6 +162,7 @@ export const useReleasePlaybackQueueActions = ({
   resetDockEmbedProgress,
   dispatchSession,
   setNowPlayingQueueItem,
+  setPlaybackDockTargetVideoId,
   setPlaybackTrackTitleOverride,
   setShouldAutoplayEmbed,
   setIsPlaybackEmbedMounted,
@@ -307,6 +309,10 @@ export const useReleasePlaybackQueueActions = ({
         prefetchQueueItemEmbed(item);
       }
 
+      setPlaybackDockTargetVideoId(
+        preparedEmbedVideoId ?? resolvedYoutubeVideoId ?? null,
+      );
+
       releaseRef.current = item.release;
 
       if (autoplay && !startPaused) {
@@ -449,6 +455,7 @@ export const useReleasePlaybackQueueActions = ({
       clearPlayFromGestureRetries,
       dispatchSession,
       setNowPlayingQueueItem,
+      setPlaybackDockTargetVideoId,
       setPlaybackTrackTitleOverride,
       isPausedRef,
       lastSyncedActiveVideoIdRef,
@@ -687,6 +694,7 @@ export const useReleasePlaybackQueueActions = ({
         video,
       });
       setNowPlayingQueueItem(previewItem);
+      setPlaybackDockTargetVideoId(previewVideoId);
       recordTrackPlayFromQueueItem(previewItem, previewVideoId);
     },
     [
@@ -707,6 +715,7 @@ export const useReleasePlaybackQueueActions = ({
       similarQueueModeRef,
       isPlayingRef,
       setNowPlayingQueueItem,
+      setPlaybackDockTargetVideoId,
       resetDockEmbedProgress,
       playbackSkipSurfaceRef,
     ],
@@ -870,6 +879,7 @@ export const useReleasePlaybackQueueActions = ({
     ({ resetSkipLogToast = true }: { resetSkipLogToast?: boolean } = {}) => {
       resetUserTrackRecordingSession();
       setNowPlayingQueueItem(null);
+      setPlaybackDockTargetVideoId(null);
       setPlaybackTrackTitleOverride(null);
       if (resetSkipLogToast) {
         resetPlaybackSkipLogToast();
@@ -917,6 +927,7 @@ export const useReleasePlaybackQueueActions = ({
       similarQueueTailToastShownRef,
       resetPlaybackSkipState,
       setNowPlayingQueueItem,
+      setPlaybackDockTargetVideoId,
     ],
   );
 

@@ -69,6 +69,7 @@ export interface ReleasePlaybackState {
   isPlaybackEmbedMounted: boolean;
   playbackEmbedRemountNonce: number;
   isPlaybackReady: boolean;
+  isDockProgressChromeVisible: boolean;
   canPlayPrevious: boolean;
   canPlayNext: boolean;
   isLoading: boolean;
