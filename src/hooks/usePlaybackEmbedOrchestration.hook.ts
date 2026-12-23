@@ -36,6 +36,7 @@ import {
   classifyNetworkConnectionQuality,
   createEmbedPlaybackStartWatchdog,
   getNavigatorNetworkInformation,
+  resolveIsCoarsePointerDevice,
   resolvePlaybackEmbedUnavailableWatchdogDelayMs,
   resolvePlaybackEmbedUnavailableWatchdogMs,
   resolvePlaybackVideoUiLoadingTimeoutMs,
@@ -511,6 +512,7 @@ export const usePlaybackEmbedOrchestration = ({
         refs.embedSessionRef.current,
       ),
       youtubePlayerReadyVideoId: embedYoutubePlayerReadyVideoIdRef.current,
+      isCoarsePointer: resolveIsCoarsePointerDevice(),
     });
 
     if (outcome === "defer") {

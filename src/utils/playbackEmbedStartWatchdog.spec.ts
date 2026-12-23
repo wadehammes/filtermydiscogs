@@ -16,6 +16,7 @@ import {
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MODERATE_MS,
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS,
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_SLOW_MS,
+  resolveMaxEmbedWatchdogUnconfirmedReadyRearms,
   resolvePlaybackEmbedUnavailableWatchdogDelayMs,
   resolvePlaybackEmbedUnavailableWatchdogMs,
   resolvePlaybackEmbedUnavailableWatchdogMsForQuality,
@@ -129,6 +130,9 @@ describe("resolvePlaybackEmbedUnavailableWatchdogMsForQuality", () => {
     expect(
       resolvePlaybackEmbedUnavailableWatchdogMsForQuality("fast", false),
     ).toBe(PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS);
+    expect(
+      resolvePlaybackEmbedUnavailableWatchdogMsForQuality("fast", true),
+    ).toBe(PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MODERATE_MS);
     expect(
       resolvePlaybackEmbedUnavailableWatchdogMsForQuality("unknown", true),
     ).toBe(PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_SLOW_MS);

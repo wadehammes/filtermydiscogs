@@ -3,6 +3,7 @@ import {
   EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
   initialPlaybackEmbedSessionState,
   reducePlaybackEmbedSession,
+  resolveLastInfoDeliveryCurrentTimeAfterInfo,
   selectEmbedPlaybackConfirmed,
   selectEmbedWatchdogArmedDelayMs,
   selectEmbedWatchdogInitialPresentationGracePending,
@@ -25,6 +26,24 @@ import {
 } from "src/utils/youtubeIframeEvents";
 
 describe("playbackEmbedSession", () => {
+  it("resolveLastInfoDeliveryCurrentTimeAfterInfo keeps the peak time until embed is confirmed", () => {
+    expect(
+      resolveLastInfoDeliveryCurrentTimeAfterInfo({
+        previous: 0.029,
+        next: 0,
+        embedPlaybackConfirmed: false,
+      }),
+    ).toBe(0.029);
+
+    expect(
+      resolveLastInfoDeliveryCurrentTimeAfterInfo({
+        previous: 12,
+        next: 3,
+        embedPlaybackConfirmed: true,
+      }),
+    ).toBe(3);
+  });
+
   it("runs hidden-tab player-state poll while transport session is active, including when transport is paused", () => {
     expect(
       selectShouldRunHiddenTabPlayerStatePoll({

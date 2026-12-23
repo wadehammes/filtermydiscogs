@@ -1,5 +1,6 @@
 import {
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_LOADING_REARMS,
+  resolveMaxEmbedWatchdogUnconfirmedReadyRearms,
   shouldRearmEmbedStartWatchdogBeforeUnavailableSkip,
 } from "src/utils/playbackEmbedStartWatchdog";
 
@@ -12,6 +13,7 @@ export const resolveEmbedUnavailableWatchdogOutcome = ({
   isPlaybackVideoUiLoading,
   rearmCount,
   youtubePlayerReadyVideoId = null,
+  isCoarsePointer = false,
 }: {
   embedPlaybackConfirmed: boolean;
   watchdogVideoId: string | null;
@@ -19,6 +21,7 @@ export const resolveEmbedUnavailableWatchdogOutcome = ({
   isPlaybackVideoUiLoading: boolean;
   rearmCount: number;
   youtubePlayerReadyVideoId?: string | null;
+  isCoarsePointer?: boolean;
 }): EmbedUnavailableWatchdogOutcome => {
   if (embedPlaybackConfirmed) {
     return "defer";
@@ -47,7 +50,7 @@ export const resolveEmbedUnavailableWatchdogOutcome = ({
     watchdogVideoId !== null &&
     youtubePlayerReadyVideoId !== null &&
     watchdogVideoId === youtubePlayerReadyVideoId &&
-    rearmCount < PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_LOADING_REARMS + 1
+    rearmCount < resolveMaxEmbedWatchdogUnconfirmedReadyRearms(isCoarsePointer)
   ) {
     return "rearm";
   }

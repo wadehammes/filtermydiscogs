@@ -72,4 +72,30 @@ describe("resolveEmbedUnavailableWatchdogOutcome", () => {
       }),
     ).toBe("rearm");
   });
+
+  it("allows one extra onReady re-arm on coarse-pointer devices before skip", () => {
+    const shared = {
+      embedPlaybackConfirmed: false,
+      watchdogVideoId: "abc",
+      embedVideoId: "abc",
+      isPlaybackVideoUiLoading: false,
+      youtubePlayerReadyVideoId: "abc",
+    } as const;
+
+    expect(
+      resolveEmbedUnavailableWatchdogOutcome({
+        ...shared,
+        rearmCount: 2,
+        isCoarsePointer: false,
+      }),
+    ).toBe("skip");
+
+    expect(
+      resolveEmbedUnavailableWatchdogOutcome({
+        ...shared,
+        rearmCount: 2,
+        isCoarsePointer: true,
+      }),
+    ).toBe("rearm");
+  });
 });

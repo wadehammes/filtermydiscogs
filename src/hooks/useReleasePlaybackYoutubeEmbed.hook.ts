@@ -25,6 +25,7 @@ import {
   EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS,
   PLAYBACK_EMBED_AUDIBLE_SYNC_POLL_MS,
   type PlaybackEmbedSessionState,
+  resolveLastInfoDeliveryCurrentTimeAfterInfo,
   selectEmbedPlaybackConfirmed,
   selectEmbedWatchdogVideoId,
   selectShouldAttemptPlayFromGestureDuringHiddenPoll,
@@ -928,7 +929,14 @@ export const useReleasePlaybackYoutubeEmbed = ({
         const previousCurrentTime = lastInfoDeliveryCurrentTimeRef.current;
 
         if (message.info.currentTime !== undefined) {
-          lastInfoDeliveryCurrentTimeRef.current = message.info.currentTime;
+          lastInfoDeliveryCurrentTimeRef.current =
+            resolveLastInfoDeliveryCurrentTimeAfterInfo({
+              previous: lastInfoDeliveryCurrentTimeRef.current,
+              next: message.info.currentTime,
+              embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
+                embedSessionRef.current,
+              ),
+            });
         }
 
         if (shouldRequestYoutubeEmbedProgressResync(message.info)) {
