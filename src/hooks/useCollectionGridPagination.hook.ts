@@ -23,9 +23,26 @@ export const useCollectionGridPagination = ({
   hasReleases,
 }: UseCollectionGridPaginationParams) => {
   const [pageIndex, setPageIndex] = useState(0);
+  const [lastPageResetKey, setLastPageResetKey] = useState(pageResetKey);
   const [showAllLoadedMessage, setShowAllLoadedMessage] = useState(false);
 
   const pageCount = getCollectionGridPageCount(gridSourceLength);
+  const isPageResetRender = lastPageResetKey !== pageResetKey;
+
+  if (isPageResetRender) {
+    setLastPageResetKey(pageResetKey);
+    if (pageIndex !== 0) {
+      setPageIndex(0);
+    }
+  }
+
+  const effectivePageIndex = isPageResetRender
+    ? 0
+    : clampCollectionGridPageIndex(pageIndex, pageCount);
+
+  if (!isPageResetRender && effectivePageIndex !== pageIndex) {
+    setPageIndex(effectivePageIndex);
+  }
 
   const scrollGridToTop = useCallback(() => {
     if (scrollElement) {
@@ -76,26 +93,21 @@ export const useCollectionGridPagination = ({
 
   useEffect(() => {
     void pageResetKey;
-    setPageIndex(0);
     scrollGridToTop();
   }, [pageResetKey, scrollGridToTop]);
 
-  useEffect(() => {
-    setPageIndex((current) => clampCollectionGridPageIndex(current, pageCount));
-  }, [pageCount]);
-
-  const canGoPrev = pageIndex > 0;
-  const canGoNext = pageIndex < pageCount - 1;
+  const canGoPrev = effectivePageIndex > 0;
+  const canGoNext = effectivePageIndex < pageCount - 1;
 
   return {
-    pageIndex,
+    pageIndex: effectivePageIndex,
     pageCount,
     pageSize: COLLECTION_GRID_PAGE_SIZE,
     showAllLoadedMessage,
     canGoPrev,
     canGoNext,
-    goToPrevPage: () => goToPageIndex(pageIndex - 1),
-    goToNextPage: () => goToPageIndex(pageIndex + 1),
+    goToPrevPage: () => goToPageIndex(effectivePageIndex - 1),
+    goToNextPage: () => goToPageIndex(effectivePageIndex + 1),
     goToPageIndex,
   };
 };
