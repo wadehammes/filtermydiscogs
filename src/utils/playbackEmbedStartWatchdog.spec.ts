@@ -16,6 +16,9 @@ import {
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MODERATE_MS,
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS,
   PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_SLOW_MS,
+  resolveIsCoarsePointerDevice,
+  resolveIsCoarsePointerFromEnvironment,
+  resolveMaxEmbedWatchdogUnconfirmedReadyRearms,
   resolvePlaybackEmbedUnavailableWatchdogDelayMs,
   resolvePlaybackEmbedUnavailableWatchdogMs,
   resolvePlaybackEmbedUnavailableWatchdogMsForQuality,
@@ -129,6 +132,9 @@ describe("resolvePlaybackEmbedUnavailableWatchdogMsForQuality", () => {
     expect(
       resolvePlaybackEmbedUnavailableWatchdogMsForQuality("fast", false),
     ).toBe(PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS);
+    expect(
+      resolvePlaybackEmbedUnavailableWatchdogMsForQuality("fast", true),
+    ).toBe(PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MODERATE_MS);
     expect(
       resolvePlaybackEmbedUnavailableWatchdogMsForQuality("unknown", true),
     ).toBe(PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_SLOW_MS);
@@ -302,6 +308,75 @@ describe("resolvePlaybackEmbedUnavailableWatchdogDelayMs", () => {
         baseDelayMs,
       }),
     ).toBe(baseDelayMs);
+  });
+});
+
+describe("resolveIsCoarsePointerFromEnvironment", () => {
+  it("returns false without a window object", () => {
+    expect(
+      resolveIsCoarsePointerFromEnvironment({
+        hasWindow: false,
+        coarsePointerMatches: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("returns coarse pointer match results when window is present", () => {
+    expect(
+      resolveIsCoarsePointerFromEnvironment({
+        hasWindow: true,
+        coarsePointerMatches: true,
+      }),
+    ).toBe(true);
+    expect(
+      resolveIsCoarsePointerFromEnvironment({
+        hasWindow: true,
+        coarsePointerMatches: false,
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("resolveIsCoarsePointerDevice", () => {
+  it("returns true when matchMedia reports a coarse pointer", () => {
+    const matchMedia = window.matchMedia;
+
+    window.matchMedia = jest.fn((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+      onchange: null,
+    })) as typeof window.matchMedia;
+
+    expect(resolveIsCoarsePointerDevice()).toBe(true);
+
+    window.matchMedia = matchMedia;
+  });
+});
+
+describe("resolveMaxEmbedWatchdogUnconfirmedReadyRearms", () => {
+  it("allows one extra onReady re-arm budget on coarse pointer devices", () => {
+    expect(resolveMaxEmbedWatchdogUnconfirmedReadyRearms(false)).toBe(2);
+    expect(resolveMaxEmbedWatchdogUnconfirmedReadyRearms(true)).toBe(3);
+  });
+
+  it("derives coarse-pointer budget from matchMedia when no argument is passed", () => {
+    window.matchMedia = jest.fn((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+      onchange: null,
+    })) as typeof window.matchMedia;
+
+    expect(resolveMaxEmbedWatchdogUnconfirmedReadyRearms()).toBe(3);
   });
 });
 

@@ -14,8 +14,9 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 ## sentry-incident
 
-| Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
-| --------- | --- | ----------------------------------------- | --- | ------ |
+| Date (ET) | Key | Summary (one line: root cause) | PR | Status |
+| --------- | --- | ------------------------------ | --- | ------ |
+| 2026-12-23 | FMD-NEXTJS-M | Mobile coarse-pointer fast-network 5s arms + buffering zeroing infoDelivery prevented confirm | #1797 | open |
 | 2025-12-19 | FMD-NEXTJS-20 | `sendResendEmail` — Resend HTTP/2 headers timeout on contact form; cap fetch + retry | #1741 | open |
 
 ## weekly-ops

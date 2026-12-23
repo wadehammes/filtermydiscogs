@@ -38,6 +38,22 @@ export const resolveEmbedPlaybackConfirmGateStartedAtMs = ({
   videoUiLoadingCycleStartedAtMs ??
   embedLoadStartedAtMs;
 
+export const resolveLastInfoDeliveryCurrentTimeAfterInfo = ({
+  previous,
+  next,
+  embedPlaybackConfirmed,
+}: {
+  previous: number | undefined;
+  next: number;
+  embedPlaybackConfirmed: boolean;
+}): number => {
+  if (embedPlaybackConfirmed || previous === undefined) {
+    return next;
+  }
+
+  return Math.max(previous, next);
+};
+
 export const shouldAcceptEmbedPlayingConfirmation = ({
   embedLoadStartedAtMs,
   nowMs,

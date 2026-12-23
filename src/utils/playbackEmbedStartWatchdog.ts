@@ -97,7 +97,9 @@ export const resolvePlaybackEmbedUnavailableWatchdogMsForQuality = (
     case "moderate":
       return PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MODERATE_MS;
     case "fast":
-      return PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS;
+      return isCoarsePointer
+        ? PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MODERATE_MS
+        : PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_MS;
     case "unknown":
       return isCoarsePointer
         ? PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_SLOW_MS
@@ -159,6 +161,34 @@ export const resolvePlaybackEmbedUnavailableWatchdogDelayMs = ({
 
   return baseDelayMs + PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_AFTER_SKIP_BONUS_MS;
 };
+
+export const resolveIsCoarsePointerFromEnvironment = ({
+  hasWindow,
+  coarsePointerMatches,
+}: {
+  hasWindow: boolean;
+  coarsePointerMatches: boolean;
+}): boolean => {
+  if (!hasWindow) {
+    return false;
+  }
+
+  return coarsePointerMatches;
+};
+
+export const resolveIsCoarsePointerDevice = (): boolean =>
+  resolveIsCoarsePointerFromEnvironment({
+    hasWindow: typeof window !== "undefined",
+    coarsePointerMatches:
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches,
+  });
+
+export const resolveMaxEmbedWatchdogUnconfirmedReadyRearms = (
+  isCoarsePointer: boolean = resolveIsCoarsePointerDevice(),
+): number =>
+  PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_LOADING_REARMS +
+  (isCoarsePointer ? 2 : 1);
 
 export const shouldRearmEmbedStartWatchdogBeforeUnavailableSkip = ({
   isPlaybackVideoUiLoading,
