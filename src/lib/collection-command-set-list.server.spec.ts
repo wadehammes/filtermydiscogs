@@ -65,14 +65,7 @@ describe("recommendCollectionCommandSetList", () => {
   });
 
   it("when the gateway returns a valid set-list, returns the parsed recommendation", async () => {
-<<<<<<< HEAD
     const candidates = ambientSetCandidates();
-=======
-    const candidates = collectionCommandSetListCandidateFactory.catalog(8, {
-      genres: ["Electronic"],
-      styles: ["Ambient"],
-    });
->>>>>>> ea437180 (test(collection-ask): stabilize set-list server spec catalog styles)
     const modelOutput = collectionCommandSetListGenerationFactory.build();
     mockGenerateStructuredOutput.mockResolvedValue({ output: modelOutput });
 
@@ -96,14 +89,7 @@ describe("recommendCollectionCommandSetList", () => {
   });
 
   it("when the first pass has no output, retries generation with a required pick count prompt", async () => {
-<<<<<<< HEAD
     const candidates = ambientSetCandidates();
-=======
-    const candidates = collectionCommandSetListCandidateFactory.catalog(8, {
-      genres: ["Electronic"],
-      styles: ["Ambient"],
-    });
->>>>>>> ea437180 (test(collection-ask): stabilize set-list server spec catalog styles)
     const modelOutput = collectionCommandSetListGenerationFactory.build();
     mockGenerateStructuredOutput
       .mockResolvedValueOnce({ output: null })
