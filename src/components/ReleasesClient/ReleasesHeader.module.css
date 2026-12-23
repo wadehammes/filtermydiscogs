@@ -48,6 +48,15 @@
   .releaseCount {
     margin: 0;
   }
+
+  .headerTextWithPagination {
+    gap: var(--space-4);
+  }
+}
+
+.headerTextGridPagination {
+  display: flex;
+  flex-shrink: 0;
 }
 
 .loadingIcon {

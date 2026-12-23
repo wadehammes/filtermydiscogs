@@ -40,11 +40,47 @@ describe("CollectionGridPagination", () => {
     expect(onGoToPage).toHaveBeenCalledWith(3);
   });
 
-  it("shows the compact page label on narrow viewports", () => {
+  it("renders a presentation header toolbar without a nav landmark", () => {
+    setupMockMatchMedia({ desktop: true });
+
+    render(
+      <CollectionGridPagination
+        {...paginationProps}
+        placement="header"
+        presentation
+        onGoToPage={() => {}}
+      />,
+    );
+
+    const root = screen.getByTestId("fmdCollectionGridPagination");
+    expect(root.tagName).toBe("DIV");
+    expect(root).not.toHaveAttribute("aria-label");
+  });
+
+  it("uses a div for compact footer range when the toolbar is in the header", () => {
     setupMockMatchMedia({ desktop: false });
 
     render(
       <CollectionGridPagination {...paginationProps} onGoToPage={() => {}} />,
+    );
+
+    const root = screen.getByTestId("fmdCollectionGridPagination");
+    expect(root.tagName).toBe("DIV");
+    expect(screen.getByText("Showing 51–100 of 220")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("fmdCollectionGridPaginationPrev"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the compact page label on narrow viewports", () => {
+    setupMockMatchMedia({ desktop: false });
+
+    render(
+      <CollectionGridPagination
+        {...paginationProps}
+        placement="header"
+        onGoToPage={() => {}}
+      />,
     );
 
     expect(screen.getByTestId("fmdCollectionGridPagination")).toHaveAttribute(

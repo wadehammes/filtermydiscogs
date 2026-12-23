@@ -57,8 +57,8 @@ describe("ReleasesClient", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByTestId("fmdCollectionGridPagination"),
-      ).toBeInTheDocument();
+        screen.getAllByTestId("fmdCollectionGridPagination").length,
+      ).toBeGreaterThanOrEqual(1);
     });
   });
 

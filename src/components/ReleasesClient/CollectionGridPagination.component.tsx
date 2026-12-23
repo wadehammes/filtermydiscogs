@@ -15,9 +15,10 @@ import ChevronLeftThin from "src/styles/icons/chevron-left-thin.svg";
 import ChevronRightThin from "src/styles/icons/chevron-right-thin.svg";
 import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 import { buildCollectionGridPageItems } from "src/utils/collectionGridPagination";
+import { definedProps } from "src/utils/definedProps";
 import styles from "./CollectionGridPagination.module.css";
 
-type CollectionGridPaginationProps = {
+export type CollectionGridPaginationBindings = {
   pageIndex: number;
   pageCount: number;
   pageSize: number;
@@ -28,8 +29,11 @@ type CollectionGridPaginationProps = {
   onPrevPage: () => void;
   onNextPage: () => void;
   onGoToPage: (pageIndex: number) => void;
+};
+
+type CollectionGridPaginationProps = CollectionGridPaginationBindings & {
   placement?: "footer" | "header";
-  compactToolbarInHeader?: boolean;
+  presentation?: boolean;
 };
 
 export const CollectionGridPagination = ({
@@ -44,7 +48,7 @@ export const CollectionGridPagination = ({
   onNextPage,
   onGoToPage,
   placement = "footer",
-  compactToolbarInHeader = false,
+  presentation = false,
 }: CollectionGridPaginationProps) => {
   const isCompactLayout = useMediaQuery(COMPACT_LAYOUT_MEDIA_QUERY, true);
   const rangeLabel = formatCollectionGridRangeLabel(
@@ -53,20 +57,22 @@ export const CollectionGridPagination = ({
     totalCount,
   );
   const pageItems = buildCollectionGridPageItems(pageCount, pageIndex);
-  const showDesktopPageNumbers = !isCompactLayout && placement === "footer";
+  const showDesktopPageNumbers = !isCompactLayout;
   const showRange = placement === "footer";
   const showToolbar =
-    !isCompactLayout ||
-    placement === "header" ||
-    (placement === "footer" && !(isCompactLayout && compactToolbarInHeader));
+    placement === "header" || (placement === "footer" && !isCompactLayout);
+  const usesPaginationLandmark = showToolbar && !presentation;
+  const Root = usesPaginationLandmark ? "nav" : "div";
 
   return (
-    <nav
+    <Root
       className={styles.nav}
-      aria-label={COLLECTION_GRID_PAGINATION_NAV_LABEL}
-      data-layout={
-        placement === "header" || isCompactLayout ? "compact" : "wide"
-      }
+      {...definedProps({
+        "aria-label": usesPaginationLandmark
+          ? COLLECTION_GRID_PAGINATION_NAV_LABEL
+          : undefined,
+      })}
+      data-layout={isCompactLayout ? "compact" : "wide"}
       data-placement={placement}
       data-on-later-page={isOnLaterGridPage ? "true" : "false"}
       data-testid="fmdCollectionGridPagination"
@@ -177,6 +183,6 @@ export const CollectionGridPagination = ({
           </Toolbar.Group>
         </Toolbar.Root>
       ) : null}
-    </nav>
+    </Root>
   );
 };

@@ -219,6 +219,18 @@
   padding-inline: var(--space-3);
 }
 
+.nav[data-layout="wide"][data-placement="header"] {
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  width: auto;
+}
+
+.nav[data-layout="wide"][data-placement="header"] .toolbar {
+  justify-content: flex-start;
+  width: auto;
+}
+
 .nav[data-layout="compact"][data-placement="footer"]:not(:has(.toolbar)) {
   gap: var(--space-3);
   padding-block: var(--space-4)

@@ -191,21 +191,20 @@ const ReleasesClientContent = () => {
     releaseCount,
     isRandomMode,
   );
-  const headerGridPagination =
-    showGridPagination && isMobile
-      ? {
-          pageIndex,
-          pageCount,
-          pageSize,
-          totalCount: releaseCount,
-          canGoPrev,
-          canGoNext,
-          isOnLaterGridPage,
-          onPrevPage: goToPrevPage,
-          onNextPage: goToNextPage,
-          onGoToPage: goToPageIndex,
-        }
-      : undefined;
+  const gridPaginationBindings = showGridPagination
+    ? {
+        pageIndex,
+        pageCount,
+        pageSize,
+        totalCount: releaseCount,
+        canGoPrev,
+        canGoNext,
+        isOnLaterGridPage,
+        onPrevPage: goToPrevPage,
+        onNextPage: goToNextPage,
+        onGoToPage: goToPageIndex,
+      }
+    : undefined;
   useOfferPendingFiltersRestore(allReleasesLoaded);
   if (shouldRedirectHome) {
     return null;
@@ -354,29 +353,19 @@ const ReleasesClientContent = () => {
                   isSidePanelOpen={isDrawerOpen}
                   onSelectSidePanel={selectSidePanel}
                   deferSidePanelHighlight={isSidePanelDefaultPending}
-                  {...definedProps({ gridPagination: headerGridPagination })}
+                  {...definedProps({ gridPagination: gridPaginationBindings })}
                 />
               ) : null}
 
               {releasesWorkspaceBody}
 
-              {showGridPagination ? (
-                <CollectionGridPagination
-                  pageIndex={pageIndex}
-                  pageCount={pageCount}
-                  pageSize={pageSize}
-                  totalCount={releaseCount}
-                  canGoPrev={canGoPrev}
-                  canGoNext={canGoNext}
-                  isOnLaterGridPage={isOnLaterGridPage}
-                  compactToolbarInHeader={isMobile}
-                  onPrevPage={goToPrevPage}
-                  onNextPage={goToNextPage}
-                  onGoToPage={goToPageIndex}
-                />
+              {gridPaginationBindings ? (
+                <CollectionGridPagination {...gridPaginationBindings} />
               ) : null}
 
-              <LoadingTrigger isFetchingNextPage={isFetchingNextPage} />
+              {showGridPagination ? null : (
+                <LoadingTrigger isFetchingNextPage={isFetchingNextPage} />
+              )}
             </main>
 
             <aside

@@ -4,10 +4,15 @@ import classNames from "classnames";
 import { useEffect, useState } from "react";
 import { CollectionSidePanelToggle } from "src/components/CollectionSidePanelToggle/CollectionSidePanelToggle.component";
 import { usePlaybackPageScrollElement } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
-import { CollectionGridPagination } from "src/components/ReleasesClient/CollectionGridPagination.component";
+import {
+  CollectionGridPagination,
+  type CollectionGridPaginationBindings,
+} from "src/components/ReleasesClient/CollectionGridPagination.component";
 import { Spinner } from "src/components/Spinner/Spinner.component";
 import { ViewToggle } from "src/components/ViewToggle/ViewToggle.component";
+import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import type { CollectionSidePanelMode } from "src/hooks/useCrateDrawer.hook";
+import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import styles from "./ReleasesHeader.module.css";
 
@@ -23,18 +28,7 @@ interface ReleasesHeaderProps {
   isSidePanelOpen: boolean;
   onSelectSidePanel: (panel: CollectionSidePanelMode) => void;
   deferSidePanelHighlight?: boolean;
-  gridPagination?: {
-    pageIndex: number;
-    pageCount: number;
-    pageSize: number;
-    totalCount: number;
-    canGoPrev: boolean;
-    canGoNext: boolean;
-    isOnLaterGridPage: boolean;
-    onPrevPage: () => void;
-    onNextPage: () => void;
-    onGoToPage: (pageIndex: number) => void;
-  };
+  gridPagination?: CollectionGridPaginationBindings;
 }
 
 export const ReleasesHeader = ({
@@ -74,8 +68,16 @@ export const ReleasesHeader = ({
     };
   }, [scrollElement]);
 
+  const isCompactLayout = useMediaQuery(COMPACT_LAYOUT_MEDIA_QUERY, true);
   const showInitialLoading = isCollectionLoading && releaseCount === 0;
   const showLoadingMore = isCollectionLoading && releaseCount > 0;
+  const headerPagination = gridPagination ? (
+    <CollectionGridPagination
+      {...gridPagination}
+      placement="header"
+      presentation={!isCompactLayout}
+    />
+  ) : null;
 
   return (
     <div
@@ -83,7 +85,12 @@ export const ReleasesHeader = ({
         [styles.stuck]: isStuck,
       })}
     >
-      <div className={styles.headerText}>
+      <div
+        className={classNames(styles.headerText, {
+          [styles.headerTextWithPagination]:
+            Boolean(gridPagination) && !isCompactLayout,
+        })}
+      >
         {showInitialLoading ? (
           <span className={styles.loadingIcon}>
             <Spinner size="xs" aria-label="Loading releases" />
@@ -94,6 +101,11 @@ export const ReleasesHeader = ({
             Showing {releaseCount} releases
           </p>
         )}
+        {gridPagination && !isCompactLayout ? (
+          <div className={styles.headerTextGridPagination}>
+            {headerPagination}
+          </div>
+        ) : null}
         {showLoadingMore ? (
           <span className={styles.loadingIcon} role="status">
             <Spinner size="xs" aria-label="Loading more" />
@@ -121,10 +133,8 @@ export const ReleasesHeader = ({
           onSelectSidePanel={onSelectSidePanel}
           deferSegmentHighlight={deferSidePanelHighlight}
         />
-        {gridPagination ? (
-          <div className={styles.headerGridPagination}>
-            <CollectionGridPagination {...gridPagination} placement="header" />
-          </div>
+        {gridPagination && isCompactLayout ? (
+          <div className={styles.headerGridPagination}>{headerPagination}</div>
         ) : null}
       </div>
     </div>
