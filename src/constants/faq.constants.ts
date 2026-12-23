@@ -39,6 +39,7 @@ export type SiteFaqEntry = SiteFaqEntryDraft & {
 export const FAQ_PAGE_TITLE = "Frequently asked questions";
 
 export const FAQ_PAGE_RELATED_LINKS = [
+  { href: "/for-agents", label: "For AI agents" },
   { href: "/contact", label: CONTACT_NAV_LABEL },
   { href: "/about", label: "About" },
   { href: "/legal", label: "Legal" },

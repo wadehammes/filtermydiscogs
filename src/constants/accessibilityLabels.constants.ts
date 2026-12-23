@@ -35,6 +35,8 @@ export const CONTACT_PAGE_MAIN_LABEL = `Contact ${SITE_NAME}`;
 
 export const FAQ_PAGE_MAIN_LABEL = `FAQ ${SITE_NAME}`;
 
+export const FOR_AGENTS_PAGE_MAIN_LABEL = `For AI agents | ${SITE_NAME}`;
+
 export const LEGAL_PAGE_MAIN_LABEL = "Terms and privacy";
 
 export const COLLECTION_PAGE_TITLE = "Collection";

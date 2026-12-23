@@ -1,5 +1,6 @@
 "use client";
 
+import classNames from "classnames";
 import { type ChangeEvent, useCallback, useId } from "react";
 import Button from "src/components/Button/Button.component";
 import shareStyles from "src/components/CrateShareControls/CrateShareControls.module.css";
@@ -7,6 +8,7 @@ import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/usePlayl
 import { PublicLinkShareControlsView } from "src/components/ShareControls/PublicLinkShareControlsView.component";
 import { useUpdatePlaylistMutation } from "src/hooks/mutations/usePlaylistMutations";
 import { useActivePlaylistDetail } from "src/hooks/useActivePlaylistDetail.hook";
+import copyButtonStyles from "src/styles/modules/copy-button.module.css";
 import { copyToClipboard } from "src/utils/copyToClipboard";
 import { definedProps } from "src/utils/definedProps";
 import { getSiteUrl } from "src/utils/helpers";
@@ -82,7 +84,10 @@ export const PlaylistShareControls = ({
     variant === "menu" ? (
       <button
         type="button"
-        className={shareStyles.inlineCopyButton}
+        className={classNames(
+          copyButtonStyles.menuAction,
+          shareStyles.inlineCopyButton,
+        )}
         disabled={isDisabled}
         onClick={() => {
           void handleCopyPress();
@@ -94,7 +99,10 @@ export const PlaylistShareControls = ({
       <Button
         variant="secondary"
         size="sm"
-        className={shareStyles.inlineCopyButton}
+        className={classNames(
+          copyButtonStyles.surface,
+          shareStyles.inlineCopyButton,
+        )}
         onPress={() => {
           void handleCopyPress();
         }}

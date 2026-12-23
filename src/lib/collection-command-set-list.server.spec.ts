@@ -33,7 +33,13 @@ jest.mock("src/lib/api-helpers", () => ({
 import { collectionCommandSetListCandidateFactory } from "src/tests/factories/CollectionCommandSetListCandidate.factory";
 import { collectionCommandSetListGenerationFactory } from "src/tests/factories/CollectionCommandSetListGeneration.factory";
 
-const originalEnv = { ...process.env };
+const originalModelEnv = process.env[COLLECTION_COMMAND_SET_LIST_AI_MODEL_ENV];
+
+const ambientSetCandidates = () =>
+  collectionCommandSetListCandidateFactory.catalog(8, {
+    genres: ["Electronic"],
+    styles: ["Ambient"],
+  });
 
 describe("recommendCollectionCommandSetList", () => {
   let recommendCollectionCommandSetList: typeof import("src/lib/collection-command-set-list.server").recommendCollectionCommandSetList;
@@ -51,11 +57,15 @@ describe("recommendCollectionCommandSetList", () => {
   });
 
   afterEach(() => {
-    process.env = { ...originalEnv };
+    if (originalModelEnv === undefined) {
+      delete process.env[COLLECTION_COMMAND_SET_LIST_AI_MODEL_ENV];
+    } else {
+      process.env[COLLECTION_COMMAND_SET_LIST_AI_MODEL_ENV] = originalModelEnv;
+    }
   });
 
   it("when the gateway returns a valid set-list, returns the parsed recommendation", async () => {
-    const candidates = collectionCommandSetListCandidateFactory.catalog(8);
+    const candidates = ambientSetCandidates();
     const modelOutput = collectionCommandSetListGenerationFactory.build();
     mockGenerateStructuredOutput.mockResolvedValue({ output: modelOutput });
 
@@ -79,7 +89,7 @@ describe("recommendCollectionCommandSetList", () => {
   });
 
   it("when the first pass has no output, retries generation with a required pick count prompt", async () => {
-    const candidates = collectionCommandSetListCandidateFactory.catalog(8);
+    const candidates = ambientSetCandidates();
     const modelOutput = collectionCommandSetListGenerationFactory.build();
     mockGenerateStructuredOutput
       .mockResolvedValueOnce({ output: null })
@@ -100,7 +110,10 @@ describe("recommendCollectionCommandSetList", () => {
   });
 
   it("when generation throws, logs a sanitized route failure and returns null", async () => {
-    const candidates = collectionCommandSetListCandidateFactory.catalog(8);
+    const candidates = collectionCommandSetListCandidateFactory.catalog(8, {
+      genres: ["Electronic"],
+      styles: ["Downtempo"],
+    });
     const gatewayError = new Error("gateway unavailable");
     mockGenerateStructuredOutput.mockRejectedValue(gatewayError);
 

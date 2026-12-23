@@ -22,7 +22,7 @@ import { definedProps } from "src/utils/definedProps";
 import styles from "./PublicPageHeader.module.css";
 
 type PublicPageHeaderProps = {
-  currentPage?: "home" | "about" | "contact" | "faq" | "legal";
+  currentPage?: "home" | "about" | "contact" | "faq" | "for-agents" | "legal";
   variant?: "default" | "gradient";
 };
 

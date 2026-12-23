@@ -1,9 +1,11 @@
 "use client";
 
+import classNames from "classnames";
 import { type ChangeEvent, useId } from "react";
 import Button from "src/components/Button/Button.component";
 import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import { PublicLinkShareControlsView } from "src/components/ShareControls/PublicLinkShareControlsView.component";
+import copyButtonStyles from "src/styles/modules/copy-button.module.css";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CrateShareControls.module.css";
 
@@ -50,7 +52,10 @@ export const CrateShareControls = ({
     variant === "menu" ? (
       <button
         type="button"
-        className={styles.inlineCopyButton}
+        className={classNames(
+          copyButtonStyles.menuAction,
+          styles.inlineCopyButton,
+        )}
         disabled={isDisabled}
         onClick={handleCopyPress}
       >
@@ -60,7 +65,10 @@ export const CrateShareControls = ({
       <Button
         variant="secondary"
         size="sm"
-        className={styles.inlineCopyButton}
+        className={classNames(
+          copyButtonStyles.surface,
+          styles.inlineCopyButton,
+        )}
         onPress={handleCopyPress}
         disabled={isDisabled}
       >

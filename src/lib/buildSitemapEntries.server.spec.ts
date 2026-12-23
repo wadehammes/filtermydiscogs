@@ -16,6 +16,7 @@ describe("buildSitemapEntries", () => {
       "https://www.filtermydisco.gs/about",
       "https://www.filtermydisco.gs/contact",
       "https://www.filtermydisco.gs/faq",
+      "https://www.filtermydisco.gs/for-agents",
       "https://www.filtermydisco.gs/legal",
     ]);
   });

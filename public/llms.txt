@@ -7,6 +7,7 @@ FilterMyDisco.gs is independent software by Wade Hammes. Sign in with Discogs OA
 ## Pages
 
 - [Home](https://www.filtermydisco.gs/): Landing and Discogs sign-in
+- [For AI agents](https://www.filtermydisco.gs/for-agents): Facts and doc links for assistants
 - [About](https://www.filtermydisco.gs/about): Product story, support, and license
 - [FAQ](https://www.filtermydisco.gs/faq): Common questions (sign-in, playback, data, sharing)
 - [Contact](https://www.filtermydisco.gs/contact): Message the team

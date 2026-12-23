@@ -5,9 +5,14 @@ import { Suspense } from "react";
 import { PageFooterStatsClient } from "src/components/Page/PageFooterStats.client";
 import { PageFooterStats } from "src/components/Page/PageFooterStats.server";
 import { SupportProjectNavLink } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
-import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
+import {
+  PAGE_FOOTER_CONTRIBUTE_ARIA_LABEL,
+  PAGE_FOOTER_CONTRIBUTE_LABEL,
+  PAGE_FOOTER_NAV_ITEMS,
+} from "src/constants/pageFooterNav.constants";
 import { SUPPORT_PROJECT_ABOUT_PATH } from "src/constants/supportProjectToast.constants";
 import Heart from "src/styles/icons/heart-thin.svg";
+import { definedProps } from "src/utils/definedProps";
 import styles from "./Page.module.css";
 
 type PageFooterProps = {
@@ -56,48 +61,40 @@ export const PageFooter = async ({
             Wade Hammes
           </a>
         </p>
-        <p className={styles.footerCopyrightMeta}>
-          <span
-            className={classNames({
-              [styles.onGradientMuted]: variant === "gradient",
-            })}
-          >
-            <Link href="/about">About</Link>
-          </span>
-          &bull;
-          <span
-            className={classNames({
-              [styles.onGradientMuted]: variant === "gradient",
-            })}
-          >
-            <Link href="/faq">FAQ</Link>
-          </span>
-          &bull;
-          <span
-            className={classNames({
-              [styles.onGradientMuted]: variant === "gradient",
-            })}
-          >
-            <Link href="/contact">{CONTACT_NAV_LABEL}</Link>
-          </span>
-          &bull;
-          <span
-            className={classNames({
-              [styles.onGradientMuted]: variant === "gradient",
-            })}
-          >
-            <SupportProjectNavLink donatePath={SUPPORT_PROJECT_ABOUT_PATH}>
-              Contribute to the project
+        <div className={styles.footerMeta}>
+          <nav className={styles.footerNav} aria-label="Footer">
+            {PAGE_FOOTER_NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={classNames(styles.footerNavLink, {
+                  [styles.onGradientMuted]: variant === "gradient",
+                })}
+                {...definedProps(
+                  item.ariaLabel ? { "aria-label": item.ariaLabel } : {},
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <SupportProjectNavLink
+              donatePath={SUPPORT_PROJECT_ABOUT_PATH}
+              className={classNames(styles.footerNavLink, {
+                [styles.onGradientMuted]: variant === "gradient",
+              })}
+              aria-label={PAGE_FOOTER_CONTRIBUTE_ARIA_LABEL}
+            >
+              {PAGE_FOOTER_CONTRIBUTE_LABEL}
             </SupportProjectNavLink>
-          </span>
-          <span
-            className={classNames({
+          </nav>
+          <p
+            className={classNames(styles.footerCopyright, {
               [styles.onGradientMuted]: variant === "gradient",
             })}
           >
             &copy; {currentYear}
-          </span>
-        </p>
+          </p>
+        </div>
       </div>
     </footer>
   );
