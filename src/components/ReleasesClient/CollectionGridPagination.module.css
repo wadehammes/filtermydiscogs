@@ -113,6 +113,14 @@
   width: 100%;
 }
 
+.nav .toolbarGroup .segment {
+  border-inline-start: none;
+}
+
+.nav .toolbarGroup .segment + .segment {
+  border-inline-start: 1px solid var(--border);
+}
+
 .segmentIcon {
   block-size: 1rem;
   inline-size: 1rem;
@@ -209,10 +217,6 @@
 .nav[data-layout="compact"][data-placement="header"] .compactPageLabel {
   font-size: var(--text-meta-sm);
   padding-inline: var(--space-3);
-}
-
-.nav .toolbarGroup .segment + .segment {
-  border-inline-start: 1px solid var(--border);
 }
 
 .nav[data-layout="compact"][data-placement="footer"]:not(:has(.toolbar)) {
