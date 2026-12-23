@@ -5,6 +5,10 @@ import {
 import { captureAppMessage } from "src/lib/sentry/captureAppMessage.client";
 import { capturePlaybackSkipUserFeedback } from "src/lib/sentry/capturePlaybackSkipUserFeedback.client";
 import { capturePlaybackSkipUserReportIssue } from "src/lib/sentry/capturePlaybackSkipUserReportIssue.client";
+import {
+  deliverPlaybackSkipAutoReportWithReplay,
+  shouldDeliverPlaybackSkipAutoReportWithReplay,
+} from "src/lib/sentry/deliverPlaybackSkipAutoReportWithReplay.client";
 import { deliverSentryClientCapture } from "src/lib/sentry/deliverSentryClientCapture.client";
 import { resolvePlaybackSkipAutoReportDecision } from "src/lib/sentry/playbackSkipSentryAutoReport.client";
 import { createPlaybackSkipSentrySessionId } from "src/lib/sentry/playbackSkipSentrySessionId.client";
@@ -27,7 +31,14 @@ export const setPlaybackSkipSentryReportCountForTests = (count: number) => {
 export const getPlaybackSkipSentryReportCountForTests = () =>
   playbackSkipSentryReportCount;
 
-const capturePlaybackSkipReport = (payload: PlaybackSkipCapturePayload) => {
+const capturePlaybackSkipReport = async (
+  payload: PlaybackSkipCapturePayload,
+) => {
+  if (shouldDeliverPlaybackSkipAutoReportWithReplay(payload)) {
+    await deliverPlaybackSkipAutoReportWithReplay(payload);
+    return;
+  }
+
   const options = buildPlaybackSkipCaptureOptions(payload);
   captureAppMessage(options.message, {
     level: options.level,
@@ -55,7 +66,7 @@ export const reportPlaybackSkipToSentry = async (
   }
 
   playbackSkipSentryReportCount += 1;
-  capturePlaybackSkipReport(
+  await capturePlaybackSkipReport(
     definedProps({
       ...payload,
       context: definedProps({
