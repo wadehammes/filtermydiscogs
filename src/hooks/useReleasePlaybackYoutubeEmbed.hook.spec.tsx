@@ -29,7 +29,10 @@ import type {
   refreshYoutubeEmbedPlayerLayout,
   requestYoutubeEmbedPlaybackSync,
 } from "src/utils/postYoutubePlayerCommand";
-import { HIDDEN_TAB_YOUTUBE_PLAYER_STATE_POLL_MS } from "src/utils/youtubeIframeEvents";
+import {
+  HIDDEN_TAB_YOUTUBE_PLAYER_STATE_POLL_MS,
+  YOUTUBE_PLAYER_STATE_PLAYING,
+} from "src/utils/youtubeIframeEvents";
 import { act, renderHook, waitFor } from "test-utils";
 
 jest.mock("src/utils/postYoutubePlayerCommand");
@@ -1185,6 +1188,33 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
 
     expect(clearPlaybackVideoUiLoading).toHaveBeenCalled();
     expect(onEmbedPlaybackConfirmed).toHaveBeenCalled();
+  });
+
+  it("retains peak infoDelivery currentTime before embed confirms when buffering reports zero", () => {
+    const { lastInfoDeliveryCurrentTimeRef, playbackIframeRef, result } =
+      buildHarness({
+        embedPlaybackConfirmed: false,
+      });
+    const contentWindow = { postMessage: jest.fn() } as unknown as Window;
+    playbackIframeRef.current = { contentWindow } as HTMLIFrameElement;
+
+    result.current.notifyImperativeEmbedLoadStarted();
+
+    dispatchYoutubeInfoDelivery({
+      contentWindow,
+      currentTime: 0.029,
+      playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+    });
+
+    expect(lastInfoDeliveryCurrentTimeRef.current).toBe(0.029);
+
+    dispatchYoutubeInfoDelivery({
+      contentWindow,
+      currentTime: 0,
+      playerState: 3,
+    });
+
+    expect(lastInfoDeliveryCurrentTimeRef.current).toBe(0.029);
   });
 
   it("syncEmbedToVideoId does not request gesture unlock while transport is paused", () => {
