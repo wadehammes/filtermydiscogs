@@ -69,6 +69,23 @@
   width: auto;
 }
 
+.segment {
+  border-inline-start: none;
+  flex-shrink: 0;
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  padding-inline: var(--space-3);
+}
+
+.nav[data-layout="compact"] .segment {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.nav[data-layout="wide"] .segment {
+  min-width: 2.5rem;
+}
+
 .toolbarGroup {
   align-items: stretch;
   background: var(--muted);
@@ -80,14 +97,6 @@
   min-width: 0;
   overflow: hidden;
   padding: 1px;
-
-  & .segment {
-    border-inline-start: none;
-  }
-
-  & .segment + .segment {
-    border-inline-start: 1px solid var(--border);
-  }
 
   & > :first-child {
     border-start-start-radius: var(--segment-inset-radius);
@@ -102,22 +111,6 @@
 
 .nav[data-layout="compact"] .toolbarGroup {
   width: 100%;
-}
-
-.segment {
-  flex-shrink: 0;
-  min-height: 2.25rem;
-  min-width: 2.25rem;
-  padding-inline: var(--space-3);
-}
-
-.nav[data-layout="compact"] .segment {
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-}
-
-.nav[data-layout="wide"] .segment {
-  min-width: 2.5rem;
 }
 
 .segmentIcon {
@@ -195,17 +188,20 @@
 }
 
 .nav[data-layout="compact"][data-placement="header"] {
+  block-size: calc(2.25rem + 4px);
   gap: 0;
   padding: 0;
   width: auto;
 }
 
 .nav[data-layout="compact"][data-placement="header"] .toolbar {
+  block-size: 100%;
   padding-inline: 0;
   width: auto;
 }
 
 .nav[data-layout="compact"][data-placement="header"] .toolbarGroup {
+  block-size: 100%;
   width: auto;
 }
 
@@ -229,4 +225,8 @@
       env(safe-area-inset-bottom, 0px)
     );
   padding-inline: var(--space-4);
+}
+
+.toolbarGroup .segment + .segment {
+  border-inline-start: 1px solid var(--border);
 }
