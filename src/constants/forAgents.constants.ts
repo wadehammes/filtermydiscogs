@@ -172,3 +172,10 @@ export const FOR_AGENTS_REPO_AGENTS_URL = `${SITE_GITHUB_URL}/blob/staging/AGENT
 export const FOR_AGENTS_COPY_SUCCESS_MESSAGE = "URL copied to clipboard";
 
 export const FOR_AGENTS_COPY_ERROR_MESSAGE = "Failed to copy URL to clipboard";
+
+export const FOR_AGENTS_PAGE_RELATED_LINKS = [
+  { href: "/llms.txt", label: "llms.txt" },
+  { href: "/llms-full.md", label: "llms-full.md" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/about", label: "About" },
+] as const;
