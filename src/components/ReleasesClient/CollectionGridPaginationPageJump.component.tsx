@@ -58,6 +58,7 @@ export const CollectionGridPaginationPageJump = ({
       <span
         className={classNames(
           segmentedStyles.segment,
+          paginationStyles.paginationSegment,
           { [paginationStyles.segment]: isFooterPlacement },
           paginationStyles.compactPageLabel,
           {
@@ -76,6 +77,7 @@ export const CollectionGridPaginationPageJump = ({
       <Menu.Trigger
         className={classNames(
           segmentedStyles.segment,
+          paginationStyles.paginationSegment,
           { [paginationStyles.segment]: isFooterPlacement },
           paginationStyles.compactPageLabel,
           styles.compactPageJumpTrigger,

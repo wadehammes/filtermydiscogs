@@ -1,9 +1,6 @@
 .compactPageJumpTrigger {
   cursor: pointer;
-  font-family: var(--font-family-meta);
-  font-size: inherit;
   font-weight: inherit;
-  letter-spacing: inherit;
 
   &:hover {
     background: var(--card);

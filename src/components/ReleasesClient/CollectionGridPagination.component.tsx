@@ -81,6 +81,7 @@ export const CollectionGridPagination = ({
               type="button"
               className={classNames(
                 segmentedStyles.segment,
+                styles.paginationSegment,
                 { [styles.segment]: isFooterPlacement },
                 styles.navSegment,
                 {
@@ -112,6 +113,7 @@ export const CollectionGridPagination = ({
                         key={`ellipsis-${index}`}
                         className={classNames(
                           segmentedStyles.segment,
+                          styles.paginationSegment,
                           { [styles.segment]: isFooterPlacement },
                           styles.pageEllipsis,
                           styles.desktopPageItem,
@@ -131,6 +133,7 @@ export const CollectionGridPagination = ({
                       type="button"
                       className={classNames(
                         segmentedStyles.segment,
+                        styles.paginationSegment,
                         { [styles.segment]: isFooterPlacement },
                         styles.desktopPageItem,
                         styles.pageNumberSegment,
@@ -152,6 +155,7 @@ export const CollectionGridPagination = ({
               type="button"
               className={classNames(
                 segmentedStyles.segment,
+                styles.paginationSegment,
                 { [styles.segment]: isFooterPlacement },
                 styles.navSegment,
                 {
