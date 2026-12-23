@@ -1,0 +1,19 @@
+.compactPageJumpTrigger {
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+
+  &:hover {
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  &[data-popup-open] {
+    background: var(--card);
+    color: var(--foreground);
+  }
+}
+
+.pageMenuItemActive {
+  font-weight: var(--font-semibold);
+}

@@ -7,7 +7,6 @@ import {
   COLLECTION_GRID_PAGE_NEXT_ARIA_LABEL,
   COLLECTION_GRID_PAGE_PREV_ARIA_LABEL,
   COLLECTION_GRID_PAGINATION_NAV_LABEL,
-  formatCollectionGridPageLabel,
   formatCollectionGridRangeLabel,
 } from "src/constants/collectionGridPagination.constants";
 import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
@@ -18,6 +17,7 @@ import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 import { buildCollectionGridPageItems } from "src/utils/collectionGridPagination";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CollectionGridPagination.module.css";
+import { CollectionGridPaginationPageJump } from "./CollectionGridPaginationPageJump.component";
 
 export type CollectionGridPaginationBindings = {
   pageIndex: number;
@@ -111,19 +111,13 @@ export const CollectionGridPagination = ({
               <ChevronLeftThin aria-hidden />
             </IconButton>
 
-            <span
-              className={classNames(
-                segmentedStyles.segment,
-                { [styles.segment]: isFooterPlacement },
-                styles.compactPageLabel,
-                {
-                  [styles.compactPageLabelActive]: isOnLaterGridPage,
-                },
-              )}
-              data-testid="fmdCollectionGridPaginationCompactPage"
-            >
-              {formatCollectionGridPageLabel(pageIndex, pageCount)}
-            </span>
+            <CollectionGridPaginationPageJump
+              pageIndex={pageIndex}
+              pageCount={pageCount}
+              isFooterPlacement={isFooterPlacement}
+              isOnLaterGridPage={isOnLaterGridPage}
+              onGoToPage={onGoToPage}
+            />
 
             {showDesktopPageNumbers
               ? pageItems.map((item, index) => {
