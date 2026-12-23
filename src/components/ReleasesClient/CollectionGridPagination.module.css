@@ -80,6 +80,17 @@
   min-width: 0;
   overflow: hidden;
   padding: 1px;
+
+  & > :first-child {
+    border-inline-start: none;
+    border-start-start-radius: var(--segment-inset-radius);
+    border-end-start-radius: var(--segment-inset-radius);
+  }
+
+  & > :last-child {
+    border-start-end-radius: var(--segment-inset-radius);
+    border-end-end-radius: var(--segment-inset-radius);
+  }
 }
 
 .nav[data-layout="compact"] .toolbarGroup {
