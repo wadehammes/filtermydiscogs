@@ -57,7 +57,7 @@ describe("CollectionGridPagination", () => {
     expect(root).not.toHaveAttribute("aria-label");
   });
 
-  it("uses a div for compact footer range when the toolbar is in the header", () => {
+  it("shows compact prev and page controls in the mobile footer", () => {
     setupMockMatchMedia({ desktop: false });
 
     render(
@@ -65,11 +65,14 @@ describe("CollectionGridPagination", () => {
     );
 
     const root = screen.getByTestId("fmdCollectionGridPagination");
-    expect(root.tagName).toBe("DIV");
+    expect(root.tagName).toBe("NAV");
     expect(screen.getByText("Showing 51–100 of 220")).toBeInTheDocument();
     expect(
-      screen.queryByTestId("fmdCollectionGridPaginationPrev"),
-    ).not.toBeInTheDocument();
+      screen.getByTestId("fmdCollectionGridPaginationPrev"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("fmdCollectionGridPaginationCompactPage"),
+    ).toHaveTextContent("2 of 5");
   });
 
   it("shows the compact page label on narrow viewports", () => {

@@ -60,8 +60,7 @@ export const CollectionGridPagination = ({
   const pageItems = buildCollectionGridPageItems(pageCount, pageIndex);
   const showDesktopPageNumbers = !isCompactLayout && placement === "footer";
   const showRange = placement === "footer";
-  const showToolbar =
-    placement === "header" || (placement === "footer" && !isCompactLayout);
+  const showToolbar = placement === "header" || placement === "footer";
   const usesPaginationLandmark = showToolbar && !presentation;
   const Root = usesPaginationLandmark ? "nav" : "div";
   const isFooterPlacement = placement === "footer";
