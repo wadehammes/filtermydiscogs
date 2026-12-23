@@ -1,6 +1,8 @@
 .compactPageJumpTrigger {
   cursor: pointer;
-  font: inherit;
+  font-family: var(--font-family-meta);
+  font-size: inherit;
+  font-weight: inherit;
   letter-spacing: inherit;
 
   &:hover {
@@ -12,6 +14,11 @@
     background: var(--card);
     color: var(--foreground);
   }
+}
+
+.pageMenuPageNumber {
+  font-family: var(--font-family-meta);
+  font-variant-numeric: tabular-nums;
 }
 
 .pageMenuItemActive {
