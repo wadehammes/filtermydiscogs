@@ -69,19 +69,19 @@
   width: auto;
 }
 
-.segment {
+.nav[data-placement="footer"] .segment {
   flex-shrink: 0;
   min-height: 2.25rem;
   min-width: 2.25rem;
   padding-inline: var(--space-3);
 }
 
-.nav[data-layout="compact"] .segment {
+.nav[data-placement="footer"][data-layout="compact"] .segment {
   min-height: 2.75rem;
   min-width: 2.75rem;
 }
 
-.nav[data-layout="wide"] .segment {
+.nav[data-placement="footer"][data-layout="wide"] .segment {
   min-width: 2.5rem;
 }
 
@@ -160,27 +160,14 @@
 }
 
 .nav[data-layout="compact"][data-placement="header"] {
-  block-size: calc(2.25rem + 4px);
   gap: 0;
   padding: 0;
   width: auto;
 }
 
 .nav[data-layout="compact"][data-placement="header"] .toolbar {
-  block-size: 100%;
   padding-inline: 0;
   width: auto;
-}
-
-.nav[data-layout="compact"][data-placement="header"] .segmentedControl {
-  block-size: 100%;
-  width: auto;
-}
-
-.nav[data-layout="compact"][data-placement="header"] .segment {
-  min-height: 2.25rem;
-  min-width: 2.25rem;
-  padding-inline: var(--space-2);
 }
 
 .nav[data-layout="compact"][data-placement="header"] .compactPageLabel {

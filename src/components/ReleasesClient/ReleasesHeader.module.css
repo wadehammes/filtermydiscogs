@@ -16,7 +16,7 @@
   }
 
   @media (width >= 1024px) {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: var(--space-3);
   }
 
@@ -50,6 +50,7 @@
   }
 
   .headerTextWithPagination {
+    flex-wrap: nowrap;
     gap: var(--space-4);
   }
 }
@@ -78,12 +79,17 @@
   align-items: center;
   display: flex;
   flex-shrink: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-2);
 
   @media (width <= 768px) {
-    min-block-size: calc(2.25rem + 4px);
     min-inline-size: 7.5rem;
+  }
+
+  @media (width >= 1024px) {
+    & > * {
+      flex-shrink: 0;
+    }
   }
 }
 

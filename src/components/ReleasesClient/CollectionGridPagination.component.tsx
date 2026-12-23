@@ -64,6 +64,7 @@ export const CollectionGridPagination = ({
     placement === "header" || (placement === "footer" && !isCompactLayout);
   const usesPaginationLandmark = showToolbar && !presentation;
   const Root = usesPaginationLandmark ? "nav" : "div";
+  const isFooterPlacement = placement === "footer";
 
   return (
     <Root
@@ -94,7 +95,7 @@ export const CollectionGridPagination = ({
               type="button"
               className={classNames(
                 segmentedStyles.segment,
-                styles.segment,
+                { [styles.segment]: isFooterPlacement },
                 styles.navSegment,
                 {
                   [styles.navSegmentDisabled]: !canGoPrev,
@@ -112,7 +113,7 @@ export const CollectionGridPagination = ({
             <span
               className={classNames(
                 segmentedStyles.segment,
-                styles.segment,
+                { [styles.segment]: isFooterPlacement },
                 styles.compactPageLabel,
                 {
                   [styles.compactPageLabelActive]: isOnLaterGridPage,
@@ -131,7 +132,7 @@ export const CollectionGridPagination = ({
                         key={`ellipsis-${index}`}
                         className={classNames(
                           segmentedStyles.segment,
-                          styles.segment,
+                          { [styles.segment]: isFooterPlacement },
                           styles.pageEllipsis,
                           styles.desktopPageItem,
                         )}
@@ -150,7 +151,7 @@ export const CollectionGridPagination = ({
                       type="button"
                       className={classNames(
                         segmentedStyles.segment,
-                        styles.segment,
+                        { [styles.segment]: isFooterPlacement },
                         styles.desktopPageItem,
                         styles.pageNumberSegment,
                         {
@@ -158,9 +159,7 @@ export const CollectionGridPagination = ({
                         },
                       )}
                       data-testid={`fmdCollectionGridPaginationPage-${item.page}`}
-                      {...definedProps({
-                        "aria-current": isActive ? "page" : undefined,
-                      })}
+                      aria-current={isActive ? "page" : undefined}
                       onClick={() => onGoToPage(item.page - 1)}
                     >
                       {item.page}
@@ -173,7 +172,7 @@ export const CollectionGridPagination = ({
               type="button"
               className={classNames(
                 segmentedStyles.segment,
-                styles.segment,
+                { [styles.segment]: isFooterPlacement },
                 styles.navSegment,
                 {
                   [styles.navSegmentDisabled]: !canGoNext,
