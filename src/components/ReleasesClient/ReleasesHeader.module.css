@@ -16,7 +16,7 @@
   }
 
   @media (width >= 1024px) {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--space-3);
   }
 
@@ -26,33 +26,23 @@
   }
 
   .headerText {
-    align-items: flex-start;
+    align-items: center;
     color: var(--muted-foreground);
     display: flex;
     flex: 1;
-    flex-direction: column;
+    flex-wrap: wrap;
     font-family: var(--font-family-meta);
     font-size: var(--text-meta-sm);
-    gap: var(--space-1);
+    gap: var(--space-2);
     line-height: 1.4;
     margin: 0;
     min-block-size: 2.25rem;
     min-width: 0;
 
-    @media (width >= 769px) {
-      align-items: center;
-      flex-flow: row wrap;
-      gap: var(--space-2);
+    @media (width >= 1024px) {
+      flex: initial;
       min-block-size: 0;
     }
-  }
-
-  .headerTextPrimary {
-    align-items: center;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: var(--space-2);
-    max-width: 100%;
   }
 
   .releaseCount {
@@ -61,6 +51,7 @@
   }
 
   .headerTextWithPagination {
+    flex-wrap: nowrap;
     gap: var(--space-4);
   }
 }
@@ -93,6 +84,7 @@
   gap: var(--space-2);
 
   @media (width <= 768px) {
+    min-block-size: calc(2.25rem + 4px);
     min-inline-size: 7.5rem;
   }
 

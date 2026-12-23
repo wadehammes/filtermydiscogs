@@ -130,29 +130,27 @@ export const ReleasesHeader = ({
         [styles.stuck]: isStuck,
       })}
     >
-      <div className={styles.headerText}>
-        <div
-          className={classNames(styles.headerTextPrimary, {
-            [styles.headerTextWithPagination]:
-              Boolean(gridPagination) && useInlineHeaderPagination,
-          })}
-        >
-          {showInitialLoading ? (
-            <span className={styles.loadingIcon}>
-              <Spinner size="xs" aria-label="Loading releases" />
-              <span>Loading releases...</span>
-            </span>
-          ) : (
-            <p role="status" className={styles.releaseCount}>
-              {releaseCountLabel}
-            </p>
-          )}
-          {gridPagination && useInlineHeaderPagination ? (
-            <div className={styles.headerTextGridPagination}>
-              {headerPagination}
-            </div>
-          ) : null}
-        </div>
+      <div
+        className={classNames(styles.headerText, {
+          [styles.headerTextWithPagination]:
+            Boolean(gridPagination) && useInlineHeaderPagination,
+        })}
+      >
+        {showInitialLoading ? (
+          <span className={styles.loadingIcon}>
+            <Spinner size="xs" aria-label="Loading releases" />
+            <span>Loading releases...</span>
+          </span>
+        ) : (
+          <p role="status" className={styles.releaseCount}>
+            {releaseCountLabel}
+          </p>
+        )}
+        {gridPagination && useInlineHeaderPagination ? (
+          <div className={styles.headerTextGridPagination}>
+            {headerPagination}
+          </div>
+        ) : null}
         {showLoadingMore ? (
           <span className={styles.loadingIcon} role="status">
             <Spinner size="xs" aria-label="Loading more" />
