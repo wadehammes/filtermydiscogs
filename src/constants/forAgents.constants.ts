@@ -160,8 +160,6 @@ export const FOR_AGENTS_PUBLIC_EXAMPLES: readonly ForAgentsCapabilityLink[] = [
   },
 ];
 
-export const FOR_AGENTS_CONTRIBUTORS_HEADING = "Contributors";
-
 export const FOR_AGENTS_CONTRIBUTORS_BODY =
   "Clone the GitHub repository for handbook routing, tests, and pull requests. Coding agents should start from repo-root llms.txt and AGENTS.md after clone—not the production llms files above.";
 
