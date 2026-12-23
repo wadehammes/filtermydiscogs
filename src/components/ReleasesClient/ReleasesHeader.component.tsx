@@ -124,18 +124,31 @@ export const ReleasesHeader = ({
     />
   ) : null;
 
+  const showCompactHeaderPagination =
+    Boolean(gridPagination) && isHeaderCompactToolbar;
+
   return (
     <div
       className={classNames(styles.releasesHeader, {
         [styles.stuck]: isStuck,
+        [styles.releasesHeaderCompactGridPagination]:
+          showCompactHeaderPagination,
       })}
     >
+      {showCompactHeaderPagination ? (
+        <div className={styles.headerGridPagination}>{headerPagination}</div>
+      ) : null}
       <div
         className={classNames(styles.headerText, {
           [styles.headerTextWithPagination]:
             Boolean(gridPagination) && useInlineHeaderPagination,
         })}
       >
+        {gridPagination && useInlineHeaderPagination ? (
+          <div className={styles.headerTextGridPagination}>
+            {headerPagination}
+          </div>
+        ) : null}
         {showInitialLoading ? (
           <span className={styles.loadingIcon}>
             <Spinner size="xs" aria-label="Loading releases" />
@@ -146,11 +159,6 @@ export const ReleasesHeader = ({
             {releaseCountLabel}
           </p>
         )}
-        {gridPagination && useInlineHeaderPagination ? (
-          <div className={styles.headerTextGridPagination}>
-            {headerPagination}
-          </div>
-        ) : null}
         {showLoadingMore ? (
           <span className={styles.loadingIcon} role="status">
             <Spinner size="xs" aria-label="Loading more" />
@@ -178,9 +186,6 @@ export const ReleasesHeader = ({
           onSelectSidePanel={onSelectSidePanel}
           deferSegmentHighlight={deferSidePanelHighlight}
         />
-        {gridPagination && isHeaderCompactToolbar ? (
-          <div className={styles.headerGridPagination}>{headerPagination}</div>
-        ) : null}
       </div>
     </div>
   );
