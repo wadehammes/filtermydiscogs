@@ -22,7 +22,6 @@ import { getQueueItemKey } from "src/utils/playbackQueue";
 import { showPlaybackQueueSuccessToast } from "src/utils/playbackQueueToast";
 import {
   applyYoutubeVideoIdToQueueItem,
-  areUpcomingQueuesEqual,
   buildPlaylistUpcomingAfterTrackKey,
   collectPlayablePlaylistEntries,
   findActivePlaylistTrackKey,
@@ -32,6 +31,7 @@ import {
   planPlaylistPlaybackStart,
   resolvePlaylistTrackStartYoutubeVideoIdSync,
   resolvePlaylistTracksToQueueItems,
+  resolveUpcomingQueueAfterPlaylistEnrich,
   shouldSyncUpcomingQueueToPlaylistOrder,
 } from "src/utils/playlistPlayback";
 import { showPlaylistSkippedNotInCollectionToast } from "src/utils/playlistToast";
@@ -73,6 +73,8 @@ export const usePlaylistPlayback = (options?: {
     generation: number;
     trackKey: string;
   } | null>(null);
+  const playbackQueueRef = useRef(playback.queue);
+  playbackQueueRef.current = playback.queue;
 
   const beginPlaylistPlaybackGeneration = useCallback(() => {
     const generation = playlistPlaybackGenerationRef.current + 1;
@@ -316,6 +318,8 @@ export const usePlaylistPlayback = (options?: {
         playlistQueueYoutubeOmitOverride,
       );
 
+      let queueBeforeStart = playbackQueueRef.current;
+
       const runStartPlayback = (
         startYoutube: string | undefined,
         startEmbed: string | null,
@@ -340,6 +344,7 @@ export const usePlaylistPlayback = (options?: {
           return "superseded";
         }
 
+        queueBeforeStart = playbackQueueRef.current;
         playback.clearQueue();
         playback.startPlayback({
           release: plan.startItem.release,
@@ -395,11 +400,18 @@ export const usePlaylistPlayback = (options?: {
             return;
           }
 
-          if (areUpcomingQueuesEqual(enrichedUpcoming, playback.queue)) {
+          const nextQueue = resolveUpcomingQueueAfterPlaylistEnrich({
+            currentQueue: playbackQueueRef.current,
+            plannedUpcoming: plan.upcomingItems,
+            queueBeforeStart,
+            enrichedUpcoming,
+          });
+
+          if (!nextQueue) {
             return;
           }
 
-          playback.replaceUpcomingQueue(enrichedUpcoming);
+          playback.replaceUpcomingQueue(nextQueue);
         },
       );
 
@@ -660,6 +672,7 @@ export const usePlaylistPlayback = (options?: {
         allReleases,
         playlistQueueYoutubeOmitOverride,
       );
+      const queueBeforeStart = playbackQueueRef.current;
 
       void enrichPlaylistUpcomingQueue(orderedTracks, upcomingItems).then(
         (enrichedUpcoming) => {
@@ -667,11 +680,18 @@ export const usePlaylistPlayback = (options?: {
             return;
           }
 
-          if (areUpcomingQueuesEqual(enrichedUpcoming, playback.queue)) {
+          const nextQueue = resolveUpcomingQueueAfterPlaylistEnrich({
+            currentQueue: playbackQueueRef.current,
+            plannedUpcoming: upcomingItems,
+            queueBeforeStart,
+            enrichedUpcoming,
+          });
+
+          if (!nextQueue) {
             return;
           }
 
-          playback.replaceUpcomingQueue(enrichedUpcoming);
+          playback.replaceUpcomingQueue(nextQueue);
         },
       );
     },
