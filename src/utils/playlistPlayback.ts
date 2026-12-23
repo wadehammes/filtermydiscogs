@@ -171,6 +171,73 @@ export const areUpcomingQueuesEqual = (
       getQueueItemKey(right[index] as PlaybackQueueItem),
   );
 
+const areUpcomingQueueYoutubeIdsEqual = (
+  left: PlaybackQueueItem[],
+  right: PlaybackQueueItem[],
+): boolean =>
+  left.length === right.length &&
+  left.every(
+    (item, index) =>
+      item.youtubeVideoId ===
+      (right[index] as PlaybackQueueItem).youtubeVideoId,
+  );
+
+const applyEnrichedYoutubeIdsToQueue = (
+  queue: PlaybackQueueItem[],
+  enrichedUpcoming: PlaybackQueueItem[],
+): PlaybackQueueItem[] => {
+  const youtubeByKey = new Map(
+    enrichedUpcoming.map((item) => [
+      getQueueItemKey(item),
+      item.youtubeVideoId,
+    ]),
+  );
+
+  return queue.map((item) => {
+    const youtubeVideoId = youtubeByKey.get(getQueueItemKey(item));
+
+    if (!youtubeVideoId) {
+      return item;
+    }
+
+    return applyYoutubeVideoIdToQueueItem(item, youtubeVideoId);
+  });
+};
+
+export type ResolveUpcomingQueueAfterPlaylistEnrichParams = {
+  currentQueue: PlaybackQueueItem[];
+  plannedUpcoming: PlaybackQueueItem[];
+  queueBeforeStart: PlaybackQueueItem[];
+  enrichedUpcoming: PlaybackQueueItem[];
+};
+
+export const resolveUpcomingQueueAfterPlaylistEnrich = ({
+  currentQueue,
+  plannedUpcoming,
+  queueBeforeStart,
+  enrichedUpcoming,
+}: ResolveUpcomingQueueAfterPlaylistEnrichParams):
+  | PlaybackQueueItem[]
+  | null => {
+  const shouldApplyFullEnrichedUpcoming =
+    areUpcomingQueuesEqual(currentQueue, plannedUpcoming) ||
+    areUpcomingQueuesEqual(currentQueue, enrichedUpcoming) ||
+    areUpcomingQueuesEqual(currentQueue, queueBeforeStart);
+
+  const nextQueue = shouldApplyFullEnrichedUpcoming
+    ? enrichedUpcoming
+    : applyEnrichedYoutubeIdsToQueue(currentQueue, enrichedUpcoming);
+
+  if (
+    areUpcomingQueuesEqual(nextQueue, currentQueue) &&
+    areUpcomingQueueYoutubeIdsEqual(nextQueue, currentQueue)
+  ) {
+    return null;
+  }
+
+  return nextQueue;
+};
+
 export const shouldSyncUpcomingQueueToPlaylistOrder = (
   orderedTrackKeys: string[],
   activeTrackKey: string | null,
