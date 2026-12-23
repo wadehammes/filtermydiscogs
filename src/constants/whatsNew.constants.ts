@@ -50,7 +50,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
       {
         id: "collection-grid-pagination",
         badge: "new",
-        text: "Collection: browse your grid 50 releases at a time with header and footer page controls, a shareable ?page= link, and tap the page counter to jump straight to another page.",
+        text: "Collection: browse your grid 50 releases at a time with header and footer page controls, ?page= in the URL for bookmarks and browser back/forward, and tap the page counter to jump straight to another page.",
       },
     ],
   },
