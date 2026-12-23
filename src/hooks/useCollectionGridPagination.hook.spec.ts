@@ -17,6 +17,7 @@ describe("useCollectionGridPagination", () => {
           hasNextPage: false,
           isFetchingNextPage: false,
           hasReleases: true,
+          urlSync: false,
         }),
       { initialProps: { resetKey: "a" } },
     );
@@ -41,6 +42,7 @@ describe("useCollectionGridPagination", () => {
           hasNextPage: false,
           isFetchingNextPage: false,
           hasReleases: true,
+          urlSync: false,
         }),
       { initialProps: { length: 200 } },
     );

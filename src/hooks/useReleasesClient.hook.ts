@@ -120,6 +120,7 @@ export const useReleasesClient = ({
     goToPrevPage,
     goToNextPage,
     goToPageIndex,
+    isOnLaterGridPage,
   } = useCollectionGridPagination({
     scrollElement,
     gridSourceLength: gridSourceReleases.length,
@@ -243,6 +244,7 @@ export const useReleasesClient = ({
     goToPrevPage,
     goToNextPage,
     goToPageIndex,
+    isOnLaterGridPage,
 
     sortedFilteredReleases,
 

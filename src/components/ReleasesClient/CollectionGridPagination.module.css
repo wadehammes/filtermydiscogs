@@ -136,6 +136,17 @@
   padding-inline: var(--space-5);
 }
 
+.compactPageLabelActive {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+  font-weight: var(--font-semibold);
+}
+
+.nav[data-on-later-page="true"] .rangeLabel {
+  color: var(--foreground);
+  font-weight: var(--font-medium);
+}
+
 .nav[data-layout="wide"] .compactPageLabel {
   display: none;
 }
@@ -151,6 +162,10 @@
 .pageNumberSegment {
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-medium);
+}
+
+.nav[data-on-later-page="true"] .toolbarGroup {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .pageEllipsis {

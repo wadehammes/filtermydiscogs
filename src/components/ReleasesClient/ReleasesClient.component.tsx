@@ -170,6 +170,7 @@ const ReleasesClientContent = () => {
     goToPrevPage,
     goToNextPage,
     goToPageIndex,
+    isOnLaterGridPage,
     sortedFilteredReleases,
     handleViewChange,
     handleRandomClick,
@@ -351,6 +352,7 @@ const ReleasesClientContent = () => {
                   totalCount={releaseCount}
                   canGoPrev={canGoPrev}
                   canGoNext={canGoNext}
+                  isOnLaterGridPage={isOnLaterGridPage}
                   onPrevPage={goToPrevPage}
                   onNextPage={goToNextPage}
                   onGoToPage={goToPageIndex}

@@ -24,6 +24,7 @@ type CollectionGridPaginationProps = {
   totalCount: number;
   canGoPrev: boolean;
   canGoNext: boolean;
+  isOnLaterGridPage?: boolean;
   onPrevPage: () => void;
   onNextPage: () => void;
   onGoToPage: (pageIndex: number) => void;
@@ -36,6 +37,7 @@ export const CollectionGridPagination = ({
   totalCount,
   canGoPrev,
   canGoNext,
+  isOnLaterGridPage = false,
   onPrevPage,
   onNextPage,
   onGoToPage,
@@ -53,6 +55,7 @@ export const CollectionGridPagination = ({
       className={styles.nav}
       aria-label={COLLECTION_GRID_PAGINATION_NAV_LABEL}
       data-layout={isCompactLayout ? "compact" : "wide"}
+      data-on-later-page={isOnLaterGridPage ? "true" : "false"}
       data-testid="fmdCollectionGridPagination"
     >
       <p className={styles.rangeLabel} role="status">
@@ -85,6 +88,9 @@ export const CollectionGridPagination = ({
               segmentedStyles.segment,
               styles.segment,
               styles.compactPageLabel,
+              {
+                [styles.compactPageLabelActive]: isOnLaterGridPage,
+              },
             )}
             data-testid="fmdCollectionGridPaginationCompactPage"
           >

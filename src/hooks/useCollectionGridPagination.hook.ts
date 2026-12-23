@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { COLLECTION_GRID_PAGE_SIZE } from "src/constants/collection";
+import {
+  buildPathWithCollectionGridPage,
+  parseCollectionGridPageIndexFromSearchParams,
+} from "src/utils/collectionGridPageUrl";
 import {
   clampCollectionGridPageIndex,
   getCollectionGridPageCount,
@@ -12,6 +19,7 @@ interface UseCollectionGridPaginationParams {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   hasReleases: boolean;
+  urlSync?: boolean;
 }
 
 export const useCollectionGridPagination = ({
@@ -21,26 +29,34 @@ export const useCollectionGridPagination = ({
   hasNextPage,
   isFetchingNextPage,
   hasReleases,
+  urlSync = true,
 }: UseCollectionGridPaginationParams) => {
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [pageIndex, setPageIndex] = useState(0);
   const [lastPageResetKey, setLastPageResetKey] = useState(pageResetKey);
   const [showAllLoadedMessage, setShowAllLoadedMessage] = useState(false);
+  const pageResetKeyRef = useRef(pageResetKey);
 
   const pageCount = getCollectionGridPageCount(gridSourceLength);
+  const urlPageIndex = urlSync
+    ? parseCollectionGridPageIndexFromSearchParams(searchParams)
+    : pageIndex;
   const isPageResetRender = lastPageResetKey !== pageResetKey;
 
   if (isPageResetRender) {
     setLastPageResetKey(pageResetKey);
-    if (pageIndex !== 0) {
+    if (!urlSync && pageIndex !== 0) {
       setPageIndex(0);
     }
   }
 
   const effectivePageIndex = isPageResetRender
     ? 0
-    : clampCollectionGridPageIndex(pageIndex, pageCount);
+    : clampCollectionGridPageIndex(urlPageIndex, pageCount);
 
-  if (!isPageResetRender && effectivePageIndex !== pageIndex) {
+  if (!(urlSync || isPageResetRender) && effectivePageIndex !== pageIndex) {
     setPageIndex(effectivePageIndex);
   }
 
@@ -57,18 +73,49 @@ export const useCollectionGridPagination = ({
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [scrollElement]);
 
+  const navigateToPageIndex = useCallback(
+    (nextIndex: number, history: "push" | "replace") => {
+      const resolved = clampCollectionGridPageIndex(nextIndex, pageCount);
+
+      if (urlSync) {
+        const nextPath = buildPathWithCollectionGridPage({
+          pathname,
+          searchParams,
+          pageIndex: resolved,
+        });
+        const navigate = history === "push" ? router.push : router.replace;
+        navigate(nextPath, { scroll: false });
+      } else {
+        setPageIndex((previous) => {
+          if (previous === resolved) {
+            return previous;
+          }
+          scrollGridToTop();
+          return resolved;
+        });
+        return;
+      }
+
+      if (resolved !== effectivePageIndex) {
+        scrollGridToTop();
+      }
+    },
+    [
+      effectivePageIndex,
+      pageCount,
+      pathname,
+      router,
+      scrollGridToTop,
+      searchParams,
+      urlSync,
+    ],
+  );
+
   const goToPageIndex = useCallback(
     (nextIndex: number) => {
-      const resolved = clampCollectionGridPageIndex(nextIndex, pageCount);
-      setPageIndex((previous) => {
-        if (previous === resolved) {
-          return previous;
-        }
-        scrollGridToTop();
-        return resolved;
-      });
+      navigateToPageIndex(nextIndex, "push");
     },
-    [pageCount, scrollGridToTop],
+    [navigateToPageIndex],
   );
 
   useEffect(() => {
@@ -92,9 +139,41 @@ export const useCollectionGridPagination = ({
   }, [hasNextPage, isFetchingNextPage, hasReleases]);
 
   useEffect(() => {
-    void pageResetKey;
+    if (pageResetKeyRef.current === pageResetKey) {
+      return;
+    }
+
+    pageResetKeyRef.current = pageResetKey;
+    navigateToPageIndex(0, "replace");
     scrollGridToTop();
-  }, [pageResetKey, scrollGridToTop]);
+  }, [pageResetKey, navigateToPageIndex, scrollGridToTop]);
+
+  useEffect(() => {
+    if (
+      !urlSync ||
+      isPageResetRender ||
+      !hasReleases ||
+      gridSourceLength === 0
+    ) {
+      return;
+    }
+
+    const clamped = clampCollectionGridPageIndex(urlPageIndex, pageCount);
+
+    if (clamped === urlPageIndex) {
+      return;
+    }
+
+    navigateToPageIndex(clamped, "replace");
+  }, [
+    gridSourceLength,
+    hasReleases,
+    isPageResetRender,
+    navigateToPageIndex,
+    pageCount,
+    urlPageIndex,
+    urlSync,
+  ]);
 
   const canGoPrev = effectivePageIndex > 0;
   const canGoNext = effectivePageIndex < pageCount - 1;
@@ -109,5 +188,6 @@ export const useCollectionGridPagination = ({
     goToPrevPage: () => goToPageIndex(effectivePageIndex - 1),
     goToNextPage: () => goToPageIndex(effectivePageIndex + 1),
     goToPageIndex,
+    isOnLaterGridPage: effectivePageIndex > 0,
   };
 };
