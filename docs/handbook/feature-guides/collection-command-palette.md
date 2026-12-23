@@ -64,7 +64,7 @@
 
 **Filter POST (client):** When heuristics say filter, the hook omits `candidates` and sends facet tags only. Set-list and ambiguous prompts send the full catalog payload. Facet lines in the gateway system prompt come from [`formatCollectionCommandFilterFacetSystemLines`](../../src/utils/collectionCommandFilterInterpretFacets.ts).
 
-**Server tests:** [`collection-command-interpret.server.spec.ts`](../../src/lib/collection-command-interpret.server.spec.ts), [`interpret-prompt/route.spec.ts`](../../src/app/api/collection/interpret-prompt/route.spec.ts).
+**Server tests:** [`collection-command-interpret.server.spec.ts`](../../src/lib/collection-command-interpret.server.spec.ts), [`collection-command-set-list.server.spec.ts`](../../src/lib/collection-command-set-list.server.spec.ts), [`interpret-prompt/route.spec.ts`](../../src/app/api/collection/interpret-prompt/route.spec.ts).
 
 ## Set-list AI gateway (prompts, catalog, validation)
 
@@ -207,6 +207,7 @@ Largest cost is **`Collection:`** — up to **300** lines. Column trimming (form
 | Filter prompt rules (no gateway) | [`collectionCommandPromptScenarioMatrix.ts`](../../src/utils/collectionCommandPromptScenarioMatrix.ts) + [collection-command-prompt-scenarios.md](collection-command-prompt-scenarios.md) |
 | Set-list parse + Style rules (no gateway) | [`collectionCommandSetListPromptScenarioMatrix.ts`](../../src/utils/collectionCommandSetListPromptScenarioMatrix.ts) + [collection-command-set-list-prompt-scenarios.md](collection-command-set-list-prompt-scenarios.md) |
 | Set-list model id resolution | [`collection-command-model-id.server.spec.ts`](../../src/lib/collection-command-model-id.server.spec.ts) |
+| Set-list gateway recommend | [`collection-command-set-list.server.spec.ts`](../../src/lib/collection-command-set-list.server.spec.ts) |
 | Interpret route | [`interpret-prompt/route.spec.ts`](../../src/app/api/collection/interpret-prompt/route.spec.ts) |
 
 **Filter system prompt (token trim):** Year bound details lean on **`applyCollectionCommandPromptRules`**; the filter system prompt keeps schema hints + **`referenceDate`** and defers relative year rewrites to post-parse rules ([collection-command-prompt-scenarios.md](collection-command-prompt-scenarios.md)).
