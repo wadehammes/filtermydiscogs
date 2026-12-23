@@ -2,10 +2,6 @@
 
 import { useCallback, useState } from "react";
 import Button from "src/components/Button/Button.component";
-import {
-  FOR_AGENTS_COPY_ERROR_MESSAGE,
-  FOR_AGENTS_COPY_SUCCESS_MESSAGE,
-} from "src/constants/forAgents.constants";
 import { copyToClipboard } from "src/utils/copyToClipboard";
 import { toast } from "src/utils/toast";
 import styles from "./ForAgents.module.css";
@@ -24,9 +20,9 @@ export const ForAgentsCopyUrlButton = ({
     try {
       const success = await copyToClipboard(url);
       if (success) {
-        toast.success(FOR_AGENTS_COPY_SUCCESS_MESSAGE);
+        toast.success("URL copied to clipboard");
       } else {
-        toast.error(FOR_AGENTS_COPY_ERROR_MESSAGE);
+        toast.error("Failed to copy URL to clipboard");
       }
     } finally {
       setIsCopying(false);

@@ -116,7 +116,7 @@ test.describe("public routes", () => {
       page.getByRole("button", { name: "Copy URL" }).first(),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "GitHub repository" }),
+      page.getByRole("link", { name: "GitHub", exact: true }),
     ).toBeVisible();
   });
 

@@ -16,7 +16,6 @@ export const ForAgentsMachineReadableList = ({
       <li key={resource.id} className={styles.resourceCard}>
         <div className={styles.resourceCopy}>
           <p className={styles.resourceLabel}>{resource.label}</p>
-          <p className={styles.resourceDescription}>{resource.description}</p>
           <p className={styles.resourceUrl}>{resource.url}</p>
         </div>
         <ForAgentsCopyUrlButton url={resource.url} />

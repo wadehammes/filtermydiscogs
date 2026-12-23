@@ -24,16 +24,21 @@
   }
 }
 
-.pageTagline {
-  color: var(--muted-foreground);
-  font-size: var(--text-base);
-  font-weight: var(--font-medium);
-  line-height: 1.45;
-  margin: 0;
-  text-wrap: balance;
+.docLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
 
-  @media (width >= 768px) {
-    font-size: var(--text-lg);
+.docLink {
+  color: var(--link);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+
+  &:hover {
+    color: var(--link-hover);
   }
 }
 
@@ -51,21 +56,6 @@
 
 .sectionTile {
   gap: var(--space-4);
-}
-
-.sectionBlock {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.subsectionTitle {
-  color: var(--foreground);
-  font-family: var(--font-family-heading);
-  font-size: var(--text-base);
-  font-weight: var(--font-semibold);
-  line-height: 1.35;
-  margin: 0;
 }
 
 .proseList {
@@ -176,45 +166,6 @@
   }
 }
 
-.relatedNav {
-  border-block-start: 1px solid var(--border);
-  padding-block-start: var(--space-4);
-
-  @media (width >= 1024px) {
-    padding-block-start: var(--space-5);
-  }
-}
-
-.relatedNavHeading {
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  font-weight: var(--font-semibold);
-  margin: 0 0 var(--space-2);
-}
-
-.relatedNavList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.relatedNavLink {
-  color: var(--link);
-  font-size: var(--text-sm);
-  font-weight: var(--font-medium);
-  line-height: 1.4;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.15em;
-
-  &:hover {
-    color: var(--link-hover);
-  }
-}
-
 .resourceList {
   display: flex;
   flex-direction: column;
@@ -257,13 +208,6 @@
   @media (width >= 768px) {
     font-size: var(--text-base);
   }
-}
-
-.resourceDescription {
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  margin: 0;
 }
 
 .resourceUrl {

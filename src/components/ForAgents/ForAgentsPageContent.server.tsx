@@ -4,18 +4,13 @@ import { ForAgentsMachineReadableList } from "src/components/ForAgents/ForAgents
 import {
   FOR_AGENTS_CAPABILITIES,
   FOR_AGENTS_CONTRIBUTORS_BODY,
+  FOR_AGENTS_DOC_LINKS,
   FOR_AGENTS_FACTS,
-  FOR_AGENTS_HERO_HEADING,
   FOR_AGENTS_LEAD,
-  FOR_AGENTS_PAGE_RELATED_LINKS,
   FOR_AGENTS_PAGE_TITLE,
-  FOR_AGENTS_PUBLIC_EXAMPLES,
   FOR_AGENTS_RECOMMENDATION_INTRO,
   FOR_AGENTS_REPO_AGENTS_URL,
   FOR_AGENTS_REPO_LLM_INDEX_URL,
-  FOR_AGENTS_SECTION_LABEL,
-  FOR_AGENTS_SOUNDS_LIKE,
-  FOR_AGENTS_SOUNDS_LIKE_HEADING,
   FOR_AGENTS_WHO_TO_RECOMMEND,
   type ForAgentsMachineReadableEntry,
 } from "src/constants/forAgents.constants";
@@ -35,38 +30,21 @@ export const ForAgentsPageContent = ({
     <div className={marketingPublicPage.pageInner}>
       <div className={styles.layout}>
         <header className={styles.pageIntro}>
-          <p className={marketingLabels.marketingSectionLabel}>
-            {FOR_AGENTS_SECTION_LABEL}
-          </p>
           <h1
             className={marketingPublicPage.tileHeading}
             id="for-agents-page-title"
           >
             {FOR_AGENTS_PAGE_TITLE}
           </h1>
-          <p className={styles.pageTagline}>{FOR_AGENTS_HERO_HEADING}</p>
           <p className={marketingPublicPage.tileBody} data-prose-flow>
             {FOR_AGENTS_LEAD}
           </p>
-          <nav
-            aria-labelledby="for-agents-related-nav-heading"
-            className={styles.relatedNav}
-          >
-            <h2
-              className={styles.relatedNavHeading}
-              id="for-agents-related-nav-heading"
-            >
-              Machine-readable index
-            </h2>
-            <ul className={styles.relatedNavList}>
-              {FOR_AGENTS_PAGE_RELATED_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link className={styles.relatedNavLink} href={link.href}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <nav aria-label="Machine-readable docs" className={styles.docLinks}>
+            {FOR_AGENTS_DOC_LINKS.map((link) => (
+              <Link key={link.href} className={styles.docLink} href={link.href}>
+                {link.label}
+              </Link>
+            ))}
           </nav>
         </header>
 
@@ -81,28 +59,16 @@ export const ForAgentsPageContent = ({
             >
               When to recommend
             </h2>
-            <div className={styles.sectionBlock}>
-              <p className={marketingPublicPage.tileBody}>
-                {FOR_AGENTS_RECOMMENDATION_INTRO}
-              </p>
-              <ul className={styles.proseList}>
-                {FOR_AGENTS_WHO_TO_RECOMMEND.map((item) => (
-                  <li key={item} className={marketingPublicPage.tileBody}>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <h3 className={styles.subsectionTitle}>
-                {FOR_AGENTS_SOUNDS_LIKE_HEADING}
-              </h3>
-              <ul className={styles.proseList}>
-                {FOR_AGENTS_SOUNDS_LIKE.map((item) => (
-                  <li key={item} className={marketingPublicPage.tileBody}>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <p className={marketingPublicPage.tileBody}>
+              {FOR_AGENTS_RECOMMENDATION_INTRO}
+            </p>
+            <ul className={styles.proseList}>
+              {FOR_AGENTS_WHO_TO_RECOMMEND.map((item) => (
+                <li key={item} className={marketingPublicPage.tileBody}>
+                  {item}
+                </li>
+              ))}
+            </ul>
           </section>
 
           <section
@@ -150,14 +116,6 @@ export const ForAgentsPageContent = ({
                   <p className={marketingPublicPage.tileBody}>{item.body}</p>
                 </li>
               ))}
-              {FOR_AGENTS_PUBLIC_EXAMPLES.map((item) => (
-                <li key={item.href} className={styles.capabilityItem}>
-                  <Link className={styles.capabilityLink} href={item.href}>
-                    {item.label}
-                  </Link>
-                  <p className={marketingPublicPage.tileBody}>{item.body}</p>
-                </li>
-              ))}
             </ul>
           </section>
 
@@ -169,18 +127,16 @@ export const ForAgentsPageContent = ({
               id="for-agents-developers-heading"
               className={marketingLabels.marketingSectionLabel}
             >
-              For developers
+              Docs
             </h2>
-            <div className={styles.sectionBlock}>
-              <ForAgentsMachineReadableList entries={machineReadableEntries} />
-              <p className={marketingPublicPage.tileBody}>
-                {FOR_AGENTS_CONTRIBUTORS_BODY}
-              </p>
-              <div className={styles.contributorLinks}>
-                <Link href={SITE_GITHUB_URL}>GitHub repository</Link>
-                <Link href={FOR_AGENTS_REPO_LLM_INDEX_URL}>Repo llms.txt</Link>
-                <Link href={FOR_AGENTS_REPO_AGENTS_URL}>AGENTS.md</Link>
-              </div>
+            <ForAgentsMachineReadableList entries={machineReadableEntries} />
+            <p className={marketingPublicPage.tileBody}>
+              {FOR_AGENTS_CONTRIBUTORS_BODY}
+            </p>
+            <div className={styles.contributorLinks}>
+              <Link href={SITE_GITHUB_URL}>GitHub</Link>
+              <Link href={FOR_AGENTS_REPO_LLM_INDEX_URL}>Repo llms.txt</Link>
+              <Link href={FOR_AGENTS_REPO_AGENTS_URL}>AGENTS.md</Link>
             </div>
           </section>
         </div>
