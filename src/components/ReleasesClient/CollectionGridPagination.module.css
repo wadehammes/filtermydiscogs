@@ -147,14 +147,23 @@
 }
 
 .nav[data-layout="compact"][data-placement="header"] {
+  align-self: stretch;
+  display: flex;
   gap: 0;
   padding: 0;
   width: auto;
 }
 
 .nav[data-layout="compact"][data-placement="header"] .toolbar {
+  align-items: stretch;
+  display: flex;
   padding-inline: 0;
   width: auto;
+}
+
+.nav[data-layout="compact"][data-placement="header"] .segmentedControl {
+  align-self: stretch;
+  block-size: 100%;
 }
 
 .nav[data-layout="compact"][data-placement="header"] .compactPageLabel {
@@ -163,6 +172,8 @@
 }
 
 .nav[data-layout="wide"][data-placement="header"] {
+  align-self: stretch;
+  display: flex;
   gap: 0;
   margin: 0;
   padding: 0;
@@ -170,8 +181,15 @@
 }
 
 .nav[data-layout="wide"][data-placement="header"] .toolbar {
+  align-items: stretch;
+  display: flex;
   justify-content: flex-start;
   width: auto;
+}
+
+.nav[data-layout="wide"][data-placement="header"] .segmentedControl {
+  align-self: stretch;
+  block-size: 100%;
 }
 
 .nav[data-layout="wide"][data-placement="footer"] {

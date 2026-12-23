@@ -76,25 +76,6 @@
   }
 }
 
-.headerControls {
-  align-items: center;
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: nowrap;
-  gap: var(--space-2);
-
-  @media (width <= 768px) {
-    min-block-size: calc(2.25rem + 4px);
-    min-inline-size: 7.5rem;
-  }
-
-  @media (width >= 1024px) {
-    & > * {
-      flex-shrink: 0;
-    }
-  }
-}
-
 .viewToggleDesktop {
   display: none;
 
@@ -114,4 +95,33 @@
 .headerGridPagination {
   display: flex;
   flex-shrink: 0;
+}
+
+.headerControls {
+  align-items: stretch;
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+
+  @media (width <= 768px) {
+    min-block-size: calc(2.25rem + 4px);
+    min-inline-size: 7.5rem;
+  }
+
+  @media (width >= 1024px) {
+    & > * {
+      flex-shrink: 0;
+    }
+  }
+
+  & > .viewToggleDesktop,
+  & > .sidePanelToggleDesktop,
+  & > .headerGridPagination {
+    align-items: stretch;
+
+    & > * {
+      align-self: stretch;
+    }
+  }
 }
