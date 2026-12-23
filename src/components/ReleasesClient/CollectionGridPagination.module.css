@@ -81,8 +81,15 @@
   overflow: hidden;
   padding: 1px;
 
-  & > :first-child {
+  & .segment {
     border-inline-start: none;
+  }
+
+  & .segment + .segment {
+    border-inline-start: 1px solid var(--border);
+  }
+
+  & > :first-child {
     border-start-start-radius: var(--segment-inset-radius);
     border-end-start-radius: var(--segment-inset-radius);
   }
