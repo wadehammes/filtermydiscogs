@@ -148,8 +148,7 @@
 }
 
 .compactPageLabelActive {
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
-  color: var(--primary);
+  color: var(--foreground);
   font-weight: var(--font-semibold);
 }
 
@@ -173,10 +172,6 @@
 .pageNumberSegment {
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-medium);
-}
-
-.nav[data-on-later-page="true"] .toolbarGroup {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .pageEllipsis {
@@ -216,6 +211,10 @@
   padding-inline: var(--space-3);
 }
 
+.nav .toolbarGroup .segment + .segment {
+  border-inline-start: 1px solid var(--border);
+}
+
 .nav[data-layout="compact"][data-placement="footer"]:not(:has(.toolbar)) {
   gap: var(--space-3);
   padding-block: var(--space-4)
@@ -225,8 +224,4 @@
       env(safe-area-inset-bottom, 0px)
     );
   padding-inline: var(--space-4);
-}
-
-.toolbarGroup .segment + .segment {
-  border-inline-start: 1px solid var(--border);
 }
