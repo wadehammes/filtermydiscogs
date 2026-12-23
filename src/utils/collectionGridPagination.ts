@@ -72,7 +72,12 @@ export const sliceCollectionGridPageReleases = <T>(
     return gridSourceReleases;
   }
 
-  const start = pageIndex * pageSize;
+  const pageCount = getCollectionGridPageCount(
+    gridSourceReleases.length,
+    pageSize,
+  );
+  const safePageIndex = clampCollectionGridPageIndex(pageIndex, pageCount);
+  const start = safePageIndex * pageSize;
   return gridSourceReleases.slice(start, start + pageSize);
 };
 

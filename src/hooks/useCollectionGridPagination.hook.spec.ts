@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { useCollectionGridPagination } from "src/hooks/useCollectionGridPagination.hook";
+import { applyUrl } from "src/hooks/useReleasesClient.hook.spec.helpers";
 import { act, renderFeatureHook } from "test-utils";
 
 describe("useCollectionGridPagination", () => {
@@ -56,5 +57,29 @@ describe("useCollectionGridPagination", () => {
     rerender({ length: 60 });
 
     expect(result.current.pageIndex).toBe(1);
+  });
+
+  it("keeps page zero while the URL still reflects an older page after a reset", () => {
+    applyUrl("/collection?page=4");
+
+    const { result, rerender } = renderFeatureHook(
+      ({ resetKey }: { resetKey: string }) =>
+        useCollectionGridPagination({
+          scrollElement: null,
+          gridSourceLength: 200,
+          pageResetKey: resetKey,
+          hasNextPage: false,
+          isFetchingNextPage: false,
+          hasReleases: true,
+          urlSync: true,
+        }),
+      { initialProps: { resetKey: "a" } },
+    );
+
+    expect(result.current.pageIndex).toBe(3);
+
+    rerender({ resetKey: "b" });
+
+    expect(result.current.pageIndex).toBe(0);
   });
 });

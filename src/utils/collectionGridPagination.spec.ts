@@ -53,6 +53,17 @@ describe("collectionGridPagination utils", () => {
     ]);
   });
 
+  it("clamps out-of-range page indexes before slicing", () => {
+    const releases = Array.from({ length: 60 }, (_, index) => ({ id: index }));
+
+    expect(
+      sliceCollectionGridPageReleases(releases, 9, false, false, [], 50),
+    ).toHaveLength(10);
+    expect(
+      sliceCollectionGridPageReleases(releases, 9, false, false, [], 50)[0],
+    ).toEqual({ id: 50 });
+  });
+
   it("slices grid releases by page index", () => {
     const releases = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }];
 

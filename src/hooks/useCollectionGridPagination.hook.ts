@@ -1,7 +1,13 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { COLLECTION_GRID_PAGE_SIZE } from "src/constants/collection";
 import {
   buildPathWithCollectionGridPage,
@@ -35,29 +41,39 @@ export const useCollectionGridPagination = ({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [pageIndex, setPageIndex] = useState(0);
-  const [lastPageResetKey, setLastPageResetKey] = useState(pageResetKey);
   const [showAllLoadedMessage, setShowAllLoadedMessage] = useState(false);
-  const pageResetKeyRef = useRef(pageResetKey);
+  const pageResetLatchRef = useRef({ key: pageResetKey, pending: false });
+
+  if (pageResetLatchRef.current.key !== pageResetKey) {
+    pageResetLatchRef.current = { key: pageResetKey, pending: true };
+  }
 
   const pageCount = getCollectionGridPageCount(gridSourceLength);
   const urlPageIndex = urlSync
     ? parseCollectionGridPageIndexFromSearchParams(searchParams)
     : pageIndex;
-  const isPageResetRender = lastPageResetKey !== pageResetKey;
+  const clampedPageIndex = clampCollectionGridPageIndex(
+    urlPageIndex,
+    pageCount,
+  );
 
-  if (isPageResetRender) {
-    setLastPageResetKey(pageResetKey);
-    if (!urlSync && pageIndex !== 0) {
-      setPageIndex(0);
+  if (pageResetLatchRef.current.pending) {
+    if (urlSync && urlPageIndex === 0) {
+      pageResetLatchRef.current.pending = false;
+    } else if (!urlSync && pageIndex === 0) {
+      pageResetLatchRef.current.pending = false;
     }
   }
 
-  const effectivePageIndex = isPageResetRender
+  const effectivePageIndex = pageResetLatchRef.current.pending
     ? 0
-    : clampCollectionGridPageIndex(urlPageIndex, pageCount);
+    : clampedPageIndex;
 
-  if (!(urlSync || isPageResetRender) && effectivePageIndex !== pageIndex) {
-    setPageIndex(effectivePageIndex);
+  if (
+    !(urlSync || pageResetLatchRef.current.pending) &&
+    pageIndex !== clampedPageIndex
+  ) {
+    setPageIndex(clampedPageIndex);
   }
 
   const scrollGridToTop = useCallback(() => {
@@ -138,39 +154,28 @@ export const useCollectionGridPagination = ({
     };
   }, [hasNextPage, isFetchingNextPage, hasReleases]);
 
-  useEffect(() => {
-    if (pageResetKeyRef.current === pageResetKey) {
+  useLayoutEffect(() => {
+    if (pageResetLatchRef.current.pending) {
+      navigateToPageIndex(0, "replace");
+      scrollGridToTop();
       return;
     }
 
-    pageResetKeyRef.current = pageResetKey;
-    navigateToPageIndex(0, "replace");
-    scrollGridToTop();
-  }, [pageResetKey, navigateToPageIndex, scrollGridToTop]);
-
-  useEffect(() => {
-    if (
-      !urlSync ||
-      isPageResetRender ||
-      !hasReleases ||
-      gridSourceLength === 0
-    ) {
+    if (!(urlSync && hasReleases) || gridSourceLength === 0) {
       return;
     }
 
-    const clamped = clampCollectionGridPageIndex(urlPageIndex, pageCount);
-
-    if (clamped === urlPageIndex) {
+    if (clampedPageIndex === urlPageIndex) {
       return;
     }
 
-    navigateToPageIndex(clamped, "replace");
+    navigateToPageIndex(clampedPageIndex, "replace");
   }, [
+    clampedPageIndex,
     gridSourceLength,
     hasReleases,
-    isPageResetRender,
     navigateToPageIndex,
-    pageCount,
+    scrollGridToTop,
     urlPageIndex,
     urlSync,
   ]);
