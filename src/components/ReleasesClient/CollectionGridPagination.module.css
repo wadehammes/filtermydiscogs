@@ -88,11 +88,18 @@
 
 .navSegment {
   color: var(--muted-foreground);
+  min-block-size: 2.25rem;
+  min-inline-size: 2.25rem;
+  padding-inline: var(--space-1);
 
   &:not(:disabled):hover {
     background: var(--card);
     color: var(--foreground);
   }
+}
+
+.nav[data-placement="footer"][data-layout="wide"] .navSegment {
+  min-inline-size: 2.25rem;
 }
 
 .navSegmentDisabled {
