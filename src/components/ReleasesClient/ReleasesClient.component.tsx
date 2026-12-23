@@ -34,10 +34,12 @@ import { useReleasesClient } from "src/hooks/useReleasesClient.hook";
 import { useReleasesLoadingViewMode } from "src/hooks/useReleasesLoadingViewMode.hook";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import type { PlaylistSummary } from "src/types/playlist.types";
+import { shouldShowCollectionGridPagination } from "src/utils/collectionGridPagination";
 import { definedProps } from "src/utils/definedProps";
 import { readLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";
 import { resolveReleasesEmptyState } from "src/utils/releasesEmptyState";
 import { resolveActivePlaylistId } from "src/utils/resolveActivePlaylistId";
+import { CollectionGridPagination } from "./CollectionGridPagination.component";
 import { CollectionLoadErrorPanel } from "./CollectionLoadErrorPanel.component";
 import { CollectionReleaseModalLayer } from "./CollectionReleaseModalLayer.component";
 import { LoadingTrigger } from "./LoadingTrigger.component";
@@ -158,9 +160,16 @@ const ReleasesClientContent = () => {
     randomRelease,
     isMobile,
     currentView,
-    infiniteScrollRef,
     visibleCountResetKey,
     isFilterPending,
+    pageIndex,
+    pageCount,
+    pageSize,
+    canGoPrev,
+    canGoNext,
+    goToPrevPage,
+    goToNextPage,
+    goToPageIndex,
     sortedFilteredReleases,
     handleViewChange,
     handleRandomClick,
@@ -177,6 +186,10 @@ const ReleasesClientContent = () => {
   });
   const handleReleaseClick = useCollectionReleaseOpenHandler();
   const allReleasesLoaded = !(isLoading || hasNextPage || isFetchingNextPage);
+  const showGridPagination = shouldShowCollectionGridPagination(
+    releaseCount,
+    isRandomMode,
+  );
   useOfferPendingFiltersRestore(allReleasesLoaded);
   if (shouldRedirectHome) {
     return null;
@@ -330,10 +343,21 @@ const ReleasesClientContent = () => {
 
               {releasesWorkspaceBody}
 
-              <LoadingTrigger
-                isFetchingNextPage={isFetchingNextPage}
-                infiniteScrollRef={infiniteScrollRef}
-              />
+              {showGridPagination ? (
+                <CollectionGridPagination
+                  pageIndex={pageIndex}
+                  pageCount={pageCount}
+                  pageSize={pageSize}
+                  totalCount={releaseCount}
+                  canGoPrev={canGoPrev}
+                  canGoNext={canGoNext}
+                  onPrevPage={goToPrevPage}
+                  onNextPage={goToNextPage}
+                  onGoToPage={goToPageIndex}
+                />
+              ) : null}
+
+              <LoadingTrigger isFetchingNextPage={isFetchingNextPage} />
             </main>
 
             <aside

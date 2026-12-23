@@ -1,0 +1,157 @@
+"use client";
+
+import { Toolbar } from "@base-ui/react/toolbar";
+import classNames from "classnames";
+import {
+  COLLECTION_GRID_PAGE_NEXT_ARIA_LABEL,
+  COLLECTION_GRID_PAGE_PREV_ARIA_LABEL,
+  COLLECTION_GRID_PAGINATION_NAV_LABEL,
+  formatCollectionGridPageLabel,
+  formatCollectionGridRangeLabel,
+} from "src/constants/collectionGridPagination.constants";
+import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
+import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
+import ChevronLeftThin from "src/styles/icons/chevron-left-thin.svg";
+import ChevronRightThin from "src/styles/icons/chevron-right-thin.svg";
+import segmentedStyles from "src/styles/modules/segmented-control.module.css";
+import { buildCollectionGridPageItems } from "src/utils/collectionGridPagination";
+import styles from "./CollectionGridPagination.module.css";
+
+type CollectionGridPaginationProps = {
+  pageIndex: number;
+  pageCount: number;
+  pageSize: number;
+  totalCount: number;
+  canGoPrev: boolean;
+  canGoNext: boolean;
+  onPrevPage: () => void;
+  onNextPage: () => void;
+  onGoToPage: (pageIndex: number) => void;
+};
+
+export const CollectionGridPagination = ({
+  pageIndex,
+  pageCount,
+  pageSize,
+  totalCount,
+  canGoPrev,
+  canGoNext,
+  onPrevPage,
+  onNextPage,
+  onGoToPage,
+}: CollectionGridPaginationProps) => {
+  const isCompactLayout = useMediaQuery(COMPACT_LAYOUT_MEDIA_QUERY, true);
+  const rangeLabel = formatCollectionGridRangeLabel(
+    pageIndex,
+    pageSize,
+    totalCount,
+  );
+  const pageItems = buildCollectionGridPageItems(pageCount, pageIndex);
+
+  return (
+    <nav
+      className={styles.nav}
+      aria-label={COLLECTION_GRID_PAGINATION_NAV_LABEL}
+      data-layout={isCompactLayout ? "compact" : "wide"}
+      data-testid="fmdCollectionGridPagination"
+    >
+      <p className={styles.rangeLabel} role="status">
+        {rangeLabel}
+      </p>
+
+      <Toolbar.Root className={styles.toolbar}>
+        <Toolbar.Group className={styles.toolbarGroup}>
+          <Toolbar.Button
+            type="button"
+            className={classNames(
+              segmentedStyles.segment,
+              styles.segment,
+              styles.navSegment,
+              styles.navPrevSegment,
+              {
+                [styles.navSegmentDisabled]: !canGoPrev,
+              },
+            )}
+            data-testid="fmdCollectionGridPaginationPrev"
+            aria-label={COLLECTION_GRID_PAGE_PREV_ARIA_LABEL}
+            disabled={!canGoPrev}
+            onClick={onPrevPage}
+          >
+            <ChevronLeftThin className={styles.segmentIcon} aria-hidden />
+          </Toolbar.Button>
+
+          <span
+            className={classNames(
+              segmentedStyles.segment,
+              styles.segment,
+              styles.compactPageLabel,
+            )}
+            data-testid="fmdCollectionGridPaginationCompactPage"
+          >
+            {formatCollectionGridPageLabel(pageIndex, pageCount)}
+          </span>
+
+          {pageItems.map((item, index) => {
+            if (item.type === "ellipsis") {
+              return (
+                <span
+                  key={`ellipsis-${index}`}
+                  className={classNames(
+                    segmentedStyles.segment,
+                    styles.segment,
+                    styles.pageEllipsis,
+                    styles.desktopPageItem,
+                  )}
+                  aria-hidden
+                >
+                  …
+                </span>
+              );
+            }
+
+            const isActive = item.page === pageIndex + 1;
+
+            return (
+              <Toolbar.Button
+                key={`page-${item.page}`}
+                type="button"
+                className={classNames(
+                  segmentedStyles.segment,
+                  styles.segment,
+                  styles.desktopPageItem,
+                  styles.pageNumberSegment,
+                  {
+                    [segmentedStyles.active]: isActive,
+                  },
+                )}
+                data-testid={`fmdCollectionGridPaginationPage-${item.page}`}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => onGoToPage(item.page - 1)}
+              >
+                {item.page}
+              </Toolbar.Button>
+            );
+          })}
+
+          <Toolbar.Button
+            type="button"
+            className={classNames(
+              segmentedStyles.segment,
+              styles.segment,
+              styles.navSegment,
+              {
+                [styles.navSegmentDisabled]: !canGoNext,
+              },
+            )}
+            data-testid="fmdCollectionGridPaginationNext"
+            aria-label={COLLECTION_GRID_PAGE_NEXT_ARIA_LABEL}
+            disabled={!canGoNext}
+            onClick={onNextPage}
+          >
+            <ChevronRightThin className={styles.segmentIcon} aria-hidden />
+          </Toolbar.Button>
+        </Toolbar.Group>
+      </Toolbar.Root>
+    </nav>
+  );
+};
