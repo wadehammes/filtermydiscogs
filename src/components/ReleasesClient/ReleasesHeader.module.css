@@ -1,5 +1,5 @@
 .releasesHeader {
-  align-items: center;
+  align-items: flex-start;
   display: flex;
   flex-wrap: nowrap;
   gap: var(--space-2);
@@ -12,6 +12,7 @@
   z-index: var(--z-2-sticky);
 
   @media (width > 768px) {
+    align-items: center;
     padding: var(--space-4);
   }
 
@@ -53,6 +54,11 @@
     flex-wrap: nowrap;
     gap: var(--space-2);
     max-width: 100%;
+    min-block-size: 2.25rem;
+
+    @media (width >= 1024px) {
+      min-block-size: 0;
+    }
   }
 
   .releaseCount {
