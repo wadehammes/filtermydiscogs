@@ -123,7 +123,6 @@ export const useReleasesClient = ({
   } = useCollectionGridPagination({
     scrollElement,
     gridSourceLength: gridSourceReleases.length,
-    isRandomMode,
     pageResetKey: visibleCountResetKey,
     hasNextPage,
     isFetchingNextPage,

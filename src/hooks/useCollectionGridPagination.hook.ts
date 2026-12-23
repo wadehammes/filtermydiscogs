@@ -8,7 +8,6 @@ import {
 interface UseCollectionGridPaginationParams {
   scrollElement: HTMLElement | null | undefined;
   gridSourceLength: number;
-  isRandomMode: boolean;
   pageResetKey: string;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
@@ -18,7 +17,6 @@ interface UseCollectionGridPaginationParams {
 export const useCollectionGridPagination = ({
   scrollElement,
   gridSourceLength,
-  isRandomMode,
   pageResetKey,
   hasNextPage,
   isFetchingNextPage,

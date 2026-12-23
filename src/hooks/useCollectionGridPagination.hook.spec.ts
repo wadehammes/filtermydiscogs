@@ -13,7 +13,6 @@ describe("useCollectionGridPagination", () => {
         useCollectionGridPagination({
           scrollElement,
           gridSourceLength: 120,
-          isRandomMode: false,
           pageResetKey: resetKey,
           hasNextPage: false,
           isFetchingNextPage: false,
@@ -38,7 +37,6 @@ describe("useCollectionGridPagination", () => {
         useCollectionGridPagination({
           scrollElement: null,
           gridSourceLength: length,
-          isRandomMode: false,
           pageResetKey: "stable",
           hasNextPage: false,
           isFetchingNextPage: false,
