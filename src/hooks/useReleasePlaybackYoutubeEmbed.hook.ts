@@ -974,6 +974,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
       window.removeEventListener("message", handleMessage);
     };
   }, [
+    embedSessionRef,
     embedVideoIdRef,
     handleYoutubeEmbedPlayerState,
     isWithinTrackSwitchGrace,

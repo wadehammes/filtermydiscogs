@@ -162,13 +162,27 @@ export const resolvePlaybackEmbedUnavailableWatchdogDelayMs = ({
   return baseDelayMs + PLAYBACK_EMBED_UNAVAILABLE_WATCHDOG_AFTER_SKIP_BONUS_MS;
 };
 
-export const resolveIsCoarsePointerDevice = (): boolean => {
-  if (typeof window === "undefined") {
+export const resolveIsCoarsePointerFromEnvironment = ({
+  hasWindow,
+  coarsePointerMatches,
+}: {
+  hasWindow: boolean;
+  coarsePointerMatches: boolean;
+}): boolean => {
+  if (!hasWindow) {
     return false;
   }
 
-  return window.matchMedia("(pointer: coarse)").matches;
+  return coarsePointerMatches;
 };
+
+export const resolveIsCoarsePointerDevice = (): boolean =>
+  resolveIsCoarsePointerFromEnvironment({
+    hasWindow: typeof window !== "undefined",
+    coarsePointerMatches:
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches,
+  });
 
 export const resolveMaxEmbedWatchdogUnconfirmedReadyRearms = (
   isCoarsePointer: boolean = resolveIsCoarsePointerDevice(),

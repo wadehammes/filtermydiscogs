@@ -26,6 +26,16 @@ import {
 } from "src/utils/youtubeIframeEvents";
 
 describe("playbackEmbedSession", () => {
+  it("resolveLastInfoDeliveryCurrentTimeAfterInfo returns next when prior time is unset", () => {
+    expect(
+      resolveLastInfoDeliveryCurrentTimeAfterInfo({
+        previous: undefined,
+        next: 0.029,
+        embedPlaybackConfirmed: false,
+      }),
+    ).toBe(0.029);
+  });
+
   it("resolveLastInfoDeliveryCurrentTimeAfterInfo keeps the peak time until embed is confirmed", () => {
     expect(
       resolveLastInfoDeliveryCurrentTimeAfterInfo({
@@ -35,6 +45,16 @@ describe("playbackEmbedSession", () => {
       }),
     ).toBe(0.029);
 
+    expect(
+      resolveLastInfoDeliveryCurrentTimeAfterInfo({
+        previous: 1,
+        next: 5,
+        embedPlaybackConfirmed: false,
+      }),
+    ).toBe(5);
+  });
+
+  it("resolveLastInfoDeliveryCurrentTimeAfterInfo follows embed progress after confirm", () => {
     expect(
       resolveLastInfoDeliveryCurrentTimeAfterInfo({
         previous: 12,
