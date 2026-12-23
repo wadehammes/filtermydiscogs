@@ -4,6 +4,7 @@ import classNames from "classnames";
 import { useEffect, useState } from "react";
 import { CollectionSidePanelToggle } from "src/components/CollectionSidePanelToggle/CollectionSidePanelToggle.component";
 import { usePlaybackPageScrollElement } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
+import { CollectionGridPagination } from "src/components/ReleasesClient/CollectionGridPagination.component";
 import { Spinner } from "src/components/Spinner/Spinner.component";
 import { ViewToggle } from "src/components/ViewToggle/ViewToggle.component";
 import type { CollectionSidePanelMode } from "src/hooks/useCrateDrawer.hook";
@@ -22,6 +23,18 @@ interface ReleasesHeaderProps {
   isSidePanelOpen: boolean;
   onSelectSidePanel: (panel: CollectionSidePanelMode) => void;
   deferSidePanelHighlight?: boolean;
+  gridPagination?: {
+    pageIndex: number;
+    pageCount: number;
+    pageSize: number;
+    totalCount: number;
+    canGoPrev: boolean;
+    canGoNext: boolean;
+    isOnLaterGridPage: boolean;
+    onPrevPage: () => void;
+    onNextPage: () => void;
+    onGoToPage: (pageIndex: number) => void;
+  };
 }
 
 export const ReleasesHeader = ({
@@ -36,6 +49,7 @@ export const ReleasesHeader = ({
   isSidePanelOpen,
   onSelectSidePanel,
   deferSidePanelHighlight = false,
+  gridPagination,
 }: ReleasesHeaderProps) => {
   const [isStuck, setIsStuck] = useState(false);
   const scrollElement = usePlaybackPageScrollElement();
@@ -101,11 +115,17 @@ export const ReleasesHeader = ({
           className={classNames(styles.viewToggleDesktop)}
         />
         <CollectionSidePanelToggle
+          className={styles.sidePanelToggleDesktop}
           sidePanel={sidePanel}
           isDrawerOpen={isSidePanelOpen}
           onSelectSidePanel={onSelectSidePanel}
           deferSegmentHighlight={deferSidePanelHighlight}
         />
+        {gridPagination ? (
+          <div className={styles.headerGridPagination}>
+            <CollectionGridPagination {...gridPagination} placement="header" />
+          </div>
+        ) : null}
       </div>
     </div>
   );

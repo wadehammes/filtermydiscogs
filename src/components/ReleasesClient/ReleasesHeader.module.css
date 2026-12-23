@@ -77,3 +77,19 @@
     display: flex;
   }
 }
+
+.sidePanelToggleDesktop {
+  display: none;
+
+  @media (width >= 1024px) {
+    display: flex;
+  }
+}
+
+.headerGridPagination {
+  display: none;
+
+  @media (width <= 768px) {
+    display: flex;
+  }
+}

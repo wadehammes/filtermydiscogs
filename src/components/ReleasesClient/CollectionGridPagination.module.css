@@ -175,3 +175,40 @@
   padding-inline: var(--space-2);
   user-select: none;
 }
+
+.nav[data-layout="compact"][data-placement="header"] {
+  gap: 0;
+  padding: 0;
+  width: auto;
+}
+
+.nav[data-layout="compact"][data-placement="header"] .toolbar {
+  padding-inline: 0;
+  width: auto;
+}
+
+.nav[data-layout="compact"][data-placement="header"] .toolbarGroup {
+  width: auto;
+}
+
+.nav[data-layout="compact"][data-placement="header"] .segment {
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  padding-inline: var(--space-2);
+}
+
+.nav[data-layout="compact"][data-placement="header"] .compactPageLabel {
+  font-size: var(--text-meta-sm);
+  padding-inline: var(--space-3);
+}
+
+.nav[data-layout="compact"][data-placement="footer"]:not(:has(.toolbar)) {
+  gap: var(--space-3);
+  padding-block: var(--space-4)
+    calc(
+      var(--workspace-fab-bottom) +
+      3.25rem +
+      env(safe-area-inset-bottom, 0px)
+    );
+  padding-inline: var(--space-4);
+}

@@ -11,6 +11,7 @@ import {
   mockUpdateUserPreferences,
   mockUsePathname,
   mockUseRouter,
+  mockUseSearchParams,
   setupReleasesClientPaginationBeforeEach,
   useReleasesClientHarness,
 } from "src/hooks/useReleasesClient.hook.spec.helpers";
@@ -89,7 +90,7 @@ describe("useReleasesClient grid pagination", () => {
     );
 
     const scrollElement = document.createElement("div");
-    const { result } = renderFeatureHook(
+    const { result, rerender } = renderFeatureHook(
       () => useReleasesClientHarness(scrollElement),
       {
         authInitialState: testAuthenticatedAuthState,
@@ -108,6 +109,7 @@ describe("useReleasesClient grid pagination", () => {
     act(() => {
       result.current.goToNextPage();
     });
+    rerender();
 
     await waitFor(() => {
       expect(result.current.pageIndex).toBe(1);
@@ -115,6 +117,33 @@ describe("useReleasesClient grid pagination", () => {
     expect(result.current.visibleReleases).toHaveLength(
       COLLECTION_GRID_PAGE_SIZE_TEST,
     );
+    expect(result.current.isOnLaterGridPage).toBe(true);
+    expect(mockUseSearchParams().get("page")).toBe("2");
+  });
+
+  it("opens the grid page from the URL on first paint", async () => {
+    applyUrl("/collection?page=2");
+
+    mockApiResponse(
+      true,
+      mockFetchDiscogsCollection,
+      buildSinglePageCollection(releaseFactory.buildList(120)),
+      new Error("fail"),
+    );
+
+    const scrollElement = document.createElement("div");
+    const { result } = renderFeatureHook(
+      () => useReleasesClientHarness(scrollElement),
+      {
+        authInitialState: testAuthenticatedAuthState,
+      },
+    );
+
+    await waitFor(() => {
+      expect(result.current.releaseCount).toBe(120);
+      expect(result.current.pageIndex).toBe(1);
+    });
+    expect(result.current.isOnLaterGridPage).toBe(true);
   });
 
   it("resets to the first page when filters change", async () => {
@@ -140,6 +169,7 @@ describe("useReleasesClient grid pagination", () => {
     act(() => {
       result.current.goToPageIndex(2);
     });
+    rerender();
 
     await waitFor(() => {
       expect(result.current.pageIndex).toBe(2);

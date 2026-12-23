@@ -191,6 +191,21 @@ const ReleasesClientContent = () => {
     releaseCount,
     isRandomMode,
   );
+  const headerGridPagination =
+    showGridPagination && isMobile
+      ? {
+          pageIndex,
+          pageCount,
+          pageSize,
+          totalCount: releaseCount,
+          canGoPrev,
+          canGoNext,
+          isOnLaterGridPage,
+          onPrevPage: goToPrevPage,
+          onNextPage: goToNextPage,
+          onGoToPage: goToPageIndex,
+        }
+      : undefined;
   useOfferPendingFiltersRestore(allReleasesLoaded);
   if (shouldRedirectHome) {
     return null;
@@ -339,6 +354,7 @@ const ReleasesClientContent = () => {
                   isSidePanelOpen={isDrawerOpen}
                   onSelectSidePanel={selectSidePanel}
                   deferSidePanelHighlight={isSidePanelDefaultPending}
+                  {...definedProps({ gridPagination: headerGridPagination })}
                 />
               ) : null}
 
@@ -353,6 +369,7 @@ const ReleasesClientContent = () => {
                   canGoPrev={canGoPrev}
                   canGoNext={canGoNext}
                   isOnLaterGridPage={isOnLaterGridPage}
+                  compactToolbarInHeader={isMobile}
                   onPrevPage={goToPrevPage}
                   onNextPage={goToNextPage}
                   onGoToPage={goToPageIndex}

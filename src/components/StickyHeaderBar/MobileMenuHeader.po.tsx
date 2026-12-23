@@ -27,6 +27,7 @@ export class MobileMenuHeaderPageObject extends BasePageObject {
         isOpen={false}
         isRandomMode={false}
         shouldShowFilters={true}
+        shouldShowCollectionSidePanel={false}
         shouldShowCollectionCommand={shouldShowCollectionCommand}
         collectionCommandAriaLabel={collectionCommandAriaLabel}
         appliedFilterCount={0}

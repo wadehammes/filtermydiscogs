@@ -1,0 +1,11 @@
+.activeMarker::after {
+  background: var(--primary);
+  border-radius: var(--radius-full);
+  bottom: 0.125rem;
+  content: "";
+  height: 0.25rem;
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  width: 0.25rem;
+}

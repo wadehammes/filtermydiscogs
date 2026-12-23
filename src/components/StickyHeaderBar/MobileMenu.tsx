@@ -123,6 +123,8 @@ export const MobileMenu = ({
     !(fetchingCollection || error) && Boolean(collection);
   const shouldShowFilters = showFilters && hasValidCollection;
   const shouldShowCollectionCommand = shouldShowFilters && paletteEnabled;
+  const shouldShowCollectionSidePanel =
+    shouldShowFilters && currentPage === "releases";
 
   return (
     <>
@@ -130,6 +132,7 @@ export const MobileMenu = ({
         isOpen={isOpen}
         isRandomMode={isRandomMode}
         shouldShowFilters={shouldShowFilters}
+        shouldShowCollectionSidePanel={shouldShowCollectionSidePanel}
         shouldShowCollectionCommand={shouldShowCollectionCommand}
         collectionCommandAriaLabel={collectionCommandAriaLabel}
         appliedFilterCount={appliedFilterCount}
