@@ -23,3 +23,13 @@ export const formatCollectionGridRangeLabel = (
 
   return `Showing ${start}–${end} of ${totalCount}`;
 };
+
+export const formatCollectionGridToolbarRangeLabel = (
+  pageIndex: number,
+  pageSize: number,
+  totalCount: number,
+): string => {
+  const range = formatCollectionGridRangeLabel(pageIndex, pageSize, totalCount);
+
+  return range ? `${range} releases` : "";
+};

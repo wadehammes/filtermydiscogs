@@ -56,8 +56,12 @@
 }
 
 .headerTextGridPagination {
-  display: flex;
+  display: none;
   flex-shrink: 0;
+
+  @container releases-main (min-width: 52rem) {
+    display: flex;
+  }
 }
 
 .loadingIcon {

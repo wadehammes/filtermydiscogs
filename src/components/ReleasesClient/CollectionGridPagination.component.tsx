@@ -9,6 +9,7 @@ import {
   COLLECTION_GRID_PAGINATION_NAV_LABEL,
   formatCollectionGridPageLabel,
   formatCollectionGridRangeLabel,
+  formatCollectionGridToolbarRangeLabel,
 } from "src/constants/collectionGridPagination.constants";
 import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
@@ -65,6 +66,10 @@ export const CollectionGridPagination = ({
   const usesPaginationLandmark = showToolbar && !presentation;
   const Root = usesPaginationLandmark ? "nav" : "div";
   const isFooterPlacement = placement === "footer";
+  const toolbarCenterLabel =
+    placement === "header"
+      ? formatCollectionGridToolbarRangeLabel(pageIndex, pageSize, totalCount)
+      : formatCollectionGridPageLabel(pageIndex, pageCount);
 
   return (
     <Root
@@ -119,11 +124,15 @@ export const CollectionGridPagination = ({
                 styles.compactPageLabel,
                 {
                   [styles.compactPageLabelActive]: isOnLaterGridPage,
+                  [styles.toolbarRangeLabel]: placement === "header",
                 },
               )}
               data-testid="fmdCollectionGridPaginationCompactPage"
+              {...definedProps({
+                role: placement === "header" ? "status" : undefined,
+              })}
             >
-              {formatCollectionGridPageLabel(pageIndex, pageCount)}
+              {toolbarCenterLabel}
             </span>
 
             {showDesktopPageNumbers
