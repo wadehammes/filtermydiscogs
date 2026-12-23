@@ -126,6 +126,10 @@ export type ForAgentsMachineReadableResource = {
   description: string;
 };
 
+export type ForAgentsMachineReadableEntry = ForAgentsMachineReadableResource & {
+  url: string;
+};
+
 export const FOR_AGENTS_MACHINE_READABLE: readonly ForAgentsMachineReadableResource[] =
   [
     {

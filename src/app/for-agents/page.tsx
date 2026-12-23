@@ -3,7 +3,10 @@ import { PageFooter } from "src/components/Page/PageFooter.server";
 import { PublicAuthLayout } from "src/components/PublicAuthLayout/PublicAuthLayout.component";
 import { JsonLdScript } from "src/components/StructuredData/JsonLdScript.server";
 import { FOR_AGENTS_PAGE_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
-import { FOR_AGENTS_PAGE_TITLE } from "src/constants/forAgents.constants";
+import {
+  FOR_AGENTS_MACHINE_READABLE,
+  FOR_AGENTS_PAGE_TITLE,
+} from "src/constants/forAgents.constants";
 import {
   PAGE_DESCRIPTIONS,
   siteCanonicalUrl,
@@ -19,6 +22,13 @@ export const metadata = buildMarketingPageMetadata({
 });
 
 export default function ForAgentsPage() {
+  const machineReadableEntries = FOR_AGENTS_MACHINE_READABLE.map(
+    (resource) => ({
+      ...resource,
+      url: siteCanonicalUrl(resource.pathname),
+    }),
+  );
+
   return (
     <>
       <JsonLdScript
@@ -34,7 +44,7 @@ export default function ForAgentsPage() {
         footer={<PageFooter />}
         mainAriaLabel={FOR_AGENTS_PAGE_MAIN_LABEL}
       >
-        <ForAgentsPageContent resolveCanonicalUrl={siteCanonicalUrl} />
+        <ForAgentsPageContent machineReadableEntries={machineReadableEntries} />
       </PublicAuthLayout>
     </>
   );

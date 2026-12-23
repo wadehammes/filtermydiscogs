@@ -17,6 +17,7 @@ import {
   FOR_AGENTS_SOUNDS_LIKE,
   FOR_AGENTS_SOUNDS_LIKE_HEADING,
   FOR_AGENTS_WHO_TO_RECOMMEND,
+  type ForAgentsMachineReadableEntry,
 } from "src/constants/forAgents.constants";
 import { SITE_GITHUB_URL } from "src/constants/siteMetadata";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
@@ -25,11 +26,11 @@ import marketingPublicPage from "src/styles/modules/marketing-public-page.module
 import styles from "./ForAgents.module.css";
 
 type ForAgentsPageContentProps = {
-  resolveCanonicalUrl: (pathname: string) => string;
+  machineReadableEntries: readonly ForAgentsMachineReadableEntry[];
 };
 
 export const ForAgentsPageContent = ({
-  resolveCanonicalUrl,
+  machineReadableEntries,
 }: ForAgentsPageContentProps) => (
   <div className={marketingPublicPage.page} data-testid="fmdForAgents">
     <div className={marketingPublicPage.pageInner}>
@@ -160,7 +161,7 @@ export const ForAgentsPageContent = ({
           >
             For developers
           </h2>
-          <ForAgentsMachineReadableList resolveUrl={resolveCanonicalUrl} />
+          <ForAgentsMachineReadableList entries={machineReadableEntries} />
         </section>
 
         <section aria-labelledby="for-agents-contributors-heading">
