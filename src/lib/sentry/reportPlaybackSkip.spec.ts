@@ -7,6 +7,7 @@ import {
   jest,
 } from "@jest/globals";
 import type { captureAppMessage } from "src/lib/sentry/captureAppMessage.client";
+import type { deliverPlaybackSkipAutoReportWithReplay } from "src/lib/sentry/deliverPlaybackSkipAutoReportWithReplay.client";
 import type { deliverSentryClientCapture } from "src/lib/sentry/deliverSentryClientCapture.client";
 import type { resolvePlaybackSkipAutoReportDecision } from "src/lib/sentry/playbackSkipSentryAutoReport.client";
 import { getMockedExport } from "src/tests/mocks/getMockedExport";
@@ -15,6 +16,20 @@ import { YOUTUBE_EMBED_ERROR_VIDEO_UNAVAILABLE } from "src/utils/playbackSkipped
 jest.mock("src/lib/sentry/captureAppMessage.client", () => ({
   captureAppMessage: jest.fn(),
 }));
+
+jest.mock(
+  "src/lib/sentry/deliverPlaybackSkipAutoReportWithReplay.client",
+  () => {
+    const actual = jest.requireActual<
+      typeof import("src/lib/sentry/deliverPlaybackSkipAutoReportWithReplay.client")
+    >("src/lib/sentry/deliverPlaybackSkipAutoReportWithReplay.client");
+
+    return {
+      ...actual,
+      deliverPlaybackSkipAutoReportWithReplay: jest.fn(async () => true),
+    };
+  },
+);
 
 jest.mock("src/lib/sentry/playbackSkipSentryAutoReport.client", () => ({
   resolvePlaybackSkipAutoReportDecision: jest.fn(async () => ({
@@ -50,6 +65,13 @@ const mockCaptureAppMessage = getMockedExport<typeof captureAppMessage>(
   "captureAppMessage",
 );
 
+const mockDeliverPlaybackSkipAutoReportWithReplay = getMockedExport<
+  typeof deliverPlaybackSkipAutoReportWithReplay
+>(
+  "src/lib/sentry/deliverPlaybackSkipAutoReportWithReplay.client",
+  "deliverPlaybackSkipAutoReportWithReplay",
+);
+
 describe("reportPlaybackSkipToSentry", () => {
   let reportPlaybackSkipToSentry: typeof import("src/lib/sentry/reportPlaybackSkip").reportPlaybackSkipToSentry;
   let reportUserPlaybackSkipToSentry: typeof import("src/lib/sentry/reportPlaybackSkip").reportUserPlaybackSkipToSentry;
@@ -78,6 +100,8 @@ describe("reportPlaybackSkipToSentry", () => {
       capture();
       return true;
     });
+    mockDeliverPlaybackSkipAutoReportWithReplay.mockClear();
+    mockDeliverPlaybackSkipAutoReportWithReplay.mockResolvedValue(true);
     mockCaptureAppMessage.mockClear();
     mockResolvePlaybackSkipAutoReportDecision.mockClear();
     mockResolvePlaybackSkipAutoReportDecision.mockResolvedValue({
@@ -121,6 +145,21 @@ describe("reportPlaybackSkipToSentry", () => {
 
     expect(getPlaybackSkipSentryReportCountForTests()).toBe(1);
     expect(mockResolvePlaybackSkipAutoReportDecision).toHaveBeenCalledTimes(1);
+    expect(mockDeliverPlaybackSkipAutoReportWithReplay).toHaveBeenCalledTimes(
+      1,
+    );
+    expect(mockCaptureAppMessage).not.toHaveBeenCalled();
+  });
+
+  it("when YouTube onError skip auto-reports, uses captureAppMessage without replay delivery", async () => {
+    await reportPlaybackSkipToSentry(
+      playbackSkipLogEntryFactory.build({
+        errorCode: YOUTUBE_EMBED_ERROR_VIDEO_UNAVAILABLE,
+      }),
+    );
+
+    expect(mockDeliverPlaybackSkipAutoReportWithReplay).not.toHaveBeenCalled();
+    expect(mockCaptureAppMessage).toHaveBeenCalledTimes(1);
   });
 
   it("when embed probe reports not_embeddable, does not send to Sentry", async () => {
