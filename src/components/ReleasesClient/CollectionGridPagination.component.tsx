@@ -58,8 +58,7 @@ export const CollectionGridPagination = ({
     totalCount,
   );
   const pageItems = buildCollectionGridPageItems(pageCount, pageIndex);
-  const showDesktopPageNumbers =
-    !isCompactLayout && placement === "footer";
+  const showDesktopPageNumbers = !isCompactLayout && placement === "footer";
   const showRange = placement === "footer";
   const showToolbar =
     placement === "header" || (placement === "footer" && !isCompactLayout);
@@ -75,7 +74,9 @@ export const CollectionGridPagination = ({
           ? COLLECTION_GRID_PAGINATION_NAV_LABEL
           : undefined,
       })}
-      data-layout={isCompactLayout ? "compact" : "wide"}
+      data-layout={
+        placement === "header" || isCompactLayout ? "compact" : "wide"
+      }
       data-placement={placement}
       data-on-later-page={isOnLaterGridPage ? "true" : "false"}
       data-testid="fmdCollectionGridPagination"
