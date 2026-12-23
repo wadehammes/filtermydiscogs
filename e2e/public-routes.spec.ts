@@ -1,6 +1,7 @@
 import {
   ABOUT_PAGE_MAIN_LABEL,
   FAQ_PAGE_MAIN_LABEL,
+  FOR_AGENTS_PAGE_MAIN_LABEL,
 } from "src/constants/accessibilityLabels.constants";
 import {
   CONTACT_FORM_PAGE_LEDE_LINES,
@@ -8,6 +9,7 @@ import {
 } from "src/constants/contactForm.constants";
 import { COOKIE_CONSENT_TITLE } from "src/constants/cookieConsentCopy.constants";
 import { FAQ_PAGE_TITLE } from "src/constants/faq.constants";
+import { FOR_AGENTS_PAGE_TITLE } from "src/constants/forAgents.constants";
 import { SITE_NAME, SITE_TAGLINE } from "src/constants/siteMetadata";
 import { expect, test } from "./fixtures/browser.fixture";
 import { expectLoginLanding } from "./helpers/authenticatedExpectations";
@@ -96,6 +98,25 @@ test.describe("public routes", () => {
     const contactLoginGate = page.getByTestId("fmdContactFormLoginGate");
     await expect(
       contactLoginGate.locator('button[aria-label="Connect with Discogs"]'),
+    ).toBeVisible();
+  });
+
+  test("for-agents page renders assistant facts and doc links", async ({
+    page,
+  }) => {
+    await page.goto("/for-agents");
+
+    await expect(
+      page.getByRole("main", { name: FOR_AGENTS_PAGE_MAIN_LABEL }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: FOR_AGENTS_PAGE_TITLE }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Copy URL" }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "GitHub repository" }),
     ).toBeVisible();
   });
 

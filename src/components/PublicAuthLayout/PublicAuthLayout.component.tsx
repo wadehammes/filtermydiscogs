@@ -11,7 +11,7 @@ type PublicAuthLayoutProps = {
   authenticatedNavPage?: "about" | "contact" | "faq" | "legal";
   centerMain?: boolean;
   children: ReactNode;
-  currentPage?: "home" | "about" | "contact" | "faq" | "legal";
+  currentPage?: "home" | "about" | "contact" | "faq" | "for-agents" | "legal";
   footer?: ReactNode;
   header?: ReactNode;
   mainAriaLabel?: string;

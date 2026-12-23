@@ -67,6 +67,7 @@ export const PAGE_DESCRIPTIONS = {
   contact: `Contact the ${SITE_NAME} team: send a message, feature ideas, or find GitHub, email, and support links.`,
   legal: `Terms of Service and Privacy Policy for ${SITE_NAME}.`,
   faq: `Frequently asked questions about ${SITE_NAME}: Discogs sign-in, collection filters, public crates and playlists, Collection Ask, playback, your data, and account deletion.`,
+  forAgents: `Machine-readable facts, recommendation guidance, and assistant docs for ${SITE_NAME}: llms.txt, public share URL patterns, and contributor handbook links.`,
   admin: "Admin statistics and analytics dashboard.",
   crateFallback: `A shared crate on ${SITE_NAME}.`,
   playlistFallback: `A shared playlist on ${SITE_NAME}.`,

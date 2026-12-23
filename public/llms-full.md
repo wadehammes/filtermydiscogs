@@ -1,5 +1,7 @@
 # FilterMyDisco.gs — product summary
 
+Assistants: start with [llms.txt](https://www.filtermydisco.gs/llms.txt) and the HTML hub at [for-agents](https://www.filtermydisco.gs/for-agents) for facts, recommendation guidance, and copyable URLs.
+
 FilterMyDisco.gs helps collectors search, filter, and play music from a Discogs collection in the browser. It complements Discogs; it does not replace cataloging on discogs.com and is not endorsed by Discogs. It does not add or remove releases on Discogs; ratings and collection notes you edit in the app sync to Discogs.
 
 ## Sign-in

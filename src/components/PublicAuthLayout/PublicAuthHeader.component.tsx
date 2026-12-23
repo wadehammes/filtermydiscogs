@@ -6,7 +6,7 @@ import { useAuth } from "src/context/auth.context";
 
 type PublicAuthHeaderProps = {
   authenticatedNavPage?: "about" | "contact" | "faq" | "legal";
-  currentPage?: "home" | "about" | "contact" | "faq" | "legal";
+  currentPage?: "home" | "about" | "contact" | "faq" | "for-agents" | "legal";
 };
 
 export const PublicAuthHeader = ({

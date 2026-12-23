@@ -8,6 +8,7 @@ describe("indexableMarketingRoutes", () => {
       "/about",
       "/contact",
       "/faq",
+      "/for-agents",
       "/legal",
     ]);
   });
