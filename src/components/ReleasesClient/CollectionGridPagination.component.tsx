@@ -7,7 +7,6 @@ import {
   COLLECTION_GRID_PAGE_NEXT_ARIA_LABEL,
   COLLECTION_GRID_PAGE_PREV_ARIA_LABEL,
   COLLECTION_GRID_PAGINATION_NAV_LABEL,
-  formatCollectionGridRangeLabel,
 } from "src/constants/collectionGridPagination.constants";
 import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
@@ -40,8 +39,6 @@ type CollectionGridPaginationProps = CollectionGridPaginationBindings & {
 export const CollectionGridPagination = ({
   pageIndex,
   pageCount,
-  pageSize,
-  totalCount,
   canGoPrev,
   canGoNext,
   isOnLaterGridPage = false,
@@ -52,14 +49,8 @@ export const CollectionGridPagination = ({
   presentation = false,
 }: CollectionGridPaginationProps) => {
   const isCompactLayout = useMediaQuery(COMPACT_LAYOUT_MEDIA_QUERY, true);
-  const rangeLabel = formatCollectionGridRangeLabel(
-    pageIndex,
-    pageSize,
-    totalCount,
-  );
   const pageItems = buildCollectionGridPageItems(pageCount, pageIndex);
   const showDesktopPageNumbers = !isCompactLayout && placement === "footer";
-  const showRange = placement === "footer";
   const showToolbar = placement === "header" || placement === "footer";
   const usesPaginationLandmark = showToolbar && !presentation;
   const Root = usesPaginationLandmark ? "nav" : "div";
@@ -80,12 +71,6 @@ export const CollectionGridPagination = ({
       data-on-later-page={isOnLaterGridPage ? "true" : "false"}
       data-testid="fmdCollectionGridPagination"
     >
-      {showRange ? (
-        <p className={styles.rangeLabel} role="status">
-          {rangeLabel}
-        </p>
-      ) : null}
-
       {showToolbar ? (
         <div className={styles.toolbar}>
           <SegmentedControl

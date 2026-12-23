@@ -28,8 +28,6 @@ describe("CollectionGridPagination", () => {
       <CollectionGridPagination {...paginationProps} onGoToPage={onGoToPage} />,
     );
 
-    expect(screen.getByText("Showing 51–100 of 220")).toBeInTheDocument();
-
     expect(screen.getByTestId("fmdCollectionGridPagination")).toHaveAttribute(
       "data-layout",
       "wide",
@@ -66,7 +64,6 @@ describe("CollectionGridPagination", () => {
 
     const root = screen.getByTestId("fmdCollectionGridPagination");
     expect(root.tagName).toBe("NAV");
-    expect(screen.getByText("Showing 51–100 of 220")).toBeInTheDocument();
     expect(
       screen.getByTestId("fmdCollectionGridPaginationPrev"),
     ).toBeInTheDocument();
