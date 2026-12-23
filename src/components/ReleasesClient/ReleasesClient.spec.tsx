@@ -5,18 +5,12 @@ import {
   COLLECTION_PAGE_TITLE,
   COLLECTION_SIDE_PANEL_LABEL,
 } from "src/constants/accessibilityLabels.constants";
-import {
-  type IntersectionObserverMockControls,
-  setupIntersectionObserverMock,
-} from "src/tests/mocks/mockIntersectionObserver.mock";
 import { screen, waitFor } from "test-utils";
 
 let po: ReleasesClientPageObject;
-let intersectionObserver: IntersectionObserverMockControls;
 
 describe("ReleasesClient", () => {
   beforeEach(() => {
-    intersectionObserver = setupIntersectionObserverMock();
     po = new ReleasesClientPageObject();
   });
 
@@ -57,21 +51,15 @@ describe("ReleasesClient", () => {
     });
   });
 
-  it("wires the scroll container to intersection observation", async () => {
+  it("renders grid pagination when more than one page of releases is available", async () => {
+    po.mockCollectionWithReleaseCount(75);
     po.renderReleasesClient();
 
     await waitFor(() => {
-      expect(screen.getAllByTestId(po.cardTestId).length).toBeGreaterThan(0);
+      expect(
+        screen.getAllByTestId("fmdCollectionGridPagination").length,
+      ).toBeGreaterThanOrEqual(1);
     });
-
-    const scrollRoot = document.querySelector("[data-releases-scroll-root]");
-    const sentinel = screen.getByTestId("fmdReleasesLoadingTrigger");
-
-    expect(scrollRoot).not.toBeNull();
-    await waitFor(() => {
-      expect(intersectionObserver.getLastObserverRoot()).toBe(scrollRoot);
-    });
-    expect(intersectionObserver.getObservedElements()).toContain(sentinel);
   });
 
   it("names the collection main landmark and crates sidebar after releases load", async () => {

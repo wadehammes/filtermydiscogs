@@ -4,9 +4,19 @@ import classNames from "classnames";
 import { useEffect, useState } from "react";
 import { CollectionSidePanelToggle } from "src/components/CollectionSidePanelToggle/CollectionSidePanelToggle.component";
 import { usePlaybackPageScrollElement } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
+import {
+  CollectionGridPagination,
+  type CollectionGridPaginationBindings,
+} from "src/components/ReleasesClient/CollectionGridPagination.component";
 import { Spinner } from "src/components/Spinner/Spinner.component";
 import { ViewToggle } from "src/components/ViewToggle/ViewToggle.component";
+import { formatCollectionGridToolbarRangeLabel } from "src/constants/collectionGridPagination.constants";
+import {
+  COLLECTION_HEADER_COMPACT_TOOLBAR_MEDIA_QUERY,
+  COLLECTION_HEADER_INLINE_PAGINATION_MIN_PX,
+} from "src/constants/layoutMediaQueries";
 import type { CollectionSidePanelMode } from "src/hooks/useCrateDrawer.hook";
+import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import styles from "./ReleasesHeader.module.css";
 
@@ -22,6 +32,7 @@ interface ReleasesHeaderProps {
   isSidePanelOpen: boolean;
   onSelectSidePanel: (panel: CollectionSidePanelMode) => void;
   deferSidePanelHighlight?: boolean;
+  gridPagination?: CollectionGridPaginationBindings;
 }
 
 export const ReleasesHeader = ({
@@ -36,6 +47,7 @@ export const ReleasesHeader = ({
   isSidePanelOpen,
   onSelectSidePanel,
   deferSidePanelHighlight = false,
+  gridPagination,
 }: ReleasesHeaderProps) => {
   const [isStuck, setIsStuck] = useState(false);
   const scrollElement = usePlaybackPageScrollElement();
@@ -60,8 +72,57 @@ export const ReleasesHeader = ({
     };
   }, [scrollElement]);
 
+  const isBelowWideHeaderViewport = useMediaQuery(
+    COLLECTION_HEADER_COMPACT_TOOLBAR_MEDIA_QUERY,
+    true,
+  );
+  const [inlinePaginationFits, setInlinePaginationFits] = useState(false);
   const showInitialLoading = isCollectionLoading && releaseCount === 0;
   const showLoadingMore = isCollectionLoading && releaseCount > 0;
+
+  useEffect(() => {
+    const mainColumn = scrollElement;
+
+    if (!mainColumn) {
+      setInlinePaginationFits(false);
+      return;
+    }
+
+    const updateInlinePaginationFits = () => {
+      setInlinePaginationFits(
+        mainColumn.clientWidth >= COLLECTION_HEADER_INLINE_PAGINATION_MIN_PX,
+      );
+    };
+
+    updateInlinePaginationFits();
+
+    const resizeObserver = new ResizeObserver(updateInlinePaginationFits);
+    resizeObserver.observe(mainColumn);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [scrollElement]);
+
+  const useInlineHeaderPagination =
+    !isBelowWideHeaderViewport && inlinePaginationFits;
+  const isHeaderCompactToolbar = !useInlineHeaderPagination;
+
+  const releaseCountLabel = gridPagination
+    ? formatCollectionGridToolbarRangeLabel(
+        gridPagination.pageIndex,
+        gridPagination.pageSize,
+        gridPagination.totalCount,
+      )
+    : `Showing ${releaseCount} releases`;
+
+  const headerPagination = gridPagination ? (
+    <CollectionGridPagination
+      {...gridPagination}
+      placement="header"
+      presentation={!isHeaderCompactToolbar}
+    />
+  ) : null;
 
   return (
     <div
@@ -69,7 +130,17 @@ export const ReleasesHeader = ({
         [styles.stuck]: isStuck,
       })}
     >
-      <div className={styles.headerText}>
+      <div
+        className={classNames(styles.headerText, {
+          [styles.headerTextWithPagination]:
+            Boolean(gridPagination) && useInlineHeaderPagination,
+        })}
+      >
+        {gridPagination && useInlineHeaderPagination ? (
+          <div className={styles.headerTextGridPagination}>
+            {headerPagination}
+          </div>
+        ) : null}
         {showInitialLoading ? (
           <span className={styles.loadingIcon}>
             <Spinner size="xs" aria-label="Loading releases" />
@@ -77,7 +148,7 @@ export const ReleasesHeader = ({
           </span>
         ) : (
           <p role="status" className={styles.releaseCount}>
-            Showing {releaseCount} releases
+            {releaseCountLabel}
           </p>
         )}
         {showLoadingMore ? (
@@ -101,11 +172,15 @@ export const ReleasesHeader = ({
           className={classNames(styles.viewToggleDesktop)}
         />
         <CollectionSidePanelToggle
+          className={styles.sidePanelToggleDesktop}
           sidePanel={sidePanel}
           isDrawerOpen={isSidePanelOpen}
           onSelectSidePanel={onSelectSidePanel}
           deferSegmentHighlight={deferSidePanelHighlight}
         />
+        {gridPagination && isHeaderCompactToolbar ? (
+          <div className={styles.headerGridPagination}>{headerPagination}</div>
+        ) : null}
       </div>
     </div>
   );

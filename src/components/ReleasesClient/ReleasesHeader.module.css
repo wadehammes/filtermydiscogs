@@ -29,22 +29,36 @@
     align-items: center;
     color: var(--muted-foreground);
     display: flex;
+    flex: 1;
     flex-wrap: wrap;
     font-family: var(--font-family-meta);
     font-size: var(--text-meta-sm);
     gap: var(--space-2);
-    flex: 1;
+    line-height: 1.4;
     margin: 0;
+    min-block-size: 2.25rem;
     min-width: 0;
 
     @media (width >= 1024px) {
       flex: initial;
+      min-block-size: 0;
     }
   }
 
   .releaseCount {
     margin: 0;
+    white-space: nowrap;
   }
+
+  .headerTextWithPagination {
+    flex-wrap: nowrap;
+    gap: var(--space-4);
+  }
+}
+
+.headerTextGridPagination {
+  display: flex;
+  flex-shrink: 0;
 }
 
 .loadingIcon {
@@ -66,8 +80,19 @@
   align-items: center;
   display: flex;
   flex-shrink: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-2);
+
+  @media (width <= 768px) {
+    min-block-size: calc(2.25rem + 4px);
+    min-inline-size: 7.5rem;
+  }
+
+  @media (width >= 1024px) {
+    & > * {
+      flex-shrink: 0;
+    }
+  }
 }
 
 .viewToggleDesktop {
@@ -76,4 +101,17 @@
   @media (width >= 1024px) {
     display: flex;
   }
+}
+
+.sidePanelToggleDesktop {
+  display: none;
+
+  @media (width >= 1024px) {
+    display: flex;
+  }
+}
+
+.headerGridPagination {
+  display: flex;
+  flex-shrink: 0;
 }

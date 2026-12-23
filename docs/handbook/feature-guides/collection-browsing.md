@@ -4,7 +4,7 @@
 
 - After the first sync, `/collection` can show releases quickly from local cache while pages still stream from Discogs in the background.
 - Filters and sort apply instantly on the cached set.
-- Large collections paginate without loading every release into memory on day one.
+- Large collections sync from Discogs in the background (IndexedDB + React Query) while the grid shows **paged slices** of the filtered in-memory list (50 per page). Grid page changes update **`?page=`** (1-based, omitted on page 1) so browser **Back** / **Forward** move between pages; filter/sort/search resets clear **`page`**.
 
 ## Moving parts
 
@@ -13,7 +13,7 @@
 | Login | [`CollectionCachePrepGate`](../../../src/components/CollectionCachePrepGate/CollectionCachePrepGate.component.tsx) hydrates IndexedDB → React Query when a username exists |
 | Pagination | [`useCollectionData`](../../../src/hooks/useCollectionData.hook.ts) fetches pages via `api.collection` |
 | Client list | [`allReleasesAtom`](../../../src/atoms/filters.atoms.ts) receives merged pages |
-| UI | [`ReleasesClient`](../../../src/components/ReleasesClient/ReleasesClient.component.tsx) + Jotai-derived lists |
+| UI | [`ReleasesClient`](../../../src/components/ReleasesClient/ReleasesClient.component.tsx) + Jotai-derived lists; filtered grid uses **50** releases per page via [`CollectionGridPagination`](../../../src/components/ReleasesClient/CollectionGridPagination.component.tsx) (full page numbers on wide layout, prev/next + “n of m” on compact) while Discogs pages still sync in the background |
 
 ## Decisions & rationale
 

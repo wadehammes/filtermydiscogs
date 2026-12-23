@@ -4,12 +4,12 @@ import { useReleasesClient } from "src/hooks/useReleasesClient.hook";
 import {
   applyUrl,
   buildSinglePageCollection,
-  INITIAL_VISIBLE_RELEASES,
+  COLLECTION_GRID_PAGE_SIZE_TEST,
   mockFetchDiscogsCollection,
   mockUpdateUserPreferences,
   mockUsePathname,
   mockUseRouter,
-  setupReleasesClientInfiniteScrollBeforeEach,
+  setupReleasesClientPaginationBeforeEach,
 } from "src/hooks/useReleasesClient.hook.spec.helpers";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { userPreferencesFactory } from "src/tests/factories/UserPreferences.factory";
@@ -61,7 +61,7 @@ describe("useReleasesClient", () => {
     mockUpdateUserPreferences.mockResolvedValue(
       userPreferencesFactory.defaultsApiResponse(),
     );
-    setupReleasesClientInfiniteScrollBeforeEach();
+    setupReleasesClientPaginationBeforeEach();
     setupMockMatchMedia({ desktop: true });
     mockUsePathname.mockReturnValue("/collection");
     applyUrl("/collection");
@@ -100,7 +100,7 @@ describe("useReleasesClient", () => {
     });
   });
 
-  it("caps visible releases until the scroll sentinel expands the window", async () => {
+  it("shows only the first grid page of filtered releases", async () => {
     const releases = releaseFactory.buildList(150);
     mockApiResponse(
       true,
@@ -118,8 +118,9 @@ describe("useReleasesClient", () => {
     });
 
     expect(result.current.visibleReleases).toHaveLength(
-      INITIAL_VISIBLE_RELEASES,
+      COLLECTION_GRID_PAGE_SIZE_TEST,
     );
+    expect(result.current.pageCount).toBe(3);
   });
 
   it("exits random mode when switching to card view", async () => {

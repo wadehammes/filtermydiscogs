@@ -1,4 +1,5 @@
 import classNames from "classnames";
+import { CollectionSidePanelMobileNavIcons } from "src/components/CollectionSidePanelToggle/CollectionSidePanelMobileNavIcons.component";
 import { MobilePlaybackHeaderControl } from "src/components/MobilePlaybackHeaderControl/MobilePlaybackHeaderControl.component";
 import DiceIcon from "src/styles/icons/dice-thin.svg";
 import FilterIcon from "src/styles/icons/filter-thin.svg";
@@ -11,6 +12,7 @@ interface MobileMenuHeaderProps {
   isOpen: boolean;
   isRandomMode: boolean;
   shouldShowFilters: boolean;
+  shouldShowCollectionSidePanel: boolean;
   shouldShowCollectionCommand: boolean;
   collectionCommandAriaLabel: string;
   appliedFilterCount: number;
@@ -24,6 +26,7 @@ export const MobileMenuHeader = ({
   isOpen,
   isRandomMode,
   shouldShowFilters,
+  shouldShowCollectionSidePanel,
   shouldShowCollectionCommand,
   collectionCommandAriaLabel,
   appliedFilterCount,
@@ -91,6 +94,9 @@ export const MobileMenuHeader = ({
             </button>
           ) : null}
         </>
+      ) : null}
+      {shouldShowCollectionSidePanel ? (
+        <CollectionSidePanelMobileNavIcons />
       ) : null}
 
       <button

@@ -1,7 +1,8 @@
 .mobileNav {
   align-items: center;
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  padding-inline-start: var(--space-2);
 
   @media (width >= 1024px) {
     display: none;

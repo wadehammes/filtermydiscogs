@@ -11,6 +11,7 @@ import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { FiltersActionTypes } from "src/context/filters.context";
 import { ViewActionTypes } from "src/context/view.context";
 import { useCollectionLoadState } from "src/hooks/useCollectionData.hook";
+import { useCollectionGridPagination } from "src/hooks/useCollectionGridPagination.hook";
 import {
   useFilteredReleases,
   useFiltersDispatch,
@@ -31,15 +32,12 @@ import {
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { useReleasesDisplay } from "src/hooks/useReleasesDisplay.hook";
 import {
-  sliceVisibleReleases,
-  useReleasesVisibleWindow,
-} from "src/hooks/useReleasesVisibleWindow.hook";
-import {
   useCurrentView,
   usePreviousView,
   useViewDispatch,
 } from "src/hooks/useViewAtoms.hook";
 import type { DiscogsRelease } from "src/types";
+import { sliceCollectionGridPageReleases } from "src/utils/collectionGridPagination";
 
 interface UseReleasesClientOptions {
   scrollElement?: HTMLElement | null;
@@ -112,20 +110,29 @@ export const useReleasesClient = ({
     ],
   );
 
-  const { infiniteScrollRef, showAllLoadedMessage, visibleReleasesEndIndex } =
-    useReleasesVisibleWindow({
-      scrollElement,
-      gridSourceLength: gridSourceReleases.length,
-      isRandomMode,
-      visibleCountResetKey,
-      hasNextPage,
-      isFetchingNextPage,
-      hasReleases,
-    });
+  const {
+    pageIndex,
+    pageCount,
+    pageSize,
+    showAllLoadedMessage,
+    canGoPrev,
+    canGoNext,
+    goToPrevPage,
+    goToNextPage,
+    goToPageIndex,
+    isOnLaterGridPage,
+  } = useCollectionGridPagination({
+    scrollElement,
+    gridSourceLength: gridSourceReleases.length,
+    pageResetKey: visibleCountResetKey,
+    hasNextPage,
+    isFetchingNextPage,
+    hasReleases,
+  });
 
-  const visibleReleases = sliceVisibleReleases(
+  const visibleReleases = sliceCollectionGridPageReleases(
     filteredReleases,
-    visibleReleasesEndIndex,
+    pageIndex,
     isRandomMode,
     isSearching,
     deferredFilteredReleases,
@@ -227,8 +234,17 @@ export const useReleasesClient = ({
     isMobile,
     currentView,
 
-    infiniteScrollRef,
     visibleCountResetKey,
+
+    pageIndex,
+    pageCount,
+    pageSize,
+    canGoPrev,
+    canGoNext,
+    goToPrevPage,
+    goToNextPage,
+    goToPageIndex,
+    isOnLaterGridPage,
 
     sortedFilteredReleases,
 
