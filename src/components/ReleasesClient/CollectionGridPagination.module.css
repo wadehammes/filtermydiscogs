@@ -77,8 +77,9 @@
 }
 
 .nav[data-placement="footer"][data-layout="compact"] .segment {
-  min-height: 2.75rem;
-  min-width: 2.75rem;
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  padding-inline: var(--space-2);
 }
 
 .nav[data-placement="footer"][data-layout="wide"] .segment {
@@ -187,13 +188,42 @@
   width: auto;
 }
 
-.nav[data-layout="compact"][data-placement="footer"]:not(:has(.toolbar)) {
-  gap: var(--space-3);
-  padding-block: var(--space-4)
+.nav[data-layout="compact"][data-placement="footer"] {
+  align-items: center;
+  flex-flow: row nowrap;
+  gap: var(--space-2);
+  justify-content: space-between;
+  padding-block: var(--space-2)
     calc(
       var(--workspace-fab-bottom) +
-      3.25rem +
+      4.75rem +
       env(safe-area-inset-bottom, 0px)
     );
   padding-inline: var(--space-4);
+  width: 100%;
+}
+
+.nav[data-layout="compact"][data-placement="footer"] .rangeLabel {
+  flex: 1;
+  max-width: none;
+  min-width: 0;
+  padding-inline: 0;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.nav[data-layout="compact"][data-placement="footer"] .toolbar {
+  flex-shrink: 0;
+  padding-inline: 0;
+  width: auto;
+}
+
+.nav[data-layout="compact"][data-placement="footer"] .segmentedControl {
+  width: auto;
+}
+
+.nav[data-layout="compact"][data-placement="footer"] .compactPageLabel {
+  flex: initial;
+  font-size: var(--text-meta-sm);
+  padding-inline: var(--space-3);
 }
