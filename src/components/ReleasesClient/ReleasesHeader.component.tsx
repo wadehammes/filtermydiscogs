@@ -124,20 +124,12 @@ export const ReleasesHeader = ({
     />
   ) : null;
 
-  const showCompactHeaderPagination =
-    Boolean(gridPagination) && isHeaderCompactToolbar;
-
   return (
     <div
       className={classNames(styles.releasesHeader, {
         [styles.stuck]: isStuck,
-        [styles.releasesHeaderCompactGridPagination]:
-          showCompactHeaderPagination,
       })}
     >
-      {showCompactHeaderPagination ? (
-        <div className={styles.headerGridPagination}>{headerPagination}</div>
-      ) : null}
       <div
         className={classNames(styles.headerText, {
           [styles.headerTextWithPagination]:
@@ -186,6 +178,9 @@ export const ReleasesHeader = ({
           onSelectSidePanel={onSelectSidePanel}
           deferSegmentHighlight={deferSidePanelHighlight}
         />
+        {gridPagination && isHeaderCompactToolbar ? (
+          <div className={styles.headerGridPagination}>{headerPagination}</div>
+        ) : null}
       </div>
     </div>
   );

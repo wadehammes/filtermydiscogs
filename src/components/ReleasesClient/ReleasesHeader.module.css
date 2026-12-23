@@ -54,19 +54,6 @@
     flex-wrap: nowrap;
     gap: var(--space-4);
   }
-
-  &.releasesHeaderCompactGridPagination {
-    .headerText {
-      justify-content: flex-end;
-      text-align: end;
-    }
-
-    .headerControls {
-      @media (width <= 768px) {
-        min-inline-size: 0;
-      }
-    }
-  }
 }
 
 .headerTextGridPagination {
