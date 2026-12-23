@@ -70,7 +70,6 @@
 }
 
 .segment {
-  border-inline-start: none;
   flex-shrink: 0;
   min-height: 2.25rem;
   min-width: 2.25rem;
@@ -86,39 +85,13 @@
   min-width: 2.5rem;
 }
 
-.toolbarGroup {
-  align-items: stretch;
-  background: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-ui);
-  display: flex;
-  gap: 0;
+.segmentedControl {
   max-width: 100%;
   min-width: 0;
-  overflow: hidden;
-  padding: 1px;
-
-  & > :first-child {
-    border-start-start-radius: var(--segment-inset-radius);
-    border-end-start-radius: var(--segment-inset-radius);
-  }
-
-  & > :last-child {
-    border-start-end-radius: var(--segment-inset-radius);
-    border-end-end-radius: var(--segment-inset-radius);
-  }
 }
 
-.nav[data-layout="compact"] .toolbarGroup {
+.nav[data-layout="compact"] .segmentedControl {
   width: 100%;
-}
-
-.nav .toolbarGroup .segment {
-  border-inline-start: none;
-}
-
-.nav .toolbarGroup .segment + .segment {
-  border-inline-start: 1px solid var(--border);
 }
 
 .segmentIcon {
@@ -133,10 +106,6 @@
     background: var(--card);
     color: var(--foreground);
   }
-}
-
-.nav[data-layout="wide"] .navPrevSegment {
-  border-inline-end: 1px solid var(--border);
 }
 
 .navSegmentDisabled {
@@ -203,7 +172,7 @@
   width: auto;
 }
 
-.nav[data-layout="compact"][data-placement="header"] .toolbarGroup {
+.nav[data-layout="compact"][data-placement="header"] .segmentedControl {
   block-size: 100%;
   width: auto;
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { Toolbar } from "@base-ui/react/toolbar";
 import classNames from "classnames";
+import { IconButton } from "src/components/IconButton/IconButton.component";
+import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
 import {
   COLLECTION_GRID_PAGE_NEXT_ARIA_LABEL,
   COLLECTION_GRID_PAGE_PREV_ARIA_LABEL,
@@ -84,26 +85,29 @@ export const CollectionGridPagination = ({
       ) : null}
 
       {showToolbar ? (
-        <Toolbar.Root className={styles.toolbar}>
-          <Toolbar.Group className={styles.toolbarGroup}>
-            <Toolbar.Button
+        <div className={styles.toolbar}>
+          <SegmentedControl
+            legend={COLLECTION_GRID_PAGINATION_NAV_LABEL}
+            className={styles.segmentedControl}
+          >
+            <IconButton
               type="button"
               className={classNames(
                 segmentedStyles.segment,
                 styles.segment,
                 styles.navSegment,
-                styles.navPrevSegment,
                 {
                   [styles.navSegmentDisabled]: !canGoPrev,
                 },
               )}
+              iconClassName={styles.segmentIcon}
               data-testid="fmdCollectionGridPaginationPrev"
               aria-label={COLLECTION_GRID_PAGE_PREV_ARIA_LABEL}
               disabled={!canGoPrev}
               onClick={onPrevPage}
             >
-              <ChevronLeftThin className={styles.segmentIcon} aria-hidden />
-            </Toolbar.Button>
+              <ChevronLeftThin aria-hidden />
+            </IconButton>
 
             <span
               className={classNames(
@@ -141,7 +145,7 @@ export const CollectionGridPagination = ({
                   const isActive = item.page === pageIndex + 1;
 
                   return (
-                    <Toolbar.Button
+                    <button
                       key={`page-${item.page}`}
                       type="button"
                       className={classNames(
@@ -154,16 +158,18 @@ export const CollectionGridPagination = ({
                         },
                       )}
                       data-testid={`fmdCollectionGridPaginationPage-${item.page}`}
-                      aria-current={isActive ? "page" : undefined}
+                      {...definedProps({
+                        "aria-current": isActive ? "page" : undefined,
+                      })}
                       onClick={() => onGoToPage(item.page - 1)}
                     >
                       {item.page}
-                    </Toolbar.Button>
+                    </button>
                   );
                 })
               : null}
 
-            <Toolbar.Button
+            <IconButton
               type="button"
               className={classNames(
                 segmentedStyles.segment,
@@ -173,15 +179,16 @@ export const CollectionGridPagination = ({
                   [styles.navSegmentDisabled]: !canGoNext,
                 },
               )}
+              iconClassName={styles.segmentIcon}
               data-testid="fmdCollectionGridPaginationNext"
               aria-label={COLLECTION_GRID_PAGE_NEXT_ARIA_LABEL}
               disabled={!canGoNext}
               onClick={onNextPage}
             >
-              <ChevronRightThin className={styles.segmentIcon} aria-hidden />
-            </Toolbar.Button>
-          </Toolbar.Group>
-        </Toolbar.Root>
+              <ChevronRightThin aria-hidden />
+            </IconButton>
+          </SegmentedControl>
+        </div>
       ) : null}
     </Root>
   );
