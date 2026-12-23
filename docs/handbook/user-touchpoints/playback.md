@@ -16,7 +16,7 @@ Hub: [user-touchpoints.md](../user-touchpoints.md). Contract: [playback-embed-in
 | Similar tail | Queue grows without false skip | Partial batch map | `authenticated-similar-queue-playback`, `authenticated-discogs-release-batch-resilience` |
 | Similar sidebar | Page 1→2; restore page on reopen | Open peer release | `authenticated-release-modal-similar-pagination` |
 | Playlist drawer play | Row/footer play with stale `youtube_id` | Later row wins over slow earlier fetch | `authenticated-playlist-playback` |
-| Multi-track playlist | User-set id, Queue, Play, Next | Same-album distinct embeds; refresh then Play All | `authenticated-playlist-multi-track` |
+| Multi-track playlist | User-set id, Queue, Play, Next | Same-album distinct embeds; refresh then Play All; Next during delayed upcoming enrich | `authenticated-playlist-multi-track` |
 | Public playlist transport | See [public-share.md](public-share.md) | Rapid clicks | `public-playlist` |
 | Escape closes modal | Modal dismisses | Crate menu open needs Close | `authenticated-release-modal-history`; crate-menu Close **gap** |
 | Browser Back with modal | URL/modal stay consistent | | `authenticated-release-modal-history` |

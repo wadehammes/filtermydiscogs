@@ -8,10 +8,12 @@ import {
   e2eTrackTitle,
   e2eTrackTitleB,
 } from "src/tests/msw/e2eReleaseDetailData";
+import { createE2eDelayedReleaseByIdHandler } from "src/tests/msw/e2eReleaseHandlers";
 import {
   E2E_ALBUM_ONE,
   E2E_ALBUM_THREE,
   E2E_ALBUM_TWO,
+  E2E_DISCOGS_RELEASE_ID_THREE,
 } from "src/tests/msw/e2eSession.constants";
 import { E2E_TAG_DESKTOP_ONLY } from "./e2eProjectTags.constants";
 import { expect, test } from "./fixtures/msw.fixture";
@@ -185,5 +187,40 @@ test.describe("authenticated multi-track playlist playback (MSW + mock iframe)",
     await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
     await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
+  });
+
+  test("after Next while upcoming Discogs enrich is delayed, does not restore the skipped playlist row", {
+    tag: E2E_TAG_DESKTOP_ONLY,
+  }, async ({ page, network }) => {
+    stubMultiAlbumDiscogsEmbeds(network);
+    network.use(
+      createE2eDelayedReleaseByIdHandler({
+        delayMs: 4_000,
+        delayedReleaseIds: new Set([String(E2E_DISCOGS_RELEASE_ID_THREE)]),
+      }),
+    );
+    await openE2eMultiPlaylistDrawer(page);
+    const albumThreeDetail = page.waitForResponse(
+      (response) =>
+        response
+          .url()
+          .includes(`/api/release/${E2E_DISCOGS_RELEASE_ID_THREE}`) &&
+        response.ok(),
+      { timeout: 15_000 },
+    );
+    await playE2ePlaylistFromDrawerFooter(page);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2eNowPlayingRegionContains(page, e2eTrackTitle(E2E_ALBUM_ONE));
+    await clickE2eNextTrack(page);
+    await expectE2eNowPlayingRegionContains(page, e2eTrackTitle(E2E_ALBUM_TWO));
+    await expectE2ePlaybackReadyAfterQueueAdvance(page);
+    await albumThreeDetail;
+
+    await expect(
+      page.getByRole("button", { name: "Open playback queue, 1 tracks" }),
+    ).toBeVisible({ timeout: 30_000 });
+    await openPlaybackQueueDrawer(page, 1);
+    await expectQueueTrackOrder(page, [e2eTrackTitle(E2E_ALBUM_THREE)]);
   });
 });

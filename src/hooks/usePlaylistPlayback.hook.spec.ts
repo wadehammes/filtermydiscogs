@@ -1206,6 +1206,90 @@ describe("usePlaylistPlayback", () => {
     });
   });
 
+  it("when upcoming enrich finishes after Next, does not restore the consumed playlist row", async () => {
+    const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
+    const detail = buildE2eReleaseDetailWithYoutubeVideoId(
+      E2E_DISCOGS_RELEASE_ID_ONE,
+      E2E_ALBUM_ONE,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    let resolveEmbed: ((value: typeof detail) => void) | undefined;
+
+    mockApi.discogsRelease.mockImplementation(() => {
+      return new Promise((resolve) => {
+        resolveEmbed = resolve;
+      });
+    });
+
+    const firstTrack = playlistTrackRowFactory.opening({
+      youtube_id: "abc12345678",
+      youtube_id_user_set: true,
+    });
+    const secondTrack = playlistTrackRowFactory.opening({
+      track_key: "9001:A2",
+      track_position: "A2",
+      sort_order: 2,
+      track_title: "Second",
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    });
+    const thirdTrack = playlistTrackRowFactory.opening({
+      track_key: "9001:A3",
+      track_position: "A3",
+      sort_order: 3,
+      track_title: "Third",
+      youtube_id: null,
+      youtube_id_user_set: false,
+      discogs_release_id: E2E_DISCOGS_RELEASE_ID_ONE,
+    });
+    const tracks = [firstTrack, secondTrack, thirdTrack];
+    const remainingUpcoming = createQueueItem({
+      release,
+      trackPosition: "A3",
+      trackTitle: "Third",
+    });
+
+    const { result, rerender } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(firstTrack, tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalledWith(
+        expect.objectContaining({
+          trackPosition: "A1",
+          upcomingQueue: [
+            expect.objectContaining({ trackPosition: "A2" }),
+            expect.objectContaining({ trackPosition: "A3" }),
+          ],
+        }),
+      );
+    });
+
+    playbackSession.queue = [remainingUpcoming];
+    rerender();
+
+    await waitFor(() => {
+      expect(mockApi.discogsRelease).toHaveBeenCalled();
+    });
+
+    resolveEmbed?.(detail);
+
+    await waitFor(() => {
+      expect(queryClient.getQueryData(["discogsRelease", "900001"])).toEqual(
+        detail,
+      );
+    });
+
+    const restoredConsumedRow = mockReplaceUpcomingQueue.mock.calls.some(
+      (call) =>
+        Array.isArray(call[0]) &&
+        call[0].some((item: PlaybackQueueItem) => item.trackPosition === "A2"),
+    );
+
+    expect(restoredConsumedRow).toBe(false);
+  });
+
   it("warmPlaylistTrackPlayback no-ops when the row has no Discogs release id", () => {
     const prefetchQuery = jest.spyOn(queryClient, "prefetchQuery");
     mockUseAllReleases.mockReturnValueOnce([]);

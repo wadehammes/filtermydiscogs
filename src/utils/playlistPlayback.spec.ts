@@ -13,6 +13,7 @@ import {
   resolvePlaylistTracksToQueueItems,
   resolvePlaylistTrackToQueueItem,
   resolvePlaylistTrackYoutubeVideoIdForQueue,
+  resolveUpcomingQueueAfterPlaylistEnrich,
   shouldSyncUpcomingQueueToPlaylistOrder,
 } from "src/utils/playlistPlayback";
 
@@ -431,5 +432,91 @@ describe("isPlaylistTrackActiveInPlayback", () => {
     });
 
     expect(isPlaylistTrackActiveInPlayback(trackRow, playback)).toBe(true);
+  });
+});
+
+describe("resolveUpcomingQueueAfterPlaylistEnrich", () => {
+  const releaseOne = releaseFactory.withDisplayDefaults({
+    instance_id: "9001",
+  });
+  const releaseTwo = releaseFactory.withDisplayDefaults({
+    instance_id: "9002",
+  });
+  const releaseThree = releaseFactory.withDisplayDefaults({
+    instance_id: "9003",
+  });
+
+  const plannedSecond = createQueueItem({
+    release: releaseTwo,
+    trackPosition: "A1",
+    trackTitle: "Second",
+  });
+  const plannedThird = createQueueItem({
+    release: releaseThree,
+    trackPosition: "A1",
+    trackTitle: "Third",
+  });
+  const enrichedSecond = createQueueItem({
+    release: releaseTwo,
+    trackPosition: "A1",
+    trackTitle: "Second",
+    youtubeVideoId: "enrichedTwo1",
+  });
+  const enrichedThird = createQueueItem({
+    release: releaseThree,
+    trackPosition: "A1",
+    trackTitle: "Third",
+    youtubeVideoId: "enrichedThr1",
+  });
+  const queueBeforeStart = [
+    createQueueItem({
+      release: releaseOne,
+      trackPosition: "A1",
+      trackTitle: "Previous session",
+    }),
+  ];
+
+  it("copies enriched youtube ids onto upcoming rows that still match the planned start queue", () => {
+    expect(
+      resolveUpcomingQueueAfterPlaylistEnrich({
+        currentQueue: [plannedSecond, plannedThird],
+        plannedUpcoming: [plannedSecond, plannedThird],
+        queueBeforeStart,
+        enrichedUpcoming: [enrichedSecond, enrichedThird],
+      }),
+    ).toEqual([enrichedSecond, enrichedThird]);
+  });
+
+  it("keeps the remaining upcoming row after Next and does not restore the consumed track", () => {
+    expect(
+      resolveUpcomingQueueAfterPlaylistEnrich({
+        currentQueue: [plannedThird],
+        plannedUpcoming: [plannedSecond, plannedThird],
+        queueBeforeStart,
+        enrichedUpcoming: [enrichedSecond, enrichedThird],
+      }),
+    ).toEqual([enrichedThird]);
+  });
+
+  it("applies the full enriched upcoming list when the live queue is still the pre-start snapshot", () => {
+    expect(
+      resolveUpcomingQueueAfterPlaylistEnrich({
+        currentQueue: queueBeforeStart,
+        plannedUpcoming: [plannedSecond, plannedThird],
+        queueBeforeStart,
+        enrichedUpcoming: [enrichedSecond, enrichedThird],
+      }),
+    ).toEqual([enrichedSecond, enrichedThird]);
+  });
+
+  it("returns null when current upcoming already has the enriched youtube ids", () => {
+    expect(
+      resolveUpcomingQueueAfterPlaylistEnrich({
+        currentQueue: [enrichedSecond, enrichedThird],
+        plannedUpcoming: [plannedSecond, plannedThird],
+        queueBeforeStart,
+        enrichedUpcoming: [enrichedSecond, enrichedThird],
+      }),
+    ).toBeNull();
   });
 });
