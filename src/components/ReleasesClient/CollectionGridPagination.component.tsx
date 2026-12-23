@@ -53,6 +53,7 @@ export const CollectionGridPagination = ({
     totalCount,
   );
   const pageItems = buildCollectionGridPageItems(pageCount, pageIndex);
+  const showDesktopPageNumbers = !isCompactLayout && placement === "footer";
   const showRange = placement === "footer";
   const showToolbar =
     !isCompactLayout ||
@@ -63,7 +64,9 @@ export const CollectionGridPagination = ({
     <nav
       className={styles.nav}
       aria-label={COLLECTION_GRID_PAGINATION_NAV_LABEL}
-      data-layout={isCompactLayout ? "compact" : "wide"}
+      data-layout={
+        placement === "header" || isCompactLayout ? "compact" : "wide"
+      }
       data-placement={placement}
       data-on-later-page={isOnLaterGridPage ? "true" : "false"}
       data-testid="fmdCollectionGridPagination"
@@ -110,47 +113,49 @@ export const CollectionGridPagination = ({
               {formatCollectionGridPageLabel(pageIndex, pageCount)}
             </span>
 
-            {pageItems.map((item, index) => {
-              if (item.type === "ellipsis") {
-                return (
-                  <span
-                    key={`ellipsis-${index}`}
-                    className={classNames(
-                      segmentedStyles.segment,
-                      styles.segment,
-                      styles.pageEllipsis,
-                      styles.desktopPageItem,
-                    )}
-                    aria-hidden
-                  >
-                    …
-                  </span>
-                );
-              }
+            {showDesktopPageNumbers
+              ? pageItems.map((item, index) => {
+                  if (item.type === "ellipsis") {
+                    return (
+                      <span
+                        key={`ellipsis-${index}`}
+                        className={classNames(
+                          segmentedStyles.segment,
+                          styles.segment,
+                          styles.pageEllipsis,
+                          styles.desktopPageItem,
+                        )}
+                        aria-hidden
+                      >
+                        …
+                      </span>
+                    );
+                  }
 
-              const isActive = item.page === pageIndex + 1;
+                  const isActive = item.page === pageIndex + 1;
 
-              return (
-                <Toolbar.Button
-                  key={`page-${item.page}`}
-                  type="button"
-                  className={classNames(
-                    segmentedStyles.segment,
-                    styles.segment,
-                    styles.desktopPageItem,
-                    styles.pageNumberSegment,
-                    {
-                      [segmentedStyles.active]: isActive,
-                    },
-                  )}
-                  data-testid={`fmdCollectionGridPaginationPage-${item.page}`}
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={() => onGoToPage(item.page - 1)}
-                >
-                  {item.page}
-                </Toolbar.Button>
-              );
-            })}
+                  return (
+                    <Toolbar.Button
+                      key={`page-${item.page}`}
+                      type="button"
+                      className={classNames(
+                        segmentedStyles.segment,
+                        styles.segment,
+                        styles.desktopPageItem,
+                        styles.pageNumberSegment,
+                        {
+                          [segmentedStyles.active]: isActive,
+                        },
+                      )}
+                      data-testid={`fmdCollectionGridPaginationPage-${item.page}`}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => onGoToPage(item.page - 1)}
+                    >
+                      {item.page}
+                    </Toolbar.Button>
+                  );
+                })
+              : null}
 
             <Toolbar.Button
               type="button"
