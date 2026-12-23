@@ -89,6 +89,6 @@ describe("CollectionGridPagination", () => {
     );
     expect(
       screen.getByTestId("fmdCollectionGridPaginationCompactPage"),
-    ).toHaveTextContent("Showing 51–100 of 220 releases");
+    ).toHaveTextContent("2 of 5");
   });
 });

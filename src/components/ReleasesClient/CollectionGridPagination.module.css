@@ -175,14 +175,6 @@
   padding-inline: var(--space-3);
 }
 
-.nav[data-placement="header"] .toolbarRangeLabel {
-  font-family: var(--font-family-meta);
-  font-size: var(--text-meta-sm);
-  font-variant-numeric: tabular-nums;
-  padding-inline: var(--space-3);
-  white-space: nowrap;
-}
-
 .nav[data-layout="wide"][data-placement="header"] {
   gap: 0;
   margin: 0;
