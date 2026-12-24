@@ -4,9 +4,7 @@ import { e2eReleaseCards } from "./authenticatedExpectations";
 import { isDesktopAppNavViewport } from "./viewportLayout";
 
 export const expectShowingReleaseCount = async (page: Page, count: number) => {
-  await expect(
-    page.getByText(`Showing ${count} releases`, { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText(String(count), { exact: true })).toBeVisible();
 };
 
 export const expectDefaultE2eCollectionSummary = async (page: Page) => {

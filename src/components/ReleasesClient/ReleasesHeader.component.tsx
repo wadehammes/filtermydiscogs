@@ -114,7 +114,7 @@ export const ReleasesHeader = ({
         gridPagination.pageSize,
         gridPagination.totalCount,
       )
-    : `Showing ${releaseCount} releases`;
+    : String(releaseCount);
 
   const headerPagination = gridPagination ? (
     <CollectionGridPagination

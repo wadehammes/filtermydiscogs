@@ -32,15 +32,11 @@ export const formatCollectionGridRangeLabel = (
   const start = pageIndex * pageSize + 1;
   const end = Math.min((pageIndex + 1) * pageSize, totalCount);
 
-  return `Showing ${start}–${end} of ${totalCount}`;
+  return `${start}–${end} of ${totalCount}`;
 };
 
 export const formatCollectionGridToolbarRangeLabel = (
   pageIndex: number,
   pageSize: number,
   totalCount: number,
-): string => {
-  const range = formatCollectionGridRangeLabel(pageIndex, pageSize, totalCount);
-
-  return range ? `${range} releases` : "";
-};
+): string => formatCollectionGridRangeLabel(pageIndex, pageSize, totalCount);
