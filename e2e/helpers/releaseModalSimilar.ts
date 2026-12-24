@@ -1,5 +1,6 @@
 import type { NetworkFixture } from "@msw/playwright";
 import { expect, type Page } from "@playwright/test";
+import { COLLECTION_RELEASE_COUNT_STATUS_TEST_ID } from "src/constants/collectionGridPagination.constants";
 import { buildE2eSimilarModalShuffleCollectionReleases } from "src/tests/msw/e2eCollectionData";
 import { createE2eCollectionPageHandler } from "src/tests/msw/e2eCollectionHandlers";
 import { createE2eReleaseByIdHandler } from "src/tests/msw/e2eReleaseHandlers";
@@ -24,8 +25,8 @@ export const gotoReleasesWorkspaceForSimilarModal = async (page: Page) => {
   await expect(page).toHaveURL(/\/collection/, { timeout: 60_000 });
   await expectNotOnLogin(page);
   await expect(
-    page.getByText(String(releases.length), { exact: true }),
-  ).toBeVisible({ timeout: 30_000 });
+    page.getByTestId(COLLECTION_RELEASE_COUNT_STATUS_TEST_ID),
+  ).toHaveText(String(releases.length), { timeout: 30_000 });
   await expect(
     page.getByRole("button", {
       name: `Open release details for ${E2E_ALBUM_ONE}`,

@@ -10,7 +10,12 @@ import {
 } from "src/components/ReleasesClient/CollectionGridPagination.component";
 import { Spinner } from "src/components/Spinner/Spinner.component";
 import { ViewToggle } from "src/components/ViewToggle/ViewToggle.component";
-import { formatCollectionGridToolbarRangeLabel } from "src/constants/collectionGridPagination.constants";
+import {
+  COLLECTION_RELEASE_COUNT_STATUS_TEST_ID,
+  formatCollectionGridRangeAccessibleLabel,
+  formatCollectionGridToolbarRangeLabel,
+  formatCollectionReleaseCountAccessibleLabel,
+} from "src/constants/collectionGridPagination.constants";
 import {
   COLLECTION_HEADER_COMPACT_TOOLBAR_MEDIA_QUERY,
   COLLECTION_HEADER_INLINE_PAGINATION_MIN_PX,
@@ -18,6 +23,7 @@ import {
 import type { CollectionSidePanelMode } from "src/hooks/useCrateDrawer.hook";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
+import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleasesHeader.module.css";
 
 interface ReleasesHeaderProps {
@@ -116,6 +122,14 @@ export const ReleasesHeader = ({
       )
     : String(releaseCount);
 
+  const releaseCountAccessibleLabel = gridPagination
+    ? formatCollectionGridRangeAccessibleLabel(
+        gridPagination.pageIndex,
+        gridPagination.pageSize,
+        gridPagination.totalCount,
+      )
+    : formatCollectionReleaseCountAccessibleLabel(releaseCount);
+
   const headerPagination = gridPagination ? (
     <CollectionGridPagination
       {...gridPagination}
@@ -147,7 +161,14 @@ export const ReleasesHeader = ({
             <span>Loading releases...</span>
           </span>
         ) : (
-          <p role="status" className={styles.releaseCount}>
+          <p
+            role="status"
+            className={styles.releaseCount}
+            data-testid={COLLECTION_RELEASE_COUNT_STATUS_TEST_ID}
+            {...definedProps({
+              "aria-label": releaseCountAccessibleLabel,
+            })}
+          >
             {releaseCountLabel}
           </p>
         )}

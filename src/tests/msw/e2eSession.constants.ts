@@ -18,6 +18,10 @@ export function e2eCollectionSummaryLabel(): string {
   return String(E2E_COLLECTION_RELEASE_COUNT);
 }
 
+export function e2eCollectionSummaryAccessibleLabel(): string {
+  return `Showing ${E2E_COLLECTION_RELEASE_COUNT} releases`;
+}
+
 export function e2eDashboardCollectionHeading(): string {
   return `${E2E_AUTH_USERNAME}'s collection`;
 }

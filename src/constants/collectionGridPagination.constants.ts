@@ -1,3 +1,6 @@
+export const COLLECTION_RELEASE_COUNT_STATUS_TEST_ID =
+  "fmdCollectionReleaseCount";
+
 export const COLLECTION_GRID_PAGE_PREV_ARIA_LABEL = "Previous collection page";
 
 export const COLLECTION_GRID_PAGE_NEXT_ARIA_LABEL = "Next collection page";
@@ -40,3 +43,17 @@ export const formatCollectionGridToolbarRangeLabel = (
   pageSize: number,
   totalCount: number,
 ): string => formatCollectionGridRangeLabel(pageIndex, pageSize, totalCount);
+
+export const formatCollectionReleaseCountAccessibleLabel = (
+  releaseCount: number,
+): string => `Showing ${releaseCount} releases`;
+
+export const formatCollectionGridRangeAccessibleLabel = (
+  pageIndex: number,
+  pageSize: number,
+  totalCount: number,
+): string => {
+  const range = formatCollectionGridRangeLabel(pageIndex, pageSize, totalCount);
+
+  return range ? `Showing ${range} releases` : "";
+};
