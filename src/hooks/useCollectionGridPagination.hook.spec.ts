@@ -82,4 +82,46 @@ describe("useCollectionGridPagination", () => {
 
     expect(result.current.pageIndex).toBe(0);
   });
+
+  it("when the URL page is ahead of loaded releases and more pages remain, keeps that page", () => {
+    applyUrl("/collection?page=3");
+
+    const { result, rerender } = renderFeatureHook(
+      ({ length, hasNextPage }: { length: number; hasNextPage: boolean }) =>
+        useCollectionGridPagination({
+          scrollElement: null,
+          gridSourceLength: length,
+          pageResetKey: "stable",
+          hasNextPage,
+          isFetchingNextPage: false,
+          hasReleases: true,
+          urlSync: true,
+        }),
+      { initialProps: { length: 50, hasNextPage: true } },
+    );
+
+    expect(result.current.pageIndex).toBe(2);
+
+    rerender({ length: 150, hasNextPage: false });
+
+    expect(result.current.pageIndex).toBe(2);
+  });
+
+  it("when collection loading finishes and the URL page is still out of range, clamps to the last page", () => {
+    applyUrl("/collection?page=9");
+
+    const { result } = renderFeatureHook(() =>
+      useCollectionGridPagination({
+        scrollElement: null,
+        gridSourceLength: 80,
+        pageResetKey: "stable",
+        hasNextPage: false,
+        isFetchingNextPage: false,
+        hasReleases: true,
+        urlSync: true,
+      }),
+    );
+
+    expect(result.current.pageIndex).toBe(1);
+  });
 });

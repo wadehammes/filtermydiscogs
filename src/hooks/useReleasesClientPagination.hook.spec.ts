@@ -121,6 +121,38 @@ describe("useReleasesClient grid pagination", () => {
     expect(mockUseSearchParams().get("page")).toBe("2");
   });
 
+  it("keeps the URL grid page while more collection pages are still loading", async () => {
+    applyUrl("/collection?page=2");
+    mockUseCollectionLoadState.mockReturnValue({
+      isLoading: true,
+      isError: false,
+      hasNextPage: true,
+      isFetchingNextPage: true,
+      queryError: null,
+    });
+
+    mockApiResponse(
+      true,
+      mockFetchDiscogsCollection,
+      buildSinglePageCollection(releaseFactory.buildList(50)),
+      new Error("fail"),
+    );
+
+    const scrollElement = document.createElement("div");
+    const { result } = renderFeatureHook(
+      () => useReleasesClientHarness(scrollElement),
+      {
+        authInitialState: testAuthenticatedAuthState,
+      },
+    );
+
+    await waitFor(() => {
+      expect(result.current.releaseCount).toBe(50);
+    });
+    expect(result.current.pageIndex).toBe(1);
+    expect(mockUseSearchParams().get("page")).toBe("2");
+  });
+
   it("opens the grid page from the URL on first paint", async () => {
     applyUrl("/collection?page=2");
 

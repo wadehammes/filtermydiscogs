@@ -52,10 +52,11 @@ export const useCollectionGridPagination = ({
   const urlPageIndex = urlSync
     ? parseCollectionGridPageIndexFromSearchParams(searchParams)
     : pageIndex;
-  const clampedPageIndex = clampCollectionGridPageIndex(
-    urlPageIndex,
-    pageCount,
-  );
+  const shouldDeferUpperPageClamp =
+    urlSync && (hasNextPage || isFetchingNextPage);
+  const clampedPageIndex = shouldDeferUpperPageClamp
+    ? Math.max(0, urlPageIndex)
+    : clampCollectionGridPageIndex(urlPageIndex, pageCount);
 
   if (pageResetLatchRef.current.pending) {
     if (urlSync && urlPageIndex === 0) {
