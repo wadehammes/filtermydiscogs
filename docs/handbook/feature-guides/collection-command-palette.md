@@ -246,7 +246,7 @@ Palette list layout, dotted row separators, docked preview actions, **Enter** / 
 
 Operator triage: [platform.md → Sentry runbook → Collection Ask feedback triage](../platform.md#sentry-runbook).
 
-**Tests:** [`useCollectionCommandPalette.hook.spec.ts`](../../src/hooks/useCollectionCommandPalette.hook.spec.ts) — interpret outcomes (`canSaveFromPreview`, failed interpret **`interpretMutation.isError`**, whitespace guard), plus [`CollectionCommandPalette.spec.tsx`](../../src/components/CollectionCommandPalette/CollectionCommandPalette.spec.tsx) and pick-report specs under `CollectionCommandSetListPickReport*`.
+**Tests:** [`useCollectionCommandPalette.hook.spec.ts`](../../src/hooks/useCollectionCommandPalette.hook.spec.ts) — interpret outcomes (`canSaveFromPreview`, failed interpret **`interpretMutation.isError`**, whitespace guard), **`mod+shift+k`** shortcut open/close outside typing targets, and **`clearPromptHistory`** while the palette is open; plus [`CollectionCommandPalette.spec.tsx`](../../src/components/CollectionCommandPalette/CollectionCommandPalette.spec.tsx) and pick-report specs under `CollectionCommandSetListPickReport*`.
 
 
 ## Phase 2 (not in v1)

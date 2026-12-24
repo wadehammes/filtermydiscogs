@@ -17,9 +17,10 @@ import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import type { DiscogsRelease } from "src/types";
 import type { FacetOptions } from "src/types/filters.types";
 import { sanitizeCollectionCommandIntent } from "src/utils/collectionCommandIntent";
+import { recordCollectionCommandPromptHistory } from "src/utils/collectionCommandPromptHistory";
 import { computeFacetOptions } from "src/utils/computeFacetOptions";
 import { inactiveFilterSelectionDefaults } from "src/utils/filtersStorage";
-import { act, renderFeatureHook, waitFor } from "test-utils";
+import { act, fireEvent, renderFeatureHook, waitFor } from "test-utils";
 
 jest.mock("src/api/urls");
 
@@ -434,5 +435,58 @@ describe("useCollectionCommandPalette", () => {
     });
 
     expect(mockApi.interpretCollectionCommand).not.toHaveBeenCalled();
+  });
+
+  it("when the collection command shortcut is pressed outside typing targets, toggles the palette open and closed", () => {
+    const { result } = renderPaletteHook();
+
+    expect(result.current.open).toBe(false);
+
+    act(() => {
+      fireEvent.keyDown(document.body, {
+        key: "k",
+        code: "KeyK",
+        metaKey: true,
+        shiftKey: true,
+      });
+    });
+
+    expect(result.current.open).toBe(true);
+
+    act(() => {
+      fireEvent.keyDown(document.body, {
+        key: "k",
+        code: "KeyK",
+        metaKey: true,
+        shiftKey: true,
+      });
+    });
+
+    expect(result.current.open).toBe(false);
+  });
+
+  it("when clearPromptHistory is called, clears stored recent prompts while the palette is open", () => {
+    recordCollectionCommandPromptHistory({
+      userId: testAuthenticatedAuthState.userId ?? "123",
+      prompt: "techno from 2018",
+    });
+
+    const { result } = renderPaletteHook();
+
+    act(() => {
+      result.current.openPalette();
+    });
+
+    expect(result.current.promptHistory).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ prompt: "techno from 2018" }),
+      ]),
+    );
+
+    act(() => {
+      result.current.clearPromptHistory();
+    });
+
+    expect(result.current.promptHistory).toEqual([]);
   });
 });
