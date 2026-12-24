@@ -1,18 +1,29 @@
 import { expect, type Page } from "@playwright/test";
-import { e2eCollectionSummaryLabel } from "src/tests/msw/e2eSession.constants";
+import { COLLECTION_RELEASE_COUNT_STATUS_TEST_ID } from "src/constants/collectionGridPagination.constants";
+import {
+  e2eCollectionSummaryAccessibleLabel,
+  e2eCollectionSummaryLabel,
+} from "src/tests/msw/e2eSession.constants";
 import { e2eReleaseCards } from "./authenticatedExpectations";
 import { isDesktopAppNavViewport } from "./viewportLayout";
 
+const collectionReleaseCountStatus = (page: Page) =>
+  page.getByTestId(COLLECTION_RELEASE_COUNT_STATUS_TEST_ID);
+
 export const expectShowingReleaseCount = async (page: Page, count: number) => {
-  await expect(
-    page.getByText(`Showing ${count} releases`, { exact: true }),
-  ).toBeVisible();
+  const status = collectionReleaseCountStatus(page);
+  await expect(status).toBeVisible();
+  await expect(status).toHaveText(String(count));
 };
 
 export const expectDefaultE2eCollectionSummary = async (page: Page) => {
-  await expect(
-    page.getByText(e2eCollectionSummaryLabel(), { exact: true }),
-  ).toBeVisible();
+  const status = collectionReleaseCountStatus(page);
+  await expect(status).toBeVisible();
+  await expect(status).toHaveText(e2eCollectionSummaryLabel());
+  await expect(status).toHaveAttribute(
+    "aria-label",
+    e2eCollectionSummaryAccessibleLabel(),
+  );
 };
 
 export const searchReleasesCollection = async (page: Page, query: string) => {

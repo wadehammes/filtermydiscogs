@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { SIGN_IN_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
+import { COLLECTION_RELEASE_COUNT_STATUS_TEST_ID } from "src/constants/collectionGridPagination.constants";
 import {
   E2E_COLLECTION_RELEASE_COUNT,
   e2eCollectionSummaryLabel,
@@ -28,10 +29,8 @@ const switchToCardViewButton = (page: Page) =>
 
 export async function expectE2eCollectionLoaded(page: Page) {
   await expect(
-    page.getByText(e2eCollectionSummaryLabel(), { exact: true }),
-  ).toBeVisible({
-    timeout: 30_000,
-  });
+    page.getByTestId(COLLECTION_RELEASE_COUNT_STATUS_TEST_ID),
+  ).toHaveText(e2eCollectionSummaryLabel(), { timeout: 30_000 });
 
   await expect(async () => {
     let cardCount = await e2eReleaseCards(page).count();
