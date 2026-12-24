@@ -30,6 +30,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 | --------- | --- | ----------------------------------------- | --- | ------ |
 | 2025-12-20 | `src/lib/playlist.server.ts` | Server spec: create/update/delete playlist + track remove/reorder paths | #1744 | merged |
 | 2025-12-21 | `src/components/PlaylistDrawerFooter` | Footer spec: empty-state disable, Play last-played, rename save, delete confirm | #1758 | merged |
+| 2025-12-24 | `src/hooks/useCollectionCommandPalette.hook.ts` | Hook spec: palette shortcut toggle + clearPromptHistory | #1799 | open |
 
 ## handbook-fallow
 
