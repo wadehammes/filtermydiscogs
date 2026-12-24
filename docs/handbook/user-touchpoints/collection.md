@@ -5,6 +5,7 @@ Hub: [user-touchpoints.md](../user-touchpoints.md). Specs live under `e2e/authen
 | Touchpoint | Happy path | Edge / anti-pattern | E2E |
 | ---------- | ---------- | ------------------- | --- |
 | `/collection` load | Three MSW releases, summary count | Empty collection; slow pagination | `authenticated-releases` |
+| Grid pagination | 50 cards per page; `?page=` in the URL | Refresh on page 2 while Discogs pages are still loading | `authenticated-collection-grid-pagination` |
 | Desktop search | Narrows visible count | No matches; clear restores grid | match: `authenticated-releases-collection`; empty: `authenticated-collection-gaps` |
 | Mobile search | Filters drawer search | Close drawer keeps results | `authenticated-releases-collection` |
 | Genre & Style | Desktop combobox + mobile drawer | Exclude facet; stacked drawer z-index | genre: collection specs; exclude **gap**; drawer stack: `authenticated-filters-drawer` |

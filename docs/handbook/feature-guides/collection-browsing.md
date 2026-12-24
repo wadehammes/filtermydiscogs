@@ -4,7 +4,7 @@
 
 - After the first sync, `/collection` can show releases quickly from local cache while pages still stream from Discogs in the background.
 - Filters and sort apply instantly on the cached set.
-- Large collections sync from Discogs in the background (IndexedDB + React Query) while the grid shows **paged slices** of the filtered in-memory list (50 per page). Grid page changes update **`?page=`** (1-based, omitted on page 1) so browser **Back** / **Forward** move between pages; filter/sort/search resets clear **`page`**.
+- Large collections sync from Discogs in the background (IndexedDB + React Query) while the grid shows **paged slices** of the filtered in-memory list (50 per page). Grid page changes update **`?page=`** (1-based, omitted on page 1) so browser **Back** / **Forward** move between pages; filter/sort/search resets clear **`page`**. Out-of-range **`?page=`** is clamped only after Discogs sync finishes, so a refresh on page 2+ is not rewritten to page 1 while later collection pages are still loading.
 
 ## Moving parts
 

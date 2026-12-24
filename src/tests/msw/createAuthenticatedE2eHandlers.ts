@@ -19,9 +19,11 @@ import type { DiscogsRelease } from "src/types";
 export function createAuthenticatedE2eHandlers(options?: {
   authStatus?: AuthStatus;
   releases?: DiscogsRelease[];
+  collectionDelayMs?: number;
 }): RequestHandler[] {
   const authStatus = options?.authStatus ?? authStatusFactory.authenticated();
   const releases = options?.releases ?? buildE2eCollectionReleases();
+  const collectionDelayMs = options?.collectionDelayMs ?? 0;
 
   return [
     ...createDefaultAuthHandlers({ authStatus }),
@@ -31,7 +33,10 @@ export function createAuthenticatedE2eHandlers(options?: {
     ...createDefaultPublicCommunityStatsApiHandlers(),
     ...createDefaultPublicContactApiHandlers(),
     ...createDefaultCrateApiHandlers({ releases }),
-    ...createDefaultCollectionApiHandlers({ releases }),
+    ...createDefaultCollectionApiHandlers({
+      releases,
+      delayMs: collectionDelayMs,
+    }),
     ...createDefaultCollectionCommandApiHandlers(),
     ...createDefaultDashboardApiHandlers({ releases }),
     ...createDefaultReleaseApiHandlers(),

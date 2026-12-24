@@ -1,8 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 export const ensureCratesSidePanelSelected = async (page: Page) => {
-  const toggle = page.getByTestId("fmdCollectionSidePanelToggle");
-  const cratesButton = toggle.getByRole("button", {
+  const cratesButton = page.getByRole("button", {
     name: "Crates, open panel",
   });
 
