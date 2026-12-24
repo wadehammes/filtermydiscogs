@@ -17,6 +17,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 | Date (ET) | Key | Summary (one line: root cause) | PR | Status |
 | --------- | --- | ------------------------------ | --- | ------ |
 | 2026-12-23 | FMD-NEXTJS-M | Mobile coarse-pointer fast-network 5s arms + buffering zeroing infoDelivery prevented confirm | #1797 | open |
+| 2026-12-24 | FMD-NEXTJS-23 | OAuth request_token 429 surfaced as generic 500 in Sentry | #1803 | open |
 | 2025-12-19 | FMD-NEXTJS-20 | `sendResendEmail` — Resend HTTP/2 headers timeout on contact form; cap fetch + retry | #1741 | open |
 
 ## weekly-ops
