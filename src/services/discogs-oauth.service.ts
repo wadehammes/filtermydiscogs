@@ -383,13 +383,10 @@ class DiscogsOAuthService {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Request token error response:", {
-        status: response.status,
-        statusText: response.statusText,
-        body: errorText,
-      });
-      throw new Error(`Failed to get request token: ${response.status}`);
+      this.throwDiscogsHttpError(response, errorText, url);
     }
+
+    recordDiscogsRateLimitHeaders(response.headers);
 
     const responseText = await response.text();
     const params = new URLSearchParams(responseText);
@@ -443,13 +440,10 @@ class DiscogsOAuthService {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Access token error response:", {
-        status: response.status,
-        statusText: response.statusText,
-        body: errorText,
-      });
-      throw new Error(`Failed to get access token: ${response.status}`);
+      this.throwDiscogsHttpError(response, errorText, url);
     }
+
+    recordDiscogsRateLimitHeaders(response.headers);
 
     const responseText = await response.text();
     const params = new URLSearchParams(responseText);
