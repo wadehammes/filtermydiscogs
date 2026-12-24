@@ -171,6 +171,16 @@ html:has([data-playback-dock-in-flow]) {
     );
   }
 
+  @media (width < 768px) {
+    [data-testid="fmdReleaseSidePanelFab"] {
+      bottom: calc(
+        var(--workspace-fab-bottom) +
+        var(--release-mini-player-stack-offset, 0px) +
+        3rem
+      );
+    }
+  }
+
   [data-releases-random-workspace] {
     padding-bottom: calc(
       var(--workspace-fab-bottom) +

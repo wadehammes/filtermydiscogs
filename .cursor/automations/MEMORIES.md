@@ -11,6 +11,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
 | 2026-12-24 | `collection-grid-page-clamp-during-load` | `useCollectionGridPagination` clamped `?page=` against the in-memory list while Discogs pages were still streaming, rewriting later pages to page 1 | #1800 | open |
+| 2026-12-24 | `phone-fab-dock-next-overlap` | Collection crate FAB sat on the phone playback dock and intercepted **Next track** taps | #1801 | open |
 
 ## sentry-incident
 
