@@ -10,7 +10,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
-| 2026-12-23 | `playlist-enrich-queue-rewind` | `usePlaylistPlayback` async upcoming enrich called `replaceUpcomingQueue` with the original playlist tail after Next, restoring consumed rows | #1794 | open |
+| 2026-12-24 | `collection-grid-page-clamp-during-load` | `useCollectionGridPagination` clamped `?page=` against the in-memory list while Discogs pages were still streaming, rewriting later pages to page 1 | #1800 | open |
 
 ## sentry-incident
 

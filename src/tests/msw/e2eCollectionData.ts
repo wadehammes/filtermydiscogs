@@ -86,6 +86,21 @@ export const buildE2eCollectionReleasesWithExactDuplicate =
     ];
   };
 
+export const E2E_GRID_PAGINATION_RELEASE_COUNT = 120;
+
+export const buildE2eGridPaginationCollectionReleases = (): DiscogsRelease[] =>
+  Array.from({ length: E2E_GRID_PAGINATION_RELEASE_COUNT }, (_, index) =>
+    buildE2eCollectionRelease({
+      title: `Grid Album ${index + 1}`,
+      instanceId: `e2e-grid-${index + 1}`,
+      discogsReleaseId: 20_000 + index,
+      dateAdded: new Date(Date.UTC(2024, 0, (index % 27) + 1)).toISOString(),
+      styles: ["Indie Rock"],
+      formatName: "Vinyl",
+      year: 2020,
+    }),
+  );
+
 export const buildE2eCollectionReleases = (): DiscogsRelease[] => {
   const now = new Date();
   const thisYear = new Date(now.getFullYear(), 0, 15).toISOString();
