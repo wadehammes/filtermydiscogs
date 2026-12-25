@@ -3,9 +3,35 @@ import {
   E2E_PLAYLIST_MULTI_NAME,
   E2E_PLAYLIST_NAME,
   E2E_PLAYLIST_SAME_ALBUM_NAME,
+  E2E_PLAYLIST_SKIP_FORWARD_NAME,
+  E2E_PLAYLIST_TRACK_POSITION,
+  E2E_PLAYLIST_UNPLAYABLE_TRACK_TITLE,
 } from "src/tests/msw/e2ePlaylist.constants";
 import { e2eTrackRowTitle } from "src/tests/msw/e2eReleaseDetailData";
 import { E2E_ALBUM_ONE } from "src/tests/msw/e2eSession.constants";
+import { formatTrackPositionTitle } from "src/utils/userTrack";
+
+const selectE2ePlaylistByOptionName = async (
+  page: Page,
+  optionName: string,
+) => {
+  const selector = page.getByTestId("fmdPlaylistSelector");
+  await expect(selector).toBeVisible({ timeout: 15_000 });
+  await selector.getByRole("combobox").click();
+  await page.getByRole("option", { name: optionName }).click();
+};
+
+const playE2ePlaylistTrackFromRowByTitle = async (
+  page: Page,
+  trackRowTitle: string,
+) => {
+  await page
+    .getByTestId("fmdPlaylistDrawerTrackItem")
+    .filter({ hasText: trackRowTitle })
+    .locator("button")
+    .filter({ hasText: trackRowTitle })
+    .click();
+};
 
 export const openDesktopPlaylistDrawer = async (page: Page) => {
   await page
@@ -19,46 +45,46 @@ export const openDesktopPlaylistDrawer = async (page: Page) => {
 };
 
 export const selectE2ePlaylistInDrawer = async (page: Page) => {
-  const selector = page.getByTestId("fmdPlaylistSelector");
-  await expect(selector).toBeVisible({ timeout: 15_000 });
-  await selector.getByRole("combobox").click();
-  await page.getByRole("option", { name: `${E2E_PLAYLIST_NAME} (1)` }).click();
+  await selectE2ePlaylistByOptionName(page, `${E2E_PLAYLIST_NAME} (1)`);
 };
 
 export const selectE2eMultiTrackPlaylistInDrawer = async (page: Page) => {
-  const selector = page.getByTestId("fmdPlaylistSelector");
-  await expect(selector).toBeVisible({ timeout: 15_000 });
-  await selector.getByRole("combobox").click();
-  await page
-    .getByRole("option", { name: `${E2E_PLAYLIST_MULTI_NAME} (3)` })
-    .click();
+  await selectE2ePlaylistByOptionName(page, `${E2E_PLAYLIST_MULTI_NAME} (3)`);
 };
 
 export const selectE2eSameAlbumPlaylistInDrawer = async (page: Page) => {
-  const selector = page.getByTestId("fmdPlaylistSelector");
-  await expect(selector).toBeVisible({ timeout: 15_000 });
-  await selector.getByRole("combobox").click();
-  await page
-    .getByRole("option", { name: `${E2E_PLAYLIST_SAME_ALBUM_NAME} (2)` })
-    .click();
+  await selectE2ePlaylistByOptionName(
+    page,
+    `${E2E_PLAYLIST_SAME_ALBUM_NAME} (2)`,
+  );
+};
+
+export const selectE2eSkipForwardPlaylistInDrawer = async (page: Page) => {
+  await selectE2ePlaylistByOptionName(
+    page,
+    `${E2E_PLAYLIST_SKIP_FORWARD_NAME} (2)`,
+  );
 };
 
 export const playE2ePlaylistTrackFromRow = async (page: Page) => {
   await playE2ePlaylistTrackFromRowByAlbum(page, E2E_ALBUM_ONE);
 };
 
+export const playE2ePlaylistUnplayableTrackFromRow = async (page: Page) => {
+  await playE2ePlaylistTrackFromRowByTitle(
+    page,
+    formatTrackPositionTitle(
+      E2E_PLAYLIST_TRACK_POSITION,
+      E2E_PLAYLIST_UNPLAYABLE_TRACK_TITLE,
+    ),
+  );
+};
+
 export const playE2ePlaylistTrackFromRowByAlbum = async (
   page: Page,
   albumTitle: string,
 ) => {
-  const trackRowTitle = e2eTrackRowTitle(albumTitle);
-
-  await page
-    .getByTestId("fmdPlaylistDrawerTrackItem")
-    .filter({ hasText: trackRowTitle })
-    .locator("button")
-    .filter({ hasText: trackRowTitle })
-    .click();
+  await playE2ePlaylistTrackFromRowByTitle(page, e2eTrackRowTitle(albumTitle));
 };
 
 export const playE2ePlaylistFromDrawerFooter = async (page: Page) => {

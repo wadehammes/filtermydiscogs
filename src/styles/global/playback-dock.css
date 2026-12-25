@@ -160,7 +160,7 @@ html:has([data-global-playback-dock])
 
 html:has([data-playback-dock-in-flow]) {
   [data-playback-workspace-overlays] {
-    z-index: calc(var(--z-9-playback-dock) + 1);
+    z-index: var(--z-3-fixed);
   }
 
   [data-testid="fmdReleaseSidePanelFab"],
