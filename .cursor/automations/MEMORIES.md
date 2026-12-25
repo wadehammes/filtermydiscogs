@@ -10,7 +10,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
-| 2026-12-25 | `playlist-unplayable-row-skip-forward` | `playPlaylistTrack` claimed intent on the clicked unplayable key, then `planPlaylistPlaybackStart` skip-forwarded, so start was treated as superseded | TBD | open |
+| 2026-12-25 | `playlist-unplayable-row-skip-forward` | `playPlaylistTrack` claimed intent on the clicked unplayable key, then `planPlaylistPlaybackStart` skip-forwarded, so start was treated as superseded | #1804 | open |
 
 ## sentry-incident
 
