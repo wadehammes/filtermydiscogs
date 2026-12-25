@@ -28,8 +28,10 @@ import {
   playE2ePlaylistFromDrawerFooter,
   playE2ePlaylistTrackFromRow,
   playE2ePlaylistTrackFromRowByAlbum,
+  playE2ePlaylistUnplayableTrackFromRow,
   selectE2eMultiTrackPlaylistInDrawer,
   selectE2ePlaylistInDrawer,
+  selectE2eSkipForwardPlaylistInDrawer,
 } from "./helpers/playlistDrawer";
 import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
@@ -112,6 +114,22 @@ test.describe("authenticated playlist playback (MSW + mock iframe)", () => {
     await expect(
       page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
     ).not.toContainText(e2eTrackTitle(E2E_ALBUM_ONE));
+    await expectE2ePersistentEmbedSrcMatches(
+      page,
+      new RegExp(E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID),
+    );
+  });
+
+  test("when the clicked playlist row is unplayable, starts the next playable row", {
+    tag: E2E_TAG_DESKTOP_ONLY,
+  }, async ({ page }) => {
+    await gotoReleasesWorkspace(page);
+    await openDesktopPlaylistDrawer(page);
+    await selectE2eSkipForwardPlaylistInDrawer(page);
+    await playE2ePlaylistUnplayableTrackFromRow(page);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2eNowPlayingRegionContains(page, e2eTrackTitle(E2E_ALBUM_TWO));
     await expectE2ePersistentEmbedSrcMatches(
       page,
       new RegExp(E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID),

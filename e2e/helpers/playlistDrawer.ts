@@ -3,9 +3,12 @@ import {
   E2E_PLAYLIST_MULTI_NAME,
   E2E_PLAYLIST_NAME,
   E2E_PLAYLIST_SAME_ALBUM_NAME,
+  E2E_PLAYLIST_SKIP_FORWARD_NAME,
+  E2E_PLAYLIST_UNPLAYABLE_TRACK_TITLE,
 } from "src/tests/msw/e2ePlaylist.constants";
 import { e2eTrackRowTitle } from "src/tests/msw/e2eReleaseDetailData";
 import { E2E_ALBUM_ONE } from "src/tests/msw/e2eSession.constants";
+import { formatTrackPositionTitle } from "src/utils/userTrack";
 
 export const openDesktopPlaylistDrawer = async (page: Page) => {
   await page
@@ -43,8 +46,31 @@ export const selectE2eSameAlbumPlaylistInDrawer = async (page: Page) => {
     .click();
 };
 
+export const selectE2eSkipForwardPlaylistInDrawer = async (page: Page) => {
+  const selector = page.getByTestId("fmdPlaylistSelector");
+  await expect(selector).toBeVisible({ timeout: 15_000 });
+  await selector.getByRole("combobox").click();
+  await page
+    .getByRole("option", { name: `${E2E_PLAYLIST_SKIP_FORWARD_NAME} (2)` })
+    .click();
+};
+
 export const playE2ePlaylistTrackFromRow = async (page: Page) => {
   await playE2ePlaylistTrackFromRowByAlbum(page, E2E_ALBUM_ONE);
+};
+
+export const playE2ePlaylistUnplayableTrackFromRow = async (page: Page) => {
+  const trackRowTitle = formatTrackPositionTitle(
+    "A",
+    E2E_PLAYLIST_UNPLAYABLE_TRACK_TITLE,
+  );
+
+  await page
+    .getByTestId("fmdPlaylistDrawerTrackItem")
+    .filter({ hasText: trackRowTitle })
+    .locator("button")
+    .filter({ hasText: trackRowTitle })
+    .click();
 };
 
 export const playE2ePlaylistTrackFromRowByAlbum = async (
