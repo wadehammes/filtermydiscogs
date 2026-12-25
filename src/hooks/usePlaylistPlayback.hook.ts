@@ -304,6 +304,8 @@ export const usePlaylistPlayback = (options?: {
         return "unplayable";
       }
 
+      claimPlaylistPlayIntent(generation, plan.startRow.track_key);
+
       if (!isCurrentPlaylistPlaybackGeneration(generation)) {
         return "superseded";
       }
@@ -420,6 +422,7 @@ export const usePlaylistPlayback = (options?: {
     [
       allReleases,
       beginPlaylistPlaybackGeneration,
+      claimPlaylistPlayIntent,
       enrichPlaylistUpcomingQueue,
       isCurrentPlaylistPlaybackGeneration,
       isCurrentPlaylistPlayIntent,

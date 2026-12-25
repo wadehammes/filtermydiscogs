@@ -39,6 +39,16 @@ describe("sanitizeError database connection classification", () => {
     expect(result).toEqual(dbConnection503);
   });
 
+  it("when error carries Discogs API status, preserves upstream status", () => {
+    const error = new Error("Rate limited") as Error & { status: number };
+    error.status = 429;
+
+    expect(sanitizeError(error)).toEqual({
+      message: "Rate limited",
+      status: 429,
+    });
+  });
+
   it("when message is unrelated, returns generic 500 in production", () => {
     const env = process.env as Record<string, string | undefined>;
     const previousNodeEnv = env.NODE_ENV;

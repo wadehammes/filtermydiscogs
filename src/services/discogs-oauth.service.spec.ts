@@ -281,14 +281,36 @@ describe("discogsOAuthService", () => {
     );
   });
 
-  it("when getRequestToken fails, throws with the HTTP status", async () => {
+  it("when getRequestToken fails, throws DiscogsApiError with the HTTP status", async () => {
     mockDiscogsFetch.mockResolvedValue(
-      new Response("denied", { status: 401, statusText: "Unauthorized" }),
+      new Response(JSON.stringify({ message: "Invalid consumer." }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
     );
 
-    await expect(discogsOAuthService.getRequestToken()).rejects.toThrow(
-      "Failed to get request token: 401",
+    await expect(discogsOAuthService.getRequestToken()).rejects.toMatchObject({
+      message: "Invalid consumer.",
+      status: 401,
+    });
+  });
+
+  it("when getRequestToken is rate limited, maps Retry-After on Discogs errors", async () => {
+    mockDiscogsFetch.mockResolvedValue(
+      new Response(JSON.stringify({ message: "Rate limited" }), {
+        status: 429,
+        headers: {
+          "Content-Type": "application/json",
+          "Retry-After": "30",
+        },
+      }),
     );
+
+    await expect(discogsOAuthService.getRequestToken()).rejects.toMatchObject({
+      message: "Rate limited",
+      status: 429,
+      retryAfterSeconds: 30,
+    });
   });
 
   it("when getAccessToken succeeds, parses access tokens from the form body", async () => {
@@ -308,14 +330,20 @@ describe("discogsOAuthService", () => {
     });
   });
 
-  it("when getAccessToken fails, throws with the HTTP status", async () => {
+  it("when getAccessToken fails, throws DiscogsApiError with the HTTP status", async () => {
     mockDiscogsFetch.mockResolvedValue(
-      new Response("denied", { status: 403, statusText: "Forbidden" }),
+      new Response(JSON.stringify({ message: "Forbidden" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      }),
     );
 
     await expect(
       discogsOAuthService.getAccessToken("req", "secret", "bad"),
-    ).rejects.toThrow("Failed to get access token: 403");
+    ).rejects.toMatchObject({
+      message: "Forbidden",
+      status: 403,
+    });
   });
 
   it("when parallel GETs share the same URL, coalesces to one Discogs fetch", async () => {

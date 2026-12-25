@@ -272,6 +272,38 @@ describe("usePlaylistPlayback", () => {
     expect(mockStartPlayback).not.toHaveBeenCalled();
   });
 
+  it("when playPlaylistTrack starts on an unplayable row and a later row is playable, starts playback at the later row", async () => {
+    const unplayableTrack = playlistTrackRowFactory.opening({
+      track_key: "8888:A1",
+      track_position: "A1",
+      instance_id: "8888",
+      youtube_id: null,
+      discogs_release_id: null,
+    });
+    const playableTrack = playlistTrackRowFactory.opening({
+      track_key: "9001:A2",
+      track_position: "A2",
+      sort_order: 2,
+      track_title: "Second",
+    });
+    const tracks = [unplayableTrack, playableTrack];
+
+    const { result } = renderPlaylistPlaybackHook();
+
+    result.current.playPlaylistTrack(unplayableTrack, tracks);
+
+    await waitFor(() => {
+      expect(mockStartPlayback).toHaveBeenCalled();
+    });
+    expect(mockStartPlayback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        trackPosition: "A2",
+        trackTitle: "Second",
+      }),
+    );
+    expect(mockToastError).not.toHaveBeenCalled();
+  });
+
   it("syncPlaylistQueueToTrackOrder replaces the upcoming queue when it no longer matches playlist order", async () => {
     const release = releaseFactory.withDisplayDefaults({ instance_id: "9001" });
     const tracks = [
