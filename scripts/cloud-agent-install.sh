@@ -16,5 +16,5 @@ if [ "${CLOUD_AGENT_SKIP_PLAYWRIGHT:-}" = "1" ]; then
 fi
 
 echo "cloud-agent-install: Playwright Chromium …" >&2
-PLAYWRIGHT_CI_INSTALL_DEPS="${PLAYWRIGHT_CI_INSTALL_DEPS:-1}" \
+PLAYWRIGHT_CI_INSTALL_DEPS="${PLAYWRIGHT_CI_INSTALL_DEPS:-0}" \
   bash "${ROOT}/scripts/install-playwright-chromium-ci.sh"

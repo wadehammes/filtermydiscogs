@@ -520,8 +520,8 @@ Manual follow-up (out of repo): configure **Google Consent Mode v2** in the GTM 
 
 | Layer | What to do |
 | ----- | ---------- |
-| **Image** | Rebuild the **filtermydiscogs** Cloud Agent environment after [`.cursor/Dockerfile`](../../.cursor/Dockerfile) changes (Node + pnpm from [`.tool-versions`](../../.tool-versions), **`jq`**, **`st`** → **`gh stack`**, Chromium OS libs for Playwright). |
-| **Install** | [`environment.json`](../../.cursor/environment.json) runs [`cloud-agent-install.sh`](../../scripts/cloud-agent-install.sh): **`pnpm install`**, **`pnpm contract:emit`**, Playwright Chromium (**`CLOUD_AGENT_SKIP_PLAYWRIGHT=1`** to skip). |
+| **Image** | Rebuild the **filtermydiscogs** Cloud Agent environment after [`.cursor/Dockerfile`](../../.cursor/Dockerfile) changes (Node + pnpm from [`.tool-versions`](../../.tool-versions), **`jq`**, **`zsh`**, gist-backed **`st`** in **`~/bin`**, Chromium OS libs for Playwright). |
+| **Install** | [`environment.json`](../../.cursor/environment.json) runs [`cloud-agent-install.sh`](../../scripts/cloud-agent-install.sh): **`pnpm install`**, **`pnpm contract:emit`**, Playwright Chromium only (no **`install-deps`** — libs are in the image; **`CLOUD_AGENT_SKIP_PLAYWRIGHT=1`** to skip browsers). |
 | **Secrets** | [Cloud Agents → Secrets](https://cursor.com/dashboard/cloud-agents): mirror [README](../../README.md) / [environment variables](#environment-variables) (e.g. **`DATABASE_URL`**) plus [automation secrets](#cursor-automation-secrets). Re-select the environment on each automation after rotating secrets. |
 | **MCP** | Sentry via **Cursor plugin** (not a second entry in [`.cursor/mcp.json`](../../.cursor/mcp.json)); Slack for triage automations; Vercel / Resend / Fallow per [`.cursor/mcp.json`](../../.cursor/mcp.json). |
 | **Verify** | Pre-PR: **`pnpm verify:agent-pr-ready`** or **`mise run pr-ready`** ([`verify-agent-pr-ready.sh`](../../scripts/verify-agent-pr-ready.sh)). §9: **`pnpm verify:agent-pr-ready -- --e2e`** when Chromium installed; else **`subscribe_github_ci`** + documented deferral ([agent-workflow.md → Verification loops](agent-workflow.md#verification-loops-canonical)). |
