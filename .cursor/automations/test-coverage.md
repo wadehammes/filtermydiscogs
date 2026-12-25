@@ -33,6 +33,7 @@ Cron runs should **`git fetch origin staging`** at start when the checkout may b
 4. Before each spec edit: **llms.md** row for layer (Testing / factories) + anchor spec via Grep — one handbook subsection.
 5. **Forbidden** / **Avoid** — skim once at start; do not re-read each slot.
 6. [templates/test-coverage-output.md](./templates/test-coverage-output.md) — structure only until **CI follow-up** completes; final Slack **`is_final_message: true`** only when every PR opened this run is **green** or **fix-budget exhausted** (see CI section).
+7. **End of work** — [automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory): run **`/pre-merge-review`** and **`/handbook-review`** on each PR layer before treating that layer as ready.
 
 ---
 

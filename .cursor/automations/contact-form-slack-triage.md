@@ -55,6 +55,7 @@ Cursor may inject `slack_channel_id` and `slack_message_ts` from the Slack event
    - **`needs_maintainer`** — thread reply: questions + `@` maintainer ([template](./templates/contact-form-slack-triage-output.md#needs-maintainer)).
    - **`non_issue`** — short thread acknowledgment ([template](./templates/contact-form-slack-triage-output.md#non-issue)); no PR.
 7. **Compose** — [automation-slack-readability.md](./automation-slack-readability.md) + [templates/contact-form-slack-triage-output.md](./templates/contact-form-slack-triage-output.md) — **thread reply only** (not a channel broadcast).
+8. **End of work** — [automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory): run **`/pre-merge-review`** and **`/handbook-review`** before the thread reply when a fix PR or file edits landed.
 
 ---
 

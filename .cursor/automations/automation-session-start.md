@@ -34,7 +34,7 @@ Cursor automation settings: **Repository branch = `staging`** (match GitHub defa
 | 4 | [automation-pr-dedup.md](./automation-pr-dedup.md) | Before first PR and each new layer; includes **multi-PR stack** policy when **`max_prs` > 1** (Slack-only: skip) |
 | 4b | [automation-trigger-scope.md](./automation-trigger-scope.md) | **First turn** when the scheduler passes JSON — apply `open_pr`, `max_prs`, pinned Sentry issue/theme before discovery |
 | 5 | Handbook | **Only** rows listed in the runbook’s **Handbook** / **Handbook routing** bullet — open **that chapter once**, matching section headings only. Start from [non-negotiables.md](../../docs/handbook/non-negotiables.md) **only before the first `src/` edit**. Route via [llms.md](../../docs/handbook/llms.md) core table + [llms-tasks.md](../../docs/handbook/llms-tasks.md) **one section** — never load every handbook chapter. |
-| 6 | Skills | **One** skill when the runbook names it (e.g. `sentry`, `ops-health-check`, `stacked-prs`, `create-pr`, `nextjs-agent-skills` when editing `src/app` or layouts). Do not read [`.cursor/skills/README.md`](../skills/README.md) or unrelated skills. |
+| 6 | Skills | **One** skill when the runbook names it (e.g. `sentry`, `ops-health-check`, `stacked-prs`, `create-pr`, `nextjs-agent-skills` when editing `src/app` or layouts). **End of work** also loads [pre-merge-review](../skills/pre-merge-review/SKILL.md) and [handbook-review](../skills/handbook-review/SKILL.md) — see [End of work](#end-of-work-mandatory). Do not read [`.cursor/skills/README.md`](../skills/README.md) or unrelated skills. |
 | 7 | `AGENTS.md` | Rely on runbook + repo workspace rules unless the run explicitly debugs agent config |
 
 **Do not** “read the entire runbook” into context upfront if **Run path** lists section headings — jump to those sections.
@@ -59,6 +59,21 @@ Runbook may defer this until optional-PR gates pass (morning brief, weekly ops):
 2. Matching **llms.md** rows → one chapter section each
 3. Failing spec / TDD only for the files you change — do not load the whole Jest tree
 4. Pre-push / PR gates: [agent-workflow.md → Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) (scheduled-automation row)
+
+## End of work (mandatory)
+
+Every scheduled automation **must** run both reviews at the end of the run, after implementation and verification gates, and **before** the final Slack/run summary (and before treating a PR as ready):
+
+1. **`/pre-merge-review`** — follow [pre-merge-review/SKILL.md](../skills/pre-merge-review/SKILL.md) on this run’s branch diff vs the PR parent or **`staging`**. Scope is **branch changes** when the tree is clean.
+2. **`/handbook-review`** — follow [handbook-review/SKILL.md](../skills/handbook-review/SKILL.md) (cheap default unless the runbook already requires **`full staging snapshot`** or **`with-reviewers`**). Pre-merge-review Phase B **is** this handbook-review; still emit the handbook-review §5 report.
+
+| Run outcome | Reviews |
+| ----------- | ------- |
+| Commits, file edits, or an opened/updated PR | **Required** on that diff |
+| Slack-only / report-only with **no** file changes | Run both skills; if handbook-review §1 finds nothing relevant, record *no reviewable diff* and continue |
+| [handbook-fallow-drift.md](./handbook-fallow-drift.md) | Keep **`/handbook-review full staging snapshot`** as the run’s main review; still run **`/pre-merge-review`** on any fix-PR branch before treating that PR as ready |
+
+Fix **🔴** findings in the same run when the fix is in scope. Record remaining **🟡** / **⚪** in the run summary. Do not skip these reviews because `max_prs`, Slack-first, or CI subscribe already ran.
 
 ## Deliverables (write last)
 

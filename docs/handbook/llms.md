@@ -20,7 +20,7 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Duplicate fixes / repeat agent mistakes | [MEMORIES.md](../../.cursor/automations/MEMORIES.md) (open PRs) + **Grep** [decisions/agent-lessons.md](decisions/agent-lessons.md) |
 | Prod regression / user-visible bug triage | [agent-workflow.md → Production triage (user-facing behavior)](agent-workflow.md#production-triage-user-facing-behavior) — **TDD before observability-only fixes** |
 | Handbook review (diff vs conventions, before PR) | [handbook-review/SKILL.md](../../.cursor/skills/handbook-review/SKILL.md) — slash: [handbook-review.md](../../.cursor/commands/handbook-review.md) |
-| Pre-commit review (simplify + Bugbot + security + handbook) | [pre-merge-review/SKILL.md](../../.cursor/skills/pre-merge-review/SKILL.md) |
+| Pre-commit review (simplify + Bugbot + security + handbook) | [pre-merge-review/SKILL.md](../../.cursor/skills/pre-merge-review/SKILL.md) — slash: [pre-merge-review.md](../../.cursor/commands/pre-merge-review.md) |
 | Branch / stack / dependent PRs | [conventions.md §8](conventions.md#non-negotiables-substantive-work-and-agents) + [platform.md → Stacked PRs](platform.md#stacked-pull-requests-st) |
 | TypeScript, React, CSS, tests, TDD | [conventions.md](conventions.md) |
 | API routes, auth tiers, `api.*` map | [api-routes.md](api-routes.md) → [database.md](database.md#api-routes) |

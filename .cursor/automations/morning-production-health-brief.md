@@ -50,6 +50,7 @@ If the commit subject already contains **`(#1636 …)`**, you may cite **`#1636`
 4. Post Slack **first**.
 5. **Optional PR for fixable findings** — only if gates pass; then [sentry-incident-investigation.md](./sentry-incident-investigation.md) workflow + **automation-pr-dedup** + MEMORIES row (**Key** = `FMD-NEXTJS-*`) in the fix commit.
 6. Skip **Handbook before first edit** until optional PR starts.
+7. **End of work** — [automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory): run **`/pre-merge-review`** and **`/handbook-review`** before finishing (required when a fix PR or file edits landed).
 
 ---
 

@@ -29,6 +29,7 @@ Cron runs should **`git fetch origin staging`**.
 1. **Trigger / risky merge list** — `git log` window only (not full history).
 2. Vercel/Sentry **scoped** queries from **Process** — no broad production triage (morning brief owns that).
 3. **Slack message format** — last.
+4. **End of work** — [automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory): run **`/pre-merge-review`** and **`/handbook-review`** before finishing.
 
 ---
 

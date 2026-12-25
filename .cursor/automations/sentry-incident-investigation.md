@@ -37,6 +37,7 @@ Cron runs should **`git fetch origin staging`** at start when the checkout may b
 4. **Investigation process** (skip or minimal for acknowledgment mode) → Grep stack frames; minimal **Read**; hypothesis before code; **attempt repro** (E2E, hook, or context spec) on the user path when production triage applies — before concluding “no PR.”
 5. **Fix policy** + **Repo workflow** — only if opening a PR.
 6. **[automation-pr-dedup.md](./automation-pr-dedup.md)** immediately before `st create`.
+7. **End of work** — [automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory): run **`/pre-merge-review`** and **`/handbook-review`** before the final run summary.
 7. [templates/sentry-incident-output.md](./templates/sentry-incident-output.md) — only when writing the run summary / PR body; **match output mode from step 3**.
 8. **Handbook:** only before **`src/` edits** — `non-negotiables.md` + **llms.md** rows + [platform.md Sentry runbook](../../docs/handbook/platform.md#error-monitoring-sentry) (skip full pass for acknowledgment-only runs).
 9. **Skill:** [sentry/SKILL.md](../skills/sentry/SKILL.md) — MCP tool names only; no full skill index.
