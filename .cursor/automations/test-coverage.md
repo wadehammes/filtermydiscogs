@@ -270,6 +270,8 @@ pnpm handbook:check    # mandatory when src/ or test infra changed — not optio
 
 Use **`pnpm prep:changed`** when Ask/playback/Prisma paths were touched ([`scripts/prep-changed.sh`](../../scripts/prep-changed.sh)). **`pnpm lint:all` alone does not substitute for `pnpm handbook:check`.**
 
+**§9:** on substantive **`src/`** diffs, run **`pnpm test:e2e`** when Playwright is available; otherwise document *full e2e deferred* in the PR and rely on post-push **`subscribe_github_ci`** (smoke green ≠ §9).
+
 If tests are **flaky** or need real network/DB, document in the PR and **do not merge** fragile suites—stabilize or test at a lower layer (pure util).
 
 ## Output

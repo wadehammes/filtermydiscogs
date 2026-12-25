@@ -62,7 +62,7 @@ Reuse existing hooks, components, and `api.*`—no parallel implementations. Con
 | **`pnpm lint:all`** | Biome (changed vs staging), Stylelint, **`tsc:ci`**, Knip | No |
 | **`pnpm handbook:check`** | **`handbook-sync-check.sh`** + **`spec-pair-check.sh`** + handbook audit Jest | No — not optional when `src/` / test infra changed |
 | **`mise run pr-prep`** | **`lint:all`** + **`handbook:check`** + **`test:changed`** + **`fallow:audit`** | No |
-| **`mise run pr-ready`** / **`pnpm verify:agent-pr-ready`** | **`pr-prep`**; add **`-- --e2e`** for §9 when Playwright is installed | With **`--e2e`** only |
+| **`mise run pr-ready`** / **`pnpm verify:agent-pr-ready`** | **`pr-prep`** (falls back to pnpm steps when **`mise`** is absent); add **`-- --e2e`** for §9 when Playwright is installed | With **`--e2e`** only |
 | **`mise run ci`** | PR CI parity (unit + smoke e2e) | No |
 | **`mise run ci-full`** | Unit gates + full e2e (**`build:e2e`**) | Yes (CI-shaped §9) |
 | **`pnpm test:e2e`** | Full local suite (all viewport projects) | **Yes** (§9 default) |

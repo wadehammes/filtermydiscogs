@@ -57,8 +57,18 @@ export function collectAutomationRunbookViolations(repoRootPath) {
       "pnpm handbook:check",
     ]);
 
-  const hasSection9OrDeferral = (body) =>
-    matchesAny(body, ["pnpm test:e2e", "§9", "subscribe_github_ci", "ci-full"]);
+  const hasSection9OrDeferral = (body) => {
+    if (body.includes("pnpm test:e2e") || body.includes("ci-full")) {
+      return true;
+    }
+    if (/§9/.test(body)) {
+      return true;
+    }
+    if (/full e2e defer/i.test(body)) {
+      return true;
+    }
+    return false;
+  };
 
   const hasEndOfWork = (body) =>
     matchesAny(body, ["end-of-work-mandatory", "/pre-merge-review"]);
