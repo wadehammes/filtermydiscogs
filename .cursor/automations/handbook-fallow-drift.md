@@ -32,6 +32,7 @@ Cron runs should **`git fetch origin staging`** and compare against **`origin/st
 3. `pnpm fallow:audit` — capture new-only summary; do not load full Fallow task map.
 4. **Slack message format** — post first.
 5. **Optional PR** gates → **automation-pr-dedup** → minimal handbook/spec fix; **llms.md** rows for touched chapters only; MEMORIES row (**Key** = cluster slug) when opening a fix PR.
+6. **End of work** — [automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory): keep the snapshot **`/handbook-review`**; also run **`/pre-merge-review`** on any fix-PR branch before treating that PR as ready.
 
 ---
 

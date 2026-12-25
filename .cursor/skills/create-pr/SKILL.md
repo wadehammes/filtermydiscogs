@@ -106,7 +106,7 @@ Capture **`number`**, **`url`**, and **`headRefName`** for step 5.
 
 ### 5. Watch CI and fix (same session — do not stop at open)
 
-**create-pr is not done** when the PR exists. Keep working until **required checks** on GitHub finish (**pass**) or you are **blocked** (needs user secret/dashboard action).
+**create-pr is not done** when the PR exists. Keep working until **required checks** on GitHub finish (**pass**) or you are **blocked** (needs user secret/dashboard action). After the PR exists, also read GitHub **Bugbot** review comments, verify each finding, and implement confirmed ones ([automation-session-start.md → Bugbot PR comments](../../automations/automation-session-start.md#bugbot-pr-comments-mandatory-after-every-opened-pr)).
 
 ```bash
 gh pr checks <number> --watch --fail-fast

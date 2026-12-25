@@ -27,6 +27,7 @@ Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obe
 1. **Scope** + Sentry query (feedback tags only) — one `search_issues` pass.
 2. **Process** / triage bullets — platform.md Collection Ask section if tags match (Grep handbook for heading; do not load full discogs.md).
 3. **Slack message format** — last ([maintainer-locale.md](./maintainer-locale.md) for times).
+4. **End of work** — [automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory): run **`/pre-merge-review`** and **`/handbook-review`** before finishing.
 
 ---
 

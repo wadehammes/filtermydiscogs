@@ -31,6 +31,7 @@ Cron runs should **`git fetch origin staging`** at start. Merge changes to **`st
 2. `mise run ops-health` or `bash scripts/ops-health-check.sh` — use script output; do not manually re-run every sub-check unless fixing.
 3. **Slack message format** + post (maintainer-locale for dates).
 4. Per PR slot (up to **`max_prs`**, default **3**): **automation-pr-dedup** → stack workflow → [ops-health-check/SKILL.md](../skills/ops-health-check/SKILL.md) fix steps for **one** GHSA each; add **`weekly-ops`** MEMORIES row (**Key** = `GHSA-*`) in the same commit.
+5. **End of work** — [automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory): run **`/pre-merge-review`** and **`/handbook-review`** before finishing.
 
 ---
 

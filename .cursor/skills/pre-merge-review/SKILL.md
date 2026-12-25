@@ -60,7 +60,7 @@ Output is the skill §5 report (numbered 🔴 / 🟡 / ⚪) — paste under **Ha
 
 ## Phase C — Fixes
 
-Aggregate Phase A + B; dedupe; targeted fixes; **Deferred** for large refactors. `pnpm test -- <specs>`, `tsc --strict` when `src/` changed.
+Aggregate Phase A + B; dedupe; **fix all** findings and **high-value simplify** items (shared helpers, duplicated e2e/setup paths, unused branches in the diff). **Deferred** only for large refactors outside the current files. Re-run the reviews after fixes. `pnpm test -- <specs>`, `tsc --strict` when `src/` changed. Scheduled automations follow this same bar ([automation-session-start.md → End of work](../../automations/automation-session-start.md#end-of-work-mandatory)). After a PR is opened, also check GitHub **Bugbot** comments — they can find issues local simplify missed ([Bugbot PR comments](../../automations/automation-session-start.md#bugbot-pr-comments-mandatory-after-every-opened-pr)).
 
 ## Final report
 

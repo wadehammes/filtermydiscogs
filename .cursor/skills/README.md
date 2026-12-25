@@ -33,4 +33,4 @@ Short task checklists; **`docs/handbook/`** stays canonical. Load **one** skill 
 | [release-playback](./release-playback/SKILL.md)                       | Mini player, queue, embed                                  |
 | [oauth-and-session](./oauth-and-session/SKILL.md)                     | Login, cookies, OAuth routes                               |
 
-Glob rules: [`.cursor/rules/`](../rules/). Hooks: [`.cursor/hooks/README.md`](../hooks/README.md). Slash: **`/handbook-review`** → [@handbook-review](./handbook-review/SKILL.md); **`/create-pr`** → [@create-pr](./create-pr/SKILL.md).
+Glob rules: [`.cursor/rules/`](../rules/). Hooks: [`.cursor/hooks/README.md`](../hooks/README.md). Slash: **`/handbook-review`** → [@handbook-review](./handbook-review/SKILL.md); **`/pre-merge-review`** → [@pre-merge-review](./pre-merge-review/SKILL.md); **`/create-pr`** → [@create-pr](./create-pr/SKILL.md).

@@ -29,6 +29,7 @@ Cron runs should **`git fetch origin staging`** and **`git fetch --tags`**. Merg
 1. **Checklist** section — `gh pr list`, `gh run list`, tag diff; bounded `--json` queries only.
 2. **Slack message format** — last (maintainer-locale for times).
 3. No handbook load unless a checklist item fails and needs a one-line platform.md citation.
+4. **End of work** — [automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory): run **`/pre-merge-review`** and **`/handbook-review`** before finishing.
 
 ---
 

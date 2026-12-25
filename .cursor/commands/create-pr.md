@@ -13,5 +13,6 @@ Run the **[create-pr](../../.cursor/skills/create-pr/SKILL.md)** workflow on the
 5. **`st ss --auto`**
 6. **`gh pr edit`** (or **`gh pr create`**) with title and body — **execute on GitHub**, do not paste-only
 7. **`gh pr checks <number> --watch --fail-fast`** — on failure, **`gh run view --log-failed`**, fix, push, re-watch until green or blocked
+8. Read GitHub **Bugbot** review comments, verify each finding, and implement confirmed ones
 
 Return the PR URL and CI status (not “CI is running” alone if you can fix failures).

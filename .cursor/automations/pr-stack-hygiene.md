@@ -32,6 +32,7 @@ Cron runs should **`git fetch origin staging`** before interpreting CI against c
 3. **Process** steps 2–6 — classify; fix only **real failure** + high confidence.
 4. **automation-pr-dedup** before `st create fix/ci-*`; MEMORIES row (**Key** = `ci:<slug>`) when opening a CI/handbook fix PR.
 5. **Output template** — when writing the run summary.
+6. **End of work** — [automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory): run **`/pre-merge-review`** and **`/handbook-review`** before finishing.
 
 ---
 
