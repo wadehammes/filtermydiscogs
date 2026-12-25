@@ -29,7 +29,9 @@ export const SCHEDULED_RUNBOOKS = [
 const AUTOMATIONS_DIR = ".cursor/automations";
 
 const matchesAny = (text, patterns) =>
-  patterns.some((p) => (typeof p === "string" ? text.includes(p) : p.test(text)));
+  patterns.some((p) =>
+    typeof p === "string" ? text.includes(p) : p.test(text),
+  );
 
 export function collectAutomationRunbookViolations(repoRootPath) {
   const dir = path.join(repoRootPath, AUTOMATIONS_DIR);
@@ -49,7 +51,11 @@ export function collectAutomationRunbookViolations(repoRootPath) {
     ]);
 
   const hasHandbookGate = (body) =>
-    matchesAny(body, ["handbook:check", "mise run pr-prep", "pnpm handbook:check"]);
+    matchesAny(body, [
+      "handbook:check",
+      "mise run pr-prep",
+      "pnpm handbook:check",
+    ]);
 
   const hasSection9OrDeferral = (body) =>
     matchesAny(body, ["pnpm test:e2e", "§9", "subscribe_github_ci", "ci-full"]);
@@ -57,14 +63,16 @@ export function collectAutomationRunbookViolations(repoRootPath) {
   const hasEndOfWork = (body) =>
     matchesAny(body, ["end-of-work-mandatory", "/pre-merge-review"]);
 
-  const hasSessionStart = (body) => body.includes("automation-session-start.md");
+  const hasSessionStart = (body) =>
+    body.includes("automation-session-start.md");
 
   for (const file of SCHEDULED_RUNBOOKS) {
     const full = path.join(dir, file);
     if (!fs.existsSync(full)) {
       violations.push({
         file,
-        message: "missing runbook file (listed in verify-automation-runbooks.mjs)",
+        message:
+          "missing runbook file (listed in verify-automation-runbooks.mjs)",
       });
       continue;
     }
@@ -73,7 +81,8 @@ export function collectAutomationRunbookViolations(repoRootPath) {
     if (!hasSessionStart(body)) {
       violations.push({
         file,
-        message: "must reference automation-session-start.md in bootstrap / Run path",
+        message:
+          "must reference automation-session-start.md in bootstrap / Run path",
       });
     }
     if (!hasEndOfWork(body)) {
@@ -105,7 +114,8 @@ export function collectAutomationRunbookViolations(repoRootPath) {
     if (!hasHandbookGate(body)) {
       violations.push({
         file,
-        message: "open_pr runbook must mention handbook:check or mise run pr-prep",
+        message:
+          "open_pr runbook must mention handbook:check or mise run pr-prep",
       });
     }
     if (!hasSection9OrDeferral(body)) {

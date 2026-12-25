@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import {
-  OPEN_PR_RUNBOOKS,
-  collectAutomationRunbookViolations,
-} from "./verify-automation-runbooks.mjs";
 import path from "node:path";
+import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import {
+  collectAutomationRunbookViolations,
+  OPEN_PR_RUNBOOKS,
+} from "./verify-automation-runbooks.mjs";
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
