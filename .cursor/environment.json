@@ -4,7 +4,7 @@
     "dockerfile": "Dockerfile",
     "context": ".."
   },
-  "install": "pnpm install",
+  "install": "bash scripts/cloud-agent-install.sh",
   "ports": [
     {
       "name": "next",

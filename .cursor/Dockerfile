@@ -3,11 +3,14 @@
 
 FROM node:26-bookworm
 
-ARG PNPM_VERSION=12.26.0
+ARG PNPM_VERSION=12.30.1
 RUN corepack enable && corepack prepare "pnpm@${PNPM_VERSION}" --activate
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates curl git \
+  && apt-get install -y --no-install-recommends ca-certificates curl git jq \
+    libasound2 libatk-bridge2.0-0 libatk1.0-0 libcups2 libdrm2 libgbm1 \
+    libnspr4 libnss3 libxcomposite1 libxdamage1 libxfixes3 libxkbcommon0 \
+    libxrandr2 \
   && install -m 0755 -d /etc/apt/keyrings \
   && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
     -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
@@ -16,7 +19,9 @@ RUN apt-get update \
     > /etc/apt/sources.list.d/github-cli.list \
   && apt-get update \
   && apt-get install -y --no-install-recommends gh \
-  && rm -rf /var/lib/apt/lists/*
+  && rm -rf /var/lib/apt/lists/* \
+  && printf '%s\n' '#!/usr/bin/env sh' 'exec gh stack "$@"' > /usr/local/bin/st \
+  && chmod 755 /usr/local/bin/st
 
 USER node
 WORKDIR /home/node
