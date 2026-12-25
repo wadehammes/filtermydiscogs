@@ -8,7 +8,7 @@ description: >-
 
 # Handbook review (read-only)
 
-Review changed code against **`docs/handbook/`** and project conventions. **Do not edit** code or handbook files in this pass unless the user replies **go**. After the report, they may ask for fixes + **`pnpm lint:all`**.
+Review changed code against **`docs/handbook/`** and project conventions. **Do not edit** code or handbook files in this pass unless the user replies **go**. After the report, they may ask for fixes + **`pnpm lint:all`**. **Scheduled automations** always fix all findings after the report ([automation-session-start.md → End of work](../../automations/automation-session-start.md#end-of-work-mandatory)).
 
 **Slash command (Cursor UI):** [handbook-review.md](../../commands/handbook-review.md) — forwards here with **`$ARGUMENTS`**.
 

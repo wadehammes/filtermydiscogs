@@ -7,4 +7,4 @@ argument-hint: "[paths, branch, PR, with-reviewers, or PR-ready]"
 
 That skill’s Phase B runs **[handbook-review](../skills/handbook-review/SKILL.md)**. Scheduled automations must run this command (and `/handbook-review`) at end of work — [automation-session-start.md → End of work](../automations/automation-session-start.md#end-of-work-mandatory).
 
-Review first — **no edits** until the combined report is written. After the report, fix **🔴** findings in the same run when they are in scope.
+Review first — **no edits** until the combined report is written. After the report, **always fix all** findings and high-value simplify items in the same run, then re-review.

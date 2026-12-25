@@ -73,7 +73,7 @@ Every scheduled automation **must** run both reviews at the end of the run, afte
 | Slack-only / report-only with **no** file changes | Run both skills; if handbook-review §1 finds nothing relevant, record *no reviewable diff* and continue |
 | [handbook-fallow-drift.md](./handbook-fallow-drift.md) | Keep **`/handbook-review full staging snapshot`** as the run’s main review; still run **`/pre-merge-review`** on any fix-PR branch before treating that PR as ready |
 
-Fix **🔴** findings in the same run when the fix is in scope. Record remaining **🟡** / **⚪** in the run summary. Do not skip these reviews because `max_prs`, Slack-first, or CI subscribe already ran.
+**Always fix all** review findings in the same run: every **🔴**, **🟡**, and **⚪** item, plus **high-value simplify** items from pre-merge-review (reuse, dead duplication, shared helpers). Re-run the reviews after those fixes. Defer only a large refactor that is outside the run’s files or would change unrelated product behavior — record that deferral in the run summary. Do not skip these reviews, or leave findings unfixed, because `max_prs`, Slack-first, or CI subscribe already ran.
 
 ## Deliverables (write last)
 
