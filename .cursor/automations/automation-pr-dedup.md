@@ -65,6 +65,7 @@ Cursor automations **create and refresh PRs with the configured `open_git_pr` to
 3. Call **`open_git_pr`** with **`title`**, **`description`** (repo PR template), **`branch`**, and **`base_branch`: `staging`**. If a PR already exists for that head, the tool updates it.
 4. Assign **`wadehammes`** when the token allows it ([After open or update](#after-open-or-update-automations--assign-maintainer)). If assign fails, note it in the Slack/run summary.
 5. **`gh`** stays **read-only** for automations: `gh pr list`, `gh pr view`, `gh pr diff`, `gh pr checks`. Do not use it to create or edit PRs.
+6. **Bugbot comments** — follow [automation-session-start.md → Bugbot PR comments](./automation-session-start.md#bugbot-pr-comments-mandatory-after-every-opened-pr): subscribe to the PR, wait for Bugbot, verify each finding, implement confirmed ones. Local simplify/Bugbot is not a substitute.
 
 Interactive **`/create-pr`** sessions still follow [create-pr/SKILL.md](../skills/create-pr/SKILL.md) (`st ss --auto` + `gh pr edit`).
 

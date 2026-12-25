@@ -75,6 +75,20 @@ Every scheduled automation **must** run both reviews at the end of the run, afte
 
 **Always fix all** review findings in the same run: every **🔴**, **🟡**, and **⚪** item, plus **high-value simplify** items from pre-merge-review (reuse, dead duplication, shared helpers). Re-run the reviews after those fixes. Defer only a large refactor that is outside the run’s files or would change unrelated product behavior — record that deferral in the run summary. Do not skip these reviews, or leave findings unfixed, because `max_prs`, Slack-first, or CI subscribe already ran.
 
+## Bugbot PR comments (mandatory after every opened PR)
+
+Local **`/pre-merge-review`** Bugbot/simplify passes are **not** enough. GitHub Bugbot often files findings the local scans miss.
+
+After **each** `open_git_pr` (and after every later push to that PR):
+
+1. **`subscribe_github_pr`** on that PR (reuse an active subscription via `list_subscriptions` when the PR matches). Also keep **`subscribe_github_ci`** as the runbook requires.
+2. Wait for Bugbot / `cursor[bot]` review comments. Read **review comments**, **reviews**, and **issue comments** (`gh api` / `gh pr view`). Do not treat “no comments yet” as a pass on the same turn the PR was opened.
+3. For **each** Bugbot finding: read the cited `file:line`, **verify** it against the branch diff, then **implement** every confirmed finding. Dismiss only after verification shows a false positive, and record why in the run summary.
+4. Commit, push, re-subscribe, and repeat until Bugbot has posted and no confirmed finding remains open.
+5. A PR is not ready, and the run is not done, until this Bugbot pass finishes for every PR opened this run.
+
+
+
 ## Deliverables (write last)
 
 When composing **Slack** (or a run summary pasted to Slack):
