@@ -85,7 +85,7 @@ Follow [automation-pr-dedup → Multi-PR stack](./automation-pr-dedup.md#multi-p
 1. **[Check open PRs](./automation-pr-dedup.md)** for the same **`GHSA-*`** — defer slot if already covered.
 2. **Branch:** slot #1 → `st checkout staging` → `st init fix/ops-<short-slug>`; slot #2+ → **`st add fix/ops-<short-slug>`** (do not return to **`staging`** between slots).
 3. Fix **one** advisory per layer per [ops-health-check/SKILL.md](../../.cursor/skills/ops-health-check/SKILL.md); re-run `bash scripts/ops-health-check.sh` when the script gate applies to that bump.
-4. **`./scripts/git-commit.sh`** → **`mise run pr-prep`** (or **`pnpm lint:all`** + **`pnpm handbook:check`** + **`pnpm test:changed`**)
+4. **`./scripts/git-commit.sh`** → [agent-workflow.md → Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) (**`mise run pr-prep`** or **`pnpm lint:all`** + **`pnpm handbook:check`** + **`pnpm test:changed`**; **§9** **`pnpm test:e2e`** when substantive, or **`subscribe_github_ci`** + documented deferral when Playwright unavailable)
 5. Push the layer branch, then **`open_git_pr`** (`base_branch`: **`staging`**) + assign **`wadehammes`** when permitted — PR body lists **`GHSA-*`** / alert numbers for **that** layer ([automation-pr-dedup](./automation-pr-dedup.md#open-or-update-a-pr-automations)). Do **not** use **`gh pr create`** or **`gh pr edit`**.
 6. Record PR URL; continue to next GHSA or stop at **`max_prs`**.
 

@@ -152,7 +152,7 @@ Low-confidence leftovers: Slack [report-only](./templates/deep-bug-scan-output.m
 2. [automation-pr-dedup.md](./automation-pr-dedup.md) immediately before **`st init`** / **`st create`**.
 3. **`st init`** or **`st create`** from **`staging`** — **never `git checkout -b`** for fixes.
 4. **`./scripts/git-commit.sh`** — add **`deep-bug-scan`** row in [MEMORIES.md](./MEMORIES.md) (status `open`) in the fix PR commit.
-5. Before PR: [agent-workflow.md → Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) — **§9** e2e required for substantive user-facing fixes (playback paths never TDD-exempt). Then **`/pre-merge-review`** and **`/handbook-review`** ([automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory)).
+5. Before PR: [agent-workflow.md → Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) — **`mise run pr-prep`** (or **`pnpm lint:all`** + **`pnpm handbook:check`** + **`pnpm test:changed`**); **§9** **`pnpm test:e2e`** required for substantive user-facing fixes (playback paths never TDD-exempt), or **`subscribe_github_ci`** + documented deferral. Then **`/pre-merge-review`** and **`/handbook-review`** ([automation-session-start.md → End of work](./automation-session-start.md#end-of-work-mandatory)).
 6. Push the automation branch, then open/update the PR with **`open_git_pr`** (`base_branch`: **`staging`**) per [automation-pr-dedup → Open or update a PR](./automation-pr-dedup.md#open-or-update-a-pr-automations). Assign **`wadehammes`** when permitted. Do **not** use **`gh pr create`** or **`gh pr edit`**.
 7. Do not merge, force-push **`staging`**, or push **`main`**.
 

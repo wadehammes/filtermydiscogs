@@ -258,6 +258,8 @@ Do **not** treat “PR opened” as run complete. Each specs PR you push this ru
 
 ## Validation before PR
 
+Gates: [agent-workflow.md → Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) (scheduled-automation row). Shortcut: **`mise run pr-prep`** when the diff is broad.
+
 ```sh
 pnpm test -- <paths/to/changed.spec.ts>
 pnpm test:changed

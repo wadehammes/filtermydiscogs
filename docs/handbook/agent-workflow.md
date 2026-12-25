@@ -48,10 +48,10 @@ Reuse existing hooks, components, and `api.*`—no parallel implementations. Con
 | **Stop hook** | End of each agent turn (Cursor only) | Yes — [`session-stop-checks.sh`](../../.cursor/hooks/session-stop-checks.sh) | Handbook/README/spec-pair nudges; **runs** **`pnpm lint:all`** and **`jest-changed.sh`** when meaningful paths changed; copy + handbook-test Jest when relevant | No — **does not** run **`pnpm test:e2e`** (too heavy per turn) |
 | **Pre-commit / pre-push** | Before **`git commit`** (agents: [`git-commit.sh`](../../scripts/git-commit.sh)) or **`git push`** (optional [`.githooks/pre-push`](../../.githooks/README.md)) | Git hook: fast **`prep-push.sh`** only | **`pnpm lint:all`** before commit/PR-ready ([lint-all-before-finish.mdc](../../.cursor/rules/lint-all-before-finish.mdc)); **`mise run prep-push`** = Biome changed + **`prep-changed`**; **`PREPUSH_FULL=1`** → **`mise run pr-prep`** | Partial |
 | **Pre-PR bundle** | Before **`st ss --auto`** / opening PR | No | **`mise run pr-prep`** = **`pnpm lint:all`** + **`pnpm handbook:check`** + **`pnpm test:changed`** + **`pnpm fallow:audit`** — **does not include §9 e2e** | Partial |
-| **PR-ready (substantive `src/`)** | Same turn as last code change | No | **`mise run pr-prep`** (or equivalent) **plus** **`pnpm test:e2e`** — all projects, 0 failures, no MSW unhandled **`/api/*`** ([§9](conventions.md#non-negotiables-substantive-work-and-agents), [E2E MSW](platform.md#e2e-msw-register-new-client-api-fetches)). CI parity: **`mise run ci-full`** (**`build:e2e`** + full Playwright). **Exempt:** docs/handbook-only with no runtime impact | **Yes** |
+| **PR-ready (substantive `src/`)** | Same turn as last code change | No | **`mise run pr-ready -- --e2e`** (**[`verify-agent-pr-ready.sh`](../../scripts/verify-agent-pr-ready.sh)**) or **`mise run pr-prep`** **plus** **`pnpm test:e2e`** — all projects, 0 failures, no MSW unhandled **`/api/*`** ([§9](conventions.md#non-negotiables-substantive-work-and-agents), [E2E MSW](platform.md#e2e-msw-register-new-client-api-fetches)). CI parity: **`mise run ci-full`** (**`build:e2e`** + full Playwright). **Exempt:** docs/handbook-only with no runtime impact | **Yes** |
 | **PR CI** | Every PR to **`staging`** | GitHub Actions | **`mise run ci`** — unit gates + **`pnpm test:e2e:smoke:ci`** (chromium smoke only) | Merge gate — not a substitute for §9 |
 | **`staging` push** | After merge to trunk | GitHub Actions | **E2E full** workflow — every spec × chromium / phone / tablet ([platform.md → Continuous integration](platform.md#continuous-integration)) | Post-merge safety net |
-| **Scheduled automations** | Cron / Slack bots with code PRs | Partial — **`subscribe_github_ci`** after push | Minimum before push: **`pnpm lint:all`** + **`pnpm handbook:check`** (when `src/` or pairing) + **`pnpm test:changed`**. **End of work:** **`/pre-merge-review`** and **`/handbook-review`**, then **fix all** findings and high-value simplify items ([automation-session-start.md → End of work](../../.cursor/automations/automation-session-start.md#end-of-work-mandatory)). **§9:** run **`pnpm test:e2e`** when the cloud workspace supports Playwright and the diff is substantive per §9; if not, **`subscribe_github_ci`** until **Unit gates** + **E2E smoke** are green and call out *full e2e deferred to maintainer or **staging** E2E full* in the run summary — **never** claim §9 done from smoke alone | Same bar; document deferral |
+| **Scheduled automations** | Cron / Slack bots with code PRs | Partial — CI + runbook static gate in **`pnpm handbook:check`** ([`verify-automation-runbooks.mjs`](../../scripts/verify-automation-runbooks.mjs)); **`subscribe_github_ci`** after push | Minimum before push: **`pnpm lint:all`** + **`pnpm handbook:check`** (when `src/` or pairing) + **`pnpm test:changed`**. **End of work:** **`/pre-merge-review`** and **`/handbook-review`**, then **fix all** findings and high-value simplify items ([automation-session-start.md → End of work](../../.cursor/automations/automation-session-start.md#end-of-work-mandatory)). **§9:** run **`pnpm test:e2e`** when the cloud workspace supports Playwright and the diff is substantive per §9; if not, **`subscribe_github_ci`** until **Unit gates** + **E2E smoke** are green and call out *full e2e deferred to maintainer or **staging** E2E full* in the run summary — **never** claim §9 done from smoke alone | Same bar; document deferral |
 
 ### Commands cheat sheet
 
@@ -62,6 +62,7 @@ Reuse existing hooks, components, and `api.*`—no parallel implementations. Con
 | **`pnpm lint:all`** | Biome (changed vs staging), Stylelint, **`tsc:ci`**, Knip | No |
 | **`pnpm handbook:check`** | **`handbook-sync-check.sh`** + **`spec-pair-check.sh`** + handbook audit Jest | No — not optional when `src/` / test infra changed |
 | **`mise run pr-prep`** | **`lint:all`** + **`handbook:check`** + **`test:changed`** + **`fallow:audit`** | No |
+| **`mise run pr-ready`** / **`pnpm verify:agent-pr-ready`** | **`pr-prep`**; add **`-- --e2e`** for §9 when Playwright is installed | With **`--e2e`** only |
 | **`mise run ci`** | PR CI parity (unit + smoke e2e) | No |
 | **`mise run ci-full`** | Unit gates + full e2e (**`build:e2e`**) | Yes (CI-shaped §9) |
 | **`pnpm test:e2e`** | Full local suite (all viewport projects) | **Yes** (§9 default) |
@@ -108,8 +109,8 @@ Follow [Verification loops (canonical)](#verification-loops-canonical) — **PR-
 3. **Local checks** (substantive `src/` work):
 
    ```sh
-   mise run pr-prep   # lint:all, handbook:check, test:changed, fallow:audit — does not replace §9
-   pnpm test:e2e      # §9: full suite, 0 failures, no MSW unhandled /api/* (or mise run ci-full)
+   mise run pr-ready -- --e2e   # pr-prep + §9 e2e when Chromium is installed
+   # or: mise run pr-prep && pnpm test:e2e   # (or mise run ci-full for CI-shaped §9)
    ```
 
 ## Cursor stop hook (one follow-up per turn)
