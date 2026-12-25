@@ -13,6 +13,7 @@ import { sanitizePrismaKnownRequestError } from "src/lib/prismaKnownRequestError
 import { privateRouteJson } from "src/lib/private-route-response";
 import { getPublicCrateMetadataForPage } from "src/lib/public-crate.server";
 import { rethrowNextInternalError } from "src/lib/rethrowNextInternalError";
+import { getErrorHttpStatus } from "src/lib/sentry/getErrorHttpStatus";
 import { logApiRouteFailure } from "src/lib/sentry/logApiRouteFailure";
 import { reportApiRouteFailure } from "src/lib/sentry/reportApiRouteFailure";
 import { auditLog } from "./db-audit";
@@ -99,6 +100,16 @@ export const sanitizeError = (
       message: "Database not initialized",
       code: "DB_NOT_INITIALIZED",
       status: 503,
+    };
+  }
+
+  const structuredStatus = getErrorHttpStatus(error);
+  if (structuredStatus !== undefined) {
+    const structuredMessage =
+      error instanceof Error ? error.message : errorMessage;
+    return {
+      message: structuredMessage,
+      status: structuredStatus,
     };
   }
 

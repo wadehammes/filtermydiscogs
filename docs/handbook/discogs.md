@@ -17,6 +17,8 @@ Implemented in [`src/services/discogs-oauth.service.ts`](../../src/services/disc
 
 Temporary OAuth request tokens use short-lived cookies (`oauth_token`, `oauth_token_secret`) cleared after callback.
 
+**OAuth token HTTP errors:** [`getRequestToken`](../../src/services/discogs-oauth.service.ts) / [`getAccessToken`](../../src/services/discogs-oauth.service.ts) use the same [`throwDiscogsHttpError`](../../src/services/discogs-oauth.service.ts) path as authenticated Discogs calls (`status`, optional **`Retry-After`**). Auth route failures go through [`sanitizeError`](../../src/lib/api-helpers.ts) + [`logSanitizedApiRouteFailure`](../../src/lib/api-helpers.ts) so upstream **429** is not reported to Sentry as a **500**.
+
 ## Environment variables
 
 | Variable                  | Where used                                                         |
