@@ -291,6 +291,36 @@ test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => 
     );
   });
 
+  test.describe("playingStateOnly release modal dock progress", () => {
+    test.describe.configure({ timeout: 120_000 });
+
+    test("playingStateOnly: release modal play advances dock elapsed while modal stays open", {
+      tag: E2E_TAG_FULL_SUITE,
+    }, async ({ page, network }) => {
+      await stubE2eReleaseDetailWithYoutubeVideoId(
+        network,
+        E2E_EMBED_MOCK_VIDEO_IDS.playingStateOnly,
+      );
+      await gotoReleasesWorkspace(page);
+      await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+      await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+      await page
+        .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+        .click();
+
+      await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+      await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02", {
+        includeHidden: true,
+      });
+      await expectNoPlaybackSkipReason(
+        page,
+        E2E_WATCHDOG_SKIP_REASON,
+        e2eWatchdogNoSkipWaitMs(),
+      );
+      await expect(page.getByTestId("fmdReleaseModal")).toBeVisible();
+    });
+  });
+
   test("after deployment refresh toast, release modal first play advances dock elapsed", {
     tag: E2E_TAG_FULL_SUITE,
   }, async ({ page, network }) => {

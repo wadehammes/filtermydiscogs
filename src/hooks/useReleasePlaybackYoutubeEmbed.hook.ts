@@ -92,6 +92,7 @@ import {
   HIDDEN_TAB_YOUTUBE_PLAYER_STATE_POLL_MS,
   isYoutubeEmbedAtOrPastEnd,
   isYoutubeEmbedOrigin,
+  YOUTUBE_PLAYER_STATE_PLAYING,
   type YoutubeInfoDelivery,
 } from "src/utils/youtubeIframeEvents";
 
@@ -321,6 +322,17 @@ export const useReleasePlaybackYoutubeEmbed = ({
       );
       refreshYoutubeEmbedPlayerLayout({ iframe: playbackIframeRef.current });
       syncYoutubeEmbedPlaybackProgress(playbackIframeRef.current);
+      if (
+        infoDeliveryCurrentTime === undefined &&
+        playerState === YOUTUBE_PLAYER_STATE_PLAYING
+      ) {
+        const resyncProgress = () => {
+          syncYoutubeEmbedPlaybackProgress(playbackIframeRef.current);
+        };
+        window.setTimeout(resyncProgress, 50);
+        window.setTimeout(resyncProgress, 200);
+        window.setTimeout(resyncProgress, 500);
+      }
       return true;
     },
     [
@@ -428,7 +440,6 @@ export const useReleasePlaybackYoutubeEmbed = ({
           if (!embedConfirmed) {
             pendingPlayFromGestureRef.current = true;
             markEmbedTrackSwitchGrace();
-            schedulePlayFromGestureAttempts();
             syncEmbedPlaybackState();
           } else {
             pendingPlayFromGestureRef.current = false;

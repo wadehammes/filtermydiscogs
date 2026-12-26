@@ -465,7 +465,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(mockRequestYoutubeEmbedPlaybackSync).not.toHaveBeenCalled();
   });
 
-  it("syncEmbedToVideoId re-syncs gesture playback when the youtube video id is unchanged but embed playback is still unconfirmed", () => {
+  it("syncEmbedToVideoId keeps gesture pending and syncs embed state when the youtube video id is unchanged but embed playback is still unconfirmed", () => {
     const {
       embedVideoIdRef,
       pendingPlayFromGestureRef,
@@ -981,6 +981,58 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     dispatchYoutubePlayerState({ contentWindow, playerState: 1 });
 
     expect(onEmbedPlaybackConfirmed).toHaveBeenCalled();
+  });
+
+  it("when confirming on PLAYING without infoDelivery currentTime, schedules follow-up embed progress sync", () => {
+    const onEmbedPlaybackConfirmed = jest.fn();
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const iframe = { contentWindow } as HTMLIFrameElement;
+    const {
+      activeVideoIdRef,
+      clearPlaybackVideoUiLoading,
+      embedVideoIdRef,
+      isPlaybackVideoUiLoadingRef,
+      playbackIframeRef,
+      playbackVideoUiLoadingTargetVideoIdRef,
+      result,
+    } = buildHarness({
+      onEmbedPlaybackConfirmed,
+      isPlaybackVideoUiLoading: true,
+    });
+    playbackIframeRef.current = iframe;
+    isPlaybackVideoUiLoadingRef.current = true;
+    playbackVideoUiLoadingTargetVideoIdRef.current = "next-video-id";
+    activeVideoIdRef.current = "next-video-id";
+    embedVideoIdRef.current = "next-video-id";
+
+    result.current.notifyImperativeEmbedLoadStarted();
+
+    act(() => {
+      jest.advanceTimersByTime(EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
+    });
+
+    mockRequestYoutubeEmbedPlaybackSync.mockClear();
+
+    dispatchYoutubeInfoDelivery({
+      contentWindow,
+      playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+    });
+
+    expect(clearPlaybackVideoUiLoading).toHaveBeenCalled();
+    expect(onEmbedPlaybackConfirmed).toHaveBeenCalled();
+    expect(mockRequestYoutubeEmbedPlaybackSync.mock.calls[0]?.[0]).toBe(iframe);
+
+    const syncCallsRightAfterConfirm =
+      mockRequestYoutubeEmbedPlaybackSync.mock.calls.length;
+    expect(syncCallsRightAfterConfirm).toBe(1);
+
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(
+      mockRequestYoutubeEmbedPlaybackSync.mock.calls.length,
+    ).toBeGreaterThan(syncCallsRightAfterConfirm);
   });
 
   it("when video UI loading ids are misaligned, tryAllowAudibleEmbedPlaybackConfirm blocks PLAYING confirm", () => {
