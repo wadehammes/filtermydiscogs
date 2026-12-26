@@ -421,9 +421,20 @@ export const useReleasePlaybackYoutubeEmbed = ({
           });
 
         if (embedLoadOwnedByPersistentIframe) {
-          pendingPlayFromGestureRef.current = false;
-          if (!isPausedRef.current) {
+          const embedConfirmed = selectEmbedPlaybackConfirmed(
+            embedSessionRef.current,
+          );
+
+          if (!embedConfirmed) {
+            pendingPlayFromGestureRef.current = true;
             markEmbedTrackSwitchGrace();
+            schedulePlayFromGestureAttempts();
+            syncEmbedPlaybackState();
+          } else {
+            pendingPlayFromGestureRef.current = false;
+            if (!isPausedRef.current) {
+              markEmbedTrackSwitchGrace();
+            }
           }
         }
 
@@ -460,6 +471,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
       schedulePlayFromGestureAttempts();
     },
     [
+      embedSessionRef,
       embedVideoIdRef,
       isPausedRef,
       isPlaybackEmbedMounted,
@@ -468,6 +480,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
       markEmbedTrackSwitchGrace,
       schedulePlayFromGestureAttempts,
       setEmbedVideoId,
+      syncEmbedPlaybackState,
     ],
   );
 
