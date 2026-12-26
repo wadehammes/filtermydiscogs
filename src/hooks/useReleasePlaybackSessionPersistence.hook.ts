@@ -93,7 +93,12 @@ export const useRestorePlaybackSessionFromStorage = ({
   startPlaybackRef,
 }: UseRestorePlaybackSessionParams): void => {
   useEffect(() => {
-    if (hasAttemptedRestoreRef.current || isPlaying) {
+    if (hasAttemptedRestoreRef.current) {
+      return;
+    }
+
+    if (isPlaying) {
+      hasAttemptedRestoreRef.current = true;
       return;
     }
 
