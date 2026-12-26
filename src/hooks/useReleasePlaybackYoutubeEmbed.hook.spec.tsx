@@ -465,7 +465,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(mockRequestYoutubeEmbedPlaybackSync).not.toHaveBeenCalled();
   });
 
-  it("syncEmbedToVideoId re-syncs gesture playback when the youtube video id is unchanged but embed playback is still unconfirmed", () => {
+  it("syncEmbedToVideoId keeps gesture pending and syncs embed state when the youtube video id is unchanged but embed playback is still unconfirmed", () => {
     const {
       embedVideoIdRef,
       pendingPlayFromGestureRef,

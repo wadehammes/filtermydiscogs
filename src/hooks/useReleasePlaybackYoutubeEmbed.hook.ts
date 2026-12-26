@@ -440,7 +440,6 @@ export const useReleasePlaybackYoutubeEmbed = ({
           if (!embedConfirmed) {
             pendingPlayFromGestureRef.current = true;
             markEmbedTrackSwitchGrace();
-            schedulePlayFromGestureAttempts();
             syncEmbedPlaybackState();
           } else {
             pendingPlayFromGestureRef.current = false;
