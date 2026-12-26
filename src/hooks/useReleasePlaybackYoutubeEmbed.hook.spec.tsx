@@ -1021,7 +1021,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
 
     expect(clearPlaybackVideoUiLoading).toHaveBeenCalled();
     expect(onEmbedPlaybackConfirmed).toHaveBeenCalled();
-    expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalledWith(iframe);
+    expect(mockRequestYoutubeEmbedPlaybackSync.mock.calls[0]?.[0]).toBe(iframe);
 
     const syncCallsRightAfterConfirm =
       mockRequestYoutubeEmbedPlaybackSync.mock.calls.length;
