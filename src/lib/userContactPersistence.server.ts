@@ -59,7 +59,7 @@ export const upsertUserContactRow = async (
       ...ormRow,
       updatedAt: now,
     },
-    conflictOn: { discogsUserId: identity.discogsUserId },
+    conflictOn: ["discogsUserId"],
   });
 
   return mapUserContactOrmRow({

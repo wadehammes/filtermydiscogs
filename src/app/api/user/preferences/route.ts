@@ -101,7 +101,7 @@ export async function PATCH(request: NextRequest) {
       preferences: storedPreferences,
       updatedAt: now,
     },
-    conflictOn: { discogsUserId: verified.user.userId },
+    conflictOn: ["discogsUserId"],
   });
 
   return privateRouteJson({

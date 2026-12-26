@@ -109,10 +109,7 @@ describe("saveUserTrackYoutubeOverride", () => {
 
     expect(mockUserTracksUpsert).toHaveBeenCalledWith(
       expect.objectContaining({
-        conflictOn: {
-          userId: USER_ID,
-          trackKey: "modal-release-instance:A2",
-        },
+        conflictOn: ["userId", "trackKey"],
         create: expect.objectContaining({
           trackKey: "modal-release-instance:A2",
           trackPosition: "A2",

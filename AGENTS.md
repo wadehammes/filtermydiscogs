@@ -39,7 +39,11 @@ Load via **llms.md** only — [sentry](./.cursor/skills/sentry/SKILL.md), [resen
 <!-- fallow:setup-hooks:start -->
 ## Fallow (ad-hoc analysis)
 
-**Knip** (`pnpm knip:ci`) is the CI dead-code gate; **Fallow** (`pnpm fallow:audit:ci`) is advisory in CI and **`pnpm fallow:audit`** locally (see [platform.md → Fallow vs Knip](docs/handbook/platform.md#fallow-vs-knip)). Load [`.cursor/skills/fallow/SKILL.md`](./.cursor/skills/fallow/SKILL.md) via **llms.md** only for audits, dead-code traces, guard/architecture checks — not every session.
+**Knip** (`pnpm knip:ci`) is the CI dead-code gate; **Fallow** (`pnpm fallow:audit:ci`) is advisory in CI and **`pnpm fallow:audit`** locally (see [platform.md → Fallow vs Knip](docs/handbook/platform.md#fallow-vs-knip)). Load [`.cursor/skills/fallow/SKILL.md`](./.cursor/skills/fallow/SKILL.md) via **llms.md** only for audits, dead-code traces, guard/architecture checks — not every session. Audit **`gate`** is **`new-only`** in [`.fallowrc.jsonc`](./.fallowrc.jsonc) (inherited findings on touched files do not fail the local gate).
+
+This repo does **not** use Fallow commit or shell hooks. Before commit or push, run **`pnpm fallow:audit`** (or **`fallow audit --format json --quiet --explain --gate-marker agent`**) when you need the agent gate outside **`mise run pr-prep`**.
+
+After a Fallow upgrade, refresh MCP with **`pnpm exec fallow setup agent install --harness grok --without guide --without hooks --without skill`** (Grok Build harness; formerly `cursor`). Pass **`--force`** only if install reports `mcp_entry_foreign` on [`.cursor/mcp.json`](./.cursor/mcp.json).
 <!-- fallow:setup-hooks:end -->
 
 <!-- BEGIN:nextjs-agent-upgrade -->

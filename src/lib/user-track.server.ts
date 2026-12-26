@@ -122,7 +122,7 @@ export const ensureUserTrackMetadata = async (
       youtubeIdUserSet: youtubeIdUserSet ?? false,
     },
     update: sharedData,
-    conflictOn: { userId, trackKey: body.track_key },
+    conflictOn: ["userId", "trackKey"],
   });
 };
 
