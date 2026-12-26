@@ -4,7 +4,10 @@ import { useAtomValue } from "jotai";
 import { api } from "src/api/urls";
 import { collectionCommandPaletteOpenAtom } from "src/atoms/collectionCommandPaletteUi.atoms";
 import { SUPPORT_PROJECT_TOAST_CONTEXT_SESSION_KEY } from "src/constants/supportProjectToast.constants";
-import { AuthQueryKeys } from "src/hooks/queries/querykeys.constants";
+import {
+  AuthQueryKeys,
+  UserPreferencesQueryKeys,
+} from "src/hooks/queries/querykeys.constants";
 import type { AuthStatus } from "src/services/auth.service";
 import { collectionCommandExamplePromptReleasesFactory } from "src/tests/factories/CollectionCommandExamplePromptReleases.factory";
 import { collectionCommandIntentFactory } from "src/tests/factories/CollectionCommandIntent.factory";
@@ -460,6 +463,25 @@ describe("useCollectionCommandPalette", () => {
         metaKey: true,
         shiftKey: true,
       });
+    });
+
+    expect(result.current.open).toBe(false);
+  });
+
+  it("when collection command palette is disabled in preferences, openPalette does not open the dialog", () => {
+    const queryClient = new QueryClient();
+    const userId = testAuthenticatedAuthState.userId ?? "123";
+    queryClient.setQueryData(UserPreferencesQueryKeys.byUserId(userId), {
+      ...userPreferencesFactory.defaults(),
+      collectionCommandPaletteEnabled: false,
+    });
+
+    const { result } = renderPaletteHook(queryClient);
+
+    expect(result.current.paletteEnabled).toBe(false);
+
+    act(() => {
+      result.current.openPalette();
     });
 
     expect(result.current.open).toBe(false);

@@ -2,6 +2,8 @@ import { describe, expect, it } from "@jest/globals";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   collectionFiltersActiveAtom,
+  excludedStylesAtom,
+  filteredReleasesAtom,
   filtersDispatchAtom,
   selectedSortSecondaryAtom,
   selectedStylesAtom,
@@ -227,6 +229,64 @@ describe("filters secondary sort integration", () => {
     });
 
     expect(result.current.secondary).toBe(SortSecondaryValues.None);
+  });
+
+  it("when AddExcludedStyle is dispatched, drops releases with that style from the filtered list", () => {
+    const technoRelease = releaseFactory.withStyles(["Techno"]);
+    const houseOnlyRelease = releaseFactory.withStyles(["House"]);
+
+    const { result } = renderHook(
+      () => ({
+        dispatch: useSetAtom(filtersDispatchAtom),
+        setActive: useSetAtom(collectionFiltersActiveAtom),
+        filtered: useAtomValue(filteredReleasesAtom),
+        excludedStyles: useAtomValue(excludedStylesAtom),
+      }),
+      { wrapper: TestProviders },
+    );
+
+    act(() => {
+      result.current.setActive(true);
+      result.current.dispatch({
+        type: FiltersActionTypes.SetAllReleases,
+        payload: [technoRelease, houseOnlyRelease],
+      });
+      result.current.dispatch({
+        type: FiltersActionTypes.AddExcludedStyle,
+        payload: "House",
+      });
+    });
+
+    expect(result.current.excludedStyles).toEqual(["House"]);
+    expect(
+      result.current.filtered.map((release) => release.instance_id),
+    ).toEqual([technoRelease.instance_id]);
+  });
+
+  it("when ApplySessionFilters carries excluded styles, persists excludes on session atoms", () => {
+    const filters = persistedFiltersFactory.withDefaults({
+      selectedStyles: ["Techno"],
+      excludedStyles: ["House"],
+    });
+
+    const { result } = renderHook(
+      () => ({
+        dispatch: useSetAtom(filtersDispatchAtom),
+        selectedStyles: useAtomValue(selectedStylesAtom),
+        excludedStyles: useAtomValue(excludedStylesAtom),
+      }),
+      { wrapper: TestProviders },
+    );
+
+    act(() => {
+      result.current.dispatch({
+        type: FiltersActionTypes.ApplySessionFilters,
+        payload: filters,
+      });
+    });
+
+    expect(result.current.selectedStyles).toEqual(["Techno"]);
+    expect(result.current.excludedStyles).toEqual(["House"]);
   });
 
   it("clears secondary sort when Then by matches the primary sort", () => {
