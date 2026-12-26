@@ -32,7 +32,7 @@ Pushes to **`staging`** also run [`.github/workflows/e2e-full.yml`](../../.githu
 
 GitHub Actions are **pinned to commit SHAs** with version comments (see workflow files). Workflows set **`permissions: contents: read`**; Codecov OIDC uploads also need **`id-token: write`**.
 
-Run the same locally before pushing when possible — with [mise](https://mise.jdx.dev/), prefer **`mise run ci`** (unit + smoke). Before merging playback/responsive work, run **`mise run ci-full`** or wait for **E2E full** on **`staging`**. Pre-PR bundle: **`mise run pr-prep`** (**`pnpm lint:all`**, **`pnpm handbook:check`**, **`pnpm test:changed`**, **`pnpm fallow:audit`**) — does **not** replace **§9** **`pnpm test:e2e`**; see [agent-workflow.md → Verification loops](agent-workflow.md#verification-loops-canonical).
+Run the same locally before pushing when possible — with [mise](https://mise.jdx.dev/), prefer **`mise run ci`** (unit + smoke). Before merging playback/responsive work, run **`mise run ci-full`** or wait for **E2E full** on **`staging`**. Pre-PR bundle: **`mise run pr-prep`** (**`pnpm lint:all`**, **`pnpm handbook:check`**, **`pnpm test:changed`**, **`pnpm fallow:audit`**) — does **not** replace **§9** **`pnpm test:e2e`**. PR-ready on substantive **`src/`**: **`mise run pr-ready -- --e2e`** ([`verify-agent-pr-ready.sh`](../../scripts/verify-agent-pr-ready.sh)); see [agent-workflow.md → Verification loops](agent-workflow.md#verification-loops-canonical).
 
 ### Codecov (Jest coverage badge)
 

@@ -58,7 +58,7 @@ Runbook may defer this until optional-PR gates pass (morning brief, weekly ops):
 1. [non-negotiables.md](../../docs/handbook/non-negotiables.md) digest
 2. Matching **llms.md** rows → one chapter section each
 3. Failing spec / TDD only for the files you change — do not load the whole Jest tree
-4. Pre-push / PR gates: [agent-workflow.md → Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) (scheduled-automation row)
+4. Pre-push / PR gates: [agent-workflow.md → Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) (scheduled-automation row). CI enforces runbook wording via [`verify-automation-runbooks.mjs`](../../scripts/verify-automation-runbooks.mjs) in **`pnpm handbook:check`**.
 
 ## End of work (mandatory)
 

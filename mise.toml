@@ -50,6 +50,10 @@ run = [
   "pnpm fallow:audit",
 ]
 
+[tasks.pr-ready]
+description = "PR-ready pre-push: pr-prep; pass --e2e to scripts/verify-agent-pr-ready.sh for §9 e2e"
+run = "bash scripts/verify-agent-pr-ready.sh"
+
 [tasks.ops-health]
 description = "Ops snapshot: Dependabot, pnpm audit, lockfile deprecations (Sentry via agent MCP)"
 run = "bash scripts/ops-health-check.sh"
