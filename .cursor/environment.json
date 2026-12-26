@@ -1,21 +1,16 @@
 {
   "name": "filtermydiscogs",
+  "user": "node",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
   },
-  "install": "bash scripts/cloud-agent-install.sh",
+  "install": "[ ! -d '/agent/repos/filtermydiscogs' ] || cd '/agent/repos/filtermydiscogs' || exit $?\nbash scripts/cloud-agent-install.sh",
+  "start": "set -euo pipefail\nexport PATH=\"/home/node/bin:/usr/local/bin:${PATH}\"\n[ ! -d '/agent/repos/filtermydiscogs' ] || cd '/agent/repos/filtermydiscogs' || exit $?\n\nsudo service postgresql start\n\nif ! sudo -u postgres psql -tAc \"SELECT 1 FROM pg_roles WHERE rolname='node'\" | grep -qx 1; then\n  sudo -u postgres createuser -s node\nfi\nsudo -u postgres psql -c \"ALTER USER node WITH PASSWORD 'localdev';\" >/dev/null\n\nif ! sudo -u postgres psql -tAc \"SELECT 1 FROM pg_database WHERE datname='filtermydiscogs'\" | grep -qx 1; then\n  sudo -u postgres createdb -O node filtermydiscogs\nfi\n\nif [ ! -f .env.local ]; then\n  umask 077\n  {\n    if [ -n \"${DATABASE_URL:-}\" ]; then\n      printf 'DATABASE_URL=%s\\n' \"$DATABASE_URL\"\n    else\n      printf 'DATABASE_URL=%s\\n' 'postgresql://node:localdev@127.0.0.1:5432/filtermydiscogs'\n    fi\n    printf 'NEXT_PUBLIC_SITE_URL=%s\\n' \"${NEXT_PUBLIC_SITE_URL:-http://localhost:6767}\"\n    printf 'DISCOGS_CALLBACK_URL=%s\\n' \"${DISCOGS_CALLBACK_URL:-http://localhost:6767/api/auth/callback}\"\n    if [ -n \"${DISCOGS_CONSUMER_KEY:-}\" ]; then\n      printf 'DISCOGS_CONSUMER_KEY=%s\\n' \"$DISCOGS_CONSUMER_KEY\"\n    fi\n    if [ -n \"${DISCOGS_CONSUMER_SECRET:-}\" ]; then\n      printf 'DISCOGS_CONSUMER_SECRET=%s\\n' \"$DISCOGS_CONSUMER_SECRET\"\n    fi\n  } > .env.local\nfi\n\nif grep -Eq '(@|/)(127\\.0\\.0\\.1|localhost):5432/filtermydiscogs' .env.local; then\n  pnpm db:push\nfi\n\nif ! tmux has-session -t next-dev 2>/dev/null; then\n  tmux new-session -d -s next-dev -c \"$PWD\" -- bash -lc 'export PATH=\"/home/node/bin:/usr/local/bin:${PATH}\"; pnpm dev 2>&1 | tee /tmp/next-dev.log'\nfi",
   "ports": [
     {
       "name": "next",
       "port": 6767
-    }
-  ],
-  "terminals": [
-    {
-      "name": "dev",
-      "command": "pnpm dev",
-      "description": "Next.js dev server (port 6767; needs .env.local secrets in the Cloud environment)"
     }
   ]
 }
