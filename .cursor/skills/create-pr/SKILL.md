@@ -64,7 +64,10 @@ Confirm PR exists:
 
 ```bash
 gh pr view --json number,url,title,baseRefName,headRefName
+pnpm verify:pr-head
 ```
+
+**`pnpm verify:pr-head`** must pass before you call the PR ready (open PR head + commit list match **`origin/<branch>`**). Re-run **`st ss --auto`** / push if it fails.
 
 ### 4. Set title and description on GitHub (**required**)
 

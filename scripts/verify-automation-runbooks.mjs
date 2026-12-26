@@ -137,6 +137,34 @@ export function collectAutomationRunbookViolations(repoRootPath) {
     }
   }
 
+  const prHeadPolicyFiles = [
+    "automation-pr-dedup.md",
+    "automation-session-start.md",
+  ];
+  for (const file of prHeadPolicyFiles) {
+    const full = path.join(dir, file);
+    if (!fs.existsSync(full)) {
+      violations.push({
+        file,
+        message: "missing automation PR head policy file",
+      });
+      continue;
+    }
+    const body = fs.readFileSync(full, "utf8");
+    if (
+      !(
+        body.includes("verify:pr-head") &&
+        body.includes("verify-pr-head-matches-branch")
+      )
+    ) {
+      violations.push({
+        file,
+        message:
+          "must document pnpm verify:pr-head (verify-pr-head-matches-branch) after open_git_pr / push",
+      });
+    }
+  }
+
   return violations;
 }
 
