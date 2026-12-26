@@ -450,9 +450,10 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
   });
 
-  it("syncEmbedToVideoId does not request gesture unlock when the youtube video id is unchanged", () => {
+  it("syncEmbedToVideoId does not request gesture unlock when the youtube video id is unchanged and embed playback is confirmed", () => {
     const { embedVideoIdRef, pendingPlayFromGestureRef, result } = buildHarness(
       {
+        embedPlaybackConfirmed: true,
         isPlaybackEmbedMounted: true,
       },
     );
@@ -461,6 +462,30 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     result.current.syncEmbedToVideoId("same-video-id");
 
     expect(pendingPlayFromGestureRef.current).toBe(false);
+    expect(mockRequestYoutubeEmbedPlaybackSync).not.toHaveBeenCalled();
+  });
+
+  it("syncEmbedToVideoId re-syncs gesture playback when the youtube video id is unchanged but embed playback is still unconfirmed", () => {
+    const {
+      embedVideoIdRef,
+      pendingPlayFromGestureRef,
+      playbackIframeRef,
+      result,
+    } = buildHarness({
+      embedPlaybackConfirmed: false,
+      isPlaybackEmbedMounted: true,
+    });
+    playbackIframeRef.current = {
+      contentWindow: { postMessage: jest.fn() },
+    } as unknown as HTMLIFrameElement;
+    embedVideoIdRef.current = "same-video-id";
+    pendingPlayFromGestureRef.current = true;
+
+    result.current.syncEmbedToVideoId("same-video-id");
+
+    expect(pendingPlayFromGestureRef.current).toBe(true);
+    expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
+    expect(mockRequestYoutubeEmbedPlaybackSync).toHaveBeenCalled();
   });
 
   it("syncEmbedToVideoId does not clear pendingPlayFromGesture on same video when the persistent iframe is not mounted yet", () => {

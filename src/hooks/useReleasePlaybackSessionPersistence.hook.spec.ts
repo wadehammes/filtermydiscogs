@@ -151,6 +151,45 @@ describe("useReleasePlaybackSessionPersistence", () => {
     expect(persistPlaybackSession).toHaveBeenCalledTimes(1);
   });
 
+  it("useRestorePlaybackSessionFromStorage skips restore when playback is already active and does not retry after transport stops", () => {
+    writePersistedReleasePlayback({
+      instanceId: "1",
+      trackPosition: "A1",
+    });
+
+    const release = releaseFactory.withDisplayDefaults();
+    const hasAttemptedRestoreRef = { current: false };
+    const queueManuallyExtendedRef = { current: false };
+    const setUpcomingQueue = jest.fn();
+    const startPlaybackRef = { current: jest.fn() };
+
+    const { rerender } = renderHook(
+      ({ isPlaying }: { isPlaying: boolean }) =>
+        useRestorePlaybackSessionFromStorage({
+          isPlaying,
+          isCheckingAuth: false,
+          isAuthenticated: true,
+          fetchingCollection: false,
+          collection: { pagination: { urls: {} } },
+          allReleases: [release],
+          hasMoreCollectionPages: false,
+          hasAttemptedRestoreRef,
+          queueManuallyExtendedRef,
+          setUpcomingQueue,
+          startPlaybackRef,
+        }),
+      { initialProps: { isPlaying: true } },
+    );
+
+    expect(hasAttemptedRestoreRef.current).toBe(true);
+    expect(startPlaybackRef.current).not.toHaveBeenCalled();
+
+    rerender({ isPlaying: false });
+
+    expect(hasAttemptedRestoreRef.current).toBe(true);
+    expect(startPlaybackRef.current).not.toHaveBeenCalled();
+  });
+
   it("useRestorePlaybackSessionFromStorage marks restore attempted when nothing is persisted", () => {
     const { hasAttemptedRestoreRef, startPlaybackRef } = buildRestoreHarness();
 
