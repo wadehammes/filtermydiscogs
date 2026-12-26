@@ -60,12 +60,13 @@ Include:
 
 Cursor automations **create and refresh PRs with the configured `open_git_pr` tool**. Do **not** open a PR with **`gh pr create`**, **`gh pr edit`**, or **`st ss --auto`**. The GitHub CLI integration token often cannot create PRs (`403 Resource not accessible by integration`).
 
-1. Finish commits on the stack layer (`./scripts/git-commit.sh`).
-2. Push the branch that holds the work. Prefer the run’s **automation branch** when that is the designated PR head; otherwise push the current stack branch (`git push -u origin HEAD`).
-3. Call **`open_git_pr`** with **`title`**, **`description`** (repo PR template), **`branch`**, and **`base_branch`: `staging`**. If a PR already exists for that head, the tool updates it.
-4. Assign **`wadehammes`** when the token allows it ([After open or update](#after-open-or-update-automations--assign-maintainer)). If assign fails, note it in the Slack/run summary.
-5. **`gh`** stays **read-only** for automations: `gh pr list`, `gh pr view`, `gh pr diff`, `gh pr checks`. Do not use it to create or edit PRs.
-6. **Bugbot comments** — follow [automation-session-start.md → Bugbot PR comments](./automation-session-start.md#bugbot-pr-comments-mandatory-after-every-opened-pr): subscribe to the PR, wait for Bugbot, verify each finding, implement confirmed ones. Local simplify/Bugbot is not a substitute.
+1. Finish commits on the stack layer (`./scripts/git-commit.sh`). **`git fetch origin staging`** at run start and rebase/sync the stack layer before the first commit when the cloud checkout may be stale ([automation-session-start.md § Repo checkout](./automation-session-start.md#repo-checkout-first-turn--before-load-order)).
+2. Push the branch that holds the work. Prefer the run’s **automation branch** when that is the designated PR head; otherwise push the current stack branch (`git push -u origin HEAD`). If the PR for that branch is already **merged**, do **not** append more incident fixes on the same branch — **`st create`** / new layer from current **`staging`**, then push + **`open_git_pr`** for a **new** PR (#1812 / #1815 pattern).
+3. Call **`open_git_pr`** with **`title`**, **`description`** (repo PR template), **`branch`**, and **`base_branch`: `staging`**. If a PR already exists for that head, the tool updates title/body only — it does **not** advance the PR diff. Every **new commit** on the branch requires another **`open_git_pr`** on that **`branch`** (or a **new** PR if the old one was already merged).
+4. **PR head gate (mandatory):** after **`open_git_pr`** and after **every** `git push` to the PR branch, run **`pnpm verify:pr-head`** ([`verify-pr-head-matches-branch.sh`](../../scripts/verify-pr-head-matches-branch.sh)). It must exit **0** before the run summary says the PR is ready or before you stop. If it fails, push + **`open_git_pr`** again (same branch); re-run until pass. **Never** tell the maintainer to merge while this fails — partial merges (e.g. #1812 at one commit while three commits sat on the branch) are caused by skipping this gate.
+5. Assign **`wadehammes`** when the token allows it ([After open or update](#after-open-or-update-automations--assign-maintainer)). If assign fails, note it in the Slack/run summary.
+6. **`gh`** stays **read-only** for automations: `gh pr list`, `gh pr view`, `gh pr diff`, `gh pr checks`. Do not use it to create or edit PRs.
+7. **Bugbot comments** — follow [automation-session-start.md → Bugbot PR comments](./automation-session-start.md#bugbot-pr-comments-mandatory-after-every-opened-pr): subscribe to the PR, wait for Bugbot, verify each finding, implement confirmed ones. Local simplify/Bugbot is not a substitute.
 
 Interactive **`/create-pr`** sessions still follow [create-pr/SKILL.md](../skills/create-pr/SKILL.md) (`st ss --auto` + `gh pr edit`).
 
