@@ -326,12 +326,12 @@ export const useReleasePlaybackYoutubeEmbed = ({
         infoDeliveryCurrentTime === undefined &&
         playerState === YOUTUBE_PLAYER_STATE_PLAYING
       ) {
-        window.setTimeout(() => {
+        const resyncProgress = () => {
           syncYoutubeEmbedPlaybackProgress(playbackIframeRef.current);
-        }, 50);
-        window.setTimeout(() => {
-          syncYoutubeEmbedPlaybackProgress(playbackIframeRef.current);
-        }, 200);
+        };
+        window.setTimeout(resyncProgress, 50);
+        window.setTimeout(resyncProgress, 200);
+        window.setTimeout(resyncProgress, 500);
       }
       return true;
     },
