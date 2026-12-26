@@ -25,6 +25,28 @@ export const refreshFromDeploymentUpdateToast = async (page: Page) => {
     .click();
 };
 
+export const dismissDeploymentUpdateWithoutRefresh = async (page: Page) => {
+  const toast = deploymentUpdateToast(page);
+  await toast.getByRole("button", { name: "Not now", exact: true }).click();
+  await expect(toast).toBeHidden({ timeout: 15_000 });
+};
+
+export const triggerE2eBuildVersionRefetch = async (page: Page) => {
+  await page.evaluate(() => {
+    const doc = document;
+    const defineVisibility = (value: DocumentVisibilityState) => {
+      Object.defineProperty(doc, "visibilityState", {
+        configurable: true,
+        get: () => value,
+      });
+    };
+    defineVisibility("hidden");
+    doc.dispatchEvent(new Event("visibilitychange"));
+    defineVisibility("visible");
+    doc.dispatchEvent(new Event("visibilitychange"));
+  });
+};
+
 const dismissPersistentActionToast = async (page: Page, title: string) => {
   const toast = actionToastWithTitle(page, title);
 
