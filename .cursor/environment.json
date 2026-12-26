@@ -1,21 +1,16 @@
 {
   "name": "filtermydiscogs",
+  "user": "node",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
   },
-  "install": "bash scripts/cloud-agent-install.sh",
+  "install": "[ ! -d '/agent/repos/filtermydiscogs' ] || cd '/agent/repos/filtermydiscogs' || exit $?\nbash scripts/cloud-agent-install.sh",
+  "start": "[ ! -d '/agent/repos/filtermydiscogs' ] || cd '/agent/repos/filtermydiscogs' || exit $?\nbash scripts/cloud-agent-start.sh",
   "ports": [
     {
       "name": "next",
       "port": 6767
-    }
-  ],
-  "terminals": [
-    {
-      "name": "dev",
-      "command": "pnpm dev",
-      "description": "Next.js dev server (port 6767; needs .env.local secrets in the Cloud environment)"
     }
   ]
 }
