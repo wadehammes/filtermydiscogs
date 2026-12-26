@@ -38,6 +38,7 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Dependabot, `pnpm audit`, ops health sweep | [`.cursor/skills/ops-health-check/SKILL.md`](../../.cursor/skills/ops-health-check/SKILL.md) |
 | Fallow audit, dead-code trace, guard, refactor triage | [`.cursor/skills/fallow/SKILL.md`](../../.cursor/skills/fallow/SKILL.md) + [platform.md → Fallow vs Knip](platform.md#fallow-vs-knip) |
 | CI, env, `next.config`, releases | [platform.md](platform.md) |
+| Cloud Agent VM, install, secrets, §9 deferral | [platform.md → Cloud agent enablement](platform.md#cloud-agent-enablement) |
 | Test factories | [factories.md](factories.md) |
 | `src/` layout map | [source-layout.md](source-layout.md) |
 | **Specific UI, ops, or test task** (search keywords) | [llms-tasks.md](llms-tasks.md) — one section |

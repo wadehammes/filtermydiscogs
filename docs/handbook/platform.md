@@ -512,6 +512,22 @@ Manual follow-up (out of repo): configure **Google Consent Mode v2** in the GTM 
 | Fallow MCP | [`.cursor/mcp.json`](../../.cursor/mcp.json) — wire-up under [Fallow vs Knip](#fallow-vs-knip) |
 | Zed (human editor) | [`.zed/settings.json`](../../.zed/settings.json) — vtsls **`tsdk`**, CSS **`composes`** custom data |
 | Codebase index exclusions | [`.cursorignore`](../../.cursorignore) — semantic search scope (see below) |
+| Cloud VM image + install | [`.cursor/Dockerfile`](../../.cursor/Dockerfile), [`.cursor/environment.json`](../../.cursor/environment.json), [`scripts/cloud-agent-install.sh`](../../scripts/cloud-agent-install.sh) — [Cloud agent enablement](#cloud-agent-enablement) |
+
+### Cloud agent enablement
+
+**Goal:** interactive Cloud Agents and scheduled automations can run the same **pre-PR** and optional **§9** gates as maintainers, without a separate Herdr checkout.
+
+| Layer | What to do |
+| ----- | ---------- |
+| **Image** | Rebuild the **filtermydiscogs** Cloud Agent environment after [`.cursor/Dockerfile`](../../.cursor/Dockerfile) changes (Node + pnpm from [`.tool-versions`](../../.tool-versions), **`jq`**, **`zsh`**, gist-backed **`st`** in **`~/bin`**, Chromium OS libs for Playwright). |
+| **Install** | [`environment.json`](../../.cursor/environment.json) runs [`cloud-agent-install.sh`](../../scripts/cloud-agent-install.sh): **`pnpm install`**, **`pnpm contract:emit`**, Playwright Chromium only (no **`install-deps`** — libs are in the image; **`CLOUD_AGENT_SKIP_PLAYWRIGHT=1`** to skip browsers). |
+| **Secrets** | [Cloud Agents → Secrets](https://cursor.com/dashboard/cloud-agents): mirror [README](../../README.md) / [environment variables](#environment-variables) (e.g. **`DATABASE_URL`**) plus [automation secrets](#cursor-automation-secrets). Re-select the environment on each automation after rotating secrets. |
+| **MCP** | Sentry via **Cursor plugin** (not a second entry in [`.cursor/mcp.json`](../../.cursor/mcp.json)); Slack for triage automations; Vercel / Resend / Fallow per [`.cursor/mcp.json`](../../.cursor/mcp.json). |
+| **Verify** | Pre-PR: **`pnpm verify:agent-pr-ready`** or **`mise run pr-ready`** ([`verify-agent-pr-ready.sh`](../../scripts/verify-agent-pr-ready.sh)). §9: **`pnpm verify:agent-pr-ready -- --e2e`** when Chromium installed; else **`subscribe_github_ci`** + documented deferral ([agent-workflow.md → Verification loops](agent-workflow.md#verification-loops-canonical)). |
+| **Stack / PR** | **`st view --json`**; never feature **`git checkout -b`** off **`staging`** ([stacked PRs](#stacked-pull-requests-st)). Automations: **`open_git_pr`**, not **`gh pr create`**. |
+
+**Not in the cloud image:** **`mise`** (tasks fall back to **`pnpm`** — see **`verify-agent-pr-ready.sh`**). Optional global Next.js skills: **`mise run agent-skills-install`** on a maintainer machine only.
 
 ### Cursor automation secrets
 
