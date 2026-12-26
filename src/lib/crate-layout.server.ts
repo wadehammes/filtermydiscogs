@@ -215,7 +215,7 @@ export const applyCrateLayoutUpdate = async ({
           accentKey: marker.accent_key,
           updatedAt: now,
         },
-        conflictOn: { userId, crateId, id: marker.id },
+        conflictOn: ["userId", "crateId", "id"],
       });
     }),
   );

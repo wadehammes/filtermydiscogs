@@ -74,6 +74,17 @@ while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
   echo "Running prisma db migrate (attempt ${attempt}/${MAX_ATTEMPTS})..."
   if pnpm exec prisma db migrate --yes "${MIGRATE_EXTRA[@]}"; then
     echo "Migrations applied successfully."
+    SIGN_EXTRA=(--no-advance-ref)
+    if [[ "${MIGRATE_REF}" == "production" ]]; then
+      SIGN_EXTRA+=(--force)
+    fi
+    if [[ -n "${MIGRATE_REF}" ]]; then
+      echo "migrate-deploy: prisma db sign ${MIGRATE_REF} (profile/capability signature after migrate)…"
+      pnpm exec prisma db sign "${MIGRATE_REF}" "${SIGN_EXTRA[@]}"
+    else
+      echo "migrate-deploy: prisma db sign (profile/capability signature after migrate)…"
+      pnpm exec prisma db sign "${SIGN_EXTRA[@]}"
+    fi
     exit 0
   fi
 

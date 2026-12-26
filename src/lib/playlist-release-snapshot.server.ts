@@ -98,7 +98,7 @@ export const persistPlaylistReleaseSnapshots = async ({
             releaseData: toOrmJson(release),
             updatedAt: now,
           },
-          conflictOn: { userId, playlistId, instanceId },
+          conflictOn: ["userId", "playlistId", "instanceId"],
         }),
       ),
     );

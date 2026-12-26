@@ -158,7 +158,7 @@ describe("/api/user/preferences", () => {
         preferences: expect.objectContaining({ theme: "dark" }),
         updatedAt: expect.any(String),
       },
-      conflictOn: { discogsUserId: USER_ID },
+      conflictOn: ["discogsUserId"],
     });
     await expect(response.json()).resolves.toEqual({
       preferences: {

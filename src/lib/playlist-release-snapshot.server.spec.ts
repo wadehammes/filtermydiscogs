@@ -92,11 +92,7 @@ describe("playlist-release-snapshot.server", () => {
           playlistId: PLAYLIST_ID,
           instanceId: INSTANCE_ID,
         }),
-        conflictOn: {
-          userId: USER_ID,
-          playlistId: PLAYLIST_ID,
-          instanceId: INSTANCE_ID,
-        },
+        conflictOn: ["userId", "playlistId", "instanceId"],
       }),
     );
   });

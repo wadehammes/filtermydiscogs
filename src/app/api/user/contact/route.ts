@@ -236,7 +236,7 @@ export async function PATCH(request: NextRequest) {
         marketingEmailsOptIn: merged.contact.marketingEmailsOptIn,
         updatedAt: now,
       },
-      conflictOn: { discogsUserId: identity.discogsUserId },
+      conflictOn: ["discogsUserId"],
     });
 
     const updated = {

@@ -11,7 +11,7 @@ description: >-
 - **MCP:** [`.cursor/mcp.json`](../../.cursor/mcp.json) — use **`fallow`** namespace tools in agent sessions.
 - **Config:** [`.fallowrc.jsonc`](../../.fallowrc.jsonc) (zones + `boundaries.calls`; full policy list in [`.fallow/filtermydiscogs-policy.jsonc`](../../.fallow/filtermydiscogs-policy.jsonc) when `rulePacks` is wired — [platform.md → Fallow vs Knip](docs/handbook/platform.md#fallow-vs-knip)). **CI:** **`pnpm knip:ci`** (dead code) + **`pnpm fallow:audit:ci`** (advisory complexity report vs **`origin/staging`**, exit 0). **`pnpm fallow:audit`** for the strict local gate.
 - **Full skill + CLI flags:** `node_modules/fallow/skills/fallow/SKILL.md` after **`pnpm install`** — read before non-trivial analysis; resolve flags from `fallow --help`, not memory.
-- **Refresh MCP after upgrade:** `pnpm exec fallow agent install --harness cursor --without hooks --without skill`
+- **Refresh MCP after upgrade:** `pnpm exec fallow setup agent install --harness grok --without guide --without hooks --without skill` (add `--force` if `.cursor/mcp.json` is `mcp_entry_foreign`)
 
 Common: `pnpm fallow:audit`, `pnpm fallow:health`, `fallow dead-code --trace <file>:<export>`.
 
