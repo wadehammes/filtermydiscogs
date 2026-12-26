@@ -526,7 +526,7 @@ Manual follow-up (out of repo): configure **Google Consent Mode v2** in the GTM 
 | **Secrets** | [Cloud Agents → Secrets](https://cursor.com/dashboard/cloud-agents): mirror [README](../../README.md) / [environment variables](#environment-variables) (e.g. **`DATABASE_URL`**) plus [automation secrets](#cursor-automation-secrets). Re-select the environment on each automation after rotating secrets. |
 | **MCP** | Sentry via **Cursor plugin** (not a second entry in [`.cursor/mcp.json`](../../.cursor/mcp.json)); Slack for triage automations; Vercel / Resend / Fallow per [`.cursor/mcp.json`](../../.cursor/mcp.json). |
 | **Verify** | Pre-PR: **`pnpm verify:agent-pr-ready`** or **`mise run pr-ready`** ([`verify-agent-pr-ready.sh`](../../scripts/verify-agent-pr-ready.sh)). §9: **`pnpm verify:agent-pr-ready -- --e2e`** when Chromium installed; else **`subscribe_github_ci`** + documented deferral ([agent-workflow.md → Verification loops](agent-workflow.md#verification-loops-canonical)). |
-| **Stack / PR** | **`st view --json`**; never feature **`git checkout -b`** off **`staging`** ([stacked PRs](#stacked-pull-requests-st)). Automations: **`open_git_pr`**, not **`gh pr create`**. |
+| **Stack / PR** | **`st view --json`**; never feature **`git checkout -b`** off **`staging`** ([stacked PRs](#stacked-pull-requests-st)). Automations: **`open_git_pr`**, not **`gh pr create`**; then **`pnpm verify:pr-head`** ([`verify-pr-head-matches-branch.sh`](../../scripts/verify-pr-head-matches-branch.sh)). |
 
 **Not in the cloud image:** **`mise`** (tasks fall back to **`pnpm`** — see **`verify-agent-pr-ready.sh`**). Optional global Next.js skills: **`mise run agent-skills-install`** on a maintainer machine only.
 

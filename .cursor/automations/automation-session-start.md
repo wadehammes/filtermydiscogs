@@ -81,11 +81,12 @@ Local **`/pre-merge-review`** Bugbot/simplify passes are **not** enough. GitHub 
 
 After **each** `open_git_pr` (and after every later push to that PR):
 
-1. **`subscribe_github_pr`** on that PR (reuse an active subscription via `list_subscriptions` when the PR matches). Also keep **`subscribe_github_ci`** as the runbook requires.
-2. Wait for Bugbot / `cursor[bot]` review comments. Read **review comments**, **reviews**, and **issue comments** (`gh api` / `gh pr view`). Do not treat “no comments yet” as a pass on the same turn the PR was opened.
-3. For **each** Bugbot finding: read the cited `file:line`, **verify** it against the branch diff, then **implement** every confirmed finding. Dismiss only after verification shows a false positive, and record why in the run summary.
-4. Commit, push, re-subscribe, and repeat until Bugbot has posted and no confirmed finding remains open.
-5. A PR is not ready, and the run is not done, until this Bugbot pass finishes for every PR opened this run.
+1. **`pnpm verify:pr-head`** ([`verify-pr-head-matches-branch.sh`](../../scripts/verify-pr-head-matches-branch.sh)) — PR **`headRefOid`** and commit list must match **`origin/<branch>`** ([automation-pr-dedup.md → Open or update a PR](./automation-pr-dedup.md#open-or-update-a-pr-automations)). Re-push + **`open_git_pr`** until exit **0**; do not mark the PR ready for merge while this fails.
+2. **`subscribe_github_pr`** on that PR (reuse an active subscription via `list_subscriptions` when the PR matches). Also keep **`subscribe_github_ci`** as the runbook requires.
+3. Wait for Bugbot / `cursor[bot]` review comments. Read **review comments**, **reviews**, and **issue comments** (`gh api` / `gh pr view`). Do not treat “no comments yet” as a pass on the same turn the PR was opened.
+4. For **each** Bugbot finding: read the cited `file:line`, **verify** it against the branch diff, then **implement** every confirmed finding. Dismiss only after verification shows a false positive, and record why in the run summary.
+5. Commit, push, **`open_git_pr`** when the PR branch moved, **`pnpm verify:pr-head`**, re-subscribe, and repeat until Bugbot has posted and no confirmed finding remains open.
+6. A PR is not ready, and the run is not done, until **`pnpm verify:pr-head`** passes and this Bugbot pass finishes for every PR opened this run.
 
 
 
