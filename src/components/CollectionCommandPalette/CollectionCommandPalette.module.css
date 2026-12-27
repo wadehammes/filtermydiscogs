@@ -1,6 +1,7 @@
 .dialog {
   composes: enterexitfade from "../../styles/modules/portal-enter-exit.module.css";
 
+  --command-dialog-available-height: 100dvh;
   --command-dialog-pad-block-end: max(
     var(--space-4),
     env(safe-area-inset-bottom, 0px)
@@ -16,7 +17,7 @@
   pointer-events: none;
   position: fixed;
   width: 100%;
-  z-index: var(--z-5-modal);
+  z-index: calc(var(--z-9-playback-dock) + 2);
 
   &:has(.panelSetList) {
     --command-dialog-pad-block-start: var(--space-3);
@@ -27,6 +28,15 @@
       --command-dialog-pad-block-start: min(12vh, 5rem);
     }
   }
+}
+
+:global(html:has([data-global-playback-dock])) .dialog {
+  --command-dialog-available-height: calc(
+    100dvh -
+    var(--release-mini-player-stack-offset, 0px)
+  );
+
+  bottom: var(--release-mini-player-stack-offset, 0);
 }
 
 .backdrop {
@@ -57,7 +67,7 @@
   flex-direction: column;
   max-height: min(
     calc(
-      100dvh -
+      var(--command-dialog-available-height) -
       var(--command-dialog-pad-block-start) -
       var(--command-dialog-pad-block-end)
     ),
@@ -73,7 +83,7 @@
 .panelSetList {
   max-height: min(
     calc(
-      100dvh -
+      var(--command-dialog-available-height) -
       var(--command-dialog-pad-block-start) -
       var(--command-dialog-pad-block-end)
     ),

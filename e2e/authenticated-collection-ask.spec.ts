@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { COLLECTION_COMMAND_EXAMPLE_SET_LIST_STYLE_FALLBACK } from "src/constants/collectionCommand.constants";
+import { E2E_EMBED_MOCK_VIDEO_IDS } from "src/constants/e2eEmbedMock.constants";
 import {
   E2E_TAG_DESKTOP_ONLY,
   E2E_TAG_MOBILE_ONLY,
@@ -11,6 +12,12 @@ import {
   runCollectionCommandFilterPreview,
   runCollectionCommandSetListPreview,
 } from "./helpers/collectionCommand";
+import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
+import {
+  playE2eAlbumOneTrackFromCollection,
+  stubE2eReleaseDetailWithYoutubeVideoId,
+} from "./helpers/embedWatchdog";
+import { expectE2eCollectionCommandPaletteAbovePlaybackDock } from "./helpers/playbackDockLayout";
 import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
 test.describe("authenticated collection ask (MSW)", () => {
@@ -46,6 +53,20 @@ test.describe("authenticated collection ask (MSW)", () => {
     await expect(
       page.getByTestId("fmdCollectionCommandExamples"),
     ).toBeVisible();
+  });
+
+  test("mobile collection ask stays above the playback dock while playing", {
+    tag: E2E_TAG_MOBILE_ONLY,
+  }, async ({ page, network }) => {
+    await stubE2eReleaseDetailWithYoutubeVideoId(
+      network,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    await gotoReleasesWorkspace(page);
+    await playE2eAlbumOneTrackFromCollection(page);
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await openCollectionCommandPaletteMobile(page);
+    await expectE2eCollectionCommandPaletteAbovePlaybackDock(page);
   });
 
   test("desktop runs a filter interpret and shows apply filters", {
