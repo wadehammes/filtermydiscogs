@@ -90,10 +90,33 @@ if [ -n "$pr" ]; then
 fi
 ```
 
-- **Multi-PR runs** ([test-coverage.md](./test-coverage.md)): run this after **each** successful **`open_git_pr`** for the branch you just pushed.
 - **Interactive `/create-pr`:** same assignee when the user wants bot PRs on their queue; skip only if they say not to assign.
 
 Failures (assignee not permitted): note in the Slack/run summary; do not fail the whole automation.
+
+**Exception — [test-coverage.md](./test-coverage.md):** do **not** assign. Use [Request maintainer as reviewer (test coverage only)](#request-maintainer-as-reviewer-test-coverage-only) after each **`open_git_pr`**.
+
+## Request maintainer as reviewer (test coverage only)
+
+[Test coverage](./test-coverage.md) specs PRs are for maintainer **review**, not the assignee queue. After **`open_git_pr`** on each test-coverage layer:
+
+| Field | Value |
+| ----- | ----- |
+| **Reviewer** | `wadehammes` |
+
+Do **not** run **`gh pr edit --add-assignee`** on test-coverage PRs.
+
+```bash
+pr="$(gh pr view --head "$(git branch --show-current)" --json number -q .number 2>/dev/null || true)"
+if [ -z "$pr" ]; then
+  pr="$(gh pr view --json number -q .number 2>/dev/null || true)"
+fi
+if [ -n "$pr" ]; then
+  gh pr edit "$pr" --add-reviewer wadehammes
+fi
+```
+
+Failures (reviewer not permitted): note in the Slack/run summary; do not fail the whole automation.
 
 ## Related
 
