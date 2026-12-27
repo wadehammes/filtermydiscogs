@@ -1,7 +1,20 @@
+import { E2E_EMBED_MOCK_VIDEO_IDS } from "src/constants/e2eEmbedMock.constants";
 import { E2E_COLLECTION_RELEASE_COUNT } from "src/tests/msw/e2eSession.constants";
-import { E2E_TAG_DESKTOP_ONLY } from "./e2eProjectTags.constants";
+import {
+  E2E_TAG_DESKTOP_ONLY,
+  E2E_TAG_MOBILE_ONLY,
+} from "./e2eProjectTags.constants";
 import { expect, test } from "./fixtures/msw.fixture";
 import { e2eReleaseCards } from "./helpers/authenticatedExpectations";
+import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
+import {
+  playE2eAlbumOneTrackFromCollection,
+  stubE2eReleaseDetailWithYoutubeVideoId,
+} from "./helpers/embedWatchdog";
+import {
+  expectE2eNoInScrollPlaybackDock,
+  expectE2ePlaybackDockPinnedToViewportBottom,
+} from "./helpers/playbackDockLayout";
 import {
   exitRandomView,
   expectDefaultE2eCollectionSummary,
@@ -24,5 +37,23 @@ test.describe("authenticated random collection view (MSW)", () => {
       E2E_COLLECTION_RELEASE_COUNT,
     );
     await expectDefaultE2eCollectionSummary(page);
+  });
+
+  test("mobile random view keeps the playback dock fixed to the viewport bottom", {
+    tag: E2E_TAG_MOBILE_ONLY,
+  }, async ({ page, network }) => {
+    await stubE2eReleaseDetailWithYoutubeVideoId(
+      network,
+      E2E_EMBED_MOCK_VIDEO_IDS.normal,
+    );
+    await gotoReleasesWorkspace(page);
+    await playE2eAlbumOneTrackFromCollection(page);
+    await expectE2eNowPlayingShowsPauseControl(page);
+
+    await switchToRandomView(page);
+    await expectRandomViewShowsSingleRelease(page);
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2eNoInScrollPlaybackDock(page);
+    await expectE2ePlaybackDockPinnedToViewportBottom(page);
   });
 });

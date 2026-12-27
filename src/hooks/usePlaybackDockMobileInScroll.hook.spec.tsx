@@ -24,6 +24,25 @@ describe("usePlaybackDockMobileInScroll", () => {
     expect(store.get(playbackDockMobileInScrollAtom)).toBe(false);
   });
 
+  it("when enabled then disabled, resets playbackDockMobileInScrollAtom to false", () => {
+    const store = createStore();
+
+    const { rerender } = renderHook(
+      ({ enabled }: { enabled: boolean }) =>
+        usePlaybackDockMobileInScroll(enabled),
+      {
+        initialProps: { enabled: true },
+        wrapper: renderWithStore(store),
+      },
+    );
+
+    expect(store.get(playbackDockMobileInScrollAtom)).toBe(true);
+
+    rerender({ enabled: false });
+
+    expect(store.get(playbackDockMobileInScrollAtom)).toBe(false);
+  });
+
   it("when enabled then unmounted, resets playbackDockMobileInScrollAtom to false", () => {
     const store = createStore();
 

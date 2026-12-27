@@ -78,7 +78,7 @@ const ReleasesGridComponent = ({
     return styles.releasesGrid;
   }, [isActuallyRandomMode]);
 
-  const useDesktopCard = !isMobile || isActuallyRandomMode;
+  const useDesktopCard = !isMobile;
 
   const useFixedLanes = useMemo(() => {
     if (isMobile || isActuallyRandomMode) {

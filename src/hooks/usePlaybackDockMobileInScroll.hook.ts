@@ -9,6 +9,7 @@ export const usePlaybackDockMobileInScroll = (enabled: boolean): void => {
 
   useEffect(() => {
     if (!enabled) {
+      setInScroll(false);
       return undefined;
     }
 
