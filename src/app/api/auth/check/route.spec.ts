@@ -68,7 +68,14 @@ let mockResolveDiscogsAvatarUrlBestEffort: jest.MockedFunction<
   UserProfileModule["resolveDiscogsAvatarUrlBestEffort"]
 >;
 
-const createRequest = () => new NextRequest("http://localhost/api/auth/check");
+const createRequest = (cookies: Record<string, string> = {}) =>
+  new NextRequest("http://localhost/api/auth/check", {
+    headers: {
+      cookie: Object.entries(cookies)
+        .map(([key, value]) => `${key}=${value}`)
+        .join("; "),
+    },
+  });
 
 const createRateLimitError = () =>
   NextResponse.json(
@@ -274,6 +281,65 @@ describe("GET /api/auth/check", () => {
       reconnectUsername: null,
       showSupportProjectToast: false,
     });
+  });
+
+  it("does not clear preserved OAuth cookies when the app session cookie is missing", async () => {
+    mockGetVerifiedUserFromRequest.mockResolvedValue({
+      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    });
+    mockGetStoredReconnectUsername.mockReturnValue("crate-digger");
+
+    const response = await Get(
+      createRequest({
+        discogs_access_token: "token",
+        discogs_access_token_secret: "secret",
+        discogs_reconnect_username: "crate-digger",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.cookies.get("discogs_access_token")).toBeUndefined();
+    expect(response.cookies.get("discogs_access_token_secret")).toBeUndefined();
+    expect(response.cookies.get("discogs_session")).toBeUndefined();
+    expect(response.cookies.get("discogs_reconnect_username")).toBeUndefined();
+    await expect(response.json()).resolves.toEqual({
+      isAuthenticated: false,
+      username: null,
+      userId: null,
+      avatarUrl: null,
+      rateLimited: false,
+      discogsUnavailable: false,
+      reconnectUsername: "crate-digger",
+      showSupportProjectToast: false,
+    });
+  });
+
+  it("clears invalid session cookies when an active session fails verification", async () => {
+    mockGetVerifiedUserFromRequest.mockResolvedValue({
+      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    });
+    mockGetStoredReconnectUsername.mockReturnValue(null);
+    mockGetVerifiedUserFromStoredTokens.mockResolvedValue({
+      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    });
+
+    const response = await Get(
+      createRequest({
+        discogs_session: "1",
+        discogs_username: "crate-digger",
+        discogs_access_token: "token",
+        discogs_access_token_secret: "secret",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.cookies.get("discogs_access_token")?.value).toBe("");
+    expect(response.cookies.get("discogs_access_token_secret")?.value).toBe("");
+    expect(response.cookies.get("discogs_session")?.value).toBe("");
+    expect(response.cookies.get("discogs_username")?.value).toBe("");
+    expect(response.cookies.get("discogs_reconnect_username")?.value).toBe(
+      "crate-digger",
+    );
   });
 
   it("returns reconnect username from stored tokens when session expired", async () => {

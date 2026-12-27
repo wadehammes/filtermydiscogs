@@ -12,7 +12,10 @@ export const checkAuth = async (): Promise<{
 }> => {
   try {
     return fetchResponse(
-      fetch("/api/auth/check", fetchOptions({ method: FetchMethods.Get })),
+      fetch(
+        "/api/auth/check",
+        fetchOptions({ cache: "no-store", method: FetchMethods.Get }),
+      ),
     );
   } catch (error) {
     if (error instanceof Error) {

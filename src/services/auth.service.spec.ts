@@ -58,6 +58,7 @@ beforeAll(async () => {
 describe("auth.service", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockCheckAuth.mockReset();
     window.history.replaceState({}, "", "/collection");
   });
 
@@ -194,6 +195,27 @@ describe("auth.service", () => {
 
   it("returns unauthenticated when retry after a username cookie also fails", async () => {
     mockCheckAuth.mockRejectedValue(new Error("still down"));
+    mockCookiesGet.mockReturnValue("crate-digger");
+
+    await expect(checkAuthStatus()).resolves.toEqual(
+      authStatusFactory.unauthenticated(),
+    );
+    expect(mockCheckAuth).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries checkAuth once when an unauthenticated response still has a username cookie", async () => {
+    const payload = authStatusFactory.authenticated();
+    mockCheckAuth
+      .mockResolvedValueOnce(authStatusFactory.unauthenticated())
+      .mockResolvedValueOnce(payload);
+    mockCookiesGet.mockReturnValue("crate-digger");
+
+    await expect(checkAuthStatus()).resolves.toEqual(payload);
+    expect(mockCheckAuth).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns unauthenticated when a username cookie remains after the retry", async () => {
+    mockCheckAuth.mockResolvedValue(authStatusFactory.unauthenticated());
     mockCookiesGet.mockReturnValue("crate-digger");
 
     await expect(checkAuthStatus()).resolves.toEqual(
