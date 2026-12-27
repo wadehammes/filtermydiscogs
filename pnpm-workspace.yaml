@@ -63,6 +63,8 @@ overrides:
   tar: ">=8.0.0"
   vitest: "4.1.12"
   jsdom: ">=31.0.1"
+  # Jest / @types/jsdom transitive chain (GHSA-wp8c-jm64-5g84).
+  parse5: ">=8.1.1"
 publicHoistPattern:
   - "*jest*"
   - "*@jest/*"
