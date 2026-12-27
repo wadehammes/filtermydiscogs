@@ -178,7 +178,6 @@ const ReleasesClientContent = () => {
   } = useReleasesClient({
     scrollElement: scrollRoot,
   });
-  const isActuallyRandomMode = isRandomMode && currentView === "random";
   const allReleases = useAllReleases();
   const { hasActiveFilters } = useFilterViews();
   const releasesEmptyState = resolveReleasesEmptyState({
@@ -283,7 +282,6 @@ const ReleasesClientContent = () => {
         allReleasesLoaded={allReleasesLoaded}
         currentPage="releases"
         mainClassName={styles.shellMain}
-        mobilePlaybackDockInScroll={!isActuallyRandomMode}
         scrollElement={scrollRoot}
         overlays={
           <>

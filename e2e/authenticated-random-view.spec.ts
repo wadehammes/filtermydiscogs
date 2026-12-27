@@ -11,10 +11,7 @@ import {
   playE2eAlbumOneTrackFromCollection,
   stubE2eReleaseDetailWithYoutubeVideoId,
 } from "./helpers/embedWatchdog";
-import {
-  expectE2eNoInScrollPlaybackDock,
-  expectE2ePlaybackDockPinnedToViewportBottom,
-} from "./helpers/playbackDockLayout";
+import { expectE2ePlaybackDockPinnedToViewportBottom } from "./helpers/playbackDockLayout";
 import {
   exitRandomView,
   expectDefaultE2eCollectionSummary,
@@ -53,7 +50,7 @@ test.describe("authenticated random collection view (MSW)", () => {
     await switchToRandomView(page);
     await expectRandomViewShowsSingleRelease(page);
     await expectE2eNowPlayingShowsPauseControl(page);
-    await expectE2eNoInScrollPlaybackDock(page);
+    await expect(page.getByTestId("fmdPlaybackPageInScrollDock")).toBeVisible();
     await expectE2ePlaybackDockPinnedToViewportBottom(page);
   });
 });

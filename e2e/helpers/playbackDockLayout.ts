@@ -20,7 +20,3 @@ export const expectE2ePlaybackDockPinnedToViewportBottom = async (
   expect(gapBelowDock).toBeLessThanOrEqual(VIEWPORT_BOTTOM_TOLERANCE_PX);
   expect(box.y).toBeGreaterThan(viewport.height * 0.45);
 };
-
-export const expectE2eNoInScrollPlaybackDock = async (page: Page) => {
-  await expect(page.getByTestId("fmdPlaybackPageInScrollDock")).toHaveCount(0);
-};

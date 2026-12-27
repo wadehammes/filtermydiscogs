@@ -158,6 +158,26 @@ html:has([data-global-playback-dock])
   padding-bottom: var(--release-mini-player-stack-offset, 0);
 }
 
+html:has([data-playback-dock-in-scroll-shell]) {
+  @media (width < 1024px) {
+    [data-releases-scroll-root]:has([data-releases-random-workspace]) {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+
+      [data-releases-random-workspace] {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      [data-testid="fmdPlaybackPageInScrollDock"] {
+        flex-shrink: 0;
+        margin-block-start: auto;
+      }
+    }
+  }
+}
+
 html:has([data-playback-dock-in-flow]) {
   [data-playback-workspace-overlays] {
     z-index: var(--z-3-fixed);
