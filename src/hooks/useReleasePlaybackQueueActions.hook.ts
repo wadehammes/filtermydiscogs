@@ -418,13 +418,15 @@ export const useReleasePlaybackQueueActions = ({
         setPlaybackVideoUiLoadingTargetId(preparedEmbedVideoId);
       }
 
-      if (
+      const shouldSettleSameUploadQueueAdvance =
         autoplay &&
         !startPaused &&
-        preparedEmbedVideoId &&
+        preparedEmbedVideoId !== null &&
         !needsPlaybackVideoSwitch &&
-        !embedPlaybackUnconfirmed
-      ) {
+        (selectEmbedPlaybackConfirmed(embedSessionRef.current) ||
+          !replaySameTrack);
+
+      if (shouldSettleSameUploadQueueAdvance) {
         settleSameUploadQueueAdvance({
           resetProgressForNewRelease:
             !replaySameTrack &&
