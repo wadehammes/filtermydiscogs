@@ -37,7 +37,7 @@ describe("ReleasesGrid", () => {
     );
   });
 
-  it("shows the random release with a desktop card even on mobile", () => {
+  it("shows the random release with a mobile card on small viewports", () => {
     const randomRelease = releaseFactory.withDisplayDefaults();
 
     po.renderReleasesGrid({
@@ -48,8 +48,8 @@ describe("ReleasesGrid", () => {
       releases: [],
     });
 
-    expect(screen.getByTestId(po.desktopCardTestId)).toBeInTheDocument();
-    expect(screen.queryByTestId(po.mobileCardTestId)).not.toBeInTheDocument();
+    expect(screen.getByTestId(po.mobileCardTestId)).toBeInTheDocument();
+    expect(screen.queryByTestId(po.desktopCardTestId)).not.toBeInTheDocument();
   });
 
   it("uses fixed-width lanes for small desktop result sets", () => {
