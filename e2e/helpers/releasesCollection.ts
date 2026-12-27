@@ -72,15 +72,18 @@ export const switchToRandomView = async (page: Page) => {
 };
 
 export const exitRandomView = async (page: Page) => {
-  const mobileExit = page.getByRole("button", { name: "Exit random mode" });
-  if (await mobileExit.isVisible()) {
-    await mobileExit.click();
+  const gridExit = page
+    .getByRole("button", { name: "Exit random mode" })
+    .filter({ hasText: "Exit random mode" });
+  if (await gridExit.isVisible()) {
+    await gridExit.click();
     return;
   }
 
-  await page.getByRole("button", { name: "Grid" }).click();
+  await page.getByRole("button", { name: "Exit random mode" }).click();
 };
 
 export const expectRandomViewShowsSingleRelease = async (page: Page) => {
   await expect(e2eReleaseCards(page)).toHaveCount(1);
+  await expect(collectionReleaseCountStatus(page)).toHaveCount(0);
 };

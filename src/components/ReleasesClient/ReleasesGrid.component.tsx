@@ -170,7 +170,7 @@ const ReleasesGridComponent = ({
           </div>
         );
       })}
-      {isMobile && isRandomMode && onRandomClick != null ? (
+      {isActuallyRandomMode && onRandomClick != null ? (
         <div className={styles.randomButtonContainer}>
           <button
             type="button"
