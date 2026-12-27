@@ -25,7 +25,7 @@ export const CollectionPlaybackPageShell = ({
   allReleasesLoaded = true,
   hideFilters = false,
   mainClassName,
-  mobilePlaybackDockInScroll,
+  mobilePlaybackDockInScroll = false,
   overlays,
   scrollElement,
   subheader,

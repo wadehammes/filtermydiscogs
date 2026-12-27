@@ -18,6 +18,45 @@ html:has([data-global-playback-dock]) {
     var(--release-modal-viewport-inset-bottom)
   );
   --release-modal-available-height: var(--available-height);
+
+  [data-releases-scroll-root] {
+    scroll-padding-bottom: var(--release-mini-player-bar-offset, 0);
+
+    &:has([data-releases-random-workspace]) {
+      @media (width < 1024px) {
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+
+        [data-releases-random-workspace] {
+          flex: 1 1 auto;
+          min-height: 0;
+        }
+      }
+    }
+  }
+
+  [data-testid="fmdPublicAuthLayout"] > footer {
+    padding-bottom: var(--release-mini-player-stack-offset, 0);
+  }
+
+  [data-testid="fmdReleaseSidePanelFab"],
+  [data-testid="fmdBackToTop"] {
+    bottom: calc(
+      var(--workspace-fab-bottom) +
+      var(--release-mini-player-stack-offset, 0px)
+    );
+  }
+
+  [data-releases-random-workspace] {
+    padding-bottom: calc(
+      var(--workspace-fab-bottom) +
+      var(--release-mini-player-stack-offset, 0px) +
+      3rem +
+      var(--space-6) +
+      env(safe-area-inset-bottom, 0px)
+    );
+  }
 }
 
 html:has([data-global-playback-dock]),
@@ -146,39 +185,6 @@ body:has([data-filters-drawer-open="true"]):not(
 
 [data-playback-page-shell-main] {
   scroll-padding-bottom: var(--release-mini-player-bar-offset, 0);
-}
-
-html:has([data-global-playback-dock]) [data-releases-scroll-root] {
-  scroll-padding-bottom: var(--release-mini-player-bar-offset, 0);
-}
-
-html:has([data-global-playback-dock])
-  [data-testid="fmdPublicAuthLayout"]
-  > footer {
-  padding-bottom: var(--release-mini-player-stack-offset, 0);
-}
-
-html:has([data-playback-dock-in-scroll-shell]) {
-  @media (width < 1024px) {
-    [data-testid="fmdPlaybackPageInScrollDock"] {
-      bottom: 0;
-      inset-inline: 0;
-      position: fixed;
-      top: auto;
-      z-index: var(--z-9-playback-dock);
-    }
-
-    [data-releases-scroll-root]:has([data-releases-random-workspace]) {
-      display: flex;
-      flex-direction: column;
-      min-height: 100%;
-
-      [data-releases-random-workspace] {
-        flex: 1 1 auto;
-        min-height: 0;
-      }
-    }
-  }
 }
 
 html:has([data-playback-dock-in-flow]) {
