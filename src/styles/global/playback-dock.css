@@ -39,24 +39,6 @@ html:has([data-global-playback-dock]) {
   [data-testid="fmdPublicAuthLayout"] > footer {
     padding-bottom: var(--release-mini-player-stack-offset, 0);
   }
-
-  [data-testid="fmdReleaseSidePanelFab"],
-  [data-testid="fmdBackToTop"] {
-    bottom: calc(
-      var(--workspace-fab-bottom) +
-      var(--release-mini-player-stack-offset, 0px)
-    );
-  }
-
-  [data-releases-random-workspace] {
-    padding-bottom: calc(
-      var(--workspace-fab-bottom) +
-      var(--release-mini-player-stack-offset, 0px) +
-      3rem +
-      var(--space-6) +
-      env(safe-area-inset-bottom, 0px)
-    );
-  }
 }
 
 html:has([data-global-playback-dock]),
