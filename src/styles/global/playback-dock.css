@@ -160,6 +160,14 @@ html:has([data-global-playback-dock])
 
 html:has([data-playback-dock-in-scroll-shell]) {
   @media (width < 1024px) {
+    [data-testid="fmdPlaybackPageInScrollDock"] {
+      bottom: 0;
+      inset-inline: 0;
+      position: fixed;
+      top: auto;
+      z-index: var(--z-9-playback-dock);
+    }
+
     [data-releases-scroll-root]:has([data-releases-random-workspace]) {
       display: flex;
       flex-direction: column;
@@ -168,16 +176,6 @@ html:has([data-playback-dock-in-scroll-shell]) {
       [data-releases-random-workspace] {
         flex: 1 1 auto;
         min-height: 0;
-      }
-
-      [data-testid="fmdPlaybackPageInScrollDock"] {
-        bottom: 0;
-        flex-shrink: 0;
-        inset-inline: 0;
-        margin-block-start: 0;
-        position: fixed;
-        top: auto;
-        z-index: var(--z-9-playback-dock);
       }
     }
   }
