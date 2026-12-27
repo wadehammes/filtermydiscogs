@@ -89,13 +89,8 @@
         return Math.min(playbackTimeSeconds, loadUploadElapsedCapSeconds);
       };
 
-      const emitPlaying = () => {
+      const emitInfoDeliveryPlaying = () => {
         if (transportPaused) {
-          return;
-        }
-
-        if (mode === "playingStateOnly") {
-          post({ event: "onStateChange", info: YOUTUBE_PLAYER_STATE_PLAYING });
           return;
         }
 
@@ -107,6 +102,19 @@
             duration: MOCK_DURATION_SECONDS,
           },
         });
+      };
+
+      const emitPlaying = () => {
+        if (transportPaused) {
+          return;
+        }
+
+        if (mode === "playingStateOnly") {
+          post({ event: "onStateChange", info: YOUTUBE_PLAYER_STATE_PLAYING });
+          return;
+        }
+
+        emitInfoDeliveryPlaying();
         post({ event: "onStateChange", info: YOUTUBE_PLAYER_STATE_PLAYING });
       };
 
@@ -146,11 +154,12 @@
         if (
           playingIntervalId !== null ||
           transportPaused ||
-          deferProgressIntervalUntilAfterLoadEmit ||
-          mode === "silent" ||
-          mode === "syncConfirm" ||
-          mode === "playingStateOnly"
+          deferProgressIntervalUntilAfterLoadEmit
         ) {
+          return;
+        }
+
+        if (mode === "silent" || mode === "syncConfirm") {
           return;
         }
 
@@ -159,12 +168,20 @@
             loadUploadElapsedCapSeconds !== null &&
             playbackTimeSeconds >= loadUploadElapsedCapSeconds
           ) {
-            emitPlaying();
+            if (mode === "playingStateOnly") {
+              emitInfoDeliveryPlaying();
+            } else {
+              emitPlaying();
+            }
             return;
           }
 
           playbackTimeSeconds += 1;
-          emitPlaying();
+          if (mode === "playingStateOnly") {
+            emitInfoDeliveryPlaying();
+          } else {
+            emitPlaying();
+          }
         }, 350);
       };
 
@@ -305,6 +322,16 @@
         const syncCommands = ["getPlayerState", "getCurrentTime", "getDuration"];
 
         if (syncCommands.includes(data.func)) {
+          if (
+            mode === "playingStateOnly" &&
+            playbackStarted &&
+            !transportPaused
+          ) {
+            emitInfoDeliveryPlaying();
+            ensurePlayingProgressInterval();
+            return;
+          }
+
           scheduleStartPlaybackSignals();
         }
       });
