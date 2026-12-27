@@ -107,13 +107,25 @@ const unauthenticatedAuthStatus = (): AuthStatus => ({
   showSupportProjectToast: false,
 });
 
+const readAuthStatus = async (): Promise<AuthStatus> =>
+  normalizeAuthStatus(await api.checkAuth());
+
 export const checkAuthStatus = async (): Promise<AuthStatus> => {
   try {
-    return normalizeAuthStatus(await api.checkAuth());
+    const status = await readAuthStatus();
+    if (!status.isAuthenticated && getUsernameFromCookies()) {
+      try {
+        return await readAuthStatus();
+      } catch (_retryError) {
+        return status;
+      }
+    }
+
+    return status;
   } catch (_firstError) {
     if (getUsernameFromCookies()) {
       try {
-        return normalizeAuthStatus(await api.checkAuth());
+        return await readAuthStatus();
       } catch (_retryError) {
         return unauthenticatedAuthStatus();
       }
