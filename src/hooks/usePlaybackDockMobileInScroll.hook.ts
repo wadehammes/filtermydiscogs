@@ -1,13 +1,13 @@
 "use client";
 
 import { useAtom } from "jotai";
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { playbackDockMobileInScrollAtom } from "src/atoms/playbackDockUi.atoms";
 
 export const usePlaybackDockMobileInScroll = (enabled: boolean): void => {
   const [, setInScroll] = useAtom(playbackDockMobileInScrollAtom);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!enabled) {
       setInScroll(false);
       return undefined;

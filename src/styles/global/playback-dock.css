@@ -171,8 +171,13 @@ html:has([data-playback-dock-in-scroll-shell]) {
       }
 
       [data-testid="fmdPlaybackPageInScrollDock"] {
+        bottom: 0;
         flex-shrink: 0;
-        margin-block-start: auto;
+        inset-inline: 0;
+        margin-block-start: 0;
+        position: fixed;
+        top: auto;
+        z-index: var(--z-9-playback-dock);
       }
     }
   }
