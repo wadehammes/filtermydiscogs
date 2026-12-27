@@ -10,14 +10,15 @@ export const expectE2ePlaybackDockPinnedToViewportBottom = async (
 
   const box = await miniPlayer.boundingBox();
   const viewport = page.viewportSize();
-  expect(box).not.toBeNull();
-  expect(viewport).not.toBeNull();
+  if (box === null || viewport === null) {
+    throw new Error("Expected mini player bounding box and viewport size");
+  }
 
-  const dockBottom = box!.y + box!.height;
-  const gapBelowDock = viewport!.height - dockBottom;
+  const dockBottom = box.y + box.height;
+  const gapBelowDock = viewport.height - dockBottom;
 
   expect(gapBelowDock).toBeLessThanOrEqual(VIEWPORT_BOTTOM_TOLERANCE_PX);
-  expect(box!.y).toBeGreaterThan(viewport!.height * 0.45);
+  expect(box.y).toBeGreaterThan(viewport.height * 0.45);
 };
 
 export const expectE2eNoInScrollPlaybackDock = async (page: Page) => {
