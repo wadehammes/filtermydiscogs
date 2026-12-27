@@ -221,7 +221,7 @@ Production **bug fixes** with tests belong in [sentry-incident-investigation.md]
    c. Read anchor spec(s) + routed skill for this layer; characterization (or TDD if prod must change) + factories + convention self-review for THIS theme only
    d. ./scripts/git-commit.sh
    e. git push -u origin HEAD && open_git_pr   # create/update PR; base_branch staging
-   f. assign wadehammes when permitted ([automation-pr-dedup](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer))
+   f. request reviewer `wadehammes` when permitted — **do not** assign ([automation-pr-dedup](./automation-pr-dedup.md#request-maintainer-as-reviewer-test-coverage-only))
    g. Record PR URL + branch name for run summary
    h. [CI follow-up](#ci-follow-up-mandatory-when-open_pr) on this branch before starting the next gap layer
 3. Post run summary listing the stack (all PR URLs + `st print-stack-list -c` when ≥2 PRs) + gaps deferred — **only after step 2 CI gates** (see template TL;DR).
@@ -245,7 +245,7 @@ Do **not** treat “PR opened” as run complete. Each specs PR you push this ru
 | ----------- | ---- |
 | 🟢 | Every PR opened this run is green on latest commit |
 | 🟡 | At least one PR still red but you are subscribed / actively fixing |
-| 🔴 | Fix budget exhausted or permission blocked (e.g. assignee API) — human or [pr-stack-hygiene](./pr-stack-hygiene.md) |
+| 🔴 | Fix budget exhausted or permission blocked (e.g. reviewer request API) — human or [pr-stack-hygiene](./pr-stack-hygiene.md) |
 
 **Subscribe skill:** repo `.cursor/skills` are not required — use the platform **subscribe** workflow (`cursor-subscriptions` MCP). Same pattern as interactive **`gh pr checks --watch`** ([agent-workflow.md → `/create-pr`](../../docs/handbook/agent-workflow.md#cursor-automations-scheduled-agents)), but async across turns.
 
