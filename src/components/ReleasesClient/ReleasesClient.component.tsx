@@ -187,6 +187,9 @@ const ReleasesClientContent = () => {
   });
   const handleReleaseClick = useCollectionReleaseOpenHandler();
   const allReleasesLoaded = !(isLoading || hasNextPage || isFetchingNextPage);
+  const showReleasesHeader =
+    (hasReleases || !allReleasesLoaded) &&
+    !(isMobile && currentView === "random");
   const showGridPagination = shouldShowCollectionGridPagination(
     releaseCount,
     isRandomMode,
@@ -340,26 +343,24 @@ const ReleasesClientContent = () => {
               <h2 className={accessibilityStyles.visuallyHidden}>
                 Your releases
               </h2>
-              {hasReleases || !allReleasesLoaded
-                ? currentView !== "random" && (
-                    <ReleasesHeader
-                      releaseCount={releaseCount}
-                      isCollectionLoading={!allReleasesLoaded}
-                      showAllLoadedMessage={showAllLoadedMessage}
-                      isRandomMode={isRandomMode}
-                      currentView={currentView}
-                      onViewChange={handleViewChange}
-                      onRandomClick={handleRandomClick}
-                      sidePanel={sidePanel}
-                      isSidePanelOpen={isDrawerOpen}
-                      onSelectSidePanel={selectSidePanel}
-                      deferSidePanelHighlight={isSidePanelDefaultPending}
-                      {...definedProps({
-                        gridPagination: gridPaginationBindings,
-                      })}
-                    />
-                  )
-                : null}
+              {showReleasesHeader ? (
+                <ReleasesHeader
+                  releaseCount={releaseCount}
+                  isCollectionLoading={!allReleasesLoaded}
+                  showAllLoadedMessage={showAllLoadedMessage}
+                  isRandomMode={isRandomMode}
+                  currentView={currentView}
+                  onViewChange={handleViewChange}
+                  onRandomClick={handleRandomClick}
+                  sidePanel={sidePanel}
+                  isSidePanelOpen={isDrawerOpen}
+                  onSelectSidePanel={selectSidePanel}
+                  deferSidePanelHighlight={isSidePanelDefaultPending}
+                  {...definedProps({
+                    gridPagination: gridPaginationBindings,
+                  })}
+                />
+              ) : null}
 
               {releasesWorkspaceBody}
 

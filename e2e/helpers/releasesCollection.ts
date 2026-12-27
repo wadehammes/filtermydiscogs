@@ -85,5 +85,12 @@ export const exitRandomView = async (page: Page) => {
 
 export const expectRandomViewShowsSingleRelease = async (page: Page) => {
   await expect(e2eReleaseCards(page)).toHaveCount(1);
+};
+
+export const expectCollectionToolbarVisible = async (page: Page) => {
+  await expect(collectionReleaseCountStatus(page)).toBeVisible();
+};
+
+export const expectCollectionToolbarHidden = async (page: Page) => {
   await expect(collectionReleaseCountStatus(page)).toHaveCount(0);
 };

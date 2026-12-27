@@ -17,6 +17,8 @@ import {
 } from "./helpers/playbackDockLayout";
 import {
   exitRandomView,
+  expectCollectionToolbarHidden,
+  expectCollectionToolbarVisible,
   expectDefaultE2eCollectionSummary,
   expectRandomViewShowsSingleRelease,
   switchToRandomView,
@@ -31,6 +33,8 @@ test.describe("authenticated random collection view (MSW)", () => {
     await expectDefaultE2eCollectionSummary(page);
     await switchToRandomView(page);
     await expectRandomViewShowsSingleRelease(page);
+    await expectCollectionToolbarVisible(page);
+    await expect(page.getByRole("button", { name: "Random" })).toBeVisible();
 
     await exitRandomView(page);
     await expect(e2eReleaseCards(page)).toHaveCount(
@@ -52,6 +56,7 @@ test.describe("authenticated random collection view (MSW)", () => {
 
     await switchToRandomView(page);
     await expectRandomViewShowsSingleRelease(page);
+    await expectCollectionToolbarHidden(page);
     await expectE2eNowPlayingShowsPauseControl(page);
     await expectE2ePlaybackDockPinnedToViewportBottom(page);
   });
@@ -69,6 +74,7 @@ test.describe("authenticated random collection view (MSW)", () => {
 
     await switchToRandomView(page);
     await expectRandomViewShowsSingleRelease(page);
+    await expectCollectionToolbarHidden(page);
     await expectE2ePlaybackDockPinnedToViewportBottom(page);
 
     await exitRandomView(page);
