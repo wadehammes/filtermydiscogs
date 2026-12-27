@@ -12,6 +12,7 @@ interface CollectionPlaybackPageShellProps {
   allReleasesLoaded?: boolean;
   hideFilters?: boolean;
   mainClassName?: string;
+  mobilePlaybackDockInScroll?: boolean;
   overlays?: ReactNode;
   scrollElement?: HTMLElement | null;
   subheader?: ReactNode;
@@ -24,6 +25,7 @@ export const CollectionPlaybackPageShell = ({
   allReleasesLoaded = true,
   hideFilters = false,
   mainClassName,
+  mobilePlaybackDockInScroll = false,
   overlays,
   scrollElement,
   subheader,
@@ -40,6 +42,7 @@ export const CollectionPlaybackPageShell = ({
       {...definedProps({
         className,
         mainClassName,
+        mobilePlaybackDockInScroll,
         overlays,
         scrollElement,
       })}

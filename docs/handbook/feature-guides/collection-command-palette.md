@@ -10,6 +10,7 @@
 - Enter a command → **Run** → preview: either a match count with filter facts, or an ordered set-list with energy role pills (open, ramp, peak, close).
 - From preview: **Apply filters**, **Save view**, **Create crate**, or **Create set crate** (set-list). Example prompts and **Recent** commands reduce retyping.
 - **Report command issue** (footer) or **Report pick** (set-list row) sends feedback for triage.
+- When **`GlobalPlaybackDock`** is visible, the palette stacks above the mini player (`z-index` above **`--z-9-playback-dock`**) and the dialog inset shrinks by **`--release-mini-player-stack-offset`** so prompts and examples are not covered.
 
 ## Moving parts
 

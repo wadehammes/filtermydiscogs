@@ -19,6 +19,7 @@ interface PlaybackPageShellProps {
   children: ReactNode;
   className?: string;
   fillViewport?: boolean;
+  mobilePlaybackDockInScroll?: boolean;
   header?: ReactNode;
   subheader?: ReactNode;
   mainClassName?: string;
@@ -30,6 +31,7 @@ export const PlaybackPageShell = ({
   children,
   className,
   fillViewport = false,
+  mobilePlaybackDockInScroll = true,
   header,
   subheader,
   mainClassName,
@@ -52,6 +54,7 @@ export const PlaybackPageShell = ({
       <PlaybackPageShellFrame
         className={className}
         fillViewport={fillViewport}
+        mobilePlaybackDockInScroll={mobilePlaybackDockInScroll}
         header={header}
         subheader={subheader}
         mainClassName={mainClassName}
@@ -70,6 +73,7 @@ interface PlaybackPageShellFrameProps {
   children: ReactNode;
   className?: string | undefined;
   fillViewport: boolean;
+  mobilePlaybackDockInScroll: boolean;
   header?: ReactNode | undefined;
   subheader?: ReactNode | undefined;
   mainClassName?: string | undefined;
@@ -83,6 +87,7 @@ const PlaybackPageShellFrame = ({
   children,
   className,
   fillViewport,
+  mobilePlaybackDockInScroll,
   header,
   subheader,
   mainClassName,
@@ -94,7 +99,8 @@ const PlaybackPageShellFrame = ({
   const { setOverlayPortalElement } = usePlaybackPageShellMountSetters();
   const isMiniPlayerVisible = useIsMiniPlayerVisible();
   const isBelowDesktopLayout = useMediaQuery(BELOW_DESKTOP_LAYOUT_MEDIA_QUERY);
-  const usesInScrollPlaybackDock = fillViewport && isBelowDesktopLayout;
+  const usesInScrollPlaybackDock =
+    fillViewport && isBelowDesktopLayout && mobilePlaybackDockInScroll;
 
   usePlaybackDockMobileInScroll(usesInScrollPlaybackDock);
 

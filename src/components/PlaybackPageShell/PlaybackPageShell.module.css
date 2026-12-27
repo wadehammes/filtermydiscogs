@@ -92,8 +92,10 @@
 
 .inScrollDock {
   bottom: 0;
+  inset-inline: 0;
   pointer-events: none;
-  position: sticky;
+  position: fixed;
+  top: auto;
   z-index: var(--z-9-playback-dock);
 
   & > * {

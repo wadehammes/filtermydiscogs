@@ -11,7 +11,8 @@ Single source of truth for **human-facing dates and times** in automation output
 | **Timezone** | `America/New_York` (US Eastern) |
 | **Home** | Wilmington, NC |
 | **Time label** | **`ET`** (e.g. `6:54am ET`, `12:47pm ET Saturday`) |
-| **Default PR assignee** | `wadehammes` — automations run [automation-pr-dedup.md → After open or update](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer) after **`open_git_pr`** |
+| **Default PR assignee** | `wadehammes` — most automations run [automation-pr-dedup.md → After open or update](./automation-pr-dedup.md#after-open-or-update-automations--assign-maintainer) after **`open_git_pr`** |
+| **Test coverage PR reviewer** | `wadehammes` — [test-coverage.md](./test-coverage.md) requests review only; **no assignee** ([automation-pr-dedup → Request maintainer as reviewer](./automation-pr-dedup.md#request-maintainer-as-reviewer-test-coverage-only)) |
 
 Do **not** use Chicago, Central, `America/Chicago`, or unlabeled local times that imply another zone.
 

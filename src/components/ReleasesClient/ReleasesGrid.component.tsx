@@ -78,7 +78,7 @@ const ReleasesGridComponent = ({
     return styles.releasesGrid;
   }, [isActuallyRandomMode]);
 
-  const useDesktopCard = !isMobile || isActuallyRandomMode;
+  const useDesktopCard = !isMobile;
 
   const useFixedLanes = useMemo(() => {
     if (isMobile || isActuallyRandomMode) {
@@ -170,7 +170,7 @@ const ReleasesGridComponent = ({
           </div>
         );
       })}
-      {isMobile && isRandomMode && onRandomClick != null ? (
+      {isActuallyRandomMode && onRandomClick != null ? (
         <div className={styles.randomButtonContainer}>
           <button
             type="button"
