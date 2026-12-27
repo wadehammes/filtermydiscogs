@@ -84,6 +84,29 @@ describe("ReleasesClient", () => {
     expect(screen.getByRole("button", { name: "Random" })).toBeInTheDocument();
   });
 
+  it("hides the collection toolbar in random view on tablet viewports", async () => {
+    const user = userEvent.setup();
+
+    po.useTabletViewport();
+    po.renderReleasesClient();
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(po.cardTestId).length).toBeGreaterThan(0);
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Show a random release" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(po.cardTestId)).toHaveLength(1);
+    });
+
+    expect(
+      screen.queryByTestId(COLLECTION_RELEASE_COUNT_STATUS_TEST_ID),
+    ).not.toBeInTheDocument();
+  });
+
   it("hides the collection toolbar in random view on compact viewports", async () => {
     const user = userEvent.setup();
 

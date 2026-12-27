@@ -60,6 +60,10 @@ export class ReleasesClientPageObject extends BasePageObject {
     setupMockMatchMedia({ desktop: false });
   }
 
+  useTabletViewport() {
+    setupMockMatchMedia({ viewportWidthPx: 834 });
+  }
+
   mockCollectionWithReleaseCount(releaseCount: number) {
     const releases = releaseFactory.buildList(releaseCount);
     const page = collectionFactory.build(
