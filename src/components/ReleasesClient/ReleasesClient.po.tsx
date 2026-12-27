@@ -8,6 +8,7 @@ import { discogsCollectionFieldsResponseFactory } from "src/tests/factories/Disc
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
+import { setupMockMatchMedia } from "src/tests/mocks/mockMatchMedia.mock";
 import {
   pageObjectApiError,
   pageObjectMockApi,
@@ -30,6 +31,7 @@ const RELEASE_ID = 249504;
 export class ReleasesClientPageObject extends BasePageObject {
   public modalTestId = "fmdReleaseModal";
   public cardTestId = "fmdReleaseCard";
+  public mobileCardTestId = "fmdMobileReleaseCard";
 
   constructor(props: BasePageObjectProps = {}) {
     super(props);
@@ -52,6 +54,14 @@ export class ReleasesClientPageObject extends BasePageObject {
       discogsReleaseJsonFactory.withTracklistAndVideos({ id: RELEASE_ID }),
       pageObjectApiError,
     );
+  }
+
+  useCompactViewport() {
+    setupMockMatchMedia({ desktop: false });
+  }
+
+  useTabletViewport() {
+    setupMockMatchMedia({ viewportWidthPx: 834 });
   }
 
   mockCollectionWithReleaseCount(releaseCount: number) {

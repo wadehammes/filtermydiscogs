@@ -5,6 +5,7 @@ import {
   COLLECTION_PAGE_TITLE,
   COLLECTION_SIDE_PANEL_LABEL,
 } from "src/constants/accessibilityLabels.constants";
+import { COLLECTION_RELEASE_COUNT_STATUS_TEST_ID } from "src/constants/collectionGridPagination.constants";
 import { screen, waitFor } from "test-utils";
 
 let po: ReleasesClientPageObject;
@@ -60,6 +61,75 @@ describe("ReleasesClient", () => {
         screen.getAllByTestId("fmdCollectionGridPagination").length,
       ).toBeGreaterThanOrEqual(1);
     });
+  });
+
+  it("keeps the collection toolbar visible in random view on desktop", async () => {
+    const user = userEvent.setup();
+
+    po.renderReleasesClient();
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(po.cardTestId).length).toBeGreaterThan(0);
+    });
+
+    await user.click(screen.getByRole("button", { name: "Random" }));
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(po.cardTestId)).toHaveLength(1);
+    });
+
+    expect(
+      screen.getByTestId(COLLECTION_RELEASE_COUNT_STATUS_TEST_ID),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Random" })).toBeInTheDocument();
+  });
+
+  it("hides the collection toolbar in random view on tablet viewports", async () => {
+    const user = userEvent.setup();
+
+    po.useTabletViewport();
+    po.renderReleasesClient();
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(po.cardTestId).length).toBeGreaterThan(0);
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Show a random release" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(po.cardTestId)).toHaveLength(1);
+    });
+
+    expect(
+      screen.queryByTestId(COLLECTION_RELEASE_COUNT_STATUS_TEST_ID),
+    ).not.toBeInTheDocument();
+  });
+
+  it("hides the collection toolbar in random view on compact viewports", async () => {
+    const user = userEvent.setup();
+
+    po.useCompactViewport();
+    po.renderReleasesClient();
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(po.mobileCardTestId).length).toBeGreaterThan(
+        0,
+      );
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Show a random release" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId(po.mobileCardTestId)).toHaveLength(1);
+    });
+
+    expect(
+      screen.queryByTestId(COLLECTION_RELEASE_COUNT_STATUS_TEST_ID),
+    ).not.toBeInTheDocument();
   });
 
   it("names the collection main landmark and crates sidebar after releases load", async () => {

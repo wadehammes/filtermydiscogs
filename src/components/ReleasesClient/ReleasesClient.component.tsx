@@ -17,6 +17,7 @@ import {
   COLLECTION_PAGE_TITLE,
   COLLECTION_SIDE_PANEL_LABEL,
 } from "src/constants/accessibilityLabels.constants";
+import { BELOW_DESKTOP_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useAuth } from "src/context/auth.context";
 import {
   CollectionReleaseModalClickProvider,
@@ -28,6 +29,7 @@ import { usePlaylistsQuery } from "src/hooks/queries/usePlaylistsQuery";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import { useFilterViews } from "src/hooks/useFilterViews.hook";
 import { useIsClient } from "src/hooks/useIsClient.hook";
+import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { useOfferPendingFiltersRestore } from "src/hooks/useOfferPendingFiltersRestore.hook";
 import { useRedirectIfUnauthenticated } from "src/hooks/useRedirectIfUnauthenticated.hook";
 import { useReleasesClient } from "src/hooks/useReleasesClient.hook";
@@ -187,6 +189,10 @@ const ReleasesClientContent = () => {
   });
   const handleReleaseClick = useCollectionReleaseOpenHandler();
   const allReleasesLoaded = !(isLoading || hasNextPage || isFetchingNextPage);
+  const isBelowDesktopLayout = useMediaQuery(BELOW_DESKTOP_LAYOUT_MEDIA_QUERY);
+  const showReleasesHeader =
+    (hasReleases || !allReleasesLoaded) &&
+    !(isBelowDesktopLayout && currentView === "random");
   const showGridPagination = shouldShowCollectionGridPagination(
     releaseCount,
     isRandomMode,
@@ -340,26 +346,24 @@ const ReleasesClientContent = () => {
               <h2 className={accessibilityStyles.visuallyHidden}>
                 Your releases
               </h2>
-              {hasReleases || !allReleasesLoaded
-                ? currentView !== "random" && (
-                    <ReleasesHeader
-                      releaseCount={releaseCount}
-                      isCollectionLoading={!allReleasesLoaded}
-                      showAllLoadedMessage={showAllLoadedMessage}
-                      isRandomMode={isRandomMode}
-                      currentView={currentView}
-                      onViewChange={handleViewChange}
-                      onRandomClick={handleRandomClick}
-                      sidePanel={sidePanel}
-                      isSidePanelOpen={isDrawerOpen}
-                      onSelectSidePanel={selectSidePanel}
-                      deferSidePanelHighlight={isSidePanelDefaultPending}
-                      {...definedProps({
-                        gridPagination: gridPaginationBindings,
-                      })}
-                    />
-                  )
-                : null}
+              {showReleasesHeader ? (
+                <ReleasesHeader
+                  releaseCount={releaseCount}
+                  isCollectionLoading={!allReleasesLoaded}
+                  showAllLoadedMessage={showAllLoadedMessage}
+                  isRandomMode={isRandomMode}
+                  currentView={currentView}
+                  onViewChange={handleViewChange}
+                  onRandomClick={handleRandomClick}
+                  sidePanel={sidePanel}
+                  isSidePanelOpen={isDrawerOpen}
+                  onSelectSidePanel={selectSidePanel}
+                  deferSidePanelHighlight={isSidePanelDefaultPending}
+                  {...definedProps({
+                    gridPagination: gridPaginationBindings,
+                  })}
+                />
+              ) : null}
 
               {releasesWorkspaceBody}
 
