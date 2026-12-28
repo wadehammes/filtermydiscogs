@@ -10,6 +10,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
+| 2026-12-28 | `collection-401-auth-recheck-retry` | `syncAuthQueryCache` used raw `checkAuth`, so a collection/crate 401 recheck skipped the username-cookie retry and could bounce a signed-in user home | https://github.com/wadehammes/filtermydiscogs/pull/1829 | open |
 
 ## sentry-incident
 

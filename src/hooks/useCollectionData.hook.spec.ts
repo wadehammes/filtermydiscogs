@@ -104,7 +104,10 @@ describe("useCollectionData", () => {
     resetCollectionCacheReady("testuser");
     void clearPersistedCollectionCaches();
     localStorage.clear();
+    document.cookie = "discogs_username=; Max-Age=0";
     jest.clearAllMocks();
+    mockCheckAuth.mockReset();
+    mockFetchDiscogsCollection.mockReset();
     mockSyncCrates.mockResolvedValue(crateMutationSuccessFactory.sync(0));
   });
 
@@ -536,6 +539,36 @@ describe("useCollectionData", () => {
       expect(result.current.error).not.toBeNull();
     });
     expect(result.current.discogsUpstreamOutage).toBe(false);
+  });
+
+  it("retries the collection fetch after a 401 when the first auth recheck is unauthenticated but the username cookie remains", async () => {
+    const page = buildSinglePageCollection(3);
+    document.cookie = "discogs_username=testuser";
+    mockFetchDiscogsCollection
+      .mockRejectedValueOnce(new ApiFetchError(401, "Not authenticated"))
+      .mockResolvedValueOnce(page);
+    mockCheckAuth
+      .mockResolvedValueOnce(authStatusFactory.unauthenticated())
+      .mockResolvedValueOnce(authStatusFactory.authenticated());
+
+    const { result } = renderFeatureHook(
+      () => {
+        useCollectionData({
+          username: "testuser",
+          isAuthenticated: true,
+        });
+
+        return useAtomValue(allReleasesAtom);
+      },
+      { includeCollectionSync: false },
+    );
+
+    await waitFor(() => {
+      expect(result.current).toHaveLength(3);
+    });
+
+    expect(mockFetchDiscogsCollection).toHaveBeenCalledTimes(2);
+    expect(mockCheckAuth).toHaveBeenCalledTimes(2);
   });
 
   it("rechecks auth and retries the collection fetch after a 401", async () => {

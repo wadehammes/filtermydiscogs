@@ -34,7 +34,9 @@ test.describe("authenticated random collection view (MSW)", () => {
     await switchToRandomView(page);
     await expectRandomViewShowsSingleRelease(page);
     await expectCollectionToolbarVisible(page);
-    await expect(page.getByRole("button", { name: "Random" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Random", exact: true }),
+    ).toBeVisible();
 
     await exitRandomView(page);
     await expect(e2eReleaseCards(page)).toHaveCount(
