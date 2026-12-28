@@ -5,7 +5,7 @@ import {
 } from "src/tests/BasePageObject.po";
 import type { RenderResult } from "test-utils";
 import { render } from "test-utils";
-import Button from "./Button.component";
+import { Button } from "./Button.component";
 
 export type ButtonRenderProps = {
   ref?: Ref<HTMLButtonElement> | undefined;

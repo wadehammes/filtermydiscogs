@@ -22,7 +22,7 @@ import {
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import formDialogPanelStyles from "src/ui/FormDialog/FormDialog.module.css";
 import { FormDialogRadioCategoryFieldset } from "src/ui/FormDialog/FormDialogRadioCategoryFieldset.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";

@@ -3,7 +3,7 @@
 import classNames from "classnames";
 import { useCallback, useState } from "react";
 import copyButtonStyles from "src/styles/modules/copy-button.module.css";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { copyToClipboard } from "src/utils/copyToClipboard";
 import { toast } from "src/utils/toast";
 import styles from "./ForAgents.module.css";

@@ -5,7 +5,7 @@ import classNames from "classnames";
 import { memo, useCallback } from "react";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import { ExpandChevronThinIcon } from "src/styles/icons/ExpandChevronThinIcon.component";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import {
   useOverlayStackPositionerStyle,
   usePortaledOverlayContainer,

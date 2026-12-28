@@ -9,7 +9,7 @@ import {
 } from "src/lib/validation/releaseNotes.schemas";
 import { zodFormResolver } from "src/lib/validation/zodFormResolver";
 import type { DiscogsCollectionField, DiscogsRelease } from "src/types";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import formDialogStyles from "src/ui/FormDialog/FormDialog.module.css";
 import { ModalToolbar } from "src/ui/ModalToolbar/ModalToolbar.component";
 import { ScrollModal } from "src/ui/ScrollModal/ScrollModal.component";

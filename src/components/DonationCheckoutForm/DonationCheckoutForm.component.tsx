@@ -10,7 +10,7 @@ import {
 } from "src/constants/donate.constants";
 import { SUPPORT_PROJECT_CHECKOUT_SUBMIT_LABEL } from "src/constants/supportProjectToast.constants";
 import { useDonationCheckoutForm } from "src/hooks/useDonationCheckoutForm.hook";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./DonationCheckoutForm.module.css";
 

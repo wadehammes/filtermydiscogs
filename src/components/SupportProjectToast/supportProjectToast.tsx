@@ -7,7 +7,7 @@ import {
 } from "src/constants/supportProjectToast.constants";
 import { HeartSolidIcon } from "src/styles/icons/HeartSolidIcon.component";
 import styles from "src/ui/AppToaster/AppToaster.module.css";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { showPersistentActionToast } from "src/utils/actionToast";
 import { toast } from "src/utils/toast";
 

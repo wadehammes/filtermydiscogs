@@ -5,7 +5,7 @@ import { type ChangeEvent, useId } from "react";
 import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import { PublicLinkShareControlsView } from "src/components/ShareControls/PublicLinkShareControlsView.component";
 import copyButtonStyles from "src/styles/modules/copy-button.module.css";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CrateShareControls.module.css";

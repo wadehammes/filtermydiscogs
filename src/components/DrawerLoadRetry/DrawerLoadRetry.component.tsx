@@ -2,7 +2,7 @@
 
 import { DrawerPanelBody } from "src/components/DrawerPanelBody/DrawerPanelBody.component";
 import { drawerPanelBodyClassNames } from "src/components/DrawerPanelBody/drawerPanelBodyClassNames";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import styles from "./DrawerLoadRetry.module.css";
 

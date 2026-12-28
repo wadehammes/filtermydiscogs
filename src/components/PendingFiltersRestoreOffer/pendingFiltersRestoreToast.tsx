@@ -1,6 +1,6 @@
 "use client";
 
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { showPersistentActionToast } from "src/utils/actionToast";
 import { toast } from "src/utils/toast";
 

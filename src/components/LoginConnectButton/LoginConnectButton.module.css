@@ -21,7 +21,7 @@
 }
 
 .username {
-  font-weight: 600;
+  font-weight: var(--font-semibold);
   max-width: 16ch;
   overflow: hidden;
   text-overflow: ellipsis;

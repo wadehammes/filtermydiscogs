@@ -38,12 +38,11 @@
   --focus-ring-width: 2px;
   --button-height-sm: 2rem;
   --button-height-md: 2.5rem;
-  --button-padding-sm: var(--space-2) var(--space-3);
-  --button-padding-md: 0.625rem 1rem;
-  --button-padding-lg: 0.75rem var(--space-3);
+  --button-height-lg: 3rem;
+  --button-padding-inline-sm: var(--space-2);
+  --button-padding-inline-md: var(--space-3);
+  --button-padding-inline-lg: var(--space-4);
   --input-height: 2.5rem;
-  --input-padding: var(--space-2);
-  --input-padding-full: var(--space-2) var(--space-3);
   --badge-padding: 0.145rem var(--space-2) 0.1rem;
   --badge-padding-whats-new: var(--space-0_5) var(--space-1_6)
     var(--space-0_375);

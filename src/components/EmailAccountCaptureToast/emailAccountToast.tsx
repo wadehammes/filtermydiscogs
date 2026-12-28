@@ -6,7 +6,7 @@ import {
   EMAIL_ACCOUNT_CAPTURE_TOAST_ID,
   EMAIL_ACCOUNT_CAPTURE_TOAST_TITLE,
 } from "src/constants/emailAccountToast.constants";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { showPersistentActionToast } from "src/utils/actionToast";
 import { toast } from "src/utils/toast";
 

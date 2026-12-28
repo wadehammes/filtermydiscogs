@@ -21,7 +21,7 @@ import { TABLET_UP_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import skeletonPulseStyles from "src/styles/modules/skeleton-pulse.module.css";
 import type { DiscogsReleaseDetail } from "src/types/discogs-release-detail.types";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { definedProps } from "src/utils/definedProps";
 import { resolvePlaylistTrackDurationFromDiscogsDetail } from "src/utils/playlistTrackDisplay";
 import styles from "./PublicReleasePage.module.css";

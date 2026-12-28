@@ -15,7 +15,7 @@ import {
   AutocompleteSelect,
 } from "src/ui/AutocompleteSelect/AutocompleteSelect.component";
 import { BottomDrawer } from "src/ui/BottomDrawer/BottomDrawer.component";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./FiltersDrawer.module.css";
 

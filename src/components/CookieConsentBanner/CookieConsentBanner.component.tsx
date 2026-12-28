@@ -6,7 +6,7 @@ import {
   COOKIE_CONSENT_TITLE,
 } from "src/constants/cookieConsentCopy.constants";
 import { useAnalyticsConsent } from "src/context/analyticsConsent.context";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import styles from "./CookieConsentBanner.module.css";
 
 export const CookieConsentBanner = () => {

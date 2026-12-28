@@ -8,7 +8,7 @@ import { PublicLinkShareControlsView } from "src/components/ShareControls/Public
 import { useUpdatePlaylistMutation } from "src/hooks/mutations/usePlaylistMutations";
 import { useActivePlaylistDetail } from "src/hooks/useActivePlaylistDetail.hook";
 import copyButtonStyles from "src/styles/modules/copy-button.module.css";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { copyToClipboard } from "src/utils/copyToClipboard";
 import { definedProps } from "src/utils/definedProps";

@@ -6,7 +6,7 @@ import { memo } from "react";
 import playlistStyles from "src/components/PublicPlaylist/PublicPlaylist.module.css";
 import heroStyles from "src/components/PublicPlaylist/PublicPlaylistSummaryHero.module.css";
 import PlayIcon from "src/styles/icons/play-thin.svg";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import buttonStyles from "src/ui/Button/Button.module.css";
 
 export interface PublicReleaseHeroActionsProps {
