@@ -727,11 +727,12 @@ describe("useReleasePlaybackQueueActions", () => {
     const syncEmbedForQueueItem = mockSyncEmbedForQueueItem(() => null);
     const beginPlaybackVideoUiLoading = jest.fn();
     const prefetchQueueItemEmbed = jest.fn();
+    const resetDockEmbedProgress = jest.fn();
 
     const { result } = renderHook(() =>
       useReleasePlaybackQueueActions({
         isPlaybackEmbedMounted: true,
-        resetDockEmbedProgress: jest.fn(),
+        resetDockEmbedProgress,
         dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
         setNowPlayingQueueItem: jest.fn(),
         setPlaybackDockTargetVideoId: jest.fn(),
@@ -799,6 +800,7 @@ describe("useReleasePlaybackQueueActions", () => {
       forceReloadWhenSameUpload: true,
     });
     expect(beginPlaybackVideoUiLoading).not.toHaveBeenCalled();
+    expect(resetDockEmbedProgress).toHaveBeenCalledTimes(1);
   });
 
   it("when playQueueAtIndex advances to another unpersisted row on the same upload, force-reloads via syncEmbedForQueueItem", () => {

@@ -387,6 +387,10 @@ export const useReleasePlaybackQueueActions = ({
               : undefined,
           }),
         );
+
+        if (sameUploadQueueAdvance) {
+          resetDockEmbedProgress();
+        }
       }
 
       setPlaybackDockTargetVideoId(
