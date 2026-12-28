@@ -1,7 +1,9 @@
+import classNames from "classnames";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PRIVATE_PAGE_ROBOTS } from "src/constants/siteMetadata";
 import styles from "src/styles/modules/error-boundary.module.css";
+import buttonStyles from "src/ui/Button/Button.module.css";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -20,7 +22,14 @@ export default function NotFound() {
             back to the home page.
           </p>
           <div className={styles.actions}>
-            <Link className={styles.retryButton} href="/">
+            <Link
+              className={classNames(
+                buttonStyles.button,
+                buttonStyles.primary,
+                buttonStyles.md,
+              )}
+              href="/"
+            >
               Go home
             </Link>
           </div>

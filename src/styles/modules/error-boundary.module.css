@@ -106,31 +106,3 @@
   padding-top: var(--space-1);
   width: 100%;
 }
-
-.retryButton {
-  composes: focusring from "../../ui/FocusRing/focus-ring.module.css";
-  align-items: center;
-  background: var(--primary);
-  border: 1px solid var(--link);
-  border-radius: var(--radius-ui);
-  color: var(--primary-foreground);
-  cursor: pointer;
-  display: inline-flex;
-  font-family: inherit;
-  font-size: var(--text-sm);
-  font-weight: var(--font-medium);
-  height: var(--button-height-md);
-  justify-content: center;
-  min-height: var(--button-height-md);
-  padding: 0 var(--space-4);
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
-
-  &:hover {
-    background: var(--primary-hover);
-    border-color: var(--primary-hover);
-    color: var(--on-primary-hover);
-  }
-}

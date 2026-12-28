@@ -3,6 +3,7 @@ import classNames from "classnames";
 
 import { useEffect } from "react";
 import styles from "src/styles/modules/error-boundary.module.css";
+import { Button } from "src/ui/Button/Button.component";
 
 export interface ErrorFallbackViewProps {
   title: string;
@@ -70,13 +71,9 @@ export const ErrorFallbackView = ({
             </details>
           ) : null}
           <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.retryButton}
-              onClick={onRetry}
-            >
+            <Button type="button" variant="primary" onPress={onRetry}>
               Try again
-            </button>
+            </Button>
           </div>
         </div>
       </div>

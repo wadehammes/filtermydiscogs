@@ -69,27 +69,6 @@
   gap: var(--space-4);
 }
 
-.primaryButton {
-  background: var(--primary);
-  border: 0;
-  border-radius: var(--radius-md);
-  color: var(--primary-foreground);
-  cursor: pointer;
-  font-family: var(--font-family-meta);
-  font-size: var(--text-sm);
-  font-weight: var(--font-semibold);
-  padding: var(--space-2) var(--space-4);
-
-  &:hover {
-    opacity: 0.92;
-  }
-
-  &:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--primary) 35%, transparent);
-    outline-offset: 1px;
-  }
-}
-
 .secondaryLink {
   color: var(--foreground);
   font-size: var(--text-sm);
