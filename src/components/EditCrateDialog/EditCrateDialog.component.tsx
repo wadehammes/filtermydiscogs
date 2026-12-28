@@ -7,6 +7,7 @@ import {
 } from "src/lib/validation/crate.schemas";
 import { zodFormResolver } from "src/lib/validation/zodFormResolver";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
+import { Badge } from "src/ui/Badge/Badge.component";
 import { Button } from "src/ui/Button/Button.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import { validatedFieldClass } from "src/utils/validatedFieldClass";
@@ -86,11 +87,7 @@ export const EditCrateDialog = () => {
       panelWidth="md"
       backdropVariant="modal"
       title="Edit Crate"
-      headerAddon={
-        isDefaultCrate ? (
-          <span className={styles.defaultBadge}>Default</span>
-        ) : null
-      }
+      headerAddon={isDefaultCrate ? <Badge>Default</Badge> : null}
       footer={
         <Button
           type="button"

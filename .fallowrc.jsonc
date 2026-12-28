@@ -37,7 +37,7 @@
     },
     {
       "file": "src/components/WhatsNewModal/WhatsNewModal.module.css",
-      "exports": ["badge"]
+      "exports": ["whatsNewBadge"]
     }
   ],
   // CI: scripts/fallow-audit-ci.sh (pnpm fallow:audit:ci) — advisory (always exit 0); worsened complexity + introduced architecture.
@@ -310,7 +310,7 @@
     "src/ui/Tooltip/Tooltip.module.css",
     "src/ui/IconButton/action-icon-hover.module.css",
     "src/styles/modules/action-indicator-dot.module.css",
-    "src/styles/modules/badge.module.css",
+    "src/ui/Badge/Badge.module.css",
     "src/ui/BottomDrawer/bottom-drawer-chrome.module.css",
     "src/styles/modules/chevron-expand.module.css",
     "src/styles/modules/dashboard-chart.module.css",

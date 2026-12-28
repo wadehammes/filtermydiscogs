@@ -1,0 +1,46 @@
+.badge {
+  white-space: nowrap;
+}
+
+.default {
+  background: color-mix(in srgb, var(--primary) 15%, var(--background));
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  font-size: var(--text-xxs);
+  font-weight: var(--font-medium);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  padding: var(--badge-padding);
+  text-transform: uppercase;
+}
+
+.muted {
+  background: color-mix(
+    in srgb,
+    var(--muted-foreground) 12%,
+    var(--background)
+  );
+  border: 1px solid
+    color-mix(in srgb, var(--muted-foreground) 35%, var(--border));
+  border-radius: var(--radius-full);
+  color: var(--muted-foreground);
+  font-size: var(--text-meta-xxs);
+  font-weight: var(--font-medium);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  line-height: 1.2;
+  padding-block: var(--space-0_25);
+  padding-inline: var(--space-2);
+  text-transform: uppercase;
+}
+
+.syntax {
+  background: color-mix(in srgb, var(--muted) 88%, var(--foreground) 12%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ui);
+  color: var(--foreground);
+  font-family: var(--font-family-meta);
+  font-size: var(--text-meta-xs);
+  font-weight: var(--font-normal);
+  line-height: 1.3;
+  padding: var(--space-0_5) var(--space-2);
+}

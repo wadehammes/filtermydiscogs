@@ -1,7 +1,3 @@
-.defaultBadge {
-  composes: defaultbadge from "../../styles/modules/badge.module.css";
-}
-
 .section {
   display: flex;
   flex-direction: column;

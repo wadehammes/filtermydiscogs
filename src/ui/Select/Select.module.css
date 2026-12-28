@@ -173,7 +173,6 @@
 }
 
 .defaultBadge {
-  composes: defaultbadge from "../../styles/modules/badge.module.css";
   flex-shrink: 0;
   margin-left: auto;
 }

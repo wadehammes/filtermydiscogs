@@ -1,5 +1,6 @@
 "use client";
 
+import classNames from "classnames";
 import { useId } from "react";
 import { DEFAULT_COLLECTION_COMMAND_SHORTCUT } from "src/constants/collectionCommand.constants";
 import {
@@ -10,6 +11,7 @@ import {
   WHATS_NEW_RELEASES,
   type WhatsNewBulletBadge,
 } from "src/constants/whatsNew.constants";
+import { Badge } from "src/ui/Badge/Badge.component";
 import { ModalToolbar } from "src/ui/ModalToolbar/ModalToolbar.component";
 import { WorkspaceOverlayScrollModal } from "src/ui/WorkspaceOverlayScrollModal/WorkspaceOverlayScrollModal.component";
 import { formatShortcutForDisplay } from "src/utils/keyboardShortcut";
@@ -53,9 +55,15 @@ export const WhatsNewModal = ({ isOpen, onClose }: WhatsNewModalProps) => {
             <ul className={styles.bulletList}>
               {release.highlights.map((bullet) => (
                 <li key={bullet.id} className={styles.bullet}>
-                  <span className={WHATS_NEW_BADGE_CLASS[bullet.badge]}>
+                  <Badge
+                    className={classNames(
+                      styles.whatsNewBadge,
+                      WHATS_NEW_BADGE_CLASS[bullet.badge],
+                    )}
+                    variant="default"
+                  >
                     {WHATS_NEW_BULLET_BADGE_LABEL[bullet.badge]}
-                  </span>
+                  </Badge>
                   <span className={styles.bulletText}>
                     {resolveWhatsNewBulletText(
                       bullet,
