@@ -63,6 +63,14 @@ overrides:
   tar: ">=8.0.0"
   vitest: "4.1.12"
   jsdom: ">=31.0.1"
+  # Jest / @types/jsdom transitive chain (GHSA-wp8c-jm64-5g84).
+  parse5: ">=8.1.1"
+  # @svgr/webpack / react-email / resend html-to-text chains (GHSA-42h4-gpjh-8xhf et al.).
+  domutils: ">=4.1.0"
+  # css-select@6 peers domutils@3; bump with domutils@4 security override (Bugbot / GHSA stack).
+  css-select: ">=7.0.0"
+  # html-to-text pins htmlparser2@10 (domutils@3); align with domutils@4.
+  htmlparser2: ">=12.0.0"
 publicHoistPattern:
   - "*jest*"
   - "*@jest/*"

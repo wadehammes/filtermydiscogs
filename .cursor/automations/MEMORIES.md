@@ -10,6 +10,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
+| 2026-12-28 | `collection-401-auth-recheck-retry` | `syncAuthQueryCache` used raw `checkAuth`, so a collection/crate 401 recheck skipped the username-cookie retry and could bounce a signed-in user home | https://github.com/wadehammes/filtermydiscogs/pull/1829 | open |
 
 ## sentry-incident
 
@@ -20,6 +21,8 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
+| 2025-12-27 | `GHSA-wp8c-jm64-5g84` | `pnpm-workspace.yaml` override pins transitive `parse5` (Jest/jsdom) ≥8.1.1 | #1826 | open |
+| 2025-12-27 | `GHSA-42h4-gpjh-8xhf` | `pnpm-workspace.yaml` override pins transitive `domutils` (svgr/email) ≥4.1.0 | #1827 | open |
 
 ## test-coverage
 

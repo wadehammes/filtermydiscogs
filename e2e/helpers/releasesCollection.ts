@@ -67,8 +67,13 @@ export const expectListTableVisible = async (page: Page) => {
   await expect(e2eReleaseCards(page)).toHaveCount(0);
 };
 
+const randomViewEntryButton = (page: Page) =>
+  page
+    .getByRole("button", { name: "Random", exact: true })
+    .or(page.getByRole("button", { name: "Show a random release" }));
+
 export const switchToRandomView = async (page: Page) => {
-  await page.getByRole("button", { name: "Random" }).click();
+  await randomViewEntryButton(page).click();
 };
 
 export const exitRandomView = async (page: Page) => {

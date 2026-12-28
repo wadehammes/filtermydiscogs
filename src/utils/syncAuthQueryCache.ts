@@ -1,15 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { api } from "src/api/urls";
 import { AuthQueryKeys } from "src/hooks/queries/querykeys.constants";
-import {
-  type AuthStatus,
-  normalizeAuthStatus,
-} from "src/services/auth.service";
+import { type AuthStatus, checkAuthStatus } from "src/services/auth.service";
 
 export const syncAuthQueryCache = async (
   queryClient: QueryClient,
 ): Promise<AuthStatus> => {
-  const authStatus = normalizeAuthStatus(await api.checkAuth());
+  const authStatus = await checkAuthStatus();
   queryClient.setQueryData(AuthQueryKeys.all(), authStatus);
   return authStatus;
 };

@@ -13,11 +13,14 @@ jest.mock("src/lib/admin-helpers", () => ({
 }));
 
 jest.mock("src/lib/admin-welcome-email-pending.server", () => {
-  const actual = jest.requireActual<
-    typeof import("src/lib/admin-welcome-email-pending.server")
-  >("src/lib/admin-welcome-email-pending.server");
+  class AdminWelcomeEmailSendFailedError extends Error {
+    constructor(message: string) {
+      super(message);
+      this.name = "AdminWelcomeEmailSendFailedError";
+    }
+  }
   return {
-    ...actual,
+    AdminWelcomeEmailSendFailedError,
     sendAdminWelcomeEmailForUser: jest.fn(),
   };
 });
