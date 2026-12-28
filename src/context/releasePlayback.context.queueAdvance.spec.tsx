@@ -6,6 +6,7 @@ import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiM
 import { setupFetchDiscogsReleaseMock } from "src/tests/mocks/setupFetchDiscogsReleaseMock";
 import { writePlaybackDockVolume } from "src/utils/playbackDockVolumeStorage";
 import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/playbackEmbedSession";
+import { resolvePlaybackVideoUiLoadingTimeoutMs } from "src/utils/playbackEmbedStartWatchdog";
 import { createQueueItem } from "src/utils/playbackQueue";
 import { appendPlaybackSkipAndSchedule } from "src/utils/playbackSkippedTrackToast";
 import {
@@ -65,6 +66,7 @@ const mockSetYoutubeEmbedVolume = setYoutubeEmbedVolume as jest.Mock<
 import {
   collectionRelease,
   createWrapper,
+  dispatchYoutubeInfoDelivery,
   dispatchYoutubePlayerState,
   mockApi,
   mockUserPreferencesResponse,
@@ -374,6 +376,74 @@ describe("ReleasePlaybackProvider — queue advance", () => {
     });
 
     expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalled();
+  });
+
+  it("when playNext force-reloads the same upload, the loading cap still clears a stuck loading spinner", async () => {
+    jest.useFakeTimers();
+
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const iframe = { contentWindow } as HTMLIFrameElement;
+
+    const { result } = renderHook(() => useReleasePlayback(), {
+      wrapper: createWrapper([collectionRelease]),
+    });
+
+    act(() => {
+      result.current.startPlayback({
+        release: collectionRelease,
+        trackPosition: "A1",
+        rebuildAlbumQueue: false,
+      });
+      result.current.registerPlaybackIframe(iframe);
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackReady).toBe(true);
+    });
+
+    act(() => {
+      dispatchYoutubeInfoDelivery({
+        contentWindow,
+        info: { playerState: 1, currentTime: 4.2, duration: 180 },
+      });
+    });
+
+    act(() => {
+      result.current.addToQueue({
+        release: collectionRelease,
+        trackPosition: "A1",
+        trackTitle: "Never Gonna Give You Up",
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.queue).toHaveLength(1);
+    });
+
+    act(() => {
+      result.current.playNext();
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackVideoLoading).toBe(true);
+    });
+
+    act(() => {
+      result.current.notifyPlaybackVideoLoadStarted("te2jJncBVG4");
+    });
+
+    expect(result.current.isPlaybackVideoLoading).toBe(true);
+
+    act(() => {
+      jest.advanceTimersByTime(resolvePlaybackVideoUiLoadingTimeoutMs());
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackVideoLoading).toBe(false);
+    });
+
+    jest.useRealTimers();
   });
 
   it("advances the queue when embed infoDelivery reports playback ended", async () => {

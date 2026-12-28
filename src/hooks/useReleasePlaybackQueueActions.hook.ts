@@ -45,6 +45,7 @@ import { parseYoutubeVideoId } from "src/utils/releasePlayback";
 import {
   resolveCommittedSessionEmbedVideoId,
   resolveNeedsPlaybackVideoSwitch,
+  resolvePlayingUploadVideoId,
   shouldBeginPlaybackVideoUiLoading,
 } from "src/utils/releasePlaybackActivePresentation";
 import {
@@ -314,23 +315,21 @@ export const useReleasePlaybackQueueActions = ({
         lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
         embedVideoId: embedVideoIdRef.current,
       });
-      const playingUploadVideoId =
-        lastSyncedActiveVideoIdRef.current?.trim() ||
-        activeVideoIdRef.current?.trim() ||
-        null;
+      const playingUploadVideoId = resolvePlayingUploadVideoId({
+        lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
+        activeVideoId: activeVideoIdRef.current,
+      });
 
-      const shouldForceReloadSameUploadQueueAdvance =
-        Boolean(resolvedYoutubeVideoId) &&
-        sameUploadQueueAdvance &&
-        resolvedYoutubeVideoId === playingUploadVideoId;
       let preparedEmbedVideoId: string | null = null;
 
       if (resolvedYoutubeVideoId) {
-        preparedEmbedVideoId = shouldForceReloadSameUploadQueueAdvance
-          ? applyTargetEmbedVideoId(resolvedYoutubeVideoId, {
-              forceReload: true,
-            })
-          : applyTargetEmbedVideoId(resolvedYoutubeVideoId);
+        preparedEmbedVideoId =
+          sameUploadQueueAdvance &&
+          resolvedYoutubeVideoId === playingUploadVideoId
+            ? applyTargetEmbedVideoId(resolvedYoutubeVideoId, {
+                forceReload: true,
+              })
+            : applyTargetEmbedVideoId(resolvedYoutubeVideoId);
       } else {
         preparedEmbedVideoId = syncEmbedForQueueItem(
           item,
@@ -341,6 +340,12 @@ export const useReleasePlaybackQueueActions = ({
           }),
         );
       }
+
+      const forceEmbedReloadForSwitch =
+        forceEmbedReload ||
+        (sameUploadQueueAdvance &&
+          preparedEmbedVideoId !== null &&
+          preparedEmbedVideoId === playingUploadVideoId);
 
       if (!preparedEmbedVideoId) {
         prefetchQueueItemEmbed(item);
@@ -392,7 +397,7 @@ export const useReleasePlaybackQueueActions = ({
         preparedEmbedVideoId,
         activeVideoId: committedUploadVideoIdForSwitch,
         replaySameTrack,
-        forceEmbedReload,
+        forceEmbedReload: forceEmbedReloadForSwitch,
         isPlaybackEmbedMounted,
       });
 
@@ -415,7 +420,7 @@ export const useReleasePlaybackQueueActions = ({
           preparedEmbedVideoId,
           activeVideoId: matchedUploadVideoIdForLoadingUi,
           replaySameTrack,
-          forceEmbedReload,
+          forceEmbedReload: forceEmbedReloadForSwitch,
           isPlaybackEmbedMounted,
         });
       const embedPlaybackUnconfirmed = !selectEmbedPlaybackConfirmed(

@@ -370,11 +370,17 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
   });
 
   it("when forceReloadWhenSameUpload reuses the active upload, reloads the embed", () => {
-    const { embedVideoIdRef, playbackIframeRef, releaseRef, result } =
-      buildHarness({
-        embedPlaybackConfirmed: true,
-        isPlaybackEmbedMounted: true,
-      });
+    const {
+      activeVideoIdRef,
+      embedVideoIdRef,
+      lastSyncedActiveVideoIdRef,
+      playbackIframeRef,
+      releaseRef,
+      result,
+    } = buildHarness({
+      embedPlaybackConfirmed: true,
+      isPlaybackEmbedMounted: true,
+    });
     const committedVideoId = "commitVid01";
     const iframe = {
       contentWindow: { postMessage: jest.fn() },
@@ -401,6 +407,8 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
       trackTitle: "First",
     });
     playbackIframeRef.current = iframe;
+    lastSyncedActiveVideoIdRef.current = committedVideoId;
+    activeVideoIdRef.current = committedVideoId;
     embedVideoIdRef.current = committedVideoId;
 
     result.current.syncEmbedForQueueItem(item, {
@@ -415,11 +423,17 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
   });
 
   it("when forceReloadWhenSameUpload targets a different upload, leaves the load to the persistent iframe", () => {
-    const { embedVideoIdRef, playbackIframeRef, releaseRef, result } =
-      buildHarness({
-        embedPlaybackConfirmed: true,
-        isPlaybackEmbedMounted: true,
-      });
+    const {
+      activeVideoIdRef,
+      embedVideoIdRef,
+      lastSyncedActiveVideoIdRef,
+      playbackIframeRef,
+      releaseRef,
+      result,
+    } = buildHarness({
+      embedPlaybackConfirmed: true,
+      isPlaybackEmbedMounted: true,
+    });
     const nextVideoId = "nextVid0001";
     const iframe = {
       contentWindow: { postMessage: jest.fn() },
@@ -446,7 +460,57 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
       trackTitle: "Second",
     });
     playbackIframeRef.current = iframe;
+    lastSyncedActiveVideoIdRef.current = "commitVid01";
+    activeVideoIdRef.current = "commitVid01";
     embedVideoIdRef.current = "commitVid01";
+
+    result.current.syncEmbedForQueueItem(item, {
+      forceReloadWhenSameUpload: true,
+    });
+
+    expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
+  });
+
+  it("when forceReloadWhenSameUpload sees a prefetched next upload, leaves the load to the persistent iframe", () => {
+    const {
+      embedVideoIdRef,
+      lastSyncedActiveVideoIdRef,
+      playbackIframeRef,
+      releaseRef,
+      result,
+    } = buildHarness({
+      embedPlaybackConfirmed: true,
+      isPlaybackEmbedMounted: true,
+    });
+    const playingVideoId = "commitVid01";
+    const nextVideoId = "nextVid0001";
+    const iframe = {
+      contentWindow: { postMessage: jest.fn() },
+    } as unknown as HTMLIFrameElement;
+    const release = releaseRef.current;
+    Object.assign(release, {
+      tracklist: [
+        discogsTrackFactory.build({
+          position: "B1",
+          title: "Second",
+          type_: "track",
+        }),
+      ],
+      videos: [
+        discogsVideoFactory.youtube({
+          uri: `https://www.youtube.com/watch?v=${nextVideoId}`,
+          title: "Second",
+        }),
+      ],
+    });
+    const item = createQueueItem({
+      release,
+      trackPosition: "B1",
+      trackTitle: "Second",
+    });
+    playbackIframeRef.current = iframe;
+    lastSyncedActiveVideoIdRef.current = playingVideoId;
+    embedVideoIdRef.current = nextVideoId;
 
     result.current.syncEmbedForQueueItem(item, {
       forceReloadWhenSameUpload: true,

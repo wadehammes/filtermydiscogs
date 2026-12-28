@@ -49,6 +49,7 @@ import {
   flattenTracklist,
   postYoutubePlayerCommand,
 } from "src/utils/releasePlayback";
+import { resolvePlayingUploadVideoId } from "src/utils/releasePlaybackActivePresentation";
 import {
   resolveAudibleEmbedConfirmTransport,
   tryAllowAudibleEmbedPlaybackConfirm,
@@ -558,19 +559,24 @@ export const useReleasePlaybackYoutubeEmbed = ({
         return null;
       }
 
+      const playingUploadVideoId = resolvePlayingUploadVideoId({
+        lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
+        activeVideoId: activeVideoIdRef.current,
+      });
       lastSyncedActiveVideoIdRef.current = videoId;
       const forceReload =
         options?.forceReload === true ||
         (options?.forceReloadWhenSameUpload === true &&
-          embedVideoIdRef.current === videoId);
+          playingUploadVideoId === videoId);
+
       syncEmbedToVideoId(
         videoId,
-        forceReload ? { forceReload: true } : options,
+        forceReload ? { forceReload: true } : undefined,
       );
       return videoId;
     },
     [
-      embedVideoIdRef,
+      activeVideoIdRef,
       lastSyncedActiveVideoIdRef,
       resolveQueueItemEmbedVideoId,
       syncEmbedToVideoId,
