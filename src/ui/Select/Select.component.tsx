@@ -5,6 +5,7 @@ import classNames from "classnames";
 import { memo, useCallback } from "react";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import { ExpandChevronThinIcon } from "src/styles/icons/ExpandChevronThinIcon.component";
+import { Badge } from "src/ui/Badge/Badge.component";
 import { Button } from "src/ui/Button/Button.component";
 import filterControlStyles from "src/ui/FilterControl/filter-control.module.css";
 import {
@@ -163,7 +164,7 @@ const SelectComponent = ({
           <SelectStoredCharCount count={selectedSingleOption.storedCharCount} />
         ) : null}
         {selectedSingleOption?.isDefault ? (
-          <span className={styles.defaultBadge}>Default</span>
+          <Badge className={styles.defaultBadge}>Default</Badge>
         ) : null}
       </span>
       <span className={styles.icon}>
@@ -262,7 +263,9 @@ const SelectComponent = ({
                             ) : null}
                           </span>
                           {option.isDefault ? (
-                            <span className={styles.defaultBadge}>Default</span>
+                            <Badge className={styles.defaultBadge}>
+                              Default
+                            </Badge>
                           ) : null}
                         </span>
                       </span>

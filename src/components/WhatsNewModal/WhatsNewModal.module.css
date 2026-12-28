@@ -62,18 +62,17 @@
   line-height: 1.45;
 }
 
-.badge {
-  composes: defaultbadge from "../../styles/modules/badge.module.css";
+.whatsNewBadge {
   border-radius: var(--radius-ui);
   font-family: var(--font-family-meta);
   font-size: var(--text-xxs);
   justify-self: start;
   letter-spacing: 0.04em;
   padding: var(--badge-padding-whats-new);
+  text-transform: uppercase;
 }
 
 .badgeNew {
-  composes: badge;
   background: color-mix(in srgb, var(--primary) 18%, var(--background));
   border-color: var(--primary);
   color: light-dark(
@@ -83,7 +82,6 @@
 }
 
 .badgeFixed {
-  composes: badge;
   background: color-mix(in srgb, var(--destructive) 18%, var(--background));
   border-color: var(--destructive);
   color: light-dark(
@@ -93,7 +91,6 @@
 }
 
 .badgeImproved {
-  composes: badge;
   background: color-mix(
     in srgb,
     var(--pill-style-border) 15%,
@@ -104,7 +101,6 @@
 }
 
 .badgeRemoved {
-  composes: badge;
   background: color-mix(
     in srgb,
     var(--muted-foreground) 15%,

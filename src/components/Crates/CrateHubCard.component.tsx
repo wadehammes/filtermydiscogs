@@ -2,6 +2,7 @@ import classNames from "classnames";
 import Image from "next/image";
 import Link from "next/link";
 import type { CrateWithCount } from "src/types/crate.types";
+import { Badge } from "src/ui/Badge/Badge.component";
 import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import styles from "./CrateHubCard.module.css";
 
@@ -107,13 +108,13 @@ export const CrateHubCard = ({ crate }: CrateHubCardProps) => {
           <div className={styles.nameRow}>
             <h2 className={styles.name}>{crate.name}</h2>
             {crate.is_default ? (
-              <span
+              <Badge
                 className={styles.defaultBadge}
                 role="status"
                 aria-label="Default"
               >
                 Default
-              </span>
+              </Badge>
             ) : null}
           </div>
           <p
