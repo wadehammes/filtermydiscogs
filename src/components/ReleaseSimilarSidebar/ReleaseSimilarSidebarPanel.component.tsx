@@ -1,6 +1,5 @@
 "use client";
 
-import { Tooltip } from "@base-ui/react/tooltip";
 import classNames from "classnames";
 import type { RefObject } from "react";
 import { ReleaseSimilarSidebarReleaseList } from "src/components/ReleaseSimilarSidebar/ReleaseSimilarSidebarReleaseList.component";
@@ -9,6 +8,7 @@ import {
   RELEASE_SIMILAR_SIDEBAR_TITLE,
 } from "src/constants/releaseSimilarSidebar.constants";
 import type { DiscogsRelease } from "src/types";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleaseSimilarSidebar.module.css";
 import { ReleaseSimilarSidebarPagination } from "./ReleaseSimilarSidebarPagination.component";

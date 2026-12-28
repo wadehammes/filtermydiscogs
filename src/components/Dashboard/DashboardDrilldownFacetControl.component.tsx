@@ -1,8 +1,7 @@
 "use client";
 
-import { Tooltip } from "@base-ui/react/tooltip";
 import type { ReactNode } from "react";
-import tooltipStyles from "src/styles/modules/base-ui-tooltip.module.css";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import {
   buildDashboardDrilldownAriaLabel,
   buildDashboardDrilldownTooltip,
@@ -40,14 +39,8 @@ export const DashboardDrilldownFacetControl = ({
         {children}
       </Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Positioner
-          align="center"
-          className={tooltipStyles.tooltippositioner}
-          side="top"
-        >
-          <Tooltip.Popup className={tooltipStyles.tooltippopupwide}>
-            {tooltip}
-          </Tooltip.Popup>
+        <Tooltip.Positioner align="center" side="top">
+          <Tooltip.Popup wide>{tooltip}</Tooltip.Popup>
         </Tooltip.Positioner>
       </Tooltip.Portal>
     </Tooltip.Root>

@@ -10,11 +10,3 @@
   text-align: right;
   white-space: nowrap;
 }
-
-.positioner {
-  composes: tooltippositioner from "../../styles/modules/base-ui-tooltip.module.css";
-}
-
-.popup {
-  composes: tooltippopup from "../../styles/modules/base-ui-tooltip.module.css";
-}

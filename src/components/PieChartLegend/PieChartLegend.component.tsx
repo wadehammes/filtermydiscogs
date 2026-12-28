@@ -1,8 +1,8 @@
 "use client";
 
-import { Tooltip } from "@base-ui/react/tooltip";
 import { DashboardDrilldownFacetControl } from "src/components/Dashboard/DashboardDrilldownFacetControl.component";
 import drilldownStyles from "src/styles/modules/dashboard-drilldown.module.css";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import { getChartColor } from "src/utils/chartColors";
 import { getPieLegendPercent } from "src/utils/tanstackCharts";
 import styles from "./PieChartLegend.module.css";

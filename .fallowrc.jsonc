@@ -307,7 +307,7 @@
     "src/tests/mocks/mockNextRouter.mock.ts",
     "src/lib/__mocks__/api-helpers.ts",
     "src/styles/stylelint-custom-properties.css",
-    "src/styles/modules/base-ui-tooltip.module.css",
+    "src/ui/Tooltip/Tooltip.module.css",
     "src/ui/IconButton/action-icon-hover.module.css",
     "src/styles/modules/action-indicator-dot.module.css",
     "src/styles/modules/badge.module.css",

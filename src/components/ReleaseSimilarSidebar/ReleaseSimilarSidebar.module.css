@@ -164,13 +164,8 @@
   border-inline-end: 1px solid var(--border);
 }
 
-.countTooltipPositioner {
-  composes: tooltippositioner from "../../styles/modules/base-ui-tooltip.module.css";
-}
-
 .countTooltipPopup {
-  composes: tooltippopup from "../../styles/modules/base-ui-tooltip.module.css";
-  max-width: 16.5rem;
+  --tooltip-max-width: 16.5rem;
 }
 
 .segmentIcon {

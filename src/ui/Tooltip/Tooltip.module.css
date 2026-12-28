@@ -1,8 +1,8 @@
-.tooltippositioner {
+.positioner {
   z-index: var(--z-7-tooltip);
 }
 
-.tooltippopup {
+.popup {
   background: var(--popover);
   border: 1px solid var(--border);
   border-radius: var(--radius-ui);
@@ -10,11 +10,12 @@
   color: var(--popover-foreground);
   font-size: var(--text-xs);
   line-height: 1.45;
-  max-width: 14rem;
+  max-width: var(--tooltip-max-width, 14rem);
   padding: var(--space-2) var(--space-3);
 }
 
-.tooltippopupwide {
-  composes: tooltippopup;
-  max-width: 18rem;
+.popupWide {
+  composes: popup;
+
+  --tooltip-max-width: 18rem;
 }

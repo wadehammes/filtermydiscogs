@@ -1,9 +1,9 @@
-import { Tooltip } from "@base-ui/react/tooltip";
 import { DashboardDrilldownFacetControl } from "src/components/Dashboard/DashboardDrilldownFacetControl.component";
 import {
   BasePageObject,
   type BasePageObjectProps,
 } from "src/tests/BasePageObject.po";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import type { RenderResult } from "test-utils";
 import { render } from "test-utils";
 

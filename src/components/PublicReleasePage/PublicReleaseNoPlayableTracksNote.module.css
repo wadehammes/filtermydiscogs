@@ -30,11 +30,3 @@
     color: var(--foreground);
   }
 }
-
-.tooltipPositioner {
-  composes: tooltippositioner from "../../styles/modules/base-ui-tooltip.module.css";
-}
-
-.tooltipPopup {
-  composes: tooltippopupwide from "../../styles/modules/base-ui-tooltip.module.css";
-}
