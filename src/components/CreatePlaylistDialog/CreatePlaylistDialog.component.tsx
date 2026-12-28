@@ -8,11 +8,9 @@ import {
   type CreatePlaylistFormValues,
   createPlaylistFormSchema,
 } from "src/lib/validation/playlist.schemas";
-import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
-import modalInputStyles from "src/styles/modules/modal-input.module.css";
 import { Button } from "src/ui/Button/Button.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
-import { validatedFieldClass } from "src/utils/validatedFieldClass";
+import { TextArea, TextField } from "src/ui/TextField/TextField.component";
 import styles from "./CreatePlaylistDialog.module.css";
 
 const PLAYLIST_NAME_MAX_LENGTH = 120;
@@ -112,14 +110,10 @@ export const CreatePlaylistDialog = ({
         onSubmit={handleCreate}
       >
         <FormDialog.Field label="Playlist name" htmlFor={nameInputId}>
-          <input
+          <TextField
             id={nameInputId}
             type="text"
             maxLength={PLAYLIST_NAME_MAX_LENGTH}
-            className={validatedFieldClass(
-              modalFormFieldStyles.input,
-              modalInputStyles.field,
-            )}
             placeholder="Weekend spins"
             autoComplete="off"
             disabled={isSubmitting}
@@ -135,14 +129,10 @@ export const CreatePlaylistDialog = ({
             Optional. Shown on your public playlist page and in link previews
             when the playlist is public.
           </p>
-          <textarea
+          <TextArea
             id={publicDescriptionInputId}
             rows={3}
             maxLength={PLAYLIST_PUBLIC_DESCRIPTION_MAX_LENGTH}
-            className={validatedFieldClass(
-              modalFormFieldStyles.textarea,
-              modalInputStyles.textarea,
-            )}
             placeholder="What is this playlist about?"
             autoComplete="off"
             disabled={isSubmitting}

@@ -10,18 +10,16 @@ import {
   parsePlaybackSkipUserReportForm,
   playbackSkipUserReportFormResolverSchema,
 } from "src/lib/validation/playbackSkipUserReport.schemas";
-import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
-import modalInputStyles from "src/styles/modules/modal-input.module.css";
 import { Button } from "src/ui/Button/Button.component";
 import { FormDialogRadioCategoryFieldset } from "src/ui/FormDialog/FormDialogRadioCategoryFieldset.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
+import { TextArea } from "src/ui/TextField/TextField.component";
 import type { PlaybackSkipLogEntry } from "src/utils/playbackSkippedTrackLog";
 import {
   completePlaybackSkipUserReport,
   registerPlaybackSkipReportDialogOpen,
 } from "src/utils/playbackSkipUserReportDialogBridge";
 import { PLAYBACK_SKIP_USER_REPORT_CATEGORY_OPTIONS } from "src/utils/playbackSkipUserReportLabels";
-import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./PlaybackSkipReportDialog.module.css";
 
 const PLAYBACK_SKIP_REPORT_FORM_ID = "fmdPlaybackSkipReportForm";
@@ -129,12 +127,8 @@ export const PlaybackSkipReportDialog = ({
           register={register}
         />
         <FormDialog.Field label="Details (optional)" htmlFor={noteFieldId}>
-          <textarea
+          <TextArea
             {...register("note")}
-            className={validatedFieldClass(
-              modalFormFieldStyles.textarea,
-              modalInputStyles.textarea,
-            )}
             data-1p-ignore
             id={noteFieldId}
             maxLength={PLAYBACK_SKIP_USER_REPORT_NOTE_MAX_LENGTH}

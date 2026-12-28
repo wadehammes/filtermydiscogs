@@ -8,11 +8,9 @@ import {
   type CreateCrateFormValues,
   createCrateFormSchema,
 } from "src/lib/validation/crate.schemas";
-import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
-import modalInputStyles from "src/styles/modules/modal-input.module.css";
 import { Button } from "src/ui/Button/Button.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
-import { validatedFieldClass } from "src/utils/validatedFieldClass";
+import { TextField } from "src/ui/TextField/TextField.component";
 import styles from "./CreateCrateDialog.module.css";
 
 export interface CreateCrateDialogProps {
@@ -111,13 +109,9 @@ export const CreateCrateDialog = ({
         onSubmit={handleCreate}
       >
         <FormDialog.Field label="Crate name" htmlFor={nameInputId}>
-          <input
+          <TextField
             id={nameInputId}
             type="text"
-            className={validatedFieldClass(
-              modalFormFieldStyles.input,
-              modalInputStyles.field,
-            )}
             maxLength={CRATE_NAME_MAX_LENGTH}
             placeholder="Weekend favorites"
             autoComplete="off"

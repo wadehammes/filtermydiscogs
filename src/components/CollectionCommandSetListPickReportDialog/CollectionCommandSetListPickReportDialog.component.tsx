@@ -20,17 +20,15 @@ import {
   parseCollectionCommandSetListPickReportForm,
 } from "src/lib/validation/collectionCommandSetListPickReport.schemas";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
-import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
-import modalInputStyles from "src/styles/modules/modal-input.module.css";
 import { Button } from "src/ui/Button/Button.component";
 import formDialogPanelStyles from "src/ui/FormDialog/FormDialog.module.css";
 import { FormDialogRadioCategoryFieldset } from "src/ui/FormDialog/FormDialogRadioCategoryFieldset.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
+import { TextArea } from "src/ui/TextField/TextField.component";
 import type { CollectionCommandSetListPickReportOpenRequest } from "src/utils/collectionCommandSetListPickReportDialogBridge";
 import { registerCollectionCommandSetListPickReportDialogOpen } from "src/utils/collectionCommandSetListPickReportDialogBridge";
 import { COLLECTION_COMMAND_SET_LIST_PICK_REPORT_CATEGORY_OPTIONS } from "src/utils/collectionCommandSetListPickReportLabels";
 import { definedProps } from "src/utils/definedProps";
-import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./CollectionCommandSetListPickReportDialog.module.css";
 
 const COLLECTION_COMMAND_SET_LIST_PICK_REPORT_FORM_ID =
@@ -181,12 +179,8 @@ export const CollectionCommandSetListPickReportPanelOverlay = ({
                 register={register}
               />
               <FormDialog.Field label="Note (optional)" htmlFor={noteFieldId}>
-                <textarea
+                <TextArea
                   {...register("note")}
-                  className={validatedFieldClass(
-                    modalFormFieldStyles.textarea,
-                    modalInputStyles.textarea,
-                  )}
                   data-1p-ignore
                   id={noteFieldId}
                   maxLength={
