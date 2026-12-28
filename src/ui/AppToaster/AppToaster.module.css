@@ -323,6 +323,7 @@
 }
 
 .toastHeaderButton {
+  composes: focusring from "../FocusRing/focus-ring.module.css";
   display: inline-flex;
   width: 1.75rem;
   height: 1.75rem;
@@ -345,11 +346,6 @@
     background: var(--muted);
     border-color: var(--input);
     box-shadow: var(--shadow-lg);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 }
 
@@ -384,8 +380,8 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--ring);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 

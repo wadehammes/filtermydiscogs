@@ -1,4 +1,5 @@
 .desktopButton {
+  composes: focusring from "../FocusRing/focus-ring.module.css";
   align-items: center;
   background: var(--secondary);
   border: 1px solid var(--border);
@@ -26,14 +27,10 @@
   &:active {
     background: var(--secondary-active);
   }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 .mobileButton {
+  composes: focusring from "../FocusRing/focus-ring.module.css";
   align-items: center;
   background: var(--secondary);
   border: 1px solid var(--border);
@@ -58,11 +55,6 @@
 
   &:active {
     background: var(--secondary-active);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 }
 

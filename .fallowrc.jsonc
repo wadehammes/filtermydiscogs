@@ -100,7 +100,10 @@
         "from": "constants",
         "allow": ["types", "constants", "ui", "components"]
       },
-      { "from": "styles", "allow": ["types", "constants", "styles", "utils"] },
+      {
+        "from": "styles",
+        "allow": ["types", "constants", "styles", "ui", "utils"]
+      },
       {
         "from": "lib",
         "allow": ["types", "constants", "utils", "lib", "api", "hooks"]
@@ -318,6 +321,7 @@
     "src/ui/AppDialog/modal-dialog.module.css",
     "src/styles/modules/patterns.module.css",
     "src/ui/AppDialog/portal-enter-exit.module.css",
+    "src/ui/FocusRing/focus-ring.module.css",
     "src/styles/modules/scratchpad-textarea.module.css",
     "src/styles/modules/workspace-fab-chrome.module.css"
   ],
