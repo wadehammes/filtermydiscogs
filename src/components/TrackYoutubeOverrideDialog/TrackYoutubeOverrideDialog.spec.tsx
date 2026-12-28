@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
-import dialogStyles from "src/components/AppDialog/AppDialog.module.css";
 import { TrackYoutubeOverrideDialogPageObject } from "src/components/TrackYoutubeOverrideDialog/TrackYoutubeOverrideDialog.po";
-import portalStyles from "src/styles/modules/base-ui-portal.module.css";
 import { trackYoutubeOverrideTargetFactory } from "src/tests/factories/TrackYoutubeOverrideTarget.factory";
 import { expectWorkspaceOverlayFormDialogVisible } from "src/tests/utils/overlayStackingTestHelpers";
+import dialogStyles from "src/ui/AppDialog/AppDialog.module.css";
+import portalStyles from "src/ui/AppDialog/base-ui-portal.module.css";
 import { fireEvent, screen, waitFor } from "test-utils";
 
 const unplayableTrackTarget = trackYoutubeOverrideTargetFactory.unplayable();

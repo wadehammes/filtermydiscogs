@@ -2,8 +2,6 @@
 
 import classNames from "classnames";
 import { useCallback, useMemo } from "react";
-import Button from "src/components/Button/Button.component";
-import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import { PlaybackScrollSpacer } from "src/components/PlaybackScrollSpacer/PlaybackScrollSpacer.component";
 import { PublicPlaylistSummaryHero } from "src/components/PublicPlaylist/PublicPlaylistSummaryHero.component";
 import { PublicPlaylistTrackItem } from "src/components/PublicPlaylistTrackItem/PublicPlaylistTrackItem.component";
@@ -25,6 +23,8 @@ import type {
   PlaylistTrackRow,
   PublicPlaylistResponse,
 } from "src/types/playlist.types";
+import Button from "src/ui/Button/Button.component";
+import { PageLoader } from "src/ui/PageLoader/PageLoader.component";
 import {
   buildPublicPlaylistSeoSummary,
   discogsReleasesForPublicPlaylistSeo,

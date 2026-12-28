@@ -12,12 +12,10 @@ import {
   useState,
 } from "react";
 import { collectionCommandSetListPickReportRequestAtom } from "src/atoms/collectionCommandSetListPickReportUi.atoms";
-import Button from "src/components/Button/Button.component";
 import { CollectionCommandBetaChip } from "src/components/CollectionCommandPalette/CollectionCommandBetaChip.component";
 import { CollectionCommandPreviewBlock } from "src/components/CollectionCommandPalette/CollectionCommandPreviewBlock.component";
 import { CollectionCommandSetListPreviewBlock } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewBlock.component";
 import { CollectionCommandSetListPickReportPanelHost } from "src/components/CollectionCommandSetListPickReportDialog/CollectionCommandSetListPickReportDialog.component";
-import inlineMenuStyles from "src/components/InlinePopoverMenu/InlinePopoverMenu.module.css";
 import {
   COLLECTION_COMMAND_CLEAR_RECENT_LABEL,
   COLLECTION_COMMAND_CREATE_CRATE_PROGRESS_CREATING,
@@ -34,6 +32,8 @@ import { QuestionThinIcon } from "src/styles/icons/QuestionThinIcon.component";
 import { ReturnThinIcon } from "src/styles/icons/ReturnThinIcon.component";
 import { SparklesThinIcon } from "src/styles/icons/SparklesThinIcon.component";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
+import Button from "src/ui/Button/Button.component";
+import inlineMenuStyles from "src/ui/InlinePopoverMenu/InlinePopoverMenu.module.css";
 import { buildCollectionCommandFeedbackContext } from "src/utils/buildCollectionCommandFeedbackContext";
 import { resolveCollectionCommandCrateFromPreviewLoadingText } from "src/utils/collectionCommandCrateFromPreviewProgress";
 import { openCollectionCommandSetListPickReportDialog } from "src/utils/collectionCommandSetListPickReportDialogBridge";

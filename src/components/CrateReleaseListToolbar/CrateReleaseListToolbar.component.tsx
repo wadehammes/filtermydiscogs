@@ -2,9 +2,9 @@
 
 import classNames from "classnames";
 import { useId } from "react";
-import { Checkbox } from "src/components/Checkbox/Checkbox.component";
 import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import textActionStyles from "src/styles/modules/text-action.module.css";
+import { Checkbox } from "src/ui/Checkbox/Checkbox.component";
 import styles from "./CrateReleaseListToolbar.module.css";
 
 interface CrateReleaseListToolbarProps {

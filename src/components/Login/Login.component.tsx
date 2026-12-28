@@ -4,7 +4,6 @@ import classNames from "classnames";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { ErrorMessage } from "src/components/ErrorMessage/ErrorMessage.component";
 import { LoginBottomCta } from "src/components/LoginBottomCta/LoginBottomCta.component";
 import { LoginConnectButton } from "src/components/LoginConnectButton/LoginConnectButton.component";
 import { LoginFeatureRow } from "src/components/LoginFeatureRow/LoginFeatureRow.component";
@@ -19,6 +18,7 @@ import {
 import { useAuth } from "src/context/auth.context";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import typography from "src/styles/modules/typography.module.css";
+import { ErrorMessage } from "src/ui/ErrorMessage/ErrorMessage.component";
 import styles from "./Login.module.css";
 import { LoginPreviewDemo } from "./LoginPreviewDemo.component";
 import { LOGIN_FEATURES } from "./loginFeatures.constants";

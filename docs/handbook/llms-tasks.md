@@ -72,7 +72,7 @@ Paths are relative to **`docs/handbook/`**.
 | View on Discogs / text-action buttons | [components.md](components.md) (Links and media) |
 | Base UI dialogs, popovers, modals | [components-catalog.md](components-catalog.md) + [conventions.md](conventions.md) (modal / portal) |
 | Base UI Menu (header, crate menus) | [conventions.md](conventions.md) (modal / portal) + [components-features.md](components-features.md) (`ReleaseCrateMenu`) + [`UserActions`](../../src/components/StickyHeaderBar/UserActions.tsx) |
-| Select / Combobox / filter controls | [conventions.md](conventions.md) (mobile filter controls) + [`Select/`](../../src/components/Select/) + [`AutocompleteSelect/`](../../src/components/AutocompleteSelect/) |
+| Select / Combobox / filter controls | [conventions.md](conventions.md) (mobile filter controls) + [`Select/`](../../src/ui/Select/) + [`AutocompleteSelect/`](../../src/ui/AutocompleteSelect/) |
 | Public landing, login, `PublicAuthLayout` | [components-catalog.md](components-catalog.md) + [patterns.md](patterns.md) (auth flow) |
 | Add release to crate / multi-crate UI | [components-features.md](components-features.md) (`ReleaseCrateMenu`) + [patterns.md](patterns.md) (Crates) |
 | Release/crate/playback UI tables | [components-features.md](components-features.md) |

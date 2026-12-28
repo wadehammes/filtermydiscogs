@@ -1,6 +1,6 @@
 ---
 description: Jest specs for hooks and feature tests — TDD, flat describe, api mocks
-globs: "src/hooks/**/*.spec.ts,src/hooks/**/*.spec.tsx,src/components/**/*.spec.tsx,src/context/**/*.spec.tsx"
+globs: "src/hooks/**/*.spec.ts,src/hooks/**/*.spec.tsx,src/components/**/*.spec.tsx,src/ui/**/*.spec.tsx,src/context/**/*.spec.tsx"
 alwaysApply: false
 ---
 

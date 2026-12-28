@@ -1,12 +1,12 @@
 "use client";
 
 import classNames from "classnames";
-import { IconButton } from "src/components/IconButton/IconButton.component";
 import cardStyles from "src/components/ReleaseCard/ReleaseCard.module.css";
 import NoteStickyIcon from "src/styles/icons/note-sticky-thin.svg";
-import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 import tableRowActionStyles from "src/styles/modules/table-row-actions.module.css";
 import stackStyles from "src/styles/modules/vertical-action-stack.module.css";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
 import styles from "./ReleaseNotesCardAction.module.css";
 import { useReleaseNotesEditorContext } from "./ReleaseNotesEditor.context";
 

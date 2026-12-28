@@ -2,12 +2,10 @@
 
 import classNames from "classnames";
 import { useCallback, useMemo, useState } from "react";
-import Button from "src/components/Button/Button.component";
 import {
   ScrollRevealBar,
   TickerNumber,
 } from "src/components/ScrollReveal/ScrollReveal.component";
-import Select from "src/components/Select/Select.component";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import { useScrollRevealInView } from "src/hooks/useScrollRevealInView.hook";
 import scrollRevealStyles from "src/styles/modules/scroll-reveal.module.css";
@@ -15,6 +13,8 @@ import type {
   AcquisitionStreaksSummary,
   YearInReviewTimeframe,
 } from "src/types/dashboard.types";
+import Button from "src/ui/Button/Button.component";
+import Select from "src/ui/Select/Select.component";
 import { getChartColor, useChartColors } from "src/utils/chartColors";
 import { buildCollectionRecapShareText } from "src/utils/collectionRecapShare";
 import {

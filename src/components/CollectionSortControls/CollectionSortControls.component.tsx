@@ -1,11 +1,11 @@
 import classNames from "classnames";
 import { useMemo } from "react";
-import Select from "src/components/Select/Select.component";
 import type {
   CollectionSortSecondary,
   SortValues,
 } from "src/constants/sortValues";
 import ChevronRightThin from "src/styles/icons/chevron-right-thin.svg";
+import Select from "src/ui/Select/Select.component";
 import {
   getPrimarySortSelectOptions,
   getThenBySortSelectOptions,

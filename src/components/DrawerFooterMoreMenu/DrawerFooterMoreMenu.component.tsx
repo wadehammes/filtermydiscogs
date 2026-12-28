@@ -3,11 +3,11 @@
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import type { DrawerFooterMoreMenuProps } from "src/components/DrawerFooterMoreMenu/DrawerFooterMoreMenu.interfaces";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import EllipsisHorizontalIcon from "src/styles/icons/ellipsis-horizontal-thin.svg";
 import drawerFooterMenuStyles from "src/styles/modules/bottom-drawer-footer-menu.module.css";
-import segmentedStyles from "src/styles/modules/segmented-control.module.css";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
+import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
 
 export const DrawerFooterMoreMenu = ({
   children,

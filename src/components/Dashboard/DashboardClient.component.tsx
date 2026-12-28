@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { Page } from "src/components/Page/Page.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
 import { ReleaseModalLazyOverlay } from "src/components/ReleaseModal/ReleaseModalLazyOverlay.component";
@@ -21,6 +20,7 @@ import { useLocalSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal.
 import { getErrorHttpStatus } from "src/lib/sentry/getErrorHttpStatus";
 import { reportClientFailure } from "src/lib/sentry/reportClientFailure";
 import { shouldReportHttpFailure } from "src/lib/sentry/shouldReportHttpFailure";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import { buildDashboardStory } from "src/utils/dashboardStory";
 import { isLocalDevHost } from "src/utils/isLocalDevHost";
 import { CollectionHealth } from "./CollectionHealth.component";

@@ -1,11 +1,11 @@
 import classNames from "classnames";
-import { HorizontalScrollRow } from "src/components/HorizontalScrollRow/HorizontalScrollRow.component";
 import {
   useSelectedFormats,
   useSelectedStyles,
 } from "src/hooks/useFilterAtoms.hook";
 import { usePillClickHandler } from "src/hooks/usePillClickHandler.hook";
 import type { DiscogsRelease } from "src/types";
+import { HorizontalScrollRow } from "src/ui/HorizontalScrollRow/HorizontalScrollRow.component";
 import { getReleaseFormatTags } from "src/utils/formatFilterTags";
 import { getReleaseGenreStyleTags } from "src/utils/releaseGenreStyleTags";
 import styles from "./ReleaseCard.module.css";

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Spinner } from "src/components/Spinner/Spinner.component";
+import { Spinner } from "src/ui/Spinner/Spinner.component";
 import styles from "./ReleaseMiniPlayer.module.css";
 
 export const buildReleaseMiniPlayerQueueButton = ({

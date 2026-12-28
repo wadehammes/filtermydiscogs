@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { useTopUserTracksQuery } from "src/hooks/queries/useTopUserTracksQuery";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import { useHydrateDiscogsReleaseDetails } from "src/hooks/useHydrateDiscogsReleaseDetails.hook";
 import dashboardCardStyles from "src/styles/modules/dashboard-card.module.css";
 import type { DiscogsRelease } from "src/types";
 import type { TopUserTrack } from "src/types/dashboard.types";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import { buildReleaseIndexFromList } from "src/utils/collectionReleaseLookup";
 import { definedProps } from "src/utils/definedProps";
 import { EMPTY_DISCOGS_RELEASE_DETAIL_MAP } from "src/utils/discogsReleaseBatchCache";

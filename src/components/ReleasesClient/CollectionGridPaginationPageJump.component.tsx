@@ -3,14 +3,14 @@
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import { useCallback, useMemo, useState } from "react";
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import {
   COLLECTION_GRID_PAGE_JUMP_MENU_HEADING,
   formatCollectionGridPageJumpTriggerAriaLabel,
   formatCollectionGridPageLabel,
   formatCollectionGridPageMenuItemLabel,
 } from "src/constants/collectionGridPagination.constants";
-import segmentedStyles from "src/styles/modules/segmented-control.module.css";
+import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
+import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
 import paginationStyles from "./CollectionGridPagination.module.css";
 import styles from "./CollectionGridPaginationPageJump.module.css";
 

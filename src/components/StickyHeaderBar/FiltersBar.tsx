@@ -1,11 +1,8 @@
 import { Activity, useCallback, useMemo, useState } from "react";
-import { AutocompleteSelect } from "src/components/AutocompleteSelect/AutocompleteSelect.component";
-import Button from "src/components/Button/Button.component";
 import { CollectionSortControls } from "src/components/CollectionSortControls/CollectionSortControls.component";
 import { FilterMatchOperatorSelect } from "src/components/FilterMatchOperatorSelect/FilterMatchOperatorSelect.component";
 import { FiltersDrawer } from "src/components/FiltersDrawer/FiltersDrawer.component";
 import { FilterViewsMenu } from "src/components/FilterViewsMenu/FilterViewsMenu.component";
-import { OverlayStack } from "src/components/OverlayStack/OverlayStack.component";
 import { CollectionSearchCommandSegment } from "src/components/StickyHeaderBar/CollectionSearchCommandSegment.component";
 import { FILTER_ANY_NONE_OPERATOR_OPTIONS } from "src/constants/filterMatchOperators";
 import { useCollectionContext } from "src/context/collection.context";
@@ -13,6 +10,9 @@ import { useCloseMobileDrawerOnDesktop } from "src/hooks/useCloseMobileDrawerOnD
 import { useFilterHandlers } from "src/hooks/useFilterHandlers.hook";
 import { useIsClient } from "src/hooks/useIsClient.hook";
 import { useListenBottomDrawerDismiss } from "src/hooks/useListenBottomDrawerDismiss.hook";
+import { AutocompleteSelect } from "src/ui/AutocompleteSelect/AutocompleteSelect.component";
+import Button from "src/ui/Button/Button.component";
+import { OverlayStack } from "src/ui/OverlayStack/OverlayStack.component";
 import styles from "./FiltersBar.module.css";
 
 interface FiltersBarProps {

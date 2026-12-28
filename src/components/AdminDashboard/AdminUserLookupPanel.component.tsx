@@ -6,14 +6,14 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import dashboardStyles from "src/components/AdminDashboard/AdminDashboardClient.module.css";
 import { DashboardSection } from "src/components/Dashboard/DashboardSection.component";
-import { StatCard } from "src/components/StatCard/StatCard.component";
-import { StatsGrid } from "src/components/StatsGrid/StatsGrid.component";
 import { useAdminUserLookupQuery } from "src/hooks/queries/useAdminUserLookupQuery";
 import { formatCommunityStatValue } from "src/lib/formatCommunityStatValue";
 import {
   type AdminUserLookupFormValues,
   adminUserLookupFormSchema,
 } from "src/lib/validation/adminUserLookup.schemas";
+import { StatCard } from "src/ui/StatCard/StatCard.component";
+import { StatsGrid } from "src/ui/StatsGrid/StatsGrid.component";
 import { buildDiscogsUserProfileUrl } from "src/utils/discogsUserProfileUrl";
 import { THEME_LABELS } from "src/utils/themeAppearance";
 import styles from "./AdminUserLookupPanel.module.css";

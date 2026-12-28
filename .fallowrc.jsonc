@@ -32,7 +32,7 @@
     { "file": "src/hooks/useCollectionCacheReady.hook.ts", "exports": ["*"] },
     { "file": "src/utils/collectionCacheSync.ts", "exports": ["*"] },
     {
-      "file": "src/styles/modules/empty-state.module.css",
+      "file": "src/ui/EmptyState/empty-state.module.css",
       "exports": ["block"]
     },
     {
@@ -90,12 +90,16 @@
       { "name": "atoms", "patterns": ["src/atoms/**"] },
       { "name": "context", "patterns": ["src/context/**"] },
       { "name": "hooks", "patterns": ["src/hooks/**"] },
+      { "name": "ui", "patterns": ["src/ui/**"] },
       { "name": "components", "patterns": ["src/components/**"] },
       { "name": "app", "patterns": ["src/app/**"] }
     ],
     "rules": [
       { "from": "types", "allow": ["types", "constants", "utils"] },
-      { "from": "constants", "allow": ["types", "constants", "components"] },
+      {
+        "from": "constants",
+        "allow": ["types", "constants", "ui", "components"]
+      },
       { "from": "styles", "allow": ["types", "constants", "styles", "utils"] },
       {
         "from": "lib",
@@ -117,6 +121,7 @@
           "atoms",
           "hooks",
           "context",
+          "ui",
           "components"
         ]
       },
@@ -131,6 +136,7 @@
           "atoms",
           "hooks",
           "context",
+          "ui",
           "components"
         ]
       },
@@ -146,6 +152,23 @@
           "atoms",
           "hooks",
           "context",
+          "ui",
+          "components"
+        ]
+      },
+      {
+        "from": "ui",
+        "allow": [
+          "types",
+          "constants",
+          "styles",
+          "utils",
+          "lib",
+          "api",
+          "atoms",
+          "hooks",
+          "context",
+          "ui",
           "components"
         ]
       },
@@ -161,6 +184,7 @@
           "atoms",
           "hooks",
           "context",
+          "ui",
           "components"
         ]
       },
@@ -176,6 +200,7 @@
           "atoms",
           "hooks",
           "context",
+          "ui",
           "components",
           "app"
         ]
@@ -185,6 +210,17 @@
       "forbidden": [
         {
           "from": "components",
+          "callee": [
+            "alert",
+            "confirm",
+            "prompt",
+            "child_process.*",
+            "fs.*",
+            "node:fs.*"
+          ]
+        },
+        {
+          "from": "ui",
           "callee": [
             "alert",
             "confirm",
@@ -269,19 +305,19 @@
     "src/lib/__mocks__/api-helpers.ts",
     "src/styles/stylelint-custom-properties.css",
     "src/styles/modules/base-ui-tooltip.module.css",
-    "src/styles/modules/action-icon-hover.module.css",
+    "src/ui/IconButton/action-icon-hover.module.css",
     "src/styles/modules/action-indicator-dot.module.css",
     "src/styles/modules/badge.module.css",
-    "src/styles/modules/bottom-drawer-chrome.module.css",
+    "src/ui/BottomDrawer/bottom-drawer-chrome.module.css",
     "src/styles/modules/chevron-expand.module.css",
     "src/styles/modules/dashboard-chart.module.css",
     "src/styles/modules/dashboard-stack.module.css",
     "src/styles/modules/field-label.module.css",
-    "src/styles/modules/inline-popover-menu.module.css",
-    "src/styles/modules/menu-item-interaction.module.css",
-    "src/styles/modules/modal-dialog.module.css",
+    "src/ui/InlinePopoverMenu/inline-popover-menu.module.css",
+    "src/ui/InlinePopoverMenu/menu-item-interaction.module.css",
+    "src/ui/AppDialog/modal-dialog.module.css",
     "src/styles/modules/patterns.module.css",
-    "src/styles/modules/portal-enter-exit.module.css",
+    "src/ui/AppDialog/portal-enter-exit.module.css",
     "src/styles/modules/scratchpad-textarea.module.css",
     "src/styles/modules/workspace-fab-chrome.module.css"
   ],
@@ -317,9 +353,9 @@
       "files": [
         "src/components/ReleaseNotes/ReleaseNotesEditor.context.tsx",
         "src/atoms/view.atoms.ts",
-        "src/components/FormDialog/**",
-        "src/components/InlinePopoverMenu/**",
-        "src/components/SegmentedControl/**"
+        "src/ui/FormDialog/**",
+        "src/ui/InlinePopoverMenu/**",
+        "src/ui/SegmentedControl/**"
       ],
       "rules": {
         "unused-export": "off",

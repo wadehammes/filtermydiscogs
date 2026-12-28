@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Select from "src/components/Select/Select.component";
 import { TanstackChart } from "src/components/TanstackChart/TanstackChart.component";
 import type {
   AdminStatsDailyCountPoint,
   AdminStatsReturningUsersTimeSeries,
 } from "src/types/dashboard.types";
+import Select from "src/ui/Select/Select.component";
 import { THEME_PRIMARY_CHART_COLOR } from "src/utils/chartConfig";
 import {
   createDailyCountAreaChartDefinition,

@@ -1,5 +1,4 @@
 import type { RenderResult } from "@testing-library/react";
-import { OverlayStack } from "src/components/OverlayStack/OverlayStack.component";
 import {
   PlaylistDrawerTrackRowMenu,
   type PlaylistDrawerTrackRowMenuProps,
@@ -8,6 +7,7 @@ import {
   BasePageObject,
   type BasePageObjectProps,
 } from "src/tests/BasePageObject.po";
+import { OverlayStack } from "src/ui/OverlayStack/OverlayStack.component";
 import { render } from "test-utils";
 
 export type PlaylistDrawerTrackRowMenuRenderProps =

@@ -1,10 +1,10 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import Button from "src/components/Button/Button.component";
-import { DiscogsExternalLink } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
 import { useAuth } from "src/context/auth.context";
 import { DiscogsCollectionQueryKeys } from "src/hooks/queries/querykeys.constants";
+import Button from "src/ui/Button/Button.component";
+import { DiscogsExternalLink } from "src/ui/DiscogsExternalLink/DiscogsExternalLink.component";
 import { getCollectionLoadErrorContent } from "src/utils/collectionLoadError";
 import styles from "./ReleasesClient.module.css";
 

@@ -16,8 +16,8 @@
 }
 
 .menuPopup {
-  composes: popupwide from "../../styles/modules/inline-popover-menu.module.css";
-  composes: popupdesktopcompact from "../../styles/modules/inline-popover-menu.module.css";
+  composes: popupwide from "../../ui/InlinePopoverMenu/inline-popover-menu.module.css";
+  composes: popupdesktopcompact from "../../ui/InlinePopoverMenu/inline-popover-menu.module.css";
 
   --crate-menu-gutter: var(--space-1);
   --crate-menu-item-pad-inline: var(--space-3);

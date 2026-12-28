@@ -126,15 +126,15 @@
 }
 
 .drawerMenuPopup {
-  composes: popupanchored from "../../styles/modules/inline-popover-menu.module.css";
+  composes: popupanchored from "../../ui/InlinePopoverMenu/inline-popover-menu.module.css";
 }
 
 .menuPopup {
-  composes: popupwide from "../../styles/modules/inline-popover-menu.module.css";
+  composes: popupwide from "../../ui/InlinePopoverMenu/inline-popover-menu.module.css";
 }
 
 .menuItemView {
-  composes: menuitemchecked from "../../styles/modules/menu-item-interaction.module.css";
+  composes: menuitemchecked from "../../ui/InlinePopoverMenu/menu-item-interaction.module.css";
 
   &[data-disabled],
   &[aria-disabled="true"] {

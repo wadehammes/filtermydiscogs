@@ -250,7 +250,7 @@ handbook_chapters_for_path() {
     src/app/*)
       chapters+=("patterns.md")
       ;;
-    src/components/*)
+    src/ui/* | src/components/*)
       chapters+=("components.md")
       ;;
     src/hooks/* | src/context/* | src/atoms/*)

@@ -1,5 +1,4 @@
 import type { RenderResult } from "@testing-library/react";
-import { OverlayStack } from "src/components/OverlayStack/OverlayStack.component";
 import {
   PlaylistDrawerTrackItem,
   type PlaylistDrawerTrackItemProps,
@@ -12,6 +11,7 @@ import {
 import { playlistTrackRowFactory } from "src/tests/factories/PlaylistTrackRow.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import type { ReleasePlaybackState } from "src/types/releasePlaybackContext.types";
+import { OverlayStack } from "src/ui/OverlayStack/OverlayStack.component";
 import { render } from "test-utils";
 
 jest.mock("src/context/releasePlayback.context", () => ({

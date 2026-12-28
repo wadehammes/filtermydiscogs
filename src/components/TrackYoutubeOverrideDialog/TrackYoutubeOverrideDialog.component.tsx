@@ -4,8 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { type MouseEvent, useEffect, useId, useMemo } from "react";
 import { useForm } from "react-hook-form";
-import Button from "src/components/Button/Button.component";
-import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import {
   TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_LABEL,
   TRACK_YOUTUBE_OVERRIDE_DISCOGS_RESET_LOADING_LABEL,
@@ -19,6 +17,8 @@ import {
 } from "src/lib/validation/userTrack.schemas";
 import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
+import Button from "src/ui/Button/Button.component";
+import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import { definedProps } from "src/utils/definedProps";
 import { getDiscogsReleaseVideosUpdateUrl } from "src/utils/discogsReleaseUrls";
 import { toast } from "src/utils/toast";

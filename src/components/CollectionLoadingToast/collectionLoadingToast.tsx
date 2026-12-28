@@ -4,7 +4,7 @@ import {
   shouldShowCollectionLoadingToast,
 } from "src/components/CollectionLoadingToast/collectionLoadingToast.helpers";
 import { CollectionLoadingToastDescription } from "src/components/CollectionLoadingToast/collectionLoadingToastDescription";
-import { Spinner } from "src/components/Spinner/Spinner.component";
+import { Spinner } from "src/ui/Spinner/Spinner.component";
 import { toast } from "src/utils/toast";
 
 export interface ShowCollectionLoadingToastParams {

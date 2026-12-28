@@ -14,13 +14,13 @@ import { useCrateDrawerReleasesDnD } from "src/components/CrateDrawerReleases/us
 import { CrateReleaseListToolbar } from "src/components/CrateReleaseListToolbar/CrateReleaseListToolbar.component";
 import { DrawerPanelBody } from "src/components/DrawerPanelBody/DrawerPanelBody.component";
 import { drawerPanelBodyClassNames } from "src/components/DrawerPanelBody/drawerPanelBodyClassNames";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
-import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import {
   countVisibleCrateReleases,
   getCrateLayoutReleaseItems,
 } from "src/lib/crate-layout";
 import drawerSortableListStyles from "src/styles/modules/drawer-sortable-list.module.css";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
+import { PageLoader } from "src/ui/PageLoader/PageLoader.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CrateDrawerReleases.module.css";
 

@@ -3,15 +3,15 @@
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import {
-  InlinePopoverMenu,
-  inlinePopoverMenuStyles,
-} from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
-import {
   ReleaseCrateMenuPanelContent,
   type ReleaseCrateMenuPanelContentProps,
 } from "src/components/ReleaseCard/ReleaseCrateMenuPanelContent.component";
 import ChevronRightThin from "src/styles/icons/chevron-right-thin.svg";
 import CratesIcon from "src/styles/icons/crates-thin.svg";
+import {
+  InlinePopoverMenu,
+  inlinePopoverMenuStyles,
+} from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleaseCrateMenu.module.css";
 import submenuStyles from "./ReleaseCrateMenuSubmenu.module.css";

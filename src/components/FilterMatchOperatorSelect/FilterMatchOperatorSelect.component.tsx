@@ -1,6 +1,6 @@
-import Select from "src/components/Select/Select.component";
 import { FILTER_MATCH_OPERATOR_OPTIONS } from "src/constants/filterMatchOperators";
 import type { StyleOperator, YearOperator } from "src/types/filters.types";
+import Select from "src/ui/Select/Select.component";
 
 interface FilterMatchOperatorSelectProps {
   selectedCount: number;

@@ -1,9 +1,9 @@
 "use client";
 
-import Button from "src/components/Button/Button.component";
 import { DrawerPanelBody } from "src/components/DrawerPanelBody/DrawerPanelBody.component";
 import { drawerPanelBodyClassNames } from "src/components/DrawerPanelBody/drawerPanelBodyClassNames";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
+import Button from "src/ui/Button/Button.component";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import styles from "./DrawerLoadRetry.module.css";
 
 export interface DrawerLoadRetryProps {

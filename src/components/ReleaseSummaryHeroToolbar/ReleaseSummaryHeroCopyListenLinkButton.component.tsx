@@ -2,11 +2,11 @@
 
 import classNames from "classnames";
 import { useCallback } from "react";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import modalToolbarStyles from "src/components/ModalToolbar/ModalToolbar.module.css";
 import { COPY_PUBLIC_RELEASE_LINK_LABEL } from "src/constants/publicReleaseListen.constants";
 import CopyLinkListenIcon from "src/styles/icons/copy-link-thin.svg";
 import type { DiscogsRelease } from "src/types";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import modalToolbarStyles from "src/ui/ModalToolbar/ModalToolbar.module.css";
 import { copyToClipboard } from "src/utils/copyToClipboard";
 import { getSiteUrl } from "src/utils/helpers";
 import { parseReleaseId } from "src/utils/releaseNotes";

@@ -7,25 +7,25 @@ export type StackingContentSmokeCase = {
 export const STACKING_CONTENT_SMOKE_CASES = [
   {
     id: "overlay-stack-escape",
-    specPath: "src/components/OverlayStack/OverlayStack.spec.tsx",
+    specPath: "src/ui/OverlayStack/OverlayStack.spec.tsx",
     testTitle:
       "mounts an escaped portal on document.body when escapeStackingContext is set",
   },
   {
     id: "select-playback-dock",
-    specPath: "src/components/Select/Select.spec.tsx",
+    specPath: "src/ui/Select/Select.spec.tsx",
     testTitle:
       "portals the listbox through OverlayStack above the playback dock",
   },
   {
     id: "autocomplete-playback-dock",
-    specPath: "src/components/AutocompleteSelect/AutocompleteSelect.spec.tsx",
+    specPath: "src/ui/AutocompleteSelect/AutocompleteSelect.spec.tsx",
     testTitle:
       "portals the combobox popup through OverlayStack above the playback dock",
   },
   {
     id: "inline-popover-menu",
-    specPath: "src/components/InlinePopoverMenu/InlinePopoverMenu.spec.tsx",
+    specPath: "src/ui/InlinePopoverMenu/InlinePopoverMenu.spec.tsx",
     testTitle:
       "opens a scrollable portaled menu panel with shared popup chrome",
   },
@@ -77,7 +77,7 @@ export const STACKING_CONTENT_SMOKE_CASES = [
   {
     id: "workspace-overlay-scroll-modal",
     specPath:
-      "src/components/WorkspaceOverlayScrollModal/WorkspaceOverlayScrollModal.spec.tsx",
+      "src/ui/WorkspaceOverlayScrollModal/WorkspaceOverlayScrollModal.spec.tsx",
     testTitle:
       "portals on document.body with playback-dock modal chrome above the dock",
   },

@@ -35,6 +35,6 @@
 }
 
 .menuPopup {
-  composes: popupwide from "../../styles/modules/inline-popover-menu.module.css";
+  composes: popupwide from "../../ui/InlinePopoverMenu/inline-popover-menu.module.css";
   min-width: 12.5rem;
 }

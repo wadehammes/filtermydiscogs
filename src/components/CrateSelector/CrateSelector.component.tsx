@@ -1,12 +1,12 @@
 import classNames from "classnames";
 import { useCallback, useMemo, useState } from "react";
 import { CreateCrateDialog } from "src/components/CreateCrateDialog/CreateCrateDialog.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import Select from "src/components/Select/Select.component";
-import { Spinner } from "src/components/Spinner/Spinner.component";
 import { useCrate } from "src/context/crate.context";
 import type { CreateCrateFormValues } from "src/lib/validation/crate.schemas";
 import PlusIcon from "src/styles/icons/plus-thin.svg";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import Select from "src/ui/Select/Select.component";
+import { Spinner } from "src/ui/Spinner/Spinner.component";
 import { sortByDisplayName } from "src/utils/compareByDisplayName";
 import styles from "./CrateSelector.module.css";
 

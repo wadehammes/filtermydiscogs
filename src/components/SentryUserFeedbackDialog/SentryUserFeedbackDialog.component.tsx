@@ -5,9 +5,6 @@ import type { Attachment } from "@sentry/core";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import Button from "src/components/Button/Button.component";
-import { FormDialogRadioCategoryFieldset } from "src/components/FormDialog/FormDialogRadioCategoryFieldset.component";
-import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
 import {
   SENTRY_USER_FEEDBACK_ADD_SCREENSHOT_LABEL,
@@ -39,6 +36,9 @@ import {
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
+import Button from "src/ui/Button/Button.component";
+import { FormDialogRadioCategoryFieldset } from "src/ui/FormDialog/FormDialogRadioCategoryFieldset.component";
+import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import type { CollectionCommandSentryFeedbackContext } from "src/utils/buildCollectionCommandSentryFeedbackMessage";
 import { collectionCommandFeedbackSetListFromOutputSnapshot } from "src/utils/collectionCommandFeedbackSetListFromOutputSnapshot";
 import { COLLECTION_COMMAND_USER_REPORT_CATEGORY_OPTIONS } from "src/utils/collectionCommandUserReportLabels";

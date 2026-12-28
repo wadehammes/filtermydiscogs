@@ -13,7 +13,6 @@ import {
 } from "src/atoms/view.atoms";
 import { AppPageLoading } from "src/components/AppPageLoading/AppPageLoading.component";
 import { ClearAllDataConfirmDialog } from "src/components/ClearAllDataConfirmDialog/ClearAllDataConfirmDialog.component";
-import { ConfirmDialog } from "src/components/ConfirmDialog/ConfirmDialog.component";
 import { Page } from "src/components/Page/Page.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
 import { ScrollRevealOnce } from "src/components/ScrollReveal/ScrollReveal.component";
@@ -48,6 +47,7 @@ import {
   DEFAULT_SQUARE_CORNERS,
   type StoredViewState,
 } from "src/types/userPreferences.types";
+import { ConfirmDialog } from "src/ui/ConfirmDialog/ConfirmDialog.component";
 import { applySquareCornersToDocument } from "src/utils/applySquareCornersToDocument";
 import { setFilterPersistenceEnabled } from "src/utils/filterPersistence";
 import { clearPersistedFilters } from "src/utils/filtersStorage";

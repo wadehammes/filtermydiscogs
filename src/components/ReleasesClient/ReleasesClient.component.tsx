@@ -10,7 +10,6 @@ import {
 } from "react";
 import { BackToTop } from "src/components/BackToTop/BackToTop.component";
 import { CollectionCommandPalette } from "src/components/CollectionCommandPalette/CollectionCommandPalette.component";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { Page } from "src/components/Page/Page.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
 import {
@@ -36,6 +35,7 @@ import { useReleasesClient } from "src/hooks/useReleasesClient.hook";
 import { useReleasesLoadingViewMode } from "src/hooks/useReleasesLoadingViewMode.hook";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import type { PlaylistSummary } from "src/types/playlist.types";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import { shouldShowCollectionGridPagination } from "src/utils/collectionGridPagination";
 import { definedProps } from "src/utils/definedProps";
 import { readLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";

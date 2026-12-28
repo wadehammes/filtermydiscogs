@@ -1,5 +1,4 @@
 import { useCallback, useState } from "react";
-import { BottomDrawer } from "src/components/BottomDrawer/BottomDrawer.component";
 import { FiltersDrawer } from "src/components/FiltersDrawer/FiltersDrawer.component";
 import { DEFAULT_COLLECTION_COMMAND_SHORTCUT } from "src/constants/collectionCommand.constants";
 import { useAuth } from "src/context/auth.context";
@@ -16,6 +15,7 @@ import {
 } from "src/hooks/useFilterAtoms.hook";
 import { useListenBottomDrawerDismiss } from "src/hooks/useListenBottomDrawerDismiss.hook";
 import { useViewDispatch } from "src/hooks/useViewAtoms.hook";
+import { BottomDrawer } from "src/ui/BottomDrawer/BottomDrawer.component";
 import { buildCollectionCommandOpenAriaLabel } from "src/utils/buildCollectionCommandOpenTooltip";
 import { openCollectionCommandPalette } from "src/utils/collectionCommandPaletteBridge";
 import styles from "./MobileMenu.module.css";

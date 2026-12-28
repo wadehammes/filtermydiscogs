@@ -3,11 +3,11 @@
 import classNames from "classnames";
 import Link from "next/link";
 import { memo } from "react";
-import Button from "src/components/Button/Button.component";
-import buttonStyles from "src/components/Button/Button.module.css";
 import playlistStyles from "src/components/PublicPlaylist/PublicPlaylist.module.css";
 import heroStyles from "src/components/PublicPlaylist/PublicPlaylistSummaryHero.module.css";
 import PlayIcon from "src/styles/icons/play-thin.svg";
+import Button from "src/ui/Button/Button.component";
+import buttonStyles from "src/ui/Button/Button.module.css";
 
 export interface PublicReleaseHeroActionsProps {
   discogsUri: string;

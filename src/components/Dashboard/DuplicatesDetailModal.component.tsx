@@ -1,9 +1,9 @@
 "use client";
 
 import { useId } from "react";
-import { ModalToolbar } from "src/components/ModalToolbar/ModalToolbar.component";
-import { ScrollModal } from "src/components/ScrollModal/ScrollModal.component";
 import type { DuplicateGroup } from "src/types/dashboard.types";
+import { ModalToolbar } from "src/ui/ModalToolbar/ModalToolbar.component";
+import { ScrollModal } from "src/ui/ScrollModal/ScrollModal.component";
 import type { DashboardDrilldownTarget } from "src/utils/dashboardDrilldownFilters";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./DuplicatesDetailModal.module.css";

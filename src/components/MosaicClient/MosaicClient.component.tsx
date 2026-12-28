@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppPageLoading } from "src/components/AppPageLoading/AppPageLoading.component";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import MosaicControls from "src/components/MosaicClient/MosaicControls.component";
 import MosaicItem from "src/components/MosaicClient/MosaicItem.component";
 import { Page } from "src/components/Page/Page.component";
@@ -29,6 +28,7 @@ import { useNeedsCollectionLoad } from "src/hooks/useNeedsCollectionLoad.hook";
 import { useRedirectIfUnauthenticated } from "src/hooks/useRedirectIfUnauthenticated.hook";
 import { useLocalSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal.hook";
 import { useCurrentView, useViewDispatch } from "src/hooks/useViewAtoms.hook";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import styles from "./MosaicClient.module.css";
 
 const MosaicClient = () => {

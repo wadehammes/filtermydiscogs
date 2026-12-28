@@ -23,4 +23,4 @@ Handbook: [components.md → Scaffolding](../../docs/handbook/components.md#scaf
 - `Name.component.tsx` — root **`data-testid="fmd<Name>"`**
 - `Name.module.css`, `Name.spec.tsx`, `Name.po.tsx`
 
-Import CSS as `import styles from "./Name.module.css"`. Use **`classNames`** for conditional classes. Icon controls → **[`IconButton`](../../src/components/IconButton/IconButton.component.tsx)**.
+Import CSS as `import styles from "./Name.module.css"`. Use **`classNames`** for conditional classes. Icon controls → **[`IconButton`](../../src/ui/IconButton/IconButton.component.tsx)**.

@@ -2,15 +2,15 @@
 
 import classNames from "classnames";
 import type { MouseEvent } from "react";
-import { DiscogsExternalLink } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
 import { ReleaseNotesCardAction } from "src/components/ReleaseNotes/ReleaseNotesCardAction.component";
 import { useReleaseNotesEditorContext } from "src/components/ReleaseNotes/ReleaseNotesEditor.context";
-import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
 import { VinylThinIcon } from "src/styles/icons/VinylThinIcon.component";
 import tableRowActionStyles from "src/styles/modules/table-row-actions.module.css";
 import stackStyles from "src/styles/modules/vertical-action-stack.module.css";
 import type { DiscogsRelease } from "src/types";
+import { DiscogsExternalLink } from "src/ui/DiscogsExternalLink/DiscogsExternalLink.component";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { SegmentedControl } from "src/ui/SegmentedControl/SegmentedControl.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleaseCard.module.css";
 import { ReleaseCardOverlayActionSlot } from "./ReleaseCardOverlayActionSlot.component";

@@ -2,9 +2,9 @@
 
 import classNames from "classnames";
 import type { ReactNode } from "react";
-import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
+import { PageLoader } from "src/ui/PageLoader/PageLoader.component";
 import styles from "./AppPageLoading.module.css";
 import type { AppPage } from "./appPageLoadingMessages";
 import { formatLoadingMessage } from "./appPageLoadingMessages";

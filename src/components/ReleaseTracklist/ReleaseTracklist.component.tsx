@@ -3,7 +3,6 @@
 import { Tooltip } from "@base-ui/react/tooltip";
 import classNames from "classnames";
 import { type ReactNode, useMemo } from "react";
-import { IconButton } from "src/components/IconButton/IconButton.component";
 import { PlayingIndicator } from "src/components/PlayingIndicator/PlayingIndicator.component";
 import { ReleaseTracklistAddAllMenu } from "src/components/ReleaseTracklistAddAllMenu/ReleaseTracklistAddAllMenu.component";
 import { ReleaseTrackRowMenu } from "src/components/ReleaseTrackRowMenu/ReleaseTrackRowMenu.component";
@@ -13,6 +12,7 @@ import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import { ListThinIcon } from "src/styles/icons/ListThinIcon.component";
 import MinusIcon from "src/styles/icons/minus-thin.svg";
 import type { DiscogsTrack } from "src/types";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { definedProps } from "src/utils/definedProps";
 import { formatTrackCreditsLine } from "src/utils/releaseDisplay";
 import {

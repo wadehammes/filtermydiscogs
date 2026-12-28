@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useId } from "react";
-import { Checkbox } from "src/components/Checkbox/Checkbox.component";
+import { Checkbox } from "src/ui/Checkbox/Checkbox.component";
 import styles from "./SettingsClient.module.css";
 
 type SettingsBooleanPreferenceToggleProps = {

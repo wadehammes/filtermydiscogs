@@ -2,7 +2,6 @@
 
 import classNames from "classnames";
 import type { ReactNode } from "react";
-import { IconButton } from "src/components/IconButton/IconButton.component";
 import {
   TransportSkipNextIcon,
   TransportSkipPreviousIcon,
@@ -11,6 +10,7 @@ import { ListThinIcon } from "src/styles/icons/ListThinIcon.component";
 import PauseIcon from "src/styles/icons/pause-thin.svg";
 import PlayIcon from "src/styles/icons/play-thin.svg";
 import VideoIcon from "src/styles/icons/video-thin.svg";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
 import styles from "./ReleaseMiniPlayer.module.css";
 
 interface ReleaseMiniPlayerTransportControlsProps {

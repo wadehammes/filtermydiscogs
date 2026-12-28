@@ -1,11 +1,11 @@
 import classNames from "classnames";
 import type { ViewMode } from "src/atoms/view.atoms";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
 import DiceIcon from "src/styles/icons/dice-thin.svg";
 import GridIcon from "src/styles/icons/grid-thin.svg";
 import TableIcon from "src/styles/icons/table-thin.svg";
-import segmentedStyles from "src/styles/modules/segmented-control.module.css";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { SegmentedControl } from "src/ui/SegmentedControl/SegmentedControl.component";
+import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
 import styles from "./ViewToggle.module.css";
 
 const scrollPageToTop = () => {

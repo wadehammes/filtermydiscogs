@@ -3,16 +3,16 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import Button from "src/components/Button/Button.component";
-import formDialogStyles from "src/components/FormDialog/FormDialog.module.css";
-import { ModalToolbar } from "src/components/ModalToolbar/ModalToolbar.component";
-import { ScrollModal } from "src/components/ScrollModal/ScrollModal.component";
 import {
   buildReleaseNotesFormSchema,
   type ReleaseNotesFormValues,
 } from "src/lib/validation/releaseNotes.schemas";
 import { zodFormResolver } from "src/lib/validation/zodFormResolver";
 import type { DiscogsCollectionField, DiscogsRelease } from "src/types";
+import Button from "src/ui/Button/Button.component";
+import formDialogStyles from "src/ui/FormDialog/FormDialog.module.css";
+import { ModalToolbar } from "src/ui/ModalToolbar/ModalToolbar.component";
+import { ScrollModal } from "src/ui/ScrollModal/ScrollModal.component";
 import { getReleaseImageUrl } from "src/utils/helpers";
 import {
   formatArtistNames,

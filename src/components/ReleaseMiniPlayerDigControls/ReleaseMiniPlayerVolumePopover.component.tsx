@@ -3,7 +3,6 @@
 import { Popover } from "@base-ui/react/popover";
 import classNames from "classnames";
 import { useCallback, useEffect, useState } from "react";
-import { IconButton } from "src/components/IconButton/IconButton.component";
 import { PlaybackDockSlider } from "src/components/PlaybackDockSlider/PlaybackDockSlider.component";
 import miniPlayerStyles from "src/components/ReleaseMiniPlayer/ReleaseMiniPlayer.module.css";
 import {
@@ -12,6 +11,7 @@ import {
 } from "src/context/releasePlayback.context";
 import VolumeMuteIcon from "src/styles/icons/volume-mute-thin.svg";
 import VolumeIcon from "src/styles/icons/volume-thin.svg";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { readPlaybackDockVolume } from "src/utils/playbackDockVolumeStorage";
 import styles from "./ReleaseMiniPlayerDigControls.module.css";
 

@@ -6,7 +6,7 @@ import {
   formatSimilarReleaseCountLabel,
   RELEASE_SIMILAR_COUNT_TOOLTIP,
 } from "src/constants/releaseSimilarSidebar.constants";
-import segmentedStyles from "src/styles/modules/segmented-control.module.css";
+import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
 import styles from "./ReleaseSimilarSidebar.module.css";
 
 type ReleaseSimilarSidebarCountSegmentProps = {

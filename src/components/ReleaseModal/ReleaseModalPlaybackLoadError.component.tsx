@@ -1,13 +1,13 @@
 "use client";
 
-import Button from "src/components/Button/Button.component";
-import { DiscogsExternalLink } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
 import styles from "src/components/ReleaseModal/ReleaseModal.module.css";
 import {
   DISCOGS_STATUS_URL,
   getReleaseModalDetailLoadErrorContent,
   ReleaseModalDetailLoadErrorKind,
 } from "src/components/ReleaseModal/releaseModalDetailLoadError";
+import Button from "src/ui/Button/Button.component";
+import { DiscogsExternalLink } from "src/ui/DiscogsExternalLink/DiscogsExternalLink.component";
 
 interface ReleaseModalPlaybackLoadErrorProps {
   error: unknown;

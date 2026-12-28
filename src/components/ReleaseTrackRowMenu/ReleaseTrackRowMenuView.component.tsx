@@ -4,13 +4,13 @@ import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { IconButton } from "src/components/IconButton/IconButton.component";
+import type { AddPlaylistTrackBody } from "src/lib/validation/playlist.schemas";
+import MenuIcon from "src/styles/icons/menu-thin.svg";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
 import {
   InlinePopoverMenu,
   inlinePopoverMenuStyles,
-} from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
-import type { AddPlaylistTrackBody } from "src/lib/validation/playlist.schemas";
-import MenuIcon from "src/styles/icons/menu-thin.svg";
+} from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import { buildYoutubeWatchUrl } from "src/utils/youtubeVideoId";
 import styles from "./ReleaseTrackRowMenu.module.css";
 

@@ -1,7 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import type { ReactElement } from "react";
 import { useState } from "react";
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import {
   type MosaicExportDrilldownPage,
   MosaicExportMenuDrilldownPanel,
@@ -12,6 +11,7 @@ import {
 } from "src/tests/BasePageObject.po";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { TestProviders } from "src/tests/utils/testProviders";
+import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import type { MosaicImageFormat } from "src/utils/mosaicExportOptions";
 import { render } from "test-utils";
 

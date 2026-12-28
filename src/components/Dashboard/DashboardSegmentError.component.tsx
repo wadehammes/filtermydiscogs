@@ -1,6 +1,6 @@
 "use client";
 
-import { DiscogsExternalLink } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
+import { DiscogsExternalLink } from "src/ui/DiscogsExternalLink/DiscogsExternalLink.component";
 import type { DashboardSegmentErrorContent } from "src/utils/getDashboardSegmentErrorContent";
 import styles from "./DashboardSegmentError.module.css";
 

@@ -5,13 +5,13 @@ import classNames from "classnames";
 import { useCallback, useState } from "react";
 import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import { CrateShareControls } from "src/components/CrateShareControls/CrateShareControls.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import { MosaicExportMenuSubmenu } from "src/components/MosaicExportMenu/MosaicExportMenuSubmenu.component";
 import EditIcon from "src/styles/icons/edit-thin.svg";
 import MenuIcon from "src/styles/icons/menu-thin.svg";
 import StarIcon from "src/styles/icons/star-thin.svg";
 import TrashOpenIcon from "src/styles/icons/trash-open-thin.svg";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import styles from "./CrateDetailActionsMenu.module.css";
 
 interface CrateDetailActionsMenuProps {

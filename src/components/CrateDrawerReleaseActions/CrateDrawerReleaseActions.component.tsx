@@ -5,13 +5,13 @@ import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawer
 import styles from "src/components/CrateDrawerReleaseItem/CrateDrawerReleaseItem.module.css";
 import { CrateDrawerReleaseRowMenu } from "src/components/CrateDrawerReleaseRowMenu/CrateDrawerReleaseRowMenu.component";
 import { CrateReleasePackedToggleIcon } from "src/components/Crates/CrateReleasePackedToggleIcon.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
 import { BELOW_DESKTOP_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import GripVerticalIcon from "src/styles/icons/grip-vertical-thin.svg";
 import MinusIcon from "src/styles/icons/minus-thin.svg";
 import drawerSortableDragStyles from "src/styles/modules/drawer-sortable-drag.module.css";
 import stackStyles from "src/styles/modules/vertical-action-stack.module.css";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
 
 interface CrateDrawerReleaseActionsProps {
   packed: boolean;

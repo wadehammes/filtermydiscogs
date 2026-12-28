@@ -3,15 +3,15 @@
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import type { ReactNode } from "react";
-import {
-  InlinePopoverMenu,
-  inlinePopoverMenuStyles,
-} from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import ChevronRightThin from "src/styles/icons/chevron-right-thin.svg";
 import MinusIcon from "src/styles/icons/minus-thin.svg";
 import PlusIcon from "src/styles/icons/plus-thin.svg";
 import type { PlaylistSummary } from "src/types/playlist.types";
+import {
+  InlinePopoverMenu,
+  inlinePopoverMenuStyles,
+} from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleasePlaylistPickerDialog.module.css";
 

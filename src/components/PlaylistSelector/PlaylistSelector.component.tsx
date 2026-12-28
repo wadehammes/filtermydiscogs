@@ -3,14 +3,14 @@
 import classNames from "classnames";
 import { useCallback, useMemo, useState } from "react";
 import { CreatePlaylistDialog } from "src/components/CreatePlaylistDialog/CreatePlaylistDialog.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import Select from "src/components/Select/Select.component";
-import { Spinner } from "src/components/Spinner/Spinner.component";
 import { useAuth } from "src/context/auth.context";
 import { useCreatePlaylistMutation } from "src/hooks/mutations/usePlaylistMutations";
 import { usePlaylistsQuery } from "src/hooks/queries/usePlaylistsQuery";
 import type { CreatePlaylistFormValues } from "src/lib/validation/playlist.schemas";
 import PlusIcon from "src/styles/icons/plus-thin.svg";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import Select from "src/ui/Select/Select.component";
+import { Spinner } from "src/ui/Spinner/Spinner.component";
 import { sortByDisplayName } from "src/utils/compareByDisplayName";
 import styles from "./PlaylistSelector.module.css";
 

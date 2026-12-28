@@ -3,9 +3,9 @@
 import classNames from "classnames";
 import { type CSSProperties, useMemo } from "react";
 import { DashboardReleaseItem } from "src/components/Dashboard/DashboardReleaseItem.component";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import { useScrollRevealInView } from "src/hooks/useScrollRevealInView.hook";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import { definedProps } from "src/utils/definedProps";
 import {
   calculateMilestones,

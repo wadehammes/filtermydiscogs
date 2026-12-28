@@ -1,9 +1,9 @@
 "use client";
 
 import classNames from "classnames";
-import Button from "src/components/Button/Button.component";
-import Select from "src/components/Select/Select.component";
 import { MOSAIC_CONSTANTS } from "src/constants/mosaic";
+import Button from "src/ui/Button/Button.component";
+import Select from "src/ui/Select/Select.component";
 import styles from "./MosaicClient.module.css";
 
 interface MosaicControlsProps {

@@ -12,7 +12,7 @@
 }
 
 .menuPopup {
-  composes: popupcompact from "../../styles/modules/inline-popover-menu.module.css";
+  composes: popupcompact from "../../ui/InlinePopoverMenu/inline-popover-menu.module.css";
   min-width: 12rem;
 }
 

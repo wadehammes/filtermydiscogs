@@ -1,9 +1,7 @@
 "use client";
 
 import { type ReactNode, useCallback } from "react";
-import { BottomDrawer } from "src/components/BottomDrawer/BottomDrawer.component";
 import { DrawerLoadRetry } from "src/components/DrawerLoadRetry/DrawerLoadRetry.component";
-import { OverlayStack } from "src/components/OverlayStack/OverlayStack.component";
 import { PlaylistDrawerProvider } from "src/components/PlaylistDrawer/PlaylistDrawer.context";
 import { PlaylistDrawerFooter } from "src/components/PlaylistDrawerFooter/PlaylistDrawerFooter.component";
 import { PlaylistDrawerTracks } from "src/components/PlaylistDrawerTracks/PlaylistDrawerTracks.component";
@@ -13,6 +11,8 @@ import { useAuth } from "src/context/auth.context";
 import { useCrate } from "src/context/crate.context";
 import { usePlaylistsQuery } from "src/hooks/queries/usePlaylistsQuery";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
+import { BottomDrawer } from "src/ui/BottomDrawer/BottomDrawer.component";
+import { OverlayStack } from "src/ui/OverlayStack/OverlayStack.component";
 import { definedProps } from "src/utils/definedProps";
 import { resolveActivePlaylistId } from "src/utils/resolveActivePlaylistId";
 import styles from "./PlaylistDrawer.module.css";

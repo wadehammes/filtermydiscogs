@@ -2,12 +2,12 @@
 
 import type { ReactNode } from "react";
 import { AppPageLoading } from "src/components/AppPageLoading/AppPageLoading.component";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { Page } from "src/components/Page/Page.component";
-import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
 import { useCrate } from "src/context/crate.context";
 import { useRedirectIfUnauthenticated } from "src/hooks/useRedirectIfUnauthenticated.hook";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
+import { PageLoader } from "src/ui/PageLoader/PageLoader.component";
 import { CrateHubCard } from "./CrateHubCard.component";
 import styles from "./CratesClient.module.css";
 
