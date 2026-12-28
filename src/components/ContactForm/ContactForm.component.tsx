@@ -22,13 +22,11 @@ import {
   contactFormResolverSchema,
   parseContactFormFieldInput,
 } from "src/lib/validation/contactForm.schemas";
-import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
-import modalInputStyles from "src/styles/modules/modal-input.module.css";
 import { Button } from "src/ui/Button/Button.component";
 import { FormDialogRadioCategoryFieldset } from "src/ui/FormDialog/FormDialogRadioCategoryFieldset.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
+import { TextArea, TextField } from "src/ui/TextField/TextField.component";
 import { toast } from "src/utils/toast";
-import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./ContactForm.module.css";
 
 export type ContactFormProps = {
@@ -108,13 +106,9 @@ export const ContactForm = ({ className }: ContactFormProps) => {
         label={CONTACT_FORM_DISCOGS_USERNAME_LABEL}
         htmlFor={usernameFieldId}
       >
-        <input
+        <TextField
           {...register("name")}
           autoComplete="username"
-          className={validatedFieldClass(
-            modalFormFieldStyles.input,
-            modalInputStyles.field,
-          )}
           data-1p-ignore
           disabled={
             isSubmitting || (isSignedIn && defaultDiscogsUsername !== "")
@@ -132,14 +126,10 @@ export const ContactForm = ({ className }: ContactFormProps) => {
       </FormDialog.Field>
 
       <FormDialog.Field label="Email" htmlFor={emailFieldId}>
-        <input
+        <TextField
           {...register("email")}
           autoComplete="email"
-          className={validatedFieldClass(
-            modalFormFieldStyles.input,
-            modalInputStyles.field,
-            styles.emailInput,
-          )}
+          className={styles.emailInput}
           data-1p-ignore
           disabled={isSubmitting}
           id={emailFieldId}
@@ -154,12 +144,8 @@ export const ContactForm = ({ className }: ContactFormProps) => {
       </FormDialog.Field>
 
       <FormDialog.Field label="Message" htmlFor={messageFieldId}>
-        <textarea
+        <TextArea
           {...register("message")}
-          className={validatedFieldClass(
-            modalFormFieldStyles.textarea,
-            modalInputStyles.textarea,
-          )}
           data-1p-ignore
           disabled={isSubmitting}
           id={messageFieldId}

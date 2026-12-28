@@ -1,0 +1,8 @@
+.input {
+  composes: input from "../../styles/modules/modal-form-field.module.css";
+  composes: field from "../../styles/modules/modal-input.module.css";
+}
+
+.textarea {
+  composes: textarea from "../../styles/modules/modal-input.module.css";
+}

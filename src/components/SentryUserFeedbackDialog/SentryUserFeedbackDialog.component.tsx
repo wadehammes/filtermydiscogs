@@ -34,11 +34,10 @@ import {
   sentryUserFeedbackFormSchema,
 } from "src/lib/validation/sentryUserFeedback.schemas";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
-import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
-import modalInputStyles from "src/styles/modules/modal-input.module.css";
 import { Button } from "src/ui/Button/Button.component";
 import { FormDialogRadioCategoryFieldset } from "src/ui/FormDialog/FormDialogRadioCategoryFieldset.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
+import { TextArea, TextField } from "src/ui/TextField/TextField.component";
 import type { CollectionCommandSentryFeedbackContext } from "src/utils/buildCollectionCommandSentryFeedbackMessage";
 import { collectionCommandFeedbackSetListFromOutputSnapshot } from "src/utils/collectionCommandFeedbackSetListFromOutputSnapshot";
 import { COLLECTION_COMMAND_USER_REPORT_CATEGORY_OPTIONS } from "src/utils/collectionCommandUserReportLabels";
@@ -47,7 +46,6 @@ import {
   registerSentryUserFeedbackDialogOpen,
   type SentryUserFeedbackDialogOpenRequest,
 } from "src/utils/sentryUserFeedbackDialogBridge";
-import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./SentryUserFeedbackDialog.module.css";
 
 const SENTRY_USER_FEEDBACK_FORM_ID = "fmdSentryUserFeedbackForm";
@@ -475,12 +473,8 @@ export const SentryUserFeedbackDialog = ({
               label="Details (optional)"
               htmlFor={detailsFieldId}
             >
-              <textarea
+              <TextArea
                 {...registerCollectionCommand("details")}
-                className={validatedFieldClass(
-                  modalFormFieldStyles.textarea,
-                  modalInputStyles.textarea,
-                )}
                 data-1p-ignore
                 id={detailsFieldId}
                 maxLength={COLLECTION_COMMAND_USER_REPORT_DETAILS_MAX_LENGTH}
@@ -491,13 +485,9 @@ export const SentryUserFeedbackDialog = ({
           </>
         ) : (
           <FormDialog.Field label="What went wrong?" htmlFor={messageFieldId}>
-            <textarea
+            <TextArea
               {...register("message")}
               aria-invalid={Boolean(defaultFormState.errors.message)}
-              className={validatedFieldClass(
-                modalFormFieldStyles.textarea,
-                modalInputStyles.textarea,
-              )}
               data-1p-ignore
               id={messageFieldId}
               maxLength={SENTRY_USER_FEEDBACK_MESSAGE_MAX_LENGTH}
@@ -535,14 +525,10 @@ export const SentryUserFeedbackDialog = ({
           label="Discogs Username (optional)"
           htmlFor={nameFieldId}
         >
-          <input
+          <TextField
             {...(isCollectionCommand
               ? registerCollectionCommand("name")
               : register("name"))}
-            className={validatedFieldClass(
-              modalFormFieldStyles.input,
-              modalInputStyles.field,
-            )}
             data-1p-ignore
             id={nameFieldId}
             type="text"
@@ -550,15 +536,11 @@ export const SentryUserFeedbackDialog = ({
           />
         </FormDialog.Field>
         <FormDialog.Field label="Email (optional)" htmlFor={emailFieldId}>
-          <input
+          <TextField
             {...(isCollectionCommand
               ? registerCollectionCommand("email")
               : register("email"))}
             aria-invalid={Boolean(formState.errors.email)}
-            className={validatedFieldClass(
-              modalFormFieldStyles.input,
-              modalInputStyles.field,
-            )}
             data-1p-ignore
             id={emailFieldId}
             type="email"
