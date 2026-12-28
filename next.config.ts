@@ -159,6 +159,13 @@ const nextConfig: NextConfig = {
     "@open-draft/deferred-promise",
     "@open-draft/until",
     "react-email",
+    "domutils",
+    "htmlparser2",
+    "html-to-text",
+    "css-select",
+    "domhandler",
+    "domelementtype",
+    "entities",
   ],
   logging: {
     fetches: {
