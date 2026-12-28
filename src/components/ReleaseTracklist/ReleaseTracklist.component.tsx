@@ -13,7 +13,7 @@ import MinusIcon from "src/styles/icons/minus-thin.svg";
 import type { DiscogsTrack } from "src/types";
 import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
-import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import { definedProps } from "src/utils/definedProps";
 import { formatTrackCreditsLine } from "src/utils/releaseDisplay";
 import {

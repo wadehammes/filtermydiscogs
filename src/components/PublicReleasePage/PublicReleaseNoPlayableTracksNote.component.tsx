@@ -9,7 +9,7 @@ import {
 } from "src/constants/publicReleaseListen.constants";
 import InfoCircleThinIcon from "src/styles/icons/info-circle-thin.svg";
 import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
-import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import styles from "./PublicReleaseNoPlayableTracksNote.module.css";
 
 export const PublicReleaseNoPlayableTracksNote = () => (

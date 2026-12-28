@@ -5,7 +5,7 @@ import {
   COLLECTION_COMMAND_BETA_CHIP_LABEL,
   COLLECTION_COMMAND_BETA_CHIP_TOOLTIP,
 } from "src/constants/collectionCommand.constants";
-import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import styles from "./CollectionCommandBetaChip.module.css";
 
 export const CollectionCommandBetaChip = () => (

@@ -10,7 +10,7 @@ import { useAuth } from "src/context/auth.context";
 import { useUserPreferencesQuery } from "src/hooks/queries/useUserPreferencesQuery";
 import { SparklesThinIcon } from "src/styles/icons/SparklesThinIcon.component";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
-import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import { buildCollectionCommandOpenTooltip } from "src/utils/buildCollectionCommandOpenTooltip";
 import { openCollectionCommandPalette } from "src/utils/collectionCommandPaletteBridge";
 import styles from "./CollectionSearchCommandSegment.module.css";

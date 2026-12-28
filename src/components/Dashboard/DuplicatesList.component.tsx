@@ -5,7 +5,7 @@ import { DUPLICATES_EMPTY_TITLE } from "src/constants/dashboardCopy.constants";
 import drilldownStyles from "src/styles/modules/dashboard-drilldown.module.css";
 import type { DuplicateGroup } from "src/types/dashboard.types";
 import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
-import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import {
   buildDuplicateGroupDrilldownTarget,
   type DashboardDrilldownTarget,

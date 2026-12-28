@@ -2,7 +2,7 @@
 
 import classNames from "classnames";
 import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
-import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import {
   formatUserTrackListenTooltip,
   type UserTrackStatCounts,

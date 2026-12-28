@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import { render, screen } from "test-utils";
 
 describe("Tooltip", () => {

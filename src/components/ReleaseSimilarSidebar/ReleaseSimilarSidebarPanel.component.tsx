@@ -8,7 +8,7 @@ import {
   RELEASE_SIMILAR_SIDEBAR_TITLE,
 } from "src/constants/releaseSimilarSidebar.constants";
 import type { DiscogsRelease } from "src/types";
-import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleaseSimilarSidebar.module.css";
 import { ReleaseSimilarSidebarPagination } from "./ReleaseSimilarSidebarPagination.component";

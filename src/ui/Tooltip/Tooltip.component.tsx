@@ -57,12 +57,3 @@ export const TooltipPopup = ({
     {...props}
   />
 );
-
-export const Tooltip = {
-  Provider: TooltipProvider,
-  Root: TooltipPrimitive.Root,
-  Trigger: TooltipPrimitive.Trigger,
-  Portal: TooltipPrimitive.Portal,
-  Positioner: TooltipPositioner,
-  Popup: TooltipPopup,
-};

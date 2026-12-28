@@ -6,7 +6,7 @@ import {
   RELEASE_SIMILAR_COUNT_TOOLTIP,
 } from "src/constants/releaseSimilarSidebar.constants";
 import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
-import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
+import { Tooltip } from "src/ui/Tooltip/tooltipCompound";
 import styles from "./ReleaseSimilarSidebar.module.css";
 
 type ReleaseSimilarSidebarCountSegmentProps = {
