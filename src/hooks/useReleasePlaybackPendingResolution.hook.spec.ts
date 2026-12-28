@@ -369,6 +369,62 @@ describe("useReleasePlaybackPendingResolution", () => {
     expect(maybeExtendQueueTail).toHaveBeenCalled();
   });
 
+  it("when the track already resolved and album rebuild is armed, rebuilds upcoming from the current track", () => {
+    const maybeExtendQueueTail = jest.fn();
+    const setUpcomingQueue = jest.fn();
+    const shouldRebuildAlbumQueueRef = { current: true };
+    const firstTrack = discogsTrackFactory.build({
+      position: "A1",
+      title: "First",
+      type_: "track",
+    });
+    const secondTrack = discogsTrackFactory.build({
+      position: "B1",
+      title: "Second",
+      type_: "track",
+    });
+    const release = releaseFactory.withDisplayDefaults({ id: RELEASE_ID });
+
+    renderHook(() =>
+      useReleasePlaybackPendingResolution({
+        abortUnresolvedPlayback: jest.fn(),
+        activeTrackIndex: 0,
+        activeVideoId: null,
+        awaitingResumeGestureRef: { current: false },
+        dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
+        embedVideoId: null,
+        isLoading: false,
+        isPlaying: true,
+        isReleasePreview: false,
+        extendQueueWithSimilarReleases: false,
+        maybeExtendQueueTail,
+        upcomingQueueLength: 0,
+        allReleasesLength: 1,
+        pendingPreviewVideoUri: null,
+        pendingTrackPosition: null,
+        previewVideo: null,
+        release,
+        releaseDetailId: RELEASE_ID,
+        releaseId: RELEASE_ID,
+        setUpcomingQueue,
+        shouldRebuildAlbumQueueRef,
+        queueManuallyExtendedRef: { current: false },
+        tracks: [firstTrack, secondTrack],
+        videos: [
+          discogsVideoFactory.youtube({ title: "First" }),
+          discogsVideoFactory.youtube({ title: "Second" }),
+        ],
+        activeTrackHasYoutubeOverride: false,
+      }),
+    );
+
+    expect(setUpcomingQueue).toHaveBeenCalledWith([
+      expect.objectContaining({ trackPosition: "B1" }),
+    ]);
+    expect(shouldRebuildAlbumQueueRef.current).toBe(false);
+    expect(maybeExtendQueueTail).toHaveBeenCalled();
+  });
+
   it("when the listener curated the queue, pending resolve does not replace upcoming with the album tail", () => {
     const maybeExtendQueueTail = jest.fn();
     const setUpcomingQueue = jest.fn();

@@ -161,6 +161,7 @@ interface UseReleasePlaybackQueueActionsParams {
   playNextRef: RefObject<() => void>;
   extendQueueTailRef: RefObject<() => Promise<boolean>>;
   startPlaybackRef: RefObject<(params: StartPlaybackParams) => void>;
+  bumpAlbumQueueRebuildNonce?: () => void;
   resetPlaybackSkipState?: () => void;
   forceEmbedReloadAfterUnavailableSkipRef?: RefObject<boolean>;
   refs: QueueActionRefs;
@@ -197,6 +198,7 @@ export const useReleasePlaybackQueueActions = ({
   playNextRef,
   extendQueueTailRef,
   startPlaybackRef,
+  bumpAlbumQueueRebuildNonce,
   resetPlaybackSkipState,
   forceEmbedReloadAfterUnavailableSkipRef,
   refs,
@@ -685,6 +687,9 @@ export const useReleasePlaybackQueueActions = ({
       }
 
       shouldRebuildAlbumQueueRef.current = rebuildAlbumQueue;
+      if (rebuildAlbumQueue) {
+        bumpAlbumQueueRebuildNonce?.();
+      }
       const shouldEnableSimilarTail =
         upcomingQueue === undefined &&
         !startPaused &&
@@ -727,6 +732,7 @@ export const useReleasePlaybackQueueActions = ({
       dispatchSession,
       isReleasePreviewRef,
       maybePushCurrentToHistory,
+      bumpAlbumQueueRebuildNonce,
       playQueueItem,
       playUpcomingAtIndex,
       queueManuallyExtendedRef,
