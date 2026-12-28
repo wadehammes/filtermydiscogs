@@ -33,7 +33,7 @@ assert_e2e_web_server_env() {
   # Do not use curl -f: without E2E mock env Next returns 404 and -f drops the HTML body.
   body="$(curl -sS --max-time 15 "http://127.0.0.1:${E2E_PORT}${E2E_DEMO_CRATE_PATH}" 2>/dev/null || true)"
 
-  if printf '%s' "${body}" | grep -q "${E2E_DEMO_CRATE_TITLE_MARK}"; then
+  if [[ "${body}" == *"${E2E_DEMO_CRATE_TITLE_MARK}"* ]]; then
     return 0
   fi
 
