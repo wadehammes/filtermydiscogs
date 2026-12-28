@@ -1673,4 +1673,40 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     rerender({ activeVideoId: "video-b" });
     expect(setEmbedVideoId).toHaveBeenCalledWith("video-b");
   });
+
+  it("when embed playback is already confirmed, later PLAYING infoDelivery does not re-sync the embed", () => {
+    const onEmbedInfoDelivery = jest.fn();
+    const onEmbedPlaybackConfirmed = jest.fn();
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const { playbackIframeRef, playbackVideoUiLoadingCycleStartedAtMsRef } =
+      buildHarness({
+        embedPlaybackConfirmed: true,
+        isPlaybackVideoUiLoading: false,
+        onEmbedInfoDelivery,
+        onEmbedPlaybackConfirmed,
+      });
+    playbackIframeRef.current = { contentWindow } as HTMLIFrameElement;
+    playbackVideoUiLoadingCycleStartedAtMsRef.current =
+      Date.now() - EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS;
+
+    mockRequestYoutubeEmbedPlaybackSync.mockClear();
+    mockRefreshYoutubeEmbedPlayerLayout.mockClear();
+
+    dispatchYoutubeInfoDelivery({
+      contentWindow,
+      currentTime: 4,
+      playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+    });
+    dispatchYoutubeInfoDelivery({
+      contentWindow,
+      currentTime: 5,
+      playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+    });
+
+    expect(onEmbedInfoDelivery).toHaveBeenCalledTimes(2);
+    expect(mockRequestYoutubeEmbedPlaybackSync).not.toHaveBeenCalled();
+    expect(mockRefreshYoutubeEmbedPlayerLayout).not.toHaveBeenCalled();
+    expect(onEmbedPlaybackConfirmed).not.toHaveBeenCalled();
+  });
 });

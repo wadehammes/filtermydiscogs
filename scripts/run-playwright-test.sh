@@ -10,8 +10,22 @@ E2E_DEMO_CRATE_PATH="/crate/ab65c378-fab9-42c0-96bb-c308d413cbbb"
 # LOGIN_DEMO_PUBLIC_CRATE_TITLE in src/constants/publicCrate.constants.ts
 E2E_DEMO_CRATE_TITLE_MARK="E2E Public Demo Crate"
 
+e2e_port_is_listening() {
+  if command -v lsof >/dev/null 2>&1; then
+    lsof -nP -iTCP:"${E2E_PORT}" -sTCP:LISTEN >/dev/null 2>&1
+    return
+  fi
+
+  if command -v ss >/dev/null 2>&1; then
+    ss -ltn "( sport = :${E2E_PORT} )" | grep -q ":${E2E_PORT}"
+    return
+  fi
+
+  curl -sS --max-time 2 "http://127.0.0.1:${E2E_PORT}/" >/dev/null 2>&1
+}
+
 assert_e2e_web_server_env() {
-  if ! lsof -nP -iTCP:"${E2E_PORT}" -sTCP:LISTEN >/dev/null 2>&1; then
+  if ! e2e_port_is_listening; then
     return 0
   fi
 

@@ -218,8 +218,7 @@ test.describe("public shared playlist (MSW)", () => {
     );
 
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
-    await expectE2ePlaybackDockElapsedTime(page, "0:01");
-    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
   });
 
   test("after Play All, two Next track steps advance elapsed on the shared demo upload", async ({
@@ -238,8 +237,7 @@ test.describe("public shared playlist (MSW)", () => {
       formatTrackPositionTitle(E2E_RELEASE_TRACK_POSITION, E2E_TRACK_TWO),
     );
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
-    await expectE2ePlaybackDockElapsedTime(page, "0:01");
-    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
 
     await clickE2eNextTrack(page);
     await expect(
@@ -248,8 +246,7 @@ test.describe("public shared playlist (MSW)", () => {
       formatTrackPositionTitle(E2E_RELEASE_TRACK_POSITION, E2E_TRACK_THREE),
     );
     await expectE2ePlaybackReadyAfterQueueAdvance(page);
-    await expectE2ePlaybackDockElapsedTime(page, "0:01");
-    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02");
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
   });
 
   test("posts a follow-up batch after a partial release map", async ({

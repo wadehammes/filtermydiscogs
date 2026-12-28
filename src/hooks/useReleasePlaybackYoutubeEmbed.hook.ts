@@ -282,6 +282,13 @@ export const useReleasePlaybackYoutubeEmbed = ({
         return false;
       }
 
+      if (selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
+        return (
+          playerState === YOUTUBE_PLAYER_STATE_PLAYING ||
+          (playerState === undefined && infoDeliveryCurrentTime !== undefined)
+        );
+      }
+
       if (
         !tryAllowAudibleEmbedPlaybackConfirm({
           imperativeEmbedLoadStartedAtMs:
