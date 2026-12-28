@@ -15,6 +15,7 @@ Hub: [user-touchpoints.md](../user-touchpoints.md).
 | Clear all data | Confirm phrase signs out | Cancel dialog | `authenticated-logout` |
 | What’s New | User menu opens dialog | `?whatsnew=1`; dismiss then reload | `authenticated-whats-new`; dismiss/reload **gap** |
 | Deploy refresh toast | Refresh keeps session | Dismiss Not now | `authenticated-deployment-update` |
+| Collection 401 session recheck | Stay signed in when the first recheck is unauthenticated but `discogs_username` remains | Redirect home only after the retry also fails | `authenticated-collection-auth-recheck` |
 | Resume previous session | Toast after reload during play | | dismissed in workspace helper; dedicated **gap** |
 | Discogs outage toast | 502 surfaces toast | | **gap** |
 | `/admin` | Stats when `ADMIN_USER_ID` matches | Non-admin forbidden | **blocked** |

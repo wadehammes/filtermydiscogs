@@ -6,6 +6,7 @@ import {
   getStoredReconnectUsername,
   getVerifiedUserFromRequest,
   getVerifiedUserFromStoredTokens,
+  hasActiveDiscogsSession,
   isDiscogsOutageAuthCheckStatus,
   isDiscogsVerificationUnavailable,
 } from "src/lib/auth-request";
@@ -104,7 +105,7 @@ export async function GET(request: NextRequest) {
         reconnectUsername,
       });
 
-      if (verified.error.status === 401) {
+      if (verified.error.status === 401 && hasActiveDiscogsSession(request)) {
         applyInvalidDiscogsSessionCookies(response, request);
       }
 

@@ -20,6 +20,7 @@ describe("checkAuth", () => {
 
     expect(result).toEqual(mockAuth);
     expectLastFetchCalledWith("/api/auth/check", {
+      cache: "no-store",
       credentials: "include",
       headers: {
         Accept: "application/json",

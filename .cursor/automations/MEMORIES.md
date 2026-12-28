@@ -10,6 +10,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
+| 2026-12-28 | `collection-401-auth-recheck-retry` | `syncAuthQueryCache` used raw `checkAuth`, so a collection/crate 401 recheck skipped the username-cookie retry and could bounce a signed-in user home | https://github.com/wadehammes/filtermydiscogs/pull/1829 | open |
 
 ## sentry-incident
 
@@ -55,3 +56,4 @@ Interactive sessions: same keys as other sections when applicable (`FMD-NEXTJS-*
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
+| 2026-12-27 | api/auth/check | Deploy-toast refresh kicked users to login because `/api/auth/check` cleared cookies on any 401, including requests with no `discogs_session` | https://github.com/wadehammes/filtermydiscogs/pull/1825 | open |
