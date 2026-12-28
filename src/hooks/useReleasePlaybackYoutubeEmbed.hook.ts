@@ -141,6 +141,8 @@ interface UseReleasePlaybackYoutubeEmbedParams {
   setShouldAutoplayEmbed: (value: boolean) => void;
   setIsPlaybackEmbedMounted: (value: boolean) => void;
   clearPlaybackVideoUiLoading: () => void;
+  beginPlaybackVideoUiLoading: () => void;
+  setPlaybackVideoUiLoadingTargetId: (videoId: string | null) => void;
   onPlaybackEnded: () => void;
   onYoutubeEmbedPlaybackError?: (errorCode: number) => void;
   onEmbedPlaybackConfirmed?: () => void;
@@ -170,6 +172,8 @@ export const useReleasePlaybackYoutubeEmbed = ({
   setShouldAutoplayEmbed,
   setIsPlaybackEmbedMounted,
   clearPlaybackVideoUiLoading,
+  beginPlaybackVideoUiLoading,
+  setPlaybackVideoUiLoadingTargetId,
   onPlaybackEnded,
   onYoutubeEmbedPlaybackError,
   onEmbedPlaybackConfirmed,
@@ -429,6 +433,36 @@ export const useReleasePlaybackYoutubeEmbed = ({
     syncEmbedPlaybackState,
   ]);
 
+  const clearEmbedLoadStateSyncTimeout = useCallback(() => {
+    if (embedLoadStateSyncTimeoutRef.current === null) {
+      return;
+    }
+
+    window.clearTimeout(embedLoadStateSyncTimeoutRef.current);
+    embedLoadStateSyncTimeoutRef.current = null;
+  }, []);
+
+  const notifyImperativeEmbedLoadStarted = useCallback(() => {
+    markEmbedTrackSwitchGrace();
+    lastInfoDeliveryCurrentTimeRef.current = undefined;
+    lastYoutubeEmbedPlayerStateRef.current = undefined;
+    onImperativeEmbedLoadStarted?.();
+    schedulePlayFromGestureAttempts();
+    clearEmbedLoadStateSyncTimeout();
+    embedLoadStateSyncTimeoutRef.current = window.setTimeout(() => {
+      embedLoadStateSyncTimeoutRef.current = null;
+      syncEmbedPlaybackState();
+    }, EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
+  }, [
+    clearEmbedLoadStateSyncTimeout,
+    lastInfoDeliveryCurrentTimeRef,
+    lastYoutubeEmbedPlayerStateRef,
+    markEmbedTrackSwitchGrace,
+    onImperativeEmbedLoadStarted,
+    schedulePlayFromGestureAttempts,
+    syncEmbedPlaybackState,
+  ]);
+
   const syncEmbedToVideoId = useCallback(
     (videoId: string, options?: { forceReload?: boolean }) => {
       const isSameVideo = embedVideoIdRef.current === videoId;
@@ -490,9 +524,12 @@ export const useReleasePlaybackYoutubeEmbed = ({
       beginPlaybackDockVolumeForVideo(videoId);
       pendingPlayFromGestureRef.current = true;
       if (options?.forceReload) {
-        lastInfoDeliveryCurrentTimeRef.current = undefined;
-        lastYoutubeEmbedPlayerStateRef.current = undefined;
-        onImperativeEmbedLoadStarted?.();
+        if (!isPlaybackVideoUiLoadingRef.current) {
+          beginPlaybackVideoUiLoading();
+          setPlaybackVideoUiLoadingTargetId(videoId);
+        }
+
+        notifyImperativeEmbedLoadStarted();
       }
       loadAndPlayYoutubeVideo({
         iframe: playbackIframeRef.current,
@@ -507,12 +544,13 @@ export const useReleasePlaybackYoutubeEmbed = ({
       isPlaybackEmbedMounted,
       pendingPlayFromGestureRef,
       playbackIframeRef,
-      lastInfoDeliveryCurrentTimeRef,
-      lastYoutubeEmbedPlayerStateRef,
+      beginPlaybackVideoUiLoading,
+      isPlaybackVideoUiLoadingRef,
       markEmbedTrackSwitchGrace,
-      onImperativeEmbedLoadStarted,
+      notifyImperativeEmbedLoadStarted,
       schedulePlayFromGestureAttempts,
       setEmbedVideoId,
+      setPlaybackVideoUiLoadingTargetId,
       syncEmbedPlaybackState,
     ],
   );
@@ -1077,36 +1115,6 @@ export const useReleasePlaybackYoutubeEmbed = ({
   const resumePlaybackFromGesture = useCallback(() => {
     schedulePlayFromGestureAttempts();
   }, [schedulePlayFromGestureAttempts]);
-
-  const clearEmbedLoadStateSyncTimeout = useCallback(() => {
-    if (embedLoadStateSyncTimeoutRef.current === null) {
-      return;
-    }
-
-    window.clearTimeout(embedLoadStateSyncTimeoutRef.current);
-    embedLoadStateSyncTimeoutRef.current = null;
-  }, []);
-
-  const notifyImperativeEmbedLoadStarted = useCallback(() => {
-    markEmbedTrackSwitchGrace();
-    lastInfoDeliveryCurrentTimeRef.current = undefined;
-    lastYoutubeEmbedPlayerStateRef.current = undefined;
-    onImperativeEmbedLoadStarted?.();
-    schedulePlayFromGestureAttempts();
-    clearEmbedLoadStateSyncTimeout();
-    embedLoadStateSyncTimeoutRef.current = window.setTimeout(() => {
-      embedLoadStateSyncTimeoutRef.current = null;
-      syncEmbedPlaybackState();
-    }, EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
-  }, [
-    clearEmbedLoadStateSyncTimeout,
-    lastInfoDeliveryCurrentTimeRef,
-    lastYoutubeEmbedPlayerStateRef,
-    markEmbedTrackSwitchGrace,
-    onImperativeEmbedLoadStarted,
-    schedulePlayFromGestureAttempts,
-    syncEmbedPlaybackState,
-  ]);
 
   const notifyPlaybackIframeLoaded = useCallback(() => {
     const iframe = playbackIframeRef.current;

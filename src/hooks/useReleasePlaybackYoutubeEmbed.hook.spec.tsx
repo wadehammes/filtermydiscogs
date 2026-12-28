@@ -165,6 +165,10 @@ const buildHarness = ({
   const setIsPlaybackEmbedMounted = jest.fn();
   const onPlaybackEnded = jest.fn();
   const clearPlaybackVideoUiLoading = jest.fn();
+  const beginPlaybackVideoUiLoading = jest.fn(() => {
+    isPlaybackVideoUiLoadingRef.current = true;
+  });
+  const setPlaybackVideoUiLoadingTargetId = jest.fn();
   const dispatchSession = jest.fn();
 
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -215,6 +219,8 @@ const buildHarness = ({
         setShouldAutoplayEmbed,
         setIsPlaybackEmbedMounted,
         clearPlaybackVideoUiLoading,
+        beginPlaybackVideoUiLoading,
+        setPlaybackVideoUiLoadingTargetId,
         onPlaybackEnded,
         onImperativeEmbedLoadStarted: () => {
           playbackVideoUiLoadingEmbedLoadStartedAtMsRef.current = Date.now();
@@ -1408,6 +1414,8 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
           setShouldAutoplayEmbed: jest.fn(),
           setIsPlaybackEmbedMounted: jest.fn(),
           clearPlaybackVideoUiLoading: jest.fn(),
+          beginPlaybackVideoUiLoading: jest.fn(),
+          setPlaybackVideoUiLoadingTargetId: jest.fn(),
           onPlaybackEnded: jest.fn(),
           onYoutubeEmbedPlayerReady,
           userYoutubeOverridesRef,
@@ -1783,6 +1791,8 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
           setShouldAutoplayEmbed: jest.fn(),
           setIsPlaybackEmbedMounted: jest.fn(),
           clearPlaybackVideoUiLoading: jest.fn(),
+          beginPlaybackVideoUiLoading: jest.fn(),
+          setPlaybackVideoUiLoadingTargetId: jest.fn(),
           onPlaybackEnded: jest.fn(),
           userYoutubeOverridesRef,
         });
@@ -1905,6 +1915,8 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
           setShouldAutoplayEmbed: jest.fn(),
           setIsPlaybackEmbedMounted: jest.fn(),
           clearPlaybackVideoUiLoading: jest.fn(),
+          beginPlaybackVideoUiLoading: jest.fn(),
+          setPlaybackVideoUiLoadingTargetId: jest.fn(),
           onPlaybackEnded,
           userYoutubeOverridesRef,
         }),

@@ -326,7 +326,12 @@ export const useReleasePlaybackQueueActions = ({
       const beginPlaybackVideoUiLoadingOnce = (
         targetVideoId: string | null,
       ) => {
-        if (!didBeginPlaybackVideoUiLoading) {
+        if (
+          !(
+            didBeginPlaybackVideoUiLoading ||
+            embedSessionRef.current.videoUiLoading
+          )
+        ) {
           beginPlaybackVideoUiLoading();
           didBeginPlaybackVideoUiLoading = true;
         }
@@ -336,8 +341,14 @@ export const useReleasePlaybackQueueActions = ({
         }
       };
 
-      if (autoplay && !startPaused && sameUploadQueueAdvance) {
-        beginPlaybackVideoUiLoadingOnce(resolvedYoutubeVideoId ?? null);
+      if (
+        autoplay &&
+        !startPaused &&
+        sameUploadQueueAdvance &&
+        resolvedYoutubeVideoId &&
+        resolvedYoutubeVideoId === playingUploadVideoId
+      ) {
+        beginPlaybackVideoUiLoadingOnce(resolvedYoutubeVideoId);
       }
 
       let preparedEmbedVideoId: string | null = null;

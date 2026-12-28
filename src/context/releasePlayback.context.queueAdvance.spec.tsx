@@ -557,6 +557,7 @@ describe("ReleasePlaybackProvider — queue advance", () => {
 
     await waitFor(() => {
       expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalled();
+      expect(result.current.isPlaybackVideoLoading).toBe(true);
     });
     const lastLoadAndPlayCall = mockLoadAndPlayYoutubeVideo.mock.calls.at(-1);
 
