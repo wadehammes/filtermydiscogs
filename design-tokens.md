@@ -1,4 +1,6 @@
-# Design system: FilterMyDisco.gs
+# Design system: FilterMyDisco.gs (`design-tokens.md`)
+
+Repo-root engineering capstone (DS-3). Named **`design-tokens.md`** instead of `DESIGN.md` so it does not collide with **`design.md`** on case-insensitive filesystems (macOS/Windows).
 
 Capstone reference for **tokens**, **typography roles**, and **where UI lives**. Brand voice, palette behavior, and section-label grammar stay in **[BRAND.md](./BRAND.md)**. The historical one-page voice lock **[design.md](./design.md)** remains valid; this file is the engineer-facing map after the `src/ui` extraction stack.
 

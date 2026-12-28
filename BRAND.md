@@ -1,6 +1,6 @@
 # Brand: FilterMyDisco.gs
 
-Voice, **color behavior**, and **label grammar** for marketing and app chrome. Technical token names and primitive boundaries live in **[DESIGN.md](./DESIGN.md)**.
+Voice, **color behavior**, and **label grammar** for marketing and app chrome. Technical token names and primitive boundaries live in **[design-tokens.md](./design-tokens.md)**.
 
 ## Idea and tone
 
@@ -57,6 +57,6 @@ None at the brand layer. Theme variants stay in Settings; amend this file (and `
 
 ## Related docs
 
-- **[DESIGN.md](./DESIGN.md)** — tokens, primitives, integration workflow
+- **[design-tokens.md](./design-tokens.md)** — tokens, primitives, integration workflow
 - **[docs/handbook/design-system.md](docs/handbook/design-system.md)** — engineering handbook chapter
 - **[docs/handbook/conventions.md](docs/handbook/conventions.md)** — Typography and user-facing copy sections

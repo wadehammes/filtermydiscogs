@@ -1,6 +1,6 @@
 # Design: FilterMyDisco.gs
 
-Locked product voice and layout floors for marketing and app chrome (one-page agent lock). **Capstone split:** **[DESIGN.md](./DESIGN.md)** (tokens + primitive boundaries), **[BRAND.md](./BRAND.md)** (color voice + label grammar), **[docs/handbook/design-system.md](docs/handbook/design-system.md)** (`src/ui` engineering rules). FMD keeps the `data-theme` palette picker; these files govern typography grammar and layout floors, not a single color theme.
+Locked product voice and layout floors for marketing and app chrome (one-page agent lock). **Capstone split:** **[design-tokens.md](./design-tokens.md)** (tokens + primitive boundaries; not `DESIGN.md` — case collision with this file), **[BRAND.md](./BRAND.md)** (color voice + label grammar), **[docs/handbook/design-system.md](docs/handbook/design-system.md)** (`src/ui` engineering rules). FMD keeps the `data-theme` palette picker; these files govern typography grammar and layout floors, not a single color theme.
 
 ## System
 

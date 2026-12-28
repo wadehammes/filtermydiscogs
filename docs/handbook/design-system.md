@@ -1,6 +1,6 @@
 # Design system (`src/ui`)
 
-Shared UI primitives and CSS boundaries. Voice: **[BRAND.md](../../BRAND.md)**. Token + catalog map: **[DESIGN.md](../../DESIGN.md)**. APIs: [components.md](components.md), [components-catalog.md](components-catalog.md).
+Shared UI primitives and CSS boundaries. Voice: **[BRAND.md](../../BRAND.md)**. Token + catalog map: **[design-tokens.md](../../design-tokens.md)**. APIs: [components.md](components.md), [components-catalog.md](components-catalog.md).
 
 ## Map
 
