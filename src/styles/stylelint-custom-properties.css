@@ -2,6 +2,19 @@
    Used by Stylelint only — do not import this file in the app. */
 
 :root {
+  --chart-1: #5e5365;
+  --chart-2: #f05278;
+  --chart-3: #54bd83;
+  --chart-4: #f37231;
+  --chart-5: #d4af37;
+  --chart-6: #7153a2;
+  --chart-7: #a1ce53;
+  --chart-8: #61ccf0;
+  --chart-9: #f68933;
+  --chart-10: #c9a227;
+  --chart-11: #908795;
+  --chart-12: #e1e1e1;
+  --chart-13: #fce3e9;
   --animated-primary-border-angle: 0deg;
   --anchor-width: 0px;
   --available-height: 100dvh;
