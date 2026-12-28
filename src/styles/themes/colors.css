@@ -131,6 +131,19 @@
   --pill-style-selected-foreground: light-dark(var(--on-success), #052e16);
   --pill-format-foreground: light-dark(var(--warning-hover), #f59e0b);
   --pill-format-border: light-dark(var(--warning), #f59e0b);
+  --chart-1: light-dark(#5e5365, #a855f7);
+  --chart-2: #f05278;
+  --chart-3: #54bd83;
+  --chart-4: #f37231;
+  --chart-5: light-dark(#d4af37, #fbdf4a);
+  --chart-6: #7153a2;
+  --chart-7: #a1ce53;
+  --chart-8: #61ccf0;
+  --chart-9: #f68933;
+  --chart-10: light-dark(#c9a227, #fcee21);
+  --chart-11: #908795;
+  --chart-12: #e1e1e1;
+  --chart-13: #fce3e9;
 
   /* Brand gradient surface (login/marketing footer) */
   --gradient-surface: light-dark(
