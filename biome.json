@@ -25,7 +25,7 @@
       "!!prisma.config.ts",
       "!!public/mockServiceWorker.js",
       "!!**/.cursor",
-      "!!DESIGN.md",
+      "!!design-tokens.md",
       "!!PRODUCT.md",
       "!!src/styles/global/prose-scope.css",
       "!!src/styles/global/theming.css",

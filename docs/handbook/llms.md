@@ -28,6 +28,7 @@ Pick **which chapter to open**. Paths are under **`docs/handbook/`**. Humans: st
 | Client state (Jotai, context, React Query) | [decisions/client-state.md](decisions/client-state.md) + [patterns.md](patterns.md) |
 | Crates, playlists, Prisma | [database.md](database.md) |
 | Production DB release, contract migrations, preflight, no manual prod DDL | [database.md → Production database release runbook](database.md#production-database-release-runbook) + [production-database-release/SKILL.md](../../.cursor/skills/production-database-release/SKILL.md) |
+| Design system (`src/ui`, tokens, `cardClasses`, spacing) | [design-system.md](design-system.md) · repo [design-tokens.md](../../design-tokens.md) · [BRAND.md](../../BRAND.md) |
 | Components and UI primitives | [components.md](components.md) · [components-catalog.md](components-catalog.md) · [components-features.md](components-features.md) (`src/ui/` primitives, `src/components/` features) |
 | App Router pages/layouts, RSC/`use client`, bundle or runtime verify | [`.cursor/skills/nextjs-agent-skills/SKILL.md`](../../.cursor/skills/nextjs-agent-skills/SKILL.md) + [decisions/app-router-and-rendering.md](decisions/app-router-and-rendering.md) |
 | Playback / queue / embed contract | [playback-embed-invariants.md](playback-embed-invariants.md) (+ [playback prod triage](playback-embed-invariants.md#playback-prod-triage-false-skip--missing-sentry)) + [patterns.md](patterns.md#release-playback-queue); embed refactors / lean-out → [playback-embed-simplification.md](playback-embed-simplification.md) Phase 6+ |

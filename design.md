@@ -1,6 +1,6 @@
 # Design: FilterMyDisco.gs
 
-Locked product voice and tokens for marketing and app chrome. Hallmark runs and agents read this first. FMD keeps the existing `data-theme` palette picker; this file governs typography grammar and layout floors, not a single color theme.
+Locked product voice and layout floors for marketing and app chrome (one-page agent lock). **Capstone split:** **[design-tokens.md](./design-tokens.md)** (tokens + primitive boundaries; not `DESIGN.md` — case collision with this file), **[BRAND.md](./BRAND.md)** (color voice + label grammar), **[docs/handbook/design-system.md](docs/handbook/design-system.md)** (`src/ui` engineering rules). FMD keeps the `data-theme` palette picker; these files govern typography grammar and layout floors, not a single color theme.
 
 ## System
 
@@ -39,7 +39,7 @@ Do not add uppercase tracked mono “eyebrows” on new marketing or dashboard s
 
 ## Exports
 
-Token source of truth remains `src/styles/themes/` (`base.css`, `colors.css`, per-theme files). Section label roles live in `marketing-labels.module.css`. Handbook: `docs/handbook/conventions.md` (Typography, User-facing copy).
+Token source of truth remains `src/styles/themes/` (`base.css`, `colors.css`, per-theme files). Section label roles live in `marketing-labels.module.css`. Handbook: [design-system.md](docs/handbook/design-system.md), [conventions.md](docs/handbook/conventions.md) (Typography, User-facing copy).
 
 ## Variants
 
