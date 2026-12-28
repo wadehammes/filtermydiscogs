@@ -125,11 +125,6 @@
     transform: translateY(0);
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-
   :global(body:has([data-mobile-menu-open="true"])) &,
   :global(body:has([data-filters-drawer-open="true"])) &,
   :global(body:has([data-collection-side-panel-open="true"])) &,

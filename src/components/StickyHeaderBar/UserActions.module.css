@@ -45,8 +45,6 @@
 
   &:focus-visible {
     border-radius: var(--radius-ui);
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 }
 
@@ -119,11 +117,6 @@
   &[data-highlighted] {
     background: color-mix(in srgb, var(--destructive) 88%, var(--foreground));
   }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 .mosaicLink {
@@ -156,10 +149,5 @@
 
   &:active {
     background: var(--accent);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 }

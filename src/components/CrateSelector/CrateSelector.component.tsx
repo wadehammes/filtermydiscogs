@@ -4,6 +4,7 @@ import { CreateCrateDialog } from "src/components/CreateCrateDialog/CreateCrateD
 import { useCrate } from "src/context/crate.context";
 import type { CreateCrateFormValues } from "src/lib/validation/crate.schemas";
 import PlusIcon from "src/styles/icons/plus-thin.svg";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import Select from "src/ui/Select/Select.component";
 import { Spinner } from "src/ui/Spinner/Spinner.component";
@@ -101,7 +102,10 @@ export const CrateSelector = ({
           <div className={styles.actions}>
             <IconButton
               variant="plus"
-              className={styles.newCrateButton}
+              className={classNames(
+                focusRingStyles.focusring,
+                styles.newCrateButton,
+              )}
               iconClassName={styles.newCrateIcon}
               onClick={() => {
                 setIsCreateDialogOpen(true);

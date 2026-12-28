@@ -16,6 +16,7 @@ import { useReleasePlayback } from "src/context/releasePlayback.context";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { usePlaybackDockMobileBarCollapsed } from "src/hooks/usePlaybackDockMobileBarCollapsed.hook";
 import { useReleaseCardOpenHandler } from "src/hooks/useReleaseCardOpenHandler.hook";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { OverlayStack } from "src/ui/OverlayStack/OverlayStack.component";
 import { Spinner } from "src/ui/Spinner/Spinner.component";
 import { buildUserTrackMetadataBody } from "src/utils/buildUserTrackMetadataBody";
@@ -169,9 +170,14 @@ export const ReleaseMiniPlayer = ({
       trackTitle={activePlaybackTitle ?? "Track"}
       {...definedProps({ playlistMetadata, submenuOpenOnHover })}
       actionClass={(active) =>
-        classNames(styles.controlButton, styles.crateButton, {
-          [styles.crateButtonActive]: active,
-        })
+        classNames(
+          focusRingStyles.focusring,
+          styles.controlButton,
+          styles.crateButton,
+          {
+            [styles.crateButtonActive]: active,
+          },
+        )
       }
       slotClass={styles.crateButton}
     />

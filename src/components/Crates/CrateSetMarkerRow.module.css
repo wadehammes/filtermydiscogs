@@ -63,11 +63,6 @@
     border-color: var(--foreground);
     color: var(--foreground);
   }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 :global([data-section-accent]) .markerRow .subsectionButton {
@@ -116,8 +111,6 @@
 
   &:focus-visible {
     border-radius: var(--radius-ui);
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 }
 
@@ -232,8 +225,6 @@
 
   &:focus-visible {
     border-radius: var(--radius-ui);
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 }
 

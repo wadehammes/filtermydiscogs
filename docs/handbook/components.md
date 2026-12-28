@@ -15,7 +15,7 @@ How UI is organized under `src/ui/` (shared primitives) and `src/components/` (f
 
 ## Folder layout
 
-- **Shared primitives**: [`src/ui/<Name>/`](../../src/ui/) — one folder per primitive; colocated `Name.module.css` plus any shared CSS module the primitive owns (for example [`icon-button.module.css`](../../src/ui/IconButton/icon-button.module.css), [`segmented-control.module.css`](../../src/ui/SegmentedControl/segmented-control.module.css), [`modal-dialog.module.css`](../../src/ui/AppDialog/modal-dialog.module.css), [`focus-ring.module.css`](../../src/ui/FocusRing/focus-ring.module.css)). Catalog: [components-catalog.md → Shared primitives](components-catalog.md#shared-primitives).
+- **Shared primitives**: [`src/ui/<Name>/`](../../src/ui/) — one folder per primitive; colocated `Name.module.css` plus any shared CSS module the primitive owns (for example [`icon-button.module.css`](../../src/ui/IconButton/icon-button.module.css), [`segmented-control.module.css`](../../src/ui/SegmentedControl/segmented-control.module.css), [`modal-dialog.module.css`](../../src/ui/AppDialog/modal-dialog.module.css), [`focus-ring.module.css`](../../src/ui/FocusRing/focus-ring.module.css)). Feature components apply the default keyboard ring by importing **`.focusring`** in TSX (**`classNames(focusRingStyles.focusring, styles.local)`**). Catalog: [components-catalog.md → Shared primitives](components-catalog.md#shared-primitives).
 - **Feature components**: [`src/components/<Name>/`](../../src/components/) — one folder per component or feature area; **no nested `components/` or `shared/` tiers**. Typically:
   - `Name.component.tsx` — main React export (arrow function, typed props)
   - `Name.module.css` — scoped styles

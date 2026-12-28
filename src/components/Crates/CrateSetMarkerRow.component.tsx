@@ -20,6 +20,7 @@ import { zodFormResolver } from "src/lib/validation/zodFormResolver";
 import GripVerticalIcon from "src/styles/icons/grip-vertical-thin.svg";
 import TrashOpenIcon from "src/styles/icons/trash-open-thin.svg";
 import type { CrateLayoutMarkerItem } from "src/types/crate.types";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { CrateSectionAccentPicker } from "./CrateSectionAccentPicker.component";
 import styles from "./CrateSetMarkerRow.module.css";
 
@@ -145,7 +146,7 @@ export const CrateSetMarkerRow = ({
     >
       <button
         type="button"
-        className={styles.dragHandle}
+        className={classNames(focusRingStyles.focusring, styles.dragHandle)}
         aria-label="Reorder"
         {...(dragHandleAttributes ?? {})}
         {...(dragHandleListeners ?? {})}
@@ -181,7 +182,10 @@ export const CrateSetMarkerRow = ({
         <div className={styles.markerTools}>
           <button
             type="button"
-            className={styles.subsectionButton}
+            className={classNames(
+              focusRingStyles.focusring,
+              styles.subsectionButton,
+            )}
             onClick={onAddSubsection}
           >
             Add group
@@ -197,7 +201,7 @@ export const CrateSetMarkerRow = ({
         ) : null}
         <button
           type="button"
-          className={styles.deleteButton}
+          className={classNames(focusRingStyles.focusring, styles.deleteButton)}
           aria-label={`Remove section ${marker.label}`}
           onClick={(event) => {
             event.stopPropagation();

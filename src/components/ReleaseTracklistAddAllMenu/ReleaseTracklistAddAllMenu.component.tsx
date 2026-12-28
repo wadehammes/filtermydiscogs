@@ -10,6 +10,7 @@ import { useReleaseTracklistAddAllPlaylistController } from "src/hooks/useReleas
 import type { AddPlaylistTrackBody } from "src/lib/validation/playlist.schemas";
 import { ListPlusThinIcon } from "src/styles/icons/ListPlusThinIcon.component";
 import MenuIcon from "src/styles/icons/menu-thin.svg";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import styles from "./ReleaseTracklistAddAllMenu.module.css";
@@ -75,6 +76,7 @@ export const ReleaseTracklistAddAllMenu = ({
                 variant="queue"
                 type="button"
                 className={classNames(
+                  focusRingStyles.focusring,
                   tracklistStyles.addAllButton,
                   styles.menuTrigger,
                 )}

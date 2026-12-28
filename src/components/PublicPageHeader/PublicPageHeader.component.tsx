@@ -18,6 +18,7 @@ import MenuIcon from "src/styles/icons/menu.svg";
 import XIcon from "src/styles/icons/x-thin.svg";
 import typography from "src/styles/modules/typography.module.css";
 import { BottomDrawer } from "src/ui/BottomDrawer/BottomDrawer.component";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./PublicPageHeader.module.css";
 
@@ -186,7 +187,7 @@ export const PublicPageHeader = ({
           <MobilePlaybackHeaderControl />
           <button
             type="button"
-            className={styles.menuButton}
+            className={classNames(focusRingStyles.focusring, styles.menuButton)}
             onClick={() => setIsMenuOpen((open) => !open)}
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMenuOpen}
@@ -239,9 +240,13 @@ export const PublicPageHeader = ({
               href="https://www.instagram.com/filtermydiscogs"
               target="_blank"
               rel="noopener noreferrer"
-              className={classNames(styles.menuFooterLink, {
-                [styles.socialLinkGradient]: isGradient,
-              })}
+              className={classNames(
+                focusRingStyles.focusring,
+                styles.menuFooterLink,
+                {
+                  [styles.socialLinkGradient]: isGradient,
+                },
+              )}
               onClick={closeMenu}
             >
               <InstagramIcon className={styles.socialIcon} aria-hidden />

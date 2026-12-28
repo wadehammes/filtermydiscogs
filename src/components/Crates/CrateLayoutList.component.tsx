@@ -104,6 +104,7 @@ import type {
 } from "src/types/crate.types";
 import { ConfirmDialog } from "src/ui/ConfirmDialog/ConfirmDialog.component";
 import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CrateLayoutList.module.css";
@@ -420,7 +421,11 @@ const CrateLayoutReleaseDragPreview = ({
       dragHandle={
         <IconButton
           variant="skip"
-          className={classNames(styles.dragHandle, styles.releaseRowHandle)}
+          className={classNames(
+            focusRingStyles.focusring,
+            styles.dragHandle,
+            styles.releaseRowHandle,
+          )}
           iconClassName={styles.dragHandleIcon}
           aria-hidden={true}
           tabIndex={-1}
@@ -503,7 +508,11 @@ const SortableReleaseRow = memo(function SortableReleaseRow({
           <IconButton
             ref={setActivatorNodeRef}
             variant="skip"
-            className={classNames(styles.dragHandle, styles.releaseRowHandle)}
+            className={classNames(
+              focusRingStyles.focusring,
+              styles.dragHandle,
+              styles.releaseRowHandle,
+            )}
             iconClassName={styles.dragHandleIcon}
             aria-label="Reorder"
             {...attributes}

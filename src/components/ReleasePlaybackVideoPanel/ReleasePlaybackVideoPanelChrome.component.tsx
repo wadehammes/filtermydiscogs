@@ -5,6 +5,7 @@ import type { PointerEvent } from "react";
 import { ReleasePlaybackVideoPanelResizeHandle } from "src/components/ReleasePlaybackVideoPanel/ReleasePlaybackVideoPanelResizeHandle.component";
 import { RestorePanelLayoutThinIcon } from "src/styles/icons/RestorePanelLayoutThinIcon.component";
 import XIcon from "src/styles/icons/x-thin.svg";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import type { VideoPanelResizeCorner } from "src/utils/videoPanelCornerResize";
 import styles from "./ReleasePlaybackVideoPanel.module.css";
@@ -55,7 +56,10 @@ export const ReleasePlaybackVideoPanelChrome = ({
       <div className={styles.panelChromeActions}>
         {useFloatingLayout ? (
           <IconButton
-            className={styles.panelChromeButton}
+            className={classNames(
+              focusRingStyles.focusring,
+              styles.panelChromeButton,
+            )}
             onClick={onResetLayout}
             aria-label="Reset video panel position and size"
             data-testid="fmdReleasePlaybackVideoPanelResetButton"
@@ -66,7 +70,10 @@ export const ReleasePlaybackVideoPanelChrome = ({
         {onClose ? (
           <IconButton
             variant="close"
-            className={styles.panelChromeButton}
+            className={classNames(
+              focusRingStyles.focusring,
+              styles.panelChromeButton,
+            )}
             onClick={onClose}
             aria-label="Close video panel"
             data-testid="fmdReleasePlaybackVideoPanelCloseButton"

@@ -1,4 +1,6 @@
+import classNames from "classnames";
 import type { ReactNode } from "react";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleaseMiniPlayer.module.css";
 
@@ -19,7 +21,10 @@ export const ReleaseMiniPlayerReleaseMetaRow = ({
     return (
       <button
         type="button"
-        className={styles.openReleaseButton}
+        className={classNames(
+          focusRingStyles.focusring,
+          styles.openReleaseButton,
+        )}
         onClick={openRelease}
         title="Open release details"
         {...definedProps(prefetchPointerProps ?? {})}

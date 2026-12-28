@@ -10,6 +10,7 @@ import EditIcon from "src/styles/icons/edit-thin.svg";
 import MenuIcon from "src/styles/icons/menu-thin.svg";
 import StarIcon from "src/styles/icons/star-thin.svg";
 import TrashOpenIcon from "src/styles/icons/trash-open-thin.svg";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import styles from "./CrateDetailActionsMenu.module.css";
@@ -60,7 +61,10 @@ export const CrateDetailActionsMenu = ({
           render={(props) => (
             <IconButton
               {...props}
-              className={styles.menuTrigger}
+              className={classNames(
+                focusRingStyles.focusring,
+                styles.menuTrigger,
+              )}
               iconClassName={styles.menuTriggerIcon}
               aria-label="Crate actions"
               disabled={!activeCrateId}

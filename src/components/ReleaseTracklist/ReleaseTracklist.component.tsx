@@ -12,6 +12,7 @@ import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import { ListThinIcon } from "src/styles/icons/ListThinIcon.component";
 import MinusIcon from "src/styles/icons/minus-thin.svg";
 import type { DiscogsTrack } from "src/types";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { definedProps } from "src/utils/definedProps";
 import { formatTrackCreditsLine } from "src/utils/releaseDisplay";
@@ -132,7 +133,7 @@ export const ReleaseTracklist = ({
     tracklistToolbarAction = (
       <IconButton
         variant="queue"
-        className={styles.addAllButton}
+        className={classNames(focusRingStyles.focusring, styles.addAllButton)}
         iconClassName={styles.addAllButtonIcon}
         label="Remove all from queue"
         onClick={onRemoveAllFromQueue}
@@ -312,7 +313,10 @@ export const ReleaseTracklist = ({
                         <ReleaseTrackRowMenu
                           className={styles.trackRowMenu}
                           trackTitle={trackDisplayTitle}
-                          triggerClassName={styles.queueButton}
+                          triggerClassName={classNames(
+                            focusRingStyles.focusring,
+                            styles.queueButton,
+                          )}
                           canAddToQueue={canAddToQueue}
                           canUnqueue={canUnqueue}
                           isQueued={isQueued}

@@ -1,4 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
+import classNames from "classnames";
 import Link from "next/link";
 import { SupportProjectNavLink } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
 import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
@@ -6,6 +7,7 @@ import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.co
 import { SUPPORT_PROJECT_NAV_LABEL } from "src/constants/supportProjectToast.constants";
 import { WHATS_NEW_NAV_LABEL } from "src/constants/whatsNew.constants";
 import { runSubmitBugReport } from "src/lib/sentry/runSubmitBugReport.client";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import {
   InlinePopoverMenu,
   inlinePopoverMenuStyles,
@@ -102,7 +104,7 @@ export const UserActionsDropdownPanel = ({
     </InlinePopoverMenu.Footer>
     <InlinePopoverMenu.Footer>
       <Menu.Item
-        className={styles.logoutItem}
+        className={classNames(focusRingStyles.focusring, styles.logoutItem)}
         onClick={() => {
           void onLogout();
         }}

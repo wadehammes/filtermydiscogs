@@ -6,6 +6,7 @@ import type {
   ReactNode,
   SVGProps,
 } from "react";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import styles from "./MobileMenu.module.css";
 
 type MobileMenuNavLinkProps = {
@@ -24,10 +25,15 @@ export const MobileMenuNavLink = ({
   icon: Icon,
   ...linkProps
 }: MobileMenuNavLinkProps) => {
-  const itemClassName = classNames(styles.menuItem, className, {
-    [styles.active]: active,
-    [styles.disabled]: disabled,
-  });
+  const itemClassName = classNames(
+    focusRingStyles.focusring,
+    styles.menuItem,
+    className,
+    {
+      [styles.active]: active,
+      [styles.disabled]: disabled,
+    },
+  );
 
   return (
     <Link

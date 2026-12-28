@@ -102,11 +102,6 @@
     border-color var(--transition-fast),
     color var(--transition-fast);
 
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-
   &:hover:not(.sidebarButtonActive) {
     background: var(--secondary);
     border-color: var(--primary);

@@ -9,11 +9,6 @@
   padding: 0;
   text-align: right;
   white-space: nowrap;
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 .positioner {

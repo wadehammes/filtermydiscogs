@@ -19,8 +19,6 @@
   &:focus-visible {
     border-radius: var(--radius-ui);
     opacity: 1;
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 
   &:disabled {
