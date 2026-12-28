@@ -1,0 +1,91 @@
+.trigger {
+  align-items: center;
+  background: var(--background);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-ui);
+  color: var(--foreground);
+  cursor: pointer;
+  display: flex;
+  font-family: inherit;
+  font-size: var(--text-base);
+  justify-content: space-between;
+  min-height: var(--touch-target-min);
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--transition-normal);
+  width: 100%;
+
+  @media (width >= 768px) {
+    font-size: var(--text-sm);
+    height: var(--input-height);
+    max-height: var(--input-height);
+    min-height: var(--input-height);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  &:focus,
+  &:focus-visible {
+    border-color: var(--link);
+    outline: none;
+  }
+
+  &[data-popup-open] {
+    border-color: var(--link);
+  }
+
+  &:disabled,
+  &[data-disabled] {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled, [data-disabled]) {
+    border-color: var(--border);
+  }
+}
+
+.input {
+  background-color: var(--background);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-ui);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 16px;
+  min-height: var(--touch-target-min);
+  outline: none;
+  padding-block: var(--space-3);
+  transition: border-color var(--transition-normal);
+  -webkit-tap-highlight-color: transparent;
+  width: 100%;
+
+  @media (width >= 768px) {
+    font-size: var(--text-sm);
+    height: var(--input-height);
+    max-height: var(--input-height);
+    min-height: var(--input-height);
+    padding-block: var(--space-2);
+  }
+
+  &:focus-visible {
+    border-color: var(--link);
+    box-shadow: none;
+    outline: none;
+    outline-offset: 0;
+  }
+
+  &:disabled {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled, :focus-visible) {
+    border-color: var(--border);
+  }
+
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+}

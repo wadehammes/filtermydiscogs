@@ -6,6 +6,7 @@ import { memo, useCallback } from "react";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import { ExpandChevronThinIcon } from "src/styles/icons/ExpandChevronThinIcon.component";
 import { Button } from "src/ui/Button/Button.component";
+import filterControlStyles from "src/ui/FilterControl/filter-control.module.css";
 import {
   useOverlayStackPositionerStyle,
   usePortaledOverlayContainer,
@@ -137,7 +138,7 @@ const SelectComponent = ({
   const trigger = (
     <BaseSelect.Trigger
       className={classNames(
-        styles.trigger,
+        filterControlStyles.trigger,
         classNames({ [styles.triggerWithClear]: showClearButton }),
       )}
       data-filter-control-trigger

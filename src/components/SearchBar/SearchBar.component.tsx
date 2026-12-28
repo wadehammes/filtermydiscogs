@@ -11,6 +11,7 @@ import {
 } from "src/hooks/useFilterAtoms.hook";
 import type { SearchCollectionFormValues } from "src/lib/validation/searchCollection.schemas";
 import SearchIcon from "src/styles/icons/search-thin.svg";
+import filterControlStyles from "src/ui/FilterControl/filter-control.module.css";
 import styles from "./SearchBar.module.css";
 
 interface SearchBarProps {
@@ -177,7 +178,7 @@ export const SearchBar = ({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           disabled={disabled}
-          className={classNames(styles.input, {
+          className={classNames(styles.input, filterControlStyles.input, {
             [styles.searching]: isSearching,
             [styles.inputEmbedded]: embedded,
           })}
