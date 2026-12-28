@@ -16,7 +16,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: root cause) | PR | Status |
 | --------- | --- | ------------------------------ | --- | ------ |
-| 2026-12-28 | FMD-NEXTJS-25 | React removeChild on /collection YouTube override modal — browser translate / DOM skew; translate=no + beforeSend filter | (pending open_git_pr) | open |
+| 2026-12-28 | FMD-NEXTJS-25 | React removeChild on /collection YouTube override modal — browser translate / DOM skew; translate=no + beforeSend filter | https://github.com/wadehammes/filtermydiscogs/pull/1834 | open |
 
 ## weekly-ops
 
