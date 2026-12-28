@@ -7,6 +7,7 @@ import {
   isUnattributedAppendChildScriptSyntaxError,
   isUnattributedBrowserExtensionInjectError,
   isUnattributedExponentParseError,
+  isUnattributedReactDomRemoveChildError,
 } from "src/utils/sentryThirdPartyIntegrationErrors";
 
 describe("isBrowserSchedulerTerminationError", () => {
@@ -166,6 +167,39 @@ describe("isUnattributedAppendChildScriptSyntaxError", () => {
         error: new SyntaxError("Unexpected token"),
         message: "Failed to execute 'appendChild' on 'Node': Unexpected token",
         frameFilenames: [],
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("isUnattributedReactDomRemoveChildError", () => {
+  const removeChildMessage =
+    "Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.";
+
+  it("when React commit delete fails without app frames, matches", () => {
+    const error = new DOMException(removeChildMessage, "NotFoundError");
+
+    expect(
+      isUnattributedReactDomRemoveChildError({
+        error,
+        message: removeChildMessage,
+        frameFilenames: [
+          "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+        ],
+      }),
+    ).toBe(true);
+  });
+
+  it("when the same message includes a src frame, ignores", () => {
+    const error = new DOMException(removeChildMessage, "NotFoundError");
+
+    expect(
+      isUnattributedReactDomRemoveChildError({
+        error,
+        message: removeChildMessage,
+        frameFilenames: [
+          "turbopack:///[project]/src/components/Foo.component.tsx",
+        ],
       }),
     ).toBe(false);
   });

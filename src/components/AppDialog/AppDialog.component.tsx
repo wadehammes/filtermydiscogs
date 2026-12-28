@@ -209,6 +209,7 @@ export const AppDialog = ({
             <div
               className={classNames(styles.dialogPanel, panelClassOnInnerPanel)}
               data-fmd-app-dialog-panel
+              translate="no"
             >
               <OverlayStack
                 escapeStackingContext={escapeStackingContext}

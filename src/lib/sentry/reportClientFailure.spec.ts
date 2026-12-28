@@ -70,6 +70,17 @@ describe("reportClientFailure", () => {
     );
   });
 
+  it("when React DOM removeChild mismatch has no app frames, does not report", () => {
+    const error = new DOMException(
+      "Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.",
+      "NotFoundError",
+    );
+
+    reportClientFailure("error_boundary", error, { logLabel: "collection" });
+
+    expect(mockReportTaggedAppError).not.toHaveBeenCalled();
+  });
+
   it("tags dashboard segment failures as not user-visible by default", () => {
     reportClientFailure("dashboard", new Error("value"), {
       segment: "collection_value",

@@ -3,6 +3,7 @@
 import type { SeverityLevel } from "@sentry/core";
 import { reportTaggedAppError } from "src/lib/sentry/reportTaggedAppError.client";
 import { sentryUserVisibleTag } from "src/lib/sentry/sentryUserVisibleTag";
+import { isUnattributedReactDomRemoveChildError } from "src/utils/sentryThirdPartyIntegrationErrors";
 
 export type ClientFailureDomain =
   "account" | "crate" | "dashboard" | "donation" | "error_boundary" | "mosaic";
@@ -27,6 +28,16 @@ export const reportClientFailure = (
   extra?: Record<string, unknown>,
   options?: ReportClientFailureOptions,
 ) => {
+  if (
+    isUnattributedReactDomRemoveChildError({
+      error,
+      message: error instanceof Error ? error.message : undefined,
+      frameFilenames: [],
+    })
+  ) {
+    return;
+  }
+
   reportTaggedAppError(
     {
       "client.domain": domain,
