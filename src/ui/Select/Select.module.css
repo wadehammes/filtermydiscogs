@@ -11,53 +11,6 @@
   composes: label from "../../styles/modules/field-label.module.css";
 }
 
-.trigger {
-  width: 100%;
-  align-items: center;
-  background: var(--background);
-  border: 1px solid var(--input);
-  border-radius: var(--radius-ui);
-  color: var(--foreground);
-  cursor: pointer;
-  display: flex;
-  font-family: inherit;
-  font-size: var(--text-base);
-  justify-content: space-between;
-  min-height: var(--touch-target-min);
-  padding: var(--space-3) var(--space-4);
-  text-align: left;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color var(--transition-normal);
-
-  @media (width >= 768px) {
-    font-size: var(--text-sm);
-    height: var(--input-height);
-    max-height: var(--input-height);
-    min-height: var(--input-height);
-    padding: var(--space-2) var(--space-3);
-  }
-
-  &:focus,
-  &:focus-visible {
-    border-color: var(--link);
-    outline: none;
-  }
-
-  &[data-popup-open] {
-    border-color: var(--link);
-  }
-
-  &:disabled {
-    background: var(--muted);
-    color: var(--muted-foreground);
-    cursor: not-allowed;
-  }
-
-  &:hover:not(:disabled) {
-    border-color: var(--border);
-  }
-}
-
 .controlRow {
   align-items: stretch;
   display: flex;

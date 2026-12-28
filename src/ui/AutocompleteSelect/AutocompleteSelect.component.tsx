@@ -9,6 +9,7 @@ import { ExpandChevronThinIcon } from "src/styles/icons/ExpandChevronThinIcon.co
 import XIcon from "src/styles/icons/x-thin.svg";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import { Button } from "src/ui/Button/Button.component";
+import filterControlStyles from "src/ui/FilterControl/filter-control.module.css";
 import { HorizontalScrollRow } from "src/ui/HorizontalScrollRow/HorizontalScrollRow.component";
 import {
   useOverlayStackPositionerStyle,
@@ -187,6 +188,7 @@ const AutocompleteSelectComponent = ({
       nativeButton={false}
       render={<div />}
       className={classNames(
+        filterControlStyles.trigger,
         styles.triggerShell,
         classNames({ [styles.triggerWithClear]: showClearButton }),
       )}
@@ -279,7 +281,7 @@ const AutocompleteSelectComponent = ({
     <Combobox.Trigger
       ref={assignAnchorRef}
       className={classNames(
-        styles.trigger,
+        filterControlStyles.trigger,
         classNames({ [styles.triggerWithClear]: showClearButton }),
       )}
       data-filter-control-trigger
