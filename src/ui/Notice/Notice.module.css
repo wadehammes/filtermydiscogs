@@ -1,21 +1,28 @@
-.shell {
+.notice {
   border: 1px solid var(--border);
   border-radius: var(--radius-ui);
   display: flex;
   flex-direction: column;
+  font-size: var(--text-sm);
   gap: var(--space-3);
   margin: 0;
   padding: var(--space-3) var(--space-4);
 }
 
-.shellInfo {
+.info {
   background: color-mix(in srgb, var(--link) 8%, var(--card));
   border-color: color-mix(in srgb, var(--link) 28%, var(--border));
 }
 
-.shellWarning {
+.warning {
   background: color-mix(in srgb, var(--warning) 10%, var(--card));
   border-color: color-mix(in srgb, var(--warning) 30%, var(--border));
+}
+
+.destructive {
+  background: color-mix(in srgb, var(--destructive) 15%, var(--background));
+  border-color: var(--destructive);
+  padding: var(--space-3);
 }
 
 .message {
@@ -33,17 +40,21 @@
   color: color-mix(in srgb, var(--warning) 72%, var(--foreground));
 }
 
+.messageDestructive {
+  color: var(--destructive-hover);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
 }
 
-.resendButton {
+.actionButton {
   background: var(--card);
 }
 
-.shellInfo .resendButton {
+.info .actionButton {
   border-color: color-mix(in srgb, var(--link) 45%, var(--border));
   color: var(--link);
 
@@ -60,7 +71,7 @@
   }
 }
 
-.shellWarning .resendButton {
+.warning .actionButton {
   border-color: color-mix(in srgb, var(--warning) 50%, var(--border));
   color: color-mix(in srgb, var(--warning) 85%, var(--foreground));
 

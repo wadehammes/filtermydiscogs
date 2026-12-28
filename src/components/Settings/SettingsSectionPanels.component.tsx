@@ -39,9 +39,10 @@ import {
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import { ClockThinIcon } from "src/styles/icons/ClockThinIcon.component";
 import accountDeletionCard from "src/styles/modules/account-deletion-card.module.css";
-import emailVerificationNotice from "src/styles/modules/settings-email-verification-notice.module.css";
 import type { CollectionSidePanelPreference } from "src/types/userPreferences.types";
 import { Button } from "src/ui/Button/Button.component";
+import { Notice } from "src/ui/Notice/Notice.component";
+import { noticeActionButtonClass } from "src/ui/Notice/noticeClasses";
 import Select from "src/ui/Select/Select.component";
 import { ThemeSwitcher } from "src/ui/ThemeSwitcher/ThemeSwitcher.component";
 import {
@@ -94,6 +95,8 @@ export const SettingsAccountPanel = ({
     iconTitle: emailStatusIconTitle,
     showResendVerification,
   } = emailVerificationUi;
+  const emailVerificationNoticeVariant =
+    emailStatusIcon === "unverified" ? "warning" : "info";
   const isFocusedRef = useRef(false);
 
   const {
@@ -237,41 +240,29 @@ export const SettingsAccountPanel = ({
           {SETTINGS_EMAIL_FIELD_DESCRIPTION}
         </p>
         {emailStatusMessage ? (
-          <div
-            className={classNames(
-              emailVerificationNotice.shell,
-              emailStatusIcon === "unverified"
-                ? emailVerificationNotice.shellWarning
-                : emailVerificationNotice.shellInfo,
-            )}
+          <Notice
+            variant={emailVerificationNoticeVariant}
+            role="status"
+            messageId="settings-account-email-status"
             data-testid="fmdSettingsEmailVerificationNotice"
-          >
-            <p
-              id="settings-account-email-status"
-              className={classNames(
-                emailVerificationNotice.message,
-                emailStatusIcon === "unverified"
-                  ? emailVerificationNotice.messageWarning
-                  : emailVerificationNotice.messageInfo,
-              )}
-              role="status"
-            >
-              {emailStatusMessage}
-            </p>
-            {showResendVerification ? (
-              <div className={emailVerificationNotice.actions}>
+            actions={
+              showResendVerification ? (
                 <Button
                   variant="secondary"
                   size="sm"
-                  className={emailVerificationNotice.resendButton}
+                  className={noticeActionButtonClass(
+                    emailVerificationNoticeVariant,
+                  )}
                   disabled={contactFieldsDisabled}
                   onPress={onResendEmailVerification}
                 >
                   {SETTINGS_EMAIL_RESEND_VERIFICATION_LABEL}
                 </Button>
-              </div>
-            ) : null}
-          </div>
+              ) : undefined
+            }
+          >
+            {emailStatusMessage}
+          </Notice>
         ) : null}
       </div>
       <SettingsBooleanPreferenceToggle

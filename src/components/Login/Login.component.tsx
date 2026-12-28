@@ -18,7 +18,7 @@ import {
 import { useAuth } from "src/context/auth.context";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import typography from "src/styles/modules/typography.module.css";
-import { ErrorMessage } from "src/ui/ErrorMessage/ErrorMessage.component";
+import { Notice } from "src/ui/Notice/Notice.component";
 import styles from "./Login.module.css";
 import { LoginPreviewDemo } from "./LoginPreviewDemo.component";
 import { LOGIN_FEATURES } from "./loginFeatures.constants";
@@ -85,7 +85,7 @@ export const Login = ({
 
             <section className={styles.hero} aria-labelledby="login-heading">
               <div className={styles.heroPrimary}>
-                {error ? <ErrorMessage message={error} /> : null}
+                {error ? <Notice variant="destructive">{error}</Notice> : null}
 
                 <LoginConnectButton
                   onClick={connect}
