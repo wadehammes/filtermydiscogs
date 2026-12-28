@@ -10,11 +10,12 @@
   color: var(--popover-foreground);
   font-size: var(--text-xs);
   line-height: 1.45;
-  max-width: 14rem;
+  max-width: var(--tooltip-max-width, 14rem);
   padding: var(--space-2) var(--space-3);
 }
 
 .popupWide {
   composes: popup;
-  max-width: 18rem;
+
+  --tooltip-max-width: 18rem;
 }

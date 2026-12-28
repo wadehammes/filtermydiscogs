@@ -165,7 +165,7 @@
 }
 
 .countTooltipPopup {
-  max-width: 16.5rem;
+  --tooltip-max-width: 16.5rem;
 }
 
 .segmentIcon {
