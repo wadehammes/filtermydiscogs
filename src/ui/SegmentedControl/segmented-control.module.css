@@ -27,6 +27,7 @@
 }
 
 .segment {
+  composes: focusring from "../FocusRing/focus-ring.module.css";
   align-items: center;
   align-self: stretch;
   background: transparent;
@@ -54,11 +55,6 @@
     border-inline-start: none;
     border-top: 1px solid var(--border);
     width: 100%;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 
   .containerVertical > legend + &,

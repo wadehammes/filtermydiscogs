@@ -11,6 +11,7 @@ import {
 } from "src/context/releasePlayback.context";
 import VolumeMuteIcon from "src/styles/icons/volume-mute-thin.svg";
 import VolumeIcon from "src/styles/icons/volume-thin.svg";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { readPlaybackDockVolume } from "src/utils/playbackDockVolumeStorage";
 import styles from "./ReleaseMiniPlayerDigControls.module.css";
@@ -53,6 +54,7 @@ export const ReleaseMiniPlayerVolumePopover = ({
         render={
           <IconButton
             className={classNames(
+              focusRingStyles.focusring,
               miniPlayerStyles.controlButton,
               styles.volumeTrigger,
               { [styles.volumeTriggerActive]: open },
@@ -91,7 +93,10 @@ export const ReleaseMiniPlayerVolumePopover = ({
             />
             <IconButton
               aria-label={isPlaybackDockMuted ? "Unmute" : "Mute"}
-              className={styles.volumeMuteAction}
+              className={classNames(
+                focusRingStyles.focusring,
+                styles.volumeMuteAction,
+              )}
               disabled={disabled}
               iconClassName={styles.volumeIcon}
               onClick={handleMuteToggle}

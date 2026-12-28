@@ -31,11 +31,6 @@
     background-color var(--transition-normal),
     color var(--transition-normal);
 
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-
   &:disabled {
     cursor: not-allowed;
     opacity: 0.5;
@@ -340,11 +335,6 @@
     display: block;
     height: 0.875rem;
     width: 0.875rem;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 
   &:hover:not(:disabled) {

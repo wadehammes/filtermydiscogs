@@ -1,5 +1,6 @@
 "use client";
 
+import classNames from "classnames";
 import {
   useHasReleasePlaybackProvider,
   useIsMiniPlayerVisible,
@@ -10,6 +11,7 @@ import { usePlaybackDockMobileBarCollapsed } from "src/hooks/usePlaybackDockMobi
 import { PlaybackDockBarPanelThinIcon } from "src/styles/icons/PlaybackDockBarPanelThinIcon.component";
 import PauseIcon from "src/styles/icons/pause-thin.svg";
 import PlayIcon from "src/styles/icons/play-thin.svg";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import styles from "./MobilePlaybackHeaderControl.module.css";
 
 const MobilePlaybackHeaderControlInner = () => {
@@ -42,7 +44,7 @@ const MobilePlaybackHeaderControlInner = () => {
       {isDockBarCollapsed ? (
         <button
           type="button"
-          className={styles.headerButton}
+          className={classNames(focusRingStyles.focusring, styles.headerButton)}
           data-testid="fmdMobilePlaybackHeaderPlayPause"
           onClick={togglePlayback}
           disabled={!isPlaybackReady}
@@ -56,7 +58,7 @@ const MobilePlaybackHeaderControlInner = () => {
       ) : null}
       <button
         type="button"
-        className={styles.headerButton}
+        className={classNames(focusRingStyles.focusring, styles.headerButton)}
         data-testid="fmdMobilePlaybackHeaderDockToggle"
         onClick={isDockBarCollapsed ? expandDockBar : collapseDockBar}
         aria-expanded={!isDockBarCollapsed}

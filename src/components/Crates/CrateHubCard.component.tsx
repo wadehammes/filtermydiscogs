@@ -2,6 +2,7 @@ import classNames from "classnames";
 import Image from "next/image";
 import Link from "next/link";
 import type { CrateWithCount } from "src/types/crate.types";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import styles from "./CrateHubCard.module.css";
 
 interface CrateHubCardProps {
@@ -47,7 +48,10 @@ export const CrateHubCard = ({ crate }: CrateHubCardProps) => {
   const hasVisual = previewThumbs.length > 0;
 
   return (
-    <Link href={`/crates/${crate.id}`} className={styles.card}>
+    <Link
+      href={`/crates/${crate.id}`}
+      className={classNames(focusRingStyles.focusring, styles.card)}
+    >
       <div
         className={classNames(styles.visual, {
           [styles.visualEmpty]: !hasVisual,

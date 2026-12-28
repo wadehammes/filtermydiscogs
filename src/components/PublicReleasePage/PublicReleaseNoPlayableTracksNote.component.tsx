@@ -9,6 +9,7 @@ import {
   PUBLIC_RELEASE_NO_PLAYABLE_TRACKS_NOTE,
 } from "src/constants/publicReleaseListen.constants";
 import InfoCircleThinIcon from "src/styles/icons/info-circle-thin.svg";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import styles from "./PublicReleaseNoPlayableTracksNote.module.css";
 
 export const PublicReleaseNoPlayableTracksNote = () => (
@@ -23,7 +24,7 @@ export const PublicReleaseNoPlayableTracksNote = () => (
       <Tooltip.Root>
         <Tooltip.Trigger
           type="button"
-          className={styles.infoTrigger}
+          className={classNames(focusRingStyles.focusring, styles.infoTrigger)}
           aria-label={PUBLIC_RELEASE_NO_PLAYABLE_TRACKS_INFO_ARIA_LABEL}
           data-testid="fmdPublicReleaseNoPlayableTracksInfo"
         >

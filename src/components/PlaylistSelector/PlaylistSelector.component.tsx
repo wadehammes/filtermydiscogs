@@ -8,6 +8,7 @@ import { useCreatePlaylistMutation } from "src/hooks/mutations/usePlaylistMutati
 import { usePlaylistsQuery } from "src/hooks/queries/usePlaylistsQuery";
 import type { CreatePlaylistFormValues } from "src/lib/validation/playlist.schemas";
 import PlusIcon from "src/styles/icons/plus-thin.svg";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import Select from "src/ui/Select/Select.component";
 import { Spinner } from "src/ui/Spinner/Spinner.component";
@@ -105,7 +106,10 @@ export const PlaylistSelector = ({
         <div className={styles.actions}>
           <IconButton
             variant="plus"
-            className={styles.newPlaylistButton}
+            className={classNames(
+              focusRingStyles.focusring,
+              styles.newPlaylistButton,
+            )}
             iconClassName={styles.newPlaylistIcon}
             onClick={() => {
               setIsCreateDialogOpen(true);

@@ -40,11 +40,6 @@
   box-sizing: border-box;
   height: var(--playback-dock-slider-thumb-size);
   width: var(--playback-dock-slider-thumb-size);
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 .rootVertical {

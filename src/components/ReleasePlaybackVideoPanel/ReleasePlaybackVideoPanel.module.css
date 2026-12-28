@@ -170,11 +170,6 @@
   opacity: 0.55;
   height: var(--video-panel-chrome-height, 1.75rem);
   width: var(--video-panel-chrome-height, 1.75rem);
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 .panelChromeDraggable .panelChromeActions {

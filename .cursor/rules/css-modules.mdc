@@ -13,4 +13,5 @@ Handbook: [conventions.md → CSS](../../docs/handbook/conventions.md#css-and-st
 - **Spacing:** Prefer flex **`gap`** over **`margin-top`** between siblings.
 - **Classes in TSX:** **`classNames`** when combining or conditioning; single static class may use `className={styles.block}` directly.
 - **Shared modules:** Import from `src/styles/modules/` or the owning primitive under `src/ui/`; do not add barrel `index.ts` re-exports.
+- **Focus ring:** Feature TSX imports [`focus-ring.module.css`](../../src/ui/FocusRing/focus-ring.module.css) and merges **`focusRingStyles.focusring`** with the local class. Do not **`composes`** **`.focusring`** from `src/components` CSS.
 - After edits: **`pnpm lint:css`** on touched files.

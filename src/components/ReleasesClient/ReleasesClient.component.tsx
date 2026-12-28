@@ -36,6 +36,7 @@ import { useReleasesLoadingViewMode } from "src/hooks/useReleasesLoadingViewMode
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import type { PlaylistSummary } from "src/types/playlist.types";
 import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { shouldShowCollectionGridPagination } from "src/utils/collectionGridPagination";
 import { definedProps } from "src/utils/definedProps";
 import { readLastPlayedPlaylistId } from "src/utils/lastPlayedPlaylistStorage";
@@ -297,7 +298,10 @@ const ReleasesClientContent = () => {
               : activePlaylistId || playlists.length > 0) ? (
               <button
                 type="button"
-                className={styles.crateFab}
+                className={classNames(
+                  focusRingStyles.focusring,
+                  styles.crateFab,
+                )}
                 data-testid="fmdReleaseSidePanelFab"
                 onClick={toggleDrawer}
                 aria-expanded={isDrawerOpen}

@@ -1,4 +1,5 @@
 .chip {
+  composes: focusring from "../../ui/FocusRing/focus-ring.module.css";
   background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius-full);
@@ -16,11 +17,6 @@
     background: var(--accent);
     color: var(--accent-foreground);
   }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 .legendTextInteractive {
@@ -32,6 +28,7 @@
 }
 
 .legendAction {
+  composes: focusring from "../../ui/FocusRing/focus-ring.module.css";
   align-items: center;
   background: transparent;
   border: none;
@@ -43,11 +40,6 @@
   line-height: inherit;
   padding: 0;
   text-align: inherit;
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 .legendAction:hover .legendTextInteractive {

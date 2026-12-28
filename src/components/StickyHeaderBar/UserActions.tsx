@@ -7,6 +7,7 @@ import { useAuth } from "src/context/auth.context";
 import { useCloseUserMenuOnBelowDesktop } from "src/hooks/useCloseMobileDrawerOnDesktop.hook";
 import { resolveSentryEnabled } from "src/lib/sentry/sentryInitOptions";
 import { ExpandChevronThinIcon } from "src/styles/icons/ExpandChevronThinIcon.component";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { definedProps } from "src/utils/definedProps";
 import { buildDiscogsAvatarProxyUrl } from "src/utils/discogsAvatarUrl";
 import styles from "./UserActions.module.css";
@@ -56,7 +57,7 @@ export const UserActions = ({
       {showMosaic ? (
         <Link
           href="/mosaic"
-          className={styles.mosaicLink}
+          className={classNames(focusRingStyles.focusring, styles.mosaicLink)}
           aria-label="View mosaic"
         >
           <span>🖼️</span>
@@ -66,7 +67,12 @@ export const UserActions = ({
 
       {showUsername && username != null ? (
         <Menu.Root open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-          <Menu.Trigger className={styles.usernameTrigger}>
+          <Menu.Trigger
+            className={classNames(
+              focusRingStyles.focusring,
+              styles.usernameTrigger,
+            )}
+          >
             {avatarUrl ? (
               <img
                 alt=""

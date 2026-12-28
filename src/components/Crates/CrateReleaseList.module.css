@@ -58,8 +58,6 @@
 
   &:focus-visible {
     border-radius: var(--radius-ui);
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 }
 
@@ -135,8 +133,6 @@
 
   &:focus-visible {
     border-radius: var(--radius-ui);
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 
   &:hover {

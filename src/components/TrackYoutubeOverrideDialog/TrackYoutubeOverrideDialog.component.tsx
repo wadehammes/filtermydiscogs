@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import classNames from "classnames";
 import Link from "next/link";
 import { type MouseEvent, useEffect, useId, useMemo } from "react";
 import { useForm } from "react-hook-form";
@@ -18,6 +19,7 @@ import {
 import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
 import Button from "src/ui/Button/Button.component";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import { definedProps } from "src/utils/definedProps";
 import { getDiscogsReleaseVideosUpdateUrl } from "src/utils/discogsReleaseUrls";
@@ -324,7 +326,10 @@ export const TrackYoutubeOverrideDialog = ({
             This link is saved on your collection copy only. To share playback
             with the wider Discogs community,{" "}
             <Link
-              className={styles.communityNoteLink}
+              className={classNames(
+                focusRingStyles.focusring,
+                styles.communityNoteLink,
+              )}
               href={discogsVideosUpdateUrl}
               rel="noopener noreferrer"
               target="_blank"

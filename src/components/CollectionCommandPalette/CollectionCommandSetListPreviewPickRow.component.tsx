@@ -4,6 +4,7 @@ import { CollectionCommandSetListRolePill } from "src/components/CollectionComma
 import crateItemStyles from "src/components/CrateDrawerReleaseItem/CrateDrawerReleaseItem.module.css";
 import { COLLECTION_COMMAND_REPORT_PICK_LABEL } from "src/constants/collectionCommand.constants";
 import { QuestionThinIcon } from "src/styles/icons/QuestionThinIcon.component";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import type { CollectionCommandSetListPreviewRow } from "src/utils/collectionCommandSetListReleases";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CollectionCommandPalette.module.css";
@@ -84,7 +85,10 @@ export const CollectionCommandSetListPreviewPickRow = ({
           {onReportPick ? (
             <button
               type="button"
-              className={styles.setListPreviewReportPick}
+              className={classNames(
+                focusRingStyles.focusring,
+                styles.setListPreviewReportPick,
+              )}
               onClick={(event) => {
                 event.stopPropagation();
                 onReportPick(row);

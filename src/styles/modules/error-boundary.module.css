@@ -108,6 +108,7 @@
 }
 
 .retryButton {
+  composes: focusring from "../../ui/FocusRing/focus-ring.module.css";
   align-items: center;
   background: var(--primary);
   border: 1px solid var(--link);
@@ -131,10 +132,5 @@
     background: var(--primary-hover);
     border-color: var(--primary-hover);
     color: var(--on-primary-hover);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 }

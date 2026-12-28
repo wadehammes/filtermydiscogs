@@ -17,6 +17,7 @@ import {
 import { SITE_GITHUB_URL } from "src/constants/siteMetadata";
 import marketingLabels from "src/styles/modules/marketing-labels.module.css";
 import marketingPublicPage from "src/styles/modules/marketing-public-page.module.css";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import styles from "./ForAgents.module.css";
 
 type ForAgentsPageContentProps = {
@@ -110,7 +111,13 @@ export const ForAgentsPageContent = ({
             <ul className={styles.capabilityList}>
               {FOR_AGENTS_CAPABILITIES.map((item) => (
                 <li key={item.label} className={styles.capabilityItem}>
-                  <Link className={styles.capabilityLink} href={item.href}>
+                  <Link
+                    className={classNames(
+                      focusRingStyles.focusring,
+                      styles.capabilityLink,
+                    )}
+                    href={item.href}
+                  >
                     {item.label}
                   </Link>
                   <p className={marketingPublicPage.tileBody}>{item.body}</p>

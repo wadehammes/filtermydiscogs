@@ -172,11 +172,6 @@
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 .resourceList {

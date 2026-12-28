@@ -148,11 +148,6 @@
       color: var(--foreground);
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--ring);
-      outline-offset: 2px;
-    }
-
     &:disabled {
       cursor: not-allowed;
       opacity: 0.6;

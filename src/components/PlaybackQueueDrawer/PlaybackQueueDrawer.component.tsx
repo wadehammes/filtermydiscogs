@@ -37,6 +37,7 @@ import GripVerticalIcon from "src/styles/icons/grip-vertical-thin.svg";
 import XIcon from "src/styles/icons/x-thin.svg";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import { BottomDrawer } from "src/ui/BottomDrawer/BottomDrawer.component";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { getReleaseImageUrl } from "src/utils/helpers";
 import { getQueueItemListId } from "src/utils/playbackQueue";
@@ -99,7 +100,7 @@ const SortableQueueItem = memo(function SortableQueueItem({
         <IconButton
           ref={setActivatorNodeRef}
           variant="skip"
-          className={styles.dragHandle}
+          className={classNames(focusRingStyles.focusring, styles.dragHandle)}
           iconClassName={styles.dragHandleIcon}
           aria-label={`Reorder ${item.trackTitle}`}
           {...attributes}
@@ -235,7 +236,10 @@ export const PlaybackQueueDrawer = ({
         queue.length > 0 ? (
           <button
             type="button"
-            className={styles.clearButton}
+            className={classNames(
+              focusRingStyles.focusring,
+              styles.clearButton,
+            )}
             onClick={() => {
               clearQueue();
               onClose();
@@ -272,7 +276,10 @@ export const PlaybackQueueDrawer = ({
                   {" "}
                   <Link
                     href={SETTINGS_PLAYBACK_QUEUE_TAIL_HREF}
-                    className={styles.queueTailSettingsLink}
+                    className={classNames(
+                      focusRingStyles.focusring,
+                      styles.queueTailSettingsLink,
+                    )}
                   >
                     {PLAYBACK_QUEUE_TAIL_SETTINGS_LINK_LABEL}
                   </Link>

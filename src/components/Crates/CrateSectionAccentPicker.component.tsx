@@ -8,6 +8,7 @@ import {
   type CrateSectionAccentKey,
 } from "src/constants/crateSectionAccent";
 import { crateSectionAccentCssVar } from "src/lib/crate-section-layout";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import { definedProps } from "src/utils/definedProps";
@@ -39,7 +40,7 @@ export const CrateSectionAccentPicker = ({
           <button
             {...props}
             type="button"
-            className={classNames(styles.trigger, {
+            className={classNames(focusRingStyles.focusring, styles.trigger, {
               [styles.triggerTinted]: Boolean(value),
             })}
             {...definedProps(

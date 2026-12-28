@@ -6,6 +6,7 @@ import {
   usePlaybackPageScrollElement,
   usePlaybackPageScrollToTop,
 } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import styles from "./BackToTop.module.css";
 
 const SCROLL_THRESHOLD = 400;
@@ -40,9 +41,14 @@ export const BackToTop = ({ className }: BackToTopProps) => {
     <button
       type="button"
       onClick={handleScrollToTop}
-      className={classNames(styles.backToTop, className, {
-        [styles.visible]: isVisible,
-      })}
+      className={classNames(
+        focusRingStyles.focusring,
+        styles.backToTop,
+        className,
+        {
+          [styles.visible]: isVisible,
+        },
+      )}
       data-testid="fmdBackToTop"
       aria-label="Back to top"
       title="Back to top"

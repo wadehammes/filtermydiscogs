@@ -9,6 +9,7 @@ import { useUpdatePlaylistMutation } from "src/hooks/mutations/usePlaylistMutati
 import { useActivePlaylistDetail } from "src/hooks/useActivePlaylistDetail.hook";
 import copyButtonStyles from "src/styles/modules/copy-button.module.css";
 import Button from "src/ui/Button/Button.component";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { copyToClipboard } from "src/utils/copyToClipboard";
 import { definedProps } from "src/utils/definedProps";
 import { getSiteUrl } from "src/utils/helpers";
@@ -71,7 +72,7 @@ export const PlaylistShareControls = ({
       id={shareSwitchId}
       type="checkbox"
       role="switch"
-      className={shareStyles.shareSwitch}
+      className={classNames(focusRingStyles.focusring, shareStyles.shareSwitch)}
       checked={isPublic}
       aria-checked={isPublic}
       disabled={isDisabled}

@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import type { MouseEvent } from "react";
 import type { DiscogsArtist } from "src/types";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { definedProps } from "src/utils/definedProps";
 import { getResourceUrl } from "src/utils/helpers";
 import { normalizeDiscogsJoin } from "src/utils/releaseDisplay";
@@ -81,7 +82,11 @@ export const ReleaseHeaderTitle = ({
           target="_blank"
           rel="noopener noreferrer"
           title="View release on Discogs"
-          className={classNames(styles.titleLink, linkClassName)}
+          className={classNames(
+            focusRingStyles.focusring,
+            styles.titleLink,
+            linkClassName,
+          )}
           onClick={stopLinkPropagation}
         >
           {title}

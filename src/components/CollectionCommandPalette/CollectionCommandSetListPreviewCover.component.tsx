@@ -3,6 +3,7 @@
 import classNames from "classnames";
 import Image from "next/image";
 import { usePlaybackReleaseClickHandler } from "src/context/playbackReleaseClick.context";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import styles from "./CollectionCommandPalette.module.css";
 
 type CollectionCommandSetListPreviewCoverProps = {
@@ -48,6 +49,7 @@ export const CollectionCommandSetListPreviewCover = ({
     <button
       type="button"
       className={classNames(
+        focusRingStyles.focusring,
         styles.setListPreviewCover,
         styles.setListPreviewCoverButton,
         className,

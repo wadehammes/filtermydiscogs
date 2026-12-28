@@ -1,9 +1,11 @@
 "use client";
 
+import classNames from "classnames";
 import Image from "next/image";
 import { useReleaseCardOpenHandler } from "src/hooks/useReleaseCardOpenHandler.hook";
 import textActionStyles from "src/styles/modules/text-action.module.css";
 import type { DiscogsRelease } from "src/types";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { definedProps } from "src/utils/definedProps";
 import { getReleaseImageUrl, getResourceUrl } from "src/utils/helpers";
 import styles from "./ReleasesTable.module.css";
@@ -44,7 +46,10 @@ export const ReleasesTableArtistTitleCell = ({
     >
       <button
         type="button"
-        className={styles.artistTitleThumb}
+        className={classNames(
+          focusRingStyles.focusring,
+          styles.artistTitleThumb,
+        )}
         title={`View ${title}`}
         onClick={(event) => {
           event.stopPropagation();

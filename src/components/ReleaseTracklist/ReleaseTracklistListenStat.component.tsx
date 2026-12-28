@@ -2,6 +2,7 @@
 
 import { Tooltip } from "@base-ui/react/tooltip";
 import classNames from "classnames";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import {
   formatUserTrackListenTooltip,
   type UserTrackStatCounts,
@@ -20,7 +21,11 @@ export const ReleaseTracklistListenStat = ({
 }: ReleaseTracklistListenStatProps) => (
   <Tooltip.Root>
     <Tooltip.Trigger
-      className={classNames(styles.trackStats, tooltipStyles.trigger)}
+      className={classNames(
+        focusRingStyles.focusring,
+        styles.trackStats,
+        tooltipStyles.trigger,
+      )}
       data-testid="fmdReleaseTracklistListenStat"
     >
       {label}

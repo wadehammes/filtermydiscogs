@@ -20,6 +20,7 @@ import skeletonPulseStyles from "src/styles/modules/skeleton-pulse.module.css";
 import textActionStyles from "src/styles/modules/text-action.module.css";
 import type { DiscogsRelease } from "src/types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { buildPublicPlaybackVideoReportEntry } from "src/utils/buildPublicPlaybackVideoReportEntry";
 import { definedProps } from "src/utils/definedProps";
 import { openPlaybackSkipReportDialog } from "src/utils/playbackSkipUserReportDialogBridge";
@@ -146,7 +147,10 @@ export const PublicPlaylistTrackItem = ({
         </span>
         <button
           type="button"
-          className={styles.artworkButton}
+          className={classNames(
+            focusRingStyles.focusring,
+            styles.artworkButton,
+          )}
           onClick={openRelease}
           disabled={!canOpen}
           aria-label={
@@ -276,7 +280,10 @@ export const PublicPlaylistTrackItem = ({
             {canTriggerPlayback ? (
               <button
                 type="button"
-                className={styles.playbackControlButton}
+                className={classNames(
+                  focusRingStyles.focusring,
+                  styles.playbackControlButton,
+                )}
                 onClick={handlePlaybackControl}
                 aria-label={playbackControlLabel}
                 data-testid="fmdPublicPlaylistTrackPlaybackControl"

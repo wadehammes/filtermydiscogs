@@ -10,6 +10,7 @@ import { ListThinIcon } from "src/styles/icons/ListThinIcon.component";
 import PauseIcon from "src/styles/icons/pause-thin.svg";
 import PlayIcon from "src/styles/icons/play-thin.svg";
 import VideoIcon from "src/styles/icons/video-thin.svg";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { IconButton } from "src/ui/IconButton/IconButton.component";
 import styles from "./ReleaseMiniPlayer.module.css";
 
@@ -58,9 +59,14 @@ export const ReleaseMiniPlayerTransportControls = ({
       {volumeControl}
       <IconButton
         variant="queue"
-        className={classNames(styles.controlButton, styles.queueButton, {
-          [styles.queueButtonActive]: isQueueOpen,
-        })}
+        className={classNames(
+          focusRingStyles.focusring,
+          styles.controlButton,
+          styles.queueButton,
+          {
+            [styles.queueButtonActive]: isQueueOpen,
+          },
+        )}
         iconClassName={styles.controlIcon}
         addon={queueButtonAddon}
         onClick={onQueueToggle}
@@ -72,9 +78,13 @@ export const ReleaseMiniPlayerTransportControls = ({
       </IconButton>
       {isPlaybackReady ? (
         <IconButton
-          className={classNames(styles.controlButton, {
-            [styles.videoButtonActive]: isVideoPanelExpanded,
-          })}
+          className={classNames(
+            focusRingStyles.focusring,
+            styles.controlButton,
+            {
+              [styles.videoButtonActive]: isVideoPanelExpanded,
+            },
+          )}
           iconClassName={styles.controlIcon}
           onClick={onVideoToggle}
           aria-expanded={isVideoPanelExpanded}
@@ -86,7 +96,7 @@ export const ReleaseMiniPlayerTransportControls = ({
         </IconButton>
       ) : null}
       <IconButton
-        className={styles.controlButton}
+        className={classNames(focusRingStyles.focusring, styles.controlButton)}
         iconClassName={styles.controlIcon}
         onClick={onPlayPrevious}
         disabled={!hasPrevious}
@@ -96,7 +106,7 @@ export const ReleaseMiniPlayerTransportControls = ({
         <TransportSkipPreviousIcon />
       </IconButton>
       <IconButton
-        className={styles.controlButton}
+        className={classNames(focusRingStyles.focusring, styles.controlButton)}
         iconClassName={styles.controlIcon}
         onClick={onTogglePlayback}
         disabled={!isPlaybackReady}
@@ -106,7 +116,7 @@ export const ReleaseMiniPlayerTransportControls = ({
         {isPaused ? <PlayIcon /> : <PauseIcon />}
       </IconButton>
       <IconButton
-        className={styles.controlButton}
+        className={classNames(focusRingStyles.focusring, styles.controlButton)}
         iconClassName={styles.controlIcon}
         onClick={onPlayNext}
         disabled={!hasNext}

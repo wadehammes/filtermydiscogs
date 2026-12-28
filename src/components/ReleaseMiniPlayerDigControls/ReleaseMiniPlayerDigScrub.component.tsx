@@ -9,6 +9,7 @@ import {
   useReleasePlaybackEmbedProgressState,
 } from "src/context/releasePlayback.context";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { blurFocusWithinPlaybackDock } from "src/utils/playbackDockFocus";
 import {
   PLAYBACK_DOCK_SEEK_SKIP_SECONDS,
@@ -77,7 +78,11 @@ export const ReleaseMiniPlayerDigScrub = ({
         <div className={styles.skipCluster}>
           <button
             type="button"
-            className={classNames(styles.skipButton, styles.skipBack)}
+            className={classNames(
+              focusRingStyles.focusring,
+              styles.skipButton,
+              styles.skipBack,
+            )}
             disabled={disabled}
             onClick={() => {
               skipBySeconds(-PLAYBACK_DOCK_SEEK_SKIP_SECONDS);
@@ -87,7 +92,11 @@ export const ReleaseMiniPlayerDigScrub = ({
           </button>
           <button
             type="button"
-            className={classNames(styles.skipButton, styles.skipForward)}
+            className={classNames(
+              focusRingStyles.focusring,
+              styles.skipButton,
+              styles.skipForward,
+            )}
             disabled={disabled}
             onClick={() => {
               skipBySeconds(PLAYBACK_DOCK_SEEK_SKIP_SECONDS);

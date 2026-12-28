@@ -1,10 +1,12 @@
 "use client";
 
+import classNames from "classnames";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ReleaseCardMeta } from "src/components/ReleaseCard/ReleaseCardMeta.component";
 import { ReleaseHeaderArtistLine } from "src/components/ReleaseCard/ReleaseHeaderLinks.component";
 import type { CrateLayoutReleaseItem } from "src/types/crate.types";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { getReleaseImageUrl, getResourceUrl } from "src/utils/helpers";
 import listStyles from "./CrateReleaseList.module.css";
 
@@ -62,7 +64,10 @@ export const CrateLayoutReleaseRowContent = ({
         {identityActions && !overlayPreview ? (
           <button
             type="button"
-            className={listStyles.identityCoverButton}
+            className={classNames(
+              focusRingStyles.focusring,
+              listStyles.identityCoverButton,
+            )}
             onClick={identityActions.openRelease}
             aria-label={`Open ${title}`}
             {...identityActions.releaseOpenFocusProps}
@@ -70,7 +75,14 @@ export const CrateLayoutReleaseRowContent = ({
             {cover}
           </button>
         ) : (
-          <span className={listStyles.identityCoverButton}>{cover}</span>
+          <span
+            className={classNames(
+              focusRingStyles.focusring,
+              listStyles.identityCoverButton,
+            )}
+          >
+            {cover}
+          </span>
         )}
         <div className={listStyles.identityText}>
           <ReleaseHeaderArtistLine
@@ -81,14 +93,24 @@ export const CrateLayoutReleaseRowContent = ({
           {identityActions && !overlayPreview ? (
             <button
               type="button"
-              className={listStyles.identityTitle}
+              className={classNames(
+                focusRingStyles.focusring,
+                listStyles.identityTitle,
+              )}
               onClick={identityActions.openRelease}
               {...identityActions.releaseOpenFocusProps}
             >
               {title}
             </button>
           ) : (
-            <span className={listStyles.identityTitle}>{title}</span>
+            <span
+              className={classNames(
+                focusRingStyles.focusring,
+                listStyles.identityTitle,
+              )}
+            >
+              {title}
+            </span>
           )}
           <ReleaseCardMeta
             labelName={labels[0]?.name}

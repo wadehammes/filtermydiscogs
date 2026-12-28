@@ -48,6 +48,7 @@ import {
   type StoredViewState,
 } from "src/types/userPreferences.types";
 import { ConfirmDialog } from "src/ui/ConfirmDialog/ConfirmDialog.component";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { applySquareCornersToDocument } from "src/utils/applySquareCornersToDocument";
 import { setFilterPersistenceEnabled } from "src/utils/filterPersistence";
 import { clearPersistedFilters } from "src/utils/filtersStorage";
@@ -515,9 +516,13 @@ const SettingsClient = () => {
                         <li key={section.id}>
                           <button
                             type="button"
-                            className={classNames(styles.sidebarButton, {
-                              [styles.sidebarButtonActive]: isActive,
-                            })}
+                            className={classNames(
+                              focusRingStyles.focusring,
+                              styles.sidebarButton,
+                              {
+                                [styles.sidebarButtonActive]: isActive,
+                              },
+                            )}
                             aria-current={isActive ? "page" : undefined}
                             onClick={() => setActiveSection(section.id)}
                           >

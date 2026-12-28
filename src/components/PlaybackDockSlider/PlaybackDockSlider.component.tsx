@@ -2,6 +2,7 @@
 
 import { Slider } from "@base-ui/react/slider";
 import classNames from "classnames";
+import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import styles from "./PlaybackDockSlider.module.css";
 
 export interface PlaybackDockSliderProps {
@@ -50,7 +51,10 @@ export const PlaybackDockSlider = ({
       <Slider.Track className={styles.track}>
         <Slider.Indicator className={styles.indicator} />
       </Slider.Track>
-      <Slider.Thumb aria-label={ariaLabel} className={styles.thumb} />
+      <Slider.Thumb
+        aria-label={ariaLabel}
+        className={classNames(focusRingStyles.focusring, styles.thumb)}
+      />
     </Slider.Control>
   </Slider.Root>
 );

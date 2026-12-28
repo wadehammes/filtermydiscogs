@@ -12,6 +12,7 @@
 }
 
 .trigger {
+  composes: focusring from "../FocusRing/focus-ring.module.css";
   align-items: center;
   background: transparent;
   border: none;
@@ -32,11 +33,6 @@
   @media (width >= 768px) {
     padding: var(--space-5);
     scroll-margin-top: calc(var(--sticky-header-height) + var(--space-4));
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
   }
 
   &[data-panel-open] {

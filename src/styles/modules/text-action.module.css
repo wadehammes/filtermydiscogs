@@ -1,15 +1,11 @@
 .base {
+  composes: focusring from "../../ui/FocusRing/focus-ring.module.css";
   background: none;
   border: none;
   cursor: pointer;
   padding: 0;
   text-decoration: underline;
   transition: color var(--transition-fast);
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 
   &:disabled {
     cursor: not-allowed;
