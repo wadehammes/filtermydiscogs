@@ -548,7 +548,10 @@ export const useReleasePlaybackYoutubeEmbed = ({
   );
 
   const syncEmbedForQueueItem = useCallback(
-    (item: PlaybackQueueItem, options?: { forceReload?: boolean }) => {
+    (
+      item: PlaybackQueueItem,
+      options?: { forceReload?: boolean; forceReloadWhenSameUpload?: boolean },
+    ) => {
       const videoId = resolveQueueItemEmbedVideoId(item);
 
       if (!videoId) {
@@ -556,10 +559,18 @@ export const useReleasePlaybackYoutubeEmbed = ({
       }
 
       lastSyncedActiveVideoIdRef.current = videoId;
-      syncEmbedToVideoId(videoId, options);
+      const forceReload =
+        options?.forceReload === true ||
+        (options?.forceReloadWhenSameUpload === true &&
+          embedVideoIdRef.current === videoId);
+      syncEmbedToVideoId(
+        videoId,
+        forceReload ? { forceReload: true } : options,
+      );
       return videoId;
     },
     [
+      embedVideoIdRef,
       lastSyncedActiveVideoIdRef,
       resolveQueueItemEmbedVideoId,
       syncEmbedToVideoId,

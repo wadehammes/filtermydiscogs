@@ -137,10 +137,13 @@ interface UseReleasePlaybackQueueActionsParams {
   }) => void;
   setEmbedVideoId: (videoId: string | null) => void;
   clearPlayFromGestureRetries: () => void;
-  syncEmbedToVideoId: (videoId: string) => void;
+  syncEmbedToVideoId: (
+    videoId: string,
+    options?: { forceReload?: boolean },
+  ) => void;
   syncEmbedForQueueItem: (
     item: PlaybackQueueItem,
-    options?: { forceReload?: boolean },
+    options?: { forceReload?: boolean; forceReloadWhenSameUpload?: boolean },
   ) => string | null;
   prefetchQueueItemEmbed: (item: PlaybackQueueItem) => void;
   setUpcomingQueue: (nextQueue: PlaybackQueueItem[]) => void;
@@ -245,9 +248,13 @@ export const useReleasePlaybackQueueActions = ({
   );
 
   const applyTargetEmbedVideoId = useCallback(
-    (videoId: string) => {
+    (videoId: string, options?: { forceReload?: boolean }) => {
       lastSyncedActiveVideoIdRef.current = videoId;
-      syncEmbedToVideoId(videoId);
+      if (options?.forceReload) {
+        syncEmbedToVideoId(videoId, { forceReload: true });
+      } else {
+        syncEmbedToVideoId(videoId);
+      }
       return videoId;
     },
     [lastSyncedActiveVideoIdRef, syncEmbedToVideoId],
@@ -308,9 +315,28 @@ export const useReleasePlaybackQueueActions = ({
         embedVideoId: embedVideoIdRef.current,
       });
 
-      const preparedEmbedVideoId = resolvedYoutubeVideoId
-        ? applyTargetEmbedVideoId(resolvedYoutubeVideoId)
-        : syncEmbedForQueueItem(item, { forceReload: forceEmbedReload });
+      const shouldForceReloadSameUploadQueueAdvance =
+        Boolean(resolvedYoutubeVideoId) &&
+        sameUploadQueueAdvance &&
+        resolvedYoutubeVideoId === priorCommittedUploadVideoId;
+      let preparedEmbedVideoId: string | null = null;
+
+      if (resolvedYoutubeVideoId) {
+        preparedEmbedVideoId = shouldForceReloadSameUploadQueueAdvance
+          ? applyTargetEmbedVideoId(resolvedYoutubeVideoId, {
+              forceReload: true,
+            })
+          : applyTargetEmbedVideoId(resolvedYoutubeVideoId);
+      } else {
+        preparedEmbedVideoId = syncEmbedForQueueItem(
+          item,
+          definedProps({
+            forceReload: forceEmbedReload,
+            forceReloadWhenSameUpload:
+              sameUploadQueueAdvance && !forceEmbedReload ? true : undefined,
+          }),
+        );
+      }
 
       if (!preparedEmbedVideoId) {
         prefetchQueueItemEmbed(item);

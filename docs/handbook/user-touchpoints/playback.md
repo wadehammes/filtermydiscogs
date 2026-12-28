@@ -6,10 +6,11 @@ Hub: [user-touchpoints.md](../user-touchpoints.md). Contract: [playback-embed-in
 | ---------- | ---------- | ------------------- | --- |
 | Modal track play | Dock appears, elapsed advances | Modal stays open; first play keeps scrub | `authenticated-playback-queue-advance`, `authenticated-embed-watchdog` |
 | Modal track switch | Second upload loads | Switch without closing; browse then close | queue-advance + watchdog |
+| Cross-release play | Same persistent iframe loads the new upload | Phone must not remount YouTube or require a second player start | `authenticated-playback-queue-advance` |
 | Add all to queue | Mini player visible | Empty playable set | `authenticated-release-playback` |
 | Card Add to queue | Manual queue order | Reorder without changing active track | `authenticated-manual-queue-playback` |
 | Queue drawer | Upcoming rows in add order | Phone queue UI | `authenticated-playback-queue` (desktop) |
-| Dock Next / Previous | Next upload + scrub resync | Same-upload next; onError skip | `authenticated-playback-queue-advance` |
+| Dock Next / Previous | Next upload + scrub resync | Same-upload next force-reloads elapsed; onError skip | `authenticated-playback-queue-advance`, `public-playlist` |
 | Dock scrub / volume / ±10s | Controls live | Reload restores elapsed; volume persists | `authenticated-playback-dock-controls` |
 | Pause sync | Mini player + playlist row follow embed | | `authenticated-playback-transport-sync` |
 | Watchdog skip | Unavailable embed skips | Silent, delayed, embed150, playingStateOnly | `authenticated-embed-watchdog` |
