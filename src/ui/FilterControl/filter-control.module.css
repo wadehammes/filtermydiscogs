@@ -56,7 +56,6 @@
   min-height: var(--touch-target-min);
   outline: none;
   padding-block: var(--space-3);
-  padding-inline: var(--space-4);
   transition: border-color var(--transition-normal);
   -webkit-tap-highlight-color: transparent;
   width: 100%;
@@ -67,7 +66,6 @@
     max-height: var(--input-height);
     min-height: var(--input-height);
     padding-block: var(--space-2);
-    padding-inline: var(--space-3);
   }
 
   &:focus-visible {

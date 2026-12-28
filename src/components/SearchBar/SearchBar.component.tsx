@@ -178,7 +178,7 @@ export const SearchBar = ({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           disabled={disabled}
-          className={classNames(filterControlStyles.input, styles.input, {
+          className={classNames(styles.input, filterControlStyles.input, {
             [styles.searching]: isSearching,
             [styles.inputEmbedded]: embedded,
           })}
