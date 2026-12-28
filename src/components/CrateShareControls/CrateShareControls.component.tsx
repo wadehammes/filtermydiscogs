@@ -6,7 +6,7 @@ import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawer
 import { PublicLinkShareControlsView } from "src/components/ShareControls/PublicLinkShareControlsView.component";
 import copyButtonStyles from "src/styles/modules/copy-button.module.css";
 import { Button } from "src/ui/Button/Button.component";
-import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
+import { Switch } from "src/ui/Switch/Switch.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CrateShareControls.module.css";
 
@@ -78,12 +78,8 @@ export const CrateShareControls = ({
     );
 
   const shareSwitch = (
-    <input
-      data-1p-ignore
+    <Switch
       id={shareSwitchId}
-      type="checkbox"
-      role="switch"
-      className={classNames(focusRingStyles.focusring, styles.shareSwitch)}
       checked={isPublic}
       aria-checked={isPublic}
       disabled={isDisabled}
