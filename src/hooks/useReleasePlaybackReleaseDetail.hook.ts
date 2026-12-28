@@ -1,7 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import type { RefObject } from "react";
 import { useReleaseDetailPlaybackIndex } from "src/components/ReleaseModal/useReleaseDetailPlaybackIndex.hook";
+import { isPublicShareRoute } from "src/constants/protectedRoutes";
 import { useDiscogsReleaseQuery } from "src/hooks/queries/useDiscogsReleaseQuery";
 import type { DiscogsRelease, DiscogsTrack, DiscogsVideo } from "src/types";
 import { parseReleaseId } from "src/utils/releaseNotes";
@@ -28,10 +30,14 @@ export const useReleasePlaybackReleaseDetail = ({
   videos: DiscogsVideo[];
 } => {
   const releaseId = release ? parseReleaseId(release) : null;
+  const pathname = usePathname();
+  const publicShare =
+    typeof pathname === "string" && isPublicShareRoute(pathname);
 
   const { data: releaseDetail, isLoading } = useDiscogsReleaseQuery({
     releaseId: releaseId !== null ? String(releaseId) : "",
     enabled: releaseId !== null && isPlaying,
+    publicShare,
   });
 
   const { tracks, videos, playbackMatchIndex } = useReleaseDetailPlaybackIndex({

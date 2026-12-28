@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { QueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
+import { discogsReleaseQueryOptions } from "src/hooks/queries/useDiscogsReleaseQuery";
 import { useReleasePlaybackQueueWarmup } from "src/hooks/useReleasePlaybackQueueWarmup.hook";
 import { basicInformationFactory } from "src/tests/factories/BasicInformation.factory";
 import { releaseFactory } from "src/tests/factories/Release.factory";
@@ -9,6 +11,7 @@ import { renderHook, waitFor } from "test-utils";
 describe("useReleasePlaybackQueueWarmup", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(usePathname).mockReturnValue("/");
   });
 
   it("prefetches release detail for the next two upcoming track rows while playback is active", async () => {
@@ -75,5 +78,43 @@ describe("useReleasePlaybackQueueWarmup", () => {
     );
 
     expect(prefetchQuery).not.toHaveBeenCalled();
+  });
+
+  it("when the route is a public share page, prefetches upcoming release detail with publicShare", async () => {
+    jest.mocked(usePathname).mockReturnValue("/playlist/demo");
+
+    const queryClient = new QueryClient();
+    const prefetchQuery = jest.spyOn(queryClient, "prefetchQuery");
+    const nextRelease = releaseFactory.withDisplayDefaults({
+      instance_id: "instance-next",
+      basic_information: basicInformationFactory.build({
+        id: 249505,
+        resource_url: "https://api.discogs.com/releases/249505",
+      }),
+    });
+    const queue = [
+      createQueueItem({
+        release: nextRelease,
+        trackPosition: "A1",
+        trackTitle: "Next album",
+      }),
+    ];
+
+    renderHook(() =>
+      useReleasePlaybackQueueWarmup({
+        queryClient,
+        isPlaying: true,
+        queue,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(prefetchQuery).toHaveBeenCalledWith(
+        expect.objectContaining({
+          queryKey: discogsReleaseQueryOptions("249505", { publicShare: true })
+            .queryKey,
+        }),
+      );
+    });
   });
 });

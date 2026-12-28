@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { discogsReleaseQueryOptions } from "src/hooks/queries/useDiscogsReleaseQuery";
 import { useReleasePlaybackYoutubeEmbed } from "src/hooks/useReleasePlaybackYoutubeEmbed.hook";
@@ -30,6 +31,7 @@ import type {
   refreshYoutubeEmbedPlayerLayout,
   requestYoutubeEmbedPlaybackSync,
 } from "src/utils/postYoutubePlayerCommand";
+import { parseReleaseId } from "src/utils/releaseNotes";
 import {
   HIDDEN_TAB_YOUTUBE_PLAYER_STATE_POLL_MS,
   YOUTUBE_PLAYER_STATE_PAUSED,
@@ -332,6 +334,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.clearAllMocks();
+    jest.mocked(usePathname).mockReturnValue("/");
   });
 
   afterEach(() => {
@@ -340,6 +343,7 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     resetPlaybackDockVolumeApplyMemory();
     resetPersistentYoutubeIframeImperativeLoadMark();
     setDocumentVisibilityState("visible");
+    jest.mocked(usePathname).mockReturnValue("/");
     jest.useRealTimers();
   });
 
@@ -688,6 +692,85 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(lastLoadAndPlayCall?.[0]?.iframe).toBe(iframe);
     expect(lastLoadAndPlayCall?.[0]?.videoId).toBe(playingVideoId);
     expect(lastSyncedActiveVideoIdRef.current).toBe(playingVideoId);
+  });
+
+  it("when the route is a public share page, resolves a queue embed from the publicShare release-detail cache", () => {
+    jest.useRealTimers();
+    jest.mocked(usePathname).mockReturnValue("/crate/demo");
+
+    const { queryClient, releaseRef, result } = buildHarness();
+    const release = releaseFactory.withDisplayDefaults({
+      instance_id: "queued-public-share",
+      basic_information: releaseRef.current.basic_information,
+    });
+    const releaseId = String(parseReleaseId(release) ?? 1);
+    const videoId = "pubshare123";
+    const detail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: Number(releaseId),
+      tracklist: [
+        discogsTrackFactory.build({
+          position: "A1",
+          title: "First",
+          type_: "track",
+        }),
+      ],
+      videos: [
+        discogsVideoFactory.youtube({
+          uri: `https://www.youtube.com/watch?v=${videoId}`,
+          title: "First",
+        }),
+      ],
+    });
+
+    queryClient.setQueryData(
+      discogsReleaseQueryOptions(releaseId, { publicShare: true }).queryKey,
+      detail,
+    );
+
+    const queueItem = createQueueItem({
+      release,
+      trackPosition: "A1",
+      trackTitle: "First",
+    });
+
+    expect(result.current.resolveQueueItemEmbedVideoId(queueItem)).toBe(
+      videoId,
+    );
+  });
+
+  it("when the route is a public share page, prefetches queue embed detail with publicShare", async () => {
+    jest.useRealTimers();
+    jest.mocked(usePathname).mockReturnValue("/release/900001");
+
+    const { queryClient, releaseRef, result } = buildHarness({
+      isPlaybackEmbedMounted: true,
+    });
+    const release = releaseRef.current;
+    const releaseId = String(parseReleaseId(release) ?? 1);
+    const fetchQuery = jest.spyOn(queryClient, "fetchQuery").mockResolvedValue(
+      discogsReleaseJsonFactory.withTracklistAndVideos({
+        id: Number(releaseId),
+      }),
+    );
+
+    act(() => {
+      result.current.prefetchQueueItemEmbed(
+        createQueueItem({
+          release,
+          trackPosition: "A1",
+          trackTitle: "First",
+        }),
+      );
+    });
+
+    await waitFor(() => {
+      expect(fetchQuery).toHaveBeenCalledWith(
+        expect.objectContaining({
+          queryKey: discogsReleaseQueryOptions(releaseId, { publicShare: true })
+            .queryKey,
+        }),
+      );
+    });
   });
 
   it("when the listener commits an upload id before the dock iframe exists, does not mute dock volume or loadAndPlay early", () => {
