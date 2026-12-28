@@ -70,6 +70,24 @@ describe("reportClientFailure", () => {
     );
   });
 
+  it("when error is not an Error instance, still reports", () => {
+    reportClientFailure("error_boundary", "plain failure", {
+      logLabel: "page",
+    });
+
+    expect(mockReportTaggedAppError).toHaveBeenCalledWith(
+      {
+        "client.domain": "error_boundary",
+        "user.visible": "true",
+      },
+      "plain failure",
+      expect.objectContaining({
+        gateHttpStatusFromError: true,
+        extra: { logLabel: "page" },
+      }),
+    );
+  });
+
   it("when React DOM removeChild mismatch has no app frames, does not report", () => {
     const error = new DOMException(
       "Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.",
