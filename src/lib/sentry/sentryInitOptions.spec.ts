@@ -149,6 +149,34 @@ describe("sentryInitOptions", () => {
     expect(sentryBeforeSend(event, { originalException: error })).toBeNull();
   });
 
+  it("when React DOM removeChild fails without app frames, beforeSend drops the event", () => {
+    const message =
+      "Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.";
+    const error = new DOMException(message, "NotFoundError");
+    const event = {
+      message,
+      exception: {
+        values: [
+          {
+            type: "NotFoundError",
+            value: message,
+            stacktrace: {
+              frames: [
+                {
+                  filename:
+                    "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+                  lineno: 10309,
+                },
+              ],
+            },
+          },
+        ],
+      },
+    } as ErrorEvent;
+
+    expect(sentryBeforeSend(event, { originalException: error })).toBeNull();
+  });
+
   it("when appendChild inline script syntax fails without a script frame, beforeSend drops the event", () => {
     const message =
       "Failed to execute 'appendChild' on 'Node': Unexpected identifier 'as'";

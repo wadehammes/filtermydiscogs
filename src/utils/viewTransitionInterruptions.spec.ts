@@ -99,6 +99,33 @@ describe("viewTransitionInterruptions", () => {
     globalThis.reportError = priorReportError;
   });
 
+  it("when React DOM removeChild mismatch is reported, does not forward to the original reportError", () => {
+    const reported: unknown[] = [];
+    const priorReportError =
+      typeof globalThis.reportError === "function"
+        ? globalThis.reportError.bind(globalThis)
+        : (error: unknown) => {
+            throw error;
+          };
+
+    globalThis.reportError = (error: unknown) => {
+      reported.push(error);
+    };
+
+    installViewTransitionRecoverableErrorFilter();
+
+    globalThis.reportError(
+      new DOMException(
+        "Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.",
+        "NotFoundError",
+      ),
+    );
+
+    expect(reported).toHaveLength(0);
+
+    globalThis.reportError = priorReportError;
+  });
+
   it("when an unrelated error is reported, forwards to the original reportError", () => {
     const reported: unknown[] = [];
     const priorReportError =

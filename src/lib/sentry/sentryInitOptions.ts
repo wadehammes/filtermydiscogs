@@ -8,6 +8,7 @@ import {
   isUnattributedAppendChildScriptSyntaxError,
   isUnattributedBrowserExtensionInjectError,
   isUnattributedExponentParseError,
+  isUnattributedReactDomRemoveChildError,
 } from "src/utils/sentryThirdPartyIntegrationErrors";
 import { isViewTransitionInterruptionError } from "src/utils/viewTransitionInterruptions";
 
@@ -150,6 +151,7 @@ export const sentryBeforeSend = (
     isUnattributedExponentParseError,
     isUnattributedAppendChildScriptSyntaxError,
     isUnattributedBrowserExtensionInjectError,
+    isUnattributedReactDomRemoveChildError,
   ].some((predicate) => predicate(unattributedDocumentContext));
 
   if (shouldDropUnattributedDocumentError) {

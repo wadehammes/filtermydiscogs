@@ -161,3 +161,42 @@ export const isUnattributedBrowserExtensionInjectError = ({
     frameFilenames,
     matchesMessage: isBrowserExtensionInjectMessage,
   });
+
+const REACT_DOM_REMOVE_CHILD_MESSAGE =
+  "Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.";
+
+const isReactDomRemoveChildMessage = (errorMessage: string): boolean =>
+  errorMessage === REACT_DOM_REMOVE_CHILD_MESSAGE ||
+  errorMessage === `NotFoundError: ${REACT_DOM_REMOVE_CHILD_MESSAGE}`;
+
+const filenamesIncludeAppSource = (filenames: string[]): boolean =>
+  filenames.some(
+    (filename) => filename.includes("/src/") || filename.includes("\\src\\"),
+  );
+
+export const isUnattributedReactDomRemoveChildError = ({
+  error,
+  message,
+  frameFilenames,
+}: {
+  error: unknown;
+  message: string | undefined;
+  frameFilenames: string[];
+}): boolean => {
+  const hasMatchingMessage =
+    someErrorInCauseChain(error, (current) =>
+      isReactDomRemoveChildMessage(current.message),
+    ) ||
+    (message !== undefined && isReactDomRemoveChildMessage(message));
+
+  if (!hasMatchingMessage) {
+    return false;
+  }
+
+  return !filenamesIncludeAppSource(frameFilenames);
+};
+
+export const isReactDomRemoveChildMismatchError = (error: unknown): boolean =>
+  someErrorInCauseChain(error, (current) =>
+    isReactDomRemoveChildMessage(current.message),
+  );

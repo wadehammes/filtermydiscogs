@@ -1,5 +1,8 @@
 import { someErrorInCauseChain } from "src/utils/errorCauseChain";
-import { isBrowserSchedulerTerminationError } from "src/utils/sentryThirdPartyIntegrationErrors";
+import {
+  isBrowserSchedulerTerminationError,
+  isReactDomRemoveChildMismatchError,
+} from "src/utils/sentryThirdPartyIntegrationErrors";
 
 const VIEW_TRANSITION_INTERRUPTION_MESSAGES = [
   "Transition was aborted because of invalid state",
@@ -54,7 +57,8 @@ export const installViewTransitionRecoverableErrorFilter = (): void => {
   globalThis.reportError = (error: unknown) => {
     if (
       isViewTransitionInterruptionError(error) ||
-      isBrowserSchedulerTerminationError(error)
+      isBrowserSchedulerTerminationError(error) ||
+      isReactDomRemoveChildMismatchError(error)
     ) {
       return;
     }
