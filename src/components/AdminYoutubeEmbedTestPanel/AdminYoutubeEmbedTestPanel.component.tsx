@@ -16,6 +16,7 @@ import {
   type AdminYoutubeEmbedFormValues,
   adminYoutubeEmbedFormSchema,
 } from "src/lib/validation/adminYoutubeEmbed.schemas";
+import { Button } from "src/ui/Button/Button.component";
 import { Checkbox } from "src/ui/Checkbox/Checkbox.component";
 import { buildClientYoutubeEmbedUrl } from "src/utils/releasePlayback";
 import { normalizeYoutubeVideoInput } from "src/utils/userTrack";
@@ -186,9 +187,9 @@ export const AdminYoutubeEmbedTestPanel = () => {
             Autoplay on load
           </label>
           <div className={styles.formActions}>
-            <button type="submit" className={styles.primaryButton}>
+            <Button type="submit" variant="primary">
               Load embed
-            </button>
+            </Button>
             {watchUrl ? (
               <a
                 className={styles.secondaryLink}
