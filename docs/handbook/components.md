@@ -1,11 +1,12 @@
 # Components
 
-How UI is organized under `src/ui/` (shared primitives) and `src/components/` (feature UI), and how we test it.
+How UI is organized under `src/ui/` (shared primitives) and `src/components/` (feature UI), and how we test it. Engineering boundaries (`cardClasses`, no feature `composes` from `src/ui`, gap): [design-system.md](design-system.md).
 
 ## Contents
 
 | Topic | Where |
 | ----- | ----- |
+| Design system rules | [design-system.md](design-system.md) |
 | Folder rules, naming, scaffold | Below |
 | Primitive / provider / public catalogs | [components-catalog.md](components-catalog.md) |
 | Icon buttons, segmented controls, empty states, links | Below |
