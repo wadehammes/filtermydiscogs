@@ -1,16 +1,5 @@
 .card {
-  --surface: var(--card);
-
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  composes: theme-surface-elevated from global;
-  transition: border-color var(--transition-fast);
-  width: 100%;
-
-  &:hover {
-    border-color: var(--input);
-  }
+  composes: elevated from "../../ui/Card/Card.module.css";
 }
 
 .releaseRow {

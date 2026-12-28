@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CrateWithCount } from "src/types/crate.types";
 import { Badge } from "src/ui/Badge/Badge.component";
+import { cardClasses } from "src/ui/Card/cardClasses";
 import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import styles from "./CrateHubCard.module.css";
 
@@ -51,7 +52,10 @@ export const CrateHubCard = ({ crate }: CrateHubCardProps) => {
   return (
     <Link
       href={`/crates/${crate.id}`}
-      className={classNames(focusRingStyles.focusring, styles.card)}
+      className={classNames(
+        focusRingStyles.focusring,
+        cardClasses("interactive", styles.card),
+      )}
     >
       <div
         className={classNames(styles.visual, {

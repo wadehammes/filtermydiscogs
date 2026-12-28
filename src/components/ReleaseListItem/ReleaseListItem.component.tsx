@@ -10,6 +10,7 @@ import { usePillClickHandler } from "src/hooks/usePillClickHandler.hook";
 import { useReleaseCardOpenHandler } from "src/hooks/useReleaseCardOpenHandler.hook";
 import textActionStyles from "src/styles/modules/text-action.module.css";
 import type { DiscogsArtist, ReleaseListItemProps } from "src/types";
+import { cardClasses } from "src/ui/Card/cardClasses";
 import { DiscogsReleaseExternalLink } from "src/ui/DiscogsExternalLink/DiscogsExternalLink.component";
 import { getDiscogsReleaseUrl } from "src/ui/DiscogsExternalLink/getDiscogsReleaseUrl";
 import { definedProps } from "src/utils/definedProps";
@@ -90,7 +91,7 @@ const ReleaseListItemComponent = ({
   return (
     <div
       data-testid="fmdReleaseListItem"
-      className={classNames(styles.releaseItem, {
+      className={classNames(cardClasses("elevated", styles.releaseItem), {
         [styles.highlighted]: isHighlighted,
         [styles.inCrate]: inActiveCrate,
       })}

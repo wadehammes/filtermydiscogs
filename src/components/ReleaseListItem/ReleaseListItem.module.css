@@ -1,8 +1,5 @@
 .releaseItem {
   align-items: center;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

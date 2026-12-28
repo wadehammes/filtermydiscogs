@@ -4,6 +4,7 @@ import classNames from "classnames";
 import { useEffect } from "react";
 import styles from "src/styles/modules/error-boundary.module.css";
 import { Button } from "src/ui/Button/Button.component";
+import { cardClasses } from "src/ui/Card/cardClasses";
 
 export interface ErrorFallbackViewProps {
   title: string;
@@ -49,7 +50,10 @@ export const ErrorFallbackView = ({
   return (
     <div className={styles.shell}>
       <div className={styles.inner}>
-        <div className={styles.card} role="alert">
+        <div
+          className={cardClasses("elevated", styles.fallbackCard)}
+          role="alert"
+        >
           <TitleTag
             className={classNames({
               [styles.titlePage]: titleVariant === "page",
