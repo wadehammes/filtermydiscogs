@@ -1,9 +1,9 @@
 "use client";
 
 import classNames from "classnames";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
-import segmentedStyles from "src/styles/modules/segmented-control.module.css";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { SegmentedControl } from "src/ui/SegmentedControl/SegmentedControl.component";
+import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
 
 export type StyleGenreViewMode = "cumulative" | "share";
 

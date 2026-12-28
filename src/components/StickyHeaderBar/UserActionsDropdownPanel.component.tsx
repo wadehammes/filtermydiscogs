@@ -1,16 +1,16 @@
 import { Menu } from "@base-ui/react/menu";
 import Link from "next/link";
-import {
-  InlinePopoverMenu,
-  inlinePopoverMenuStyles,
-} from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import { SupportProjectNavLink } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
-import { ThemeSwitcher } from "src/components/ThemeSwitcher/ThemeSwitcher.component";
 import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
 import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
 import { SUPPORT_PROJECT_NAV_LABEL } from "src/constants/supportProjectToast.constants";
 import { WHATS_NEW_NAV_LABEL } from "src/constants/whatsNew.constants";
 import { runSubmitBugReport } from "src/lib/sentry/runSubmitBugReport.client";
+import {
+  InlinePopoverMenu,
+  inlinePopoverMenuStyles,
+} from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
+import { ThemeSwitcher } from "src/ui/ThemeSwitcher/ThemeSwitcher.component";
 import { openWhatsNewDialog } from "src/utils/whatsNewDialogBridge";
 import styles from "./UserActions.module.css";
 

@@ -3,8 +3,8 @@
 import classNames from "classnames";
 import type { MouseEvent } from "react";
 import { CrateReleasePackedToggleIcon } from "src/components/Crates/CrateReleasePackedToggleIcon.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
 import MinusIcon from "src/styles/icons/minus-thin.svg";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
 import styles from "./CrateReleaseActions.module.css";
 
 interface CrateReleaseActionsProps {

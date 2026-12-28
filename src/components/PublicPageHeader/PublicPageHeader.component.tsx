@@ -3,7 +3,6 @@
 import classNames from "classnames";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { BottomDrawer } from "src/components/BottomDrawer/BottomDrawer.component";
 import { LoginConnectButton } from "src/components/LoginConnectButton/LoginConnectButton.component";
 import { MobilePlaybackHeaderControl } from "src/components/MobilePlaybackHeaderControl/MobilePlaybackHeaderControl.component";
 import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
@@ -18,6 +17,7 @@ import InstagramIcon from "src/styles/icons/instagram.svg";
 import MenuIcon from "src/styles/icons/menu.svg";
 import XIcon from "src/styles/icons/x-thin.svg";
 import typography from "src/styles/modules/typography.module.css";
+import { BottomDrawer } from "src/ui/BottomDrawer/BottomDrawer.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./PublicPageHeader.module.css";
 

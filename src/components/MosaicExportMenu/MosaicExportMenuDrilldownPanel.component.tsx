@@ -1,7 +1,5 @@
 "use client";
 
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
-import { InlinePopoverMenuItemIcon } from "src/components/InlinePopoverMenu/InlinePopoverMenuItemIcon.component";
 import {
   type ExportMosaicParams,
   useMosaicExport,
@@ -9,6 +7,8 @@ import {
 import ChevronLeftThin from "src/styles/icons/chevron-left-thin.svg";
 import ChevronRightThin from "src/styles/icons/chevron-right-thin.svg";
 import type { DiscogsRelease } from "src/types";
+import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
+import { InlinePopoverMenuItemIcon } from "src/ui/InlinePopoverMenu/InlinePopoverMenuItemIcon.component";
 import { definedProps } from "src/utils/definedProps";
 import {
   listMosaicAspectRatioEntries,

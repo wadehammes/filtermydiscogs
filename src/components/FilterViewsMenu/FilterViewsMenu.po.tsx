@@ -4,7 +4,6 @@ import {
   FilterViewsMenu,
   type FilterViewsMenuProps,
 } from "src/components/FilterViewsMenu/FilterViewsMenu.component";
-import { OverlayStack } from "src/components/OverlayStack/OverlayStack.component";
 import {
   BasePageObject,
   type BasePageObjectProps,
@@ -17,6 +16,7 @@ import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiM
 import { SeedCollectionFilters } from "src/tests/utils/seedCollectionFilters";
 import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import type { PersistedFiltersState } from "src/types/filters.types";
+import { OverlayStack } from "src/ui/OverlayStack/OverlayStack.component";
 import { definedProps } from "src/utils/definedProps";
 import { render } from "test-utils";
 

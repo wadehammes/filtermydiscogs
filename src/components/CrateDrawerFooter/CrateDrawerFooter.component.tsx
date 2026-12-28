@@ -5,14 +5,14 @@ import { CrateDrawerFooterActionsMenu } from "src/components/CrateDrawerFooterAc
 import { CrateSetNotesScratchpad } from "src/components/CrateSetNotesScratchpad/CrateSetNotesScratchpad.component";
 import { CRATE_SET_NOTES_SCRATCHPAD_ID } from "src/components/CrateSetNotesScratchpad/crateSetNotesScratchpad.constants";
 import { CrateShareControls } from "src/components/CrateShareControls/CrateShareControls.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { IconButtonLink } from "src/components/IconButton/IconButtonLink.component";
-import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
 import { BELOW_DESKTOP_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import EditIcon from "src/styles/icons/edit-thin.svg";
 import NoteStickyIcon from "src/styles/icons/note-sticky-thin.svg";
-import segmentedStyles from "src/styles/modules/segmented-control.module.css";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { IconButtonLink } from "src/ui/IconButton/IconButtonLink.component";
+import { SegmentedControl } from "src/ui/SegmentedControl/SegmentedControl.component";
+import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
 import styles from "./CrateDrawerFooter.module.css";
 
 export const CrateDrawerFooter = () => {

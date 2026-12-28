@@ -1,11 +1,5 @@
 import classNames from "classnames";
 import { useMemo } from "react";
-import {
-  type AutocompleteOption,
-  AutocompleteSelect,
-} from "src/components/AutocompleteSelect/AutocompleteSelect.component";
-import { BottomDrawer } from "src/components/BottomDrawer/BottomDrawer.component";
-import Button from "src/components/Button/Button.component";
 import { CollectionSortControls } from "src/components/CollectionSortControls/CollectionSortControls.component";
 import { FilterMatchOperatorSelect } from "src/components/FilterMatchOperatorSelect/FilterMatchOperatorSelect.component";
 import { FilterViewsMenu } from "src/components/FilterViewsMenu/FilterViewsMenu.component";
@@ -16,6 +10,12 @@ import { useIsMiniPlayerVisible } from "src/context/releasePlayback.context";
 import { useAppliedFilterCount } from "src/hooks/useFilterAtoms.hook";
 import { useFilterHandlers } from "src/hooks/useFilterHandlers.hook";
 import type { StyleOperator, YearOperator } from "src/types/filters.types";
+import {
+  type AutocompleteOption,
+  AutocompleteSelect,
+} from "src/ui/AutocompleteSelect/AutocompleteSelect.component";
+import { BottomDrawer } from "src/ui/BottomDrawer/BottomDrawer.component";
+import Button from "src/ui/Button/Button.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./FiltersDrawer.module.css";
 

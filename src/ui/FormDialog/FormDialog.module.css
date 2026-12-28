@@ -1,0 +1,100 @@
+.panel {
+  composes: backdroppanel from "../AppDialog/modal-dialog.module.css";
+  composes: scope from "../../styles/modules/modal-input.module.css";
+
+  --form-dialog-max-width: 25rem;
+
+  max-width: var(--form-dialog-max-width);
+  padding: var(--space-6);
+  width: min(calc(100vw - var(--space-8)), var(--form-dialog-max-width));
+}
+
+.panelMd {
+  --form-dialog-max-width: 28rem;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+
+.titleBar {
+  composes: microdotoverlay from "../../styles/modules/patterns.module.css";
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  margin-inline: calc(-1 * var(--space-6));
+  margin-block-start: calc(-1 * var(--space-6));
+  padding: var(--space-3) var(--space-6);
+  width: calc(100% + 2 * var(--space-6));
+
+  @media (width >= 768px) {
+    padding: var(--space-4) var(--space-6);
+  }
+}
+
+.titleRow {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.title {
+  color: var(--foreground);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.description {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.label {
+  composes: label from "../../styles/modules/field-label.module.css";
+}
+
+.footer {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+.checkboxLabel {
+  align-items: center;
+  color: var(--foreground);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--text-sm);
+  gap: var(--space-2);
+
+  &:has([data-disabled]) {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}

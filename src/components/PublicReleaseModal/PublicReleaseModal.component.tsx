@@ -4,8 +4,8 @@ import classNames from "classnames";
 import { PublicReleaseModalBody } from "src/components/PublicReleaseModalBody/PublicReleaseModalBody.component";
 import { PublicReleaseSummaryHero } from "src/components/PublicReleaseSummaryHero/PublicReleaseSummaryHero.component";
 import styles from "src/components/ReleaseModal/ReleaseModal.module.css";
-import { ScrollModal } from "src/components/ScrollModal/ScrollModal.component";
 import type { DiscogsRelease } from "src/types";
+import { ScrollModal } from "src/ui/ScrollModal/ScrollModal.component";
 
 interface PublicReleaseModalProps {
   isOpen: boolean;

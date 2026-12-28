@@ -6,7 +6,7 @@ import { ReleaseModalBody } from "src/components/ReleaseModalBody/ReleaseModalBo
 import { ReleaseSimilarSidebar } from "src/components/ReleaseSimilarSidebar/ReleaseSimilarSidebar.component";
 import { ReleaseSummaryHero } from "src/components/ReleaseSummaryHero/ReleaseSummaryHero.component";
 import { ReleaseSummaryHeroToolbar } from "src/components/ReleaseSummaryHeroToolbar/ReleaseSummaryHeroToolbar.component";
-import { ScrollModal } from "src/components/ScrollModal/ScrollModal.component";
+import { ScrollModal } from "src/ui/ScrollModal/ScrollModal.component";
 import { definedProps } from "src/utils/definedProps";
 import type { ReleaseModalShellProps } from "./ReleaseModalView.types";
 

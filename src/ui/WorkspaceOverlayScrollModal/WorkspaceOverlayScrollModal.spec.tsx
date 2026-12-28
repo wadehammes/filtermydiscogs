@@ -1,0 +1,50 @@
+import { beforeEach, describe, expect, it } from "@jest/globals";
+import dialogStyles from "src/ui/AppDialog/AppDialog.module.css";
+import portalStyles from "src/ui/AppDialog/base-ui-portal.module.css";
+import scrollModalStyles from "src/ui/ScrollModal/ScrollModal.module.css";
+import { WorkspaceOverlayScrollModalPageObject } from "src/ui/WorkspaceOverlayScrollModal/WorkspaceOverlayScrollModal.po";
+import { screen } from "test-utils";
+
+let po: WorkspaceOverlayScrollModalPageObject;
+
+describe("WorkspaceOverlayScrollModal", () => {
+  beforeEach(() => {
+    po = new WorkspaceOverlayScrollModalPageObject();
+  });
+
+  it("renders nothing when closed", () => {
+    po.renderWorkspaceOverlayScrollModal({ isOpen: false });
+
+    expect(document.body).not.toContainAnyByRole("dialog");
+  });
+
+  it("portals on document.body with playback-dock modal chrome above the dock", () => {
+    po.renderWorkspaceOverlayScrollModal();
+
+    const dialog = screen.getByRole("dialog");
+
+    expect(dialog).toHaveClass(dialogStyles.popupAbovePlaybackDockModal);
+    expect(screen.getByTestId(`${po.testId}-backdrop`)).toHaveClass(
+      portalStyles.backdropAbovePlaybackDock,
+    );
+    expect(dialog.className).toContain(
+      scrollModalStyles.modalAboveWorkspaceChrome,
+    );
+  });
+
+  it("when the global playback dock marker is present, keeps the dialog on document.body above the dock", () => {
+    const dockMarker = document.createElement("div");
+    dockMarker.setAttribute("data-global-playback-dock", "");
+    document.body.appendChild(dockMarker);
+
+    po.renderWorkspaceOverlayScrollModal();
+
+    const dialog = screen.getByRole("dialog");
+    expect(document.body).toContainElement(dialog);
+    expect(screen.getByTestId(`${po.testId}-backdrop`)).toHaveClass(
+      portalStyles.backdropAbovePlaybackDock,
+    );
+
+    dockMarker.remove();
+  });
+});

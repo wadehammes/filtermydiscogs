@@ -3,7 +3,6 @@
 import classNames from "classnames";
 import Link from "next/link";
 import { useMemo } from "react";
-import Button from "src/components/Button/Button.component";
 import { PlaybackScrollSpacer } from "src/components/PlaybackScrollSpacer/PlaybackScrollSpacer.component";
 import playlistStyles from "src/components/PublicPlaylist/PublicPlaylist.module.css";
 import { PublicPlaylistSummaryHero } from "src/components/PublicPlaylist/PublicPlaylistSummaryHero.component";
@@ -22,6 +21,7 @@ import { TABLET_UP_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import skeletonPulseStyles from "src/styles/modules/skeleton-pulse.module.css";
 import type { DiscogsReleaseDetail } from "src/types/discogs-release-detail.types";
+import Button from "src/ui/Button/Button.component";
 import { definedProps } from "src/utils/definedProps";
 import { resolvePlaylistTrackDurationFromDiscogsDetail } from "src/utils/playlistTrackDisplay";
 import styles from "./PublicReleasePage.module.css";

@@ -3,12 +3,12 @@
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import type { ReactNode, RefObject } from "react";
+import { ReleaseCrateMenuCheckboxItem } from "src/components/ReleaseCard/ReleaseCrateMenuCheckboxItem.component";
+import PlusIcon from "src/styles/icons/plus-thin.svg";
 import {
   InlinePopoverMenu,
   inlinePopoverMenuStyles,
-} from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
-import { ReleaseCrateMenuCheckboxItem } from "src/components/ReleaseCard/ReleaseCrateMenuCheckboxItem.component";
-import PlusIcon from "src/styles/icons/plus-thin.svg";
+} from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import styles from "./ReleaseCrateMenu.module.css";
 
 interface CrateRow {

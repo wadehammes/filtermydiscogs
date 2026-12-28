@@ -18,7 +18,7 @@ case "$file" in
     chapter="database.md or patterns.md (API routes, auth, cache headers)" ;;
   */src/app/* | src/app/*)
     chapter="patterns.md (App Router pages, metadata, layouts)" ;;
-  */src/components/* | src/components/*)
+  */src/ui/* | src/ui/* | */src/components/* | src/components/*)
     chapter="components.md (folder layout, scaffold, exports)" ;;
   */src/hooks/* | src/hooks/* | */src/context/* | src/context/* | */src/atoms/* | src/atoms/*)
     chapter="patterns.md (hooks, contexts, atoms, React Query)" ;;

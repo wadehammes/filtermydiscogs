@@ -1,0 +1,300 @@
+.overlay {
+  appearance: none;
+  background: color-mix(in srgb, var(--background) 50%, transparent);
+  backdrop-filter: blur(4px);
+  border: none;
+  inset: 0;
+  cursor: pointer;
+  isolation: isolate;
+  opacity: 0;
+  overscroll-behavior: none;
+  padding: 0;
+  position: fixed;
+  touch-action: none;
+  transition: opacity var(--transition-normal);
+  z-index: calc(var(--z-10-bottom-drawer) - 1);
+
+  &.open {
+    opacity: 1;
+  }
+
+  &.aboveMiniPlayer {
+    bottom: calc(
+      var(--release-mini-player-stack-offset, 0) +
+      var(--bottom-drawer-mini-player-gap, 0px)
+    );
+    z-index: calc(var(--z-9-playback-dock) - 2);
+  }
+
+  &.behindMiniPlayer {
+    bottom: 0;
+    z-index: var(--z-2-sticky);
+  }
+}
+
+.drawerShell {
+  --bottom-drawer-bottom-inset: 0px;
+  --bottom-drawer-floating-close-offset: calc(
+    var(--button-height-md) +
+    var(--space-4)
+  );
+  --bottom-drawer-mobile-top-inset: calc(
+    env(safe-area-inset-top, 0px) +
+    var(--space-8)
+  );
+  --bottom-drawer-top-inset: calc(
+    var(--sticky-header-height) +
+    env(safe-area-inset-top, 0px)
+  );
+
+  animation: slideUp 0.15s ease-out;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  left: 0;
+  max-height: min(
+    90svh,
+    calc(
+      100svh -
+      var(--bottom-drawer-mobile-top-inset) -
+      var(--bottom-drawer-bottom-inset)
+    )
+  );
+  min-height: 0;
+  overflow: visible;
+  pointer-events: auto;
+  position: fixed;
+  right: 0;
+  transform: translateY(100%);
+  transition: transform var(--transition-normal);
+  width: 100%;
+  z-index: var(--z-10-bottom-drawer);
+
+  @media (width >= 768px) {
+    max-height: min(
+      80dvh,
+      calc(
+        100dvh -
+        var(--bottom-drawer-top-inset) -
+        var(--bottom-drawer-bottom-inset)
+      )
+    );
+  }
+
+  &.drawerShellWithFloatingClose {
+    max-height: min(
+      90svh,
+      calc(
+        100svh -
+        var(--bottom-drawer-mobile-top-inset) -
+        var(--bottom-drawer-bottom-inset)
+      )
+    );
+    padding-top: var(--bottom-drawer-floating-close-offset);
+
+    @media (width >= 768px) {
+      max-height: min(
+        80dvh,
+        calc(
+          100dvh -
+          var(--bottom-drawer-top-inset) -
+          var(--bottom-drawer-bottom-inset) -
+          var(--bottom-drawer-floating-close-offset)
+        )
+      );
+    }
+  }
+
+  &.aboveMiniPlayer {
+    --bottom-drawer-bottom-inset: calc(
+      var(--release-mini-player-stack-offset, 0) +
+      var(--bottom-drawer-mini-player-gap, 0px)
+    );
+
+    bottom: var(--bottom-drawer-bottom-inset);
+    max-height: min(
+      90svh,
+      calc(
+        100svh -
+        var(--bottom-drawer-mobile-top-inset) -
+        var(--bottom-drawer-bottom-inset)
+      )
+    );
+    z-index: calc(var(--z-9-playback-dock) - 1);
+
+    @media (width >= 768px) {
+      max-height: calc(
+        100dvh -
+        var(--bottom-drawer-top-inset) -
+        var(--bottom-drawer-bottom-inset)
+      );
+    }
+  }
+
+  &.behindMiniPlayer {
+    bottom: 0;
+    max-height: 90svh;
+    padding-bottom: var(--release-mini-player-stack-offset, 0);
+    z-index: var(--z-2-sticky);
+
+    @media (width >= 768px) {
+      max-height: min(80svh, calc(100svh - var(--space-4)));
+    }
+  }
+
+  &.inline {
+    left: unset;
+    position: absolute;
+    right: unset;
+    width: 100%;
+    z-index: 0;
+
+    &.inlineAlignEnd {
+      @media (width >= 768px) {
+        left: auto;
+        right: var(--space-4);
+        width: min(calc(100% - var(--space-8)), 31.25rem);
+      }
+    }
+
+    &.behindMiniPlayer {
+      z-index: 0;
+    }
+  }
+
+  &.open {
+    transform: translateY(0);
+  }
+}
+
+.drawer {
+  composes: scope from "../../styles/modules/modal-input.module.css";
+  background: var(--background);
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-none)
+    var(--radius-none);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+
+  &:not(.drawerChrome) {
+    border-top: 1px solid var(--border);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+.header {
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-4);
+  justify-content: space-between;
+  padding: var(--space-4);
+}
+
+.headerContent {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.title {
+  color: var(--foreground);
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  margin: 0;
+}
+
+.floatingShellClose {
+  --toggle-action-bg: var(--card);
+  --toggle-action-radius: var(--radius-full);
+  --toggle-action-size: var(--button-height-md);
+
+  position: absolute;
+  right: calc(var(--space-4) + env(safe-area-inset-right, 0px));
+  top: 0;
+  z-index: calc(var(--z-10-bottom-drawer) + 1);
+}
+
+.headerCloseButton {
+  border-radius: var(--radius-ui);
+  height: var(--button-height-md);
+  width: var(--button-height-md);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.content.contentFlush {
+  padding: 0;
+}
+
+.contentAboveFooter {
+  padding-bottom: 0;
+}
+
+.overlayStack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3)
+    calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+
+  @media (width >= 1024px) {
+    padding-block: var(--space-4)
+      calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.drawerShell.aboveMiniPlayer .footer {
+  padding-block: var(--space-3);
+}
+
+.drawerChrome {
+  composes: drawerpanel from "./bottom-drawer-chrome.module.css";
+}
+
+.headerChrome {
+  composes: drawerheader from "./bottom-drawer-chrome.module.css";
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-4);
+  justify-content: space-between;
+  width: 100%;
+}
+
+.titleChrome {
+  composes: drawertitle from "./bottom-drawer-chrome.module.css";
+}
+
+.contentFlush {
+  composes: drawercontentflush from "./bottom-drawer-chrome.module.css";
+}

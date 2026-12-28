@@ -3,13 +3,13 @@
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import { type CSSProperties, useState } from "react";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import {
   CRATE_SECTION_ACCENT_KEYS,
   type CrateSectionAccentKey,
 } from "src/constants/crateSectionAccent";
 import { crateSectionAccentCssVar } from "src/lib/crate-section-layout";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CrateSectionAccentPicker.module.css";
 

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import type { ReactNode } from "react";
-import dialogStyles from "src/components/AppDialog/AppDialog.module.css";
 import { PlaybackPageShellProvider } from "src/components/PlaybackPageShell/PlaybackPageShell.context";
 import { usePlaybackPageShellMountSetters } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
 import releaseModalStyles from "src/components/ReleaseModal/ReleaseModal.module.css";
 import { ReleasePlaybackProvider } from "src/context/releasePlayback.context";
-import portalStyles from "src/styles/modules/base-ui-portal.module.css";
 import { releaseFactory } from "src/tests/factories/Release.factory";
 import { setupDefaultTrackStatsApiMock } from "src/tests/mocks/setupDefaultTrackStatsApiMock";
+import dialogStyles from "src/ui/AppDialog/AppDialog.module.css";
+import portalStyles from "src/ui/AppDialog/base-ui-portal.module.css";
 import { render, screen } from "test-utils";
 import { PublicReleaseModal } from "./PublicReleaseModal.component";
 

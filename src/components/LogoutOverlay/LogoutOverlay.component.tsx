@@ -1,4 +1,4 @@
-import { Spinner } from "src/components/Spinner/Spinner.component";
+import { Spinner } from "src/ui/Spinner/Spinner.component";
 import styles from "./LogoutOverlay.module.css";
 
 interface LogoutOverlayProps {

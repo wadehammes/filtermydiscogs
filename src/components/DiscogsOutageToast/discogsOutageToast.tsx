@@ -1,6 +1,6 @@
 "use client";
 
-import { DiscogsExternalLink } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
+import { DiscogsExternalLink } from "src/ui/DiscogsExternalLink/DiscogsExternalLink.component";
 import { showPersistentQueueAreaErrorToast } from "src/utils/playbackQueueToast";
 import { toast } from "src/utils/toast";
 

@@ -2,10 +2,10 @@
 
 import classNames from "classnames";
 import type { PointerEvent } from "react";
-import { IconButton } from "src/components/IconButton/IconButton.component";
 import { ReleasePlaybackVideoPanelResizeHandle } from "src/components/ReleasePlaybackVideoPanel/ReleasePlaybackVideoPanelResizeHandle.component";
 import { RestorePanelLayoutThinIcon } from "src/styles/icons/RestorePanelLayoutThinIcon.component";
 import XIcon from "src/styles/icons/x-thin.svg";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
 import type { VideoPanelResizeCorner } from "src/utils/videoPanelCornerResize";
 import styles from "./ReleasePlaybackVideoPanel.module.css";
 

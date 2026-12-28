@@ -5,8 +5,8 @@ import { ReleaseModalPlaybackLoadError } from "src/components/ReleaseModal/Relea
 import { ReleaseModalPlaybackTracksFromState } from "src/components/ReleaseModal/ReleaseModalPlaybackTracksFromState.component";
 import { usePublicReleaseModalReleaseDetailQuery } from "src/components/ReleaseModal/usePublicReleaseModalReleaseDetailQuery.hook";
 import { useReleaseModalPlayback } from "src/components/ReleaseModal/useReleaseModalPlayback.hook";
-import { Spinner } from "src/components/Spinner/Spinner.component";
 import type { DiscogsRelease } from "src/types";
+import { Spinner } from "src/ui/Spinner/Spinner.component";
 import { parseReleaseId } from "src/utils/releaseNotes";
 
 interface PublicReleaseModalBodyProps {

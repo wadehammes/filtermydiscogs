@@ -2,8 +2,6 @@
 
 import { useMemo } from "react";
 import { DrawerFooterMoreMenu } from "src/components/DrawerFooterMoreMenu/DrawerFooterMoreMenu.component";
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
-import { InlinePopoverMenuItemIcon } from "src/components/InlinePopoverMenu/InlinePopoverMenuItemIcon.component";
 import { MosaicExportMenuSubmenu } from "src/components/MosaicExportMenu/MosaicExportMenuSubmenu.component";
 import { usePlaylistDrawerContext } from "src/components/PlaylistDrawer/usePlaylistDrawerContext.hook";
 import { PlaylistShareControls } from "src/components/PlaylistShareControls/PlaylistShareControls.component";
@@ -13,6 +11,8 @@ import { useInlinePopoverMenuClose } from "src/hooks/useInlinePopoverMenuClose.h
 import EditIcon from "src/styles/icons/edit-thin.svg";
 import TableIcon from "src/styles/icons/table-thin.svg";
 import TrashOpenIcon from "src/styles/icons/trash-open-thin.svg";
+import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
+import { InlinePopoverMenuItemIcon } from "src/ui/InlinePopoverMenu/InlinePopoverMenuItemIcon.component";
 import { definedProps } from "src/utils/definedProps";
 import { uniquePlaylistReleasesInOrder } from "src/utils/playlistMosaic";
 

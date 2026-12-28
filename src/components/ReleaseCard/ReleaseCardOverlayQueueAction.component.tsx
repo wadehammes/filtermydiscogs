@@ -1,10 +1,10 @@
 "use client";
 
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { Spinner } from "src/components/Spinner/Spinner.component";
 import { ListPlusThinIcon } from "src/styles/icons/ListPlusThinIcon.component";
 import stackStyles from "src/styles/modules/vertical-action-stack.module.css";
 import type { DiscogsRelease } from "src/types";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { Spinner } from "src/ui/Spinner/Spinner.component";
 import styles from "./ReleaseCard.module.css";
 import { ReleaseCardOverlayActionSlot } from "./ReleaseCardOverlayActionSlot.component";
 import { useReleaseCardQueueAction } from "./useReleaseCardQueueAction.hook";

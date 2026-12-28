@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
-import { AppToaster } from "src/components/AppToaster/AppToaster.component";
 import { DonationSuccessToast } from "src/components/DonationSuccessToast/DonationSuccessToast.component";
 import { setWindowLocation } from "src/tests/mocks/mockWindowLocation";
+import { AppToaster } from "src/ui/AppToaster/AppToaster.component";
 import { render, screen, waitFor } from "test-utils";
 
 describe("DonationSuccessToast", () => {

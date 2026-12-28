@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import { PlaybackScrollSpacer } from "src/components/PlaybackScrollSpacer/PlaybackScrollSpacer.component";
 import { PublicReleaseModal } from "src/components/PublicReleaseModal/PublicReleaseModal.component";
 import { PublicShareMarketingSection } from "src/components/PublicShareMarketingSection/PublicShareMarketingSection.component";
@@ -15,6 +14,7 @@ import { usePublicSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import type { DiscogsRelease } from "src/types";
 import type { CrateWithReleasesResponse } from "src/types/crate.types";
+import { PageLoader } from "src/ui/PageLoader/PageLoader.component";
 import type { PublicCrateSeoSummary } from "src/utils/buildPublicCrateFacetSummary";
 import { formatDate } from "src/utils/dateHelpers";
 import styles from "./PublicCrate.module.css";

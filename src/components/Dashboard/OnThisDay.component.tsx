@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import dashboardCardStyles from "src/styles/modules/dashboard-card.module.css";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import { definedProps } from "src/utils/definedProps";
 import { getOnThisDayReleases } from "src/utils/onThisDay";
 import { DashboardReleaseItem } from "./DashboardReleaseItem.component";

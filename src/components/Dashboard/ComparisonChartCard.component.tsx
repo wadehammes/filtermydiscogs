@@ -1,9 +1,9 @@
 "use client";
 
 import { type ReactNode, useMemo } from "react";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
-import Select from "src/components/Select/Select.component";
 import { TanstackChart } from "src/components/TanstackChart/TanstackChart.component";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
+import Select from "src/ui/Select/Select.component";
 import type { DualSeriesPoint, TagOption } from "src/utils/tagGrowthTracker";
 import {
   createDualSeriesAreaChartDefinition,

@@ -19,6 +19,6 @@
 }
 
 .submenuPopup {
-  composes: popupcompact from "../../styles/modules/inline-popover-menu.module.css";
+  composes: popupcompact from "../../ui/InlinePopoverMenu/inline-popover-menu.module.css";
   max-width: min(18rem, calc(100vw - var(--space-6)));
 }

@@ -1,8 +1,6 @@
 "use client";
 
 import classNames from "classnames";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { SegmentedControl } from "src/components/SegmentedControl/SegmentedControl.component";
 import {
   COLLECTION_GRID_PAGE_NEXT_ARIA_LABEL,
   COLLECTION_GRID_PAGE_PREV_ARIA_LABEL,
@@ -12,7 +10,9 @@ import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import ChevronLeftThin from "src/styles/icons/chevron-left-thin.svg";
 import ChevronRightThin from "src/styles/icons/chevron-right-thin.svg";
-import segmentedStyles from "src/styles/modules/segmented-control.module.css";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { SegmentedControl } from "src/ui/SegmentedControl/SegmentedControl.component";
+import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
 import { buildCollectionGridPageItems } from "src/utils/collectionGridPagination";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CollectionGridPagination.module.css";

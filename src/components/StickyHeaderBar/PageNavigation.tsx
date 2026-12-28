@@ -1,9 +1,9 @@
 import classNames from "classnames";
-import { IconButtonLink } from "src/components/IconButton/IconButtonLink.component";
 import {
   getVisibleMobileMainNavItems,
   type MobileMainNavVisibility,
 } from "src/components/StickyHeaderBar/mobileMainNavItems";
+import { IconButtonLink } from "src/ui/IconButton/IconButtonLink.component";
 import styles from "./PageNavigation.module.css";
 
 interface PageNavigationProps extends MobileMainNavVisibility {

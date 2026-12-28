@@ -1,6 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { RenderResult } from "@testing-library/react";
-import { AppToaster } from "src/components/AppToaster/AppToaster.component";
 import { EmailAccountCaptureToast } from "src/components/EmailAccountCaptureToast/EmailAccountCaptureToast.component";
 import { PromotionalToastHosts } from "src/components/ToastManager/PromotionalToastHosts.component";
 import type { AuthState } from "src/context/auth.context";
@@ -23,6 +22,7 @@ import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiM
 import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import { createTestQueryClient } from "src/tests/utils/testQueryClient";
 import type { UserContact } from "src/types/userContact.types";
+import { AppToaster } from "src/ui/AppToaster/AppToaster.component";
 import { defaultUserContact } from "src/utils/userContact.helpers";
 import { render } from "test-utils";
 

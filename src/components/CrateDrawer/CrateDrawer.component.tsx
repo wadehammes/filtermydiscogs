@@ -2,7 +2,6 @@
 
 import classNames from "classnames";
 import type { ReactNode } from "react";
-import { BottomDrawer } from "src/components/BottomDrawer/BottomDrawer.component";
 import { CrateDrawerProvider } from "src/components/CrateDrawer/CrateDrawer.context";
 import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import { CrateDrawerDialogs } from "src/components/CrateDrawerDialogs/CrateDrawerDialogs.component";
@@ -10,10 +9,11 @@ import { CrateDrawerFooter } from "src/components/CrateDrawerFooter/CrateDrawerF
 import { CrateDrawerReleases } from "src/components/CrateDrawerReleases/CrateDrawerReleases.component";
 import { CrateSelector } from "src/components/CrateSelector/CrateSelector.component";
 import { DrawerLoadRetry } from "src/components/DrawerLoadRetry/DrawerLoadRetry.component";
-import { OverlayStack } from "src/components/OverlayStack/OverlayStack.component";
 import { BELOW_DESKTOP_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import { useCrate } from "src/context/crate.context";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
+import { BottomDrawer } from "src/ui/BottomDrawer/BottomDrawer.component";
+import { OverlayStack } from "src/ui/OverlayStack/OverlayStack.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CrateDrawer.module.css";
 

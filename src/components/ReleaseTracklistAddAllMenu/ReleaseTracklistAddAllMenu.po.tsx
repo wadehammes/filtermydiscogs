@@ -1,7 +1,6 @@
 import type { RenderResult } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { api } from "src/api/urls";
-import { OverlayStack } from "src/components/OverlayStack/OverlayStack.component";
 import {
   ReleaseTracklistAddAllMenu,
   type ReleaseTracklistAddAllMenuProps,
@@ -12,6 +11,7 @@ import {
 } from "src/tests/BasePageObject.po";
 import { mockApiResponse } from "src/tests/mocks/mockApiResponse";
 import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
+import { OverlayStack } from "src/ui/OverlayStack/OverlayStack.component";
 import { render } from "test-utils";
 
 jest.mock("src/api/urls");

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import userEvent from "@testing-library/user-event";
-import dialogStyles from "src/components/AppDialog/AppDialog.module.css";
 import releaseModalStyles from "src/components/ReleaseModal/ReleaseModal.module.css";
 import { ReleaseModalPageObject } from "src/components/ReleaseModal/ReleaseModal.po";
 import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
-import portalStyles from "src/styles/modules/base-ui-portal.module.css";
 import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
 import { dispatchYoutubeEmbedIframeMessage } from "src/tests/utils/dispatchYoutubeEmbedIframeMessage";
 import { expectWorkspaceOverlayFormDialogVisible } from "src/tests/utils/overlayStackingTestHelpers";
+import dialogStyles from "src/ui/AppDialog/AppDialog.module.css";
+import portalStyles from "src/ui/AppDialog/base-ui-portal.module.css";
 import { act, fireEvent, screen, waitFor, within } from "test-utils";
 
 const trackATitle = "Never Gonna Give You Up";

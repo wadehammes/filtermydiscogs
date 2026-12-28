@@ -8,7 +8,6 @@ import {
   CollectionGridPagination,
   type CollectionGridPaginationBindings,
 } from "src/components/ReleasesClient/CollectionGridPagination.component";
-import { Spinner } from "src/components/Spinner/Spinner.component";
 import { ViewToggle } from "src/components/ViewToggle/ViewToggle.component";
 import {
   COLLECTION_RELEASE_COUNT_STATUS_TEST_ID,
@@ -23,6 +22,7 @@ import {
 import type { CollectionSidePanelMode } from "src/hooks/useCrateDrawer.hook";
 import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
+import { Spinner } from "src/ui/Spinner/Spinner.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleasesHeader.module.css";
 

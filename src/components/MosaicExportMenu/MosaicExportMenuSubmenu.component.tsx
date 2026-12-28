@@ -3,16 +3,16 @@
 import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import { useCallback, useState } from "react";
-import {
-  InlinePopoverMenu,
-  inlinePopoverMenuStyles,
-} from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
-import { InlinePopoverMenuItemIcon } from "src/components/InlinePopoverMenu/InlinePopoverMenuItemIcon.component";
 import type { MosaicExportDrilldownPage } from "src/components/MosaicExportMenu/MosaicExportMenuDrilldownPanel.component";
 import { MosaicExportMenuDrilldownPanel } from "src/components/MosaicExportMenu/MosaicExportMenuDrilldownPanel.component";
 import ChevronRightThin from "src/styles/icons/chevron-right-thin.svg";
 import MosaicIcon from "src/styles/icons/mosaic-thin.svg";
 import type { DiscogsRelease } from "src/types";
+import {
+  InlinePopoverMenu,
+  inlinePopoverMenuStyles,
+} from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
+import { InlinePopoverMenuItemIcon } from "src/ui/InlinePopoverMenu/InlinePopoverMenuItemIcon.component";
 import { definedProps } from "src/utils/definedProps";
 import type { MosaicImageFormat } from "src/utils/mosaicExportOptions";
 import styles from "./MosaicExportMenuSubmenu.module.css";

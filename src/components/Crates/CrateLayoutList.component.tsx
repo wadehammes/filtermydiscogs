@@ -40,11 +40,8 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { ConfirmDialog } from "src/components/ConfirmDialog/ConfirmDialog.component";
 import { CrateLayoutReleaseRowNotes } from "src/components/CrateLayoutReleaseRowNotes/CrateLayoutReleaseRowNotes.component";
 import { CrateLayoutReleaseRowContent } from "src/components/Crates/CrateLayoutReleaseRowContent.component";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
 import { ReleaseNotesCollectionFieldsProvider } from "src/components/ReleaseNotes/ReleaseNotesCollectionFields.context";
 import {
   CRATE_LAYOUT_ADD_SECTION_BUTTON_LABEL,
@@ -105,6 +102,9 @@ import type {
   CrateLayoutMarkerItem,
   CrateLayoutReleaseItem,
 } from "src/types/crate.types";
+import { ConfirmDialog } from "src/ui/ConfirmDialog/ConfirmDialog.component";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./CrateLayoutList.module.css";
 import headInsertStyles from "./CrateLayoutListHeadInsert.module.css";

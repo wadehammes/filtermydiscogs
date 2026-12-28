@@ -1,12 +1,12 @@
 "use client";
 
 import classNames from "classnames";
-import { CollapsibleDisclosure } from "src/components/CollapsibleDisclosure/CollapsibleDisclosure.component";
 import { FaqAnswerBody } from "src/components/Faq/FaqAnswerBody.component";
 import { FaqSeeAlso } from "src/components/Faq/FaqSeeAlso.component";
 import { useFaqHashSync } from "src/components/Faq/useFaqHashSync.hook";
 import type { SiteFaqEntry } from "src/constants/faq.constants";
 import { faqEntryQuestionId } from "src/constants/faqAnswerShape.constants";
+import { CollapsibleDisclosure } from "src/ui/CollapsibleDisclosure/CollapsibleDisclosure.component";
 import styles from "./Faq.module.css";
 
 type FaqAccordionProps = {

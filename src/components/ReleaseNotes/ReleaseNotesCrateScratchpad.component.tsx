@@ -3,7 +3,6 @@
 import classNames from "classnames";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import Select from "src/components/Select/Select.component";
 import { COLLECTION_NOTE_MAX_LENGTH } from "src/constants/collection";
 import {
   isReleaseNoteTextWithinLimit,
@@ -12,6 +11,7 @@ import {
 } from "src/lib/validation/releaseNotes.schemas";
 import { zodFormResolver } from "src/lib/validation/zodFormResolver";
 import type { DiscogsCollectionField, DiscogsRelease } from "src/types";
+import Select from "src/ui/Select/Select.component";
 import {
   getInitialActiveTextFieldId,
   getReleaseNotes,

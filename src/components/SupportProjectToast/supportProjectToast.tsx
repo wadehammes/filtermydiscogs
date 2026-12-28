@@ -1,13 +1,13 @@
 "use client";
 
-import styles from "src/components/AppToaster/AppToaster.module.css";
-import Button from "src/components/Button/Button.component";
 import { SITE_NAME } from "src/constants/siteMetadata";
 import {
   buildSupportProjectToastTitle,
   SUPPORT_PROJECT_TOAST_ID,
 } from "src/constants/supportProjectToast.constants";
 import { HeartSolidIcon } from "src/styles/icons/HeartSolidIcon.component";
+import styles from "src/ui/AppToaster/AppToaster.module.css";
+import Button from "src/ui/Button/Button.component";
 import { showPersistentActionToast } from "src/utils/actionToast";
 import { toast } from "src/utils/toast";
 

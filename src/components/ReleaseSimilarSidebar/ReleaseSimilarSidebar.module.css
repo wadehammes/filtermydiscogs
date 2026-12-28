@@ -339,12 +339,12 @@
 }
 
 .loadingState {
-  composes: loadingpanel from "../../styles/modules/empty-state.module.css";
+  composes: loadingpanel from "../../ui/EmptyState/empty-state.module.css";
   flex: 1 1 0;
 }
 
 .emptyState {
-  composes: panel from "../../styles/modules/empty-state.module.css";
+  composes: panel from "../../ui/EmptyState/empty-state.module.css";
   flex: 1 1 0;
   margin: 0;
 }

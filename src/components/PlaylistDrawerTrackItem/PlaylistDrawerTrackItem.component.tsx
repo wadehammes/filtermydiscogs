@@ -7,7 +7,6 @@ import classNames from "classnames";
 import Image from "next/image";
 import type { Ref } from "react";
 import crateItemStyles from "src/components/CrateDrawerReleaseItem/CrateDrawerReleaseItem.module.css";
-import { IconButton } from "src/components/IconButton/IconButton.component";
 import { PlayingIndicator } from "src/components/PlayingIndicator/PlayingIndicator.component";
 import { PlaylistDrawerTrackRowMenu } from "src/components/PlaylistDrawerTrackRowMenu/PlaylistDrawerTrackRowMenu.component";
 import { useReleasePlaybackState } from "src/context/releasePlayback.context";
@@ -17,6 +16,7 @@ import drawerSortableDragStyles from "src/styles/modules/drawer-sortable-drag.mo
 import stackStyles from "src/styles/modules/vertical-action-stack.module.css";
 import type { DiscogsRelease } from "src/types";
 import type { PlaylistTrackRow } from "src/types/playlist.types";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
 import { definedProps } from "src/utils/definedProps";
 import { getReleaseImageUrl } from "src/utils/helpers";
 import { isPlaylistTrackActiveInPlayback } from "src/utils/playlistPlayback";

@@ -4,13 +4,13 @@ import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import { CrateReleasePackedToggleIcon } from "src/components/Crates/CrateReleasePackedToggleIcon.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
-import { InlinePopoverMenuItemIcon } from "src/components/InlinePopoverMenu/InlinePopoverMenuItemIcon.component";
 import { useInlinePopoverMenuClose } from "src/hooks/useInlinePopoverMenuClose.hook";
 import EllipsisHorizontalIcon from "src/styles/icons/ellipsis-horizontal-thin.svg";
 import MinusIcon from "src/styles/icons/minus-thin.svg";
 import rowMenuStyles from "src/styles/modules/drawer-row-ellipsis-menu.module.css";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
+import { InlinePopoverMenuItemIcon } from "src/ui/InlinePopoverMenu/InlinePopoverMenuItemIcon.component";
 
 interface CrateDrawerReleaseRowMenuProps {
   packed: boolean;

@@ -58,7 +58,7 @@
 }
 
 .menuItemIcon {
-  composes: itemicon from "../../styles/modules/inline-popover-menu-item-icon.module.css";
+  composes: itemicon from "../../ui/InlinePopoverMenu/inline-popover-menu-item-icon.module.css";
 }
 
 .menuItemDangerMultiline .menuItemIcon {

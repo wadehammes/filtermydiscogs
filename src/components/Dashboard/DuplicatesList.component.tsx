@@ -2,10 +2,10 @@
 
 import { Tooltip } from "@base-ui/react/tooltip";
 import { DashboardDrilldownFacetControl } from "src/components/Dashboard/DashboardDrilldownFacetControl.component";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { DUPLICATES_EMPTY_TITLE } from "src/constants/dashboardCopy.constants";
 import drilldownStyles from "src/styles/modules/dashboard-drilldown.module.css";
 import type { DuplicateGroup } from "src/types/dashboard.types";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import {
   buildDuplicateGroupDrilldownTarget,
   type DashboardDrilldownTarget,

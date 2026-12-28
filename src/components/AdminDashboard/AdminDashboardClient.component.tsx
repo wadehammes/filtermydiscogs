@@ -16,8 +16,6 @@ import { DashboardSection } from "src/components/Dashboard/DashboardSection.comp
 import { GrowthAreaChart } from "src/components/GrowthAreaChart/GrowthAreaChart.component";
 import { Page } from "src/components/Page/Page.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
-import { StatCard } from "src/components/StatCard/StatCard.component";
-import { StatsGrid } from "src/components/StatsGrid/StatsGrid.component";
 import { useAdminStatsQuery } from "src/hooks/queries/useAdminStatsQuery";
 import { useRedirectIfUnauthenticated } from "src/hooks/useRedirectIfUnauthenticated.hook";
 import { formatCommunityStatValue } from "src/lib/formatCommunityStatValue";
@@ -28,6 +26,8 @@ import type {
   AdminStatsTopUserTrack,
 } from "src/types/dashboard.types";
 import type { StoredTheme } from "src/types/userPreferences.types";
+import { StatCard } from "src/ui/StatCard/StatCard.component";
+import { StatsGrid } from "src/ui/StatsGrid/StatsGrid.component";
 import { buildDiscogsUserProfileUrl } from "src/utils/discogsUserProfileUrl";
 import { THEME_LABELS } from "src/utils/themeAppearance";
 import styles from "./AdminDashboardClient.module.css";

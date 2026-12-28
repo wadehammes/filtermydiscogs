@@ -7,8 +7,6 @@ import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawer
 import { CrateDrawerDialogs } from "src/components/CrateDrawerDialogs/CrateDrawerDialogs.component";
 import { CrateReleaseListToolbar } from "src/components/CrateReleaseListToolbar/CrateReleaseListToolbar.component";
 import { CrateSetNotesScratchpad } from "src/components/CrateSetNotesScratchpad/CrateSetNotesScratchpad.component";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
-import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import { CollectionPlaybackPageShell } from "src/components/PlaybackPageShell/CollectionPlaybackPageShell.component";
 import { ReleaseModalLazyOverlay } from "src/components/ReleaseModal/ReleaseModalLazyOverlay.component";
 import { CRATE_DETAIL_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
@@ -17,6 +15,8 @@ import { useRegisterPlaybackReleaseClick } from "src/context/playbackReleaseClic
 import { useRedirectIfUnauthenticated } from "src/hooks/useRedirectIfUnauthenticated.hook";
 import { useSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal.hook";
 import { countVisibleCrateReleases } from "src/lib/crate-layout";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
+import { PageLoader } from "src/ui/PageLoader/PageLoader.component";
 import { CrateDetailActionsMenu } from "./CrateDetailActionsMenu.component";
 import styles from "./CrateDetailClient.module.css";
 import { CrateDetailHeader } from "./CrateDetailHeader.component";

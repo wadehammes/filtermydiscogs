@@ -2,7 +2,6 @@
 
 import classNames from "classnames";
 import { useMemo } from "react";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import {
   ScrollRevealBar,
   TickerNumber,
@@ -10,6 +9,7 @@ import {
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import { useScrollRevealInView } from "src/hooks/useScrollRevealInView.hook";
 import scrollRevealStyles from "src/styles/modules/scroll-reveal.module.css";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import { getChartColor, useChartColors } from "src/utils/chartColors";
 import type { DashboardSectionCopy } from "src/utils/dashboardStory";
 import { calculateStyleEvolution } from "src/utils/styleEvolution";

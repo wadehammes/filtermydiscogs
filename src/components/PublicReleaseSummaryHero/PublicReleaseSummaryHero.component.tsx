@@ -3,10 +3,6 @@
 import classNames from "classnames";
 import Image from "next/image";
 import { useMemo } from "react";
-import { DiscogsReleaseExternalLink } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
-import { getDiscogsReleaseUrl } from "src/components/DiscogsExternalLink/getDiscogsReleaseUrl";
-import { HorizontalScrollRow } from "src/components/HorizontalScrollRow/HorizontalScrollRow.component";
-import { ModalToolbar } from "src/components/ModalToolbar/ModalToolbar.component";
 import { ReleaseCardMeta } from "src/components/ReleaseCard/ReleaseCardMeta.component";
 import {
   ReleaseHeaderArtistLine,
@@ -18,6 +14,10 @@ import { ReleaseSummaryHeroCopyListenLinkButton } from "src/components/ReleaseSu
 import { useDiscogsReleaseQuery } from "src/hooks/queries/useDiscogsReleaseQuery";
 import typographyStyles from "src/styles/modules/typography.module.css";
 import type { DiscogsLabel, DiscogsRelease } from "src/types";
+import { DiscogsReleaseExternalLink } from "src/ui/DiscogsExternalLink/DiscogsExternalLink.component";
+import { getDiscogsReleaseUrl } from "src/ui/DiscogsExternalLink/getDiscogsReleaseUrl";
+import { HorizontalScrollRow } from "src/ui/HorizontalScrollRow/HorizontalScrollRow.component";
+import { ModalToolbar } from "src/ui/ModalToolbar/ModalToolbar.component";
 import { definedProps } from "src/utils/definedProps";
 import { getReleaseFormatTags } from "src/utils/formatFilterTags";
 import { getReleaseImageUrl, getResourceUrl } from "src/utils/helpers";

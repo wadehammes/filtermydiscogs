@@ -9,11 +9,11 @@ import {
   getReleaseNotesTextFieldError,
   type ReleaseNotesTextFieldSaveStatus,
 } from "src/components/ReleaseNotes/releaseNotesFormFields.utils";
-import Select from "src/components/Select/Select.component";
 import { COLLECTION_NOTE_MAX_LENGTH } from "src/constants/collection";
 import type { ReleaseNotesFormValues } from "src/lib/validation/releaseNotes.schemas";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
 import type { DiscogsCollectionField } from "src/types";
+import Select from "src/ui/Select/Select.component";
 import { definedProps } from "src/utils/definedProps";
 import {
   getInitialActiveTextFieldId,

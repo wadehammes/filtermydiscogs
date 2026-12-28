@@ -1,5 +1,5 @@
 .dialog {
-  composes: enterexitfade from "../../styles/modules/portal-enter-exit.module.css";
+  composes: enterexitfade from "../../ui/AppDialog/portal-enter-exit.module.css";
 
   --command-dialog-available-height: 100dvh;
   --command-dialog-pad-block-end: max(
@@ -61,8 +61,8 @@
 }
 
 .panel {
-  composes: backdroppanel from "../../styles/modules/modal-dialog.module.css";
-  composes: enterexitscale from "../../styles/modules/portal-enter-exit.module.css";
+  composes: backdroppanel from "../../ui/AppDialog/modal-dialog.module.css";
+  composes: enterexitscale from "../../ui/AppDialog/portal-enter-exit.module.css";
   display: flex;
   flex-direction: column;
   max-height: min(

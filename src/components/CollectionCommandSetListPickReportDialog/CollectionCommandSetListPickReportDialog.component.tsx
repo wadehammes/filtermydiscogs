@@ -6,11 +6,7 @@ import { useAtom } from "jotai";
 import { useCallback, useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { collectionCommandSetListPickReportRequestAtom } from "src/atoms/collectionCommandSetListPickReportUi.atoms";
-import Button from "src/components/Button/Button.component";
 import { CollectionCommandSetListPreviewPickRow } from "src/components/CollectionCommandPalette/CollectionCommandSetListPreviewPickRow.component";
-import formDialogPanelStyles from "src/components/FormDialog/FormDialog.module.css";
-import { FormDialogRadioCategoryFieldset } from "src/components/FormDialog/FormDialogRadioCategoryFieldset.component";
-import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import {
   COLLECTION_COMMAND_REPORT_PICK_LABEL,
   COLLECTION_COMMAND_SET_LIST_PICK_REPORT_TRAINING_NOTE,
@@ -26,6 +22,10 @@ import {
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
 import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
+import Button from "src/ui/Button/Button.component";
+import formDialogPanelStyles from "src/ui/FormDialog/FormDialog.module.css";
+import { FormDialogRadioCategoryFieldset } from "src/ui/FormDialog/FormDialogRadioCategoryFieldset.component";
+import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import type { CollectionCommandSetListPickReportOpenRequest } from "src/utils/collectionCommandSetListPickReportDialogBridge";
 import { registerCollectionCommandSetListPickReportDialogOpen } from "src/utils/collectionCommandSetListPickReportDialogBridge";
 import { COLLECTION_COMMAND_SET_LIST_PICK_REPORT_CATEGORY_OPTIONS } from "src/utils/collectionCommandSetListPickReportLabels";

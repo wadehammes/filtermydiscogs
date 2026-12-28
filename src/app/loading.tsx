@@ -1,7 +1,7 @@
 "use client";
 
-import { PageLoader } from "src/components/PageLoader/PageLoader.component";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
+import { PageLoader } from "src/ui/PageLoader/PageLoader.component";
 
 const ROOT_LOADING_TITLE_ID = "root-loading-title";
 

@@ -1,4 +1,4 @@
-import { PageLoader } from "src/components/PageLoader/PageLoader.component";
+import { PageLoader } from "src/ui/PageLoader/PageLoader.component";
 import styles from "./CollectionSidePanelPlaceholder.module.css";
 
 export const CollectionSidePanelPlaceholder = () => {

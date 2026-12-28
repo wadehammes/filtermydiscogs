@@ -2,13 +2,13 @@
 
 import classNames from "classnames";
 import { type ReactNode, useMemo } from "react";
-import { DiscogsExternalLink } from "src/components/DiscogsExternalLink/DiscogsExternalLink.component";
 import { TickerNumber } from "src/components/ScrollReveal/ScrollReveal.component";
 import { useAllReleases } from "src/hooks/useFilterAtoms.hook";
 import type {
   CollectionStats,
   CollectionValue,
 } from "src/types/dashboard.types";
+import { DiscogsExternalLink } from "src/ui/DiscogsExternalLink/DiscogsExternalLink.component";
 import type { DashboardStory } from "src/utils/dashboardStory";
 import { getDashboardSegmentErrorContent } from "src/utils/getDashboardSegmentErrorContent";
 import styles from "./DashboardHero.module.css";

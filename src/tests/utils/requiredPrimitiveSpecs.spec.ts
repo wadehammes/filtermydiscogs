@@ -3,10 +3,10 @@ import { join } from "node:path";
 import { describe, expect, it } from "@jest/globals";
 
 const REQUIRED_PRIMITIVE_SPECS = [
-  "src/components/Select/Select.spec.tsx",
-  "src/components/AutocompleteSelect/AutocompleteSelect.spec.tsx",
-  "src/components/OverlayStack/OverlayStack.spec.tsx",
-  "src/components/InlinePopoverMenu/InlinePopoverMenu.spec.tsx",
+  "src/ui/Select/Select.spec.tsx",
+  "src/ui/AutocompleteSelect/AutocompleteSelect.spec.tsx",
+  "src/ui/OverlayStack/OverlayStack.spec.tsx",
+  "src/ui/InlinePopoverMenu/InlinePopoverMenu.spec.tsx",
   "src/utils/themeAppearance.spec.ts",
   "src/utils/themeInitGeneration.spec.ts",
   "src/tests/utils/mswInfraContract.spec.ts",

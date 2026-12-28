@@ -10,12 +10,9 @@ import {
   useState,
 } from "react";
 import { useForm } from "react-hook-form";
-import Button from "src/components/Button/Button.component";
 import { DonationCheckoutForm } from "src/components/DonationCheckoutForm/DonationCheckoutForm.component";
 import { SaveFilterViewDialog } from "src/components/SaveFilterViewDialog/SaveFilterViewDialog.component";
-import Select from "src/components/Select/Select.component";
 import { SettingsBooleanPreferenceToggle } from "src/components/Settings/SettingsBooleanPreferenceToggle.component";
-import { ThemeSwitcher } from "src/components/ThemeSwitcher/ThemeSwitcher.component";
 import { ABOUT_DATA_DELETION_ITEMS } from "src/constants/about.constants";
 import {
   CLEAR_ALL_DATA_ACTION_LABEL,
@@ -44,6 +41,9 @@ import { ClockThinIcon } from "src/styles/icons/ClockThinIcon.component";
 import accountDeletionCard from "src/styles/modules/account-deletion-card.module.css";
 import emailVerificationNotice from "src/styles/modules/settings-email-verification-notice.module.css";
 import type { CollectionSidePanelPreference } from "src/types/userPreferences.types";
+import Button from "src/ui/Button/Button.component";
+import Select from "src/ui/Select/Select.component";
+import { ThemeSwitcher } from "src/ui/ThemeSwitcher/ThemeSwitcher.component";
 import {
   type FilterView,
   formatFilterViewSummary,

@@ -3,9 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
-import Button from "src/components/Button/Button.component";
-import { FormDialogRadioCategoryFieldset } from "src/components/FormDialog/FormDialogRadioCategoryFieldset.component";
-import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import {
   PLAYBACK_SKIP_USER_REPORT_NOTE_MAX_LENGTH,
   type PlaybackSkipUserReportFormInput,
@@ -15,6 +12,9 @@ import {
 } from "src/lib/validation/playbackSkipUserReport.schemas";
 import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
+import Button from "src/ui/Button/Button.component";
+import { FormDialogRadioCategoryFieldset } from "src/ui/FormDialog/FormDialogRadioCategoryFieldset.component";
+import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import type { PlaybackSkipLogEntry } from "src/utils/playbackSkippedTrackLog";
 import {
   completePlaybackSkipUserReport,

@@ -5,17 +5,17 @@ import classNames from "classnames";
 import Link from "next/link";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { useCloseMenuWhenFiltersBarHidden } from "src/components/FilterViewsMenu/useCloseMenuWhenFiltersBarHidden.hook";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import {
-  InlinePopoverMenu,
-  inlinePopoverMenuStyles,
-} from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import { SaveFilterViewDialog } from "src/components/SaveFilterViewDialog/SaveFilterViewDialog.component";
 import { useFilterViews } from "src/hooks/useFilterViews.hook";
 import BookmarkIcon from "src/styles/icons/bookmark-solid.svg";
 import BookmarkOutlineIcon from "src/styles/icons/bookmark-thin.svg";
 import { CheckThinIcon } from "src/styles/icons/CheckThinIcon.component";
 import { ExpandChevronThinIcon } from "src/styles/icons/ExpandChevronThinIcon.component";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import {
+  InlinePopoverMenu,
+  inlinePopoverMenuStyles,
+} from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import styles from "./FilterViewsMenu.module.css";
 
 export interface FilterViewsMenuProps {

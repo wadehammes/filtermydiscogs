@@ -1,5 +1,4 @@
 import type { RenderResult } from "@testing-library/react";
-import { AppToaster } from "src/components/AppToaster/AppToaster.component";
 import { SupportProjectToast } from "src/components/SupportProjectToast/SupportProjectToast.component";
 import {
   dismissSupportProjectToast,
@@ -21,6 +20,7 @@ import {
 import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiMocks";
 import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import { createTestQueryClient } from "src/tests/utils/testQueryClient";
+import { AppToaster } from "src/ui/AppToaster/AppToaster.component";
 import { render } from "test-utils";
 
 jest.mock("src/api/urls");

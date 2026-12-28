@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
-import Button from "src/components/Button/Button.component";
 import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
-import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import {
   type EditCrateNameFormValues,
   editCrateNameFormSchema,
 } from "src/lib/validation/crate.schemas";
 import { zodFormResolver } from "src/lib/validation/zodFormResolver";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
+import Button from "src/ui/Button/Button.component";
+import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./EditCrateDialog.module.css";
 

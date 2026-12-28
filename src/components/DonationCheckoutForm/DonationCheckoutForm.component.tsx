@@ -1,7 +1,6 @@
 "use client";
 
 import classNames from "classnames";
-import Button from "src/components/Button/Button.component";
 import {
   DONATION_MAX_DOLLARS,
   DONATION_MIN_DOLLARS,
@@ -11,6 +10,7 @@ import {
 } from "src/constants/donate.constants";
 import { SUPPORT_PROJECT_CHECKOUT_SUBMIT_LABEL } from "src/constants/supportProjectToast.constants";
 import { useDonationCheckoutForm } from "src/hooks/useDonationCheckoutForm.hook";
+import Button from "src/ui/Button/Button.component";
 import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./DonationCheckoutForm.module.css";
 

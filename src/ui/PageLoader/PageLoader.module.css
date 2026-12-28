@@ -1,0 +1,14 @@
+.container {
+  composes: loadingpanel from "../EmptyState/empty-state.module.css";
+}
+
+.fullHeight {
+  height: 100dvh;
+  min-height: 100dvh;
+}
+
+.text {
+  color: var(--muted-foreground);
+  font-family: var(--font-family-meta);
+  font-size: var(--text-meta-xs);
+}

@@ -1,9 +1,9 @@
 "use client";
 
 import classNames from "classnames";
-import segmentedStyles from "src/styles/modules/segmented-control.module.css";
 import tableRowActionStyles from "src/styles/modules/table-row-actions.module.css";
 import stackStyles from "src/styles/modules/vertical-action-stack.module.css";
+import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
 import styles from "./ReleaseCard.module.css";
 
 type ReleaseCardOverlayLayout = "horizontal" | "vertical" | "table";

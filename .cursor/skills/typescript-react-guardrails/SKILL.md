@@ -28,7 +28,7 @@ Handbook: [conventions.md → TypeScript](../../docs/handbook/conventions.md#typ
 - **`classNames`** for combined/conditional classes (object notation for state).
 - Nav links: **`next/link`** **`Link`** with **`rel="noopener noreferrer"`** when **`target="_blank"`**.
 - Forms with input: **React Hook Form + Zod** ([`src/lib/validation/`](../../src/lib/validation/)).
-- Icon controls: **[`IconButton`](../../src/components/IconButton/IconButton.component.tsx)** — no `cloneElement` for icon hover.
+- Icon controls: **[`IconButton`](../../src/ui/IconButton/IconButton.component.tsx)** — no `cloneElement` for icon hover.
 
 ## Next.js / RSC
 

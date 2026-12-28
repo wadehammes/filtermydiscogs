@@ -4,14 +4,14 @@ import { Menu } from "@base-ui/react/menu";
 import classNames from "classnames";
 import { useCallback, useState } from "react";
 import { CreatePlaylistDialog } from "src/components/CreatePlaylistDialog/CreatePlaylistDialog.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import tracklistStyles from "src/components/ReleaseTracklist/ReleaseTracklist.module.css";
 import { ReleaseTrackRowMenuPlaylistSubmenu } from "src/components/ReleaseTrackRowMenu/ReleaseTrackRowMenuPlaylistSubmenu.component";
 import { useReleaseTracklistAddAllPlaylistController } from "src/hooks/useReleaseTracklistAddAllPlaylistController.hook";
 import type { AddPlaylistTrackBody } from "src/lib/validation/playlist.schemas";
 import { ListPlusThinIcon } from "src/styles/icons/ListPlusThinIcon.component";
 import MenuIcon from "src/styles/icons/menu-thin.svg";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import styles from "./ReleaseTracklistAddAllMenu.module.css";
 
 const ADD_ALL_MENU_LABEL = "Add all to";

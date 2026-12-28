@@ -1,8 +1,6 @@
 "use client";
 
 import { useId } from "react";
-import { ModalToolbar } from "src/components/ModalToolbar/ModalToolbar.component";
-import { WorkspaceOverlayScrollModal } from "src/components/WorkspaceOverlayScrollModal/WorkspaceOverlayScrollModal.component";
 import { DEFAULT_COLLECTION_COMMAND_SHORTCUT } from "src/constants/collectionCommand.constants";
 import {
   resolveWhatsNewBulletText,
@@ -12,6 +10,8 @@ import {
   WHATS_NEW_RELEASES,
   type WhatsNewBulletBadge,
 } from "src/constants/whatsNew.constants";
+import { ModalToolbar } from "src/ui/ModalToolbar/ModalToolbar.component";
+import { WorkspaceOverlayScrollModal } from "src/ui/WorkspaceOverlayScrollModal/WorkspaceOverlayScrollModal.component";
 import { formatShortcutForDisplay } from "src/utils/keyboardShortcut";
 import styles from "./WhatsNewModal.module.css";
 

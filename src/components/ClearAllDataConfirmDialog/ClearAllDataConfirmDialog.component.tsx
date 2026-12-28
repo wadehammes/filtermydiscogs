@@ -3,8 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
-import Button from "src/components/Button/Button.component";
-import { FormDialog } from "src/components/FormDialog/formDialogCompound";
 import {
   CLEAR_ALL_DATA_ACTION_LOADING_LABEL,
   CLEAR_ALL_DATA_CONFIRM_PHRASE,
@@ -17,6 +15,8 @@ import {
   clearAllDataConfirmFormSchema,
 } from "src/lib/validation/clearData.schemas";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
+import Button from "src/ui/Button/Button.component";
+import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./ClearAllDataConfirmDialog.module.css";
 

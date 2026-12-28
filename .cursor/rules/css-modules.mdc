@@ -12,5 +12,5 @@ Handbook: [conventions.md → CSS](../../docs/handbook/conventions.md#css-and-st
 - **Block structure:** One block class per surface; nest `&:hover`, states, and responsive rules under that block.
 - **Spacing:** Prefer flex **`gap`** over **`margin-top`** between siblings.
 - **Classes in TSX:** **`classNames`** when combining or conditioning; single static class may use `className={styles.block}` directly.
-- **Shared modules:** Import from `src/styles/modules/` paths; do not add barrel `index.ts` re-exports.
+- **Shared modules:** Import from `src/styles/modules/` or the owning primitive under `src/ui/`; do not add barrel `index.ts` re-exports.
 - After edits: **`pnpm lint:css`** on touched files.

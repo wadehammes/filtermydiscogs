@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { EmptyState } from "src/components/EmptyState/EmptyState.component";
 import { useMostCratedQuery } from "src/hooks/queries/useMostCratedQuery";
 import dashboardCardStyles from "src/styles/modules/dashboard-card.module.css";
+import { EmptyState } from "src/ui/EmptyState/EmptyState.component";
 import { definedProps } from "src/utils/definedProps";
 import { DashboardReleaseItem } from "./DashboardReleaseItem.component";
 import styles from "./MostCrated.module.css";

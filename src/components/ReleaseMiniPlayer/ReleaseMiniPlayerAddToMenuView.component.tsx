@@ -5,8 +5,6 @@ import classNames from "classnames";
 import type { MouseEvent, ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { CreateCrateDialog } from "src/components/CreateCrateDialog/CreateCrateDialog.component";
-import { IconButton } from "src/components/IconButton/IconButton.component";
-import { InlinePopoverMenu } from "src/components/InlinePopoverMenu/InlinePopoverMenu.component";
 import {
   ReleaseCrateMenuSubmenuPanel,
   ReleaseCrateMenuSubmenuTrigger,
@@ -16,6 +14,8 @@ import MinusIcon from "src/styles/icons/minus-thin.svg";
 import PlusIcon from "src/styles/icons/plus-thin.svg";
 import stackStyles from "src/styles/modules/vertical-action-stack.module.css";
 import type { DiscogsRelease } from "src/types";
+import { IconButton } from "src/ui/IconButton/IconButton.component";
+import { InlinePopoverMenu } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./ReleaseMiniPlayerAddToMenu.module.css";
 

@@ -11,12 +11,12 @@ import {
 } from "react";
 import { useForm } from "react-hook-form";
 import dashboardStyles from "src/components/AdminDashboard/AdminDashboardClient.module.css";
-import { Checkbox } from "src/components/Checkbox/Checkbox.component";
 import { DashboardSection } from "src/components/Dashboard/DashboardSection.component";
 import {
   type AdminYoutubeEmbedFormValues,
   adminYoutubeEmbedFormSchema,
 } from "src/lib/validation/adminYoutubeEmbed.schemas";
+import { Checkbox } from "src/ui/Checkbox/Checkbox.component";
 import { buildClientYoutubeEmbedUrl } from "src/utils/releasePlayback";
 import { normalizeYoutubeVideoInput } from "src/utils/userTrack";
 import {

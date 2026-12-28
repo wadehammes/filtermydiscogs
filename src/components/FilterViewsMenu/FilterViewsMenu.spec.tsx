@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { FilterViewsMenuPageObject } from "src/components/FilterViewsMenu/FilterViewsMenu.po";
-import iconButtonStyles from "src/styles/modules/icon-button.module.css";
 import {
   persistedFiltersFactory,
   userPreferencesFactory,
 } from "src/tests/factories/UserPreferences.factory";
+import iconButtonStyles from "src/ui/IconButton/icon-button.module.css";
 import { createFilterView } from "src/utils/filterViews";
 import { screen, waitFor } from "test-utils";
 import styles from "./FilterViewsMenu.module.css";

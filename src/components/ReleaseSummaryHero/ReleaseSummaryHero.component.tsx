@@ -3,7 +3,6 @@
 import classNames from "classnames";
 import Image from "next/image";
 import { type ReactNode, useMemo } from "react";
-import { HorizontalScrollRow } from "src/components/HorizontalScrollRow/HorizontalScrollRow.component";
 import { ReleaseCardMeta } from "src/components/ReleaseCard/ReleaseCardMeta.component";
 import {
   ReleaseHeaderArtistLine,
@@ -21,6 +20,7 @@ import {
 import { usePillClickHandler } from "src/hooks/usePillClickHandler.hook";
 import typographyStyles from "src/styles/modules/typography.module.css";
 import type { DiscogsLabel, DiscogsRelease } from "src/types";
+import { HorizontalScrollRow } from "src/ui/HorizontalScrollRow/HorizontalScrollRow.component";
 import { definedProps } from "src/utils/definedProps";
 import { getReleaseFormatTags } from "src/utils/formatFilterTags";
 import { getReleaseImageUrl, getResourceUrl } from "src/utils/helpers";

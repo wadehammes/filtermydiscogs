@@ -1,6 +1,6 @@
-import { ConfirmDialog } from "src/components/ConfirmDialog/ConfirmDialog.component";
 import { useCrateDrawerContext } from "src/components/CrateDrawer/useCrateDrawerContext.hook";
 import { EditCrateDialog } from "src/components/EditCrateDialog/EditCrateDialog.component";
+import { ConfirmDialog } from "src/ui/ConfirmDialog/ConfirmDialog.component";
 
 export const CrateDrawerDialogs = () => {
   const {

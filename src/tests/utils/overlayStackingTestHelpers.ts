@@ -1,6 +1,6 @@
 import { expect } from "@jest/globals";
-import dialogStyles from "src/components/AppDialog/AppDialog.module.css";
-import portalStyles from "src/styles/modules/base-ui-portal.module.css";
+import dialogStyles from "src/ui/AppDialog/AppDialog.module.css";
+import portalStyles from "src/ui/AppDialog/base-ui-portal.module.css";
 import { screen } from "test-utils";
 
 export const expectOverlayNodeUserVisible = (node: HTMLElement) => {

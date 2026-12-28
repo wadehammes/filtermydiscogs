@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import Button from "src/components/Button/Button.component";
 import {
   COOKIE_CONSENT_DESCRIPTION,
   COOKIE_CONSENT_TITLE,
 } from "src/constants/cookieConsentCopy.constants";
 import { useAnalyticsConsent } from "src/context/analyticsConsent.context";
+import Button from "src/ui/Button/Button.component";
 import styles from "./CookieConsentBanner.module.css";
 
 export const CookieConsentBanner = () => {
