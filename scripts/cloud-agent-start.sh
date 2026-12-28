@@ -84,5 +84,5 @@ if is_local_database_url "$APP_DATABASE_URL"; then
 fi
 
 if ! tmux has-session -t next-dev 2>/dev/null; then
-  tmux new-session -d -s next-dev -c "$PWD" -- bash -lc 'export PATH="/home/node/bin:/usr/local/bin:${PATH}"; pnpm dev 2>&1 | tee /tmp/next-dev.log'
+  tmux new-session -d -s next-dev -c "$PWD" -- bash -lc 'export PATH="/home/node/bin:/usr/local/bin:${PATH}"; export PLAYLISTS_FEATURE_OVERRIDE=1 NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED=1 NEXT_PUBLIC_E2E_DEPLOYMENT_UPDATE_POLLING=1 NEXT_PUBLIC_APP_BUILD_VERSION=e2e-client-build-a DISCOGS_CONSUMER_KEY="${DISCOGS_CONSUMER_KEY:-test-consumer-key}" DISCOGS_CONSUMER_SECRET="${DISCOGS_CONSUMER_SECRET:-test-consumer-secret}"; pnpm dev 2>&1 | tee /tmp/next-dev.log'
 fi

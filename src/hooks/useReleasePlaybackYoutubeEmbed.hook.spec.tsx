@@ -26,11 +26,13 @@ import {
 import { createQueueItem } from "src/utils/playbackQueue";
 import type {
   loadAndPlayYoutubeVideo,
+  postYoutubePlayerCommand,
   refreshYoutubeEmbedPlayerLayout,
   requestYoutubeEmbedPlaybackSync,
 } from "src/utils/postYoutubePlayerCommand";
 import {
   HIDDEN_TAB_YOUTUBE_PLAYER_STATE_POLL_MS,
+  YOUTUBE_PLAYER_STATE_PAUSED,
   YOUTUBE_PLAYER_STATE_PLAYING,
 } from "src/utils/youtubeIframeEvents";
 import { act, renderHook, waitFor } from "test-utils";
@@ -46,6 +48,9 @@ const mockRefreshYoutubeEmbedPlayerLayout = getMockedExport<
 const mockLoadAndPlayYoutubeVideo = getMockedExport<
   typeof loadAndPlayYoutubeVideo
 >("src/utils/postYoutubePlayerCommand", "loadAndPlayYoutubeVideo");
+const mockPostYoutubePlayerCommand = getMockedExport<
+  typeof postYoutubePlayerCommand
+>("src/utils/postYoutubePlayerCommand", "postYoutubePlayerCommand");
 
 const setEmbedWatchdogVideoIdForSpec = (
   embedSessionRef: { current: typeof initialPlaybackEmbedSessionState },
@@ -243,6 +248,7 @@ const buildHarness = ({
     playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
     playbackVideoUiLoadingTargetVideoIdRef,
     queryClient,
+    dispatchSession,
     releaseRef,
     result,
     setEmbedVideoId,
@@ -1672,5 +1678,78 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     };
     rerender({ activeVideoId: "video-b" });
     expect(setEmbedVideoId).toHaveBeenCalledWith("video-b");
+  });
+
+  it("when embed playback is already confirmed, later PLAYING infoDelivery does not re-sync the embed", () => {
+    const onEmbedInfoDelivery = jest.fn();
+    const onEmbedPlaybackConfirmed = jest.fn();
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const { playbackIframeRef, playbackVideoUiLoadingCycleStartedAtMsRef } =
+      buildHarness({
+        embedPlaybackConfirmed: true,
+        isPlaybackVideoUiLoading: false,
+        onEmbedInfoDelivery,
+        onEmbedPlaybackConfirmed,
+      });
+    playbackIframeRef.current = { contentWindow } as HTMLIFrameElement;
+    playbackVideoUiLoadingCycleStartedAtMsRef.current =
+      Date.now() - EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS;
+
+    mockRequestYoutubeEmbedPlaybackSync.mockClear();
+    mockRefreshYoutubeEmbedPlayerLayout.mockClear();
+
+    dispatchYoutubeInfoDelivery({
+      contentWindow,
+      currentTime: 4,
+      playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+    });
+    dispatchYoutubeInfoDelivery({
+      contentWindow,
+      currentTime: 5,
+      playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+    });
+
+    expect(onEmbedInfoDelivery).toHaveBeenCalledTimes(2);
+    expect(mockRequestYoutubeEmbedPlaybackSync).not.toHaveBeenCalled();
+    expect(mockRefreshYoutubeEmbedPlayerLayout).not.toHaveBeenCalled();
+    expect(onEmbedPlaybackConfirmed).not.toHaveBeenCalled();
+  });
+
+  it("when embed playback is already confirmed, a same-video sync does not swallow a later pause", () => {
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const { dispatchSession, embedVideoIdRef, playbackIframeRef, result } =
+      buildHarness({
+        embedPlaybackConfirmed: true,
+        isPaused: false,
+        isPlaybackEmbedMounted: true,
+        isPlaying: true,
+      });
+    playbackIframeRef.current = { contentWindow } as HTMLIFrameElement;
+    embedVideoIdRef.current = "same-video-id";
+
+    result.current.syncEmbedToVideoId("same-video-id");
+
+    dispatchYoutubeInfoDelivery({
+      contentWindow,
+      currentTime: 4,
+      playerState: YOUTUBE_PLAYER_STATE_PLAYING,
+    });
+
+    mockPostYoutubePlayerCommand.mockClear();
+    dispatchSession.mockClear();
+
+    dispatchYoutubePlayerState({
+      contentWindow,
+      playerState: YOUTUBE_PLAYER_STATE_PAUSED,
+    });
+
+    expect(
+      mockPostYoutubePlayerCommand.mock.calls.filter(
+        ([commandInput]) => commandInput.command === "playVideo",
+      ),
+    ).toEqual([]);
+    expect(dispatchSession).toHaveBeenCalledWith({ type: "PAUSE" });
   });
 });

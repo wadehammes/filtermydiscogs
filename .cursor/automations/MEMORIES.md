@@ -10,13 +10,11 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
-| 2026-12-28 | `collection-401-auth-recheck-retry` | `syncAuthQueryCache` used raw `checkAuth`, so a collection/crate 401 recheck skipped the username-cookie retry and could bounce a signed-in user home | https://github.com/wadehammes/filtermydiscogs/pull/1829 | open |
 
 ## sentry-incident
 
 | Date (ET) | Key | Summary (one line: root cause) | PR | Status |
 | --------- | --- | ------------------------------ | --- | ------ |
-| 2026-12-28 | FMD-NEXTJS-25 | React removeChild on /collection YouTube override modal — browser translate / DOM skew; translate=no + beforeSend filter | https://github.com/wadehammes/filtermydiscogs/pull/1834 | open |
 
 ## weekly-ops
 
@@ -33,7 +31,6 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 | 2025-12-25 | `src/lib/api-helpers.ts` | Spec: createErrorResponse, rate-limit 429, auth+rate-limit helpers, audit wrapper | #1805 | merged |
 | 2025-12-26 | `src/atoms/filters.atoms.ts` | Integration: AddExcludedStyle filters list; ApplySessionFilters excluded styles + palette disabled pref hook spec | #1813 | merged |
 | 2025-12-27 | `src/hooks/useReleasePlaybackDockControls.hook.ts` | Hook spec: reset-key fallbacks, seek clamp, volume + unmute-from-zero dock transport | #1819 | merged |
-| 2025-12-28 | `src/hooks/useDraggablePanel.hook.ts` | Hook spec: drag-pending cancel + resize persist to sessionStorage | #1828 | open |
 
 ## handbook-fallow
 
@@ -56,4 +53,4 @@ Interactive sessions: same keys as other sections when applicable (`FMD-NEXTJS-*
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
-| 2026-12-27 | api/auth/check | Deploy-toast refresh kicked users to login because `/api/auth/check` cleared cookies on any 401, including requests with no `discogs_session` | https://github.com/wadehammes/filtermydiscogs/pull/1825 | open |
+| 2026-12-28 | e2e-full-suite-hang | Confirmed PLAYING infoDelivery re-synced the mock embed and livelocked full e2e; cloud runs also used 2 workers | [#1837](https://github.com/wadehammes/filtermydiscogs/pull/1837) | open |

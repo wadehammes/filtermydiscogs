@@ -282,6 +282,19 @@ export const useReleasePlaybackYoutubeEmbed = ({
         return false;
       }
 
+      if (selectEmbedPlaybackConfirmed(embedSessionRef.current)) {
+        const laterConfirmedPlayingTick =
+          playerState === YOUTUBE_PLAYER_STATE_PLAYING ||
+          (playerState === undefined && infoDeliveryCurrentTime !== undefined);
+
+        if (laterConfirmedPlayingTick) {
+          pendingPlayFromGestureRef.current = false;
+          embedTrackSwitchGraceUntilRef.current = 0;
+        }
+
+        return laterConfirmedPlayingTick;
+      }
+
       if (
         !tryAllowAudibleEmbedPlaybackConfirm({
           imperativeEmbedLoadStartedAtMs:

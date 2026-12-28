@@ -3,6 +3,7 @@ if (process.env.NO_COLOR !== undefined) {
 }
 
 import { mkdirSync } from "node:fs";
+import { cpus } from "node:os";
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import {
@@ -18,6 +19,10 @@ import {
   E2E_TAG_MOBILE_ONLY_GREP,
   E2E_TAG_SMOKE_GREP_INVERT,
 } from "./e2e/e2eProjectTags.constants";
+import {
+  isCloudAgentE2eRuntime,
+  resolveE2eWorkerCount,
+} from "./e2e/e2eWorkerCount";
 import { E2E_SMOKE_SPEC_FILES } from "./e2e/smokeSpecs.constants";
 import { RESPONSIVE_VIEWPORT_PRESETS } from "./src/constants/layoutMediaQueries";
 import { DISCOGS_OAUTH_TEST_ENV } from "./src/tests/discogsOAuthTestEnv";
@@ -87,16 +92,15 @@ const e2eWebServerEnv = {
     DISCOGS_OAUTH_TEST_ENV.DISCOGS_CONSUMER_SECRET,
 };
 
-const ciWorkerCount = Number(process.env.E2E_CI_WORKERS ?? 4);
-
-const workers = (() => {
-  if (isCi) {
-    return Number.isFinite(ciWorkerCount) && ciWorkerCount > 0
-      ? ciWorkerCount
-      : 4;
-  }
-  return undefined;
-})();
+const workers = resolveE2eWorkerCount({
+  isCi,
+  isCloudAgent: isCloudAgentE2eRuntime(),
+  cpuCount: cpus().length,
+  ciWorkerCount: Number(process.env.E2E_CI_WORKERS ?? 4),
+  ...(process.env.E2E_WORKERS === undefined
+    ? {}
+    : { cloudWorkerCount: Number(process.env.E2E_WORKERS) }),
+});
 
 export default defineConfig({
   testDir: "./e2e",
