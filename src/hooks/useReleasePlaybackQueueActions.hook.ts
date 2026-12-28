@@ -314,11 +314,15 @@ export const useReleasePlaybackQueueActions = ({
         lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
         embedVideoId: embedVideoIdRef.current,
       });
+      const playingUploadVideoId =
+        lastSyncedActiveVideoIdRef.current?.trim() ||
+        activeVideoIdRef.current?.trim() ||
+        null;
 
       const shouldForceReloadSameUploadQueueAdvance =
         Boolean(resolvedYoutubeVideoId) &&
         sameUploadQueueAdvance &&
-        resolvedYoutubeVideoId === priorCommittedUploadVideoId;
+        resolvedYoutubeVideoId === playingUploadVideoId;
       let preparedEmbedVideoId: string | null = null;
 
       if (resolvedYoutubeVideoId) {
