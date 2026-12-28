@@ -1,5 +1,5 @@
-import { useMemo } from "react";
 import { useTheme } from "src/context/theme.context";
+import type { PaletteTheme } from "src/types/userPreferences.types";
 
 export const CHART_COLOR_COUNT = 13;
 
@@ -24,7 +24,7 @@ const CHART_COLORS_SSR_FALLBACK = [
   "#fce3e9",
 ] as const;
 
-const readChartColorsFromDocument = (): string[] => {
+const readChartColorsForTheme = (_resolvedTheme: PaletteTheme): string[] => {
   if (typeof document === "undefined") {
     return [...CHART_COLORS_SSR_FALLBACK];
   }
@@ -53,5 +53,5 @@ export const getChartColor = (colors: string[], index: number): string => {
 export const useChartColors = () => {
   const { resolvedTheme } = useTheme();
 
-  return useMemo(() => readChartColorsFromDocument(), [resolvedTheme]);
+  return readChartColorsForTheme(resolvedTheme);
 };
