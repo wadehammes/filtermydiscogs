@@ -18,13 +18,13 @@ Voice, **color behavior**, and **label grammar** for marketing and app chrome. T
 
 ## Section labels
 
-| Context | Class / component | Module |
-| ------- | ----------------- | ------ |
-| Public marketing (About, Contact, donation) | `marketingSectionLabel` | [`marketing-labels.module.css`](src/styles/modules/marketing-labels.module.css) |
-| Logged-in section lead-ins (dashboard heroes, health cards) | `appsectionlabel` | same (`composes: appsectionlabel` — lowercase selector) |
-| Form controls, crate menus, dense table column heads | `.label` in field-label | [`field-label.module.css`](src/styles/modules/field-label.module.css) — uppercase mono |
-| Nav wordmark | `typography.siteWordmark` | [`typography.module.css`](src/styles/modules/typography.module.css) — small-caps header only |
-| Literal / syntax chips | `Badge` `variant="syntax"` | [`src/ui/Badge`](src/ui/Badge/Badge.component.tsx) |
+| Context                                                     | Class / component          | Module                                                                                       |
+| ----------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------- |
+| Public marketing (About, Contact, donation)                 | `marketingSectionLabel`    | [`marketing-labels.module.css`](src/styles/modules/marketing-labels.module.css)              |
+| Logged-in section lead-ins (dashboard heroes, health cards) | `appsectionlabel`          | same (`composes: appsectionlabel` — lowercase selector)                                      |
+| Form controls, crate menus, dense table column heads        | `.label` in field-label    | [`field-label.module.css`](src/styles/modules/field-label.module.css) — uppercase mono       |
+| Nav wordmark                                                | `typography.siteWordmark`  | [`typography.module.css`](src/styles/modules/typography.module.css) — small-caps header only |
+| Literal / syntax chips                                      | `Badge` `variant="syntax"` | [`src/ui/Badge`](src/ui/Badge/Badge.component.tsx)                                           |
 
 **Do not** add new uppercase tracked mono eyebrows on marketing or dashboard section intros. **Do not** use fake interactive chips on pre-auth heroes—the product preview carries UI proof.
 
