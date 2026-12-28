@@ -1,0 +1,39 @@
+.elevated {
+  --surface: var(--card);
+
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  composes: theme-surface-elevated from global;
+  transition: border-color var(--transition-fast);
+  width: 100%;
+
+  &:hover {
+    border-color: var(--input);
+  }
+}
+
+.interactive {
+  composes: elevated;
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  overflow: hidden;
+  text-decoration: none;
+  transition:
+    border-color var(--transition-bounce),
+    transform var(--transition-bounce);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--input);
+      box-shadow: var(--shadow-lg);
+      color: inherit;
+      text-decoration: none;
+      transform: translateY(-2px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.985);
+  }
+}

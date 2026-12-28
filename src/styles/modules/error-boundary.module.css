@@ -15,21 +15,14 @@
   padding: var(--space-6) var(--space-4);
 }
 
-.card {
-  --surface: var(--card);
-
+.fallbackCard {
   align-items: center;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  composes: theme-surface-elevated from global;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   max-width: 28rem;
   padding: var(--space-8) var(--space-6);
   text-align: center;
-  width: 100%;
 }
 
 .titlePage {
