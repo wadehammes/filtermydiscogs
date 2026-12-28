@@ -1,6 +1,5 @@
 "use client";
 
-import { Tooltip } from "@base-ui/react/tooltip";
 import classNames from "classnames";
 import { SearchBar } from "src/components/SearchBar/SearchBar.component";
 import {
@@ -11,7 +10,7 @@ import { useAuth } from "src/context/auth.context";
 import { useUserPreferencesQuery } from "src/hooks/queries/useUserPreferencesQuery";
 import { SparklesThinIcon } from "src/styles/icons/SparklesThinIcon.component";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
-import tooltipStyles from "src/styles/modules/base-ui-tooltip.module.css";
+import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
 import { buildCollectionCommandOpenTooltip } from "src/utils/buildCollectionCommandOpenTooltip";
 import { openCollectionCommandPalette } from "src/utils/collectionCommandPaletteBridge";
 import styles from "./CollectionSearchCommandSegment.module.css";
@@ -73,14 +72,8 @@ export const CollectionSearchCommandSegment = ({
               </span>
             </Tooltip.Trigger>
             <Tooltip.Portal>
-              <Tooltip.Positioner
-                align="center"
-                className={tooltipStyles.tooltippositioner}
-                side="top"
-              >
-                <Tooltip.Popup className={tooltipStyles.tooltippopupwide}>
-                  {tooltipText}
-                </Tooltip.Popup>
+              <Tooltip.Positioner align="center" side="top">
+                <Tooltip.Popup wide>{tooltipText}</Tooltip.Popup>
               </Tooltip.Positioner>
             </Tooltip.Portal>
           </Tooltip.Root>

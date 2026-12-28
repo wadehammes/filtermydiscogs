@@ -1,12 +1,12 @@
 "use client";
 
-import { Tooltip } from "@base-ui/react/tooltip";
 import classNames from "classnames";
 import {
   formatSimilarReleaseCountLabel,
   RELEASE_SIMILAR_COUNT_TOOLTIP,
 } from "src/constants/releaseSimilarSidebar.constants";
 import segmentedStyles from "src/ui/SegmentedControl/segmented-control.module.css";
+import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
 import styles from "./ReleaseSimilarSidebar.module.css";
 
 type ReleaseSimilarSidebarCountSegmentProps = {
@@ -34,11 +34,7 @@ export const ReleaseSimilarSidebarCountSegment = ({
         {formatSimilarReleaseCountLabel(totalSimilarMatchCount)}
       </Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Positioner
-          align="start"
-          className={styles.countTooltipPositioner}
-          side="top"
-        >
+        <Tooltip.Positioner align="start" side="top">
           <Tooltip.Popup className={styles.countTooltipPopup}>
             {RELEASE_SIMILAR_COUNT_TOOLTIP}
           </Tooltip.Popup>

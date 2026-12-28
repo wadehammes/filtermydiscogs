@@ -1,6 +1,5 @@
 "use client";
 
-import { Tooltip } from "@base-ui/react/tooltip";
 import classNames from "classnames";
 import playlistStyles from "src/components/PublicPlaylist/PublicPlaylist.module.css";
 import {
@@ -10,6 +9,7 @@ import {
 } from "src/constants/publicReleaseListen.constants";
 import InfoCircleThinIcon from "src/styles/icons/info-circle-thin.svg";
 import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
+import { Tooltip } from "src/ui/Tooltip/Tooltip.component";
 import styles from "./PublicReleaseNoPlayableTracksNote.module.css";
 
 export const PublicReleaseNoPlayableTracksNote = () => (
@@ -31,12 +31,8 @@ export const PublicReleaseNoPlayableTracksNote = () => (
           <InfoCircleThinIcon aria-hidden />
         </Tooltip.Trigger>
         <Tooltip.Portal>
-          <Tooltip.Positioner
-            align="start"
-            className={styles.tooltipPositioner}
-            side="top"
-          >
-            <Tooltip.Popup className={styles.tooltipPopup}>
+          <Tooltip.Positioner align="start" side="top">
+            <Tooltip.Popup wide>
               {PUBLIC_RELEASE_NO_PLAYABLE_TRACKS_INFO_TOOLTIP}
             </Tooltip.Popup>
           </Tooltip.Positioner>
