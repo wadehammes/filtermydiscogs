@@ -32,6 +32,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 | 2025-12-25 | `src/lib/api-helpers.ts` | Spec: createErrorResponse, rate-limit 429, auth+rate-limit helpers, audit wrapper | #1805 | merged |
 | 2025-12-26 | `src/atoms/filters.atoms.ts` | Integration: AddExcludedStyle filters list; ApplySessionFilters excluded styles + palette disabled pref hook spec | #1813 | merged |
 | 2025-12-27 | `src/hooks/useReleasePlaybackDockControls.hook.ts` | Hook spec: reset-key fallbacks, seek clamp, volume + unmute-from-zero dock transport | #1819 | merged |
+| 2025-12-28 | `src/hooks/useDraggablePanel.hook.ts` | Hook spec: drag-pending cancel + resize persist to sessionStorage | #1828 | open |
 
 ## handbook-fallow
 

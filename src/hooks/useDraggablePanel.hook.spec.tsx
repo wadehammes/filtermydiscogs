@@ -340,6 +340,146 @@ describe("useDraggablePanel", () => {
     panel.remove();
   });
 
+  it("when pointer lifts before the drag threshold, does not enter dragging state", async () => {
+    const { result } = renderHook(() =>
+      useDraggablePanel({
+        enabled: true,
+        storageKey: "pending-drag-panel-layout",
+      }),
+    );
+
+    const panel = document.createElement("div");
+    document.body.appendChild(panel);
+
+    jest.spyOn(panel, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      width: 320,
+      height: 200,
+      top: 0,
+      left: 0,
+      right: 320,
+      bottom: 200,
+      toJSON: () => ({}),
+    });
+
+    act(() => {
+      result.current.panelRef.current = panel;
+      result.current.handlePointerDown({
+        preventDefault: jest.fn(),
+        currentTarget: { setPointerCapture: jest.fn() },
+        target: panel,
+        clientX: 40,
+        clientY: 40,
+        pointerId: 8,
+      } as unknown as React.PointerEvent<HTMLElement>);
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => {
+      fireEvent.pointerMove(window, {
+        clientX: 42,
+        clientY: 41,
+        pointerId: 8,
+        buttons: 1,
+      });
+    });
+
+    act(() => {
+      fireEvent.pointerUp(window, { pointerId: 8 });
+    });
+
+    expect(result.current.isDragging).toBe(false);
+    expect(result.current.position).toBeNull();
+
+    panel.remove();
+  });
+
+  it("when resize ends, persists the updated scale to sessionStorage", async () => {
+    const { result } = renderHook(() =>
+      useDraggablePanel({
+        enabled: true,
+        storageKey: "resize-persist-panel-layout",
+      }),
+    );
+
+    const panel = document.createElement("div");
+    panel.dataset.chromeHeight = "48";
+    document.body.appendChild(panel);
+
+    jest.spyOn(panel, "getBoundingClientRect").mockReturnValue({
+      x: 80,
+      y: 90,
+      width: 320,
+      height: 200,
+      top: 90,
+      left: 80,
+      right: 400,
+      bottom: 290,
+      toJSON: () => ({}),
+    });
+
+    act(() => {
+      result.current.panelRef.current = panel;
+    });
+
+    act(() => {
+      result.current.handleResizePointerDown("se")({
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+        currentTarget: { setPointerCapture: jest.fn() },
+        clientX: 390,
+        clientY: 280,
+        pointerId: 9,
+      } as unknown as React.PointerEvent<HTMLElement>);
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => {
+      fireEvent.pointerMove(window, {
+        clientX: 450,
+        clientY: 320,
+        pointerId: 9,
+        buttons: 1,
+      });
+    });
+
+    await act(async () => {
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(resolve);
+        });
+      });
+    });
+
+    act(() => {
+      fireEvent.pointerUp(window, { pointerId: 9 });
+    });
+
+    await waitFor(() => {
+      expect(result.current.isResizing).toBe(false);
+    });
+
+    await waitFor(() => {
+      const stored = sessionStorage.getItem("resize-persist-panel-layout");
+      expect(stored).not.toBeNull();
+      const parsed = JSON.parse(stored ?? "{}") as {
+        position: { x: number; y: number };
+        scale: number;
+      };
+      expect(parsed.scale).toBeGreaterThan(DEFAULT_VIDEO_PANEL_INITIAL_SCALE);
+      expect(parsed.position).toEqual({ x: 80, y: 90 });
+    });
+
+    panel.remove();
+  });
+
   it("when drag ends, persists the floating position to sessionStorage", async () => {
     const { result } = renderHook(() =>
       useDraggablePanel({
