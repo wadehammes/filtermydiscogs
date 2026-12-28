@@ -489,6 +489,11 @@ export const useReleasePlaybackYoutubeEmbed = ({
 
       beginPlaybackDockVolumeForVideo(videoId);
       pendingPlayFromGestureRef.current = true;
+      if (options?.forceReload) {
+        lastInfoDeliveryCurrentTimeRef.current = undefined;
+        lastYoutubeEmbedPlayerStateRef.current = undefined;
+        onImperativeEmbedLoadStarted?.();
+      }
       loadAndPlayYoutubeVideo({
         iframe: playbackIframeRef.current,
         videoId,
@@ -502,7 +507,10 @@ export const useReleasePlaybackYoutubeEmbed = ({
       isPlaybackEmbedMounted,
       pendingPlayFromGestureRef,
       playbackIframeRef,
+      lastInfoDeliveryCurrentTimeRef,
+      lastYoutubeEmbedPlayerStateRef,
       markEmbedTrackSwitchGrace,
+      onImperativeEmbedLoadStarted,
       schedulePlayFromGestureAttempts,
       setEmbedVideoId,
       syncEmbedPlaybackState,
@@ -584,7 +592,10 @@ export const useReleasePlaybackYoutubeEmbed = ({
   );
 
   const prefetchQueueItemEmbed = useCallback(
-    (item: PlaybackQueueItem) => {
+    (
+      item: PlaybackQueueItem,
+      options?: { forceReloadWhenSameUpload?: boolean },
+    ) => {
       const itemReleaseId = parseReleaseId(item.release);
 
       if (itemReleaseId === null) {
@@ -608,8 +619,26 @@ export const useReleasePlaybackYoutubeEmbed = ({
             userYoutubeIdOverride,
           });
 
+          if (!videoId) {
+            return;
+          }
+
+          const playingUploadVideoId = resolvePlayingUploadVideoId({
+            lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
+            activeVideoId: activeVideoIdRef.current,
+          });
+          const shouldForceReloadSameUpload =
+            options?.forceReloadWhenSameUpload === true &&
+            (playingUploadVideoId === videoId ||
+              embedVideoIdRef.current === videoId);
+
+          if (shouldForceReloadSameUpload) {
+            lastSyncedActiveVideoIdRef.current = videoId;
+            syncEmbedToVideoId(videoId, { forceReload: true });
+            return;
+          }
+
           if (
-            !videoId ||
             lastSyncedActiveVideoIdRef.current === videoId ||
             embedVideoIdRef.current === videoId
           ) {
@@ -621,6 +650,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
         .catch(() => undefined);
     },
     [
+      activeVideoIdRef,
       embedVideoIdRef,
       lastSyncedActiveVideoIdRef,
       queryClient,

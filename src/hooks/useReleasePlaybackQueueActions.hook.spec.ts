@@ -518,6 +518,103 @@ describe("useReleasePlaybackQueueActions", () => {
     expect(settleSameUploadQueueAdvance).not.toHaveBeenCalled();
   });
 
+  it("when playNext force-reloads the same upload, arms video UI loading before reloading the embed", () => {
+    const priorRelease = releaseFactory.withDisplayDefaults({
+      instance_id: "9001",
+    });
+    const nextRelease = releaseFactory.withDisplayDefaults({
+      instance_id: "9002",
+    });
+    const sharedVideoId = "abc12345678";
+    const nextItem = createQueueItem({
+      release: nextRelease,
+      trackPosition: "A1",
+      trackTitle: "Other album track",
+      youtubeVideoId: sharedVideoId,
+    });
+    const callOrder: string[] = [];
+    const beginPlaybackVideoUiLoading = jest.fn(() => {
+      callOrder.push("loading");
+    });
+    const syncEmbedToVideoId = jest.fn(() => {
+      callOrder.push("sync");
+    });
+    const queueRef = { current: [nextItem] };
+
+    const { result } = renderHook(() =>
+      useReleasePlaybackQueueActions({
+        isPlaybackEmbedMounted: true,
+        resetDockEmbedProgress: jest.fn(),
+        dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
+        setNowPlayingQueueItem: jest.fn(),
+        setPlaybackDockTargetVideoId: jest.fn(),
+        setPlaybackTrackTitleOverride: jest.fn(),
+        setShouldAutoplayEmbed: jest.fn(),
+        setIsPlaybackEmbedMounted: jest.fn(),
+        setPlaybackVideoTransitionTargetId: jest.fn(),
+        setPlaybackVideoUiLoadingTargetId: jest.fn(),
+        clearPlaybackVideoUiLoading: jest.fn(),
+        resetEmbedSession: jest.fn(),
+        beginPlaybackVideoUiLoading,
+        markEmbedTrackSwitchGrace: jest.fn(),
+        prepareQueueAdvancePlayback: jest.fn(),
+        settleSameUploadQueueAdvance: jest.fn(),
+        setEmbedVideoId: jest.fn(),
+        clearPlayFromGestureRetries: jest.fn(),
+        syncEmbedToVideoId,
+        syncEmbedForQueueItem: jest.fn(() => sharedVideoId),
+        prefetchQueueItemEmbed: jest.fn(),
+        setUpcomingQueue: jest.fn(),
+        updateUpcomingQueue: jest.fn(
+          (updater: (previous: (typeof nextItem)[]) => (typeof nextItem)[]) => {
+            queueRef.current = updater(queueRef.current);
+          },
+        ),
+        maybePushCurrentToHistory: jest.fn(),
+        prependCurrentToUpcoming: jest.fn(),
+        tryAutoStartOnEmptyQueue: () => false,
+        extendQueueTail: async () => false,
+        playNextRef: { current: () => {} },
+        extendQueueTailRef: { current: async () => false },
+        startPlaybackRef: { current: () => {} },
+        refs: {
+          awaitingResumeGestureRef: { current: false },
+          pendingPlayFromGestureRef: { current: false },
+          shouldRebuildAlbumQueueRef: { current: false },
+          similarQueueModeRef: { current: createSimilarQueueMode(false) },
+          similarQueueGenerationRef: { current: 0 },
+          extendQueueWithSimilarReleasesRef: { current: true },
+          similarQueueTailToastShownRef: { current: false },
+          queueManuallyExtendedRef: { current: false },
+          similarQueueSuppressedAfterClearRef: { current: false },
+          releaseRef: { current: priorRelease },
+          queueRef,
+          playbackHistoryRef: { current: [] },
+          isPlayingRef: { current: true },
+          isPausedRef: { current: false },
+          releaseDetailIdRef: { current: priorRelease.basic_information.id },
+          tracksRef: { current: [] },
+          lastSyncedActiveVideoIdRef: { current: sharedVideoId },
+          matchedActiveVideoIdRef: { current: sharedVideoId },
+          activeVideoIdRef: { current: sharedVideoId },
+          embedVideoIdRef: { current: sharedVideoId },
+          activeTrackPositionRef: { current: "A1" },
+          isReleasePreviewRef: { current: false },
+          playbackSkipSurfaceRef: { current: "unknown" },
+          embedSessionRef: { current: confirmedPlaybackEmbedSessionState },
+        },
+      }),
+    );
+
+    result.current.playNext();
+
+    expect(callOrder.indexOf("loading")).toBeGreaterThanOrEqual(0);
+    expect(callOrder.indexOf("sync")).toBeGreaterThanOrEqual(0);
+    expect(callOrder.indexOf("loading")).toBeLessThan(
+      callOrder.indexOf("sync"),
+    );
+  });
+
   it("when playNext advances to another unpersisted row on the same upload, force-reloads via syncEmbedForQueueItem", () => {
     const priorRelease = releaseFactory.withDisplayDefaults({
       instance_id: "9001",

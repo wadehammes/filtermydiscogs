@@ -422,6 +422,33 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
     expect(lastLoadAndPlayCall?.[0]?.videoId).toBe(committedVideoId);
   });
 
+  it("when syncEmbedToVideoId force-reloads, notifies imperative load started before loadAndPlay", () => {
+    const {
+      embedVideoIdRef,
+      playbackIframeRef,
+      playbackVideoUiLoadingEmbedLoadStartedAtMsRef,
+      result,
+    } = buildHarness({
+      embedPlaybackConfirmed: true,
+      isPlaybackEmbedMounted: true,
+    });
+    const committedVideoId = "commitVid01";
+    const iframe = {
+      contentWindow: { postMessage: jest.fn() },
+    } as unknown as HTMLIFrameElement;
+    playbackIframeRef.current = iframe;
+    embedVideoIdRef.current = committedVideoId;
+    mockLoadAndPlayYoutubeVideo.mockImplementation(() => {
+      expect(
+        playbackVideoUiLoadingEmbedLoadStartedAtMsRef.current,
+      ).not.toBeNull();
+    });
+
+    result.current.syncEmbedToVideoId(committedVideoId, { forceReload: true });
+
+    expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalled();
+  });
+
   it("when forceReloadWhenSameUpload targets a different upload, leaves the load to the persistent iframe", () => {
     const {
       activeVideoIdRef,
@@ -584,6 +611,76 @@ describe("useReleasePlaybackYoutubeEmbed", () => {
       expect(setEmbedVideoId).toHaveBeenCalledWith(prefetchVideoId);
     });
 
+    expect(lastSyncedActiveVideoIdRef.current).toBe(playingVideoId);
+  });
+
+  it("when prefetch resolves the playing upload after a pending same-upload queue advance, force-reloads the embed", async () => {
+    jest.useRealTimers();
+    const {
+      embedVideoIdRef,
+      lastSyncedActiveVideoIdRef,
+      playbackIframeRef,
+      queryClient,
+      releaseRef,
+      result,
+    } = buildHarness({
+      embedPlaybackConfirmed: true,
+      isPlaybackEmbedMounted: true,
+    });
+
+    const release = releaseRef.current;
+    const releaseId = String(release.basic_information.id ?? 1);
+    const playingVideoId = "abc12345678";
+    const iframe = {
+      contentWindow: { postMessage: jest.fn() },
+    } as unknown as HTMLIFrameElement;
+
+    playbackIframeRef.current = iframe;
+    embedVideoIdRef.current = playingVideoId;
+    lastSyncedActiveVideoIdRef.current = playingVideoId;
+
+    const detail = discogsReleaseJsonFactory.withTracklistAndVideos({
+      id: Number(releaseId),
+      tracklist: [
+        discogsTrackFactory.build({
+          position: "A1",
+          title: "First",
+          type_: "track",
+        }),
+      ],
+      videos: [
+        discogsVideoFactory.youtube({
+          uri: `https://www.youtube.com/watch?v=${playingVideoId}`,
+          title: "First",
+        }),
+      ],
+    });
+
+    queryClient.setQueryData(
+      discogsReleaseQueryOptions(releaseId).queryKey,
+      detail,
+    );
+    jest.spyOn(queryClient, "fetchQuery").mockResolvedValue(detail);
+
+    const queueItem = createQueueItem({
+      release,
+      trackPosition: "A1",
+      trackTitle: "First",
+    });
+
+    act(() => {
+      result.current.prefetchQueueItemEmbed(queueItem, {
+        forceReloadWhenSameUpload: true,
+      });
+    });
+
+    await waitFor(() => {
+      expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalled();
+    });
+    const lastLoadAndPlayCall = mockLoadAndPlayYoutubeVideo.mock.calls.at(-1);
+
+    expect(lastLoadAndPlayCall?.[0]?.iframe).toBe(iframe);
+    expect(lastLoadAndPlayCall?.[0]?.videoId).toBe(playingVideoId);
     expect(lastSyncedActiveVideoIdRef.current).toBe(playingVideoId);
   });
 

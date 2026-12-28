@@ -146,7 +146,10 @@ interface UseReleasePlaybackQueueActionsParams {
     item: PlaybackQueueItem,
     options?: { forceReload?: boolean; forceReloadWhenSameUpload?: boolean },
   ) => string | null;
-  prefetchQueueItemEmbed: (item: PlaybackQueueItem) => void;
+  prefetchQueueItemEmbed: (
+    item: PlaybackQueueItem,
+    options?: { forceReloadWhenSameUpload?: boolean },
+  ) => void;
   setUpcomingQueue: (nextQueue: PlaybackQueueItem[]) => void;
   updateUpcomingQueue: (
     updater: (previousQueue: PlaybackQueueItem[]) => PlaybackQueueItem[],
@@ -319,6 +322,23 @@ export const useReleasePlaybackQueueActions = ({
         lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
         activeVideoId: activeVideoIdRef.current,
       });
+      let didBeginPlaybackVideoUiLoading = false;
+      const beginPlaybackVideoUiLoadingOnce = (
+        targetVideoId: string | null,
+      ) => {
+        if (!didBeginPlaybackVideoUiLoading) {
+          beginPlaybackVideoUiLoading();
+          didBeginPlaybackVideoUiLoading = true;
+        }
+
+        if (targetVideoId) {
+          setPlaybackVideoUiLoadingTargetId(targetVideoId);
+        }
+      };
+
+      if (autoplay && !startPaused && sameUploadQueueAdvance) {
+        beginPlaybackVideoUiLoadingOnce(resolvedYoutubeVideoId ?? null);
+      }
 
       let preparedEmbedVideoId: string | null = null;
 
@@ -348,7 +368,14 @@ export const useReleasePlaybackQueueActions = ({
           preparedEmbedVideoId === playingUploadVideoId);
 
       if (!preparedEmbedVideoId) {
-        prefetchQueueItemEmbed(item);
+        prefetchQueueItemEmbed(
+          item,
+          definedProps({
+            forceReloadWhenSameUpload: sameUploadQueueAdvance
+              ? true
+              : undefined,
+          }),
+        );
       }
 
       setPlaybackDockTargetVideoId(
@@ -440,8 +467,7 @@ export const useReleasePlaybackQueueActions = ({
           setPlaybackVideoTransitionTargetId(preparedEmbedVideoId);
         }
 
-        beginPlaybackVideoUiLoading();
-        setPlaybackVideoUiLoadingTargetId(preparedEmbedVideoId);
+        beginPlaybackVideoUiLoadingOnce(preparedEmbedVideoId);
       } else if (
         autoplay &&
         !startPaused &&
@@ -449,8 +475,7 @@ export const useReleasePlaybackQueueActions = ({
         !shouldShowPlaybackVideoLoading &&
         embedPlaybackUnconfirmed
       ) {
-        beginPlaybackVideoUiLoading();
-        setPlaybackVideoUiLoadingTargetId(preparedEmbedVideoId);
+        beginPlaybackVideoUiLoadingOnce(preparedEmbedVideoId);
       }
 
       const shouldSettleSameUploadQueueAdvance =
