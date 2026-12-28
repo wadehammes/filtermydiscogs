@@ -7,7 +7,7 @@ import {
 } from "src/lib/validation/crate.schemas";
 import { zodFormResolver } from "src/lib/validation/zodFormResolver";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./EditCrateDialog.module.css";

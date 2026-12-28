@@ -2,7 +2,7 @@
 
 import classNames from "classnames";
 import { MOSAIC_CONSTANTS } from "src/constants/mosaic";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import Select from "src/ui/Select/Select.component";
 import styles from "./MosaicClient.module.css";
 

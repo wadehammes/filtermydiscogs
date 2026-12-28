@@ -6,7 +6,7 @@ import {
   getReleaseModalDetailLoadErrorContent,
   ReleaseModalDetailLoadErrorKind,
 } from "src/components/ReleaseModal/releaseModalDetailLoadError";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { DiscogsExternalLink } from "src/ui/DiscogsExternalLink/DiscogsExternalLink.component";
 
 interface ReleaseModalPlaybackLoadErrorProps {

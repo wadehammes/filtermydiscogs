@@ -41,7 +41,7 @@ import { ClockThinIcon } from "src/styles/icons/ClockThinIcon.component";
 import accountDeletionCard from "src/styles/modules/account-deletion-card.module.css";
 import emailVerificationNotice from "src/styles/modules/settings-email-verification-notice.module.css";
 import type { CollectionSidePanelPreference } from "src/types/userPreferences.types";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import Select from "src/ui/Select/Select.component";
 import { ThemeSwitcher } from "src/ui/ThemeSwitcher/ThemeSwitcher.component";
 import {

@@ -18,7 +18,7 @@ import {
 } from "src/lib/validation/userTrack.schemas";
 import modalFormFieldStyles from "src/styles/modules/modal-form-field.module.css";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import { definedProps } from "src/utils/definedProps";

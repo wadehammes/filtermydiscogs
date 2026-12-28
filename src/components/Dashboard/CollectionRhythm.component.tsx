@@ -13,7 +13,7 @@ import type {
   AcquisitionStreaksSummary,
   YearInReviewTimeframe,
 } from "src/types/dashboard.types";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import Select from "src/ui/Select/Select.component";
 import { getChartColor, useChartColors } from "src/utils/chartColors";
 import { buildCollectionRecapShareText } from "src/utils/collectionRecapShare";

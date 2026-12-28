@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "src/context/auth.context";
 import { DiscogsCollectionQueryKeys } from "src/hooks/queries/querykeys.constants";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { DiscogsExternalLink } from "src/ui/DiscogsExternalLink/DiscogsExternalLink.component";
 import { getCollectionLoadErrorContent } from "src/utils/collectionLoadError";
 import styles from "./ReleasesClient.module.css";

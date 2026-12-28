@@ -12,10 +12,7 @@
   line-height: 1;
   position: relative;
   text-decoration: none;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
+  transition: var(--transition-button);
   white-space: nowrap;
 
   &:disabled {
@@ -131,19 +128,19 @@
   font-size: var(--text-xs);
   height: var(--button-height-sm);
   min-height: var(--button-height-sm);
-  padding: 0 var(--space-2);
+  padding-inline: var(--button-padding-inline-sm);
 }
 
 .md {
   font-size: var(--text-sm);
   height: var(--button-height-md);
   min-height: var(--button-height-md);
-  padding: 0 var(--space-3);
+  padding-inline: var(--button-padding-inline-md);
 }
 
 .lg {
   font-size: var(--text-base);
-  height: 3rem;
-  min-height: 3rem;
-  padding: 0 var(--space-4);
+  height: var(--button-height-lg);
+  min-height: var(--button-height-lg);
+  padding-inline: var(--button-padding-inline-lg);
 }

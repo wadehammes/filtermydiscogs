@@ -1,5 +1,5 @@
 import { useId } from "react";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 
 interface ConfirmDialogProps {

@@ -11,7 +11,7 @@ import { useFilterHandlers } from "src/hooks/useFilterHandlers.hook";
 import { useIsClient } from "src/hooks/useIsClient.hook";
 import { useListenBottomDrawerDismiss } from "src/hooks/useListenBottomDrawerDismiss.hook";
 import { AutocompleteSelect } from "src/ui/AutocompleteSelect/AutocompleteSelect.component";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { OverlayStack } from "src/ui/OverlayStack/OverlayStack.component";
 import styles from "./FiltersBar.module.css";
 

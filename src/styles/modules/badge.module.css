@@ -5,7 +5,7 @@
   color: var(--foreground);
   font-size: var(--text-xxs);
   font-weight: var(--font-medium);
-  letter-spacing: 0.075em;
+  letter-spacing: var(--letter-spacing-eyebrow);
   padding: var(--badge-padding);
   text-transform: uppercase;
   white-space: nowrap;

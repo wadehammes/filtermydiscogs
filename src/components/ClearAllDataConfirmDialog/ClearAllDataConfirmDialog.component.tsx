@@ -15,7 +15,7 @@ import {
   clearAllDataConfirmFormSchema,
 } from "src/lib/validation/clearData.schemas";
 import modalInputStyles from "src/styles/modules/modal-input.module.css";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import { validatedFieldClass } from "src/utils/validatedFieldClass";
 import styles from "./ClearAllDataConfirmDialog.module.css";

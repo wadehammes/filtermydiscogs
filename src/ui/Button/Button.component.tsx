@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import type { ComponentProps, ReactNode, Ref } from "react";
 import { Spinner } from "src/ui/Spinner/Spinner.component";
 import styles from "./Button.module.css";
@@ -23,7 +24,7 @@ interface ButtonProps extends Omit<ComponentProps<"button">, "ref"> {
   "aria-labelledby"?: string;
 }
 
-const Button = ({
+export const Button = ({
   ref,
   variant = "secondary",
   size = "md",
@@ -38,14 +39,12 @@ const Button = ({
 }: ButtonProps) => {
   const handleClick = onPress || onClick;
 
-  const buttonClasses = [
+  const buttonClasses = classNames(
     styles.button,
     styles[variant],
     styles[size],
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
 
   const isDisabled = disabled || isLoading;
 
@@ -78,5 +77,3 @@ const Button = ({
 };
 
 Button.displayName = "Button";
-
-export default Button;

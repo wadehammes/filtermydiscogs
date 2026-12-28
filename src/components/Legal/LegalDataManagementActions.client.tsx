@@ -7,7 +7,7 @@ import {
   CLEAR_ALL_DATA_LOGIN_REQUIRED_NOTE,
 } from "src/constants/clearData.constants";
 import { useConfirmClearAllUserData } from "src/hooks/useConfirmClearAllUserData.hook";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import styles from "./Legal.module.css";
 
 export const LegalDataManagementActions = () => {

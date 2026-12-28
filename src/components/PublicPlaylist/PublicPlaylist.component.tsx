@@ -23,7 +23,7 @@ import type {
   PlaylistTrackRow,
   PublicPlaylistResponse,
 } from "src/types/playlist.types";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { PageLoader } from "src/ui/PageLoader/PageLoader.component";
 import {
   buildPublicPlaylistSeoSummary,

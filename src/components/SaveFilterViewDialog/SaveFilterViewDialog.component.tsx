@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import Button from "src/ui/Button/Button.component";
+import { Button } from "src/ui/Button/Button.component";
 import { FormDialog } from "src/ui/FormDialog/formDialogCompound";
 import {
   MAX_FILTER_VIEW_NAME_LENGTH,
