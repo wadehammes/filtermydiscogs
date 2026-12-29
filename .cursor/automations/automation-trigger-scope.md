@@ -34,6 +34,8 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | `pr_number` | number | [pr-stack-hygiene.md](./pr-stack-hygiene.md) — focus one failing PR instead of full rollup. |
 | `slack_channel_id` | string | [contact-form-slack-triage.md](./contact-form-slack-triage.md) — channel from Slack trigger when injected. |
 | `slack_message_ts` | string | [contact-form-slack-triage.md](./contact-form-slack-triage.md) — parent message to triage. |
+| `skip_if_green` | boolean | [nightly-e2e-suite.md](./nightly-e2e-suite.md) — default **`true`**: skip local Playwright when latest completed **E2E full** on **`staging`** succeeded for current HEAD. **`false`** forces a local run. |
+| `force_run` | boolean | [nightly-e2e-suite.md](./nightly-e2e-suite.md) — **`true`** → same as **`skip_if_green: false`**; always run local §9. |
 
 ## Per-runbook defaults
 
@@ -49,7 +51,7 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | release-readiness-brief | yes | `false` | `0` | Always |
 | post-merge-staging-smoke | yes | `false` | `0` | `hours_lookback` after big merge |
 | deep-bug-scan | yes | `true` | `1` | **`max_prs` ≤ 3** (hard cap in runbook); risky window → `3`; `hours_lookback`; trial → `open_pr: false` |
-| nightly-e2e-suite | yes | `true` | `3` | Scheduled nightly → pin **`3`**; dry run → `open_pr: false`, optional `test_run: true` |
+| nightly-e2e-suite | yes | `true` | `3` | Scheduled nightly → pin **`3`**; default **`skip_if_green: true`**; dry run → `open_pr: false`, `test_run: true`; force local suite → `force_run: true` |
 | contact-form-slack-triage | thread | `true` | `1` | Slack event on **#contact-form**; dry run → `open_pr: false`, `test_run: true` |
 
 **Deep bug scan (scheduled — typical):**
@@ -105,6 +107,16 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 {
   "open_pr": false,
   "test_run": true
+}
+```
+
+**Nightly E2E suite (force local §9 despite green staging E2E full):**
+
+```json
+{
+  "open_pr": true,
+  "max_prs": 3,
+  "force_run": true
 }
 ```
 

@@ -2,6 +2,26 @@
 
 Load only when composing the run summary or Slack (see [nightly-e2e-suite.md](../nightly-e2e-suite.md) **Run path**). Apply [automation-slack-readability.md](../automation-slack-readability.md) + [maintainer-locale.md](../maintainer-locale.md).
 
+## Skipped — staging E2E full green
+
+Use when **Run path step 0** skips local Playwright (GitHub **E2E full** already **`success`** for **`origin/staging`** HEAD). **No PRs.**
+
+```
+*FilterMyDiscogs — nightly E2E*
+_{Weekday, Month D, YYYY}_ · staging `STAGING_SHA`
+
+*TL;DR* 🟢 Skipped local suite — staging **E2E full** already green.
+
+*Gate*
+• Workflow: `E2E full` (`.github/workflows/e2e-full.yml`) — not PR E2E smoke
+• Run: {url from gh run list}
+• `headSha` matches current `staging`
+• Local `pnpm test:e2e`: not run
+
+*Trigger*
+• `skip_if_green`: true (default) · override: `force_run` / `skip_if_green: false`
+```
+
 ## All clear (green suite)
 
 ```

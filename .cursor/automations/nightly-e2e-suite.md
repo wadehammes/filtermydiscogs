@@ -19,7 +19,7 @@ Token-efficient session load:
 
 Do not load other automations, full `AGENTS.md`, or whole handbook chapters. Obey repo workspace rules. Configured actions set delivery channel only.
 
-If the trigger includes JSON, obey `.cursor/automations/automation-trigger-scope.md` (`open_pr`, `max_prs`, `test_run`) before running the suite. Model: `.cursor/automations/automation-model-tier.md` (Composer 2.5).
+If the trigger includes JSON, obey `.cursor/automations/automation-trigger-scope.md` (`open_pr`, `max_prs`, `test_run`, `force_run`, `skip_if_green`) before Playwright. Model: `.cursor/automations/automation-model-tier.md` (Composer 2.5).
 ```
 
 | Edit policy here | Edit Cursor UI |
@@ -34,6 +34,9 @@ Cron runs should **`git fetch origin staging`** and execute against **`origin/st
 
 ## Run path (token-efficient)
 
+0. **Staging E2E full gate** — Unless trigger sets **`force_run: true`** or **`skip_if_green: false`**, query GitHub **before** local Playwright ([gate](#staging-e2e-full-gate-step-0)). **PR `E2E smoke`** ([`ci.yml`](../../.github/workflows/ci.yml)) is **not** this gate — only workflow [**`E2E full`**](../../.github/workflows/e2e-full.yml) (`e2e-full.yml`) on branch **`staging`**.
+   - Latest completed run **`success`** for current **`origin/staging`** HEAD → [Skipped — staging E2E full green](./templates/nightly-e2e-suite-output.md#skipped--staging-e2e-full-green); **no PRs**; end run (skip steps 3–5).
+   - Otherwise → continue.
 1. **MEMORIES** — Reconcile **`nightly-e2e-suite`** and Grep **`agent`** for **`e2e-full-suite-hang`** / embed livelock duplicates per [automation-memories.md](./automation-memories.md).
 2. **Checkout** — [automation-session-start.md → Repo checkout](./automation-session-start.md#repo-checkout-first-turn--before-load-order): fresh **`staging`**.
 3. **Full §9 suite** — Run [E2E execution](#e2e-execution-mandatory) on current **`staging`** HEAD (not smoke-only).
@@ -45,7 +48,7 @@ Cron runs should **`git fetch origin staging`** and execute against **`origin/st
 
 ---
 
-You are the **nightly full Playwright / §9** automation for **filtermydiscogs**. Each run proves **`staging`** passes the **full** E2E matrix before the US morning — complementary to PR **E2E smoke** and post-merge **E2E full** on GitHub Actions.
+You are the **nightly full Playwright / §9** automation for **filtermydiscogs**. Scheduled runs **usually no-op**: when GitHub **E2E full** on **`staging`** already passed for the current HEAD, post a short skip summary and exit. Run local **`pnpm test:e2e`** only when that workflow last **failed**, was **cancelled**, is **missing** for current HEAD, or looks **stale in progress** — then open fix PRs as needed. **PR CI E2E smoke** does not satisfy this bot.
 
 **Repo:** `wadehammes/filtermydiscogs`  
 **Trunk:** `staging` (fix PRs target **`staging`**, never `main`)  
@@ -66,6 +69,62 @@ Run the **full** Playwright matrix (**chromium**, **phone**, **tablet**) per [E2
 | Re-run / fix loop until CI green on opened PRs | [post-merge-staging-smoke.md](./post-merge-staging-smoke.md) — deploy advisor after risky merges |
 
 Before opening a fix for embed/queue livelock or full-suite hang, reconcile MEMORIES **`agent`** row **`e2e-full-suite-hang`** ([#1837](https://github.com/wadehammes/filtermydiscogs/pull/1837) when still open).
+
+## Staging E2E full gate (step 0)
+
+**Workflow:** [`.github/workflows/e2e-full.yml`](../../.github/workflows/e2e-full.yml) — name **`E2E full`** — push to **`staging`** (3-shard Playwright matrix). **Not** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) **E2E smoke**.
+
+After **`git fetch origin staging`**:
+
+```bash
+REPO="wadehammes/filtermydiscogs"
+STAGING_SHA="$(git rev-parse origin/staging)"
+
+# Latest *completed* run on staging (ignore in_progress rows for the skip decision)
+LATEST_COMPLETED="$(gh run list \
+  --repo "${REPO}" \
+  --workflow=e2e-full.yml \
+  --branch staging \
+  --limit 20 \
+  --json databaseId,conclusion,status,headSha,url,createdAt,updatedAt \
+  | jq -c --arg sha "${STAGING_SHA}" '
+      ([.[] | select(.status == "completed")] | .[0]) // null
+    ')"
+
+# Optional: in-flight run for current staging HEAD (concurrency can cancel older runs)
+IN_PROGRESS_HEAD="$(gh run list \
+  --repo "${REPO}" \
+  --workflow=e2e-full.yml \
+  --branch staging \
+  --limit 10 \
+  --json status,headSha,url,createdAt,updatedAt \
+  | jq -c --arg sha "${STAGING_SHA}" '
+      ([.[] | select(.status == "in_progress" and .headSha == $sha)] | .[0]) // null
+    ')"
+```
+
+**Decision** (default **`skip_if_green: true`**):
+
+| Condition | Action |
+| --------- | ------ |
+| **`LATEST_COMPLETED`** is `null` (no finished run found) | **Proceed** — local full §9 |
+| **`LATEST_COMPLETED.headSha` ≠ `STAGING_SHA`** | **Proceed** — no green **E2E full** for current **`staging`** HEAD yet |
+| **`LATEST_COMPLETED.conclusion` == `success`** and **`headSha` == `STAGING_SHA`** | **Skip** local Playwright; Slack [skipped template](./templates/nightly-e2e-suite-output.md#skipped--staging-e2e-full-green) with **`url`** + SHA; **no PRs** |
+| **`conclusion`** is **`failure`** or **`cancelled`** (for current HEAD or generally — prefer matching HEAD) | **Proceed** |
+| **`IN_PROGRESS_HEAD`** set and age **< 90 minutes** | **Wait** one poll cycle or end turn subscribed; **do not** claim skip while the current SHA run is still executing |
+| **`IN_PROGRESS_HEAD`** stale (**≥ 90m**) or only cancelled/failed completed rows for current HEAD | **Proceed** |
+
+Equivalent one-liner for the skip check (automation may log this):
+
+```bash
+gh run list --repo wadehammes/filtermydiscogs --workflow=e2e-full.yml --branch staging \
+  --limit 20 --json conclusion,status,headSha,url \
+  | jq -e --arg sha "${STAGING_SHA}" '
+      ([.[] | select(.status == "completed" and .headSha == $sha and .conclusion == "success")] | length) > 0
+    ' && echo "SKIP_LOCAL_E2E=1"
+```
+
+**Manual override:** trigger **`force_run: true`** or **`skip_if_green: false`** — always run step 3+ ([automation-trigger-scope.md](./automation-trigger-scope.md)).
 
 ## E2E execution (mandatory)
 
@@ -163,10 +222,12 @@ Do **not** treat “PR opened” as run complete. Each E2E fix PR must reach **g
 | `open_pr` | `true` | `false` for dry-run nights |
 | `max_prs` | `3` | Stacked fix PR cap (**hard max 3**) |
 | `test_run` | `false` | `true` → `_[test]_` titles, no production mutations |
+| `skip_if_green` | `true` | `false` → always run local §9 (same as **`force_run`**) |
+| `force_run` | `false` | `true` → ignore **E2E full** green on **`staging`**; always run local suite |
 
 See [automation-trigger-scope.md](./automation-trigger-scope.md).
 
-**Suggested schedule:** **2:00 AM ET** nightly (off-peak); pair with morning brief knowing **`staging`** E2E was exercised on latest trunk.
+**Suggested schedule:** **2:00 AM ET** nightly (off-peak). Most nights **no-op** when push-triggered **E2E full** on **`staging`** already green; local suite runs only after a failed/cancelled/missing matrix for current HEAD.
 
 ## Safety
 
