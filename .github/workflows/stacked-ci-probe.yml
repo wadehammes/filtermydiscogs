@@ -12,3 +12,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "stacked action=${{ github.event.action }} stack_base=${{ github.event.pull_request.stack.base.ref }}"
+
+# Upper-layer probe commit so this branch can open a stacked PR.
