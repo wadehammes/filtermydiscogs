@@ -4,6 +4,7 @@ export type PlaybackSkipSurface =
   | "collection"
   | "dock"
   | "public_playlist"
+  | "public_release"
   | "release_modal"
   | "release_preview"
   | "unknown";

@@ -1,3 +1,30 @@
+const mockStartPlayback = jest.fn();
+let useMockReleasePlaybackActions = false;
+
+jest.mock("src/context/releasePlayback.context", () => {
+  const actual = jest.requireActual<
+    typeof import("src/context/releasePlayback.context")
+  >("src/context/releasePlayback.context");
+
+  return {
+    ...actual,
+    useReleasePlaybackActions: (
+      ...args: Parameters<typeof actual.useReleasePlaybackActions>
+    ) => {
+      const actions = actual.useReleasePlaybackActions(...args);
+
+      if (!useMockReleasePlaybackActions) {
+        return actions;
+      }
+
+      return {
+        ...actions,
+        startPlayback: mockStartPlayback,
+      };
+    },
+  };
+});
+
 jest.mock("src/api/urls", () => ({
   api: {
     discogsRelease: jest.fn(),
@@ -81,6 +108,7 @@ describe("usePublicPlaylistPlayback", () => {
     );
 
   beforeEach(() => {
+    useMockReleasePlaybackActions = false;
     jest.clearAllMocks();
     mockApiResponse(
       true,
@@ -96,6 +124,43 @@ describe("usePublicPlaylistPlayback", () => {
       mockDiscogsReleaseApi,
       undefined,
       new Error("Discogs release request failed"),
+    );
+  });
+
+  it("when a public playlist row is played, passes playbackSurface public_playlist to startPlayback", () => {
+    useMockReleasePlaybackActions = true;
+
+    const { result } = renderFeatureHook(
+      () =>
+        usePublicPlaylistPlayback({
+          playlistId,
+          orderedTracks,
+          releases: [firstRelease, secondRelease],
+        }),
+      {
+        authInitialState: testUnauthenticatedAuthState,
+        includeCollectionSync: false,
+        includeCrate: true,
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <PlaybackProvidersShell>{children}</PlaybackProvidersShell>
+        ),
+      },
+    );
+
+    const secondTrack = orderedTracks[1];
+
+    expect(secondTrack).toBeDefined();
+
+    if (!secondTrack) {
+      return;
+    }
+
+    act(() => {
+      result.current.playTrack(secondTrack);
+    });
+
+    expect(mockStartPlayback).toHaveBeenCalledWith(
+      expect.objectContaining({ playbackSurface: "public_playlist" }),
     );
   });
 

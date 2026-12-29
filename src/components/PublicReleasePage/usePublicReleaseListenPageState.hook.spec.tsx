@@ -1,3 +1,30 @@
+const mockStartPlayback = jest.fn();
+let useMockReleasePlaybackActions = false;
+
+jest.mock("src/context/releasePlayback.context", () => {
+  const actual = jest.requireActual<
+    typeof import("src/context/releasePlayback.context")
+  >("src/context/releasePlayback.context");
+
+  return {
+    ...actual,
+    useReleasePlaybackActions: (
+      ...args: Parameters<typeof actual.useReleasePlaybackActions>
+    ) => {
+      const actions = actual.useReleasePlaybackActions(...args);
+
+      if (!useMockReleasePlaybackActions) {
+        return actions;
+      }
+
+      return {
+        ...actions,
+        startPlayback: mockStartPlayback,
+      };
+    },
+  };
+});
+
 jest.mock("src/api/urls", () => ({
   api: {
     discogsRelease: jest.fn(),
@@ -98,6 +125,7 @@ describe("usePublicReleaseListenPageState", () => {
     );
 
   beforeEach(() => {
+    useMockReleasePlaybackActions = false;
     jest.clearAllMocks();
   });
 
@@ -169,6 +197,56 @@ describe("usePublicReleaseListenPageState", () => {
       publicShare: true,
     });
     expect(result.current.isPendingSkeleton).toBe(false);
+  });
+
+  it("when a public release track is played, passes playbackSurface public_release to startPlayback", async () => {
+    const initial = playableReleaseDetail();
+    mockApiResponse(
+      true,
+      mockDiscogsReleaseApi,
+      initial,
+      new Error("Discogs release request failed"),
+    );
+
+    useMockReleasePlaybackActions = true;
+
+    const { result } = renderFeatureHook(
+      () =>
+        usePublicReleaseListenPageState({
+          releaseId,
+          initialDiscogsReleaseDetail: initial,
+        }),
+      {
+        authInitialState: testUnauthenticatedAuthState,
+        includeCollectionSync: false,
+        includeCrate: true,
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <PlaybackProvidersShell>{children}</PlaybackProvidersShell>
+        ),
+      },
+    );
+
+    await waitFor(() => {
+      expect(result.current.orderedTracks).toHaveLength(2);
+    });
+
+    const trackB = result.current.orderedTracks.find(
+      (track) => track.track_position === "B",
+    );
+
+    expect(trackB).toBeDefined();
+
+    if (!trackB) {
+      return;
+    }
+
+    act(() => {
+      result.current.handlePlayTrack(trackB);
+    });
+
+    expect(mockStartPlayback).toHaveBeenCalledWith(
+      expect.objectContaining({ playbackSurface: "public_release" }),
+    );
   });
 
   it("when a public release track is played, starts that track without playlist playback", async () => {

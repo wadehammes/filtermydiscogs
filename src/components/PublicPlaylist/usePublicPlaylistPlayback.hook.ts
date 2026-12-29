@@ -53,7 +53,7 @@ export const usePublicPlaylistPlayback = ({
         startQueueItem: mapped.startItem,
         upcomingQueue: mapped.upcomingQueue,
         rebuildAlbumQueue: false,
-        playbackSurface: "collection",
+        playbackSurface: "public_playlist",
         ...definedProps({
           artist: mapped.startItem.artist,
           releaseTitle: mapped.startItem.releaseTitle,
