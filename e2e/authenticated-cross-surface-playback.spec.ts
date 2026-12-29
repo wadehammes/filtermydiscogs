@@ -55,6 +55,7 @@ test.describe("authenticated cross-surface playback (MSW + mock iframe)", () => 
 
     await test.step("signed-in collection shell", async () => {
       await gotoReleasesWorkspace(page);
+      await dismissPostDeployOverlays(page);
       await expectNotOnLogin(page);
     });
 
@@ -93,6 +94,7 @@ test.describe("authenticated cross-surface playback (MSW + mock iframe)", () => 
 
     await test.step("public playlist row play then dock Next", async () => {
       await gotoPublicDemoPlaylist(page);
+      await dismissPostDeployOverlays(page);
       await expectNotOnLogin(page);
       await clickPublicPlaylistTrackMainRow(page, publicPlaylistTrackOne);
       await expectE2eStartPlaybackThenDockNext(page, {
