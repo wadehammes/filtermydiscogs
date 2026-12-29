@@ -1,6 +1,7 @@
 "use client";
 
 import type { QueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import {
   type Dispatch,
   type RefObject,
@@ -9,6 +10,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+import { isPublicShareRoute } from "src/constants/protectedRoutes";
 import { discogsReleaseQueryOptions } from "src/hooks/queries/useDiscogsReleaseQuery";
 import { useReleasePlaybackPlayFromGesture } from "src/hooks/useReleasePlaybackPlayFromGesture.hook";
 import type { DiscogsTrack, DiscogsVideo } from "src/types";
@@ -207,6 +209,9 @@ export const useReleasePlaybackYoutubeEmbed = ({
     tracksRef,
     videosRef,
   } = refs;
+  const pathname = usePathname();
+  const publicShare =
+    typeof pathname === "string" && isPublicShareRoute(pathname);
 
   const documentHidden = useSyncExternalStore(
     subscribeDocumentVisibility,
@@ -564,7 +569,8 @@ export const useReleasePlaybackYoutubeEmbed = ({
       }
 
       const cached = queryClient.getQueryData(
-        discogsReleaseQueryOptions(String(itemReleaseId)).queryKey,
+        discogsReleaseQueryOptions(String(itemReleaseId), { publicShare })
+          .queryKey,
       );
 
       if (
@@ -591,7 +597,14 @@ export const useReleasePlaybackYoutubeEmbed = ({
         userYoutubeIdOverride,
       });
     },
-    [queryClient, releaseRef, tracksRef, userYoutubeOverridesRef, videosRef],
+    [
+      publicShare,
+      queryClient,
+      releaseRef,
+      tracksRef,
+      userYoutubeOverridesRef,
+      videosRef,
+    ],
   );
 
   const syncEmbedForQueueItem = useCallback(
@@ -641,7 +654,9 @@ export const useReleasePlaybackYoutubeEmbed = ({
       }
 
       void queryClient
-        .fetchQuery(discogsReleaseQueryOptions(String(itemReleaseId)))
+        .fetchQuery(
+          discogsReleaseQueryOptions(String(itemReleaseId), { publicShare }),
+        )
         .then((detail) => {
           if (!isSameReleaseInstance(releaseRef.current, item.release)) {
             return;
@@ -691,6 +706,7 @@ export const useReleasePlaybackYoutubeEmbed = ({
       activeVideoIdRef,
       embedVideoIdRef,
       lastSyncedActiveVideoIdRef,
+      publicShare,
       queryClient,
       releaseRef,
       syncEmbedToVideoId,

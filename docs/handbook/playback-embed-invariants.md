@@ -92,7 +92,7 @@ Behavioral contract for **YouTube embed ↔ global queue** wiring. Implementatio
 
 ## Mental model (target)
 
-One **embed session** answers: _Which upload is loading? Is playback confirmed for queue purposes? Should we poll, arm the watchdog, or ignore embed PAUSE?_ — see Phase 1+ in [playback-embed-simplification.md](playback-embed-simplification.md).
+One **embed session** answers: _Which upload is loading? Is playback confirmed for queue purposes? Should we poll, arm the watchdog, or ignore embed PAUSE?_ — see Phase 1+ in [playback-embed-simplification.md](playback-embed-simplification.md). On public share routes, release-detail reads for the playing session, queue warmup, and embed cache/prefetch use the `publicShare` React Query key.
 
 ## Playback prod triage (false skip / missing Sentry)
 
