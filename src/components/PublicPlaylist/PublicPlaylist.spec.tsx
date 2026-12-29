@@ -25,6 +25,7 @@ import {
   discogsReleasesForPublicPlaylistSeo,
 } from "src/utils/buildPublicPlaylistFacetSummary";
 import { PLAYLIST_HERO_MOSAIC_MAX_TILES } from "src/utils/playlistMosaic";
+import { formatTrackPositionTitle } from "src/utils/userTrack";
 import { screen, waitFor } from "test-utils";
 
 describe("PublicPlaylistClient", () => {
@@ -195,6 +196,72 @@ describe("PublicPlaylistClient", () => {
     expect(
       screen.queryByRole("button", { name: "Hide video" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("when the listener clicks a second public playlist row, plays that row's track", async () => {
+    const payload = publicPlaylistResponseFactory.build({
+      playlist: publicPlaylistInfoFactory.forDemoPage({
+        id: po.playlistId,
+        name: "Row play",
+      }),
+    });
+    const firstTrack = payload.tracks[0];
+    const secondTrack = payload.tracks[1];
+
+    expect(firstTrack).toBeDefined();
+    expect(secondTrack).toBeDefined();
+
+    if (!(firstTrack && secondTrack)) {
+      return;
+    }
+
+    const tracks = [
+      {
+        ...firstTrack,
+        track_key: `${firstTrack.instance_id}:A`,
+        track_position: "A",
+        youtube_id: "q-GedQ1iT3U",
+      },
+      {
+        ...secondTrack,
+        track_key: `${secondTrack.instance_id}:B`,
+        track_position: "B",
+        youtube_id: "5ynnHPjoeDE",
+      },
+    ];
+    const secondPlayableTrack = tracks[1];
+
+    expect(secondPlayableTrack).toBeDefined();
+
+    if (!secondPlayableTrack) {
+      return;
+    }
+
+    po.mockPublicPlaylistResponse({
+      ...payload,
+      tracks,
+    });
+    po.renderPublicPlaylistPage();
+
+    await screen.findByRole("heading", { name: "Row play" });
+
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole("button", {
+        name: `Play ${formatTrackPositionTitle(secondPlayableTrack.track_position, secondPlayableTrack.track_title)}`,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
+      ).toHaveTextContent(secondPlayableTrack.track_title);
+    });
+
+    expect(screen.getByTestId("fmdPersistentYoutubeIframe")).toHaveAttribute(
+      "src",
+      expect.stringContaining("5ynnHPjoeDE"),
+    );
   });
 
   it("when tracks resolve to facet keywords, renders muted playlist facet copy", async () => {

@@ -14,7 +14,6 @@ import { PUBLIC_SHARED_PLAYLIST_MAIN_LABEL } from "src/constants/accessibilityLa
 import { useAuth } from "src/context/auth.context";
 import { useRegisterPlaybackReleaseClick } from "src/context/playbackReleaseClick.context";
 import { usePublicPlaylistQuery } from "src/hooks/queries/usePublicPlaylistQuery";
-import { usePlaylistPlayback } from "src/hooks/usePlaylistPlayback.hook";
 import { usePublicPlaylistReleases } from "src/hooks/usePublicPlaylistReleases.hook";
 import { useRecordPublicPlaylistView } from "src/hooks/useRecordPublicPlaylistView.hook";
 import { usePublicSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal.hook";
@@ -37,6 +36,7 @@ import { orderPlaylistTracks } from "src/utils/playlistPlayback";
 import { resolvePublicPlaylistHeroThumbUrls } from "src/utils/publicPlaylistHeroThumbUrls";
 import styles from "./PublicPlaylist.module.css";
 import { PublicPlaylistFacetSeo } from "./PublicPlaylistFacetSeo.component";
+import { usePublicPlaylistPlayback } from "./usePublicPlaylistPlayback.hook";
 
 interface PublicPlaylistClientProps {
   playlistId: string;
@@ -105,11 +105,11 @@ export const PublicPlaylistClient = ({
 
   useRecordPublicPlaylistView(playlistId, Boolean(data));
 
-  const { playPlaylistTrack, playPlaylistTracks, warmPlaylistTrackPlayback } =
-    usePlaylistPlayback({
-      releases: playbackReleases,
-      publicEngagementPlaylistId: playlistId,
-    });
+  const { playAll, playTrack, warmTrack } = usePublicPlaylistPlayback({
+    playlistId,
+    orderedTracks,
+    releases: playbackReleases,
+  });
 
   const {
     state: { userId },
@@ -124,8 +124,8 @@ export const PublicPlaylistClient = ({
       writeLastPlayedPlaylistId(userId, playlistId);
     }
 
-    playPlaylistTracks(orderedTracks);
-  }, [orderedTracks, playPlaylistTracks, playlistId, userId]);
+    playAll();
+  }, [orderedTracks.length, playAll, playlistId, userId]);
 
   const handlePlayTrack = useCallback(
     (track: PlaylistTrackRow) => {
@@ -133,9 +133,9 @@ export const PublicPlaylistClient = ({
         writeLastPlayedPlaylistId(userId, playlistId);
       }
 
-      playPlaylistTrack(track, orderedTracks);
+      playTrack(track);
     },
-    [orderedTracks, playPlaylistTrack, playlistId, userId],
+    [playTrack, playlistId, userId],
   );
 
   if (isPending && !data && initialPublicPlaylist === undefined) {
@@ -244,7 +244,7 @@ export const PublicPlaylistClient = ({
                         }
                         onReleaseClick={handleReleaseClick}
                         onPlayTrack={handlePlayTrack}
-                        onWarmPlaylistTrackPlayback={warmPlaylistTrackPlayback}
+                        onWarmPlaylistTrackPlayback={warmTrack}
                         trackDuration={
                           trackDurationByTrackKey.get(track.track_key) ?? null
                         }
