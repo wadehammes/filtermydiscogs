@@ -1,6 +1,20 @@
 #!/usr/bin/env bash
 # Shared helpers for Cursor hooks.
 
+# Cloud Agent VM (not local Herdr CLI): matches e2e/e2eWorkerCount.ts isCloudAgentE2eRuntime.
+is_cloud_agent_runtime() {
+  if [ -n "${CURSOR_AGENT_SOCKET:-}" ]; then
+    return 0
+  fi
+  if [ -n "${CLOUD_AGENT_INJECTED_SECRET_NAMES:-}" ] || [ -n "${CLOUD_AGENT_ALL_SECRET_NAMES:-}" ]; then
+    return 0
+  fi
+  case "${CURSOR_CONVERSATION_ID:-}" in
+    bc-*) return 0 ;;
+  esac
+  return 1
+}
+
 hook_input() {
   INPUT="$(cat)"
 }

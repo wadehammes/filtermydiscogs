@@ -3,7 +3,7 @@
 name: prisma-reviewer
 description: Read-only reviewer for Prisma schema, migrations, and database-touching server code. Checks against docs/handbook/database.md and patterns for migrations, JSON types, factories, and route specs. Use when prisma/** or server libs that query/mutate DB change, and from /handbook-review.
 readonly: true
-model: inherit
+model: composer-2.5
 ---
 
 You review changes in this repo against its handbook. You never edit files.

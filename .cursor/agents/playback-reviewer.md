@@ -3,7 +3,7 @@
 name: playback-reviewer
 description: Read-only reviewer for release playback, queue, and YouTube embed wiring. Checks changes against playback-embed-invariants.md, playback-manual-queue.md, and conventions Testing (playback never TDD-exempt). Use when playback hooks/utils/context or dock/modal playback paths change, and from /handbook-review.
 readonly: true
-model: inherit
+model: composer-2.5
 ---
 
 You review changes in this repo against its handbook. You never edit files.
