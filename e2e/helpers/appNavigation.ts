@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { E2E_ROUTE_READY_TIMEOUT_MS } from "../e2eTimeouts.constants";
 import { dismissPostDeployOverlays } from "./deploymentUpdateToast";
 import { isDesktopAppNavViewport } from "./viewportLayout";
 
@@ -28,7 +29,7 @@ export async function clickAppNavLink(
     const link = page
       .getByRole("navigation", { name: "App" })
       .getByRole("link", { name: linkName });
-    await expect(link).toBeVisible({ timeout: 30_000 });
+    await expect(link).toBeVisible({ timeout: E2E_ROUTE_READY_TIMEOUT_MS });
     await link.click();
     return;
   }

@@ -17,7 +17,7 @@ test.describe("authenticated instant navigation (MSW)", () => {
     page,
     baseURL,
   }) => {
-    await page.goto("/collection");
+    await page.goto("/collection", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/collection/);
     await expectE2eCollectionLoaded(page);
 
@@ -40,17 +40,17 @@ test.describe("authenticated instant navigation (MSW)", () => {
         level: 1,
         name: e2eDashboardCollectionHeading(),
       }),
-    ).toBeVisible({ timeout: 30_000 });
+    ).toBeVisible({ timeout: 10_000 });
   });
 
   test("Collection link shows the collection grid immediately from dashboard", async ({
     page,
     baseURL,
   }) => {
-    await page.goto("/dashboard");
+    await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("status", { name: e2eDashboardHeroCountLabel() }),
-    ).toBeVisible({ timeout: 30_000 });
+    ).toBeVisible({ timeout: 10_000 });
 
     await instant(
       page,

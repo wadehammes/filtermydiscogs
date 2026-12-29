@@ -5,12 +5,16 @@ import {
   e2eCollectionSummaryAccessibleLabel,
   e2eDashboardCollectionHeading,
 } from "src/tests/msw/e2eSession.constants";
+import {
+  E2E_NAVIGATION_TIMEOUT_MS,
+  E2E_ROUTE_READY_TIMEOUT_MS,
+} from "../e2eTimeouts.constants";
 import { expectCollectionReleaseCountAccessibleName } from "./collectionReleaseCountStatus";
 
 export async function expectNotOnLogin(page: Page) {
   await expect(
     page.getByRole("region", { name: SIGN_IN_REGION_LABEL }),
-  ).toHaveCount(0, { timeout: 60_000 });
+  ).toHaveCount(0, { timeout: E2E_NAVIGATION_TIMEOUT_MS });
 }
 
 export async function expectLoginLanding(page: Page) {
@@ -46,7 +50,7 @@ export async function expectE2eCollectionLoaded(page: Page) {
     }
 
     expect(cardCount).toBe(E2E_COLLECTION_RELEASE_COUNT);
-  }).toPass({ timeout: 30_000 });
+  }).toPass({ timeout: E2E_ROUTE_READY_TIMEOUT_MS });
 }
 
 export async function expectE2eDashboardLoaded(page: Page) {
@@ -55,17 +59,17 @@ export async function expectE2eDashboardLoaded(page: Page) {
       level: 1,
       name: e2eDashboardCollectionHeading(),
     }),
-  ).toBeVisible({ timeout: 30_000 });
+  ).toBeVisible({ timeout: E2E_ROUTE_READY_TIMEOUT_MS });
 }
 
 export async function expectE2eSettingsPageReady(page: Page) {
   await expect(
     page.getByRole("heading", { level: 1, name: "Settings" }),
-  ).toBeVisible({ timeout: 30_000 });
+  ).toBeVisible({ timeout: E2E_ROUTE_READY_TIMEOUT_MS });
 }
 
 export async function expectE2eCratesHubReady(page: Page) {
   await expect(
     page.getByRole("heading", { level: 1, name: "Crates" }),
-  ).toBeVisible({ timeout: 30_000 });
+  ).toBeVisible({ timeout: E2E_ROUTE_READY_TIMEOUT_MS });
 }

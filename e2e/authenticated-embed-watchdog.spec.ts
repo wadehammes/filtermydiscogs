@@ -19,6 +19,10 @@ import {
   expectDeploymentUpdateToast,
   refreshFromDeploymentUpdateToast,
 } from "./helpers/deploymentUpdateToast";
+import {
+  waitE2eEmbedTrackSwitchPauseGrace,
+  waitE2eEmbedWatchdogGraceWithModalOpenAfterPlay,
+} from "./helpers/e2eWallClockWaits";
 import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
 import {
   E2E_EMBED_DISABLED_SKIP_REASON,
@@ -244,7 +248,7 @@ test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => 
 
     await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
     await expect(page.getByTestId("fmdReleaseModal")).toBeVisible();
-    await page.waitForTimeout(9000);
+    await waitE2eEmbedWatchdogGraceWithModalOpenAfterPlay(page);
 
     await closeReleaseModal(page);
 
@@ -268,7 +272,7 @@ test.describe("authenticated embed watchdog harness (MSW + mock iframe)", () => 
       .click();
 
     await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
-    await page.waitForTimeout(3000);
+    await waitE2eEmbedTrackSwitchPauseGrace(page);
 
     await page
       .getByRole("button", {

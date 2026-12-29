@@ -19,7 +19,7 @@ import {
 import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
 test.describe("authenticated playback dock controls (MSW + mock iframe)", () => {
-  test.describe.configure({ timeout: 60_000 });
+  test.describe.configure({ timeout: 30_000 });
 
   test("after a full page reload, dock elapsed time tracks mock embed progress", async ({
     page,

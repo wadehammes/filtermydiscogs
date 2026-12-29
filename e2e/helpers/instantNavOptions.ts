@@ -1,8 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
+import { E2E_ROUTE_READY_TIMEOUT_MS } from "../e2eTimeouts.constants";
 import { isPublicDesktopNavViewport } from "./viewportLayout";
 
-export const instantNavContentTimeout = 15_000;
+export const instantNavContentTimeout = E2E_ROUTE_READY_TIMEOUT_MS;
 
 export function instantNavOptions(baseURL: string | undefined) {
   return baseURL ? { baseURL } : undefined;

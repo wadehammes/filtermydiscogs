@@ -1,5 +1,6 @@
 import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
 import { E2E_ALBUM_ONE } from "src/tests/msw/e2eSession.constants";
+import { E2E_ROUTE_READY_TIMEOUT_MS } from "./e2eTimeouts.constants";
 import { expect, test } from "./fixtures/msw.fixture";
 import {
   addAllPlayableTracksToQueueFromReleaseModal,
@@ -22,6 +23,6 @@ test.describe("authenticated release playback queue (MSW)", () => {
 
     await expect(
       page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
-    ).toBeVisible({ timeout: 30_000 });
+    ).toBeVisible({ timeout: E2E_ROUTE_READY_TIMEOUT_MS });
   });
 });

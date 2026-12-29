@@ -2,6 +2,10 @@ import { expect, type Page } from "@playwright/test";
 import { NOW_PLAYING_REGION_LABEL } from "src/constants/accessibilityLabels.constants";
 import { PLAYBACK_DOCK_VOLUME_STORAGE_KEY } from "src/constants/storageKeys";
 import { PLAYBACK_DOCK_SEEK_SKIP_SECONDS } from "src/utils/playbackEmbedProgress";
+import {
+  E2E_PLAYBACK_ELAPSED_POLL_TIMEOUT_MS,
+  E2E_ROUTE_READY_TIMEOUT_MS,
+} from "../e2eTimeouts.constants";
 
 const nowPlayingRegion = (page: Page, options?: { includeHidden?: boolean }) =>
   page.getByRole("region", {
@@ -15,11 +19,11 @@ export const expectE2ePlaybackDockScrubVisible = async (
 ) => {
   const nowPlaying = nowPlayingRegion(page, options);
 
-  await expect(nowPlaying).toBeVisible({ timeout: 15_000 });
+  await expect(nowPlaying).toBeVisible({ timeout: E2E_ROUTE_READY_TIMEOUT_MS });
   await expect(
     nowPlaying.getByTestId("fmdReleaseMiniPlayerDigScrub"),
   ).toBeVisible({
-    timeout: 15_000,
+    timeout: E2E_ROUTE_READY_TIMEOUT_MS,
   });
 };
 
@@ -33,7 +37,7 @@ export const expectE2ePlaybackDockDigControlsVisible = async (
       name: "Playback volume",
     }),
   ).toBeVisible({
-    timeout: 15_000,
+    timeout: E2E_ROUTE_READY_TIMEOUT_MS,
   });
 };
 
@@ -65,7 +69,7 @@ export const expectE2ePlaybackDockElapsedTime = async (
   elapsedLabel: string,
 ) => {
   await expect(playbackDockElapsedSpan(page)).toHaveText(elapsedLabel, {
-    timeout: 30_000,
+    timeout: E2E_PLAYBACK_ELAPSED_POLL_TIMEOUT_MS,
   });
 };
 
@@ -86,7 +90,7 @@ export const expectE2ePlaybackDockElapsedTimeEventuallyAtLeast = async (
             .first()
             .innerText(),
         ),
-      { timeout: 30_000 },
+      { timeout: E2E_PLAYBACK_ELAPSED_POLL_TIMEOUT_MS },
     )
     .toBeGreaterThanOrEqual(minSeconds);
 };

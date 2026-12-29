@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { E2E_NAVIGATION_TIMEOUT_MS } from "../e2eTimeouts.constants";
 import {
   expectE2eCollectionLoaded,
   expectNotOnLogin,
@@ -16,8 +17,10 @@ export const gotoReleasesWorkspace = async (
   const shouldDismissPostDeployOverlays =
     options.dismissPostDeployOverlays ?? true;
 
-  await page.goto("/collection", { waitUntil: "load" });
-  await expect(page).toHaveURL(/\/collection/, { timeout: 60_000 });
+  await page.goto("/collection", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/\/collection/, {
+    timeout: E2E_NAVIGATION_TIMEOUT_MS,
+  });
   await expectNotOnLogin(page);
   await expectE2eCollectionLoaded(page);
 
