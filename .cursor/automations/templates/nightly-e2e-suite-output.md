@@ -1,0 +1,76 @@
+# Nightly E2E suite — output templates
+
+Load only when composing the run summary or Slack (see [nightly-e2e-suite.md](../nightly-e2e-suite.md) **Run path**). Apply [automation-slack-readability.md](../automation-slack-readability.md) + [maintainer-locale.md](../maintainer-locale.md).
+
+## All clear (green suite)
+
+```
+*FilterMyDiscogs — nightly E2E*
+_{Weekday, Month D, YYYY}_ · staging `STAGING_SHA` · full matrix (chromium, phone, tablet)
+
+*TL;DR* 🟢 Full §9 E2E green on staging.
+
+*Suite*
+• Command: {pnpm test:e2e:ci | pnpm test:e2e}
+• Projects: chromium, phone, tablet · 0 failed
+• MSW: no unhandled `/api/*`
+
+*Deferred / tracked*
+• {none | MEMORIES — awaiting PR #NNN for e2e-full-suite-hang}
+```
+
+## Failures — fix PR(s) opened
+
+```
+*FilterMyDiscogs — nightly E2E*
+_{Weekday, Month D, YYYY}_ · staging `STAGING_SHA`
+
+*TL;DR* 🔴 {N} failing spec(s) — {P} fix PR(s) opened.
+
+*Failures*
+• `{spec.ts}` — {project} — {one-line symptom}
+• …
+
+*Fix PRs* (stack)
+• #{N} — {class: prod | flaky | drift} — {slug}
+• …
+
+*Validation*
+• Local: {targeted e2e paths | full re-run after fix}
+• CI: {subscribed | green | fix budget exhausted — checks: …}
+
+*Deferred*
+• {failures beyond max_prs | duplicate of #NNN / e2e-full-suite-hang}
+```
+
+## Dry run (`open_pr: false` or `test_run: true`)
+
+```
+*FilterMyDiscogs — nightly E2E (dry run)*
+_{Weekday, Month D, YYYY}_ · staging `STAGING_SHA`
+
+*TL;DR* {🟢 green | 🔴 red} — no PRs (`open_pr: false`).
+
+*Suite*
+• {command + outcome summary}
+
+*Would have opened*
+• {fix list or “none”}
+```
+
+## CI in progress (intermediate)
+
+Use **`is_final_message: false`** when at least one fix PR is still red but subscribed.
+
+```
+*FilterMyDiscogs — nightly E2E*
+_{Weekday, Month D, YYYY}_
+
+*TL;DR* 🟡 Fix PR(s) open — CI follow-up in progress.
+
+*PRs*
+• #{N} — {branch} — {latest check state}
+
+*Next*
+• Subscribed on {branch}; will fix or exhaust budget per runbook.
+```

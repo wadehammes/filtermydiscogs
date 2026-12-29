@@ -44,6 +44,7 @@ Do **not** load the whole handbook for MEMORIES — read [MEMORIES.md](./MEMORIE
 | `sentry-incident` | `FMD-NEXTJS-1K` (short id from issue URL) |
 | `weekly-ops` | `GHSA-xxxx-xxxx` |
 | `test-coverage` | `src/app/api/foo/route.ts` or theme `playback` + file |
+| `nightly-e2e-suite` | `e2e/authenticated-playlist-multi-track.spec.ts` (failing spec path) or theme slug `playback-e2e` + spec |
 | `handbook-fallow` | `spec-pair:useReleasePlayback` (cluster slug) |
 | `pr-stack-hygiene` | `ci:handbook-sync-check` |
 | `agent` | Same as sentry/deep-bug key when a human session opened the PR; free slug otherwise |
@@ -81,6 +82,7 @@ Automations still run the full [automation-pr-dedup](./automation-pr-dedup.md) c
 | [morning-production-health-brief.md](./morning-production-health-brief.md) | `sentry-incident` (optional fixes) |
 | [weekly-ops-health.md](./weekly-ops-health.md) | `weekly-ops` |
 | [test-coverage.md](./test-coverage.md) | `test-coverage` |
+| [nightly-e2e-suite.md](./nightly-e2e-suite.md) | `nightly-e2e-suite` |
 | [handbook-fallow-drift.md](./handbook-fallow-drift.md) | `handbook-fallow` |
 | [pr-stack-hygiene.md](./pr-stack-hygiene.md) | `pr-stack-hygiene` |
 | [contact-form-slack-triage.md](./contact-form-slack-triage.md) | `contact-form-triage` |

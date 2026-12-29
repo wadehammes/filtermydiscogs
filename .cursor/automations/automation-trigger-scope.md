@@ -49,6 +49,7 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 | release-readiness-brief | yes | `false` | `0` | Always |
 | post-merge-staging-smoke | yes | `false` | `0` | `hours_lookback` after big merge |
 | deep-bug-scan | yes | `true` | `1` | **`max_prs` ≤ 3** (hard cap in runbook); risky window → `3`; `hours_lookback`; trial → `open_pr: false` |
+| nightly-e2e-suite | yes | `true` | `3` | Scheduled nightly → pin **`3`**; dry run → `open_pr: false`, optional `test_run: true` |
 | contact-form-slack-triage | thread | `true` | `1` | Slack event on **#contact-form**; dry run → `open_pr: false`, `test_run: true` |
 
 **Deep bug scan (scheduled — typical):**
@@ -86,6 +87,24 @@ Use a single JSON object. Unknown keys are ignored; prefer explicit booleans ove
 {
   "open_pr": true,
   "max_prs": 3
+}
+```
+
+**Nightly E2E suite (scheduled — typical):**
+
+```json
+{
+  "open_pr": true,
+  "max_prs": 3
+}
+```
+
+**Nightly E2E suite (dry run — suite only, no fix PRs):**
+
+```json
+{
+  "open_pr": false,
+  "test_run": true
 }
 ```
 
