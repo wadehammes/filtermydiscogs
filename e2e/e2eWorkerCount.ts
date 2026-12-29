@@ -1,4 +1,6 @@
 const DEFAULT_E2E_WORKER_COUNT = 4;
+const DEFAULT_E2E_CI_WORKER_COUNT = 4;
+const DEFAULT_E2E_COVERAGE_WORKER_COUNT = 2;
 
 type CloudAgentE2eEnv = {
   CURSOR_AGENT?: string | undefined;
@@ -23,21 +25,44 @@ const positiveWorkerCount = (value: number | undefined): number | undefined => {
   return Math.floor(value);
 };
 
+export const buildE2eWebServerNodeOptions = ({
+  isE2eCoverage,
+  inspectPort,
+}: {
+  isE2eCoverage: boolean;
+  inspectPort: number;
+}): string => {
+  if (!isE2eCoverage) {
+    return "";
+  }
+
+  return `--max-old-space-size=4096 --inspect=${inspectPort}`;
+};
+
 export const resolveE2eWorkerCount = ({
   isCi,
   isCloudAgent,
+  isE2eCoverage,
   cpuCount,
   ciWorkerCount,
   cloudWorkerCount,
 }: {
   isCi: boolean;
   isCloudAgent: boolean;
+  isE2eCoverage: boolean;
   cpuCount: number;
   ciWorkerCount?: number;
   cloudWorkerCount?: number;
 }): number | undefined => {
+  const defaultCiWorkers = isE2eCoverage
+    ? DEFAULT_E2E_COVERAGE_WORKER_COUNT
+    : DEFAULT_E2E_CI_WORKER_COUNT;
+  const defaultCloudWorkers = isE2eCoverage
+    ? DEFAULT_E2E_COVERAGE_WORKER_COUNT
+    : DEFAULT_E2E_WORKER_COUNT;
+
   if (isCi) {
-    return positiveWorkerCount(ciWorkerCount) ?? DEFAULT_E2E_WORKER_COUNT;
+    return positiveWorkerCount(ciWorkerCount) ?? defaultCiWorkers;
   }
 
   if (!isCloudAgent) {
@@ -45,7 +70,7 @@ export const resolveE2eWorkerCount = ({
   }
 
   const requestedWorkerCount =
-    positiveWorkerCount(cloudWorkerCount) ?? DEFAULT_E2E_WORKER_COUNT;
+    positiveWorkerCount(cloudWorkerCount) ?? defaultCloudWorkers;
   const availableCpuCount = Math.max(1, Math.floor(cpuCount) || 1);
 
   return Math.min(requestedWorkerCount, availableCpuCount);

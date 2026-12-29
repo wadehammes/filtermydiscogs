@@ -20,6 +20,7 @@ import {
   E2E_TAG_SMOKE_GREP_INVERT,
 } from "./e2e/e2eProjectTags.constants";
 import {
+  buildE2eWebServerNodeOptions,
   isCloudAgentE2eRuntime,
   resolveE2eWorkerCount,
 } from "./e2e/e2eWorkerCount";
@@ -80,7 +81,10 @@ const e2eWebServerEnv = {
   NEXT_PUBLIC_E2E_DEPLOYMENT_UPDATE_POLLING: "1",
   NEXT_PUBLIC_APP_BUILD_VERSION: E2E_CLIENT_MOUNTED_BUILD_VERSION,
   __NEXT_DISABLE_DEV_OVERLAY_UX: "1",
-  NODE_OPTIONS: isE2eCoverage ? `--inspect=${E2E_COVERAGE_INSPECT_PORT}` : "",
+  NODE_OPTIONS: buildE2eWebServerNodeOptions({
+    isE2eCoverage,
+    inspectPort: E2E_COVERAGE_INSPECT_PORT,
+  }),
   ...(isE2eCoverage
     ? { NODE_V8_COVERAGE: path.resolve(E2E_COVERAGE_SERVER_DIR) }
     : {}),
@@ -95,8 +99,9 @@ const e2eWebServerEnv = {
 const workers = resolveE2eWorkerCount({
   isCi,
   isCloudAgent: isCloudAgentE2eRuntime(),
+  isE2eCoverage,
   cpuCount: cpus().length,
-  ciWorkerCount: Number(process.env.E2E_CI_WORKERS ?? 4),
+  ciWorkerCount: Number(process.env.E2E_CI_WORKERS),
   ...(process.env.E2E_WORKERS === undefined
     ? {}
     : { cloudWorkerCount: Number(process.env.E2E_WORKERS) }),
