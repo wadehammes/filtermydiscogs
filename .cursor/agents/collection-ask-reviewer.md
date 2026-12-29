@@ -3,7 +3,7 @@
 name: collection-ask-reviewer
 description: Read-only reviewer for Collection Command palette (Ask) — interpret route, set-list gateway, filter intent, feedback, and UI. Checks against feature-guides/collection-command-palette.md and related utils/hooks. Use when collection-command-* or CollectionCommandPalette paths change, and from /handbook-review.
 readonly: true
-model: inherit
+model: composer-2.5
 ---
 
 You review changes in this repo against its handbook. You never edit files.

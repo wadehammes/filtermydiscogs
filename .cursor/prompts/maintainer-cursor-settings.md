@@ -26,7 +26,9 @@ The agent must run with **cwd = repo root** (`…/filtermydiscogs`). Otherwise p
 agent --list-models          # once, in a shell
 ```
 
-In the agent session: **`/model`** — routine work stays on **Composer 2.5** (or another **Fast** tier). New Herdr tab / new agent session when you change task or stack layer (avoid **`--continue`** on huge threads). The repo **`preCompact`** / **`beforeSubmitPrompt`** hooks (`session-thread-balloon.sh`) warn when context or message count is high — treat that as “start a new session.”
+In the agent session: **`/model`** — routine work stays on **Composer 2.5** only. New Herdr tab / new agent session when you change task or stack layer (avoid **`--continue`** on huge threads). The repo **`preCompact`** / **`beforeSubmitPrompt`** hooks (`session-thread-balloon.sh`) warn when context or message count is high — treat that as “start a new session.”
+
+**Cloud Agents** (mobile, desktop cloud tasks, **Automations**): model is **not** in `environment.json`. Set **Cloud Agents → default model** and **each Automation → Composer 2.5** — [automation-model-tier.md](../automations/automation-model-tier.md).
 
 ### 3. Git gates (Herdr does not run Cursor **stop** hooks)
 

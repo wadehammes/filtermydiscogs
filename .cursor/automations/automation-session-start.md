@@ -4,6 +4,18 @@
 
 **Goal:** one runbook + small shared satellites per run — not the whole handbook, not every skill, not every automation file.
 
+## Model (Composer 2.5 only)
+
+Cloud runs cannot set model via `.cursor/environment.json`. **Composer 2.5** must be selected in **Cursor → Automations** (per job) and in **Cloud Agents → default model** for ad-hoc cloud tasks.
+
+| Do | Never |
+| -- | ----- |
+| Run this automation / cloud task as **Composer 2.5** | Grok, Sonnet, Opus, GPT, or other tiers “for harder work” |
+| Omit `model` on **`CreateAgent`** workers (inherit Composer 2.5) | Pass a different `model` slug on worker spawns |
+| If the session model is wrong, **stop** and report maintainer UI misconfiguration | Silently continue on a non-Composer model |
+
+Full policy: [automation-model-tier.md](./automation-model-tier.md).
+
 ## Repo checkout (first turn — before Load order)
 
 Policy files live on trunk **`staging`** only (not **`main`** until release promotion). Cloud workspaces can be **stale** after merges.
@@ -103,7 +115,7 @@ Keeps long examples out of early turns.
 
 ## Maintainer Cursor UI
 
-- **Model:** [automation-model-tier.md](./automation-model-tier.md) — **Composer 2.5** for every scheduled automation.
+- **Model:** [automation-model-tier.md](./automation-model-tier.md) — **Composer 2.5** for every cloud run (dashboard default + each Automation).
 - **Trigger JSON:** [automation-trigger-scope.md](./automation-trigger-scope.md) — pass `open_pr`, `max_prs`, `sentry_issue_url`, `theme` from the scheduler when possible.
 
 Bootstrap paragraph in each runbook should **not** say “read the entire file …”. Use the shared bootstrap in [maintainer-locale.md](./maintainer-locale.md#automation-bootstrap-blurb) or the runbook’s **Cursor Instructions** block.
