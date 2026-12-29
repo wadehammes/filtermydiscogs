@@ -13,6 +13,7 @@ import {
   COLLECTION_RELEASE_COUNT_STATUS_TEST_ID,
   formatCollectionGridRangeAccessibleLabel,
   formatCollectionGridToolbarRangeLabel,
+  formatCollectionRandomModeToolbarLabel,
   formatCollectionReleaseCountAccessibleLabel,
 } from "src/constants/collectionGridPagination.constants";
 import {
@@ -39,6 +40,7 @@ interface ReleasesHeaderProps {
   onSelectSidePanel: (panel: CollectionSidePanelMode) => void;
   deferSidePanelHighlight?: boolean;
   gridPagination?: CollectionGridPaginationBindings;
+  randomModePoolCount?: number;
 }
 
 export const ReleasesHeader = ({
@@ -54,6 +56,7 @@ export const ReleasesHeader = ({
   onSelectSidePanel,
   deferSidePanelHighlight = false,
   gridPagination,
+  randomModePoolCount,
 }: ReleasesHeaderProps) => {
   const [isStuck, setIsStuck] = useState(false);
   const scrollElement = usePlaybackPageScrollElement();
@@ -113,22 +116,32 @@ export const ReleasesHeader = ({
   const useInlineHeaderPagination =
     !isBelowWideHeaderViewport && inlinePaginationFits;
   const isHeaderCompactToolbar = !useInlineHeaderPagination;
+  const randomModeTotalCount = randomModePoolCount ?? releaseCount;
 
-  const releaseCountLabel = gridPagination
-    ? formatCollectionGridToolbarRangeLabel(
-        gridPagination.pageIndex,
-        gridPagination.pageSize,
-        gridPagination.totalCount,
-      )
-    : String(releaseCount);
+  let releaseCountLabel = String(releaseCount);
+  let releaseCountAccessibleLabel =
+    formatCollectionReleaseCountAccessibleLabel(releaseCount);
 
-  const releaseCountAccessibleLabel = gridPagination
-    ? formatCollectionGridRangeAccessibleLabel(
-        gridPagination.pageIndex,
-        gridPagination.pageSize,
-        gridPagination.totalCount,
-      )
-    : formatCollectionReleaseCountAccessibleLabel(releaseCount);
+  if (gridPagination) {
+    releaseCountLabel = formatCollectionGridToolbarRangeLabel(
+      gridPagination.pageIndex,
+      gridPagination.pageSize,
+      gridPagination.totalCount,
+    );
+    releaseCountAccessibleLabel = formatCollectionGridRangeAccessibleLabel(
+      gridPagination.pageIndex,
+      gridPagination.pageSize,
+      gridPagination.totalCount,
+    );
+  } else if (isRandomMode || currentView === "random") {
+    const randomModeLabel =
+      formatCollectionRandomModeToolbarLabel(randomModeTotalCount);
+    releaseCountLabel = randomModeLabel;
+    releaseCountAccessibleLabel = randomModeLabel;
+  }
+
+  const releaseCountLabelsDiffer =
+    releaseCountLabel !== releaseCountAccessibleLabel;
 
   const headerPagination = gridPagination ? (
     <CollectionGridPagination
@@ -166,10 +179,23 @@ export const ReleasesHeader = ({
             className={styles.releaseCount}
             data-testid={COLLECTION_RELEASE_COUNT_STATUS_TEST_ID}
             {...definedProps({
-              "aria-label": releaseCountAccessibleLabel,
+              "aria-label": releaseCountLabelsDiffer
+                ? releaseCountAccessibleLabel
+                : undefined,
             })}
           >
-            {releaseCountLabel}
+            {releaseCountLabelsDiffer ? (
+              <>
+                <span className={styles.releaseCountCompact}>
+                  {releaseCountLabel}
+                </span>
+                <span className={styles.releaseCountVerbose}>
+                  {releaseCountAccessibleLabel}
+                </span>
+              </>
+            ) : (
+              releaseCountAccessibleLabel
+            )}
           </p>
         )}
         {showLoadingMore ? (

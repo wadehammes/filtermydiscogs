@@ -5,9 +5,12 @@ import Link from "next/link";
 import { DrawerFooterMoreMenu } from "src/components/DrawerFooterMoreMenu/DrawerFooterMoreMenu.component";
 import { SupportProjectNavLink } from "src/components/SupportProjectNavLink/SupportProjectNavLink.component";
 import { CONTACT_NAV_LABEL } from "src/constants/contactForm.constants";
+import { SUBMIT_BUG_REPORT_NAV_LABEL } from "src/constants/sentryUserFeedback.constants";
 import { SUPPORT_PROJECT_NAV_LABEL } from "src/constants/supportProjectToast.constants";
 import { WHATS_NEW_NAV_LABEL } from "src/constants/whatsNew.constants";
 import { useInlinePopoverMenuClose } from "src/hooks/useInlinePopoverMenuClose.hook";
+import { runSubmitBugReport } from "src/lib/sentry/runSubmitBugReport.client";
+import { resolveSentryEnabled } from "src/lib/sentry/sentryInitOptions";
 import { inlinePopoverMenuStyles } from "src/ui/InlinePopoverMenu/InlinePopoverMenu.component";
 import { definedProps } from "src/utils/definedProps";
 import { openWhatsNewDialog } from "src/utils/whatsNewDialogBridge";
@@ -15,6 +18,8 @@ import { openWhatsNewDialog } from "src/utils/whatsNewDialogBridge";
 type MobileMenuFooterMoreMenuProps = {
   onLogout: () => void;
   onNavigate: () => void;
+  onSubmitBugReport?: () => void;
+  showSubmitBugReport?: boolean;
   triggerClassName?: string;
   triggerIconClassName?: string;
 };
@@ -22,10 +27,13 @@ type MobileMenuFooterMoreMenuProps = {
 export const MobileMenuFooterMoreMenu = ({
   onLogout,
   onNavigate,
+  onSubmitBugReport,
+  showSubmitBugReport: showSubmitBugReportProp,
   triggerClassName,
   triggerIconClassName,
 }: MobileMenuFooterMoreMenuProps) => {
   const { isOpen, runAction, setIsOpen } = useInlinePopoverMenuClose();
+  const showSubmitBugReport = showSubmitBugReportProp ?? resolveSentryEnabled();
 
   return (
     <DrawerFooterMoreMenu
@@ -72,6 +80,19 @@ export const MobileMenuFooterMoreMenu = ({
       >
         {WHATS_NEW_NAV_LABEL}
       </Menu.Item>
+      {showSubmitBugReport ? (
+        <Menu.Item
+          className={inlinePopoverMenuStyles.item}
+          onClick={() => {
+            runAction(() => {
+              onNavigate();
+              runSubmitBugReport(onSubmitBugReport);
+            });
+          }}
+        >
+          {SUBMIT_BUG_REPORT_NAV_LABEL}
+        </Menu.Item>
+      ) : null}
       <Menu.LinkItem
         closeOnClick
         render={
