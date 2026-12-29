@@ -4,6 +4,7 @@ import {
   e2eTrackPlayButtonLabel,
   e2eTrackPlayButtonLabelB,
 } from "src/tests/msw/e2eReleaseDetailData";
+import { E2E_ROUTE_READY_TIMEOUT_MS } from "../e2eTimeouts.constants";
 
 const waitForReleaseDetailFetch = (page: Page) =>
   page.waitForResponse(
@@ -19,7 +20,7 @@ const waitForReleaseDetailFetch = (page: Page) =>
         return false;
       }
     },
-    { timeout: 30_000 },
+    { timeout: E2E_ROUTE_READY_TIMEOUT_MS },
   );
 
 const waitForPublicShareReleaseDetailFetch = (page: Page) =>
@@ -37,7 +38,7 @@ const waitForPublicShareReleaseDetailFetch = (page: Page) =>
         return false;
       }
     },
-    { timeout: 30_000 },
+    { timeout: E2E_ROUTE_READY_TIMEOUT_MS },
   );
 
 export const releaseModal = (page: Page) => page.getByTestId("fmdReleaseModal");
@@ -97,17 +98,17 @@ export const expectReleaseModalShowsE2eTracklist = async (
   await expect(
     page.getByRole("list", { name: RELEASE_TRACKLIST_LABEL }),
   ).toBeVisible({
-    timeout: 30_000,
+    timeout: E2E_ROUTE_READY_TIMEOUT_MS,
   });
   await expect(
     page.getByRole("button", { name: e2eTrackPlayButtonLabel(albumTitle) }),
   ).toBeVisible({
-    timeout: 30_000,
+    timeout: E2E_ROUTE_READY_TIMEOUT_MS,
   });
   await expect(
     page.getByRole("button", { name: e2eTrackPlayButtonLabelB(albumTitle) }),
   ).toBeVisible({
-    timeout: 30_000,
+    timeout: E2E_ROUTE_READY_TIMEOUT_MS,
   });
 };
 

@@ -20,6 +20,11 @@ import {
   E2E_TAG_SMOKE_GREP_INVERT,
 } from "./e2e/e2eProjectTags.constants";
 import {
+  E2E_DEFAULT_TEST_TIMEOUT_MS,
+  E2E_EXPECT_TIMEOUT_MS,
+  E2E_TARGET_TEST_DURATION_MS,
+} from "./e2e/e2eTimeouts.constants";
+import {
   buildE2eWebServerNodeOptions,
   isCloudAgentE2eRuntime,
   resolveE2eWorkerCount,
@@ -109,13 +114,20 @@ const workers = resolveE2eWorkerCount({
 
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 120_000,
+  timeout: E2E_DEFAULT_TEST_TIMEOUT_MS,
+  expect: {
+    timeout: E2E_EXPECT_TIMEOUT_MS,
+  },
   ...(isSmokeSuite ? { testMatch: [...E2E_SMOKE_SPEC_FILES] } : {}),
   fullyParallel: true,
   forbidOnly: isCi,
   retries: isCi ? 1 : 0,
   workers,
   reporter: "list",
+  reportSlowTests: {
+    max: 15,
+    threshold: E2E_TARGET_TEST_DURATION_MS,
+  },
   ...(isE2eCoverage
     ? {
         globalSetup: "./e2e/globalSetup.coverage.ts",

@@ -19,7 +19,7 @@ import {
 import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
 test.describe("authenticated playback transport sync (MSW + mock iframe)", () => {
-  test.describe.configure({ timeout: 60_000 });
+  test.describe.configure({ timeout: 30_000 });
 
   test("syncs mini player to paused when embed posts paused infoDelivery with progress", async ({
     page,

@@ -2,6 +2,7 @@ import { expect, type TestInfo } from "@playwright/test";
 import { LOGIN_DEMO_PUBLIC_CRATE_PATH } from "src/constants/publicCrate.constants";
 import { LOGIN_DEMO_PUBLIC_PLAYLIST_PATH } from "src/constants/publicPlaylist.constants";
 import { E2E_TAG_FULL_SUITE } from "./e2eProjectTags.constants";
+import { E2E_A11Y_ROUTE_AUDIT_TEST_TIMEOUT_MS } from "./e2eTimeouts.constants";
 import { test as browserTest } from "./fixtures/browser.fixture";
 import { test as mswTest } from "./fixtures/msw.fixture";
 import { test as publicMswTest } from "./fixtures/publicMsw.fixture";
@@ -47,6 +48,9 @@ const attachAxeAudit = async (
 };
 
 browserTest.describe("axe route audit — public shell", () => {
+  browserTest.describe.configure({
+    timeout: E2E_A11Y_ROUTE_AUDIT_TEST_TIMEOUT_MS,
+  });
   browserTest(
     "reports violations on marketing and error routes",
     { tag: E2E_TAG_FULL_SUITE },
@@ -84,6 +88,9 @@ browserTest.describe("axe route audit — public shell", () => {
 });
 
 publicMswTest.describe("axe route audit — public share", () => {
+  publicMswTest.describe.configure({
+    timeout: E2E_A11Y_ROUTE_AUDIT_TEST_TIMEOUT_MS,
+  });
   publicMswTest(
     "reports violations on demo crate and playlist",
     { tag: E2E_TAG_FULL_SUITE },
@@ -108,6 +115,9 @@ publicMswTest.describe("axe route audit — public share", () => {
 });
 
 mswTest.describe("axe route audit — authenticated app", () => {
+  mswTest.describe.configure({
+    timeout: E2E_A11Y_ROUTE_AUDIT_TEST_TIMEOUT_MS,
+  });
   mswTest(
     "reports violations on signed-in surfaces",
     { tag: E2E_TAG_FULL_SUITE },

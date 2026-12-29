@@ -12,6 +12,7 @@ import {
 } from "src/tests/msw/e2eSession.constants";
 import { E2E_TAG_DESKTOP_ONLY } from "./e2eProjectTags.constants";
 import { expect, test } from "./fixtures/msw.fixture";
+import { waitPastE2eDelayedAlbumOneEnrichStub } from "./helpers/e2eWallClockWaits";
 import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
 import {
   expectE2ePersistentEmbedSrcMatches,
@@ -36,7 +37,7 @@ import {
 import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 
 test.describe("authenticated playlist playback (MSW + mock iframe)", () => {
-  test.describe.configure({ timeout: 60_000 });
+  test.describe.configure({ timeout: 30_000 });
 
   const openE2ePlaylistDrawer = async (page: Page) => {
     await gotoReleasesWorkspace(page);
@@ -108,7 +109,7 @@ test.describe("authenticated playlist playback (MSW + mock iframe)", () => {
       new RegExp(E2E_PLAYLIST_USER_SET_YOUTUBE_VIDEO_ID),
     );
 
-    await page.waitForTimeout(3_000);
+    await waitPastE2eDelayedAlbumOneEnrichStub(page);
 
     await expectE2eNowPlayingRegionContains(page, e2eTrackTitle(E2E_ALBUM_TWO));
     await expect(
