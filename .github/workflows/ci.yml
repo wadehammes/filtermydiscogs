@@ -4,6 +4,7 @@ on:
     branches:
       - staging
     # Omit ready_for_review — draft→ready after push/synchronize duplicates CI; concurrency then cancels the first run (red X on stack PRs).
+    # stacked: a PR is opened before it joins a stack, so opened is filtered against the parent branch. stacked fires after membership, when branches: [staging] matches the stack trunk.
     types:
       - opened
       - synchronize
