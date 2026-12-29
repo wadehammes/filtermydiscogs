@@ -11,7 +11,7 @@ _{Weekday, Month D, YYYY}_ · staging `STAGING_SHA` · full matrix (chromium, ph
 *TL;DR* 🟢 Full §9 E2E green on staging.
 
 *Suite*
-• Command: {pnpm test:e2e:ci | pnpm test:e2e}
+• Command: {pnpm test:e2e | CI=1 playwright test after build:e2e}
 • Projects: chromium, phone, tablet · 0 failed
 • MSW: no unhandled `/api/*`
 
@@ -36,7 +36,7 @@ _{Weekday, Month D, YYYY}_ · staging `STAGING_SHA`
 • …
 
 *Validation*
-• Local: {targeted e2e paths | full re-run after fix}
+• Local: full matrix re-run (chromium, phone, tablet) before push
 • CI: {subscribed | green | fix budget exhausted — checks: …}
 
 *Deferred*

@@ -53,7 +53,7 @@ You are the **nightly full Playwright / §9** automation for **filtermydiscogs**
 
 ## Goal
 
-Run **`pnpm test:e2e`** (or CI-shaped **`pnpm test:e2e:ci`** when no warm mock server — see [E2E execution](#e2e-execution-mandatory)) with **chromium**, **phone**, and **tablet** projects; **zero failures**; **no unhandled MSW `/api/*`** ([conventions §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents), [platform.md → Playwright](../../docs/handbook/platform.md#playwright-instant-navigation-tests)).
+Run the **full** Playwright matrix (**chromium**, **phone**, **tablet**) per [E2E execution](#e2e-execution-mandatory) — **zero failures**; **no unhandled MSW `/api/*`** ([conventions §9](../../docs/handbook/conventions.md#non-negotiables-substantive-work-and-agents), [platform.md → Playwright](../../docs/handbook/platform.md#playwright-instant-navigation-tests)).
 
 **Expected outcome most runs:** green suite — post a short all-clear.
 
@@ -69,13 +69,13 @@ Before opening a fix for embed/queue livelock or full-suite hang, reconcile MEMO
 
 ## E2E execution (mandatory)
 
-Prefer the documented wrapper ([`scripts/run-playwright-test.sh`](../../scripts/run-playwright-test.sh)):
+Use the matrix this bot owns — **all specs × chromium, phone, tablet** (not **`E2E_SMOKE=1`**).
 
 | Environment | Command | Notes |
 | ----------- | ------- | ----- |
-| Cloud Agent / clean VM | **`pnpm test:e2e:ci`** | **`build:e2e`** + **`next start`** on **6767** — avoids wrong dev server on **6767** ([platform.md](../../docs/handbook/platform.md#playwright-instant-navigation-tests)) |
-| Local parity / warm `pnpm dev` with E2E mock env | **`pnpm test:e2e`** | [`run-playwright-test.sh`](../../scripts/run-playwright-test.sh) preflight checks demo crate HTML |
-| CI-shaped local | **`mise run ci-full`** | Unit gates + full e2e — heavy; use when debugging parity |
+| **Cursor Cloud Agent** (warm mock dev on **6767**) | **`pnpm test:e2e`** | Default scheduled runtime: [`cloud-agent-start.sh`](../../scripts/cloud-agent-start.sh) leaves mock **`pnpm dev`** on **6767**; [`run-playwright-test.sh`](../../scripts/run-playwright-test.sh) preflight + [`playwright.config.ts`](../../playwright.config.ts) **`reuseExistingServer`** when **`CI`** and **`E2E_COVERAGE`** are unset. |
+| **Clean VM / wrong server on 6767** | Stop **6767** listeners, then **`pnpm test:e2e`** after mock dev per [platform.md → Cloud Agent](../../docs/handbook/platform.md#playwright-instant-navigation-tests) **or** **`pnpm build:e2e`** + **`CI=1 pnpm exec playwright test`** for **`next start`** parity | Do **not** use **`pnpm test:e2e:ci`** on Cloud Agent when **6767** is already up: it sets **`E2E_COVERAGE=1`** (no reuse) and, without **`CI=1`**, Playwright’s **`webServer`** uses **`next dev`**, which fights the warm server. |
+| Maintainer local / CI-shaped | **`mise run ci-full`** or **`pnpm test:e2e:ci`** | GitHub **E2E full** shape (**`CI`** set in Actions); heavy — for parity debugging, not the default Cloud nightly path. |
 
 **Pass bar:** 0 failed tests; skipped viewport lines are OK per handbook; **no** MSW unhandled **`/api/*`** in worker output.
 
@@ -88,11 +88,11 @@ Scheduled Cloud Agent VMs are **not** GitHub Actions shards. Watch for:
 | Pitfall | Mitigation |
 | ------- | ---------- |
 | **PLAYWRIGHT workers on small VMs** | Cloud runtime caps workers via [`e2e/e2eWorkerCount.ts`](../../e2e/e2eWorkerCount.ts) (`CURSOR_AGENT` / `CURSOR_AGENT_SOCKET`). On **2 vCPU** hosts this becomes **2 workers** — race timing can differ from local. Prefer **`E2E_WORKERS=1`** when flakes reproduce only on automation VMs. |
-| **Port 6767 wrong server** | Use **`pnpm test:e2e:ci`** (or stop foreign listeners) — see preflight message in [`run-playwright-test.sh`](../../scripts/run-playwright-test.sh). |
+| **Port 6767 wrong server** | Stop foreign listeners; restart mock dev or use **`CI=1`** + **`build:e2e`** + **`playwright test`** — see preflight in [`run-playwright-test.sh`](../../scripts/run-playwright-test.sh). Do **not** layer **`test:e2e:ci`** on a warm Cloud **6767**. |
 | **Mock embed livelock** | **`PLAYING` / `infoDelivery`** re-syncing the mock YouTube embed can **livelock** the full suite (MEMORIES **`e2e-full-suite-hang`**). Do not open a parallel fix if [#1837](https://github.com/wadehammes/filtermydiscogs/pull/1837) is still **`open`** for the same root cause. |
 | **Smoke ≠ §9** | PR **E2E smoke** green does not prove this runbook passed — never claim §9 from smoke alone ([agent-workflow.md → Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical)). |
 
-Document in the run summary when you used **`E2E_WORKERS`**, **`test:e2e:ci`**, or deferred a flake to maintainer.
+Document in the run summary when you used **`E2E_WORKERS`**, a non-default server command, or deferred a flake to maintainer.
 
 ## Failure triage
 
@@ -127,6 +127,7 @@ For each failing spec, classify **one** primary class:
 
 - **TDD** when fixing prod bugs — failing spec or tightened assertion first.
 - **Playback / queue / embed:** follow [playback-embed-invariants.md](../../docs/handbook/playback-embed-invariants.md); full e2e must exercise the user path that failed.
+- **Validation after a fix:** targeted Playwright files are OK while iterating; **before each fix PR push**, re-run the **same full matrix** as the nightly gate ([E2E execution](#e2e-execution-mandatory)) — smoke-only or single-spec green is **not** sufficient.
 - Handbook: [non-negotiables.md](../../docs/handbook/non-negotiables.md) + [llms.md](../../docs/handbook/llms.md) row **only before `src/` edits**.
 
 ## Repo workflow (mandatory for code changes)
@@ -135,7 +136,7 @@ For each failing spec, classify **one** primary class:
 2. [automation-pr-dedup.md](./automation-pr-dedup.md) immediately before **`st create`**.
 3. **`st create`** / **`st add`** — **never `git checkout -b`** for fixes.
 4. **`./scripts/git-commit.sh`** — add **`nightly-e2e-suite`** MEMORIES row (`open`) when opening a new fix PR.
-5. Before push: [Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) — **`pnpm lint:all`** + **`pnpm handbook:check`** when `src/` / `e2e/` changed + **`pnpm test:changed`**; re-run **`pnpm test:e2e`** or targeted Playwright file for touched specs.
+5. Before push: [Verification loops](../../docs/handbook/agent-workflow.md#verification-loops-canonical) — **`pnpm lint:all`** + **`pnpm handbook:check`** when `src/` / `e2e/` changed + **`pnpm test:changed`**; then **full-matrix** Playwright per [E2E execution](#e2e-execution-mandatory) (mandatory on fix PRs).
 6. Push, then **`open_git_pr`** (`base_branch`: **`staging`**) per [automation-pr-dedup](./automation-pr-dedup.md#open-or-update-a-pr-automations); **`pnpm verify:pr-head`** after push.
 7. Do not merge or force-push **`staging`**.
 
