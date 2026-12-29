@@ -17,7 +17,7 @@ CI, scripts, environment variables, security headers, and Jest/Next integration.
 
 ## Continuous integration
 
-Pull requests targeting **`staging`**, and **pushes to `staging`**, run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) as **two parallel jobs** (push keeps the **[README CI badge](../../README.md)** in sync — short runs, live pass/fail):
+Every pull request, including stacked layers whose base is the branch below, and **pushes to `staging`**, run [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) as **two parallel jobs** (push keeps the **[README CI badge](../../README.md)** in sync — short runs, live pass/fail). **`pull_request`** has **no `branches:` filter**: GitHub evaluates required **`Unit gates`** and **`E2E smoke`** against the stack trunk (**`staging`**), and a staging-only trigger can skip mid-stack PRs opened before the stack exists, leaving those checks waiting forever. **`push`** stays limited to **`staging`**.
 
 **README badges:** **CI** uses GitHub’s workflow badge (live status). **E2E full** uses a **static** [Shields](https://shields.io) badge linking to Actions — the native `e2e-full.yml` badge would sit on **pending** for ~an hour per run and flip **failing** on superseded **cancelled** merges; full matrix status belongs in [Actions](https://github.com/wadehammes/filtermydiscogs/actions/workflows/e2e-full.yml?query=branch%3Astaging), not the repo header. **Combined Jest + Playwright coverage** uses Codecov’s **`branch/staging/graph/badge.svg`** image (not shields.io **`codecov/c/...`** — GitHub’s proxy often leaves a broken image and shows alt text only).
 
@@ -163,6 +163,8 @@ Large or multi-theme work should land as a **stack** of dependent PRs into **`st
 **Agents:** Plan layers **before** coding (foundation → tests → follow-ups). Commit **one concern per branch**; use **`st bottom`** / **`st up`** to move between layers. Prefer **`st`** over raw **`gh stack`** so local workflows match maintainer scripts. Non-interactive automation must pass flags documented in **`st cheatsheet`** (e.g. **`st ss --auto`**, **`st view --json`**).
 
 **Prefer stacking** for additional layers until the maintainer opts out: commit on the bottom layer, then **`st add <next>`** so PRs form a GitHub stack (each PR’s base is the branch below). Default for same-session work, related themes, merge-together review, and **automation runs with `max_prs` > 1** ([test-coverage.md](../../.cursor/automations/test-coverage.md)). Avoid sibling branches that all sit on the same **`staging`** base without commits between them.
+
+**Stacked PR CI:** required **`Unit gates`** and **`E2E smoke`** apply to every layer. If those checks never appear, the PR is not queued — [Continuous integration](#continuous-integration) must run on open. A later **`synchronize`** (push) can start CI after the stack exists; waiting without a new commit does not.
 
 ## mise
 

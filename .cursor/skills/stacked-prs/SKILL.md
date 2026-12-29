@@ -63,3 +63,4 @@ Plan layers **before** coding: schema/API → consumers → UI/tests. **One conc
 - Commits: prefer **`scripts/git-commit.sh`** (repo commit-msg hooks); Cursor blocks raw `git commit`.
 - Prefer **`st`** over raw **`gh stack`** so flags match maintainer scripts (`st cheatsheet`).
 - **`st print-stack-list -c`** for paste-friendly review lists; **`-S`** only when sharing the GitHub stack page (multi-PR stacks).
+- After **`st ss --auto`**, confirm **Unit gates** and **E2E smoke** actually started on every layer. Missing required checks are not a queue — see [platform.md → Continuous integration](../../docs/handbook/platform.md#continuous-integration).

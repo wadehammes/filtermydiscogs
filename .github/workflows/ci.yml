@@ -1,8 +1,9 @@
 name: CI
 on:
   pull_request:
-    branches:
-      - staging
+    # No branches filter: stacked PRs target the branch below, and GitHub can
+    # evaluate that literal base before the stack exists. A staging-only filter
+    # then skips Unit gates / E2E smoke and required checks wait forever.
     # Omit ready_for_review — draft→ready after push/synchronize duplicates CI; concurrency then cancels the first run (red X on stack PRs).
     types:
       - opened

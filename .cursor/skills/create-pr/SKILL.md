@@ -117,6 +117,7 @@ gh pr checks <number> --watch --fail-fast
 
 - **`--fail-fast`**: stop watching on first failure so you can diagnose immediately.
 - Exit **0** = green; **1** = failed check; **8** = still pending when watch ends — run **`gh pr checks <number>`** once more; if still pending, say which checks are in flight and **`Await`** / poll again in the same session when reasonable.
+- If **`Unit gates`** or **`E2E smoke`** never appear on a stacked PR, they are not queued. Confirm [platform.md → Continuous integration](../../docs/handbook/platform.md#continuous-integration); do not wait indefinitely.
 
 **On failure:**
 
