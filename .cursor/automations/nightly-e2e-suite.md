@@ -37,7 +37,7 @@ Cron runs should **`git fetch origin staging`** and execute against **`origin/st
 0. **Staging E2E full gate** — Unless trigger sets **`force_run: true`** or **`skip_if_green: false`**, query GitHub **before** local Playwright ([gate](#staging-e2e-full-gate-step-0)). **PR `E2E smoke`** ([`ci.yml`](../../.github/workflows/ci.yml)) is **not** this gate — only workflow [**`E2E full`**](../../.github/workflows/e2e-full.yml) (`e2e-full.yml`) on branch **`staging`**.
    - Latest completed run **`success`** for current **`origin/staging`** HEAD → [Skipped — staging E2E full green](./templates/nightly-e2e-suite-output.md#skipped--staging-e2e-full-green); **no PRs**; end run (skip steps 2b–5).
    - **`IN_PROGRESS_HEAD`** for current SHA (**< 90m**) → **`subscribe_github_ci`** on **`staging`** and end turn, or poll until terminal — **do not** start local Playwright while the same SHA run is executing ([gate](#staging-e2e-full-gate-step-0)).
-   - Otherwise → continue (including after a completed **`failure`** / **`cancelled`** on current HEAD, or a CI subscription wake with failed Playwright shards).
+   - Otherwise → continue (including after a completed red conclusion **`failure`**, **`cancelled`**, or **`timed_out`** on current HEAD, or a CI subscription wake with failed Playwright shards).
 1. **MEMORIES** — Reconcile **`nightly-e2e-suite`** and Grep **`agent`** for **`e2e-full-suite-hang`** / embed livelock duplicates per [automation-memories.md](./automation-memories.md).
 2. **Checkout** — [automation-session-start.md → Repo checkout](./automation-session-start.md#repo-checkout-first-turn--before-load-order): fresh **`staging`**.
 2b. **CI failed shard logs (mandatory before local §9)** — When GitHub **E2E full** already failed for **`STAGING_SHA`** (or step 0 waited and the run ended red), [triage shard logs on GitHub](#ci-failed-shard-logs-before-local-9) **before** **`pnpm test:e2e`**. Record failing **`*.spec.ts`**, project(s), and the first Playwright error line; check annotations only **after** log grep (annotations often show only “exit code 1”). **Do not** start the local full matrix until this step finishes — use logs to choose targeted repro first when one spec owns the failure.
@@ -105,17 +105,16 @@ IN_PROGRESS_HEAD="$(gh run list \
     ')"
 ```
 
-**Decision** (default **`skip_if_green: true`**):
+**Decision** (default **`skip_if_green: true`**). **Evaluate in table order** — an **`IN_PROGRESS_HEAD`** row for **`STAGING_SHA`** blocks every **Proceed** row below until the run finishes or goes stale:
 
 | Condition | Action |
 | --------- | ------ |
-| **`LATEST_COMPLETED`** is `null` (no finished run found) | **Proceed** — local full §9 |
-| **`LATEST_COMPLETED.headSha` ≠ `STAGING_SHA`** | **Proceed** — no green **E2E full** for current **`staging`** HEAD yet |
 | **`LATEST_COMPLETED.conclusion` == `success`** and **`headSha` == `STAGING_SHA`** | **Skip** local Playwright; Slack [skipped template](./templates/nightly-e2e-suite-output.md#skipped--staging-e2e-full-green) with **`url`** + SHA; **no PRs** |
-| **`conclusion`** is **`failure`** or **`cancelled`** for current **`STAGING_SHA`** | **Proceed** → Run path **2b** (shard logs) **before** local **`pnpm test:e2e`** |
-| **`conclusion`** is **`failure`** or **`cancelled`** on an older SHA only | **Proceed** — local full §9 (no **2b** run on GitHub for current HEAD yet) |
-| **`IN_PROGRESS_HEAD`** set and age **< 90 minutes** | **Wait** — **`subscribe_github_ci`** or one poll; **do not** start local Playwright or claim skip |
-| **`IN_PROGRESS_HEAD`** stale (**≥ 90m**) or only cancelled/failed completed rows for current HEAD | **Proceed** → **2b** when a completed failed run exists for **`STAGING_SHA`** |
+| **`IN_PROGRESS_HEAD`** set and age **< 90 minutes** (current **`STAGING_SHA`**) | **Wait** — **`subscribe_github_ci`** or poll until terminal; **do not** start local Playwright (even when **`LATEST_COMPLETED.headSha` ≠ `STAGING_SHA`**) |
+| **`IN_PROGRESS_HEAD`** stale (**≥ 90m**) for current SHA | Treat as no longer blocking; fall through to rows below |
+| **`LATEST_COMPLETED`** is `null` (no finished run found) | **Proceed** — local full §9 (no **2b** unless a failed run for **`STAGING_SHA`** appears) |
+| **`LATEST_COMPLETED.headSha` ≠ `STAGING_SHA`** and no active **`IN_PROGRESS_HEAD`** for **`STAGING_SHA`** | **Proceed** — no green **E2E full** for current HEAD yet; skip **2b** until a completed run exists for **`STAGING_SHA`** |
+| **`LATEST_COMPLETED.headSha` == `STAGING_SHA`** and **`conclusion`** ∈ **`failure`**, **`cancelled`**, **`timed_out`** | **Proceed** → Run path **2b** (shard logs) **before** local **`pnpm test:e2e`** |
 
 Equivalent one-liner for the skip check (automation may log this):
 
@@ -131,7 +130,7 @@ gh run list --repo wadehammes/filtermydiscogs --workflow=e2e-full.yml --branch s
 
 ## CI failed shard logs (before local §9)
 
-When **E2E full** completed **`failure`** for **`STAGING_SHA`** (typical after push to **`staging`** or a **`subscribe_github_ci`** wake), extract failures from GitHub **before** starting local Playwright. Job annotations and log tails often show Codecov/upload noise — grep the **Run Playwright** step instead.
+When **E2E full** completed red for **`STAGING_SHA`** — **`failure`**, **`cancelled`**, or **`timed_out`** (typical after push to **`staging`** or a **`subscribe_github_ci`** wake) — extract failures from GitHub **before** starting local Playwright. Job annotations and log tails often show Codecov/upload noise — grep the **Run Playwright** step instead.
 
 ```bash
 REPO="wadehammes/filtermydiscogs"
@@ -145,19 +144,22 @@ RUN_ID="$(gh run list --repo "${REPO}" --workflow=e2e-full.yml --branch staging 
       ([.[] | select(.status == "completed" and .headSha == $sha)] | .[0].databaseId) // empty
     ')"
 
-# Which shards failed (names only — do not infer from check titles alone)
+# Which shards failed (timed_out counts as red — do not infer from check titles alone)
 gh api "repos/${REPO}/actions/runs/${RUN_ID}/jobs" \
-  --jq '.jobs[] | select(.conclusion == "failure") | {name, conclusion}'
+  --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | {name, conclusion}'
 
-# Failing specs + first errors (pipe to file when output is huge)
-gh run view "${RUN_ID}" --repo "${REPO}" --log-failed 2>&1 \
-  | grep -E '(✘|Error:|Test timeout|timed out)' \
-  | head -80
+# Failing specs first (✘ lines are the source of truth — do not cap before dedupe)
+LOG="$(mktemp)"
+gh run view "${RUN_ID}" --repo "${REPO}" --log-failed 2>&1 > "${LOG}"
+grep '✘' "${LOG}" | sort -u
+# Assertion / timeout context (optional; narrow pattern — broad Error: + head drops later ✘ lines)
+grep -E 'Test timeout|Error: (expect|locator)' "${LOG}" | head -30
+rm -f "${LOG}"
 ```
 
 | Outcome | Next |
 | ------- | ---- |
-| One or few distinct **`✘ … e2e/….spec.ts`** lines across shards | Repro with **`pnpm exec playwright test <files>`** (matching **`[chromium]` / `[phone]` / `[tablet]`** from the log) while fixing; still run **full** matrix before fix PR push ([Fix strategy](#fix-strategy)). |
+| One or few distinct **`✘ … e2e/….spec.ts`** lines across shards | Repro with **`pnpm test:e2e -- <files> --project=<chromium|phone|tablet>`** (project from the **`✘`** line) while fixing — uses [`run-playwright-test.sh`](../../scripts/run-playwright-test.sh) preflight; still run **full** **`pnpm test:e2e`** before fix PR push ([Fix strategy](#fix-strategy)). |
 | Shard failures with **no** **`✘`** in **`--log-failed`** | Widen grep (full job log) or open the failed **Playwright (shard *n*)** job in the Actions UI; do **not** assume infra-only without log proof. |
 | **`LATEST_COMPLETED`** missing / wrong SHA | Skip **2b**; run local full §9. |
 
