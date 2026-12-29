@@ -267,6 +267,7 @@ export const usePublicReleaseListenPageState = ({
       release: collectionRelease,
       trackPosition: firstPlayableTrack.track_position,
       trackTitle: firstPlayableTrack.track_title,
+      playbackSurface: "public_release",
       ...definedProps({ youtubeVideoId }),
     });
   }, [
@@ -289,6 +290,7 @@ export const usePublicReleaseListenPageState = ({
         release: collectionRelease,
         trackPosition: track.track_position,
         trackTitle: track.track_title,
+        playbackSurface: "public_release",
         youtubeVideoId,
       });
     },
