@@ -31,12 +31,9 @@ Cross-check [agent-workflow.md → Cursor automations](../../docs/handbook/agent
 | PR stack hygiene | [pr-stack-hygiene.md](./pr-stack-hygiene.md) | **Composer 2.5** |
 | Sentry incident investigation | [sentry-incident-investigation.md](./sentry-incident-investigation.md) | **Composer 2.5** |
 | Test coverage | [test-coverage.md](./test-coverage.md) | **Composer 2.5** |
-<<<<<<< HEAD
 | Nightly E2E suite | [nightly-e2e-suite.md](./nightly-e2e-suite.md) | **Composer 2.5** |
-=======
 | Deep bug scan | [deep-bug-scan.md](./deep-bug-scan.md) | **Composer 2.5** |
 | Contact form Slack triage | [contact-form-slack-triage.md](./contact-form-slack-triage.md) | **Composer 2.5** |
->>>>>>> 0c34eb73 (docs(agents): enforce Composer 2.5 on all cloud agent runs)
 
 ## Rules (agents in cloud runs)
 
