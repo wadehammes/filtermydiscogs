@@ -1024,6 +1024,44 @@ describe("ReleasePlaybackProvider — queue and session", () => {
     expect(result.current.queue[0]?.trackPosition).toBe("B1");
   });
 
+  it("when startPlayback restarts the same resolved track after clearQueue, rebuilds the album queue", async () => {
+    const { result } = renderHook(() => useReleasePlayback(), {
+      wrapper: createWrapper([collectionRelease]),
+    });
+
+    act(() => {
+      result.current.startPlayback({
+        release: collectionRelease,
+        trackPosition: "A1",
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.queue).toHaveLength(1);
+    });
+
+    act(() => {
+      result.current.clearQueue();
+    });
+
+    expect(result.current.queue).toHaveLength(0);
+    expect(result.current.activeTrackPosition).toBe("A1");
+
+    act(() => {
+      result.current.startPlayback({
+        release: collectionRelease,
+        trackPosition: "A1",
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.queue).toHaveLength(1);
+    });
+
+    expect(result.current.activeTrackPosition).toBe("A1");
+    expect(result.current.queue[0]?.trackPosition).toBe("B1");
+  });
+
   it("appends tracks to the queue without duplicates", async () => {
     const { result } = renderHook(() => useReleasePlayback(), {
       wrapper: createWrapper([collectionRelease]),

@@ -118,6 +118,36 @@ describe("useReleasePlaybackEmbedProgress", () => {
     });
   });
 
+  it("when infoDelivery changes duration inside the throttle window, publishes the new duration", () => {
+    const { result } = renderHook(() => useReleasePlaybackEmbedProgress());
+
+    act(() => {
+      result.current.handleInfoDelivery({
+        currentTime: 0,
+        duration: 250,
+        playerState: 1,
+      });
+    });
+
+    expect(result.current.embedProgress).toEqual({
+      currentTime: 0,
+      duration: 250,
+    });
+
+    act(() => {
+      result.current.handleInfoDelivery({
+        currentTime: 0,
+        duration: 381,
+        playerState: 3,
+      });
+    });
+
+    expect(result.current.embedProgress).toEqual({
+      currentTime: 0,
+      duration: 381,
+    });
+  });
+
   it("when seeking locally, applies an immediate progress snapshot", () => {
     const { result } = renderHook(() => useReleasePlaybackEmbedProgress());
 

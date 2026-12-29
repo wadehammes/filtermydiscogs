@@ -808,6 +808,7 @@ export const usePlaybackEmbedOrchestration = ({
       }
 
       if (
+        !refs.isPlaybackVideoUiLoadingRef.current &&
         shouldIgnoreConfirmedEmbedLoadStarted({
           embedPlaybackConfirmed: selectEmbedPlaybackConfirmed(
             refs.embedSessionRef.current,
@@ -832,6 +833,11 @@ export const usePlaybackEmbedOrchestration = ({
         priorWatchdogVideoId !== trimmedResolvedVideoId;
       const isFirstUploadLoad =
         trimmedResolvedVideoId !== null && priorWatchdogVideoId === null;
+      const isSameUploadReloadWhileLoading =
+        refs.isPlaybackVideoUiLoadingRef.current &&
+        trimmedResolvedVideoId !== null &&
+        (priorWatchdogVideoId === trimmedResolvedVideoId ||
+          refs.embedVideoIdRef.current?.trim() === trimmedResolvedVideoId);
       const deferWatchdogForPendingOverrideStats =
         refs.activeTrackAwaitingStatsOverrideRef.current &&
         refs.matchedActiveVideoIdRef.current === null;
@@ -841,7 +847,11 @@ export const usePlaybackEmbedOrchestration = ({
         youtubeSyncBridgeRef.current.syncEmbedPlaybackState();
       }
 
-      if (isNewUploadLoad || isFirstUploadLoad) {
+      if (
+        isNewUploadLoad ||
+        isFirstUploadLoad ||
+        isSameUploadReloadWhileLoading
+      ) {
         youtubeSyncBridgeRef.current.notifyImperativeEmbedLoadStarted();
 
         if (trimmedResolvedVideoId) {
@@ -871,7 +881,13 @@ export const usePlaybackEmbedOrchestration = ({
         notifyPlaybackVideoPresentationReady();
       }
 
-      if (!(isNewUploadLoad || isFirstUploadLoad)) {
+      if (
+        !(
+          isNewUploadLoad ||
+          isFirstUploadLoad ||
+          isSameUploadReloadWhileLoading
+        )
+      ) {
         dispatchEmbedSession({
           type: "embed/watchdog/sync-target-video",
           videoId: resolvedVideoId?.trim() ?? null,

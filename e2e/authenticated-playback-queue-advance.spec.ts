@@ -196,6 +196,39 @@ test.describe("authenticated playback queue advance (MSW + mock iframe)", () => 
     await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
   });
 
+  test("playing a track on another release keeps the persistent iframe and loads the new upload", async ({
+    page,
+    network,
+  }) => {
+    stubE2eAlbumYoutubeVideoIds(network, {
+      albumOneYoutubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normal,
+      albumTwoYoutubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
+    });
+
+    await startE2eAlbumOneTrackPlayback(page);
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normal);
+
+    const iframe = page.getByTestId("fmdPersistentYoutubeIframe");
+    await iframe.evaluate((element) => {
+      element.setAttribute("data-e2e-persist-iframe", "1");
+    });
+    const bootstrapSrc = await iframe.getAttribute("src");
+    expect(bootstrapSrc).toBeTruthy();
+
+    await openReleaseModalByTitle(page, E2E_ALBUM_TWO);
+    await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_TWO);
+    await page
+      .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_TWO) })
+      .click();
+
+    await expectNowPlayingTrackTitle(page, E2E_ALBUM_TWO);
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
+    await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
+    await expect(iframe).toHaveAttribute("data-e2e-persist-iframe", "1");
+    expect(await iframe.getAttribute("src")).toBe(bootstrapSrc);
+  });
+
   test("after prefetching the next album upload, playNext clears loading and resyncs dock progress", async ({
     page,
     network,

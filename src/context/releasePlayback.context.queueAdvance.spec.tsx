@@ -1,11 +1,17 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { useReleasePlayback } from "src/context/releasePlayback.context";
 import { reportPlaybackSkipToSentry } from "src/lib/sentry/reportPlaybackSkip";
+import { basicInformationFactory } from "src/tests/factories/BasicInformation.factory";
+import { discogsReleaseJsonFactory } from "src/tests/factories/DiscogsReleaseJson.factory";
+import { discogsTrackFactory } from "src/tests/factories/DiscogsTrack.factory";
+import { discogsVideoFactory } from "src/tests/factories/DiscogsVideo.factory";
+import { releaseFactory } from "src/tests/factories/Release.factory";
 import { userPreferencesFactory } from "src/tests/factories/UserPreferences.factory";
 import { setupDefaultCrateApiMocks } from "src/tests/mocks/setupDefaultCrateApiMocks";
 import { setupFetchDiscogsReleaseMock } from "src/tests/mocks/setupFetchDiscogsReleaseMock";
 import { writePlaybackDockVolume } from "src/utils/playbackDockVolumeStorage";
 import { EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS } from "src/utils/playbackEmbedSession";
+import { resolvePlaybackVideoUiLoadingTimeoutMs } from "src/utils/playbackEmbedStartWatchdog";
 import { createQueueItem } from "src/utils/playbackQueue";
 import { appendPlaybackSkipAndSchedule } from "src/utils/playbackSkippedTrackToast";
 import {
@@ -65,6 +71,7 @@ const mockSetYoutubeEmbedVolume = setYoutubeEmbedVolume as jest.Mock<
 import {
   collectionRelease,
   createWrapper,
+  dispatchYoutubeInfoDelivery,
   dispatchYoutubePlayerState,
   mockApi,
   mockUserPreferencesResponse,
@@ -374,6 +381,187 @@ describe("ReleasePlaybackProvider — queue advance", () => {
     });
 
     expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalled();
+  });
+
+  it("when playNext force-reloads the same upload, the loading cap still clears a stuck loading spinner", async () => {
+    jest.useFakeTimers();
+
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const iframe = { contentWindow } as HTMLIFrameElement;
+
+    const { result } = renderHook(() => useReleasePlayback(), {
+      wrapper: createWrapper([collectionRelease]),
+    });
+
+    act(() => {
+      result.current.startPlayback({
+        release: collectionRelease,
+        trackPosition: "A1",
+        rebuildAlbumQueue: false,
+      });
+      result.current.registerPlaybackIframe(iframe);
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackReady).toBe(true);
+    });
+
+    act(() => {
+      dispatchYoutubeInfoDelivery({
+        contentWindow,
+        info: { playerState: 1, currentTime: 4.2, duration: 180 },
+      });
+    });
+
+    act(() => {
+      result.current.addToQueue({
+        release: collectionRelease,
+        trackPosition: "A1",
+        trackTitle: "Never Gonna Give You Up",
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.queue).toHaveLength(1);
+    });
+
+    act(() => {
+      result.current.playNext();
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackVideoLoading).toBe(true);
+    });
+
+    act(() => {
+      result.current.notifyPlaybackVideoLoadStarted("te2jJncBVG4");
+    });
+
+    expect(result.current.isPlaybackVideoLoading).toBe(true);
+
+    act(() => {
+      jest.advanceTimersByTime(resolvePlaybackVideoUiLoadingTimeoutMs());
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackVideoLoading).toBe(false);
+    });
+
+    jest.useRealTimers();
+  });
+
+  it("when playNext advances to an unpersisted same-upload row before its detail is cached, force-reloads after the detail resolves", async () => {
+    const sharedReleaseId = 100003;
+    const sharedVideoId = "te2jJncBVG4";
+    const sharedRelease = releaseFactory.withDisplayDefaults({
+      instance_id: "shared-upload-2",
+      basic_information: basicInformationFactory.build({
+        id: sharedReleaseId,
+        title: "Shared Upload Album",
+        resource_url: `https://api.discogs.com/releases/${sharedReleaseId}`,
+      }),
+    });
+    const sharedReleaseDetail =
+      discogsReleaseJsonFactory.withTracklistAndVideos({
+        id: sharedReleaseId,
+        tracklist: [
+          discogsTrackFactory.build({
+            position: "A1",
+            title: "Shared A1",
+            type_: "track",
+          }),
+        ],
+        videos: [
+          discogsVideoFactory.youtube({
+            uri: `https://www.youtube.com/watch?v=${sharedVideoId}`,
+            title: "Shared A1",
+          }),
+        ],
+      });
+    let resolveSharedDetail:
+      | ((detail: typeof sharedReleaseDetail) => void)
+      | undefined;
+    const sharedDetailPromise = new Promise<typeof sharedReleaseDetail>(
+      (resolve) => {
+        resolveSharedDetail = resolve;
+      },
+    );
+    const defaultDiscogsRelease =
+      mockApi.discogsRelease.getMockImplementation();
+
+    mockApi.discogsRelease.mockImplementation(async (releaseId) => {
+      if (String(releaseId) === String(sharedReleaseId)) {
+        return sharedDetailPromise;
+      }
+
+      if (!defaultDiscogsRelease) {
+        throw new Error("discogsRelease mock is missing");
+      }
+
+      return defaultDiscogsRelease(releaseId);
+    });
+
+    const postMessage = jest.fn();
+    const contentWindow = { postMessage } as unknown as Window;
+    const iframe = { contentWindow } as HTMLIFrameElement;
+
+    const { result } = renderHook(() => useReleasePlayback(), {
+      wrapper: createWrapper([collectionRelease, sharedRelease]),
+    });
+
+    act(() => {
+      result.current.startPlayback({
+        release: collectionRelease,
+        trackPosition: "A1",
+        rebuildAlbumQueue: false,
+      });
+      result.current.registerPlaybackIframe(iframe);
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPlaybackReady).toBe(true);
+    });
+
+    act(() => {
+      dispatchYoutubeInfoDelivery({
+        contentWindow,
+        info: { playerState: 1, currentTime: 4.2, duration: 180 },
+      });
+    });
+
+    act(() => {
+      result.current.addToQueue({
+        release: sharedRelease,
+        trackPosition: "A1",
+        trackTitle: "Shared A1",
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.queue).toHaveLength(1);
+    });
+
+    mockLoadAndPlayYoutubeVideo.mockClear();
+
+    act(() => {
+      result.current.playNext();
+    });
+
+    expect(mockLoadAndPlayYoutubeVideo).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveSharedDetail?.(sharedReleaseDetail);
+      await sharedDetailPromise;
+    });
+
+    await waitFor(() => {
+      expect(mockLoadAndPlayYoutubeVideo).toHaveBeenCalled();
+      expect(result.current.isPlaybackVideoLoading).toBe(true);
+    });
+    const lastLoadAndPlayCall = mockLoadAndPlayYoutubeVideo.mock.calls.at(-1);
+
+    expect(lastLoadAndPlayCall?.[0]?.videoId).toBe(sharedVideoId);
   });
 
   it("advances the queue when embed infoDelivery reports playback ended", async () => {
