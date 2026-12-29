@@ -16,6 +16,7 @@ import {
   hasPlayableTrackVideo,
   isPreviewTrackPosition,
   isTrackVideoPlayable,
+  loadAndPlayYoutubeVideo,
   loadYoutubeVideoById,
   postYoutubePlayerCommand,
   previewVideoToTrack,
@@ -292,6 +293,36 @@ describe("postYoutubePlayerCommand", () => {
         event: "command",
         func: "loadVideoById",
         args: ["dQw4w9WgXcQ", 0],
+      }),
+      "*",
+    );
+  });
+
+  it("cues and plays a new upload in an existing iframe", () => {
+    const postMessage = jest.fn();
+    const iframe = {
+      contentWindow: { postMessage },
+    } as unknown as HTMLIFrameElement;
+
+    loadAndPlayYoutubeVideo({
+      iframe,
+      videoId: "dQw4w9WgXcQ",
+      startSeconds: 0,
+    });
+
+    expect(postMessage).toHaveBeenCalledWith(
+      JSON.stringify({
+        event: "command",
+        func: "cueVideoById",
+        args: ["dQw4w9WgXcQ", 0],
+      }),
+      "*",
+    );
+    expect(postMessage).toHaveBeenCalledWith(
+      JSON.stringify({
+        event: "command",
+        func: "playVideo",
+        args: "",
       }),
       "*",
     );

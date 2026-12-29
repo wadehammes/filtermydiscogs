@@ -45,6 +45,7 @@ import { parseYoutubeVideoId } from "src/utils/releasePlayback";
 import {
   resolveCommittedSessionEmbedVideoId,
   resolveNeedsPlaybackVideoSwitch,
+  resolvePlayingUploadVideoId,
   shouldBeginPlaybackVideoUiLoading,
 } from "src/utils/releasePlaybackActivePresentation";
 import {
@@ -137,12 +138,18 @@ interface UseReleasePlaybackQueueActionsParams {
   }) => void;
   setEmbedVideoId: (videoId: string | null) => void;
   clearPlayFromGestureRetries: () => void;
-  syncEmbedToVideoId: (videoId: string) => void;
+  syncEmbedToVideoId: (
+    videoId: string,
+    options?: { forceReload?: boolean },
+  ) => void;
   syncEmbedForQueueItem: (
     item: PlaybackQueueItem,
-    options?: { forceReload?: boolean },
+    options?: { forceReload?: boolean; forceReloadWhenSameUpload?: boolean },
   ) => string | null;
-  prefetchQueueItemEmbed: (item: PlaybackQueueItem) => void;
+  prefetchQueueItemEmbed: (
+    item: PlaybackQueueItem,
+    options?: { forceReloadWhenSameUpload?: boolean },
+  ) => void;
   setUpcomingQueue: (nextQueue: PlaybackQueueItem[]) => void;
   updateUpcomingQueue: (
     updater: (previousQueue: PlaybackQueueItem[]) => PlaybackQueueItem[],
@@ -154,6 +161,7 @@ interface UseReleasePlaybackQueueActionsParams {
   playNextRef: RefObject<() => void>;
   extendQueueTailRef: RefObject<() => Promise<boolean>>;
   startPlaybackRef: RefObject<(params: StartPlaybackParams) => void>;
+  bumpAlbumQueueRebuildNonce?: () => void;
   resetPlaybackSkipState?: () => void;
   forceEmbedReloadAfterUnavailableSkipRef?: RefObject<boolean>;
   refs: QueueActionRefs;
@@ -190,6 +198,7 @@ export const useReleasePlaybackQueueActions = ({
   playNextRef,
   extendQueueTailRef,
   startPlaybackRef,
+  bumpAlbumQueueRebuildNonce,
   resetPlaybackSkipState,
   forceEmbedReloadAfterUnavailableSkipRef,
   refs,
@@ -245,9 +254,13 @@ export const useReleasePlaybackQueueActions = ({
   );
 
   const applyTargetEmbedVideoId = useCallback(
-    (videoId: string) => {
+    (videoId: string, options?: { forceReload?: boolean }) => {
       lastSyncedActiveVideoIdRef.current = videoId;
-      syncEmbedToVideoId(videoId);
+      if (options?.forceReload) {
+        syncEmbedToVideoId(videoId, { forceReload: true });
+      } else {
+        syncEmbedToVideoId(videoId);
+      }
       return videoId;
     },
     [lastSyncedActiveVideoIdRef, syncEmbedToVideoId],
@@ -307,13 +320,79 @@ export const useReleasePlaybackQueueActions = ({
         lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
         embedVideoId: embedVideoIdRef.current,
       });
+      const playingUploadVideoId = resolvePlayingUploadVideoId({
+        lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
+        activeVideoId: activeVideoIdRef.current,
+      });
+      let didBeginPlaybackVideoUiLoading = false;
+      const beginPlaybackVideoUiLoadingOnce = (
+        targetVideoId: string | null,
+      ) => {
+        if (
+          !(
+            didBeginPlaybackVideoUiLoading ||
+            embedSessionRef.current.videoUiLoading
+          )
+        ) {
+          beginPlaybackVideoUiLoading();
+          didBeginPlaybackVideoUiLoading = true;
+        }
 
-      const preparedEmbedVideoId = resolvedYoutubeVideoId
-        ? applyTargetEmbedVideoId(resolvedYoutubeVideoId)
-        : syncEmbedForQueueItem(item, { forceReload: forceEmbedReload });
+        if (targetVideoId) {
+          setPlaybackVideoUiLoadingTargetId(targetVideoId);
+        }
+      };
+
+      if (
+        autoplay &&
+        !startPaused &&
+        sameUploadQueueAdvance &&
+        resolvedYoutubeVideoId &&
+        resolvedYoutubeVideoId === playingUploadVideoId
+      ) {
+        beginPlaybackVideoUiLoadingOnce(resolvedYoutubeVideoId);
+      }
+
+      let preparedEmbedVideoId: string | null = null;
+
+      if (resolvedYoutubeVideoId) {
+        preparedEmbedVideoId =
+          sameUploadQueueAdvance &&
+          resolvedYoutubeVideoId === playingUploadVideoId
+            ? applyTargetEmbedVideoId(resolvedYoutubeVideoId, {
+                forceReload: true,
+              })
+            : applyTargetEmbedVideoId(resolvedYoutubeVideoId);
+      } else {
+        preparedEmbedVideoId = syncEmbedForQueueItem(
+          item,
+          definedProps({
+            forceReload: forceEmbedReload,
+            forceReloadWhenSameUpload:
+              sameUploadQueueAdvance && !forceEmbedReload ? true : undefined,
+          }),
+        );
+      }
+
+      const forceEmbedReloadForSwitch =
+        forceEmbedReload ||
+        (sameUploadQueueAdvance &&
+          preparedEmbedVideoId !== null &&
+          preparedEmbedVideoId === playingUploadVideoId);
 
       if (!preparedEmbedVideoId) {
-        prefetchQueueItemEmbed(item);
+        prefetchQueueItemEmbed(
+          item,
+          definedProps({
+            forceReloadWhenSameUpload: sameUploadQueueAdvance
+              ? true
+              : undefined,
+          }),
+        );
+
+        if (sameUploadQueueAdvance) {
+          resetDockEmbedProgress();
+        }
       }
 
       setPlaybackDockTargetVideoId(
@@ -362,7 +441,7 @@ export const useReleasePlaybackQueueActions = ({
         preparedEmbedVideoId,
         activeVideoId: committedUploadVideoIdForSwitch,
         replaySameTrack,
-        forceEmbedReload,
+        forceEmbedReload: forceEmbedReloadForSwitch,
         isPlaybackEmbedMounted,
       });
 
@@ -385,7 +464,7 @@ export const useReleasePlaybackQueueActions = ({
           preparedEmbedVideoId,
           activeVideoId: matchedUploadVideoIdForLoadingUi,
           replaySameTrack,
-          forceEmbedReload,
+          forceEmbedReload: forceEmbedReloadForSwitch,
           isPlaybackEmbedMounted,
         });
       const embedPlaybackUnconfirmed = !selectEmbedPlaybackConfirmed(
@@ -405,8 +484,7 @@ export const useReleasePlaybackQueueActions = ({
           setPlaybackVideoTransitionTargetId(preparedEmbedVideoId);
         }
 
-        beginPlaybackVideoUiLoading();
-        setPlaybackVideoUiLoadingTargetId(preparedEmbedVideoId);
+        beginPlaybackVideoUiLoadingOnce(preparedEmbedVideoId);
       } else if (
         autoplay &&
         !startPaused &&
@@ -414,8 +492,7 @@ export const useReleasePlaybackQueueActions = ({
         !shouldShowPlaybackVideoLoading &&
         embedPlaybackUnconfirmed
       ) {
-        beginPlaybackVideoUiLoading();
-        setPlaybackVideoUiLoadingTargetId(preparedEmbedVideoId);
+        beginPlaybackVideoUiLoadingOnce(preparedEmbedVideoId);
       }
 
       const shouldSettleSameUploadQueueAdvance =
@@ -610,6 +687,9 @@ export const useReleasePlaybackQueueActions = ({
       }
 
       shouldRebuildAlbumQueueRef.current = rebuildAlbumQueue;
+      if (rebuildAlbumQueue) {
+        bumpAlbumQueueRebuildNonce?.();
+      }
       const shouldEnableSimilarTail =
         upcomingQueue === undefined &&
         !startPaused &&
@@ -652,6 +732,7 @@ export const useReleasePlaybackQueueActions = ({
       dispatchSession,
       isReleasePreviewRef,
       maybePushCurrentToHistory,
+      bumpAlbumQueueRebuildNonce,
       playQueueItem,
       playUpcomingAtIndex,
       queueManuallyExtendedRef,

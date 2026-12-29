@@ -193,6 +193,10 @@ export const useReleasePlaybackProviderImpl = (): {
   const awaitingResumeGestureRef = useRef(false);
   const pendingPlayFromGestureRef = useRef(false);
   const shouldRebuildAlbumQueueRef = useRef(false);
+  const [albumQueueRebuildNonce, setAlbumQueueRebuildNonce] = useState(0);
+  const bumpAlbumQueueRebuildNonce = useCallback(() => {
+    setAlbumQueueRebuildNonce((currentNonce) => currentNonce + 1);
+  }, []);
   const similarQueueModeRef = useRef<SimilarQueueMode>(
     createSimilarQueueMode(false),
   );
@@ -819,6 +823,8 @@ export const useReleasePlaybackProviderImpl = (): {
     setShouldAutoplayEmbed,
     setIsPlaybackEmbedMounted,
     clearPlaybackVideoUiLoading,
+    beginPlaybackVideoUiLoading,
+    setPlaybackVideoUiLoadingTargetId,
     onPlaybackEnded: handlePlaybackEnded,
     onYoutubeEmbedPlaybackError: forwardYoutubeEmbedPlaybackError,
     onEmbedPlaybackConfirmed: confirmEmbedPlayback,
@@ -928,6 +934,7 @@ export const useReleasePlaybackProviderImpl = (): {
     playNextRef,
     extendQueueTailRef,
     startPlaybackRef,
+    bumpAlbumQueueRebuildNonce,
     resetPlaybackSkipState,
     forceEmbedReloadAfterUnavailableSkipRef,
     refs: {
@@ -987,6 +994,7 @@ export const useReleasePlaybackProviderImpl = (): {
     releaseId,
     setUpcomingQueue,
     shouldRebuildAlbumQueueRef,
+    albumQueueRebuildNonce,
     queueManuallyExtendedRef,
     tracks,
     videos,

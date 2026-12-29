@@ -9,7 +9,7 @@ import {
   readPersistedReleasePlayback,
   writePersistedReleasePlayback,
 } from "src/utils/releasePlaybackStorage";
-import { renderHook } from "test-utils";
+import { act, renderHook } from "test-utils";
 
 const RELEASE_ID = 42;
 
@@ -366,6 +366,132 @@ describe("useReleasePlaybackPendingResolution", () => {
     );
 
     expect(setUpcomingQueue).toHaveBeenCalled();
+    expect(maybeExtendQueueTail).toHaveBeenCalled();
+  });
+
+  it("when the track already resolved and album rebuild is armed, rebuilds upcoming from the current track", () => {
+    const maybeExtendQueueTail = jest.fn();
+    const setUpcomingQueue = jest.fn();
+    const shouldRebuildAlbumQueueRef = { current: true };
+    const firstTrack = discogsTrackFactory.build({
+      position: "A1",
+      title: "First",
+      type_: "track",
+    });
+    const secondTrack = discogsTrackFactory.build({
+      position: "B1",
+      title: "Second",
+      type_: "track",
+    });
+    const release = releaseFactory.withDisplayDefaults({ id: RELEASE_ID });
+
+    renderHook(() =>
+      useReleasePlaybackPendingResolution({
+        abortUnresolvedPlayback: jest.fn(),
+        activeTrackIndex: 0,
+        activeVideoId: null,
+        awaitingResumeGestureRef: { current: false },
+        dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
+        embedVideoId: null,
+        isLoading: false,
+        isPlaying: true,
+        isReleasePreview: false,
+        extendQueueWithSimilarReleases: false,
+        maybeExtendQueueTail,
+        upcomingQueueLength: 0,
+        allReleasesLength: 1,
+        pendingPreviewVideoUri: null,
+        pendingTrackPosition: null,
+        previewVideo: null,
+        release,
+        releaseDetailId: RELEASE_ID,
+        releaseId: RELEASE_ID,
+        setUpcomingQueue,
+        shouldRebuildAlbumQueueRef,
+        queueManuallyExtendedRef: { current: false },
+        tracks: [firstTrack, secondTrack],
+        videos: [
+          discogsVideoFactory.youtube({ title: "First" }),
+          discogsVideoFactory.youtube({ title: "Second" }),
+        ],
+        activeTrackHasYoutubeOverride: false,
+      }),
+    );
+
+    expect(setUpcomingQueue).toHaveBeenCalledWith([
+      expect.objectContaining({ trackPosition: "B1" }),
+    ]);
+    expect(shouldRebuildAlbumQueueRef.current).toBe(false);
+    expect(maybeExtendQueueTail).toHaveBeenCalled();
+  });
+
+  it("when albumQueueRebuildNonce changes after the track resolved, rebuilds upcoming from the current track", () => {
+    const maybeExtendQueueTail = jest.fn();
+    const setUpcomingQueue = jest.fn();
+    const shouldRebuildAlbumQueueRef = { current: false };
+    const firstTrack = discogsTrackFactory.build({
+      position: "A1",
+      title: "First",
+      type_: "track",
+    });
+    const secondTrack = discogsTrackFactory.build({
+      position: "B1",
+      title: "Second",
+      type_: "track",
+    });
+    const release = releaseFactory.withDisplayDefaults({ id: RELEASE_ID });
+    const params = {
+      abortUnresolvedPlayback: jest.fn(),
+      activeTrackIndex: 0,
+      activeVideoId: null,
+      awaitingResumeGestureRef: { current: false },
+      dispatchSession: jest.fn() as Dispatch<PlaybackSessionAction>,
+      embedVideoId: null,
+      isLoading: false,
+      isPlaying: true,
+      isReleasePreview: false,
+      extendQueueWithSimilarReleases: false,
+      maybeExtendQueueTail,
+      upcomingQueueLength: 0,
+      allReleasesLength: 1,
+      pendingPreviewVideoUri: null,
+      pendingTrackPosition: null,
+      previewVideo: null,
+      release,
+      releaseDetailId: RELEASE_ID,
+      releaseId: RELEASE_ID,
+      setUpcomingQueue,
+      shouldRebuildAlbumQueueRef,
+      queueManuallyExtendedRef: { current: false },
+      tracks: [firstTrack, secondTrack],
+      videos: [
+        discogsVideoFactory.youtube({ title: "First" }),
+        discogsVideoFactory.youtube({ title: "Second" }),
+      ],
+      activeTrackHasYoutubeOverride: false,
+    };
+
+    const { rerender } = renderHook(
+      ({ albumQueueRebuildNonce }: { albumQueueRebuildNonce: number }) =>
+        useReleasePlaybackPendingResolution({
+          ...params,
+          albumQueueRebuildNonce,
+        }),
+      { initialProps: { albumQueueRebuildNonce: 0 } },
+    );
+
+    expect(setUpcomingQueue).not.toHaveBeenCalled();
+
+    shouldRebuildAlbumQueueRef.current = true;
+
+    act(() => {
+      rerender({ albumQueueRebuildNonce: 1 });
+    });
+
+    expect(setUpcomingQueue).toHaveBeenCalledWith([
+      expect.objectContaining({ trackPosition: "B1" }),
+    ]);
+    expect(shouldRebuildAlbumQueueRef.current).toBe(false);
     expect(maybeExtendQueueTail).toHaveBeenCalled();
   });
 

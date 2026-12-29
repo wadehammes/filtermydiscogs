@@ -1,6 +1,7 @@
 "use client";
 
 import type { QueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import {
   type Dispatch,
   type RefObject,
@@ -9,6 +10,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+import { isPublicShareRoute } from "src/constants/protectedRoutes";
 import { discogsReleaseQueryOptions } from "src/hooks/queries/useDiscogsReleaseQuery";
 import { useReleasePlaybackPlayFromGesture } from "src/hooks/useReleasePlaybackPlayFromGesture.hook";
 import type { DiscogsTrack, DiscogsVideo } from "src/types";
@@ -49,6 +51,7 @@ import {
   flattenTracklist,
   postYoutubePlayerCommand,
 } from "src/utils/releasePlayback";
+import { resolvePlayingUploadVideoId } from "src/utils/releasePlaybackActivePresentation";
 import {
   resolveAudibleEmbedConfirmTransport,
   tryAllowAudibleEmbedPlaybackConfirm,
@@ -140,6 +143,8 @@ interface UseReleasePlaybackYoutubeEmbedParams {
   setShouldAutoplayEmbed: (value: boolean) => void;
   setIsPlaybackEmbedMounted: (value: boolean) => void;
   clearPlaybackVideoUiLoading: () => void;
+  beginPlaybackVideoUiLoading: () => void;
+  setPlaybackVideoUiLoadingTargetId: (videoId: string | null) => void;
   onPlaybackEnded: () => void;
   onYoutubeEmbedPlaybackError?: (errorCode: number) => void;
   onEmbedPlaybackConfirmed?: () => void;
@@ -169,6 +174,8 @@ export const useReleasePlaybackYoutubeEmbed = ({
   setShouldAutoplayEmbed,
   setIsPlaybackEmbedMounted,
   clearPlaybackVideoUiLoading,
+  beginPlaybackVideoUiLoading,
+  setPlaybackVideoUiLoadingTargetId,
   onPlaybackEnded,
   onYoutubeEmbedPlaybackError,
   onEmbedPlaybackConfirmed,
@@ -202,6 +209,9 @@ export const useReleasePlaybackYoutubeEmbed = ({
     tracksRef,
     videosRef,
   } = refs;
+  const pathname = usePathname();
+  const publicShare =
+    typeof pathname === "string" && isPublicShareRoute(pathname);
 
   const documentHidden = useSyncExternalStore(
     subscribeDocumentVisibility,
@@ -428,6 +438,36 @@ export const useReleasePlaybackYoutubeEmbed = ({
     syncEmbedPlaybackState,
   ]);
 
+  const clearEmbedLoadStateSyncTimeout = useCallback(() => {
+    if (embedLoadStateSyncTimeoutRef.current === null) {
+      return;
+    }
+
+    window.clearTimeout(embedLoadStateSyncTimeoutRef.current);
+    embedLoadStateSyncTimeoutRef.current = null;
+  }, []);
+
+  const notifyImperativeEmbedLoadStarted = useCallback(() => {
+    markEmbedTrackSwitchGrace();
+    lastInfoDeliveryCurrentTimeRef.current = undefined;
+    lastYoutubeEmbedPlayerStateRef.current = undefined;
+    onImperativeEmbedLoadStarted?.();
+    schedulePlayFromGestureAttempts();
+    clearEmbedLoadStateSyncTimeout();
+    embedLoadStateSyncTimeoutRef.current = window.setTimeout(() => {
+      embedLoadStateSyncTimeoutRef.current = null;
+      syncEmbedPlaybackState();
+    }, EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
+  }, [
+    clearEmbedLoadStateSyncTimeout,
+    lastInfoDeliveryCurrentTimeRef,
+    lastYoutubeEmbedPlayerStateRef,
+    markEmbedTrackSwitchGrace,
+    onImperativeEmbedLoadStarted,
+    schedulePlayFromGestureAttempts,
+    syncEmbedPlaybackState,
+  ]);
+
   const syncEmbedToVideoId = useCallback(
     (videoId: string, options?: { forceReload?: boolean }) => {
       const isSameVideo = embedVideoIdRef.current === videoId;
@@ -488,6 +528,14 @@ export const useReleasePlaybackYoutubeEmbed = ({
 
       beginPlaybackDockVolumeForVideo(videoId);
       pendingPlayFromGestureRef.current = true;
+      if (options?.forceReload) {
+        if (!isPlaybackVideoUiLoadingRef.current) {
+          beginPlaybackVideoUiLoading();
+          setPlaybackVideoUiLoadingTargetId(videoId);
+        }
+
+        notifyImperativeEmbedLoadStarted();
+      }
       loadAndPlayYoutubeVideo({
         iframe: playbackIframeRef.current,
         videoId,
@@ -501,9 +549,13 @@ export const useReleasePlaybackYoutubeEmbed = ({
       isPlaybackEmbedMounted,
       pendingPlayFromGestureRef,
       playbackIframeRef,
+      beginPlaybackVideoUiLoading,
+      isPlaybackVideoUiLoadingRef,
       markEmbedTrackSwitchGrace,
+      notifyImperativeEmbedLoadStarted,
       schedulePlayFromGestureAttempts,
       setEmbedVideoId,
+      setPlaybackVideoUiLoadingTargetId,
       syncEmbedPlaybackState,
     ],
   );
@@ -517,7 +569,8 @@ export const useReleasePlaybackYoutubeEmbed = ({
       }
 
       const cached = queryClient.getQueryData(
-        discogsReleaseQueryOptions(String(itemReleaseId)).queryKey,
+        discogsReleaseQueryOptions(String(itemReleaseId), { publicShare })
+          .queryKey,
       );
 
       if (
@@ -544,22 +597,45 @@ export const useReleasePlaybackYoutubeEmbed = ({
         userYoutubeIdOverride,
       });
     },
-    [queryClient, releaseRef, tracksRef, userYoutubeOverridesRef, videosRef],
+    [
+      publicShare,
+      queryClient,
+      releaseRef,
+      tracksRef,
+      userYoutubeOverridesRef,
+      videosRef,
+    ],
   );
 
   const syncEmbedForQueueItem = useCallback(
-    (item: PlaybackQueueItem, options?: { forceReload?: boolean }) => {
+    (
+      item: PlaybackQueueItem,
+      options?: { forceReload?: boolean; forceReloadWhenSameUpload?: boolean },
+    ) => {
       const videoId = resolveQueueItemEmbedVideoId(item);
 
       if (!videoId) {
         return null;
       }
 
+      const playingUploadVideoId = resolvePlayingUploadVideoId({
+        lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
+        activeVideoId: activeVideoIdRef.current,
+      });
       lastSyncedActiveVideoIdRef.current = videoId;
-      syncEmbedToVideoId(videoId, options);
+      const forceReload =
+        options?.forceReload === true ||
+        (options?.forceReloadWhenSameUpload === true &&
+          playingUploadVideoId === videoId);
+
+      syncEmbedToVideoId(
+        videoId,
+        forceReload ? { forceReload: true } : undefined,
+      );
       return videoId;
     },
     [
+      activeVideoIdRef,
       lastSyncedActiveVideoIdRef,
       resolveQueueItemEmbedVideoId,
       syncEmbedToVideoId,
@@ -567,7 +643,10 @@ export const useReleasePlaybackYoutubeEmbed = ({
   );
 
   const prefetchQueueItemEmbed = useCallback(
-    (item: PlaybackQueueItem) => {
+    (
+      item: PlaybackQueueItem,
+      options?: { forceReloadWhenSameUpload?: boolean },
+    ) => {
       const itemReleaseId = parseReleaseId(item.release);
 
       if (itemReleaseId === null) {
@@ -575,7 +654,9 @@ export const useReleasePlaybackYoutubeEmbed = ({
       }
 
       void queryClient
-        .fetchQuery(discogsReleaseQueryOptions(String(itemReleaseId)))
+        .fetchQuery(
+          discogsReleaseQueryOptions(String(itemReleaseId), { publicShare }),
+        )
         .then((detail) => {
           if (!isSameReleaseInstance(releaseRef.current, item.release)) {
             return;
@@ -591,8 +672,26 @@ export const useReleasePlaybackYoutubeEmbed = ({
             userYoutubeIdOverride,
           });
 
+          if (!videoId) {
+            return;
+          }
+
+          const playingUploadVideoId = resolvePlayingUploadVideoId({
+            lastSyncedActiveVideoId: lastSyncedActiveVideoIdRef.current,
+            activeVideoId: activeVideoIdRef.current,
+          });
+          const shouldForceReloadSameUpload =
+            options?.forceReloadWhenSameUpload === true &&
+            (playingUploadVideoId === videoId ||
+              embedVideoIdRef.current === videoId);
+
+          if (shouldForceReloadSameUpload) {
+            lastSyncedActiveVideoIdRef.current = videoId;
+            syncEmbedToVideoId(videoId, { forceReload: true });
+            return;
+          }
+
           if (
-            !videoId ||
             lastSyncedActiveVideoIdRef.current === videoId ||
             embedVideoIdRef.current === videoId
           ) {
@@ -604,8 +703,10 @@ export const useReleasePlaybackYoutubeEmbed = ({
         .catch(() => undefined);
     },
     [
+      activeVideoIdRef,
       embedVideoIdRef,
       lastSyncedActiveVideoIdRef,
+      publicShare,
       queryClient,
       releaseRef,
       syncEmbedToVideoId,
@@ -1030,36 +1131,6 @@ export const useReleasePlaybackYoutubeEmbed = ({
   const resumePlaybackFromGesture = useCallback(() => {
     schedulePlayFromGestureAttempts();
   }, [schedulePlayFromGestureAttempts]);
-
-  const clearEmbedLoadStateSyncTimeout = useCallback(() => {
-    if (embedLoadStateSyncTimeoutRef.current === null) {
-      return;
-    }
-
-    window.clearTimeout(embedLoadStateSyncTimeoutRef.current);
-    embedLoadStateSyncTimeoutRef.current = null;
-  }, []);
-
-  const notifyImperativeEmbedLoadStarted = useCallback(() => {
-    markEmbedTrackSwitchGrace();
-    lastInfoDeliveryCurrentTimeRef.current = undefined;
-    lastYoutubeEmbedPlayerStateRef.current = undefined;
-    onImperativeEmbedLoadStarted?.();
-    schedulePlayFromGestureAttempts();
-    clearEmbedLoadStateSyncTimeout();
-    embedLoadStateSyncTimeoutRef.current = window.setTimeout(() => {
-      embedLoadStateSyncTimeoutRef.current = null;
-      syncEmbedPlaybackState();
-    }, EMBED_PLAYBACK_CONFIRM_PLAYING_MIN_MS);
-  }, [
-    clearEmbedLoadStateSyncTimeout,
-    lastInfoDeliveryCurrentTimeRef,
-    lastYoutubeEmbedPlayerStateRef,
-    markEmbedTrackSwitchGrace,
-    onImperativeEmbedLoadStarted,
-    schedulePlayFromGestureAttempts,
-    syncEmbedPlaybackState,
-  ]);
 
   const notifyPlaybackIframeLoaded = useCallback(() => {
     const iframe = playbackIframeRef.current;

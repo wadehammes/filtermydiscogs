@@ -1,10 +1,11 @@
 import { describe, expect, it } from "@jest/globals";
 import {
+  loadAndPlayYoutubeVideo,
   requestYoutubeEmbedPlaybackSync,
   syncYoutubeEmbedPlaybackProgress,
 } from "./postYoutubePlayerCommand";
 
-describe("syncYoutubeEmbedPlaybackProgress", () => {
+describe("postYoutubePlayerCommand", () => {
   it("enables iframe listening then requests playback sync", () => {
     const postMessage = jest.fn();
     const iframe = {
@@ -54,5 +55,35 @@ describe("syncYoutubeEmbedPlaybackProgress", () => {
     expect(() => {
       requestYoutubeEmbedPlaybackSync(null);
     }).not.toThrow();
+  });
+
+  it("cues and plays a new upload in an existing iframe", () => {
+    const postMessage = jest.fn();
+    const iframe = {
+      contentWindow: { postMessage },
+    } as unknown as HTMLIFrameElement;
+
+    loadAndPlayYoutubeVideo({
+      iframe,
+      videoId: "dQw4w9WgXcQ",
+      startSeconds: 0,
+    });
+
+    expect(postMessage).toHaveBeenCalledWith(
+      JSON.stringify({
+        event: "command",
+        func: "cueVideoById",
+        args: ["dQw4w9WgXcQ", 0],
+      }),
+      "*",
+    );
+    expect(postMessage).toHaveBeenCalledWith(
+      JSON.stringify({
+        event: "command",
+        func: "playVideo",
+        args: "",
+      }),
+      "*",
+    );
   });
 });

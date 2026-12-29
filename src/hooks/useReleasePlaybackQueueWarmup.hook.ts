@@ -1,7 +1,9 @@
 "use client";
 
 import type { QueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo } from "react";
+import { isPublicShareRoute } from "src/constants/protectedRoutes";
 import type { PlaybackQueueItem } from "src/types/playbackQueue.types";
 import { prefetchDiscogsReleaseQuery } from "src/utils/prefetchDiscogsReleaseQuery";
 import { parseReleaseId } from "src/utils/releaseNotes";
@@ -16,6 +18,9 @@ export const useReleasePlaybackQueueWarmup = ({
   isPlaying: boolean;
   queue: PlaybackQueueItem[];
 }): void => {
+  const pathname = usePathname();
+  const publicShare =
+    typeof pathname === "string" && isPublicShareRoute(pathname);
   const upcomingWarmupItems = useMemo(
     () => getUpcomingQueueWarmupItems(queue),
     [queue],
@@ -42,7 +47,7 @@ export const useReleasePlaybackQueueWarmup = ({
       }
 
       warmedReleaseIds.add(releaseKey);
-      prefetchDiscogsReleaseQuery(queryClient, item.release);
+      prefetchDiscogsReleaseQuery(queryClient, item.release, { publicShare });
     }
-  }, [isPlaying, queryClient, upcomingWarmupItems]);
+  }, [isPlaying, publicShare, queryClient, upcomingWarmupItems]);
 };

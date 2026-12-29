@@ -169,6 +169,21 @@ export const resolveCommittedSessionEmbedVideoId = ({
   );
 };
 
+export const resolvePlayingUploadVideoId = ({
+  lastSyncedActiveVideoId,
+  activeVideoId,
+}: {
+  lastSyncedActiveVideoId: string | null;
+  activeVideoId: string | null;
+}): string | null => {
+  const trimId = (value: string | null | undefined): string | null => {
+    const next = value?.trim();
+    return next ? next : null;
+  };
+
+  return trimId(lastSyncedActiveVideoId) ?? trimId(activeVideoId);
+};
+
 export const resolveNeedsPlaybackVideoSwitch = ({
   preparedEmbedVideoId,
   activeVideoId,

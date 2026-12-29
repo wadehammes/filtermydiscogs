@@ -66,6 +66,41 @@ const EmptyQueueAdd = () => {
   );
 };
 
+const CrossReleasePlaybackStarter = ({
+  secondRelease,
+}: {
+  secondRelease: DiscogsRelease;
+}) => {
+  const { startPlayback } = useReleasePlayback();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          startPlayback({
+            release: po.collectionRelease,
+            trackPosition: "A",
+          });
+        }}
+      >
+        Start playback
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          startPlayback({
+            release: secondRelease,
+            trackPosition: "1",
+          });
+        }}
+      >
+        Start second release
+      </button>
+    </>
+  );
+};
+
 const QueueAndPlaybackControls = ({
   secondRelease,
 }: {
@@ -715,6 +750,70 @@ describe("ReleaseMiniPlayer", () => {
     await waitFor(() => {
       expect(screen.getAllByText(trackALabel).length).toBeGreaterThan(0);
     });
+  });
+
+  it("when play starts on another release, keeps the persistent iframe mounted and loads the new upload via postMessage", async () => {
+    const secondRelease = releaseFactory.withDisplayDefaults({
+      instance_id: "instance-100002",
+      basic_information: basicInformationFactory.build({
+        id: 100002,
+        title: "Short EP",
+        resource_url: "https://api.discogs.com/releases/100002",
+      }),
+    });
+
+    po.mockFetchDiscogsRelease(po.releaseDetail, {
+      "100002": discogsReleaseJsonFactory.withTracklistAndVideos({
+        id: 100002,
+        tracklist: [
+          discogsTrackFactory.build({
+            position: "1",
+            title: "Short A",
+            duration: "2:00",
+            type_: "track",
+          }),
+        ],
+        videos: [
+          discogsVideoFactory.youtube({
+            description: "Short A",
+            duration: 120,
+            title: "Short A",
+            uri: "https://www.youtube.com/watch?v=def98765432",
+          }),
+        ],
+      }),
+    });
+
+    const user = userEvent.setup();
+
+    render(<CrossReleasePlaybackStarter secondRelease={secondRelease} />, {
+      wrapper: po.createWrapper(),
+    });
+
+    await startPlaybackAndWaitForPlayer(user);
+
+    const iframe = screen.getByTestId("fmdPersistentYoutubeIframe");
+    const initialSrc = iframe.getAttribute("src");
+
+    expect(initialSrc).toContain("te2jJncBVG4");
+
+    po.mockLoadAndPlayYoutubeVideo.mockClear();
+
+    await user.click(
+      screen.getByRole("button", { name: "Start second release" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(shortTrackLabel)).toBeInTheDocument();
+    });
+
+    expect(screen.getByTestId("fmdPersistentYoutubeIframe")).toBe(iframe);
+    expect(iframe.getAttribute("src")).toBe(initialSrc);
+    expect(po.mockLoadAndPlayYoutubeVideo).toHaveBeenCalledWith({
+      iframe: expect.any(HTMLIFrameElement),
+      videoId: "def98765432",
+    });
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
   });
 
   it("advances through a queued track added from another release", async () => {

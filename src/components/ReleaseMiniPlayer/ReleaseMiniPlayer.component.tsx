@@ -230,7 +230,7 @@ export const ReleaseMiniPlayer = ({
                   </div>
                 ) : null}
                 <PersistentYoutubeIframe
-                  key={`${String(release.instance_id)}-${playbackEmbedRemountNonce}`}
+                  key={playbackEmbedRemountNonce}
                   videoId={playbackVideoId}
                   videoTitle={activePlaybackTitle ?? "Release preview"}
                   autoplay={false}
