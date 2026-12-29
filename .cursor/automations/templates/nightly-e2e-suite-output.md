@@ -48,7 +48,8 @@ _{Weekday, Month D, YYYY}_ · staging `STAGING_SHA`
 *TL;DR* 🔴 {N} failing spec(s) — {P} fix PR(s) opened.
 
 *Failures*
-• `{spec.ts}` — {project} — {one-line symptom}
+• CI **E2E full** run: {url} · shards: {e.g. 1/3, 2/3}
+• `{spec.ts}` — {project} — {one-line symptom from log grep, not annotations alone}
 • …
 
 *Fix PRs* (stack)
