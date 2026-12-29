@@ -54,3 +54,4 @@ Interactive sessions: same keys as other sections when applicable (`FMD-NEXTJS-*
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
 | 2026-12-28 | e2e-full-suite-hang | Confirmed PLAYING infoDelivery re-synced the mock embed and livelocked full e2e; cloud runs also used 2 workers | [#1837](https://github.com/wadehammes/filtermydiscogs/pull/1837) | open |
+| 2026-12-29 | stacked-pr-ci-skip | Staging-only `pull_request.branches` skipped Unit gates / E2E smoke on stacked PRs opened before the stack existed | [#1854](https://github.com/wadehammes/filtermydiscogs/pull/1854) | open |
