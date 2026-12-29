@@ -6,8 +6,8 @@ import { ApiFetchError } from "src/api/apiFetchError";
 import heroStyles from "src/components/PublicPlaylist/PublicPlaylistSummaryHero.module.css";
 import { ReleaseHeaderArtistLine } from "src/components/ReleaseCard/ReleaseHeaderLinks.component";
 import { useRegisterPlaybackReleaseClick } from "src/context/playbackReleaseClick.context";
+import { useReleasePlaybackActions } from "src/context/releasePlayback.context";
 import { useDiscogsReleaseQuery } from "src/hooks/queries/useDiscogsReleaseQuery";
-import { usePlaylistPlayback } from "src/hooks/usePlaylistPlayback.hook";
 import { usePublicSelectedReleaseModal } from "src/hooks/useSelectedReleaseModal.hook";
 import { toPublicPlaylistReleaseSnapshot } from "src/lib/release-data-validation";
 import type { DiscogsLabel } from "src/types/discogs-release.types";
@@ -105,9 +105,7 @@ export const usePublicReleaseListenPageState = ({
 
   useRegisterPlaybackReleaseClick(handleReleaseClick);
 
-  const { playPlaylistTrack, playPlaylistTracks } = usePlaylistPlayback({
-    releases,
-  });
+  const { clearQueue, startPlayback } = useReleasePlaybackActions();
 
   const coverHeroUrl = useMemo((): string | null => {
     if (!detail) {
@@ -250,18 +248,51 @@ export const usePublicReleaseListenPageState = ({
     detail && typeof detail.uri === "string" ? detail.uri.trim() : "";
 
   const handlePlayAll = useCallback(() => {
-    if (playableTrackCount === 0) {
+    if (!collectionRelease || playableTrackCount === 0) {
       return;
     }
 
-    playPlaylistTracks(orderedTracks);
-  }, [orderedTracks, playableTrackCount, playPlaylistTracks]);
+    const firstPlayableTrack = orderedTracks.find((track) =>
+      Boolean(track.youtube_id?.trim()),
+    );
+
+    if (!firstPlayableTrack) {
+      return;
+    }
+
+    const youtubeVideoId = firstPlayableTrack.youtube_id?.trim();
+
+    clearQueue();
+    startPlayback({
+      release: collectionRelease,
+      trackPosition: firstPlayableTrack.track_position,
+      trackTitle: firstPlayableTrack.track_title,
+      ...definedProps({ youtubeVideoId }),
+    });
+  }, [
+    clearQueue,
+    collectionRelease,
+    orderedTracks,
+    playableTrackCount,
+    startPlayback,
+  ]);
 
   const handlePlayTrack = useCallback(
     (track: PlaylistTrackRow) => {
-      playPlaylistTrack(track, orderedTracks);
+      const youtubeVideoId = track.youtube_id?.trim();
+
+      if (!(collectionRelease && youtubeVideoId)) {
+        return;
+      }
+
+      startPlayback({
+        release: collectionRelease,
+        trackPosition: track.track_position,
+        trackTitle: track.track_title,
+        youtubeVideoId,
+      });
     },
-    [orderedTracks, playPlaylistTrack],
+    [collectionRelease, startPlayback],
   );
 
   const is404Error =

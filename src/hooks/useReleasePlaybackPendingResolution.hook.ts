@@ -42,6 +42,7 @@ interface UseReleasePlaybackPendingResolutionParams {
   releaseId: number | null;
   setUpcomingQueue: (nextQueue: PlaybackQueueItem[]) => void;
   shouldRebuildAlbumQueueRef: RefObject<boolean>;
+  albumQueueRebuildNonce?: number;
   queueManuallyExtendedRef: RefObject<boolean>;
   tracks: DiscogsTrack[];
   videos: DiscogsVideo[];
@@ -71,6 +72,7 @@ export const useReleasePlaybackPendingResolution = ({
   releaseId,
   setUpcomingQueue,
   shouldRebuildAlbumQueueRef,
+  albumQueueRebuildNonce,
   queueManuallyExtendedRef,
   tracks,
   videos,
@@ -150,6 +152,63 @@ export const useReleasePlaybackPendingResolution = ({
     abortUnresolvedPlayback,
     awaitingResumeGestureRef,
     dispatchSession,
+    maybeExtendQueueTail,
+    pendingTrackPosition,
+    queueManuallyExtendedRef,
+    release,
+    releaseDetailId,
+    releaseId,
+    setUpcomingQueue,
+    shouldRebuildAlbumQueueRef,
+    tracks,
+    videos,
+  ]);
+
+  useEffect(() => {
+    const rebuildNonce = albumQueueRebuildNonce ?? 0;
+
+    if (
+      pendingTrackPosition ||
+      !isPlaying ||
+      isReleasePreview ||
+      tracks.length === 0 ||
+      !isPlaybackReleaseDetailSynced(releaseId, releaseDetailId) ||
+      !release ||
+      rebuildNonce < 0
+    ) {
+      return;
+    }
+
+    if (
+      !shouldApplyPendingAlbumQueueRebuild({
+        shouldRebuildAlbumQueue: shouldRebuildAlbumQueueRef.current,
+        queueManuallyExtended: queueManuallyExtendedRef.current,
+      })
+    ) {
+      return;
+    }
+
+    const activeTrack = tracks[activeTrackIndex];
+
+    if (!activeTrack) {
+      return;
+    }
+
+    const albumQueue = buildPlayableAlbumQueue({
+      release,
+      tracks,
+      videos,
+      startPosition: activeTrack.position,
+    });
+
+    setUpcomingQueue(upcomingFromAlbumQueue(albumQueue));
+    shouldRebuildAlbumQueueRef.current = false;
+    maybeExtendQueueTail();
+  }, [
+    activeTrackIndex,
+    albumQueueRebuildNonce,
+    isPlaying,
+    isReleasePreview,
     maybeExtendQueueTail,
     pendingTrackPosition,
     queueManuallyExtendedRef,
