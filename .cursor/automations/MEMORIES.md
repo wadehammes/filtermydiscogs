@@ -54,3 +54,4 @@ Interactive sessions: same keys as other sections when applicable (`FMD-NEXTJS-*
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
 | 2026-12-28 | playback/cross-release-autoplay | Dock remounted `PersistentYoutubeIframe` on `release.instance_id`, so smartphone release switches needed a second YouTube start | https://github.com/wadehammes/filtermydiscogs/pull/1836 | open |
+| 2026-12-28 | playback/public-playlist-second-row | Persistent iframe `loadAndPlay` used `loadVideoById`, which left the next public playlist upload at duration 0 so later row clicks showed no elapsed time | https://github.com/wadehammes/filtermydiscogs/pull/1836 | open |
