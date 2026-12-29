@@ -1,18 +1,31 @@
 import { describe, expect, it } from "@jest/globals";
 import {
+  buildE2eWebServerNodeOptions,
   isCloudAgentE2eRuntime,
   resolveE2eWorkerCount,
 } from "../../../e2e/e2eWorkerCount";
 
 describe("e2eWorkerCount", () => {
-  it("uses four workers in CI by default", () => {
+  it("uses four workers in CI by default when coverage is off", () => {
     expect(
       resolveE2eWorkerCount({
         isCi: true,
         isCloudAgent: false,
+        isE2eCoverage: false,
         cpuCount: 4,
       }),
     ).toBe(4);
+  });
+
+  it("uses two workers in CI by default when coverage is on", () => {
+    expect(
+      resolveE2eWorkerCount({
+        isCi: true,
+        isCloudAgent: false,
+        isE2eCoverage: true,
+        cpuCount: 4,
+      }),
+    ).toBe(2);
   });
 
   it("honors E2E_CI_WORKERS in CI when the value is a positive number", () => {
@@ -20,6 +33,7 @@ describe("e2eWorkerCount", () => {
       resolveE2eWorkerCount({
         isCi: true,
         isCloudAgent: false,
+        isE2eCoverage: true,
         cpuCount: 4,
         ciWorkerCount: 2,
       }),
@@ -31,6 +45,7 @@ describe("e2eWorkerCount", () => {
       resolveE2eWorkerCount({
         isCi: true,
         isCloudAgent: false,
+        isE2eCoverage: false,
         cpuCount: 4,
         ciWorkerCount: Number.NaN,
       }),
@@ -42,6 +57,7 @@ describe("e2eWorkerCount", () => {
       resolveE2eWorkerCount({
         isCi: false,
         isCloudAgent: false,
+        isE2eCoverage: false,
         cpuCount: 8,
       }),
     ).toBeUndefined();
@@ -52,6 +68,7 @@ describe("e2eWorkerCount", () => {
       resolveE2eWorkerCount({
         isCi: false,
         isCloudAgent: true,
+        isE2eCoverage: false,
         cpuCount: 4,
       }),
     ).toBe(4);
@@ -62,6 +79,7 @@ describe("e2eWorkerCount", () => {
       resolveE2eWorkerCount({
         isCi: false,
         isCloudAgent: true,
+        isE2eCoverage: false,
         cpuCount: 2,
       }),
     ).toBe(2);
@@ -72,6 +90,7 @@ describe("e2eWorkerCount", () => {
       resolveE2eWorkerCount({
         isCi: false,
         isCloudAgent: true,
+        isE2eCoverage: false,
         cpuCount: 4,
         cloudWorkerCount: 3,
       }),
@@ -92,5 +111,23 @@ describe("e2eWorkerCount", () => {
 
   it("does not treat a local shell as a Cloud Agent runtime", () => {
     expect(isCloudAgentE2eRuntime({})).toBe(false);
+  });
+
+  it("builds empty webServer node options when coverage is off", () => {
+    expect(
+      buildE2eWebServerNodeOptions({
+        isE2eCoverage: false,
+        inspectPort: 9229,
+      }),
+    ).toBe("");
+  });
+
+  it("caps server heap and enables inspector when coverage is on", () => {
+    expect(
+      buildE2eWebServerNodeOptions({
+        isE2eCoverage: true,
+        inspectPort: 9229,
+      }),
+    ).toBe("--max-old-space-size=4096 --inspect=9229");
   });
 });
