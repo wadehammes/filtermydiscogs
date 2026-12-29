@@ -48,6 +48,11 @@
       };
 
       const MOCK_DURATION_SECONDS = 212;
+      const MOCK_ALT_DURATION_SECONDS = 180;
+      const readMockDurationSeconds = () =>
+        currentVideoId === "e2eNorm0002"
+          ? MOCK_ALT_DURATION_SECONDS
+          : MOCK_DURATION_SECONDS;
 
       let playbackStarted = false;
       let transportPaused = false;
@@ -104,7 +109,7 @@
           info: {
             playerState: YOUTUBE_PLAYER_STATE_PLAYING,
             currentTime: emitCurrentTimeSeconds(),
-            duration: MOCK_DURATION_SECONDS,
+            duration: readMockDurationSeconds(),
           },
         });
       };
@@ -131,7 +136,7 @@
           info: {
             playerState: YOUTUBE_PLAYER_STATE_PAUSED,
             currentTime: emitCurrentTimeSeconds(),
-            duration: MOCK_DURATION_SECONDS,
+            duration: readMockDurationSeconds(),
           },
         });
         post({ event: "onStateChange", info: YOUTUBE_PLAYER_STATE_PAUSED });

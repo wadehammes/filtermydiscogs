@@ -258,6 +258,11 @@ test.describe("public shared playlist (MSW)", () => {
     await expectE2eNowPlayingShowsPauseControl(page);
     await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
     await expectE2ePlaybackDockScrubVisible(page);
+    await expect(
+      page.getByTestId("fmdPlaybackDockTimeLabel").getByText("3:00", {
+        exact: true,
+      }),
+    ).toBeVisible({ timeout: 15_000 });
     await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
   });
 
