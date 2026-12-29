@@ -59,4 +59,9 @@ export const E2E_TIME_BASED_TEST_EXCEPTIONS: readonly E2eTimeBasedTestException[
         "Delayed row enrich race (2.5s MSW delay) and elapsed assertions.",
       configuredTimeoutMs: 30_000,
     },
+    {
+      specFile: "a11y-axe-audit.spec.ts",
+      reason: "Multi-route axe analyze audits per viewport project.",
+      configuredTimeoutMs: 120_000,
+    },
   ] as const;
