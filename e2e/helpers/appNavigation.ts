@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { dismissPostDeployOverlays } from "./deploymentUpdateToast";
 import { isDesktopAppNavViewport } from "./viewportLayout";
 
 export async function expectAppNavLinkReachable(
@@ -21,11 +22,14 @@ export async function clickAppNavLink(
   page: Page,
   linkName: string,
 ): Promise<void> {
+  await dismissPostDeployOverlays(page);
+
   if (isDesktopAppNavViewport(page.viewportSize())) {
-    await page
+    const link = page
       .getByRole("navigation", { name: "App" })
-      .getByRole("link", { name: linkName })
-      .click();
+      .getByRole("link", { name: linkName });
+    await expect(link).toBeVisible({ timeout: 30_000 });
+    await link.click();
     return;
   }
 
