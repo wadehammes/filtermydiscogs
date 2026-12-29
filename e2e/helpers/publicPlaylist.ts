@@ -1,10 +1,25 @@
+import type { NetworkFixture } from "@msw/playwright";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { PUBLIC_SHARED_PLAYLIST_MAIN_LABEL } from "src/constants/accessibilityLabels.constants";
 import {
   LOGIN_DEMO_PUBLIC_PLAYLIST_PATH,
   LOGIN_DEMO_PUBLIC_PLAYLIST_TITLE,
 } from "src/constants/publicPlaylist.constants";
+import { createE2eDemoPublicPlaylistDistinctRowUploadHandlers } from "src/tests/msw/handlers/publicPlaylist";
 import { locateVisibleByTestId } from "./locateVisibleByTestId";
+
+export const stubE2eDemoPublicPlaylistDistinctRowUploads = (
+  network: NetworkFixture,
+) => network.use(...createE2eDemoPublicPlaylistDistinctRowUploadHandlers());
+
+export const waitForPublicPlaylistApi = (page: Page) =>
+  page.waitForResponse(
+    (response) =>
+      response.request().method() === "GET" &&
+      response.url().includes("/api/playlists/public/") &&
+      response.ok(),
+    { timeout: 15_000 },
+  );
 
 export const gotoPublicDemoPlaylist = async (page: Page) => {
   await page.goto(LOGIN_DEMO_PUBLIC_PLAYLIST_PATH, {

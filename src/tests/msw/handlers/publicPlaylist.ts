@@ -196,6 +196,22 @@ export const buildE2eDemoPublicPlaylistResponseWithoutDisplayArt =
     };
   };
 
+export const buildE2eDemoPublicPlaylistResponseWithDistinctRowUploads =
+  (): PublicPlaylistResponse => {
+    const payload = buildE2eDemoPublicPlaylistResponse();
+
+    return {
+      ...payload,
+      tracks: payload.tracks.map((track, index) => ({
+        ...track,
+        youtube_id:
+          index === 0
+            ? E2E_EMBED_MOCK_VIDEO_IDS.normal
+            : E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
+      })),
+    };
+  };
+
 export const createE2eDemoPublicPlaylistMissingDisplayArtHandlers = () =>
   E2E_PUBLIC_PLAYLIST_API_PATHS.map((path) =>
     http.get(path, (context) => {
@@ -207,6 +223,26 @@ export const createE2eDemoPublicPlaylistMissingDisplayArtHandlers = () =>
 
       return HttpResponse.json(
         buildE2eDemoPublicPlaylistResponseWithoutDisplayArt(),
+        {
+          headers: {
+            "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
+          },
+        },
+      );
+    }),
+  );
+
+export const createE2eDemoPublicPlaylistDistinctRowUploadHandlers = () =>
+  E2E_PUBLIC_PLAYLIST_API_PATHS.map((path) =>
+    http.get(path, (context) => {
+      const playlistIdOrResponse = requireE2eDemoPublicPlaylistId(context);
+
+      if (typeof playlistIdOrResponse !== "string") {
+        return playlistIdOrResponse;
+      }
+
+      return HttpResponse.json(
+        buildE2eDemoPublicPlaylistResponseWithDistinctRowUploads(),
         {
           headers: {
             "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
