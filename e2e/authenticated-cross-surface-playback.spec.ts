@@ -12,13 +12,17 @@ import {
 } from "src/tests/msw/e2eSession.constants";
 import { formatTrackPositionTitle } from "src/utils/userTrack";
 import { expect, test } from "./fixtures/authenticatedPublicShareMsw.fixture";
+import { clickAppNavLink } from "./helpers/appNavigation";
 import { expectNotOnLogin } from "./helpers/authenticatedExpectations";
 import {
-  expectE2ePersistentIframeStaysMounted,
+  expectE2ePersistentIframeMarker,
   expectE2eStartPlaybackThenDockNext,
+  stampE2ePersistentIframeMarker,
 } from "./helpers/crossSurfacePlayback";
 import { dismissPostDeployOverlays } from "./helpers/deploymentUpdateToast";
 import { expectE2eNowPlayingShowsPauseControl } from "./helpers/embedTransportSync";
+import { expectE2ePlaybackDockElapsedTimeEventuallyAtLeast } from "./helpers/playbackDockControls";
+import { expectE2eNowPlayingRegionContains } from "./helpers/playbackQueueAdvance";
 import { gotoPublicDemoCrate } from "./helpers/publicCrate";
 import {
   clickPublicPlaylistTrackMainRow,
@@ -37,7 +41,7 @@ import { gotoReleasesWorkspace } from "./helpers/releasesWorkspace";
 test.describe("authenticated cross-surface playback (MSW + mock iframe)", () => {
   test.describe.configure({ timeout: 180_000 });
 
-  test("keeps the persistent iframe alive across public and collection play surfaces", async ({
+  test("signed-in session: iframe survives client nav; public and collection play paths", async ({
     page,
   }) => {
     const publicPlaylistTrackOne = formatTrackPositionTitle(
@@ -52,6 +56,39 @@ test.describe("authenticated cross-surface playback (MSW + mock iframe)", () => 
     await test.step("signed-in collection shell", async () => {
       await gotoReleasesWorkspace(page);
       await expectNotOnLogin(page);
+    });
+
+    await test.step("collection modal play keeps the same iframe through app client navigation", async () => {
+      await openReleaseModalByTitle(page, E2E_ALBUM_ONE);
+      await expectReleaseModalShowsE2eTracklist(page, E2E_ALBUM_ONE);
+      await page
+        .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
+        .click();
+      await closeReleaseModal(page);
+
+      await expectE2eNowPlayingShowsPauseControl(page, {
+        includeHidden: true,
+      });
+      await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:02", {
+        includeHidden: true,
+      });
+      const marker = await stampE2ePersistentIframeMarker(page);
+
+      await clickAppNavLink(page, "Dashboard");
+      await expectE2ePersistentIframeMarker(page, marker);
+      await expectE2eNowPlayingRegionContains(
+        page,
+        e2eTrackRowTitle(E2E_ALBUM_ONE),
+        { includeHidden: true },
+      );
+
+      await clickAppNavLink(page, "Collection");
+      await expectE2ePersistentIframeMarker(page, marker);
+      await expectE2eNowPlayingRegionContains(
+        page,
+        e2eTrackRowTitle(E2E_ALBUM_ONE),
+        { includeHidden: true },
+      );
     });
 
     await test.step("public playlist row play then dock Next", async () => {
@@ -102,14 +139,11 @@ test.describe("authenticated cross-surface playback (MSW + mock iframe)", () => 
         .getByRole("button", { name: e2eTrackPlayButtonLabel(E2E_ALBUM_ONE) })
         .click();
       await closeReleaseModal(page);
-      await expectE2eNowPlayingShowsPauseControl(page, { includeHidden: true });
       await expectE2eStartPlaybackThenDockNext(page, {
         nowPlayingAfterStart: e2eTrackRowTitle(E2E_ALBUM_ONE),
         nowPlayingAfterNext: e2eTrackRowTitleB(E2E_ALBUM_ONE),
         includeHidden: true,
       });
     });
-
-    await expectE2ePersistentIframeStaysMounted(page);
   });
 });

@@ -6,16 +6,42 @@ import {
   expectE2ePlaybackReadyAfterQueueAdvance,
 } from "./playbackQueueAdvance";
 
+export const E2E_PERSISTENT_IFRAME_MARKER_ATTR =
+  "data-e2e-persistent-iframe-marker";
+
 export const e2ePersistentYoutubeIframe = (page: Page) =>
   page.getByTestId("fmdPersistentYoutubeIframe");
 
-export const expectE2ePersistentIframeStaysMounted = async (page: Page) => {
-  await expect(e2ePersistentYoutubeIframe(page)).toHaveCount(1);
-  await expect(e2ePersistentYoutubeIframe(page)).toBeAttached();
-};
-
 const nowPlayingRegionOptions = (includeHidden?: boolean) =>
   includeHidden === undefined ? {} : { includeHidden };
+
+export const stampE2ePersistentIframeMarker = async (
+  page: Page,
+): Promise<string> =>
+  page.evaluate((markerAttr) => {
+    const iframe = document.querySelector(
+      '[data-testid="fmdPersistentYoutubeIframe"]',
+    );
+
+    if (!(iframe instanceof HTMLElement)) {
+      throw new Error("E2E persistent YouTube iframe is not attached");
+    }
+
+    const marker = crypto.randomUUID();
+    iframe.setAttribute(markerAttr, marker);
+    return marker;
+  }, E2E_PERSISTENT_IFRAME_MARKER_ATTR);
+
+export const expectE2ePersistentIframeMarker = async (
+  page: Page,
+  marker: string,
+) => {
+  await expect(e2ePersistentYoutubeIframe(page)).toHaveAttribute(
+    E2E_PERSISTENT_IFRAME_MARKER_ATTR,
+    marker,
+    { timeout: 15_000 },
+  );
+};
 
 export const expectE2eStartPlaybackThenDockNext = async (
   page: Page,
@@ -44,5 +70,4 @@ export const expectE2eStartPlaybackThenDockNext = async (
     options.nowPlayingAfterNext,
     regionOptions,
   );
-  await expectE2ePersistentIframeStaysMounted(page);
 };

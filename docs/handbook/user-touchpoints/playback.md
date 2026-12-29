@@ -19,7 +19,7 @@ Hub: [user-touchpoints.md](../user-touchpoints.md). Contract: [playback-embed-in
 | Playlist drawer play | Row/footer play with stale `youtube_id` | Later row wins over slow earlier fetch; unplayable row skip-forwards to the next playable row | `authenticated-playlist-playback` |
 | Multi-track playlist | User-set id, Queue, Play, Next | Same-album distinct embeds; refresh then Play All; Next during delayed upcoming enrich | `authenticated-playlist-multi-track` |
 | Public playlist transport | See [public-share.md](public-share.md) | Rapid clicks; second row keeps the first upload | `public-playlist` |
-| Cross-surface session (signed-in) | Public playlist, release, crate modal, then collection modal; dock Next after each start; iframe survives navigation | Logged-out `PublicSharePlaybackShell` | `authenticated-cross-surface-playback` |
+| Cross-surface session (signed-in) | Public playlist, release, crate modal, then collection modal; dock Next after each start; same iframe marker survives Collection ↔ Dashboard client nav while playing | Logged-out `PublicSharePlaybackShell` | `authenticated-cross-surface-playback` |
 | Escape closes modal | Modal dismisses | Crate menu open needs Close | `authenticated-release-modal-history`; crate-menu Close **gap** |
 | Browser Back with modal | URL/modal stay consistent | | `authenticated-release-modal-history` |
 | YouTube override | Save a per-track URL | Invalid URL; clear override | **gap** |
