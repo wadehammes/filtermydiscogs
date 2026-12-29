@@ -5,6 +5,7 @@ import {
   createE2eReleaseBatchHandler,
   createE2eReleaseByIdHandler,
 } from "src/tests/msw/e2eReleaseHandlers";
+import { dismissPostDeployOverlays } from "./deploymentUpdateToast";
 import { expectE2eNowPlayingShowsPauseControl } from "./embedTransportSync";
 import {
   expectE2ePlaybackDockDigControlsVisible,
@@ -31,6 +32,8 @@ const nowPlayingRegion = (page: Page) =>
   page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL });
 
 export const clickE2eNextTrack = async (page: Page) => {
+  await dismissPostDeployOverlays(page);
+
   const next = nowPlayingRegion(page).getByRole("button", {
     name: "Next track",
   });

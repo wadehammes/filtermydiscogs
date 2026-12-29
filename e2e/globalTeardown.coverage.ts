@@ -42,7 +42,7 @@ const flushServerCoverage = async (): Promise<void> => {
 const generateCoverageReport = (): void => {
   const result = spawnSync(
     process.execPath,
-    ["--max-old-space-size=8192", "scripts/generate-e2e-coverage.mjs"],
+    ["--max-old-space-size=12288", "scripts/generate-e2e-coverage.mjs"],
     {
       cwd: process.cwd(),
       stdio: "inherit",
