@@ -1,6 +1,6 @@
 # Public share touchpoints
 
-Hub: [user-touchpoints.md](../user-touchpoints.md). Guide: [public-sharing.md](../feature-guides/public-sharing.md). Specs: [`public-crate.spec.ts`](../../../e2e/public-crate.spec.ts), [`public-playlist.spec.ts`](../../../e2e/public-playlist.spec.ts), [`public-release.spec.ts`](../../../e2e/public-release.spec.ts), [`public-share-unavailable.spec.ts`](../../../e2e/public-share-unavailable.spec.ts).
+Hub: [user-touchpoints.md](../user-touchpoints.md). Guide: [public-sharing.md](../feature-guides/public-sharing.md). Specs: [`public-crate.spec.ts`](../../../e2e/public-crate.spec.ts), [`public-playlist.spec.ts`](../../../e2e/public-playlist.spec.ts), [`public-release.spec.ts`](../../../e2e/public-release.spec.ts), [`public-share-unavailable.spec.ts`](../../../e2e/public-share-unavailable.spec.ts), [`authenticated-cross-surface-playback.spec.ts`](../../../e2e/authenticated-cross-surface-playback.spec.ts) (signed-in cross-surface playback).
 
 | Touchpoint | Happy path | Edge / anti-pattern | E2E |
 | ---------- | ---------- | ------------------- | --- |
@@ -15,8 +15,8 @@ Hub: [user-touchpoints.md](../user-touchpoints.md). Guide: [public-sharing.md](.
 | Playlist artwork | Opens public release modal | Missing art pulse then hydrate | modal smoke; art **gap** as user wait |
 | Report wrong video | Report dialog from a row | Report while paused | `public-playlist`; paused **gap** |
 | `/release/[id]` | Listen page, Play All, tracklist | Invalid id; Discogs 404; retry after error | `public-release`; Discogs 404 / retry **gap** |
-| Public release row play | Dock plays the clicked track; active row pauses | Play All then Next | `public-release` |
-| Signed-in visitor on share URL | Same playback shell | Owner vs listener chrome | **gap** |
+| Public release row play | Dock plays the clicked track; active row pauses | Play All then Next | `public-release`; signed-in row + dock Next: `authenticated-cross-surface-playback` |
+| Signed-in visitor on share URL | Same playback shell; one session across public surfaces and collection | Owner vs listener chrome | `authenticated-cross-surface-playback` |
 | Share unavailable home / demo links | Return home or open demo | | `public-share-unavailable` |
 
 Public crate/playlist demo ids and catalog `/release/900001` work when `NEXT_PUBLIC_E2E_MOCK_YOUTUBE_EMBED=1` ([`getE2eDemoPublicReleaseDetail`](../../../src/lib/public-share-e2e.server.ts) reads static fixtures from [`public-share-e2e-release-detail.ts`](../../../src/lib/public-share-e2e-release-detail.ts), not MSW factories).

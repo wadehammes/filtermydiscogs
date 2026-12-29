@@ -13,6 +13,7 @@ export const E2E_SMOKE_SPEC_FILES = [
   "authenticated-embed-watchdog.spec.ts",
   "authenticated-playback-transport-sync.spec.ts",
   "authenticated-collection-playback-dock-layout.spec.ts",
+  "authenticated-cross-surface-playback.spec.ts",
   "authenticated-playback-dock-controls.spec.ts",
   "authenticated-playback-queue.spec.ts",
   "authenticated-playback-queue-advance.spec.ts",
