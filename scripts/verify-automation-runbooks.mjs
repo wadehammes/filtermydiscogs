@@ -16,6 +16,7 @@ export const OPEN_PR_RUNBOOKS = [
   "test-coverage.md",
   "handbook-fallow-drift.md",
   "deep-bug-scan.md",
+  "nightly-e2e-suite.md",
   "contact-form-slack-triage.md",
 ];
 

@@ -11,6 +11,11 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
 
+## nightly-e2e-suite
+
+| Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
+| --------- | --- | ----------------------------------------- | --- | ------ |
+
 ## sentry-incident
 
 | Date (ET) | Key | Summary (one line: root cause) | PR | Status |

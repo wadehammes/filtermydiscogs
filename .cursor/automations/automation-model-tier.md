@@ -21,6 +21,7 @@ In **Cursor → Automations**, set **Model → Composer 2.5** on each job. Cross
 | PR stack hygiene | [pr-stack-hygiene.md](./pr-stack-hygiene.md) | **Composer 2.5** |
 | Sentry incident investigation | [sentry-incident-investigation.md](./sentry-incident-investigation.md) | **Composer 2.5** |
 | Test coverage | [test-coverage.md](./test-coverage.md) | **Composer 2.5** |
+| Nightly E2E suite | [nightly-e2e-suite.md](./nightly-e2e-suite.md) | **Composer 2.5** |
 
 ## Rules
 
