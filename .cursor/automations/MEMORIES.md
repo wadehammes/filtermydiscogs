@@ -53,5 +53,5 @@ Interactive sessions: same keys as other sections when applicable (`FMD-NEXTJS-*
 
 | Date (ET) | Key | Summary (one line: location + root cause) | PR | Status |
 | --------- | --- | ----------------------------------------- | --- | ------ |
-| 2026-12-28 | e2e-full-suite-hang | Confirmed PLAYING infoDelivery re-synced the mock embed and livelocked full e2e; cloud runs also used 2 workers | [#1837](https://github.com/wadehammes/filtermydiscogs/pull/1837) | open |
-| 2026-12-29 | stacked-pr-ci | Mid-stack PR `#1852` skipped Unit gates/E2E smoke: `opened` ran before stack membership, so `branches: [staging]` matched the parent branch | [#1856](https://github.com/wadehammes/filtermydiscogs/pull/1856) | open |
+| 2026-12-28 | playback/cross-release-autoplay | Dock remounted `PersistentYoutubeIframe` on `release.instance_id`, so smartphone release switches needed a second YouTube start | https://github.com/wadehammes/filtermydiscogs/pull/1836 | open |
+| 2026-12-28 | playback/public-playlist-second-row | Persistent iframe `loadAndPlay` used `loadVideoById`, which left the next public playlist upload at duration 0 so later row clicks showed no elapsed time; dock progress throttle also dropped the cued upload duration after YouTube went quiet | https://github.com/wadehammes/filtermydiscogs/pull/1836 | open |

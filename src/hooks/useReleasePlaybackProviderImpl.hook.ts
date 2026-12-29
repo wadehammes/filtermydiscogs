@@ -819,6 +819,8 @@ export const useReleasePlaybackProviderImpl = (): {
     setShouldAutoplayEmbed,
     setIsPlaybackEmbedMounted,
     clearPlaybackVideoUiLoading,
+    beginPlaybackVideoUiLoading,
+    setPlaybackVideoUiLoadingTargetId,
     onPlaybackEnded: handlePlaybackEnded,
     onYoutubeEmbedPlaybackError: forwardYoutubeEmbedPlaybackError,
     onEmbedPlaybackConfirmed: confirmEmbedPlayback,

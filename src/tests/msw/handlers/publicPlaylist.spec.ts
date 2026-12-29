@@ -4,6 +4,7 @@ import { LOGIN_DEMO_PUBLIC_PLAYLIST_ID } from "src/constants/publicPlaylist.cons
 import {
   buildE2eDemoPublicPlaylistResponse,
   buildE2eDemoPublicPlaylistResponseWithDistinctRowUploads,
+  buildE2eDemoPublicPlaylistResponseWithDistinctUploads,
   buildE2eDemoPublicPlaylistResponseWithoutDisplayArt,
   resetE2eDemoPublicPlaylistEngagement,
 } from "src/tests/msw/handlers/publicPlaylist";
@@ -37,6 +38,18 @@ describe("buildE2eDemoPublicPlaylistResponse", () => {
     );
     expect(payload.tracks[1]?.youtube_id).not.toBe(
       payload.tracks[0]?.youtube_id,
+    );
+  });
+
+  it("buildE2eDemoPublicPlaylistResponseWithDistinctUploads gives later rows a different upload", () => {
+    const payload = buildE2eDemoPublicPlaylistResponseWithDistinctUploads();
+
+    expect(payload.tracks[0]?.youtube_id).toBe(E2E_EMBED_MOCK_VIDEO_IDS.normal);
+    expect(payload.tracks[1]?.youtube_id).toBe(
+      E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
+    );
+    expect(payload.tracks[2]?.youtube_id).toBe(
+      E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
     );
   });
 

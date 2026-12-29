@@ -20,6 +20,7 @@ export const useReleasePlaybackEmbedProgress = () => {
   const [embedProgress, setEmbedProgress] =
     useState<PlaybackEmbedProgress | null>(null);
   const lastPublishedAtMsRef = useRef<number | null>(null);
+  const lastPublishedDurationRef = useRef<number | null>(null);
   const latestProgressRef = useRef<PlaybackEmbedProgress | null>(null);
   const progressGuardRef = useRef<PlaybackEmbedProgressGuard>(
     clearPlaybackEmbedProgressGuard(),
@@ -28,6 +29,7 @@ export const useReleasePlaybackEmbedProgress = () => {
   const publishProgress = useCallback((progress: PlaybackEmbedProgress) => {
     latestProgressRef.current = progress;
     lastPublishedAtMsRef.current = Date.now();
+    lastPublishedDurationRef.current = progress.duration;
     setEmbedProgress(progress);
   }, []);
 
@@ -65,12 +67,18 @@ export const useReleasePlaybackEmbedProgress = () => {
         progressGuardRef.current = clearPlaybackEmbedProgressGuard();
       }
 
+      const durationChanged =
+        guarded.duration !== lastPublishedDurationRef.current;
+
       if (
-        !shouldPublishEmbedProgressUpdate({
-          lastPublishedAtMs: lastPublishedAtMsRef.current,
-          nowMs,
-          throttleMs: PLAYBACK_EMBED_PROGRESS_THROTTLE_MS,
-        })
+        !(
+          durationChanged ||
+          shouldPublishEmbedProgressUpdate({
+            lastPublishedAtMs: lastPublishedAtMsRef.current,
+            nowMs,
+            throttleMs: PLAYBACK_EMBED_PROGRESS_THROTTLE_MS,
+          })
+        )
       ) {
         return;
       }
@@ -90,6 +98,7 @@ export const useReleasePlaybackEmbedProgress = () => {
     };
     latestProgressRef.current = nextProgress;
     lastPublishedAtMsRef.current = nowMs;
+    lastPublishedDurationRef.current = nextProgress.duration;
     setEmbedProgress(nextProgress);
   }, []);
 

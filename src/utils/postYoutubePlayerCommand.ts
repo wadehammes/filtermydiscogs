@@ -6,6 +6,7 @@ export type YoutubePlayerCommand =
 type YoutubeIframeFunc =
   | YoutubePlayerCommand
   | "loadVideoById"
+  | "cueVideoById"
   | "setSize"
   | "getCurrentTime"
   | "getDuration"
@@ -93,6 +94,22 @@ export const loadYoutubeVideoById = ({
   });
 };
 
+const cueYoutubeVideoById = ({
+  iframe,
+  videoId,
+  startSeconds = 0,
+}: {
+  iframe: HTMLIFrameElement | null;
+  videoId: string;
+  startSeconds?: number;
+}): void => {
+  postYoutubeIframeCommand({
+    iframe,
+    func: "cueVideoById",
+    args: [videoId, startSeconds],
+  });
+};
+
 export const refreshYoutubeEmbedPlayerLayout = ({
   iframe,
   width = YOUTUBE_EMBED_PLAYER_WIDTH,
@@ -118,7 +135,7 @@ export const loadAndPlayYoutubeVideo = ({
   videoId: string;
   startSeconds?: number;
 }): void => {
-  loadYoutubeVideoById({ iframe, videoId, startSeconds });
+  cueYoutubeVideoById({ iframe, videoId, startSeconds });
   postYoutubePlayerCommand({ iframe, command: "playVideo" });
 };
 

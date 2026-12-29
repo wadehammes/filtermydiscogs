@@ -18,6 +18,7 @@ import {
   resolveIsPlaybackReady,
   resolveNeedsPlaybackVideoSwitch,
   resolvePlaybackVideoId,
+  resolvePlayingUploadVideoId,
   resolvePresentationActiveVideoId,
   shouldAllowAudibleEmbedPlaybackConfirm,
   shouldBeginPlaybackVideoUiLoading,
@@ -55,6 +56,27 @@ describe("releasePlaybackActivePresentation", () => {
     expect(resolvePresentationActiveVideoId("te2jJncBVG4", null, null)).toBe(
       "te2jJncBVG4",
     );
+  });
+
+  it("resolvePlayingUploadVideoId prefers lastSynced over activeVideoId and ignores blanks", () => {
+    expect(
+      resolvePlayingUploadVideoId({
+        lastSyncedActiveVideoId: "abc12345678",
+        activeVideoId: "te2jJncBVG4",
+      }),
+    ).toBe("abc12345678");
+    expect(
+      resolvePlayingUploadVideoId({
+        lastSyncedActiveVideoId: "  ",
+        activeVideoId: "abc12345678",
+      }),
+    ).toBe("abc12345678");
+    expect(
+      resolvePlayingUploadVideoId({
+        lastSyncedActiveVideoId: null,
+        activeVideoId: null,
+      }),
+    ).toBeNull();
   });
 
   it("resolveIsDockProgressChromeVisible is true when the mini player is visible and a dock video id exists", () => {

@@ -38,16 +38,26 @@
         }
       };
 
-      setCurrentVideoId(params.get("videoId"));
+      let currentVideoId = params.get("videoId") || "";
+      let failedCrossUploadLoad = false;
+
+      setCurrentVideoId(currentVideoId);
 
       const post = (payload) => {
         window.parent.postMessage(JSON.stringify(payload), "*");
       };
 
       const MOCK_DURATION_SECONDS = 212;
+      const MOCK_ALT_DURATION_SECONDS = 180;
+      const readMockDurationSeconds = () =>
+        currentVideoId === "e2eNorm0002"
+          ? MOCK_ALT_DURATION_SECONDS
+          : MOCK_DURATION_SECONDS;
 
       let playbackStarted = false;
       let transportPaused = false;
+      let embedReadyForPlay = true;
+      let embedReadyTimeoutId = null;
       let playingIntervalId = null;
       let playbackTimeSeconds = 1;
       let startPlaybackDebounceId = null;
@@ -99,7 +109,7 @@
           info: {
             playerState: YOUTUBE_PLAYER_STATE_PLAYING,
             currentTime: emitCurrentTimeSeconds(),
-            duration: MOCK_DURATION_SECONDS,
+            duration: readMockDurationSeconds(),
           },
         });
       };
@@ -126,7 +136,7 @@
           info: {
             playerState: YOUTUBE_PLAYER_STATE_PAUSED,
             currentTime: emitCurrentTimeSeconds(),
-            duration: MOCK_DURATION_SECONDS,
+            duration: readMockDurationSeconds(),
           },
         });
         post({ event: "onStateChange", info: YOUTUBE_PLAYER_STATE_PAUSED });
@@ -253,6 +263,10 @@
         }
 
         if (data.event === "listening") {
+          if (failedCrossUploadLoad) {
+            return;
+          }
+
           if (
             mode !== "syncConfirm" &&
             mode !== "silent" &&
@@ -273,6 +287,10 @@
         }
 
         if (data.func === "playVideo") {
+          if (failedCrossUploadLoad || !embedReadyForPlay) {
+            return;
+          }
+
           transportPaused = false;
 
           if (playbackStarted) {
@@ -300,21 +318,70 @@
           return;
         }
 
-        if (data.func === "loadVideoById") {
+        const readCommandVideoId = () => {
           const args = Array.isArray(data.args) ? data.args : [];
-          const nextVideoId = typeof args[0] === "string" ? args[0] : "";
+          if (typeof args[0] === "string") {
+            return args[0];
+          }
+
+          if (
+            args[0] &&
+            typeof args[0] === "object" &&
+            typeof args[0].videoId === "string"
+          ) {
+            return args[0].videoId;
+          }
+
+          return "";
+        };
+
+        const resetUploadPlaybackState = (nextVideoId) => {
+          currentVideoId = nextVideoId;
           setCurrentVideoId(nextVideoId);
           mode = VIDEO_ID_TO_MODE[nextVideoId] || "normal";
           playbackTimeSeconds = 1;
-          transportPaused = false;
           playbackStarted = false;
           clearPlayingInterval();
           if (startPlaybackDebounceId !== null) {
             window.clearTimeout(startPlaybackDebounceId);
             startPlaybackDebounceId = null;
           }
+          if (embedReadyTimeoutId !== null) {
+            window.clearTimeout(embedReadyTimeoutId);
+            embedReadyTimeoutId = null;
+          }
           deferProgressIntervalUntilAfterLoadEmit = true;
           armLoadUploadElapsedCap();
+        };
+
+        if (data.func === "cueVideoById") {
+          const nextVideoId = readCommandVideoId();
+          failedCrossUploadLoad = false;
+          resetUploadPlaybackState(nextVideoId);
+          transportPaused = true;
+          embedReadyForPlay = true;
+          return;
+        }
+
+        if (data.func === "loadVideoById") {
+          const nextVideoId = readCommandVideoId();
+          const isCrossUploadSwitch =
+            Boolean(currentVideoId) &&
+            Boolean(nextVideoId) &&
+            nextVideoId !== currentVideoId;
+
+          resetUploadPlaybackState(nextVideoId);
+
+          if (isCrossUploadSwitch) {
+            failedCrossUploadLoad = true;
+            transportPaused = true;
+            embedReadyForPlay = false;
+            return;
+          }
+
+          failedCrossUploadLoad = false;
+          transportPaused = false;
+          embedReadyForPlay = true;
           window.setTimeout(startPlaybackSignals, 10);
           return;
         }
@@ -322,6 +389,10 @@
         const syncCommands = ["getPlayerState", "getCurrentTime", "getDuration"];
 
         if (syncCommands.includes(data.func)) {
+          if (failedCrossUploadLoad) {
+            return;
+          }
+
           if (
             mode === "playingStateOnly" &&
             playbackStarted &&

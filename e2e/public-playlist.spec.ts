@@ -14,6 +14,7 @@ import {
   E2E_TRACK_THREE,
   E2E_TRACK_TWO,
 } from "src/tests/msw/e2eSession.constants";
+import { createE2eDemoPublicPlaylistDistinctUploadsHandlers } from "src/tests/msw/handlers/publicPlaylist";
 import { formatTrackPositionTitle } from "src/utils/userTrack";
 import { expect, test } from "./fixtures/publicMsw.fixture";
 import { expectNotOnLogin } from "./helpers/authenticatedExpectations";
@@ -34,11 +35,13 @@ import {
   expectE2ePlaybackDockDigControlsVisible,
   expectE2ePlaybackDockElapsedTime,
   expectE2ePlaybackDockElapsedTimeEventuallyAtLeast,
+  expectE2ePlaybackDockScrubVisible,
 } from "./helpers/playbackDockControls";
 import {
   clickE2eNextTrack,
   expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance,
   expectE2ePlaybackReadyAfterQueueAdvance,
+  stubE2eAlbumYoutubeVideoIds,
 } from "./helpers/playbackQueueAdvance";
 import {
   clickActivePublicPlaylistTrackMainRow,
@@ -219,6 +222,48 @@ test.describe("public shared playlist (MSW)", () => {
       page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
     ).not.toContainText(trackOneLabel);
     await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
+  });
+
+  test("clicking a second playlist row on another upload shows elapsed time and the scrubber", async ({
+    page,
+    network,
+  }) => {
+    stubE2eAlbumYoutubeVideoIds(network, {
+      albumTwoYoutubeVideoId: E2E_EMBED_MOCK_VIDEO_IDS.normalAlt,
+    });
+    network.use(...createE2eDemoPublicPlaylistDistinctUploadsHandlers());
+
+    await gotoPublicDemoPlaylist(page);
+    const trackOneLabel = formatTrackPositionTitle(
+      E2E_RELEASE_TRACK_POSITION,
+      E2E_TRACK_ONE,
+    );
+    const trackTwoLabel = formatTrackPositionTitle(
+      E2E_RELEASE_TRACK_POSITION,
+      E2E_TRACK_TWO,
+    );
+
+    await clickPublicPlaylistTrackMainRow(page, trackOneLabel);
+
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2ePlaybackDockScrubVisible(page);
+    await expectE2ePlaybackDockElapsedTimeEventuallyAtLeast(page, "0:01");
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normal);
+
+    await clickPublicPlaylistTrackMainRow(page, trackTwoLabel);
+
+    await expect(
+      page.getByRole("region", { name: NOW_PLAYING_REGION_LABEL }),
+    ).toContainText(trackTwoLabel);
+    await expectE2eNowPlayingShowsPauseControl(page);
+    await expectE2eMockEmbedVideoId(page, E2E_EMBED_MOCK_VIDEO_IDS.normalAlt);
+    await expectE2ePlaybackDockScrubVisible(page);
+    await expect(
+      page.getByTestId("fmdPlaybackDockTimeLabel").getByText("3:00", {
+        exact: true,
+      }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expectE2eDockElapsedAdvancesFromLowAfterQueueAdvance(page);
   });
 
   test("clicking the active playlist row pauses instead of restarting playback", async ({
