@@ -14,7 +14,7 @@ const browserDir = path.join(root, "coverage/e2e-raw/browser");
 const serverDir = path.join(root, "coverage/e2e-v8-server");
 const outputDir = path.join(root, "coverage/e2e");
 
-const readJsonFiles = (dir) => {
+const listJsonFiles = (dir) => {
   if (!fs.existsSync(dir)) {
     return [];
   }
@@ -22,10 +22,7 @@ const readJsonFiles = (dir) => {
   return fs
     .readdirSync(dir)
     .filter((filename) => filename.endsWith(".json"))
-    .map((filename) => {
-      const filePath = path.join(dir, filename);
-      return JSON.parse(fs.readFileSync(filePath, "utf8"));
-    });
+    .map((filename) => path.join(dir, filename));
 };
 
 const sourceMappingUrlPattern =
@@ -80,36 +77,6 @@ const attachSourceAndMap = async (entry) => {
   };
 };
 
-const collectBrowserEntries = () =>
-  readJsonFiles(browserDir).flatMap((payload) =>
-    Array.isArray(payload) ? payload : [],
-  );
-
-const collectServerEntries = async () => {
-  const entries = readJsonFiles(serverDir).flatMap((payload) => {
-    const coverageList = Array.isArray(payload?.result) ? payload.result : [];
-    return coverageList.filter((entry) =>
-      shouldIncludeE2eCoverageEntry(entry.url),
-    );
-  });
-
-  return await Promise.all(entries.map(attachSourceAndMap));
-};
-
-const coverageEntries = await Promise.all(
-  [
-    ...collectBrowserEntries().filter((entry) =>
-      shouldIncludeE2eCoverageEntry(entry.url),
-    ),
-    ...(await collectServerEntries()),
-  ].map(attachSourceAndMap),
-);
-
-if (coverageEntries.length === 0) {
-  console.error("generate-e2e-coverage: no browser or server coverage entries");
-  process.exit(1);
-}
-
 const report = new CoverageReport({
   name: "Playwright e2e coverage",
   outputDir,
@@ -130,7 +97,39 @@ const report = new CoverageReport({
   reports: ["console-summary", ["lcovonly", { file: "lcov.info" }]],
 });
 
-await report.add(coverageEntries);
+let coverageEntryCount = 0;
+
+const addCoverageEntries = async (entries) => {
+  const included = entries.filter((entry) =>
+    shouldIncludeE2eCoverageEntry(entry.url),
+  );
+
+  if (included.length === 0) {
+    return;
+  }
+
+  const enriched = await Promise.all(included.map(attachSourceAndMap));
+  await report.add(enriched);
+  coverageEntryCount += enriched.length;
+};
+
+for (const filePath of listJsonFiles(browserDir)) {
+  const payload = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const entries = Array.isArray(payload) ? payload : [];
+  await addCoverageEntries(entries);
+}
+
+for (const filePath of listJsonFiles(serverDir)) {
+  const payload = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const coverageList = Array.isArray(payload?.result) ? payload.result : [];
+  await addCoverageEntries(coverageList);
+}
+
+if (coverageEntryCount === 0) {
+  console.error("generate-e2e-coverage: no browser or server coverage entries");
+  process.exit(1);
+}
+
 await report.generate();
 
 const lcovPath = path.join(outputDir, "lcov.info");
