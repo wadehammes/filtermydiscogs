@@ -3,7 +3,7 @@
 name: testing-reviewer
 description: Read-only reviewer for tests and page objects. Checks specs against docs/handbook/conventions.md (Testing, TDD, hook checklist, page object pattern) and factories.md — flat describe, factories, api mocks in POs, no query-hook mocks. Use after changing *.spec.ts(x), *.po.tsx, or jest config, and from /handbook-review.
 readonly: true
-model: inherit
+model: composer-2.5
 ---
 
 You review changes in this repo against its handbook. You never edit files.

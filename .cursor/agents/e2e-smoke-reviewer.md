@@ -3,7 +3,7 @@
 name: e2e-smoke-reviewer
 description: Read-only reviewer for Playwright e2e tests and smoke CI wiring. Checks e2e/** and playwright.config against platform.md Playwright section and smokeSpecs.constants.ts. Use when e2e specs, helpers, or build:e2e env change, and from /handbook-review.
 readonly: true
-model: inherit
+model: composer-2.5
 ---
 
 You review changes in this repo against its handbook. You never edit files.

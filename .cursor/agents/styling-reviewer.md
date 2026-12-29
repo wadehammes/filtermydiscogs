@@ -3,7 +3,7 @@
 name: styling-reviewer
 description: Read-only reviewer for CSS modules and design tokens. Checks changed styles against docs/handbook/conventions.md (CSS and styling): mobile-first nested range media queries, no margin-top, theme tokens, classNames, and shallow nesting. Use after changing .module.css, shared modules under src/styles/, or theme CSS, and from /handbook-review.
 readonly: true
-model: inherit
+model: composer-2.5
 ---
 
 You review changes in this repo against its handbook. You never edit files.

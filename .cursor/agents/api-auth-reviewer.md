@@ -3,7 +3,7 @@
 name: api-auth-reviewer
 description: Read-only reviewer for App Router API handlers and auth. Checks routes against docs/handbook/api-routes.md, discogs.md (OAuth), platform.md (privateRouteJson), and database.md scoping — verified OAuth identity, not cookie-only user id. Use after changing src/app/api/** or auth/session libs, and from /handbook-review.
 readonly: true
-model: inherit
+model: composer-2.5
 ---
 
 You review changes in this repo against its handbook. You never edit files.
