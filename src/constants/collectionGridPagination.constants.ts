@@ -48,6 +48,16 @@ export const formatCollectionReleaseCountAccessibleLabel = (
   releaseCount: number,
 ): string => `Showing ${releaseCount} releases`;
 
+export const formatCollectionRandomModeToolbarLabel = (
+  totalCount: number,
+): string => {
+  if (totalCount <= 0) {
+    return "";
+  }
+
+  return `Showing 1 of ${totalCount} releases`;
+};
+
 export const formatCollectionGridRangeAccessibleLabel = (
   pageIndex: number,
   pageSize: number,

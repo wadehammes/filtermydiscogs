@@ -78,9 +78,11 @@ describe("ReleasesClient", () => {
       expect(screen.getAllByTestId(po.cardTestId)).toHaveLength(1);
     });
 
-    expect(
-      screen.getByTestId(COLLECTION_RELEASE_COUNT_STATUS_TEST_ID),
-    ).toBeInTheDocument();
+    const releaseCountStatus = screen.getByTestId(
+      COLLECTION_RELEASE_COUNT_STATUS_TEST_ID,
+    );
+    expect(releaseCountStatus).toHaveTextContent("Showing 1 of 2 releases");
+    expect(releaseCountStatus).not.toHaveAttribute("aria-label");
     expect(screen.getByRole("button", { name: "Random" })).toBeInTheDocument();
   });
 

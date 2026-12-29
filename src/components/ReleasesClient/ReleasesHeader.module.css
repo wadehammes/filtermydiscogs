@@ -50,6 +50,20 @@
     white-space: nowrap;
   }
 
+  .releaseCountCompact {
+    @media (width >= 1024px) {
+      display: none;
+    }
+  }
+
+  .releaseCountVerbose {
+    display: none;
+
+    @media (width >= 1024px) {
+      display: inline;
+    }
+  }
+
   .headerTextWithPagination {
     flex-wrap: nowrap;
     gap: var(--space-4);

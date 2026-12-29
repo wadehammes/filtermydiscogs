@@ -2,14 +2,15 @@ import type { NetworkFixture } from "@msw/playwright";
 import { expect, type Page } from "@playwright/test";
 import { COLLECTION_GRID_PAGE_SIZE } from "src/constants/collection";
 import {
-  COLLECTION_RELEASE_COUNT_STATUS_TEST_ID,
-  formatCollectionGridRangeLabel,
+  formatCollectionGridRangeAccessibleLabel,
+  formatCollectionReleaseCountAccessibleLabel,
 } from "src/constants/collectionGridPagination.constants";
 import { buildE2eSimilarModalShuffleCollectionReleases } from "src/tests/msw/e2eCollectionData";
 import { createE2eCollectionPageHandler } from "src/tests/msw/e2eCollectionHandlers";
 import { createE2eReleaseByIdHandler } from "src/tests/msw/e2eReleaseHandlers";
 import { E2E_ALBUM_ONE } from "src/tests/msw/e2eSession.constants";
 import { expectNotOnLogin } from "./authenticatedExpectations";
+import { expectCollectionReleaseCountAccessibleName } from "./collectionReleaseCountStatus";
 
 export const stubE2eCollectionForSimilarModalShuffle = (
   network: NetworkFixture,
@@ -30,16 +31,13 @@ export const gotoReleasesWorkspaceForSimilarModal = async (page: Page) => {
   await expectNotOnLogin(page);
   const expectedCountLabel =
     releases.length > COLLECTION_GRID_PAGE_SIZE
-      ? formatCollectionGridRangeLabel(
+      ? formatCollectionGridRangeAccessibleLabel(
           0,
           COLLECTION_GRID_PAGE_SIZE,
           releases.length,
         )
-      : String(releases.length);
-
-  await expect(
-    page.getByTestId(COLLECTION_RELEASE_COUNT_STATUS_TEST_ID),
-  ).toHaveText(expectedCountLabel, { timeout: 30_000 });
+      : formatCollectionReleaseCountAccessibleLabel(releases.length);
+  await expectCollectionReleaseCountAccessibleName(page, expectedCountLabel);
   await expect(
     page.getByRole("button", {
       name: `Open release details for ${E2E_ALBUM_ONE}`,

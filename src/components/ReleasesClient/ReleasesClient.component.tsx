@@ -365,6 +365,9 @@ const ReleasesClientContent = () => {
                   deferSidePanelHighlight={isSidePanelDefaultPending}
                   {...definedProps({
                     gridPagination: gridPaginationBindings,
+                    randomModePoolCount: isRandomMode
+                      ? sortedFilteredReleases.length
+                      : undefined,
                   })}
                 />
               ) : null}

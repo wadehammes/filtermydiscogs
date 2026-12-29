@@ -1,4 +1,5 @@
-import { COLLECTION_RELEASE_COUNT_STATUS_TEST_ID } from "src/constants/collectionGridPagination.constants";
+import { COLLECTION_GRID_PAGE_SIZE } from "src/constants/collection";
+import { formatCollectionGridRangeAccessibleLabel } from "src/constants/collectionGridPagination.constants";
 import {
   buildE2eGridPaginationCollectionReleases,
   E2E_GRID_PAGINATION_RELEASE_COUNT,
@@ -8,6 +9,7 @@ import {
   e2eReleaseCards,
   expectNotOnLogin,
 } from "./helpers/authenticatedExpectations";
+import { expectCollectionReleaseCountAccessibleName } from "./helpers/collectionReleaseCountStatus";
 import { dismissPostDeployOverlays } from "./helpers/deploymentUpdateToast";
 
 test.describe("authenticated collection grid pagination (MSW)", () => {
@@ -25,11 +27,14 @@ test.describe("authenticated collection grid pagination (MSW)", () => {
     await expectNotOnLogin(page);
     await dismissPostDeployOverlays(page);
 
-    await expect(
-      page.getByTestId(COLLECTION_RELEASE_COUNT_STATUS_TEST_ID),
-    ).toHaveText(`51–100 of ${E2E_GRID_PAGINATION_RELEASE_COUNT}`, {
-      timeout: 30_000,
-    });
+    await expectCollectionReleaseCountAccessibleName(
+      page,
+      formatCollectionGridRangeAccessibleLabel(
+        1,
+        COLLECTION_GRID_PAGE_SIZE,
+        E2E_GRID_PAGINATION_RELEASE_COUNT,
+      ),
+    );
     await expect(page).toHaveURL(/[?&]page=2(?:&|$)/);
     await expect(e2eReleaseCards(page)).toHaveCount(50);
   });
