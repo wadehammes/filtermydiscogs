@@ -2,9 +2,11 @@
 
 **Applies to:** every **Cursor Cloud Agent** run for this repo — scheduled **Automations**, **mobile/desktop** cloud tasks, coordinator sessions, and **worker** agents spawned from them. Interactive **Herdr** / local `agent` panes: [maintainer-cursor-settings.md](../prompts/maintainer-cursor-settings.md).
 
-**Policy:** Use **Composer 2.5** only. Do **not** start cloud work on Grok, Sonnet, Opus, GPT, or other tiers in the Cloud Agents or Automations model picker, and do **not** pass another `model` when spawning workers (`CreateAgent` / subagents).
+**Policy:** Use **Composer 2.5** only — for every coordinator session, automation, and worker. **Never** third-party models (Claude/Sonnet/Opus, GPT, Gemini, etc.). **Never** Grok on repo agent work either (Grok is first-party in Cursor billing but **out of scope** for filtermydiscogs). Do **not** pass another `model` when spawning workers (`CreateAgent` / subagents).
 
-**Why:** One model keeps behavior, cost, and runbook assumptions predictable. Runbooks already bound scope (**Run path**, [templates/](./templates/), [automation-session-start.md](./automation-session-start.md)). A “stronger model for hard bugs” tier is **not** allowed for this repo’s cloud fleet.
+**Billing vs policy:** On legacy Ultra, **Grok Models** meter = first-party (Grok + Composer). **Other Models** meter = third-party API models only. This repo’s rule is stricter than billing: **Composer 2.5 only**, so neither third-party nor Grok cloud runs are acceptable here.
+
+**Why:** One model keeps behavior and runbooks predictable (**Run path**, [templates/](./templates/), [automation-session-start.md](./automation-session-start.md)). Third-party models also drain the **Other Models** included pool — disallow them entirely.
 
 **Not configurable in git:** `.cursor/environment.json` has **no** `model` field. Model comes from **Cursor dashboard defaults**, **per-automation UI**, or **per-run** picker / API. Repo policy lives here and in [automation-session-start.md](./automation-session-start.md).
 

@@ -10,9 +10,9 @@ Cloud runs cannot set model via `.cursor/environment.json`. **Composer 2.5** mus
 
 | Do | Never |
 | -- | ----- |
-| Run this automation / cloud task as **Composer 2.5** | Grok, Sonnet, Opus, GPT, or other tiers “for harder work” |
-| Omit `model` on **`CreateAgent`** workers (inherit Composer 2.5) | Pass a different `model` slug on worker spawns |
-| If the session model is wrong, **stop** and report maintainer UI misconfiguration | Silently continue on a non-Composer model |
+| Run as **Composer 2.5** only | **Third-party** models (Claude, GPT, Gemini, …) — not allowed on this repo, ever |
+| Omit `model` on **`CreateAgent`** workers (inherit Composer 2.5) | **Grok** or any non-Composer slug on workers or parent sessions |
+| If the session model is wrong, **stop** and report maintainer UI misconfiguration | Silently continue on Grok or third-party models |
 
 Full policy: [automation-model-tier.md](./automation-model-tier.md).
 
