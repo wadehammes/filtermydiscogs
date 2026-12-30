@@ -325,6 +325,7 @@
   display: flex;
   flex-shrink: 0;
   margin-inline: calc(-1 * var(--space-4));
+  overflow: visible;
   width: calc(100% + 2 * var(--space-4));
 
   @media (width >= 768px) {
@@ -337,16 +338,22 @@
   display: flex;
   flex: 1 1 0;
   min-width: 0;
+  overflow: visible;
   position: relative;
 
   & + & {
     border-inline-start: 1px solid var(--border);
   }
 
+  &:has(.queueButton) {
+    z-index: 1;
+  }
+
   & > button,
   & > span {
     flex: 1;
     min-width: 0;
+    overflow: visible;
     width: 100%;
   }
 }
@@ -355,7 +362,13 @@
   border: none;
   border-radius: var(--radius-none);
   height: var(--release-mini-player-control-size, 3rem);
+  overflow: visible;
   width: 100%;
+
+  &.queueButton .queueCount {
+    right: var(--space-1);
+    top: var(--space-1);
+  }
 }
 
 .controlButtonSegmentPrimary {
