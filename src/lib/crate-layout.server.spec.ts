@@ -5,6 +5,7 @@ import {
   crateLayoutItemsToPutRequest,
 } from "src/lib/crate-layout";
 import { reparentCrateLayoutMarkersAfterDelete } from "src/lib/crate-section-layout";
+import type { DbTransaction } from "src/lib/db";
 import { crateLayoutItemFactory as layout } from "src/tests/factories/CrateLayoutItem.factory";
 import { createDbModuleMock } from "src/tests/mocks/mockDb";
 import type { CrateLayoutPutItem } from "src/types/crate.types";
@@ -14,9 +15,12 @@ const dbMock = createDbModuleMock();
 jest.mock("src/lib/db", () => dbMock);
 
 let buildCrateLayoutUpdate: typeof import("src/lib/crate-layout.server")["buildCrateLayoutUpdate"];
+let applyCrateLayoutUpdate: typeof import("src/lib/crate-layout.server")["applyCrateLayoutUpdate"];
 
 beforeAll(async () => {
-  ({ buildCrateLayoutUpdate } = await import("src/lib/crate-layout.server"));
+  ({ buildCrateLayoutUpdate, applyCrateLayoutUpdate } = await import(
+    "src/lib/crate-layout.server"
+  ));
 });
 
 const crateInstanceIds = new Set(["111", "222", "333"]);
@@ -290,5 +294,56 @@ describe("buildCrateLayoutUpdate", () => {
     expect(result).toEqual({
       error: "Section nesting must follow layout order",
     });
+  });
+
+  it("when persisting release order updates, runs one batched SQL update instead of per-row updates", async () => {
+    const mockReleaseUpdateFirst = jest.fn(async () => null);
+    const mockTxExecute = jest.fn(async () => 0);
+    const mockMarkerDeleteAndCount = jest.fn(async () => 0);
+    const mockMarkerUpsert = jest.fn(async () => ({}));
+
+    const markerQuery = {
+      where: jest.fn(function markerWhere(this: typeof markerQuery) {
+        return this;
+      }),
+      deleteAndCount: mockMarkerDeleteAndCount,
+      upsert: mockMarkerUpsert,
+    };
+
+    const tx = {
+      orm: {
+        public: {
+          CrateReleases: {
+            where: jest.fn(() => ({
+              updateFirst: mockReleaseUpdateFirst,
+            })),
+          },
+          CrateSetMarkers: markerQuery,
+        },
+      },
+      raw: {
+        sql: dbMock.db.raw.sql,
+      },
+      execute: mockTxExecute,
+    } as unknown as DbTransaction;
+
+    await applyCrateLayoutUpdate({
+      tx,
+      userId: 7,
+      crateId: "crate-batch",
+      update: {
+        releaseOrders: [
+          { instance_id: "a", sort_order: 1000, section_id: null },
+          { instance_id: "b", sort_order: 2000, section_id: "sect-1" },
+          { instance_id: "c", sort_order: 3000, section_id: null },
+        ],
+        markersToUpsert: [],
+        markerIdsToKeep: [],
+      },
+    });
+
+    expect(mockReleaseUpdateFirst).not.toHaveBeenCalled();
+    expect(mockTxExecute).toHaveBeenCalledTimes(1);
+    expect(mockMarkerDeleteAndCount).toHaveBeenCalledTimes(1);
   });
 });

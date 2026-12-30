@@ -43,6 +43,7 @@ let mockCratesFirst: typeof dbMock.orm.Crates.first;
 let mockCrateReleasesAll: typeof dbMock.orm.CrateReleases.all;
 let mockCrateSetMarkersAll: typeof dbMock.orm.CrateSetMarkers.all;
 let mockCrateReleasesUpdate: typeof dbMock.orm.CrateReleases.updateFirst;
+let mockTransactionRuntimeExecute: typeof dbMock.transactionRuntimeExecute;
 let mockCrateSetMarkersDeleteAndCount: typeof dbMock.orm.CrateSetMarkers.deleteAndCount;
 let mockCrateSetMarkersUpsert: typeof dbMock.orm.CrateSetMarkers.upsert;
 let mockTransaction: typeof dbMock.db.transaction;
@@ -90,6 +91,7 @@ beforeAll(async () => {
   mockCrateReleasesAll = dbMock.orm.CrateReleases.all;
   mockCrateSetMarkersAll = dbMock.orm.CrateSetMarkers.all;
   mockCrateReleasesUpdate = dbMock.orm.CrateReleases.updateFirst;
+  mockTransactionRuntimeExecute = dbMock.transactionRuntimeExecute;
   mockCrateSetMarkersDeleteAndCount = dbMock.orm.CrateSetMarkers.deleteAndCount;
   mockCrateSetMarkersUpsert = dbMock.orm.CrateSetMarkers.upsert;
   mockTransaction = dbMock.db.transaction;
@@ -174,7 +176,8 @@ describe("PUT /api/crates/[id]/layout", () => {
     expect(body.success).toBe(true);
     expect(body.releases).toHaveLength(2);
     expect(body.markers).toHaveLength(1);
-    expect(mockCrateReleasesUpdate).toHaveBeenCalledTimes(2);
+    expect(mockCrateReleasesUpdate).not.toHaveBeenCalled();
+    expect(mockTransactionRuntimeExecute).toHaveBeenCalledTimes(1);
     expect(mockCrateSetMarkersUpsert).toHaveBeenCalledTimes(1);
     expect(mockAudit).toHaveBeenCalled();
   });

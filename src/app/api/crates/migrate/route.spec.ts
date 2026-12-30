@@ -94,7 +94,12 @@ describe("POST /api/crates/migrate", () => {
     mockGetPrependSortOrder.mockResolvedValue(1000);
     mockCrateReleasesCreate.mockResolvedValue({});
     mockTransaction.mockImplementation(async (callback) =>
-      callback({ orm: { public: dbMock.orm } }),
+      callback({
+        orm: { public: dbMock.orm },
+        runtime: dbMock.db.runtime,
+        raw: dbMock.db.raw,
+        execute: dbMock.transactionRuntimeExecute,
+      }),
     );
   });
 

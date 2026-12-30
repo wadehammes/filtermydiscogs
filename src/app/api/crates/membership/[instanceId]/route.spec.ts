@@ -162,7 +162,12 @@ describe("PUT /api/crates/membership/[instanceId]", () => {
     mockCrateReleasesDeleteAndCount.mockResolvedValue(0);
     mockCrateReleasesCreate.mockResolvedValue({});
     mockTransaction.mockImplementation(async (callback) =>
-      callback({ orm: { public: dbMock.orm } }),
+      callback({
+        orm: { public: dbMock.orm },
+        runtime: dbMock.db.runtime,
+        raw: dbMock.db.raw,
+        execute: dbMock.transactionRuntimeExecute,
+      }),
     );
   });
 
