@@ -20,7 +20,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: root cause) | PR | Status |
 | --------- | --- | ------------------------------ | --- | ------ |
-| 2025-12-30 | FMD-NEXTJS-26 | `applyCrateLayoutUpdate` ran per-release `updateFirst` on PUT layout (42× UPDATE N+1) | TBD | open |
+| 2025-12-30 | FMD-NEXTJS-26 | `applyCrateLayoutUpdate` ran per-release `updateFirst` on PUT layout (42× UPDATE N+1) | #1868 | open |
 
 ## weekly-ops
 
