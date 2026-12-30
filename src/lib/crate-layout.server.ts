@@ -160,6 +160,49 @@ export const buildCrateLayoutUpdate = ({
   };
 };
 
+const batchUpdateCrateLayoutReleaseOrders = async ({
+  tx,
+  userId,
+  crateId,
+  releaseOrders,
+}: {
+  tx: DbTransaction;
+  userId: number;
+  crateId: string;
+  releaseOrders: ParsedCrateLayoutUpdate["releaseOrders"];
+}) => {
+  if (releaseOrders.length === 0) {
+    return;
+  }
+
+  const releaseOrderRowsJson = JSON.stringify(
+    releaseOrders.map((row) => ({
+      instance_id: row.instance_id,
+      sort_order: row.sort_order,
+      section_id: row.section_id,
+    })),
+  );
+
+  const plan = tx.raw.sql`
+    UPDATE "crate_releases" AS cr
+    SET
+      "sort_order" = v.sort_order,
+      "section_id" = v.section_id
+    FROM jsonb_to_recordset(${releaseOrderRowsJson}::jsonb) AS v(
+      instance_id text,
+      sort_order int,
+      section_id text
+    )
+    WHERE cr."user_id" = ${userId}
+      AND cr."crate_id" = ${crateId}
+      AND cr."instance_id" = v.instance_id
+  `
+    .affectedCount()
+    .build();
+
+  await tx.execute(plan);
+};
+
 export const applyCrateLayoutUpdate = async ({
   tx,
   userId,
@@ -173,18 +216,12 @@ export const applyCrateLayoutUpdate = async ({
 }) => {
   const txOrm = tx.orm.public;
 
-  await Promise.all(
-    update.releaseOrders.map((releaseOrder) =>
-      txOrm.CrateReleases.where({
-        userId,
-        crateId,
-        instanceId: releaseOrder.instance_id,
-      }).updateFirst({
-        sortOrder: releaseOrder.sort_order,
-        sectionId: releaseOrder.section_id,
-      }),
-    ),
-  );
+  await batchUpdateCrateLayoutReleaseOrders({
+    tx,
+    userId,
+    crateId,
+    releaseOrders: update.releaseOrders,
+  });
 
   let markerDeleteQuery = txOrm.CrateSetMarkers.where({ userId, crateId });
   if (update.markerIdsToKeep.length > 0) {

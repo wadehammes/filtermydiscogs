@@ -85,11 +85,19 @@ export const createDbModuleMock = () => {
 
   const countRows = jest.fn(async () => 0);
   const queryRawRows = jest.fn(async () => []);
+  const transactionRuntimeExecute = jest.fn(async () => 0);
+  const runtime = () => ({
+    query: queryRawRows,
+    execute: transactionRuntimeExecute,
+  });
   const db = {
-    transaction: jest.fn(
-      async (
-        callback: (tx: { orm: { public: typeof publicOrm } }) => unknown,
-      ) => callback({ orm: { public: publicOrm } }),
+    transaction: jest.fn(async (callback: (tx: unknown) => unknown) =>
+      callback({
+        orm: { public: publicOrm },
+        runtime,
+        raw: db.raw,
+        execute: transactionRuntimeExecute,
+      }),
     ),
     raw: {
       sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({
@@ -101,10 +109,7 @@ export const createDbModuleMock = () => {
         }),
       }),
     },
-    runtime: () => ({
-      query: queryRawRows,
-      execute: jest.fn(async () => 0),
-    }),
+    runtime,
   };
 
   return {
@@ -112,6 +117,7 @@ export const createDbModuleMock = () => {
     orm: publicOrm,
     countRows,
     queryRawRows,
+    transactionRuntimeExecute,
     getPoolMetrics: jest.fn(() => null),
     ormTimestamp,
     ormDate,
