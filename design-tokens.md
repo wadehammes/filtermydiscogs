@@ -18,7 +18,7 @@ Handbook detail (imports, tests, gaps): **[docs/handbook/design-system.md](docs/
 | Layer | Location | Role |
 | ----- | -------- | ---- |
 | Runtime entry | [`src/styles/global.css`](src/styles/global.css) | Imports themes, global utilities, playback/modal inset vars |
-| Non-color scale | [`src/styles/themes/base.css`](src/styles/themes/base.css) | `--space-*` (plus optical sub-steps), `--text-*` / `--text-meta-*`, radii, z-index, control heights, transitions, sticky header measures |
+| Non-color scale | [`src/styles/themes/base.css`](src/styles/themes/base.css) | `--space-*` (plus optical sub-steps), `--text-*` / `--text-meta-*`, radii (`--radius-ui` 0.5rem, `--radius-card` 1rem at `:root`; shared `Checkbox` uses `--radius-xs` on its `1rem` box), z-index, control heights, transitions, sticky header measures |
 | Semantic color | [`src/styles/themes/colors.css`](src/styles/themes/colors.css) | `--background`, `--foreground`, `--muted*`, `--border`, `--primary*`, `--link*`, `--destructive*`, `--success*`, `--ring`, nav item colors, shadows |
 | Palette | `src/styles/themes/*.css` | Per-theme backgrounds, pills, gradients (`dim`, `sepia`, `ocean`, `wine`, `discogs`, …) |
 | Derived surfaces | [`palette-derivations.css`](src/styles/themes/palette-derivations.css), [`surface-depth.css`](src/styles/themes/surface-depth.css), [`theming.css`](src/styles/global/theming.css) | Elevated cards, gradients, on-gradient muted text |

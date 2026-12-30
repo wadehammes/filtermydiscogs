@@ -3,7 +3,7 @@
   align-items: center;
   background: var(--background);
   border: 1px solid var(--border);
-  border-radius: var(--radius-ui);
+  border-radius: var(--radius-xs);
   box-sizing: border-box;
   display: inline-flex;
   flex-shrink: 0;
