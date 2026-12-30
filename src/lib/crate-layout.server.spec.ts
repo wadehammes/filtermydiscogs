@@ -346,4 +346,43 @@ describe("buildCrateLayoutUpdate", () => {
     expect(mockTxExecute).toHaveBeenCalledTimes(1);
     expect(mockMarkerDeleteAndCount).toHaveBeenCalledTimes(1);
   });
+
+  it("when there are no release order rows, skips the batched release update SQL", async () => {
+    const mockTxExecute = jest.fn(async () => 0);
+    const mockMarkerDeleteAndCount = jest.fn(async () => 0);
+
+    const markerQuery = {
+      where: jest.fn(function markerWhere(this: typeof markerQuery) {
+        return this;
+      }),
+      deleteAndCount: mockMarkerDeleteAndCount,
+      upsert: jest.fn(async () => ({})),
+    };
+
+    const tx = {
+      orm: {
+        public: {
+          CrateSetMarkers: markerQuery,
+        },
+      },
+      raw: {
+        sql: dbMock.db.raw.sql,
+      },
+      execute: mockTxExecute,
+    } as unknown as DbTransaction;
+
+    await applyCrateLayoutUpdate({
+      tx,
+      userId: 7,
+      crateId: "crate-empty-releases",
+      update: {
+        releaseOrders: [],
+        markersToUpsert: [],
+        markerIdsToKeep: [],
+      },
+    });
+
+    expect(mockTxExecute).not.toHaveBeenCalled();
+    expect(mockMarkerDeleteAndCount).toHaveBeenCalledTimes(1);
+  });
 });
