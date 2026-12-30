@@ -319,6 +319,64 @@
   }
 }
 
+.controlsSegmented {
+  align-self: stretch;
+  border-block: 1px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+  margin-inline: calc(-1 * var(--space-4));
+  width: calc(100% + 2 * var(--space-4));
+
+  @media (width >= 768px) {
+    display: none;
+  }
+}
+
+.controlSegment {
+  align-items: stretch;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+
+  & + & {
+    border-inline-start: 1px solid var(--border);
+  }
+
+  & > button,
+  & > span {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+.controlButtonSegment {
+  border: none;
+  border-radius: var(--radius-none);
+  height: var(--release-mini-player-control-size, 3rem);
+  width: 100%;
+}
+
+.controlButtonSegmentPrimary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+
+  &:disabled {
+    background: color-mix(in srgb, var(--primary) 55%, var(--muted));
+    border-color: transparent;
+    color: var(--primary-foreground);
+    opacity: 1;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: var(--on-primary-hover);
+  }
+}
+
 .videoEmbedHost {
   height: 100%;
   position: relative;

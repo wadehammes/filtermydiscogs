@@ -112,6 +112,66 @@ describe("ReleaseMiniPlayerTransportControls", () => {
     expect(onPlayPrevious).toHaveBeenCalledTimes(1);
   });
 
+  it("when mobile layout and playback is not ready, keeps a disabled video segment", () => {
+    render(
+      <ReleaseMiniPlayerTransportControls
+        isMobileLayout
+        crateToggleButton={<span data-testid="crate-slot" />}
+        isQueueOpen={false}
+        queueButtonAriaLabel="Open queue"
+        onQueueToggle={() => undefined}
+        isPlaybackReady={false}
+        isVideoPanelExpanded={false}
+        onVideoToggle={() => undefined}
+        hasPrevious={false}
+        hasNext={false}
+        isPaused
+        onPlayPrevious={() => undefined}
+        onTogglePlayback={() => undefined}
+        onPlayNext={() => undefined}
+      />,
+    );
+
+    expect(
+      screen.getByTestId("fmdReleaseMiniPlayerTransportSegments"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show video" })).toBeDisabled();
+    expect(
+      screen.getByTestId("fmdReleaseMiniPlayerTransportSegments"),
+    ).toHaveAttribute("data-segment-count", "6");
+  });
+
+  it("when mobile layout and playback is ready, renders seven segment actions", () => {
+    render(
+      <ReleaseMiniPlayerTransportControls
+        isMobileLayout
+        crateToggleButton={<span data-testid="crate-slot" />}
+        volumeControl={<span data-testid="volume-slot" />}
+        isQueueOpen={false}
+        queueButtonAriaLabel="Open queue"
+        onQueueToggle={() => undefined}
+        isPlaybackReady
+        isVideoPanelExpanded={false}
+        onVideoToggle={() => undefined}
+        hasPrevious
+        hasNext
+        isPaused
+        onPlayPrevious={() => undefined}
+        onTogglePlayback={() => undefined}
+        onPlayNext={() => undefined}
+      />,
+    );
+
+    const segments = screen.getByTestId(
+      "fmdReleaseMiniPlayerTransportSegments",
+    );
+    expect(segments).toHaveAttribute("data-segment-count", "7");
+    expect(screen.getByRole("button", { name: "Play" })).toHaveAttribute(
+      "data-primary-transport",
+      "true",
+    );
+  });
+
   it("when the queue button is pressed, opens the queue drawer", async () => {
     const user = userEvent.setup();
     const onQueueToggle = jest.fn();

@@ -45,7 +45,12 @@ html:has([data-global-playback-dock]),
 [data-global-playback-dock] {
   --workspace-fab-bottom: var(--space-3);
   --release-mini-player-cover-size: 1.75rem;
-  --release-mini-player-control-size: 2.5rem;
+  --release-mini-player-control-size: 3rem;
+
+  @media (width >= 768px) {
+    --release-mini-player-control-size: 2rem;
+  }
+
   --release-mini-player-scrub-row: 0px;
   --release-mini-player-bar-height: calc(
     var(--release-mini-player-cover-size) +
@@ -95,8 +100,6 @@ html:has([data-global-playback-dock]),
   }
 
   @media (width >= 768px) {
-    --release-mini-player-control-size: 2rem;
-
     &:has([data-testid="fmdReleaseMiniPlayerDigScrub"]) {
       --release-mini-player-scrub-row: 0px;
     }
@@ -127,7 +130,7 @@ body:has([data-filters-drawer-open="true"]):not(
   flex-shrink: 0;
   min-block-size: calc(
     1.75rem +
-    2.5rem +
+    3rem +
     var(--space-2) *
     2 +
     var(--space-3) +

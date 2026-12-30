@@ -175,6 +175,7 @@ export const ReleaseMiniPlayer = ({
           styles.controlButton,
           styles.crateButton,
           {
+            [styles.controlButtonSegment]: isMobileLayout,
             [styles.crateButtonActive]: active,
           },
         )

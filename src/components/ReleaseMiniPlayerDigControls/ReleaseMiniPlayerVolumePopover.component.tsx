@@ -5,10 +5,12 @@ import classNames from "classnames";
 import { useCallback, useEffect, useState } from "react";
 import { PlaybackDockSlider } from "src/components/PlaybackDockSlider/PlaybackDockSlider.component";
 import miniPlayerStyles from "src/components/ReleaseMiniPlayer/ReleaseMiniPlayer.module.css";
+import { COMPACT_LAYOUT_MEDIA_QUERY } from "src/constants/layoutMediaQueries";
 import {
   useReleasePlaybackActions,
   useReleasePlaybackState,
 } from "src/context/releasePlayback.context";
+import { useMediaQuery } from "src/hooks/useMediaQuery.hook";
 import VolumeMuteIcon from "src/styles/icons/volume-mute-thin.svg";
 import VolumeIcon from "src/styles/icons/volume-thin.svg";
 import focusRingStyles from "src/ui/FocusRing/focus-ring.module.css";
@@ -26,6 +28,7 @@ export const ReleaseMiniPlayerVolumePopover = ({
   "use memo";
   const { isPlaybackDockMuted } = useReleasePlaybackState();
   const { setPlaybackVolume, togglePlaybackMute } = useReleasePlaybackActions();
+  const isMobileLayout = useMediaQuery(COMPACT_LAYOUT_MEDIA_QUERY);
   const [open, setOpen] = useState(false);
   const [volume, setVolume] = useState(() => readPlaybackDockVolume());
 
@@ -57,7 +60,10 @@ export const ReleaseMiniPlayerVolumePopover = ({
               focusRingStyles.focusring,
               miniPlayerStyles.controlButton,
               styles.volumeTrigger,
-              { [styles.volumeTriggerActive]: open },
+              {
+                [miniPlayerStyles.controlButtonSegment]: isMobileLayout,
+                [styles.volumeTriggerActive]: open,
+              },
             )}
             iconClassName={styles.volumeIcon}
             aria-label="Playback volume"
