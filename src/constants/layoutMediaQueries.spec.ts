@@ -28,6 +28,9 @@ describe("layoutMediaQueries", () => {
     ).toBe(false);
     expect(
       layoutMatchesMediaQueryAtWidth(COMPACT_LAYOUT_MEDIA_QUERY, 768),
+    ).toBe(false);
+    expect(
+      layoutMatchesMediaQueryAtWidth(COMPACT_LAYOUT_MEDIA_QUERY, 767),
     ).toBe(true);
     expect(
       layoutMatchesMediaQueryAtWidth(COMPACT_LAYOUT_MEDIA_QUERY, 769),

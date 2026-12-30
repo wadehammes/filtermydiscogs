@@ -112,6 +112,32 @@ describe("ReleaseMiniPlayerTransportControls", () => {
     expect(onPlayPrevious).toHaveBeenCalledTimes(1);
   });
 
+  it("when not mobile layout, renders circular controls without the segment row", () => {
+    render(
+      <ReleaseMiniPlayerTransportControls
+        isMobileLayout={false}
+        crateToggleButton={null}
+        isQueueOpen={false}
+        queueButtonAriaLabel="Open queue"
+        onQueueToggle={() => undefined}
+        isPlaybackReady
+        isVideoPanelExpanded={false}
+        onVideoToggle={() => undefined}
+        hasPrevious
+        hasNext
+        isPaused
+        onPlayPrevious={() => undefined}
+        onTogglePlayback={() => undefined}
+        onPlayNext={() => undefined}
+      />,
+    );
+
+    expect(
+      screen.queryByTestId("fmdReleaseMiniPlayerTransportSegments"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Play$/ })).toBeInTheDocument();
+  });
+
   it("when mobile layout and playback is not ready, keeps a disabled video segment", () => {
     render(
       <ReleaseMiniPlayerTransportControls

@@ -349,8 +349,9 @@
     z-index: 1;
   }
 
-  & > button,
-  & > span {
+  & > * {
+    align-items: stretch;
+    display: flex;
     flex: 1;
     min-width: 0;
     overflow: visible;

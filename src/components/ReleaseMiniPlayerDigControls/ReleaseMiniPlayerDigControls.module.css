@@ -3,6 +3,11 @@
   min-width: 0;
   width: 100%;
 
+  @media (width < 768px) {
+    --playback-dock-slider-size: 0.3125rem;
+    --playback-dock-slider-thumb-size: 1rem;
+  }
+
   @media (width >= 768px) {
     margin-inline-start: var(--space-2);
     width: auto;
