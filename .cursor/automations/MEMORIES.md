@@ -36,7 +36,8 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 | 2025-12-25 | `src/lib/api-helpers.ts` | Spec: createErrorResponse, rate-limit 429, auth+rate-limit helpers, audit wrapper | #1805 | merged |
 | 2025-12-26 | `src/atoms/filters.atoms.ts` | Integration: AddExcludedStyle filters list; ApplySessionFilters excluded styles + palette disabled pref hook spec | #1813 | merged |
 | 2025-12-27 | `src/hooks/useReleasePlaybackDockControls.hook.ts` | Hook spec: reset-key fallbacks, seek clamp, volume + unmute-from-zero dock transport | #1819 | merged |
-| 2026-12-29 | `src/lib/admin-stats.server.ts` | Server spec: engagement windows/funnel averages + account contact overview mapping | #1853 | open |
+| 2026-12-29 | `src/lib/admin-stats.server.ts` | Server spec: engagement windows/funnel averages + account contact overview mapping | #1853 | merged |
+| 2026-12-31 | `src/utils/tanstackCharts.ts` | Chart util spec: growth tooltip fallbacks, dual-series count labels, pie legend + bar margin | #1876 | open |
 
 ## handbook-fallow
 
@@ -61,3 +62,5 @@ Interactive sessions: same keys as other sections when applicable (`FMD-NEXTJS-*
 | --------- | --- | ----------------------------------------- | --- | ------ |
 | 2026-12-28 | playback/cross-release-autoplay | Dock remounted `PersistentYoutubeIframe` on `release.instance_id`, so smartphone release switches needed a second YouTube start | https://github.com/wadehammes/filtermydiscogs/pull/1836 | open |
 | 2026-12-28 | playback/public-playlist-second-row | Persistent iframe `loadAndPlay` used `loadVideoById`, which left the next public playlist upload at duration 0 so later row clicks showed no elapsed time; dock progress throttle also dropped the cued upload duration after YouTube went quiet | https://github.com/wadehammes/filtermydiscogs/pull/1836 | open |
+| 2026-12-30 | code-scanning/js-clear-text-cookie-18-19 | `useCollectionData.hook.spec.ts` assigned `document.cookie` for `discogs_username` without `Secure`; stub via `setDocumentCookieForTests` | https://github.com/wadehammes/filtermydiscogs/pull/1873 | open |
+| 2026-12-30 | GHSA-w4g8-mp59-hhc3 | Transitive `glob@15.0.12` (Jest / Sentry / Prisma nft) matched Dependabot follow-up; override `glob@>=15.0.20` | https://github.com/wadehammes/filtermydiscogs/pull/1874 | open |
