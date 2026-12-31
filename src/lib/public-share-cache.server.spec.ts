@@ -23,7 +23,16 @@ jest.mock("src/lib/public-playlist-query.server", () => ({
   findPublicPlaylistById: jest.fn(),
 }));
 
+const mockAfter = jest.fn((callback: () => void | Promise<void>) => {
+  void callback();
+});
+
+jest.mock("next/server", () => ({
+  after: (callback: () => void | Promise<void>) => mockAfter(callback),
+}));
+
 let revalidatePublicShareSeo: typeof import("src/lib/public-share-cache.server")["revalidatePublicShareSeo"];
+let deferPublicCrateShareRevalidationWhenPublic: typeof import("src/lib/public-share-cache.server")["deferPublicCrateShareRevalidationWhenPublic"];
 let revalidatePublicCrateShareWhenPublic: typeof import("src/lib/public-share-cache.server")["revalidatePublicCrateShareWhenPublic"];
 let revalidatePublicCrateSharesWhenPublic: typeof import("src/lib/public-share-cache.server")["revalidatePublicCrateSharesWhenPublic"];
 let revalidatePublicPlaylistShareWhenPublic: typeof import("src/lib/public-share-cache.server")["revalidatePublicPlaylistShareWhenPublic"];
@@ -53,6 +62,8 @@ beforeAll(async () => {
     ]);
 
   revalidatePublicShareSeo = cacheModule.revalidatePublicShareSeo;
+  deferPublicCrateShareRevalidationWhenPublic =
+    cacheModule.deferPublicCrateShareRevalidationWhenPublic;
   revalidatePublicCrateShareWhenPublic =
     cacheModule.revalidatePublicCrateShareWhenPublic;
   revalidatePublicCrateSharesWhenPublic =
@@ -104,6 +115,24 @@ describe("revalidatePublicShareSeo", () => {
     });
     expect(mockRevalidatePath).toHaveBeenCalledWith(`/playlist/${playlistId}`);
     expect(mockRevalidatePath).toHaveBeenCalledWith("/sitemap.xml");
+  });
+});
+
+describe("deferPublicCrateShareRevalidationWhenPublic", () => {
+  it("schedules revalidation after the response via after()", async () => {
+    const row = publicCrateRowFactory.build({ private: false });
+    mockFindPublicCrateById.mockResolvedValue(row);
+    mockAfter.mockClear();
+
+    deferPublicCrateShareRevalidationWhenPublic(row.id, "/api/test-route");
+
+    expect(mockAfter).toHaveBeenCalledTimes(1);
+    await mockAfter.mock.calls[0]?.[0]();
+
+    expect(mockRevalidateTag).toHaveBeenCalledWith(`public-crate:${row.id}`, {
+      expire: 0,
+    });
+    expect(mockRevalidatePath).toHaveBeenCalledWith(`/crate/${row.id}`);
   });
 });
 

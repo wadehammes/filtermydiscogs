@@ -1,12 +1,14 @@
 import "server-only";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { after } from "next/server";
 import {
   findPublicCrateById,
   listPublicCrateIdsFrom,
 } from "src/lib/public-crate-query.server";
 import { findPublicPlaylistById } from "src/lib/public-playlist-query.server";
 import type { PublicShareMetadataKind } from "src/lib/public-share-metadata.server";
+import { logApiRouteFailure } from "src/lib/sentry/logApiRouteFailure";
 
 export const PUBLIC_SITEMAP_CACHE_TAG = "public-sitemap";
 
@@ -53,6 +55,21 @@ const revalidatePublicShareWhenPublic = async (
 export const revalidatePublicCrateShareWhenPublic = (
   crateId: string,
 ): Promise<void> => revalidatePublicShareWhenPublic("crate", crateId);
+
+export const deferPublicCrateShareRevalidationWhenPublic = (
+  crateId: string,
+  routeLabel: string,
+): void => {
+  after(() => {
+    void revalidatePublicCrateShareWhenPublic(crateId).catch((error) => {
+      logApiRouteFailure(
+        routeLabel,
+        error,
+        "Public crate share revalidation failed",
+      );
+    });
+  });
+};
 
 export const revalidatePublicCrateSharesWhenPublic = async (
   crateIds: readonly string[],
