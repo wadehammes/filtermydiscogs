@@ -238,8 +238,8 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
       '@hookform/resolvers':
-        specifier: ^7.1.0
-        version: 7.1.0(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(arktype@2.2.10)(effect@3.22.6)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(typanion@3.14.0)(valibot@1.4.2(typescript@7.1.2))(zod@4.6.7)
+        specifier: ^7.1.1
+        version: 7.1.1(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(arktype@2.2.10)(effect@3.22.6)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(typanion@3.14.0)(valibot@1.4.2(typescript@7.1.2))(zod@4.6.7)
       '@prisma/orm-postgres':
         specifier: 8.0.1
         version: 8.0.1(e5bae0be2b7710f7786f16752ddf043e)
@@ -256,8 +256,8 @@ importers:
         specifier: ^8.1.0
         version: 8.1.0(supports-color@8.1.1)(typescript@7.1.2)
       '@tanstack/charts':
-        specifier: ^1.6.1
-        version: 1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^1.7.2
+        version: 1.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.109.0
         version: 5.109.0(@types/react@19.3.4)(react@19.3.1)
@@ -1654,8 +1654,8 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@hookform/resolvers@7.1.0':
-    resolution: {integrity: sha512-6eJuSJJhkFI/KpnF6JWq71pgF/wxlpRi6TQqit1Nb4wvVT2TteFdk+N5TVxHgRirzYPIPfIcD15H9ROiSmdgEg==}
+  '@hookform/resolvers@7.1.1':
+    resolution: {integrity: sha512-87im8Z4jhHDbqQcCfaoNpukr0lYGZRxpNdjgN64Q/yZ0Gp1pVXX5FqMzziHA7rAVwYSyDKIgK64OTbQbdfGRiQ==}
     peerDependencies:
       '@standard-schema/spec': ^1.0.0
       '@vinejs/vine': ^2.0.0 || ^3.0.0 || ^4.0.0
@@ -3543,8 +3543,8 @@ packages:
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
-  '@tanstack/charts@1.6.1':
-    resolution: {integrity: sha512-2D0M/GRbNBhJRW/Xxd5ns1xNcoMQK4zzmD6DCDWV7HM8wLIaynpCjBZpQsZd/w5wWNzdbrND2M/Usz2DWOMFyw==}
+  '@tanstack/charts@1.7.2':
+    resolution: {integrity: sha512-YZKYFUvItKJJd1sfrLV5uCjFxVsAjwvmzIl4flqRgMFQYdft1xeUUJTxo3THuZ+XUeO7/P/gMmKJ56e6JNXCLQ==}
     peerDependencies:
       '@angular/core': '>=19'
       '@angular/platform-browser': '>=19'
@@ -8623,7 +8623,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@hookform/resolvers@7.1.0(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(arktype@2.2.10)(effect@3.22.6)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(typanion@3.14.0)(valibot@1.4.2(typescript@7.1.2))(zod@4.6.7)':
+  '@hookform/resolvers@7.1.1(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(arktype@2.2.10)(effect@3.22.6)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(typanion@3.14.0)(valibot@1.4.2(typescript@7.1.2))(zod@4.6.7)':
     dependencies:
       '@standard-schema/utils': 0.3.0
       react-hook-form: 7.94.0(@types/react@19.3.4)(react@19.3.1)
@@ -10253,7 +10253,7 @@ snapshots:
 
   '@swc/helpers@0.5.24': {}
 
-  '@tanstack/charts@1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/charts@1.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@types/d3-force': 3.0.10
       '@types/d3-geo': 3.1.1
