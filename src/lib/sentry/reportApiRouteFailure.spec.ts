@@ -75,6 +75,15 @@ describe("reportApiRouteFailure", () => {
     expect(mockReportTaggedAppError).not.toHaveBeenCalled();
   });
 
+  it("when status is 5xx and the error is a transient outbound delivery failure, does not report", () => {
+    const headersTimeout = new Error('HTTP/2: "headers timeout after 300000"');
+    const fetchFailed = new Error("fetch failed", { cause: headersTimeout });
+
+    reportApiRouteFailure("/api/public/contact", fetchFailed, { status: 500 });
+
+    expect(mockReportTaggedAppError).not.toHaveBeenCalled();
+  });
+
   it("when status is 503 and the error is a transient database connection failure, does not report", () => {
     reportApiRouteFailure(
       "/api/tracks/stats",

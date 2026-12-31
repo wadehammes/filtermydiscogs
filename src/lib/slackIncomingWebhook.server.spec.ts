@@ -129,7 +129,10 @@ describe("slackIncomingWebhook.server", () => {
 
     expect(globalThis.fetch).toHaveBeenCalledWith(
       "https://hooks.slack.com/services/x",
-      expect.objectContaining({ method: "POST" }),
+      expect.objectContaining({
+        method: "POST",
+        signal: expect.any(AbortSignal),
+      }),
     );
   });
 });
