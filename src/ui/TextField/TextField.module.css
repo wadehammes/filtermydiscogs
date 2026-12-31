@@ -4,5 +4,5 @@
 }
 
 .textarea {
-  composes: textarea from "../../styles/modules/modal-input.module.css";
+  composes: textarea from "../../styles/modules/modal-form-field.module.css";
 }
