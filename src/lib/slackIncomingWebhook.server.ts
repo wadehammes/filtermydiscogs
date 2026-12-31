@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { SlackIncomingWebhookPayload } from "src/lib/buildContactFormSlackMessage";
+import { RESEND_SEND_REQUEST_TIMEOUT_MS } from "src/lib/resend.server";
 import { reportTaggedAppError } from "src/lib/sentry/reportTaggedAppError.server";
 
 const reportedSlackNotConfigured = new Set<string>();
@@ -47,6 +48,7 @@ export const postSlackIncomingWebhook = async (
       method: "POST",
       headers: { "content-type": "application/json; charset=utf-8" },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(RESEND_SEND_REQUEST_TIMEOUT_MS),
     });
 
     if (!response.ok) {
