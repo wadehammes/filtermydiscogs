@@ -23,7 +23,7 @@ for arg in "$@"; do
   case "$arg" in
     --check) CHECK_ONLY=1 ;;
     -h | --help)
-      sed -n '2,13p' "$0"
+      awk 'NR == 1 { next } /^[^#]/ { exit } { print }' "$0"
       exit 0
       ;;
     *)
