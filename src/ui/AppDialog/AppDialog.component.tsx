@@ -8,6 +8,7 @@ import {
   usePlaybackPageScrollLock,
 } from "src/components/PlaybackPageShell/usePlaybackPageShellContext.hook";
 import portalStyles from "src/ui/AppDialog/base-ui-portal.module.css";
+import dialogBackdropStyles from "src/ui/AppDialog/dialog-backdrop.module.css";
 import { OverlayStack } from "src/ui/OverlayStack/OverlayStack.component";
 import { definedProps } from "src/utils/definedProps";
 import styles from "./AppDialog.module.css";
@@ -180,7 +181,13 @@ export const AppDialog = ({
         })}
       >
         <Dialog.Backdrop
-          className={dialogBackdropClass}
+          className={classNames(
+            dialogBackdropStyles.scrim,
+            {
+              [dialogBackdropStyles.scrimStrong]: backdropVariant === "strong",
+            },
+            dialogBackdropClass,
+          )}
           {...definedProps({
             "data-testid": testId ? `${testId}-backdrop` : undefined,
           })}

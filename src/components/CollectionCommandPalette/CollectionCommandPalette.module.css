@@ -39,27 +39,6 @@
   bottom: var(--release-mini-player-stack-offset, 0);
 }
 
-.backdrop {
-  background: color-mix(in srgb, var(--background) 50%, transparent);
-  border-color: transparent;
-  border-radius: 0;
-  color: transparent;
-  cursor: default;
-  height: 100%;
-  inset: 0;
-  min-height: 0;
-  padding: 0;
-  pointer-events: auto;
-  position: absolute;
-  width: 100%;
-
-  &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--background) 50%, transparent);
-    border-color: transparent;
-    color: transparent;
-  }
-}
-
 .panel {
   composes: backdroppanel from "../../ui/AppDialog/modal-dialog.module.css";
   composes: enterexitscale from "../../ui/AppDialog/portal-enter-exit.module.css";
