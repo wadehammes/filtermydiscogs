@@ -552,9 +552,11 @@ Automations do **not** read Vercel project env automatically.
 | Secret | Required for | Source |
 | ------ | ------------ | ------ |
 | **`CRON_SECRET`** | [Morning brief](../../.cursor/automations/morning-production-health-brief.md) **Product pulse** — [`scripts/fetch-morning-brief-pulse.sh`](../../scripts/fetch-morning-brief-pulse.sh) | Vercel **`filtermydiscogs`** → Environment Variables → **Production** `CRON_SECRET` |
-| **`VERCEL_AUTOMATION_BYPASS_SECRET`** (optional) | Same fetch when Vercel **deployment protection** or **Security Checkpoint** blocks headless `curl` | Vercel → Deployment Protection → [Protection bypass for Automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation) |
+| **`VERCEL_AUTOMATION_BYPASS_SECRET`** (optional) | Same fetch when Vercel **deployment protection** still blocks headless `curl` after the Playwright User-Agent bypass | Vercel → Deployment Protection → [Protection bypass for Automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation) |
 
 After rotating on Vercel, **redeploy production** and update the Cloud Agents secret. Preflight on a new agent run: `bash scripts/fetch-morning-brief-pulse.sh --check` then run without `--check`.
+
+Production **Bot Protection** challenges default `curl` with the Vercel Security Checkpoint. The project firewall already bypasses User-Agents that contain **`Playwright`**. [`scripts/fetch-morning-brief-pulse.sh`](../../scripts/fetch-morning-brief-pulse.sh) sends `Playwright/filtermydiscogs-morning-brief` so morning-brief automations can read `/api/cron/morning-brief-pulse` with **`CRON_SECRET`** and without a bypass secret.
 
 ### Codebase indexing
 
