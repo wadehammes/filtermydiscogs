@@ -32,6 +32,7 @@ import { QuestionThinIcon } from "src/styles/icons/QuestionThinIcon.component";
 import { ReturnThinIcon } from "src/styles/icons/ReturnThinIcon.component";
 import { SparklesThinIcon } from "src/styles/icons/SparklesThinIcon.component";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
+import dialogBackdropStyles from "src/ui/AppDialog/dialog-backdrop.module.css";
 import { Button } from "src/ui/Button/Button.component";
 import inlineMenuStyles from "src/ui/InlinePopoverMenu/InlinePopoverMenu.module.css";
 import { buildCollectionCommandFeedbackContext } from "src/utils/buildCollectionCommandFeedbackContext";
@@ -120,7 +121,10 @@ export const CollectionCommandPalette = () => {
       <Button
         type="button"
         variant="ghost"
-        className={styles.backdrop}
+        className={classNames(
+          dialogBackdropStyles.scrim,
+          dialogBackdropStyles.panelDismiss,
+        )}
         aria-label="Dismiss collection command"
         onPress={() => {
           if (pickReportRequest !== null) {

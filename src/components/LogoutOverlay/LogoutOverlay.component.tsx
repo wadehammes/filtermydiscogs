@@ -1,3 +1,5 @@
+import classNames from "classnames";
+import dialogBackdropStyles from "src/ui/AppDialog/dialog-backdrop.module.css";
 import { Spinner } from "src/ui/Spinner/Spinner.component";
 import styles from "./LogoutOverlay.module.css";
 
@@ -11,7 +13,10 @@ export const LogoutOverlay = ({ isVisible }: LogoutOverlayProps) => {
   }
 
   return (
-    <div className={styles.overlay} data-testid="fmdLogoutOverlay">
+    <div
+      className={classNames(dialogBackdropStyles.scrim, styles.overlay)}
+      data-testid="fmdLogoutOverlay"
+    >
       <div className={styles.content}>
         <Spinner
           size="xl"
