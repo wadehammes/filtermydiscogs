@@ -20,6 +20,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 
 | Date (ET) | Key | Summary (one line: root cause) | PR | Status |
 | --------- | --- | ------------------------------ | --- | ------ |
+| 2026-12-31 | FMD-NEXTJS-27 | Resend API key domain not verified on welcome email during OAuth callback; login OK, Sentry 500 noise | #1887 | open |
 
 ## weekly-ops
 

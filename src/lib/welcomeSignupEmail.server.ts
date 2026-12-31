@@ -10,6 +10,7 @@ import { renderWelcomeSignupEmail } from "src/lib/renderWelcomeSignupEmail.serve
 import {
   getResendClient,
   getResendFromEmail,
+  isResendSenderConfigurationError,
   reportResendNotConfiguredOnce,
   sendResendEmail,
 } from "src/lib/resend.server";
@@ -86,6 +87,19 @@ export const sendWelcomeSignupEmailIfEligible = async (
     await orm.Users.where({ discogsUserId }).updateFirst({
       welcomeEmailSent: false,
     });
+
+    if (isResendSenderConfigurationError(error)) {
+      const message = error.message.trim();
+
+      console.warn("[Resend] Welcome email skipped:", message);
+      reportResendNotConfiguredOnce({
+        area: "welcome_email",
+        kind: "resend_sender_not_verified",
+        message,
+      });
+      return;
+    }
+
     throw error;
   }
 };

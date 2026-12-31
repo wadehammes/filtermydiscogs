@@ -20,6 +20,7 @@ const mockEmailsSend =
   >();
 
 let getResendReplyTo: typeof import("src/lib/resend.server").getResendReplyTo;
+let isResendSenderConfigurationError: typeof import("src/lib/resend.server").isResendSenderConfigurationError;
 let isTransientResendDeliveryFailure: typeof import("src/lib/resend.server").isTransientResendDeliveryFailure;
 let resendReplyToSendFields: typeof import("src/lib/resend.server").resendReplyToSendFields;
 let sendResendEmail: typeof import("src/lib/resend.server").sendResendEmail;
@@ -37,6 +38,7 @@ beforeEach(async () => {
 
   const module = await import("src/lib/resend.server");
   getResendReplyTo = module.getResendReplyTo;
+  isResendSenderConfigurationError = module.isResendSenderConfigurationError;
   isTransientResendDeliveryFailure = module.isTransientResendDeliveryFailure;
   resendReplyToSendFields = module.resendReplyToSendFields;
   sendResendEmail = module.sendResendEmail;
@@ -219,6 +221,30 @@ describe("resend.server", () => {
     await expect(sendResendEmail(resendStub, baseInput)).rejects.toThrow(
       "Resend send failed",
     );
+  });
+
+  it("detects Resend sender configuration failures such as unverified domains", () => {
+    expect(
+      isResendSenderConfigurationError(
+        new Error(
+          "The associated domain with your API key is not verified. Please, create a new API key with full access or with a verified domain.",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isResendSenderConfigurationError(
+        new Error(
+          "The filtermydisco.gs domain is not verified. Please, add and verify your domain on https://resend.com/domains",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isResendSenderConfigurationError(new Error("Domain not verified")),
+    ).toBe(true);
+    expect(isResendSenderConfigurationError(new Error("Resend down"))).toBe(
+      false,
+    );
+    expect(isResendSenderConfigurationError("not an error")).toBe(false);
   });
 
   it("detects transient Resend delivery failures by message markers", () => {
