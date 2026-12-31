@@ -8,6 +8,7 @@ import {
 } from "src/lib/public-crate-query.server";
 import { findPublicPlaylistById } from "src/lib/public-playlist-query.server";
 import type { PublicShareMetadataKind } from "src/lib/public-share-metadata.server";
+import { getErrorHttpStatus } from "src/lib/sentry/getErrorHttpStatus";
 import { logApiRouteFailure } from "src/lib/sentry/logApiRouteFailure";
 
 export const PUBLIC_SITEMAP_CACHE_TAG = "public-sitemap";
@@ -60,14 +61,17 @@ export const deferPublicCrateShareRevalidationWhenPublic = (
   crateId: string,
   routeLabel: string,
 ): void => {
-  after(() => {
-    void revalidatePublicCrateShareWhenPublic(crateId).catch((error) => {
+  after(async () => {
+    try {
+      await revalidatePublicCrateShareWhenPublic(crateId);
+    } catch (error) {
       logApiRouteFailure(
         routeLabel,
         error,
         "Public crate share revalidation failed",
+        { status: getErrorHttpStatus(error) ?? 500 },
       );
-    });
+    }
   });
 };
 

@@ -23,9 +23,11 @@ jest.mock("src/lib/public-playlist-query.server", () => ({
   findPublicPlaylistById: jest.fn(),
 }));
 
-const mockAfter = jest.fn((callback: () => void | Promise<void>) => {
-  void callback();
-});
+const mockAfter = jest.fn((callback: () => void | Promise<void>) => callback());
+
+jest.mock("src/lib/sentry/logApiRouteFailure", () => ({
+  logApiRouteFailure: jest.fn(),
+}));
 
 jest.mock("next/server", () => ({
   after: (callback: () => void | Promise<void>) => mockAfter(callback),
@@ -51,15 +53,24 @@ let mockRevalidatePath: jest.MockedFunction<
 let mockRevalidateTag: jest.MockedFunction<
   typeof import("next/cache")["revalidateTag"]
 >;
+let mockLogApiRouteFailure: jest.MockedFunction<
+  typeof import("src/lib/sentry/logApiRouteFailure")["logApiRouteFailure"]
+>;
 
 beforeAll(async () => {
-  const [cacheModule, nextCache, publicCrateQuery, publicPlaylistQuery] =
-    await Promise.all([
-      import("src/lib/public-share-cache.server"),
-      import("next/cache"),
-      import("src/lib/public-crate-query.server"),
-      import("src/lib/public-playlist-query.server"),
-    ]);
+  const [
+    cacheModule,
+    nextCache,
+    publicCrateQuery,
+    publicPlaylistQuery,
+    sentry,
+  ] = await Promise.all([
+    import("src/lib/public-share-cache.server"),
+    import("next/cache"),
+    import("src/lib/public-crate-query.server"),
+    import("src/lib/public-playlist-query.server"),
+    import("src/lib/sentry/logApiRouteFailure"),
+  ]);
 
   revalidatePublicShareSeo = cacheModule.revalidatePublicShareSeo;
   deferPublicCrateShareRevalidationWhenPublic =
@@ -79,6 +90,7 @@ beforeAll(async () => {
   );
   mockRevalidatePath = jest.mocked(nextCache.revalidatePath);
   mockRevalidateTag = jest.mocked(nextCache.revalidateTag);
+  mockLogApiRouteFailure = jest.mocked(sentry.logApiRouteFailure);
 });
 
 beforeEach(() => {
@@ -133,6 +145,27 @@ describe("deferPublicCrateShareRevalidationWhenPublic", () => {
       expire: 0,
     });
     expect(mockRevalidatePath).toHaveBeenCalledWith(`/crate/${row.id}`);
+  });
+
+  it("when revalidation fails, awaits the task and reports to Sentry", async () => {
+    const failure = new Error("revalidate failed");
+    mockFindPublicCrateById.mockRejectedValue(failure);
+    mockAfter.mockClear();
+    mockLogApiRouteFailure.mockClear();
+
+    deferPublicCrateShareRevalidationWhenPublic(
+      "ab65c378-fab9-42c0-96bb-c308d413cbbb",
+      "/api/test-route",
+    );
+
+    await mockAfter.mock.calls[0]?.[0]();
+
+    expect(mockLogApiRouteFailure).toHaveBeenCalledWith(
+      "/api/test-route",
+      failure,
+      "Public crate share revalidation failed",
+      { status: 500 },
+    );
   });
 });
 
