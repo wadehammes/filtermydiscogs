@@ -63,6 +63,18 @@ describe("reportApiRouteFailure", () => {
     );
   });
 
+  it("when status is 5xx and Resend reports an unverified sender policy error, does not report", () => {
+    reportApiRouteFailure(
+      "/api/auth/callback",
+      new Error(
+        "The associated domain with your API key is not verified. Please, create a new API key with full access or with a verified domain.",
+      ),
+      { status: 500 },
+    );
+
+    expect(mockReportTaggedAppError).not.toHaveBeenCalled();
+  });
+
   it("when status is 503 and the error is a transient database connection failure, does not report", () => {
     reportApiRouteFailure(
       "/api/tracks/stats",

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { isTransientDatabaseConnectionFailure } from "src/lib/databaseConnectionErrorMessage";
+import { isResendSenderConfigurationError } from "src/lib/resend.server";
 import { reportTaggedAppError } from "src/lib/sentry/reportTaggedAppError.server";
 import { sentryUserVisibleTag } from "src/lib/sentry/sentryUserVisibleTag";
 import { shouldReportHttpFailure } from "src/lib/sentry/shouldReportHttpFailure";
@@ -29,6 +30,10 @@ export const reportApiRouteFailure = (
   }
 
   if (context?.status === 503 && isTransientDatabaseConnectionFailure(error)) {
+    return;
+  }
+
+  if (isResendSenderConfigurationError(error)) {
     return;
   }
 

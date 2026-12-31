@@ -24,21 +24,28 @@ const mockSendResendEmail =
     ) => Promise<void>
   >();
 
-jest.mock("src/lib/resend.server", () => ({
-  getResendClient: () => mockGetResendClient(),
-  getResendFromEmail: () => mockGetResendFromEmail(),
-  reportResendNotConfiguredOnce: mockReportResendNotConfiguredOnce,
-  sendResendEmail: (
-    resend: unknown,
-    input: {
-      from: string;
-      to: string;
-      subject: string;
-      text: string;
-      html: string;
-    },
-  ) => mockSendResendEmail(resend, input),
-}));
+jest.mock("src/lib/resend.server", () => {
+  const actual = jest.requireActual<typeof import("src/lib/resend.server")>(
+    "src/lib/resend.server",
+  );
+
+  return {
+    ...actual,
+    getResendClient: () => mockGetResendClient(),
+    getResendFromEmail: () => mockGetResendFromEmail(),
+    reportResendNotConfiguredOnce: mockReportResendNotConfiguredOnce,
+    sendResendEmail: (
+      resend: unknown,
+      input: {
+        from: string;
+        to: string;
+        subject: string;
+        text: string;
+        html: string;
+      },
+    ) => mockSendResendEmail(resend, input),
+  };
+});
 
 const mockRenderWelcomeSignupEmail =
   jest.fn<
@@ -220,5 +227,22 @@ describe("sendWelcomeSignupEmailIfEligible", () => {
     ).rejects.toThrow("Resend down");
 
     expect(mockUsersUpdate).toHaveBeenCalledWith({ welcomeEmailSent: false });
+  });
+
+  it("when Resend rejects an unverified sender policy, rolls back the claim and reports once without throwing", async () => {
+    mockSendResendEmail.mockRejectedValue(
+      new Error(
+        "The associated domain with your API key is not verified. Please, create a new API key with full access or with a verified domain.",
+      ),
+    );
+
+    await sendWelcomeSignupEmailIfEligible(discogsUserId);
+
+    expect(mockUsersUpdate).toHaveBeenCalledWith({ welcomeEmailSent: false });
+    expect(mockReportResendNotConfiguredOnce).toHaveBeenCalledWith({
+      area: "welcome_email",
+      kind: "resend_sender_not_verified",
+      message: expect.stringContaining("domain"),
+    });
   });
 });
