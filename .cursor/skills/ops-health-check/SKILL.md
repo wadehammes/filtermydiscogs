@@ -24,7 +24,7 @@ Combines **automated snapshots** (shell) with **agent triage** (Sentry MCP) and 
 
 | Signal                               | Source                       | Fix owner                                |
 | ------------------------------------ | ---------------------------- | ---------------------------------------- |
-| Open Dependabot                      | `gh api …/dependabot/alerts` | Agent — override or bump deps            |
+| Open Dependabot                      | `gh api …/dependabot/alerts`; GraphQL `vulnerabilityAlerts` when REST returns 403 | Agent — override or bump deps            |
 | npm advisories                       | `pnpm audit`                 | Agent — align with Dependabot            |
 | Transitive `deprecated:` in lockfile | `pnpm-lock.yaml`             | Report only unless upgrade path is clear |
 | Peer drift                           | `pnpm peers check`           | Report; fix only when breaking           |
