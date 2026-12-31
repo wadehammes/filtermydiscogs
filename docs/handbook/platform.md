@@ -499,7 +499,7 @@ Manual follow-up (out of repo): configure **Google Consent Mode v2** in the GTM 
 | ----- | ---------- |
 | Token / handbook routing | Automatic via repo **`.cursor/hooks.json`** **sessionStart** ([maintainer-cursor-settings.md](../../.cursor/prompts/maintainer-cursor-settings.md)) |
 | **Stop** hook nudges | Often **do not run** from Herdr — use [`.githooks/pre-push`](../../.githooks/README.md) (`git config core.hooksPath .githooks`) or **`mise run prep-push`** / **`fmd_prep`** ([`scripts/dev-shell-aliases.sh`](../../scripts/dev-shell-aliases.sh)) before push |
-| **Zed** | Human editor only; [`.zed/settings.json`](../../.zed/settings.json) for TS/CSS LSP — not the coding agent |
+| **Zed** | Human editor only; [`.zed/settings.json`](../../.zed/settings.json) for TS/CSS LSP, [`.zed/tasks.json`](../../.zed/tasks.json) for project tasks — not the coding agent |
 
 “User Rules” on a Cursor account are **optional** and **not** edited in Herdr; see maintainer prompt above.
 
