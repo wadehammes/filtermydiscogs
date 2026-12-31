@@ -238,9 +238,13 @@ describe("resend.server", () => {
         ),
       ),
     ).toBe(true);
+    expect(
+      isResendSenderConfigurationError(new Error("Domain not verified")),
+    ).toBe(true);
     expect(isResendSenderConfigurationError(new Error("Resend down"))).toBe(
       false,
     );
+    expect(isResendSenderConfigurationError("not an error")).toBe(false);
   });
 
   it("detects transient Resend delivery failures by message markers", () => {

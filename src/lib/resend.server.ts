@@ -119,7 +119,9 @@ const RESEND_SENDER_CONFIGURATION_MARKERS = [
   "associated domain with your api key is not verified",
 ] as const;
 
-export const isResendSenderConfigurationError = (error: unknown): boolean => {
+export const isResendSenderConfigurationError = (
+  error: unknown,
+): error is Error => {
   if (!(error instanceof Error)) {
     return false;
   }

@@ -89,10 +89,7 @@ export const sendWelcomeSignupEmailIfEligible = async (
     });
 
     if (isResendSenderConfigurationError(error)) {
-      const message =
-        error instanceof Error
-          ? error.message.trim()
-          : "Resend rejected the welcome email sender configuration";
+      const message = error.message.trim();
 
       console.warn("[Resend] Welcome email skipped:", message);
       reportResendNotConfiguredOnce({
