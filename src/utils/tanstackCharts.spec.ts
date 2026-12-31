@@ -76,6 +76,12 @@ describe("tanstackCharts", () => {
     ];
     expect(getPieLegendPercent(pie, pie[0]!)).toBe("25.0");
     expect(getPieLegendPercent(pie, pie[1]!)).toBe("99");
+    expect(
+      getPieLegendPercent(
+        [pieDatumFactory.build({ label: "Empty", count: 0 })],
+        pieDatumFactory.build({ label: "Empty", count: 0 }),
+      ),
+    ).toBe("0");
   });
 
   it("builds collection growth area chart with tooltip content", () => {
@@ -108,6 +114,27 @@ describe("tanstackCharts", () => {
     ) => { title: string; rows: Array<{ label: string; value: string }> };
     const empty = content([]);
     expect(empty).toEqual({ rows: [] });
+
+    const yValueOnlyPoint = {
+      datum: { date: "2024-01-01", count: 3 } as GrowthDataPoint,
+      xValue: "2024-01-01",
+      yValue: 42,
+    } as ChartPoint<GrowthDataPoint>;
+    const yValueTooltip = content([yValueOnlyPoint]);
+    expect(yValueTooltip).toEqual({
+      title: expect.stringMatching(/Jan/),
+      rows: [{ label: "", value: "42 total records" }],
+    });
+
+    const missingTotalPoint = {
+      datum: undefined,
+      xValue: "2024-01-01",
+      yValue: undefined,
+    } as unknown as ChartPoint<GrowthDataPoint>;
+    expect(content([missingTotalPoint])).toEqual({
+      title: expect.stringMatching(/Jan/),
+      rows: [],
+    });
 
     const growthPoint = growthFixture[1];
     if (!growthPoint) {
@@ -169,6 +196,19 @@ describe("tanstackCharts", () => {
     ]);
     expect(groupLabel).toContain("Share:");
     expect(groupLabel).toContain("% of adds");
+
+    const countFormatGroup = countDef.tooltip?.formatGroup as (
+      points: ChartPoint<DualSeriesPoint>[],
+    ) => string;
+    const countGroupLabel = countFormatGroup([
+      {
+        datum: dualPoint,
+        xValue: dualPoint.date,
+        yValue: dualPoint.primaryValue,
+      } as ChartPoint<DualSeriesPoint>,
+    ]);
+    expect(countGroupLabel).toContain("Primary:");
+    expect(countGroupLabel).toContain(" total records");
   });
 
   it("builds daily and admin growth charts with format tooltips", () => {
@@ -258,6 +298,18 @@ describe("tanstackCharts", () => {
     );
     expect(horizontal.marks?.length).toBeGreaterThan(0);
     expect(horizontal.margin?.left).toBeGreaterThan(0);
+
+    const shortBarData = withBarColors(
+      [distributionDataFactory.build({ label: "A", value: 1, count: 1 })],
+      barColors,
+    );
+    const shortMargin = asChartDef(
+      createHorizontalBarChartDefinition({
+        data: shortBarData,
+        assumedWidth: HORIZONTAL_BAR_ASSUMED_WIDTH.compact,
+      }),
+    ).margin?.left;
+    expect(horizontal.margin?.left).toBeGreaterThan(shortMargin ?? 0);
   });
 
   it("builds distribution pie chart tooltips from slice data", () => {
