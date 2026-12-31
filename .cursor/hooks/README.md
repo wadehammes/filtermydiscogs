@@ -69,6 +69,7 @@ Shared team files under `.cursor/` are tracked in git (`hooks.json`, `hooks/`, `
 | [`.cursor/skills/README.md`](../skills/README.md) | Task skills index (handbook routing, API, tests, factories, feature verticals, `st`, Fallow).          |
 | [`.cursor/rules/`](../rules/)                     | Glob rules: CSS modules, API routes, hook/component specs, MSW/Jest infra (+ always-on handbook rule). |
 | [`.zed/settings.json`](../../.zed/settings.json)  | Zed: vtsls **`tsdk`** + CSS Modules **`composes`** custom data (team editor; not Cursor).              |
+| [`.zed/tasks.json`](../../.zed/tasks.json)        | Zed: project tasks (`fmd: dev`, prep-push, pr-prep, …) — not in **`settings.json`**.                 |
 
 ### Noise control
 

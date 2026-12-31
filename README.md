@@ -74,7 +74,7 @@ CRON_SECRET=
 
 Database: `pnpm contract:emit`, then `pnpm db:push` or `pnpm db:migrate:deploy` on **preview/local** only. **Production DDL runs in Vercel `pnpm build`** (`prisma db migrate --to production` + verify) — not via laptop `db:push` after `db:pull:prod`. Pull preview with `pnpm db:pull:staging`; before a production tag run read-only **`pnpm db:release-preflight:production`**. Full runbook: [database.md → Production database release runbook](./docs/handbook/database.md#production-database-release-runbook). Agents: [`.cursor/skills/production-database-release/SKILL.md`](./.cursor/skills/production-database-release/SKILL.md) or Cursor slash **`/production-database-release`**.
 
-Editors: day-to-day in [Zed](.zed/settings.json). Cursor agents use [`.cursor/environment.json`](./.cursor/environment.json) (secrets mirror `.env.local`; builds target `staging`). Details: [platform.md → Cursor](./docs/handbook/platform.md#cursor-agents).
+Editors: day-to-day in Zed ([`.zed/settings.json`](.zed/settings.json) for LSP, [`.zed/tasks.json`](.zed/tasks.json) for project tasks). Cursor agents use [`.cursor/environment.json`](./.cursor/environment.json) (secrets mirror `.env.local`; builds target `staging`). Details: [platform.md → Cursor](./docs/handbook/platform.md#cursor-agents).
 
 ## Routes
 
