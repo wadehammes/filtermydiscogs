@@ -1,0 +1,28 @@
+version: 1
+
+triggers:
+  drafts: false
+  frequency: oncePerPr
+
+review:
+  effort: smart
+  smartPrompt: >
+    Default to the lowest effort that still makes sense. Use LOW for documentation
+    (README, docs/handbook), editor and CI config (.zed, .github without logic
+    changes), lockfile-only dependency updates, formatting-only, or CSS-only visual
+    changes with no auth, API, or data behavior change. Use DEFAULT for routine app
+    work (components, hooks, tests, scoped refactors, small fixes with tests). Use
+    HIGH only for auth or session, App Router API routes or authorization, Prisma
+    schema or migrations, billing or payments, secrets or env handling, or broad
+    cross-cutting refactors across auth API and database. When unsure between default
+    and high, choose default unless the PR changes validation of untrusted input,
+    cross-user data access, or credentials. One focused pass; do not re-litigate
+    style or issues CI already enforces.
+  incremental: true
+
+prSummary:
+  mode: disabled
+  riskScore: false
+
+autofix:
+  mode: disabled
