@@ -30,7 +30,7 @@ jest.mock("src/lib/api-helpers", () => ({
 }));
 
 jest.mock("src/lib/public-share-cache.server", () => ({
-  revalidatePublicCrateShareWhenPublic: jest.fn(),
+  deferPublicCrateShareRevalidationWhenPublic: jest.fn(),
 }));
 
 type RouteModule =
@@ -55,8 +55,8 @@ let mockCrateReleasesUpdate: jest.MockedFunction<
 let mockCrateReleasesDelete: jest.MockedFunction<
   DbModule["orm"]["CrateReleases"]["deleteFirst"]
 >;
-let mockRevalidatePublicCrateShareWhenPublic: jest.MockedFunction<
-  PublicShareCacheModule["revalidatePublicCrateShareWhenPublic"]
+let mockDeferPublicCrateShareRevalidationWhenPublic: jest.MockedFunction<
+  PublicShareCacheModule["deferPublicCrateShareRevalidationWhenPublic"]
 >;
 let mockCreateErrorResponse: jest.MockedFunction<
   ApiHelpersModule["createErrorResponse"]
@@ -85,8 +85,8 @@ beforeAll(async () => {
   mockCratesFirst = jest.mocked(db.orm.Crates.first);
   mockCrateReleasesUpdate = jest.mocked(db.orm.CrateReleases.updateFirst);
   mockCrateReleasesDelete = jest.mocked(db.orm.CrateReleases.deleteFirst);
-  mockRevalidatePublicCrateShareWhenPublic = jest.mocked(
-    publicShareCache.revalidatePublicCrateShareWhenPublic,
+  mockDeferPublicCrateShareRevalidationWhenPublic = jest.mocked(
+    publicShareCache.deferPublicCrateShareRevalidationWhenPublic,
   );
   mockCreateErrorResponse = jest.mocked(apiHelpers.createErrorResponse);
 });
@@ -292,10 +292,12 @@ describe("/api/crates/[id]/releases/[releaseId] DELETE", () => {
       >,
     );
     mockCrateReleasesDelete.mockResolvedValue(crateReleaseFactory.build());
-    mockRevalidatePublicCrateShareWhenPublic.mockResolvedValue(undefined);
+    mockDeferPublicCrateShareRevalidationWhenPublic.mockImplementation(
+      () => undefined,
+    );
   });
 
-  it("removes the release and revalidates the public share", async () => {
+  it("removes the release and defers public share revalidation", async () => {
     const response = await Delete(deleteRequest(), { params: routeParams });
 
     expect(response.status).toBe(200);
@@ -304,9 +306,9 @@ describe("/api/crates/[id]/releases/[releaseId] DELETE", () => {
       expect.any(NextRequest),
       true,
     );
-    expect(mockRevalidatePublicCrateShareWhenPublic).toHaveBeenCalledWith(
-      crateId,
-    );
+    expect(
+      mockDeferPublicCrateShareRevalidationWhenPublic,
+    ).toHaveBeenCalledWith(crateId, "/api/crates/[id]/releases/[releaseId]");
     expect(mockAuditDatabaseOperation).toHaveBeenCalledWith(
       verifiedUser.user.userId,
       "CrateRelease",
@@ -348,7 +350,9 @@ describe("/api/crates/[id]/releases/[releaseId] DELETE", () => {
     await expect(response.json()).resolves.toEqual({
       error: "Release not found in crate",
     });
-    expect(mockRevalidatePublicCrateShareWhenPublic).not.toHaveBeenCalled();
+    expect(
+      mockDeferPublicCrateShareRevalidationWhenPublic,
+    ).not.toHaveBeenCalled();
   });
 
   it("maps unexpected failures through createErrorResponse", async () => {

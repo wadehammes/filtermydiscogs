@@ -6,7 +6,9 @@ import {
 } from "src/lib/api-helpers";
 import { orm, ormTimestamp } from "src/lib/db";
 import { privateRouteJson } from "src/lib/private-route-response";
-import { revalidatePublicCrateShareWhenPublic } from "src/lib/public-share-cache.server";
+import { deferPublicCrateShareRevalidationWhenPublic } from "src/lib/public-share-cache.server";
+
+const RELEASE_ROUTE = "/api/crates/[id]/releases/[releaseId]";
 
 export async function PATCH(
   request: NextRequest,
@@ -129,7 +131,7 @@ export async function DELETE(
       crate_id: id,
     });
 
-    await revalidatePublicCrateShareWhenPublic(id);
+    deferPublicCrateShareRevalidationWhenPublic(id, RELEASE_ROUTE);
 
     return privateRouteJson({ success: true });
   } catch (error) {
