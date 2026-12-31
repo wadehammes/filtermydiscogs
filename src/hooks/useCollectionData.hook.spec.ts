@@ -25,6 +25,7 @@ import {
   installMockIndexedDb,
   resetMockIndexedDb,
 } from "src/tests/mocks/mockIndexedDb";
+import { setDocumentCookieForTests } from "src/tests/utils/documentCookie";
 import { testAuthenticatedAuthState } from "src/tests/utils/testAuthStates";
 import { createTestQueryClient } from "src/tests/utils/testQueryClient";
 import {
@@ -104,7 +105,7 @@ describe("useCollectionData", () => {
     resetCollectionCacheReady("testuser");
     void clearPersistedCollectionCaches();
     localStorage.clear();
-    document.cookie = "discogs_username=; Max-Age=0";
+    setDocumentCookieForTests("");
     jest.clearAllMocks();
     mockCheckAuth.mockReset();
     mockFetchDiscogsCollection.mockReset();
@@ -543,7 +544,7 @@ describe("useCollectionData", () => {
 
   it("retries the collection fetch after a 401 when the first auth recheck is unauthenticated but the username cookie remains", async () => {
     const page = buildSinglePageCollection(3);
-    document.cookie = "discogs_username=testuser";
+    setDocumentCookieForTests("discogs_username=testuser");
     mockFetchDiscogsCollection
       .mockRejectedValueOnce(new ApiFetchError(401, "Not authenticated"))
       .mockResolvedValueOnce(page);
