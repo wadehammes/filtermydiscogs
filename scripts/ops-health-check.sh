@@ -2,6 +2,10 @@
 # Ops health snapshot: Dependabot, pnpm audit, lockfile deprecation markers, peer drift.
 # Sentry production triage is agent-driven (Sentry MCP) — see .cursor/skills/ops-health-check/SKILL.md
 #
+# Dependabot REST/GraphQL: Cloud Agent integration tokens often 403. When
+# DEPENDABOT_GITHUB_TOKEN is set (fine-grained PAT, Dependabot alerts: Read),
+# those calls use it. The token is not exported as GH_TOKEN for other gh commands.
+#
 # Usage:
 #   bash scripts/ops-health-check.sh           # human-readable report; exit 1 on high/critical findings
 #   bash scripts/ops-health-check.sh --strict  # same; also exit 1 on moderate pnpm audit
@@ -19,7 +23,7 @@ for arg in "$@"; do
     --strict) STRICT=1 ;;
     --json) JSON=1 ;;
     -h | --help)
-      sed -n '2,8p' "$0"
+      awk 'NR == 1 { next } /^[^#]/ { exit } { print }' "$0"
       exit 0
       ;;
     *)
@@ -41,6 +45,13 @@ DEPENDABOT_ERR=""
 # GraphQL can still return alert rows, but an empty GraphQL connection is
 # ambiguous: GitHub also returns nodes: [] with no error when the token cannot
 # read alerts. Trust GraphQL only when it returns at least one alert.
+gh_dependabot() {
+  if [[ -n "${DEPENDABOT_GITHUB_TOKEN:-}" ]]; then
+    GH_TOKEN="$DEPENDABOT_GITHUB_TOKEN" GITHUB_TOKEN="$DEPENDABOT_GITHUB_TOKEN" gh "$@"
+  else
+    gh "$@"
+  fi
+}
 map_graphql_dependabot_alerts() {
   local graphql_json="$1"
   printf '%s' "$graphql_json" | jq --arg repo "$GITHUB_REPO" '
@@ -73,7 +84,7 @@ fetch_dependabot_alerts_graphql() {
   local name="${GITHUB_REPO##*/}"
   local graphql_json=""
   graphql_json="$(
-    gh api graphql \
+    gh_dependabot api graphql \
       -f query='query($owner: String!, $name: String!) {
         repository(owner: $owner, name: $name) {
           vulnerabilityAlerts(first: 100, states: OPEN) {
@@ -104,7 +115,7 @@ fetch_dependabot_alerts_graphql() {
 }
 
 if [[ -n "$GITHUB_REPO" ]]; then
-  if DEPENDABOT_JSON="$(gh api "repos/${GITHUB_REPO}/dependabot/alerts?state=open&per_page=100" 2>&1)"; then
+  if DEPENDABOT_JSON="$(gh_dependabot api "repos/${GITHUB_REPO}/dependabot/alerts?state=open&per_page=100" 2>&1)"; then
     :
   else
     REST_ERR="$DEPENDABOT_JSON"

@@ -135,7 +135,7 @@ _Automated — pairs with `mise run weekly-ops` locally. Daily prod digest: morn
 | Trigger JSON | Scheduled: `{"open_pr": true, "max_prs": 3}` ([automation-trigger-scope.md](./automation-trigger-scope.md)) |
 | Schedule     | Weekly — e.g. Sunday 6:00 PM ET ([maintainer-locale.md](./maintainer-locale.md)) |
 | Slack    | Automation delivery action                                      |
-| `gh`     | Auth for Dependabot API + PRs                                   |
+| `gh`     | PRs use default `gh` auth. Dependabot listing uses Cloud secret **`DEPENDABOT_GITHUB_TOKEN`** when set ([platform.md → Cursor automation secrets](../../docs/handbook/platform.md#cursor-automation-secrets)). |
 | Local    | `mise run weekly-ops` = this script + `pr-hygiene.sh --brief`  |
 
 ## Trigger context

@@ -87,7 +87,7 @@ Load workflows and ignore rules from:
 - [platform.md → Sentry runbook](../../docs/handbook/platform.md#sentry-runbook)
 - [sentry/SKILL.md](../../.cursor/skills/sentry/SKILL.md)
 
-**Out of scope for this brief:** full `pnpm audit` / Dependabot fixes — [weekly-ops-health.md](./weekly-ops-health.md). Optional **one line**: open Dependabot count via `gh api` if `gh` is available (`N open Dependabot alerts`).
+**Out of scope for this brief:** full `pnpm audit` / Dependabot fixes — [weekly-ops-health.md](./weekly-ops-health.md). Optional **one line**: open Dependabot count via `bash scripts/ops-health-check.sh --json` (`dependabot_open`) when that script can run (`N open Dependabot alerts`). The script uses **`DEPENDABOT_GITHUB_TOKEN`** for Dependabot listing when that secret is set.
 
 ## Time windows
 
