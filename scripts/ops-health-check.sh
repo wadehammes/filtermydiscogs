@@ -36,12 +36,91 @@ fi
 
 DEPENDABOT_JSON="[]"
 DEPENDABOT_ERR=""
+
+# Cloud / automation GitHub tokens often 403 the Dependabot REST alerts API.
+# GraphQL can still return alert rows, but an empty GraphQL connection is
+# ambiguous: GitHub also returns nodes: [] with no error when the token cannot
+# read alerts. Trust GraphQL only when it returns at least one alert.
+map_graphql_dependabot_alerts() {
+  local graphql_json="$1"
+  printf '%s' "$graphql_json" | jq --arg repo "$GITHUB_REPO" '
+    [
+      .data.repository.vulnerabilityAlerts.nodes[]?
+      | {
+          number: .number,
+          html_url: (
+            if .number == null then
+              ("https://github.com/" + $repo + "/security/dependabot")
+            else
+              ("https://github.com/" + $repo + "/security/dependabot/" + (.number | tostring))
+            end
+          ),
+          security_vulnerability: {
+            severity: ((.securityVulnerability.severity // "") | ascii_downcase),
+            package: { name: (.securityVulnerability.package.name // "unknown") },
+            first_patched_version: {
+              identifier: (.securityVulnerability.firstPatchedVersion.identifier // "unknown")
+            }
+          },
+          security_advisory: { ghsa_id: (.securityAdvisory.ghsaId // "unknown") }
+        }
+    ]
+  '
+}
+
+fetch_dependabot_alerts_graphql() {
+  local owner="${GITHUB_REPO%%/*}"
+  local name="${GITHUB_REPO##*/}"
+  local graphql_json=""
+  graphql_json="$(
+    gh api graphql \
+      -f query='query($owner: String!, $name: String!) {
+        repository(owner: $owner, name: $name) {
+          vulnerabilityAlerts(first: 100, states: OPEN) {
+            nodes {
+              number
+              securityAdvisory { ghsaId summary }
+              securityVulnerability {
+                severity
+                package { name }
+                firstPatchedVersion { identifier }
+              }
+            }
+          }
+        }
+      }' \
+      -f owner="$owner" \
+      -f name="$name" \
+      2>&1
+  )" || {
+    printf '%s' "$graphql_json"
+    return 1
+  }
+  if ! printf '%s' "$graphql_json" | jq -e '.data.repository.vulnerabilityAlerts.nodes | type == "array"' >/dev/null 2>&1; then
+    printf '%s' "$graphql_json"
+    return 1
+  fi
+  map_graphql_dependabot_alerts "$graphql_json"
+}
+
 if [[ -n "$GITHUB_REPO" ]]; then
   if DEPENDABOT_JSON="$(gh api "repos/${GITHUB_REPO}/dependabot/alerts?state=open&per_page=100" 2>&1)"; then
     :
   else
-    DEPENDABOT_ERR="$DEPENDABOT_JSON"
-    DEPENDABOT_JSON="[]"
+    REST_ERR="$DEPENDABOT_JSON"
+    if GRAPHQL_JSON="$(fetch_dependabot_alerts_graphql)"; then
+      GRAPHQL_COUNT="$(printf '%s' "$GRAPHQL_JSON" | jq 'length')"
+      if [[ "$GRAPHQL_COUNT" -gt 0 ]]; then
+        DEPENDABOT_JSON="$GRAPHQL_JSON"
+        DEPENDABOT_ERR=""
+      else
+        DEPENDABOT_ERR="$REST_ERR"
+        DEPENDABOT_JSON="[]"
+      fi
+    else
+      DEPENDABOT_ERR="REST: ${REST_ERR}; GraphQL: ${GRAPHQL_JSON}"
+      DEPENDABOT_JSON="[]"
+    fi
   fi
 else
   DEPENDABOT_ERR="gh repo view failed (not a git repo or gh not authenticated)"
@@ -112,7 +191,7 @@ if [[ -n "$DEPENDABOT_ERR" ]]; then
 elif [[ "$DEPENDABOT_JSON" == "[]" ]]; then
   echo "None open."
 else
-  printf '%s' "$DEPENDABOT_JSON" | jq -r '.[] | "#\(.number) \(.security_vulnerability.severity) \(.security_vulnerability.package.name) → patch \(.security_vulnerability.first_patched_version.identifier) (\(.security_advisory.ghsa_id)) \(.html_url)"'
+  printf '%s' "$DEPENDABOT_JSON" | jq -r '.[] | "#\(.number // "?") \(.security_vulnerability.severity) \(.security_vulnerability.package.name) → patch \(.security_vulnerability.first_patched_version.identifier // "unknown") (\(.security_advisory.ghsa_id)) \(.html_url)"'
 fi
 echo
 
