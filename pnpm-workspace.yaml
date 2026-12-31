@@ -58,7 +58,8 @@ overrides:
   stylelint-scss: ">=7.5.0"
   zod: ">=4.6.6"
   effect: ">=3.22.1 <4.0.0"
-  glob: ">=14.0.2"
+  # Jest / Sentry / Prisma nft transitive glob (GHSA-w4g8-mp59-hhc3; 15.0.20 also covers GHSA-c239-qjhw-c3qg).
+  glob: ">=15.0.20"
   minimatch: ">=11.0.1"
   tar: ">=8.0.0"
   vitest: "4.1.12"
