@@ -20,6 +20,7 @@ import {
   parseCollectionCommandSetListPickReportForm,
 } from "src/lib/validation/collectionCommandSetListPickReport.schemas";
 import accessibilityStyles from "src/styles/modules/accessibility.module.css";
+import dialogBackdropStyles from "src/ui/AppDialog/dialog-backdrop.module.css";
 import { Button } from "src/ui/Button/Button.component";
 import formDialogPanelStyles from "src/ui/FormDialog/FormDialog.module.css";
 import { FormDialogRadioCategoryFieldset } from "src/ui/FormDialog/FormDialogRadioCategoryFieldset.component";
@@ -97,7 +98,10 @@ export const CollectionCommandSetListPickReportPanelOverlay = ({
     >
       <button
         type="button"
-        className={styles.pickReportBackdrop}
+        className={classNames(
+          dialogBackdropStyles.scrim,
+          dialogBackdropStyles.panelDismiss,
+        )}
         aria-label="Dismiss report pick"
         onClick={handleDismiss}
       >

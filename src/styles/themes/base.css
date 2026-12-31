@@ -179,6 +179,17 @@
     transparent 0.65px
   );
   --pattern-microdot-size: 18px 18px;
+  --dialog-backdrop-blur: 0;
+  --dialog-backdrop-background: color-mix(
+    in srgb,
+    var(--background) 76%,
+    transparent
+  );
+  --dialog-backdrop-background-strong: color-mix(
+    in srgb,
+    var(--background) 90%,
+    transparent
+  );
 
   /* Z-index - numbered for hierarchy (higher number = higher z-index) */
   --z-1-dropdown: 996;

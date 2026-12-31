@@ -2,6 +2,9 @@
    Used by Stylelint only — do not import this file in the app. */
 
 :root {
+  --dialog-backdrop-background: #000;
+  --dialog-backdrop-background-strong: #000;
+  --dialog-backdrop-blur: 0;
   --chart-1: #5e5365;
   --chart-2: #f05278;
   --chart-3: #54bd83;
