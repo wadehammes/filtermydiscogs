@@ -40,6 +40,7 @@ Reconcile with `gh pr view` each run; delete merged rows and `rejected` rows old
 | 2025-12-27 | `src/hooks/useReleasePlaybackDockControls.hook.ts` | Hook spec: reset-key fallbacks, seek clamp, volume + unmute-from-zero dock transport | #1819 | merged |
 | 2026-12-29 | `src/lib/admin-stats.server.ts` | Server spec: engagement windows/funnel averages + account contact overview mapping | #1853 | merged |
 | 2026-01-01 | `src/lib/admin-user-lookup.server.ts` | Server spec: full lookup mapping, analytics consent labels, contact trim, playback defaults | #1890 | merged |
+| 2026-01-02 | `src/lib/admin-helpers.ts` | Spec: verifyAdminUser identity gate, cookie/request entry, invalid ADMIN_USER_ID and OAuth errors | #1891 | open |
 
 ## handbook-fallow
 
